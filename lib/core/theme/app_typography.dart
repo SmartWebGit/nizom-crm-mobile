@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/material.dart';
 
 /// Type scale. Names map to DESIGN.md: title, section, body, caption, metric.

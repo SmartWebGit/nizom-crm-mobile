@@ -3,9 +3,7 @@ import 'package:dio/dio.dart';
 /// Adds the JWT to every request and reports a 401 (token expired or revoked) so the app can sign
 /// the user out. Same job as the request/response interceptors in the web's `client.ts`.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required Future<String?> Function() readToken, required void Function() onUnauthorized})
-    : _readToken = readToken,
-      _onUnauthorized = onUnauthorized;
+  AuthInterceptor({required this._readToken, required this._onUnauthorized});
 
   final Future<String?> Function() _readToken;
   final void Function() _onUnauthorized;
