@@ -9,7 +9,7 @@
 | State | `flutter_riverpod` | проще тестировать, меньше шаблонного кода, чем Bloc |
 | Навигация | `go_router` | декларативно, есть `redirect` для гейта по роли |
 | HTTP | `dio` | интерцепторы (JWT, 401), как axios на вебе |
-| Модели | `freezed` + `json_serializable` | неизменяемые модели и парсинг JSON |
+| Модели | вручную (`fromJson`), без кодогенерации | пока без freezed/build_runner: меньше риска; вернём, когда моделей станет много |
 | Токен | `flutter_secure_storage` | Keychain/Keystore |
 | i18n | `flutter_localizations` + `gen-l10n` (ARB) | ru, en, tg |
 | Даты/форматы | `intl` | |
@@ -38,7 +38,7 @@ lib/
   features/
     <module>/
       data/          <module>_api.dart, <module>_repository.dart, dto/
-      domain/        модели (freezed)
+      domain/        модели (вручную, fromJson)
       presentation/
         providers/   Riverpod-провайдеры
         screens/     экраны
@@ -121,3 +121,11 @@ lib/
 - [x] Первая версия (со слов команды): сделана с нуля, получилась слабой, была только для роли Student. Исходники не нужны, пишем заново. Детальных причин провала нет, ориентир один: «главное, чтобы было удобно».
 - [ ] Какие экраны из веба нужны с телефона по каждой роли.
 - [x] Репозиторий мобилки пока в личном аккаунте `sultonzoda2011`, в конце передать в организацию `SmartWebGit` (пункт в ROADMAP, этап 7).
+
+
+## Права (permissions)
+
+- `lib/core/permissions/app_action.dart` генерируется из `nizom-frontend/app/config/actions.ts`: `python tool/sync_permissions.py ../nizom-frontend`. Руками не править.
+- Enum называется `AppAction` (во Flutter уже есть виджет `Action`).
+- Маршруты с ограничением ролей: `routeRoles` в `permissions.dart` (зеркало `ROUTE_PERMISSIONS` веба).
+- Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles`, если защищён).

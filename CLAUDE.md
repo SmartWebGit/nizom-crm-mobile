@@ -16,7 +16,9 @@ flutter run --dart-define=API_URL=<dev-url>     # запуск на подклю
 flutter analyze                                 # обязательно перед сдачей
 dart format .
 flutter test
-dart run build_runner build --delete-conflicting-outputs   # после правок моделей (freezed/json)
+flutter gen-l10n                                # после правок ARB (также делает pub get)
+python tool/sync_permissions.py ../nizom-frontend   # синхронизация прав с вебом
+# build_runner пока не используется: модели пишем вручную
 flutter build appbundle --dart-define=API_URL=<prod-url>   # релиз Android
 ```
 

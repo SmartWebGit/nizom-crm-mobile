@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+
+/// Frame of every signed-in screen: the body plus the bottom bar with the modules this role sees.
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  int _selectedIndex(List<AppModule> modules) {
+    // The longest matching path wins, so '/' (home) does not swallow '/groups'.
+    var best = 0;
+    var bestLength = -1;
+    for (var i = 0; i < modules.length; i++) {
+      final path = modules[i].path;
+      final matches = path == '/' ? location == '/' : location.startsWith(path);
+      if (matches && path.length > bestLength) {
+        best = i;
+        bestLength = path.length;
+      }
+    }
+    return best;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentRoleProvider);
+    if (role == null) return Scaffold(body: child);
+
+    final modules = visibleModules(role);
+    final l10n = context.l10n;
+
+    return Scaffold(
+      body: SafeArea(bottom: false, child: child),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex(modules),
+        onDestinationSelected: (index) => context.go(modules[index].path),
+        destinations: [
+          for (final module in modules)
+            NavigationDestination(
+              icon: Icon(module.icon),
+              selectedIcon: Icon(module.selectedIcon),
+              label: module.label(l10n),
+            ),
+        ],
+      ),
+    );
+  }
+}

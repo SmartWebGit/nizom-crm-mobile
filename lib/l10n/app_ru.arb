@@ -1,0 +1,75 @@
+{
+  "@@locale": "ru",
+  "appName": "Nizom CRM",
+  "authSignIn": "Войти",
+  "authWelcome": "Добро пожаловать в Nizom CRM",
+  "authUsername": "Логин (Телефон)",
+  "authPassword": "Пароль",
+  "authSubmitting": "Загрузка...",
+  "authLoginError": "Неверный логин или пароль",
+  "validationUsernameRequired": "Введите логин",
+  "validationPasswordRequired": "Введите пароль",
+  "logout": "Выйти",
+  "confirm": "Подтверждение",
+  "cancel": "Отмена",
+  "settings": "Настройки",
+  "language": "Язык",
+  "theme": "Тема",
+  "noData": "Нет данных",
+  "comingSoon": "Скоро",
+  "navStudents": "Студенты",
+  "navGroups": "Группы",
+  "navProfile": "Профиль",
+  "roleSuperAdmin": "Суперадмин",
+  "roleAdmin": "Администратор",
+  "roleManager": "Менеджер",
+  "roleMentor": "Ментор",
+  "roleStudent": "Студент",
+  "roleUser": "Пользователь",
+  "fieldPhone": "Телефон",
+  "fieldEmail": "Email",
+  "fieldAddress": "Адрес",
+  "fieldBirthday": "Дата рождения",
+  "fieldCenter": "Центр",
+  "errorNoConnection": "Нет соединения с сервером. Проверьте интернет.",
+  "errorBadRequest": "Некорректный запрос",
+  "errorForbidden": "Доступ запрещён",
+  "errorNotFound": "Ресурс не найден",
+  "errorValidation": "Ошибка валидации данных",
+  "errorTooManyRequests": "Слишком много запросов. Попробуйте позже",
+  "errorServer": "Внутренняя ошибка сервера",
+  "errorBadGateway": "Сервер временно недоступен",
+  "errorServiceUnavailable": "Сервис недоступен",
+  "navHome": "Главная",
+  "@navHome": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "retry": "Повторить",
+  "@retry": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "themeLight": "Светлая",
+  "@themeLight": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "themeDark": "Тёмная",
+  "@themeDark": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "themeSystem": "Как в системе",
+  "@themeSystem": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "logoutConfirm": "Выйти из аккаунта?",
+  "@logoutConfirm": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "errorUnknown": "Неизвестная ошибка ({status})",
+  "@errorUnknown": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  }
+}

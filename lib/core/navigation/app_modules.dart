@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+
+/// Route paths, so no screen types a path by hand.
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const login = '/login';
+  static const home = '/';
+  static const groups = '/groups';
+  static const students = '/students';
+  static const profile = '/profile';
+}
+
+/// One entry of the bottom navigation and of the home quick links. A new module is one more item
+/// in [appModules] (plus its route in the router and, if protected, in `routeRoles`).
+class AppModule {
+  const AppModule({
+    required this.path,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.isVisibleFor,
+  });
+
+  final String path;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String Function(AppLocalizations l10n) label;
+  final bool Function(Role role) isVisibleFor;
+}
+
+bool _everyone(Role role) => true;
+
+/// Same visibility rules as the web sidebar (`navigation.ts` + `useCan`).
+final List<AppModule> appModules = [
+  AppModule(
+    path: AppRoutes.home,
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home,
+    label: (l10n) => l10n.navHome,
+    isVisibleFor: _everyone,
+  ),
+  AppModule(
+    path: AppRoutes.groups,
+    icon: Icons.groups_outlined,
+    selectedIcon: Icons.groups,
+    label: (l10n) => l10n.navGroups,
+    isVisibleFor: (role) =>
+        can(role, AppAction.groupsView) || role == Role.mentor || role == Role.student,
+  ),
+  AppModule(
+    path: AppRoutes.students,
+    icon: Icons.school_outlined,
+    selectedIcon: Icons.school,
+    label: (l10n) => l10n.navStudents,
+    isVisibleFor: (role) => can(role, AppAction.studentsViewSensitive),
+  ),
+  AppModule(
+    path: AppRoutes.profile,
+    icon: Icons.person_outline,
+    selectedIcon: Icons.person,
+    label: (l10n) => l10n.navProfile,
+    isVisibleFor: _everyone,
+  ),
+];
+
+List<AppModule> visibleModules(Role role) =>
+    appModules.where((module) => module.isVisibleFor(role)).toList();

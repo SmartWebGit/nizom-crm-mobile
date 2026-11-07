@@ -1,0 +1,58 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/features/auth/data/auth_repository.dart';
+
+import 'auth_session.dart';
+import 'token_storage.dart';
+
+/// `AsyncLoading` while the saved token is being read at start-up, then the session or `null`
+/// (signed out). The router redirects on this value.
+final authControllerProvider = AsyncNotifierProvider<AuthController, AuthSession?>(AuthController.new);
+
+/// Shortcuts so widgets do not unwrap the `AsyncValue` themselves.
+final currentUserProvider = Provider<AuthUser?>(
+  (ref) => ref.watch(authControllerProvider).valueOrNull?.user,
+);
+
+final currentRoleProvider = Provider<Role?>((ref) => ref.watch(currentUserProvider)?.role);
+
+class AuthController extends AsyncNotifier<AuthSession?> {
+  @override
+  Future<AuthSession?> build() async {
+    final storage = ref.read(tokenStorageProvider);
+    final token = await storage.read();
+    if (token == null) return null;
+
+    final session = parseJwt(token);
+    if (session == null || session.isExpired) {
+      await storage.clear();
+      return null;
+    }
+    return session;
+  }
+
+  /// Throws [ApiException] on a wrong password, a locked account, no network, etc.; the login
+  /// screen shows it. On success the state changes and the router moves on by itself.
+  Future<void> login({required String username, required String password}) async {
+    final token = await ref.read(authRepositoryProvider).login(username: username, password: password);
+
+    final session = parseJwt(token);
+    if (session == null || session.isExpired) {
+      throw const ApiException(kind: ApiErrorKind.unknown);
+    }
+    await ref.read(tokenStorageProvider).write(token);
+    state = AsyncData(session);
+  }
+
+  Future<void> logout() async {
+    await ref.read(tokenStorageProvider).clear();
+    state = const AsyncData(null);
+  }
+
+  /// Called by the HTTP client on a 401: the token is no longer accepted.
+  void handleUnauthorized() {
+    if (state.valueOrNull == null) return;
+    logout();
+  }
+}

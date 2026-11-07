@@ -1,0 +1,36 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
+import 'package:nizom_crm_mobile/core/config/env.dart';
+
+import 'auth_interceptor.dart';
+
+Dio _newDio() {
+  return Dio(
+    BaseOptions(
+      baseUrl: Env.apiBaseUrl,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {'Content-Type': 'application/json'},
+    ),
+  );
+}
+
+/// The only way to reach the server for signed-in requests. Screens never use it directly:
+/// screen -> provider -> repository -> this client.
+final dioProvider = Provider<Dio>((ref) {
+  final dio = _newDio();
+  dio.interceptors.add(
+    AuthInterceptor(
+      readToken: () => ref.read(tokenStorageProvider).read(),
+      // Looked up lazily: the auth controller itself needs this client to log in.
+      onUnauthorized: () => ref.read(authControllerProvider.notifier).handleUnauthorized(),
+    ),
+  );
+  return dio;
+});
+
+/// For anonymous endpoints (login): no token, and a 401 here means "wrong credentials", not
+/// "session expired", so there is no sign-out interceptor.
+final publicDioProvider = Provider<Dio>((ref) => _newDio());

@@ -1,0 +1,64 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
+import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
+import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
+
+/// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route
+/// the role may not open -> home. Screens never navigate after login/logout; this does it.
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final location = state.uri.path;
+
+      if (auth.isLoading && !auth.hasValue) {
+        return location == AppRoutes.splash ? null : AppRoutes.splash;
+      }
+
+      final session = auth.valueOrNull;
+      if (session == null) {
+        return location == AppRoutes.login ? null : AppRoutes.login;
+      }
+
+      if (location == AppRoutes.login || location == AppRoutes.splash) return AppRoutes.home;
+      if (!canAccessPath(session.user.role, location)) return AppRoutes.home;
+      return null;
+    },
+    routes: [
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
+        routes: [
+          GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+          GoRoute(
+            path: AppRoutes.groups,
+            builder: (_, _) => const ModulePlaceholderScreen(moduleKey: ModuleKey.groups),
+          ),
+          GoRoute(
+            path: AppRoutes.students,
+            builder: (_, _) => const ModulePlaceholderScreen(moduleKey: ModuleKey.students),
+          ),
+          GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfileScreen()),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
