@@ -71,5 +71,40 @@
         "type": "String"
       }
     }
+  },
+  "groupsSearchHint": "Поиск...",
+  "filterAll": "Все",
+  "filterStatus": "Статус",
+  "filterCourse": "Курс",
+  "groupsEmpty": "Группы не найдены",
+  "groupNotFound": "Группа не найдена",
+  "groupNoClassroom": "Без аудитории",
+  "groupClusterSubgroup": "Кластерная подгруппа",
+  "groupStatusActive": "Активен",
+  "groupStatusInactive": "Неактивен",
+  "groupStatusCompleted": "Завершён",
+  "groupMentor": "Ментор",
+  "groupMentorDescription": "Ментор группы",
+  "groupSchedule": "Расписание",
+  "groupProgress": "Прогресс курса",
+  "groupWeeksUnit": "нед",
+  "groupStudents": "Студенты",
+  "groupDescription": "Описание",
+  "groupStartDate": "Дата начала",
+  "groupEndDate": "Дата окончания",
+  "dayMon": "Пн",
+  "dayTue": "Вт",
+  "dayWed": "Ср",
+  "dayThu": "Чт",
+  "dayFri": "Пт",
+  "daySat": "Сб",
+  "daySun": "Вс",
+  "groupProgressPercent": "{percent}% пройдено",
+  "@groupProgressPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }

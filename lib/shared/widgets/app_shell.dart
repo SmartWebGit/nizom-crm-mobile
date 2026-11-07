@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/shared/widgets/floating_nav_bar.dart';
 
 /// Frame of every signed-in screen: the body plus the bottom bar with the modules this role sees.
 class AppShell extends ConsumerWidget {
@@ -36,17 +37,15 @@ class AppShell extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Scaffold(
+      // The body runs under the floating bar; screens add the bar's height through `screenPadding`.
+      extendBody: true,
       body: SafeArea(bottom: false, child: child),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: FloatingNavBar(
         selectedIndex: _selectedIndex(modules),
-        onDestinationSelected: (index) => context.go(modules[index].path),
-        destinations: [
+        onSelected: (index) => context.go(modules[index].path),
+        items: [
           for (final module in modules)
-            NavigationDestination(
-              icon: Icon(module.icon),
-              selectedIcon: Icon(module.selectedIcon),
-              label: module.label(l10n),
-            ),
+            FloatingNavItem(icon: module.icon, selectedIcon: module.selectedIcon, label: module.label(l10n)),
         ],
       ),
     );

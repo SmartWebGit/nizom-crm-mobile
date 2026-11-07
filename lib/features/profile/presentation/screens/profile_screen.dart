@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_details_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header.dart';
@@ -33,7 +34,7 @@ class ProfileScreen extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () => ref.refresh(userProfileProvider.future),
       child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenH),
+        padding: context.screenPadding,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           AsyncValueView(

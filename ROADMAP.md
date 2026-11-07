@@ -82,3 +82,7 @@
 | mentor | Mentor | не начат |
 | admin/manager | Admin, Manager | не начат |
 | superadmin | SuperAdmin | не начат |
+
+- Фундамент (этапы 1–2): код написан, проверка на телефоне идёт
+- Groups (список, детали): эталонный модуль, `lib/features/groups`. Не сделано: студенты группы, журнал, создание/правка
+- Новые модули делаются по `AGENTS.md` и `docs/NEW_MODULE_PROMPT.md`

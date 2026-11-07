@@ -129,3 +129,12 @@ lib/
 - Enum называется `AppAction` (во Flutter уже есть виджет `Action`).
 - Маршруты с ограничением ролей: `routeRoles` в `permissions.dart` (зеркало `ROUTE_PERMISSIONS` веба).
 - Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles`, если защищён).
+
+## Эталонный модуль и общие кирпичи
+
+- Эталон: `lib/features/groups` (список + детали). Новые модули копируют его, см. `AGENTS.md`.
+- Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
+- Нижняя панель: `FloatingNavBar` (стеклянная, плавающая); отступ под неё даёт `context.screenPadding`.
+- Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
+- Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
+- Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).

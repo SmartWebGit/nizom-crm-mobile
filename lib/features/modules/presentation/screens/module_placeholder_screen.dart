@@ -3,7 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 
-enum ModuleKey { groups, students }
+enum ModuleKey { students }
 
 /// Stand-in for a module that is not built yet. Replaced screen by screen as the roadmap goes.
 class ModulePlaceholderScreen extends StatelessWidget {
@@ -15,7 +15,6 @@ class ModulePlaceholderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final title = switch (moduleKey) {
-      ModuleKey.groups => l10n.navGroups,
       ModuleKey.students => l10n.navStudents,
     };
     return Column(

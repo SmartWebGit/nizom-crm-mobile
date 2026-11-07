@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
@@ -14,12 +16,16 @@ import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
 
 /// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route
 /// the role may not open -> home. Screens never navigate after login/logout; this does it.
+/// Screens opened with `parentNavigatorKey: _rootNavigatorKey` cover the whole app, tab bar included.
+final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -48,7 +54,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
           GoRoute(
             path: AppRoutes.groups,
-            builder: (_, _) => const ModulePlaceholderScreen(moduleKey: ModuleKey.groups),
+            builder: (_, _) => const GroupsScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (_, state) => GroupDetailScreen(groupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.students,
