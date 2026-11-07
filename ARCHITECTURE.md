@@ -1,0 +1,121 @@
+# ARCHITECTURE.md — Nizom CRM Mobile
+
+Версии пакетов не фиксируем в документе: брать актуальные с pub.dev и смотреть `pubspec.lock`.
+
+## Стек (по умолчанию)
+
+| Задача | Выбор | Почему |
+|---|---|---|
+| State | `flutter_riverpod` | проще тестировать, меньше шаблонного кода, чем Bloc |
+| Навигация | `go_router` | декларативно, есть `redirect` для гейта по роли |
+| HTTP | `dio` | интерцепторы (JWT, 401), как axios на вебе |
+| Модели | `freezed` + `json_serializable` | неизменяемые модели и парсинг JSON |
+| Токен | `flutter_secure_storage` | Keychain/Keystore |
+| i18n | `flutter_localizations` + `gen-l10n` (ARB) | ru, en, tg |
+| Даты/форматы | `intl` | |
+
+Это рекомендация, не догма. Если выберем иначе, обновить таблицу.
+
+## Структура
+
+```
+lib/
+  main.dart
+  app.dart                      # MaterialApp.router, тема, локали
+  core/
+    config/        env.dart                # API_URL из --dart-define
+    network/       dio_client.dart, interceptors, api_exception.dart
+    auth/          auth_controller.dart, token_storage.dart, jwt_utils.dart
+    permissions/   role.dart, actions.dart, permissions.dart, can.dart
+    router/        app_router.dart, routes.dart
+    theme/         app_theme.dart, app_colors.dart, app_typography.dart
+    enums/         статусы, пол, методы оплаты (+ extension с лейблами)
+    utils/         date.dart, format.dart
+  l10n/            app_ru.arb, app_en.arb, app_tg.arb
+  shared/
+    widgets/       общие виджеты из DESIGN.md
+    models/        PaginatedResponse<T>, ApiResponse<T>
+  features/
+    <module>/
+      data/          <module>_api.dart, <module>_repository.dart, dto/
+      domain/        модели (freezed)
+      presentation/
+        providers/   Riverpod-провайдеры
+        screens/     экраны
+        widgets/     виджеты только этого модуля
+```
+
+## Слои и поток данных
+
+`Screen → Provider (Riverpod) → Repository → Api (dio) → backend`
+
+- Api: только HTTP и JSON, без логики.
+- Repository: превращает JSON в модели, ловит ошибки в `ApiException`.
+- Provider: состояние экрана (`AsyncValue`: loading/data/error).
+- Screen: только отображение и вызовы провайдера.
+
+## Auth
+
+1. Login → получаем JWT → кладём в `flutter_secure_storage`.
+2. `AuthController` хранит пользователя и роль (из JWT и/или `/me`).
+3. Интерцептор dio подставляет токен. Точную схему (Bearer-заголовок и т.п.) сверить в `nizom-docs/api` auth-доке [Вероятно, как на вебе, но не проверено].
+4. 401 → очистка токена → редирект на login.
+5. Токен с истёкшим сроком проверять при старте приложения.
+
+## Роли и навигация
+
+- Роли: `SuperAdmin, Admin, Manager, Mentor, Student, User`.
+- Источник правды: `permissions.ts` и `actions.ts` в `nizom-frontend`. Скопировать матрицу сюда и в `lib/core/permissions/` (TODO, когда будет доступ к файлам).
+- `go_router.redirect`: не авторизован → `/login`; нет доступа к маршруту → `/`.
+- Меню строится из конфига модулей с фильтром по правам, не `if (role == ...)` по экранам.
+
+## Модули (по веб-маршрутам)
+
+| Модуль | Содержание | Приоритет |
+|---|---|---|
+| auth | login, logout, смена языка | 1 |
+| profile | свой профиль (Student/Mentor/…) | 1 |
+| dashboard | главный экран по роли | 2 |
+| schedule | расписание | 2 |
+| journal | журнал посещаемости/оценок | 2 |
+| groups | список, детали, журнал группы | 3 |
+| students | список, карточка, кошелёк, платежи | 3 |
+| payments / finance | платежи, доходы/расходы, зарплата | 4 |
+| lesson-plans | планы занятий | 3 |
+| mentors, employees | списки и карточки | 4 |
+| candidates | кандидаты, создание | 4 |
+| courses, auditoriums | справочники | 4 |
+| settings (SMS шаблоны/логи) | | 5 |
+| centers, billing, background-jobs | SuperAdmin | 5 |
+
+Приоритеты предварительные: подтвердить с командой, какие экраны реально нужны с телефона.
+
+## Шаблон модуля
+
+Новый модуль = копия структуры `features/<module>/` + строка в конфиге навигации + права + ключи l10n во всех трёх ARB + запись в ROADMAP. Один модуль: один PR.
+
+## Ошибки
+
+- Сетевые и серверные ошибки приводятся к `ApiException(message, statusCode)`.
+- Экран всегда показывает `ErrorState` с «Повторить», а не пустоту.
+- 403 показывает «нет прав», не «ошибка».
+
+## Тестирование (минимум)
+
+- Unit: парсинг моделей, форматтеры дат/денег, права.
+- Widget: общие виджеты (кнопка, поле, статус-бейдж).
+- Проверка вручную на телефоне: светлая/тёмная тема, 3 языка, loading/empty/error.
+
+## Релиз
+
+- Android: `applicationId` и подпись (keystore) не хранить в git. Сборка `flutter build appbundle`. Нужен аккаунт Google Play Console (разовый платёж, сумму проверить).
+- **iOS: нужен Mac с Xcode или облачная сборка (Codemagic, GitHub Actions macOS) и платный Apple Developer Program** [Точно, суммы проверить]. Если Mac нет, решить это в самом начале, не перед релизом.
+- Окружения (`dev`/`prod`) переключаются через `--dart-define=API_URL=...`.
+- Push, оффлайн, биометрия: пока не решено. Уточнить у команды, если нужны.
+
+## Проверки риска (сделать рано)
+
+- [ ] Есть ли Material/Cupertino локаль для `tg`. Если нет, нужен свой `LocalizationsDelegate` [Догадка, проверить].
+- [ ] Схема авторизации API для мобилки (Bearer или cookie).
+- [ ] Есть ли Mac/CI для iOS-сборки.
+- [ ] Какие экраны из веба нужны с телефона по каждой роли.
