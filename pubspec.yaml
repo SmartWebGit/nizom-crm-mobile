@@ -32,6 +32,11 @@ flutter:
   uses-material-design: true
   generate: true # builds lib/l10n/app_localizations*.dart from the .arb files on `flutter pub get`
 
+  # Brand: nizom_mark.png (the "n" with the cap, used in the app) and nizom_logo.png (wordmark).
+  # App icons are generated from the mark by tool/generate_brand_assets.py.
+  assets:
+    - assets/brand/
+
   # Manrope (the web font) goes here once the .ttf files are in assets/fonts/.
   # Check that it has the Tajik letters ӣ ӯ қ ғ ҳ ҷ first (see DESIGN.md).
   # fonts:
