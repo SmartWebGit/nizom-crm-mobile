@@ -20,7 +20,9 @@ class ProfileDetailsCard extends StatelessWidget {
       InfoItem(label: l10n.fieldAddress, value: profile.address),
       InfoItem(
         label: l10n.fieldBirthday,
-        value: profile.dateOfBirth == null ? null : formatDate(profile.dateOfBirth),
+        value: profile.dateOfBirth == null
+            ? null
+            : formatDate(profile.dateOfBirth),
       ),
       InfoItem(label: l10n.fieldCenter, value: profile.centerName),
     ];

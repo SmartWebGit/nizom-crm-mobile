@@ -22,8 +22,16 @@ class GroupsScreen extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screenH, AppSpacing.s4, AppSpacing.screenH, AppSpacing.s3),
-          child: Text(l10n.navGroups, style: Theme.of(context).textTheme.titleLarge),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            AppSpacing.s4,
+            AppSpacing.screenH,
+            AppSpacing.s3,
+          ),
+          child: Text(
+            l10n.navGroups,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
         ),
         const GroupsFiltersBar(),
         const SizedBox(height: AppSpacing.s3),

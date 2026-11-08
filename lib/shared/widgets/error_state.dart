@@ -23,7 +23,11 @@ class ErrorState extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, size: 48, color: scheme.error),
             const SizedBox(height: AppSpacing.s3),
-            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.s4),
               AppButton(

@@ -13,24 +13,38 @@ class _Numbers extends PagedNotifier<int> {
   Future<PagedState<int>> build() => loadFirstPage();
 
   @override
-  Future<PaginatedResponse<int>> fetchPage(int pageNumber, int pageSize) => ref.read(_fetchProvider)(pageNumber);
+  Future<PaginatedResponse<int>> fetchPage(int pageNumber, int pageSize) =>
+      ref.read(_fetchProvider)(pageNumber);
 }
 
-final _numbersProvider = AsyncNotifierProvider.autoDispose<_Numbers, PagedState<int>>(_Numbers.new);
+final _numbersProvider =
+    AsyncNotifierProvider.autoDispose<_Numbers, PagedState<int>>(_Numbers.new);
 
-PaginatedResponse<int> _page(int number, List<int> items) =>
-    PaginatedResponse(pageNumber: number, pageSize: 2, totalPages: 2, totalRecords: 4, data: items);
+PaginatedResponse<int> _page(int number, List<int> items) => PaginatedResponse(
+  pageNumber: number,
+  pageSize: 2,
+  totalPages: 2,
+  totalRecords: 4,
+  data: items,
+);
 
 ProviderContainer _container(_Fetch fetch) {
-  final container = ProviderContainer(overrides: [_fetchProvider.overrideWithValue(fetch)]);
+  final container = ProviderContainer(
+    overrides: [_fetchProvider.overrideWithValue(fetch)],
+  );
   addTearDown(container.dispose);
-  container.listen(_numbersProvider, (_, _) {}); // keeps the autoDispose provider alive
+  container.listen(
+    _numbersProvider,
+    (_, _) {},
+  ); // keeps the autoDispose provider alive
   return container;
 }
 
 void main() {
   test('loads the first page, then appends the second', () async {
-    final container = _container((page) async => page == 1 ? _page(1, [1, 2]) : _page(2, [3, 4]));
+    final container = _container(
+      (page) async => page == 1 ? _page(1, [1, 2]) : _page(2, [3, 4]),
+    );
 
     final first = await container.read(_numbersProvider.future);
     expect(first.items, [1, 2]);
@@ -68,7 +82,13 @@ void main() {
     var calls = 0;
     final container = _container((page) async {
       calls++;
-      return PaginatedResponse(pageNumber: 1, pageSize: 2, totalPages: 1, totalRecords: 1, data: [1]);
+      return PaginatedResponse(
+        pageNumber: 1,
+        pageSize: 2,
+        totalPages: 1,
+        totalRecords: 1,
+        data: [1],
+      );
     });
     await container.read(_numbersProvider.future);
     await container.read(_numbersProvider.notifier).loadMore();

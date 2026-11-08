@@ -19,7 +19,9 @@ class InfoPanel extends StatelessWidget {
         children: [
           Text(
             title,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: AppSpacing.s2),
           child,

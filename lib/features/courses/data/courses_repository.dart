@@ -18,7 +18,9 @@ class CoursesRepository {
     return guardApi(() async {
       final response = await _dio.get<Map<String, dynamic>>('/Course/simple');
       final items = response.data?['data'] as List<dynamic>? ?? const [];
-      return items.map((item) => CourseOption.fromJson(item as Map<String, dynamic>)).toList();
+      return items
+          .map((item) => CourseOption.fromJson(item as Map<String, dynamic>))
+          .toList();
     });
   }
 }

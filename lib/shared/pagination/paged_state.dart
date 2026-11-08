@@ -35,7 +35,9 @@ class PagedState<T> {
       totalPages: totalPages ?? this.totalPages,
       totalRecords: totalRecords ?? this.totalRecords,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      loadMoreError: clearLoadMoreError ? null : (loadMoreError ?? this.loadMoreError),
+      loadMoreError: clearLoadMoreError
+          ? null
+          : (loadMoreError ?? this.loadMoreError),
     );
   }
 }

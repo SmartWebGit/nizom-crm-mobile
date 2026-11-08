@@ -7,7 +7,11 @@ enum StatusTone { success, warning, error, info, neutral }
 /// Small status pill: tinted background, text in the status color (works on the card surface in
 /// both themes; a filled `secondary` pill would vanish in dark mode, see DESIGN.md).
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral});
+  const StatusBadge({
+    super.key,
+    required this.label,
+    this.tone = StatusTone.neutral,
+  });
 
   final String label;
   final StatusTone tone;
@@ -25,7 +29,10 @@ class StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2, vertical: AppSpacing.s1),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s2,
+        vertical: AppSpacing.s1,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: AppRadius.mdBorder,
@@ -33,7 +40,8 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

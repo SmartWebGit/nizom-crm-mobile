@@ -21,17 +21,24 @@ class GroupStudentsPanel extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: '${group.currentStudentsCount}', style: theme.textTheme.headlineSmall),
+                TextSpan(
+                  text: '${group.currentStudentsCount}',
+                  style: theme.textTheme.headlineSmall,
+                ),
                 TextSpan(
                   text: ' / ${capacity ?? '—'}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
           Text(
             group.classroom?.name ?? l10n.groupNoClassroom,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

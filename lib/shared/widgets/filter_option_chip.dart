@@ -40,7 +40,8 @@ class FilterOptionChip<T> extends StatelessWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (sheetContext) => _OptionSheet<T>(title: title, value: value, options: options),
+      builder: (sheetContext) =>
+          _OptionSheet<T>(title: title, value: value, options: options),
     );
     if (result != null) onChanged(result.value);
   }
@@ -56,7 +57,11 @@ class FilterOptionChip<T> extends StatelessWidget {
       label: title,
       child: Material(
         color: active ? scheme.secondaryContainer : Colors.transparent,
-        shape: StadiumBorder(side: BorderSide(color: active ? Colors.transparent : scheme.outlineVariant)),
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: active ? Colors.transparent : scheme.outlineVariant,
+          ),
+        ),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () => _open(context),
@@ -72,7 +77,9 @@ class FilterOptionChip<T> extends StatelessWidget {
                       selected ?? title,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: active ? scheme.onSecondaryContainer : scheme.onSurface,
+                        color: active
+                            ? scheme.onSecondaryContainer
+                            : scheme.onSurface,
                       ),
                     ),
                   ),
@@ -80,7 +87,9 @@ class FilterOptionChip<T> extends StatelessWidget {
                   Icon(
                     Icons.keyboard_arrow_down,
                     size: 18,
-                    color: active ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
+                    color: active
+                        ? scheme.onSecondaryContainer
+                        : scheme.onSurfaceVariant,
                   ),
                 ],
               ),
@@ -99,7 +108,11 @@ class _Choice<T> {
 }
 
 class _OptionSheet<T> extends StatelessWidget {
-  const _OptionSheet({required this.title, required this.value, required this.options});
+  const _OptionSheet({
+    required this.title,
+    required this.value,
+    required this.options,
+  });
 
   final String title;
   final T? value;
@@ -119,15 +132,25 @@ class _OptionSheet<T> extends StatelessWidget {
 
     return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.s4, 0, AppSpacing.s4, AppSpacing.s2),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s4,
+                0,
+                AppSpacing.s4,
+                AppSpacing.s2,
+              ),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
             ),
             Flexible(

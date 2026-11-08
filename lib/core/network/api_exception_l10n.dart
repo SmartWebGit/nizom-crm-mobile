@@ -7,7 +7,11 @@ extension ApiExceptionMessage on ApiException {
   /// the text is picked by error kind in the user's language.
   String message(AppLocalizations l10n) {
     final server = serverMessage;
-    if (server != null && server.isNotEmpty && kind != ApiErrorKind.noConnection) return server;
+    if (server != null &&
+        server.isNotEmpty &&
+        kind != ApiErrorKind.noConnection) {
+      return server;
+    }
     return switch (kind) {
       ApiErrorKind.noConnection => l10n.errorNoConnection,
       ApiErrorKind.badRequest => l10n.errorBadRequest,

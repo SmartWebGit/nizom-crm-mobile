@@ -26,7 +26,12 @@ class ModulePlaceholderScreen extends StatelessWidget {
             child: Text(title, style: Theme.of(context).textTheme.titleLarge),
           ),
         ),
-        Expanded(child: EmptyState(message: l10n.comingSoon, icon: Icons.construction_outlined)),
+        Expanded(
+          child: EmptyState(
+            message: l10n.comingSoon,
+            icon: Icons.construction_outlined,
+          ),
+        ),
       ],
     );
   }

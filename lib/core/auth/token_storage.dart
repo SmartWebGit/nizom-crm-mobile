@@ -6,7 +6,8 @@ final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
 /// The JWT lives in the platform keystore (Android Keystore / iOS Keychain), never in
 /// SharedPreferences. Kept in memory after the first read: the interceptor asks on every request.
 class TokenStorage {
-  TokenStorage({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
+  TokenStorage({FlutterSecureStorage? storage})
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'auth_token';
 

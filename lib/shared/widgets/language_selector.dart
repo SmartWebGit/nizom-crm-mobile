@@ -14,7 +14,10 @@ class LanguageSelector extends ConsumerWidget {
       showSelectedIcon: false,
       segments: [
         for (final locale in AppLocales.supported)
-          ButtonSegment(value: locale.languageCode, label: Text(locale.languageCode.toUpperCase())),
+          ButtonSegment(
+            value: locale.languageCode,
+            label: Text(locale.languageCode.toUpperCase()),
+          ),
       ],
       selected: {current.languageCode},
       onSelectionChanged: (selection) {

@@ -45,7 +45,11 @@ class AppShell extends ConsumerWidget {
         onSelected: (index) => context.go(modules[index].path),
         items: [
           for (final module in modules)
-            FloatingNavItem(icon: module.icon, selectedIcon: module.selectedIcon, label: module.label(l10n)),
+            FloatingNavItem(
+              icon: module.icon,
+              selectedIcon: module.selectedIcon,
+              label: module.label(l10n),
+            ),
         ],
       ),
     );

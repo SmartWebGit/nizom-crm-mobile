@@ -17,9 +17,15 @@ abstract final class AppLocales {
   /// MaterialLocalizations found" in `tg`. Our own texts still come from `app_tg.arb`.
   static final List<LocalizationsDelegate<dynamic>> delegates = [
     AppLocalizations.delegate,
-    _TajikFallbackDelegate<MaterialLocalizations>(GlobalMaterialLocalizations.delegate),
-    _TajikFallbackDelegate<CupertinoLocalizations>(GlobalCupertinoLocalizations.delegate),
-    _TajikFallbackDelegate<WidgetsLocalizations>(GlobalWidgetsLocalizations.delegate),
+    _TajikFallbackDelegate<MaterialLocalizations>(
+      GlobalMaterialLocalizations.delegate,
+    ),
+    _TajikFallbackDelegate<CupertinoLocalizations>(
+      GlobalCupertinoLocalizations.delegate,
+    ),
+    _TajikFallbackDelegate<WidgetsLocalizations>(
+      GlobalWidgetsLocalizations.delegate,
+    ),
   ];
 }
 
@@ -32,10 +38,12 @@ class _TajikFallbackDelegate<T> extends LocalizationsDelegate<T> {
   static bool _isTajik(Locale locale) => locale.languageCode == 'tg';
 
   @override
-  bool isSupported(Locale locale) => _isTajik(locale) || _base.isSupported(locale);
+  bool isSupported(Locale locale) =>
+      _isTajik(locale) || _base.isSupported(locale);
 
   @override
-  Future<T> load(Locale locale) => _base.load(_isTajik(locale) ? AppLocales.ru : locale);
+  Future<T> load(Locale locale) =>
+      _base.load(_isTajik(locale) ? AppLocales.ru : locale);
 
   @override
   bool shouldReload(LocalizationsDelegate<T> old) => false;
@@ -44,5 +52,6 @@ class _TajikFallbackDelegate<T> extends LocalizationsDelegate<T> {
 extension AppLocalizationsContext on BuildContext {
   /// Our own strings. `Localizations.of` is used directly so this works whatever the generator's
   /// `nullable-getter` default is.
-  AppLocalizations get l10n => Localizations.of<AppLocalizations>(this, AppLocalizations)!;
+  AppLocalizations get l10n =>
+      Localizations.of<AppLocalizations>(this, AppLocalizations)!;
 }

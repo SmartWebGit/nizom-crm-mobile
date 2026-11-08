@@ -64,7 +64,10 @@ class PagedListView<T> extends StatelessWidget {
             )
           : NotificationListener<ScrollNotification>(
               onNotification: (notification) {
-                if (notification is ScrollUpdateNotification && _nearEnd(notification)) onLoadMore();
+                if (notification is ScrollUpdateNotification &&
+                    _nearEnd(notification)) {
+                  onLoadMore();
+                }
                 return false;
               },
               child: AnimatedOpacity(
@@ -76,7 +79,9 @@ class PagedListView<T> extends StatelessWidget {
                   itemCount: data.items.length + 1,
                   separatorBuilder: (_, _) => SizedBox(height: separatorHeight),
                   itemBuilder: (context, index) {
-                    if (index < data.items.length) return itemBuilder(context, data.items[index]);
+                    if (index < data.items.length) {
+                      return itemBuilder(context, data.items[index]);
+                    }
                     return _Footer(data: data, onRetry: onLoadMore);
                   },
                 ),
@@ -109,7 +114,13 @@ class _Footer extends StatelessWidget {
     if (data.isLoadingMore) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.s4),
-        child: Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
       );
     }
     return const SizedBox.shrink();

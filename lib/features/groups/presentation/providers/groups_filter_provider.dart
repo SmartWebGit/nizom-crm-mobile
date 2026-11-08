@@ -14,16 +14,27 @@ class GroupsFilterController extends AutoDisposeNotifier<GroupsFilter> {
   @override
   GroupsFilter build() => const GroupsFilter();
 
-  void setSearch(String value) => state = GroupsFilter(search: value, status: state.status, courseId: state.courseId);
+  void setSearch(String value) => state = GroupsFilter(
+    search: value,
+    status: state.status,
+    courseId: state.courseId,
+  );
 
   // Not `copyWith`: a copyWith cannot set a field back to null ("All").
-  void setStatus(GroupStatus? value) =>
-      state = GroupsFilter(search: state.search, status: value, courseId: state.courseId);
+  void setStatus(GroupStatus? value) => state = GroupsFilter(
+    search: state.search,
+    status: value,
+    courseId: state.courseId,
+  );
 
-  void setCourse(int? value) =>
-      state = GroupsFilter(search: state.search, status: state.status, courseId: value);
+  void setCourse(int? value) => state = GroupsFilter(
+    search: state.search,
+    status: state.status,
+    courseId: value,
+  );
 }
 
-final groupsFilterProvider = NotifierProvider.autoDispose<GroupsFilterController, GroupsFilter>(
-  GroupsFilterController.new,
-);
+final groupsFilterProvider =
+    NotifierProvider.autoDispose<GroupsFilterController, GroupsFilter>(
+      GroupsFilterController.new,
+    );

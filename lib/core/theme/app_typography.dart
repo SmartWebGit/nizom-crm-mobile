@@ -14,7 +14,11 @@ abstract final class AppTypography {
       fontFeatures: [FontFeature.tabularFigures()],
     ),
     // title: screen title
-    titleLarge: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: -0.5),
+    titleLarge: TextStyle(
+      fontSize: 24,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.5,
+    ),
     // section: block title
     titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
     bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),

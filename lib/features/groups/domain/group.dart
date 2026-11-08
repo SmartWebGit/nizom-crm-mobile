@@ -17,7 +17,11 @@ class GroupMentor {
 }
 
 class GroupClassroom {
-  const GroupClassroom({required this.id, required this.name, required this.capacity});
+  const GroupClassroom({
+    required this.id,
+    required this.name,
+    required this.capacity,
+  });
 
   factory GroupClassroom.fromJson(Map<String, dynamic> json) => GroupClassroom(
     id: (json['id'] as num?)?.toInt() ?? 0,
@@ -68,14 +72,19 @@ class Group {
       mentor: mentor is Map<String, dynamic>
           ? GroupMentor.fromJson(mentor)
           : const GroupMentor(id: 0, fullName: ''),
-      courseName: course is Map<String, dynamic> ? course['courseName'] as String? : null,
+      courseName: course is Map<String, dynamic>
+          ? course['courseName'] as String?
+          : null,
       isCluster: json['isCluster'] as bool? ?? false,
       clusterGroupName: json['clusterGroupName'] as String?,
       imageUrl: Env.fileUrl(_nonEmpty(json['imagePath'])),
       currentWeek: (json['currentWeek'] as num?)?.toInt() ?? 0,
       totalWeeks: (json['totalWeeks'] as num?)?.toInt() ?? 0,
-      currentStudentsCount: (json['currentStudentsCount'] as num?)?.toInt() ?? 0,
-      classroom: classroom is Map<String, dynamic> ? GroupClassroom.fromJson(classroom) : null,
+      currentStudentsCount:
+          (json['currentStudentsCount'] as num?)?.toInt() ?? 0,
+      classroom: classroom is Map<String, dynamic>
+          ? GroupClassroom.fromJson(classroom)
+          : null,
       lessonDays: Weekday.parseList(json['lessonDays'] as String?),
       lessonStartTime: _shortTime(json['lessonStartTime']),
       lessonEndTime: _shortTime(json['lessonEndTime']),
@@ -110,7 +119,8 @@ class Group {
   String get timeRange => '$lessonStartTime — $lessonEndTime';
 
   /// 0..1; 0 when the course length is unknown.
-  double get progress => totalWeeks <= 0 ? 0 : (currentWeek / totalWeeks).clamp(0.0, 1.0);
+  double get progress =>
+      totalWeeks <= 0 ? 0 : (currentWeek / totalWeeks).clamp(0.0, 1.0);
 
   int get progressPercent => (progress * 100).round();
 }

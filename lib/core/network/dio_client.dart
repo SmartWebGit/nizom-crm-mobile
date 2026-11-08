@@ -25,7 +25,8 @@ final dioProvider = Provider<Dio>((ref) {
     AuthInterceptor(
       readToken: () => ref.read(tokenStorageProvider).read(),
       // Looked up lazily: the auth controller itself needs this client to log in.
-      onUnauthorized: () => ref.read(authControllerProvider.notifier).handleUnauthorized(),
+      onUnauthorized: () =>
+          ref.read(authControllerProvider.notifier).handleUnauthorized(),
     ),
   );
   return dio;

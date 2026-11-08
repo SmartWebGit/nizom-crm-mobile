@@ -58,8 +58,14 @@ AuthSession? parseJwt(String token) {
       token: token,
       expiresAt: expiresAt,
       user: AuthUser(
-        id: _firstString(claims['UserId']) ?? _firstString(claims['nameid']) ?? '',
-        fullName: _firstString(claims['Fullname']) ?? _firstString(claims['name']) ?? '',
+        id:
+            _firstString(claims['UserId']) ??
+            _firstString(claims['nameid']) ??
+            '',
+        fullName:
+            _firstString(claims['Fullname']) ??
+            _firstString(claims['name']) ??
+            '',
         role: role,
         email: _firstString(claims['email']),
         centerId: _firstString(claims['CenterId']),

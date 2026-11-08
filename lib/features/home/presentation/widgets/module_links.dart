@@ -17,7 +17,10 @@ class ModuleLinks extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final modules = visibleModules(role)
-        .where((module) => module.path != AppRoutes.home && module.path != AppRoutes.profile)
+        .where(
+          (module) =>
+              module.path != AppRoutes.home && module.path != AppRoutes.profile,
+        )
         .toList();
 
     if (modules.isEmpty) {
@@ -41,9 +44,16 @@ class ModuleLinks extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(module.icon, size: 32, color: Theme.of(context).colorScheme.primary),
+                Icon(
+                  module.icon,
+                  size: 32,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(height: AppSpacing.s2),
-                Text(module.label(l10n), style: Theme.of(context).textTheme.labelLarge),
+                Text(
+                  module.label(l10n),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
               ],
             ),
           ),

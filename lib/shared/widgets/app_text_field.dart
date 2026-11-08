@@ -66,11 +66,18 @@ class _AppTextFieldState extends State<AppTextField> {
         prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: widget.obscure
             ? IconButton(
-                icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                icon: Icon(
+                  _hidden
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
                 onPressed: () => setState(() => _hidden = !_hidden),
               )
             : null,
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4, vertical: AppSpacing.s4),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s4,
+          vertical: AppSpacing.s4,
+        ),
         border: _border(inputBorder),
         enabledBorder: _border(inputBorder),
         disabledBorder: _border(scheme.outlineVariant),

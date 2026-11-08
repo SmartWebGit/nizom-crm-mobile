@@ -53,7 +53,9 @@ class _Fallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final letter = text.trim().isEmpty ? '' : text.trim().substring(0, 1).toUpperCase();
+    final letter = text.trim().isEmpty
+        ? ''
+        : text.trim().substring(0, 1).toUpperCase();
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(

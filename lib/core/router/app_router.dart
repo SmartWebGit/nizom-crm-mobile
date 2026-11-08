@@ -40,15 +40,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         return location == AppRoutes.login ? null : AppRoutes.login;
       }
 
-      if (location == AppRoutes.login || location == AppRoutes.splash) return AppRoutes.home;
-      if (!canAccessPath(session.user.role, location)) return AppRoutes.home;
+      if (location == AppRoutes.login || location == AppRoutes.splash) {
+        return AppRoutes.home;
+      }
+      if (!canAccessPath(session.user.role, location)) {
+        return AppRoutes.home;
+      }
       return null;
     },
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       ShellRoute(
-        builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
+        builder: (context, state, child) =>
+            AppShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
           GoRoute(
@@ -58,15 +63,21 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':id',
                 parentNavigatorKey: _rootNavigatorKey,
-                builder: (_, state) => GroupDetailScreen(groupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0),
+                builder: (_, state) => GroupDetailScreen(
+                  groupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                ),
               ),
             ],
           ),
           GoRoute(
             path: AppRoutes.students,
-            builder: (_, _) => const ModulePlaceholderScreen(moduleKey: ModuleKey.students),
+            builder: (_, _) =>
+                const ModulePlaceholderScreen(moduleKey: ModuleKey.students),
           ),
-          GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfileScreen()),
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (_, _) => const ProfileScreen(),
+          ),
         ],
       ),
     ],

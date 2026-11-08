@@ -6,12 +6,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Overridden in `main()` after `SharedPreferences.getInstance()`, so settings are readable
 /// synchronously and the first frame already has the saved language and theme.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPreferencesProvider must be overridden in main()'),
+  (ref) => throw UnimplementedError(
+    'sharedPreferencesProvider must be overridden in main()',
+  ),
 );
 
-final localeProvider = NotifierProvider<LocaleController, Locale>(LocaleController.new);
+final localeProvider = NotifierProvider<LocaleController, Locale>(
+  LocaleController.new,
+);
 
-final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
+  ThemeModeController.new,
+);
 
 /// App language, saved on the device. Not sensitive, so SharedPreferences (tokens never go there).
 class LocaleController extends Notifier<Locale> {
@@ -28,7 +34,9 @@ class LocaleController extends Notifier<Locale> {
 
   Future<void> setLocale(Locale locale) async {
     state = locale;
-    await ref.read(sharedPreferencesProvider).setString(_key, locale.languageCode);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(_key, locale.languageCode);
   }
 }
 

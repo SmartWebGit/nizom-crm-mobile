@@ -22,8 +22,18 @@ class GroupPeriodCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: InfoItem(label: l10n.groupStartDate, value: formatDate(group.startDate))),
-              Expanded(child: InfoItem(label: l10n.groupEndDate, value: formatDate(group.endDate))),
+              Expanded(
+                child: InfoItem(
+                  label: l10n.groupStartDate,
+                  value: formatDate(group.startDate),
+                ),
+              ),
+              Expanded(
+                child: InfoItem(
+                  label: l10n.groupEndDate,
+                  value: formatDate(group.endDate),
+                ),
+              ),
             ],
           ),
           if (description != null) ...[

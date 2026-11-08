@@ -16,9 +16,17 @@ class ProfileHeader extends StatelessWidget {
     final role = profile.role;
     return Column(
       children: [
-        UserAvatar(name: profile.fullName, imageUrl: profile.imageUrl, radius: 44),
+        UserAvatar(
+          name: profile.fullName,
+          imageUrl: profile.imageUrl,
+          radius: 44,
+        ),
         const SizedBox(height: AppSpacing.s3),
-        Text(profile.fullName, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+        Text(
+          profile.fullName,
+          style: Theme.of(context).textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
         if (role != null) ...[
           const SizedBox(height: AppSpacing.s2),
           StatusBadge(label: role.label(context.l10n), tone: StatusTone.info),

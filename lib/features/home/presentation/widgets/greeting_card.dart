@@ -19,17 +19,27 @@ class GreetingCard extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          UserAvatar(name: user.fullName, imageUrl: Env.fileUrl(user.picturePath), radius: 28),
+          UserAvatar(
+            name: user.fullName,
+            imageUrl: Env.fileUrl(user.picturePath),
+            radius: 28,
+          ),
           const SizedBox(width: AppSpacing.s4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(user.fullName, style: theme.textTheme.titleMedium, overflow: TextOverflow.ellipsis),
+                Text(
+                  user.fullName,
+                  style: theme.textTheme.titleMedium,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: AppSpacing.s1),
                 Text(
                   user.role.label(context.l10n),
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

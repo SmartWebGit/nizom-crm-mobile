@@ -15,26 +15,39 @@ class GroupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final subtitle = group.isCluster ? context.l10n.groupClusterSubgroup : group.courseName;
+    final subtitle = group.isCluster
+        ? context.l10n.groupClusterSubgroup
+        : group.courseName;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AspectRatio(
           aspectRatio: 16 / 9,
-          child: AppNetworkImage(url: group.imageUrl, fallbackText: group.name, borderRadius: AppRadius.lgBorder),
+          child: AppNetworkImage(
+            url: group.imageUrl,
+            fallbackText: group.name,
+            borderRadius: AppRadius.lgBorder,
+          ),
         ),
         const SizedBox(height: AppSpacing.s4),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: Text(group.name, style: theme.textTheme.titleLarge)),
+            Expanded(
+              child: Text(group.name, style: theme.textTheme.titleLarge),
+            ),
             const SizedBox(width: AppSpacing.s2),
             GroupStatusBadge(status: group.status),
           ],
         ),
         if (subtitle != null) ...[
           const SizedBox(height: AppSpacing.s1),
-          Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            subtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ],
     );

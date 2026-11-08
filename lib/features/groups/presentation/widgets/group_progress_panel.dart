@@ -21,10 +21,15 @@ class GroupProgressPanel extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: '${group.currentWeek}', style: theme.textTheme.headlineSmall),
+                TextSpan(
+                  text: '${group.currentWeek}',
+                  style: theme.textTheme.headlineSmall,
+                ),
                 TextSpan(
                   text: ' / ${group.totalWeeks} ${l10n.groupWeeksUnit}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -37,7 +42,9 @@ class GroupProgressPanel extends StatelessWidget {
           const SizedBox(height: AppSpacing.s1),
           Text(
             l10n.groupProgressPercent(group.progressPercent),
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

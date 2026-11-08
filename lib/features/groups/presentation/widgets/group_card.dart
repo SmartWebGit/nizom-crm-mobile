@@ -20,8 +20,12 @@ class GroupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final subtitle = group.isCluster ? l10n.groupClusterSubgroup : group.courseName;
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final subtitle = group.isCluster
+        ? l10n.groupClusterSubgroup
+        : group.courseName;
     final capacity = group.classroom?.capacity;
 
     return AppCard(
@@ -45,7 +49,13 @@ class GroupCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (subtitle != null) Text(subtitle, style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    if (subtitle != null)
+                      Text(
+                        subtitle,
+                        style: muted,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     Text(
                       group.name,
                       style: theme.textTheme.titleMedium,
@@ -53,7 +63,12 @@ class GroupCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: AppSpacing.s1),
-                    Text(group.mentor.fullName, style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      group.mentor.fullName,
+                      style: muted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -66,11 +81,19 @@ class GroupCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s3),
           Row(
             children: [
-              Icon(Icons.schedule, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.schedule,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: AppSpacing.s1),
               Text(group.timeRange, style: muted),
               const Spacer(),
-              Icon(Icons.meeting_room_outlined, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.meeting_room_outlined,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: AppSpacing.s1),
               Flexible(
                 child: Text(
@@ -81,9 +104,16 @@ class GroupCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.s3),
-              Icon(Icons.people_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.people_outline,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: AppSpacing.s1),
-              Text('${group.currentStudentsCount} / ${capacity ?? '—'}', style: muted),
+              Text(
+                '${group.currentStudentsCount} / ${capacity ?? '—'}',
+                style: muted,
+              ),
             ],
           ),
         ],

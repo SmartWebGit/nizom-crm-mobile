@@ -22,9 +22,14 @@ class WeekdayChips extends StatelessWidget {
         for (final day in Weekday.values)
           Container(
             constraints: const BoxConstraints(minWidth: 28),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1 + 2, vertical: AppSpacing.s1),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s1 + 2,
+              vertical: AppSpacing.s1,
+            ),
             decoration: BoxDecoration(
-              color: activeDays.contains(day) ? scheme.primary : context.appColors.muted,
+              color: activeDays.contains(day)
+                  ? scheme.primary
+                  : context.appColors.muted,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Text(
@@ -32,7 +37,9 @@ class WeekdayChips extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textStyle?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: activeDays.contains(day) ? scheme.onPrimary : scheme.onSurfaceVariant,
+                color: activeDays.contains(day)
+                    ? scheme.onPrimary
+                    : scheme.onSurfaceVariant,
               ),
             ),
           ),

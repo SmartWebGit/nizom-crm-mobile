@@ -14,9 +14,21 @@ class ThemeModeSelector extends ConsumerWidget {
     return SegmentedButton<ThemeMode>(
       showSelectedIcon: false,
       segments: [
-        ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(l10n.themeLight)),
-        ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(l10n.themeDark)),
-        ButtonSegment(value: ThemeMode.system, icon: const Icon(Icons.brightness_auto_outlined), label: Text(l10n.themeSystem)),
+        ButtonSegment(
+          value: ThemeMode.light,
+          icon: const Icon(Icons.light_mode_outlined),
+          label: Text(l10n.themeLight),
+        ),
+        ButtonSegment(
+          value: ThemeMode.dark,
+          icon: const Icon(Icons.dark_mode_outlined),
+          label: Text(l10n.themeDark),
+        ),
+        ButtonSegment(
+          value: ThemeMode.system,
+          icon: const Icon(Icons.brightness_auto_outlined),
+          label: Text(l10n.themeSystem),
+        ),
       ],
       selected: {current},
       onSelectionChanged: (selection) {

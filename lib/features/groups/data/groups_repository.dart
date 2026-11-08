@@ -50,7 +50,10 @@ class GroupsRepository {
       final response = await _dio.get<Map<String, dynamic>>('/Group/$id');
       final body = response.data;
       if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return ApiResponse<Group>.fromJson(body, (data) => Group.fromJson(data as Map<String, dynamic>)).data;
+      return ApiResponse<Group>.fromJson(
+        body,
+        (data) => Group.fromJson(data as Map<String, dynamic>),
+      ).data;
     });
   }
 }

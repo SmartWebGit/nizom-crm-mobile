@@ -33,6 +33,7 @@ class GroupsListNotifier extends PagedNotifier<Group> {
   }
 }
 
-final groupsListProvider = AsyncNotifierProvider.autoDispose<GroupsListNotifier, PagedState<Group>>(
-  GroupsListNotifier.new,
-);
+final groupsListProvider =
+    AsyncNotifierProvider.autoDispose<GroupsListNotifier, PagedState<Group>>(
+      GroupsListNotifier.new,
+    );

@@ -69,7 +69,11 @@ abstract final class AppTheme {
       textTheme: AppTypography.textTheme,
       scaffoldBackgroundColor: scheme.surface,
       extensions: <ThemeExtension<dynamic>>[colors],
-      dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1, thickness: 1),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        space: 1,
+        thickness: 1,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
@@ -77,7 +81,9 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(color: scheme.onSurface),
+        titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(
+          color: scheme.onSurface,
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
@@ -85,12 +91,16 @@ abstract final class AppTheme {
         indicatorColor: scheme.secondaryContainer,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => labelStyle.copyWith(
-            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? scheme.primary : scheme.onSurfaceVariant,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
           ),
         ),
       ),

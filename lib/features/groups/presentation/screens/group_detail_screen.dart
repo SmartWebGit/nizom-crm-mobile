@@ -36,9 +36,15 @@ class GroupDetailScreen extends ConsumerWidget {
             children: [
               GroupHeader(group: data),
               const SizedBox(height: AppSpacing.s4),
-              _PanelRow(left: GroupProgressPanel(group: data), right: GroupSchedulePanel(group: data)),
+              _PanelRow(
+                left: GroupProgressPanel(group: data),
+                right: GroupSchedulePanel(group: data),
+              ),
               const SizedBox(height: AppSpacing.s3),
-              _PanelRow(left: GroupStudentsPanel(group: data), right: GroupMentorPanel(group: data)),
+              _PanelRow(
+                left: GroupStudentsPanel(group: data),
+                right: GroupMentorPanel(group: data),
+              ),
               const SizedBox(height: AppSpacing.s3),
               GroupPeriodCard(group: data),
             ],

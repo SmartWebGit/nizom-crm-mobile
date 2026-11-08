@@ -9,7 +9,10 @@ class AuthInterceptor extends Interceptor {
   final void Function() _onUnauthorized;
 
   @override
-  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     final token = await _readToken();
     if (token != null) options.headers['Authorization'] = 'Bearer $token';
     handler.next(options);

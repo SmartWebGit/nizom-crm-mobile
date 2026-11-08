@@ -23,10 +23,17 @@ class AuthRepository {
         data: {'username': username, 'password': password},
       );
       final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
+      if (body == null) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
 
-      final token = ApiResponse<String?>.fromJson(body, (data) => data as String?).data;
-      if (token == null || token.isEmpty) throw const ApiException(kind: ApiErrorKind.unknown);
+      final token = ApiResponse<String?>.fromJson(
+        body,
+        (data) => data as String?,
+      ).data;
+      if (token == null || token.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
       return token;
     });
   }

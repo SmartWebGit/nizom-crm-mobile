@@ -16,7 +16,9 @@ Future<void> main() async {
           body: Center(
             child: Padding(
               padding: EdgeInsets.all(24),
-              child: Text('API_URL is not set.\nRun with --dart-define=API_URL=<server url>'),
+              child: Text(
+                'API_URL is not set.\nRun with --dart-define=API_URL=<server url>',
+              ),
             ),
           ),
         ),

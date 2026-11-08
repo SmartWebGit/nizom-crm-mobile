@@ -49,7 +49,9 @@ final List<AppModule> appModules = [
     selectedIcon: Icons.groups,
     label: (l10n) => l10n.navGroups,
     isVisibleFor: (role) =>
-        can(role, AppAction.groupsView) || role == Role.mentor || role == Role.student,
+        can(role, AppAction.groupsView) ||
+        role == Role.mentor ||
+        role == Role.student,
   ),
   AppModule(
     path: AppRoutes.students,

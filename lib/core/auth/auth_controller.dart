@@ -8,14 +8,17 @@ import 'token_storage.dart';
 
 /// `AsyncLoading` while the saved token is being read at start-up, then the session or `null`
 /// (signed out). The router redirects on this value.
-final authControllerProvider = AsyncNotifierProvider<AuthController, AuthSession?>(AuthController.new);
+final authControllerProvider =
+    AsyncNotifierProvider<AuthController, AuthSession?>(AuthController.new);
 
 /// Shortcuts so widgets do not unwrap the `AsyncValue` themselves.
 final currentUserProvider = Provider<AuthUser?>(
   (ref) => ref.watch(authControllerProvider).valueOrNull?.user,
 );
 
-final currentRoleProvider = Provider<Role?>((ref) => ref.watch(currentUserProvider)?.role);
+final currentRoleProvider = Provider<Role?>(
+  (ref) => ref.watch(currentUserProvider)?.role,
+);
 
 class AuthController extends AsyncNotifier<AuthSession?> {
   @override
@@ -34,8 +37,13 @@ class AuthController extends AsyncNotifier<AuthSession?> {
 
   /// Throws [ApiException] on a wrong password, a locked account, no network, etc.; the login
   /// screen shows it. On success the state changes and the router moves on by itself.
-  Future<void> login({required String username, required String password}) async {
-    final token = await ref.read(authRepositoryProvider).login(username: username, password: password);
+  Future<void> login({
+    required String username,
+    required String password,
+  }) async {
+    final token = await ref
+        .read(authRepositoryProvider)
+        .login(username: username, password: password);
 
     final session = parseJwt(token);
     if (session == null || session.isExpired) {

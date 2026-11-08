@@ -38,10 +38,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authControllerProvider.notifier).login(
-        username: _username.text.trim(),
-        password: _password.text,
-      );
+      await ref
+          .read(authControllerProvider.notifier)
+          .login(username: _username.text.trim(), password: _password.text);
       // Success: the router sees the new session and leaves this screen by itself.
     } catch (error) {
       if (mounted) setState(() => _error = errorMessage(l10n, error));
@@ -77,7 +76,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Align(alignment: Alignment.centerRight, child: LanguageSelector()),
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: LanguageSelector(),
+                      ),
                       const SizedBox(height: AppSpacing.s6),
                       const AuthBrandHeader(),
                       const SizedBox(height: AppSpacing.s6),
@@ -89,7 +91,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
                         validator: (value) =>
-                            (value == null || value.trim().isEmpty) ? l10n.validationUsernameRequired : null,
+                            (value == null || value.trim().isEmpty)
+                            ? l10n.validationUsernameRequired
+                            : null,
                       ),
                       const SizedBox(height: AppSpacing.s4),
                       AppTextField(
@@ -101,19 +105,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
                         onSubmitted: (_) => _submit(),
-                        validator: (value) =>
-                            (value == null || value.isEmpty) ? l10n.validationPasswordRequired : null,
+                        validator: (value) => (value == null || value.isEmpty)
+                            ? l10n.validationPasswordRequired
+                            : null,
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: AppSpacing.s4),
                         Text(
                           _error!,
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.error,
+                          ),
                         ),
                       ],
                       const SizedBox(height: AppSpacing.s5),
-                      AppButton(label: l10n.authSignIn, loading: _submitting, onPressed: _submit),
+                      AppButton(
+                        label: l10n.authSignIn,
+                        loading: _submitting,
+                        onPressed: _submit,
+                      ),
                     ],
                   ),
                 ),

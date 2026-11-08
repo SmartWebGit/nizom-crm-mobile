@@ -3,7 +3,10 @@ import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
 
-Map<String, dynamic> _json({Object? status = 0, Object? course = const {'id': 1, 'courseName': 'Flutter'}}) => {
+Map<String, dynamic> _json({
+  Object? status = 0,
+  Object? course = const {'id': 1, 'courseName': 'Flutter'},
+}) => {
   'id': 5,
   'name': 'FL-01',
   'description': '  ',
@@ -30,7 +33,11 @@ void main() {
     expect(group.status, GroupStatus.active);
     expect(group.courseName, 'Flutter');
     expect(group.mentor.fullName, 'Али Валиев');
-    expect(group.lessonDays, {Weekday.monday, Weekday.wednesday, Weekday.friday});
+    expect(group.lessonDays, {
+      Weekday.monday,
+      Weekday.wednesday,
+      Weekday.friday,
+    });
     expect(group.timeRange, '18:00 — 19:30');
     expect(group.endDate, DateTime(2026, 12, 1));
     expect(group.progressPercent, 25);

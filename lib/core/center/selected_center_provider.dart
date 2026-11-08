@@ -11,9 +11,10 @@ class SelectedCenterController extends Notifier<int?> {
   void select(int? centerId) => state = centerId;
 }
 
-final selectedCenterIdProvider = NotifierProvider<SelectedCenterController, int?>(
-  SelectedCenterController.new,
-);
+final selectedCenterIdProvider =
+    NotifierProvider<SelectedCenterController, int?>(
+      SelectedCenterController.new,
+    );
 
 /// The `CenterId` query parameter for list endpoints: the picked center for a SuperAdmin, `null`
 /// for every other role (the backend takes their center from the JWT). Same rule as the web's

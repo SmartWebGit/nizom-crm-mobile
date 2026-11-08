@@ -25,7 +25,10 @@ class GroupsFiltersBar extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-          child: SearchField(hint: l10n.groupsSearchHint, onChanged: controller.setSearch),
+          child: SearchField(
+            hint: l10n.groupsSearchHint,
+            onChanged: controller.setSearch,
+          ),
         ),
         const SizedBox(height: AppSpacing.s3),
         SizedBox(
@@ -47,7 +50,10 @@ class GroupsFiltersBar extends ConsumerWidget {
               FilterOptionChip<int>(
                 title: l10n.filterCourse,
                 value: filter.courseId,
-                options: [for (final course in courses) FilterOption(value: course.id, label: course.name)],
+                options: [
+                  for (final course in courses)
+                    FilterOption(value: course.id, label: course.name),
+                ],
                 onChanged: controller.setCourse,
               ),
             ],

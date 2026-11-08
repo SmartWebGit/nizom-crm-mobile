@@ -17,17 +17,26 @@ enum ApiErrorKind {
 
 /// Every failed request surfaces as this, so screens never see `DioException`.
 class ApiException implements Exception {
-  const ApiException({required this.kind, this.statusCode, this.code, this.serverMessage});
+  const ApiException({
+    required this.kind,
+    this.statusCode,
+    this.code,
+    this.serverMessage,
+  });
 
   /// Looks at the response the way the web's axios interceptor does.
   factory ApiException.fromDio(DioException error) {
     final response = error.response;
-    if (response == null) return const ApiException(kind: ApiErrorKind.noConnection);
+    if (response == null) {
+      return const ApiException(kind: ApiErrorKind.noConnection);
+    }
 
     final status = response.statusCode;
     final body = response.data;
     final code = body is Map ? body['code']?.toString() : null;
-    final message = body is Map ? (body['message'] ?? body['error'])?.toString() : null;
+    final message = body is Map
+        ? (body['message'] ?? body['error'])?.toString()
+        : null;
 
     final ApiErrorKind kind;
     if (status == 402 && code == 'SUBSCRIPTION_SUSPENDED') {
@@ -46,7 +55,12 @@ class ApiException implements Exception {
         _ => ApiErrorKind.unknown,
       };
     }
-    return ApiException(kind: kind, statusCode: status, code: code, serverMessage: message);
+    return ApiException(
+      kind: kind,
+      statusCode: status,
+      code: code,
+      serverMessage: message,
+    );
   }
 
   final ApiErrorKind kind;
