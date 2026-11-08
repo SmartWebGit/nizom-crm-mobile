@@ -34,8 +34,8 @@ class GroupsRepository {
           'pageSize': pageSize,
           if (name != null && name.isNotEmpty) 'Name': name,
           if (status != null) 'Status': status.value,
-          if (courseId != null) 'CourseId': courseId,
-          if (centerId != null) 'CenterId': centerId,
+          'CourseId': ?courseId,
+          'CenterId': ?centerId,
         },
       );
       final body = response.data;

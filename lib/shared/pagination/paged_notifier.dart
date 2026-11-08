@@ -18,7 +18,8 @@ import 'paged_state.dart';
 ///   Future<PaginatedResponse<Group>> fetchPage(int pageNumber, int pageSize) => ...;
 /// }
 /// ```
-abstract class PagedNotifier<T> extends AutoDisposeAsyncNotifier<PagedState<T>> {
+abstract class PagedNotifier<T>
+    extends AutoDisposeAsyncNotifier<PagedState<T>> {
   static const int defaultPageSize = 12;
 
   /// Bumped on every reload, so a slow "load more" for old filters is dropped instead of being
@@ -37,10 +38,14 @@ abstract class PagedNotifier<T> extends AutoDisposeAsyncNotifier<PagedState<T>> 
   /// loading or when there is no next page.
   Future<void> loadMore() async {
     final current = state.valueOrNull;
-    if (current == null || current.isLoadingMore || !current.hasNextPage) return;
+    if (current == null || current.isLoadingMore || !current.hasNextPage) {
+      return;
+    }
 
     final generation = _generation;
-    state = AsyncData(current.copyWith(isLoadingMore: true, clearLoadMoreError: true));
+    state = AsyncData(
+      current.copyWith(isLoadingMore: true, clearLoadMoreError: true),
+    );
     try {
       final page = await fetchPage(current.pageNumber + 1, defaultPageSize);
       if (generation != _generation) return;
@@ -51,11 +56,14 @@ abstract class PagedNotifier<T> extends AutoDisposeAsyncNotifier<PagedState<T>> 
           totalPages: page.totalPages,
           totalRecords: page.totalRecords,
           isLoadingMore: false,
+          clearLoadMoreError: true,
         ),
       );
     } catch (error) {
       if (generation != _generation) return;
-      state = AsyncData(current.copyWith(isLoadingMore: false, loadMoreError: error));
+      state = AsyncData(
+        current.copyWith(isLoadingMore: false, loadMoreError: error),
+      );
     }
   }
 
