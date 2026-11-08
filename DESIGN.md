@@ -76,20 +76,30 @@
 
 | Компонент | Что | Статус |
 |---|---|---|
-| AppButton (primary/secondary/text, loading, disabled) | кнопки | TODO |
-| AppTextField (label, error, obscure, prefix/suffix) | поля ввода | TODO |
-| AppSelect / AppDatePicker | выбор из списка, даты | TODO |
-| AppCard | базовая карточка | TODO |
-| StatusBadge | статус по enum-конфигу | TODO |
-| InfoItem | пара label/value для детальных экранов | TODO |
-| UserAvatar | аватар с fallback на инициалы | TODO |
-| EmptyState | пустой список с иконкой и текстом | TODO |
-| ErrorState (с кнопкой «Повторить») | ошибка загрузки | TODO |
-| SkeletonList / SkeletonDetail | загрузка | TODO |
-| AppBottomNav / role-based navigation | навигация по ролям | TODO |
-| ConfirmDialog (danger/warning/success/info) | подтверждения | TODO |
-| MetricCard / KpiRow | показатели | TODO |
-| SearchBar + FilterSheet | поиск и фильтры в списках | TODO |
+| AppButton (primary/tonal/text, loading, disabled) | кнопки | есть |
+| AppTextField (label, error, obscure, prefix/suffix) | поля ввода | есть |
+| AppSelect (выбор из bottom sheet, `clearLabel` для «Все») | выбор из списка | есть (2026-11-08, не прогнан `flutter test`) |
+| AppDatePicker / MonthPicker | даты | TODO: сначала проверить Material-локаль `tg` |
+| AppCard | базовая карточка | есть |
+| StatusBadge | статус по enum-конфигу | есть |
+| InfoItem, InfoPanel | пара label/value, плитка с подписью | есть |
+| UserAvatar | аватар с fallback на инициалы | есть |
+| EmptyState | пустой список с иконкой и текстом | есть |
+| ErrorState (с кнопкой «Повторить») | ошибка загрузки | есть |
+| Skeleton | загрузка | есть |
+| FloatingNavBar + `appModules` | навигация по ролям | есть |
+| ConfirmDialog | подтверждения | есть |
+| MetricCard, KpiRow | KPI-плитка и горизонтальная лента | есть (2026-11-08, не прогнан `flutter test`) |
+| SectionHeading, FormSection | заголовок блока, группа полей формы | есть (2026-11-08) |
+| BrandMark | знак Nizom на белой плитке (логин, сплэш) | есть (2026-11-08) |
+| SearchField, FilterOptionChip | поиск и чипы фильтров | есть |
+| FilterSheet | bottom sheet фильтра: заголовок, поля, «Отмена» (tonal) + «Применить» (primary) | есть (2026-11-08, не прогнан `flutter test`) |
+
+## Бренд
+
+- Знак: «n» с шапкой выпускника (`assets/brand/nizom_mark.png`). Из него сделаны иконки приложения: Android (обычные и adaptive на светло-голубой подложке `#EAF1FF`) и iOS (без прозрачности). Пересборка: `python tool/generate_brand_assets.py`.
+- Словесный логотип `assets/brand/nizom_logo.png`: тёмно-синие буквы исчезают на тёмной теме, поэтому на цветной поверхности его не ставим, только на светлой плитке.
+- В экранах знак выводится только через `BrandMark` (белая плитка в обеих темах). Имя приложения везде «Nizom CRM» (`appName` в l10n, метка на Android и iOS).
 
 ## Паттерны экранов
 
