@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 class FloatingNavItem {
-  const FloatingNavItem({required this.icon, required this.selectedIcon, required this.label});
+  const FloatingNavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
 
   final IconData icon;
   final IconData selectedIcon;
@@ -35,7 +39,12 @@ class FloatingNavBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.s4, 0, AppSpacing.s4, AppSpacing.s3),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s4,
+          0,
+          AppSpacing.s4,
+          AppSpacing.s3,
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_radius),
@@ -55,7 +64,9 @@ class FloatingNavBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: scheme.surface.withValues(alpha: isDark ? 0.72 : 0.78),
                   borderRadius: BorderRadius.circular(_radius),
-                  border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.s1 + 2),
@@ -82,7 +93,11 @@ class FloatingNavBar extends StatelessWidget {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.item, required this.selected, required this.onTap});
+  const _NavButton({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
 
   final FloatingNavItem item;
   final bool selected;
@@ -109,12 +124,19 @@ class _NavButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.s2),
           decoration: ShapeDecoration(
             shape: const StadiumBorder(),
-            color: selected ? scheme.primary.withValues(alpha: 0.12) : Colors.transparent,
+            color: selected
+                ? scheme.primary.withValues(alpha: 0.12)
+                : Colors.transparent,
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(selected ? item.selectedIcon : item.icon, size: 24, color: color),
+              Icon(
+                selected ? item.selectedIcon : item.icon,
+                size: 24,
+                color: color,
+              ),
               const SizedBox(height: 2),
               Text(
                 item.label,
