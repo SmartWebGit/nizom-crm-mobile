@@ -3,15 +3,32 @@ import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'api_exception.dart';
 
 extension ApiExceptionMessage on ApiException {
-  /// User-facing text. Like the web, the backend's own message wins when there is one; otherwise
-  /// the text is picked by error kind in the user's language.
+  /// User-facing text. Like the web client (`app/lib/client.ts`), a specific backend `code`
+  /// with our localized text takes precedence over the backend's Tajik-only raw message.
+  /// Next, if the backend returned a raw message, it is used.
+  /// Otherwise, fallback to status / kind based error text.
   String message(AppLocalizations l10n) {
+    if (kind == ApiErrorKind.noConnection) {
+      return l10n.errorNoConnection;
+    }
+
+    final codeMessage = switch (code) {
+      'PAYROLL_LOCKED' => l10n.errorPayrollLocked,
+      'PAYROLL_CENTER_REQUIRED' => l10n.errorPayrollCenterRequired,
+      'PAYROLL_LINE_NOT_FOUND' => l10n.errorPayrollLineNotFound,
+      'MENTOR_NO_CONTRACT' => l10n.errorMentorNoContract,
+      'MENTOR_LAST_TEACHER' => l10n.errorMentorLastTeacher,
+      'PAST_EDIT_FORBIDDEN' => l10n.errorPastEditForbidden,
+      'PAST_EDIT_REASON_REQUIRED' => l10n.errorPastEditReasonRequired,
+      _ => null,
+    };
+    if (codeMessage != null) return codeMessage;
+
     final server = serverMessage;
-    if (server != null &&
-        server.isNotEmpty &&
-        kind != ApiErrorKind.noConnection) {
+    if (server != null && server.isNotEmpty) {
       return server;
     }
+
     return switch (kind) {
       ApiErrorKind.noConnection => l10n.errorNoConnection,
       ApiErrorKind.badRequest => l10n.errorBadRequest,

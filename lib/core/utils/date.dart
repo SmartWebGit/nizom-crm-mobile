@@ -1,24 +1,103 @@
-/// The backend is moving DateTime -> DateOnly, so a date may arrive as a [DateTime], an ISO datetime,
-/// `YYYY-MM-DD`, or `DD-MM-YYYY` / `DD.MM.YYYY`. Always parse through [parseDate]; a bare
-/// `DateTime.parse` rejects day-first strings.
+/// Dushanbe timezone offset is UTC+5 constant (no DST), matching the backend convention.
+const Duration dushanbeOffset = Duration(hours: 5);
+
+/// Converts a [DateTime] to Dushanbe local wall-clock time (UTC+5).
+DateTime toDushanbe(DateTime dt) {
+  final utc = dt.isUtc ? dt : dt.toUtc();
+  final shifted = utc.add(dushanbeOffset);
+  return DateTime(
+    shifted.year,
+    shifted.month,
+    shifted.day,
+    shifted.hour,
+    shifted.minute,
+    shifted.second,
+    shifted.millisecond,
+    shifted.microsecond,
+  );
+}
+
+/// The backend is migrating DateTime -> DateOnly, so a date may arrive as a [DateTime],
+/// an ISO datetime with/without timezone, `YYYY-MM-DD`, or `DD-MM-YYYY` / `DD.MM.YYYY`.
+/// Date-only strings are NOT shifted by timezone. ISO strings with 'Z' or offset are shifted to UTC+5.
 DateTime? parseDate(Object? value) {
   if (value == null) return null;
-  if (value is DateTime) return value;
-  if (value is! String || value.isEmpty) return null;
+  if (value is DateTime) {
+    return value.isUtc ? toDushanbe(value) : value;
+  }
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return null;
 
-  final dayFirst = RegExp(r'^(\d{2})[-.](\d{2})[-.](\d{4})$').firstMatch(value);
+  // Day-first date-only: DD-MM-YYYY or DD.MM.YYYY
+  final dayFirst = RegExp(r'^(\d{2})[-.](\d{2})[-.](\d{4})$')
+      .firstMatch(trimmed);
   if (dayFirst != null) {
     final day = int.parse(dayFirst.group(1)!);
     final month = int.parse(dayFirst.group(2)!);
     final year = int.parse(dayFirst.group(3)!);
     final date = DateTime(year, month, day);
-    // `DateTime` rolls 31.02 over to March; treat that as invalid input instead.
     return date.month == month && date.day == day ? date : null;
   }
-  return DateTime.tryParse(value);
+
+  // ISO date-only: YYYY-MM-DD
+  final yearFirst = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(trimmed);
+  if (yearFirst != null) {
+    final year = int.parse(yearFirst.group(1)!);
+    final month = int.parse(yearFirst.group(2)!);
+    final day = int.parse(yearFirst.group(3)!);
+    final date = DateTime(year, month, day);
+    return date.month == month && date.day == day ? date : null;
+  }
+
+  final parsed = DateTime.tryParse(trimmed);
+  if (parsed == null) return null;
+  return parsed.isUtc ? toDushanbe(parsed) : parsed;
+}
+
+String _formatYmd(DateTime date) {
+  final y = date.year.toString().padLeft(4, '0');
+  final m = date.month.toString().padLeft(2, '0');
+  final d = date.day.toString().padLeft(2, '0');
+  return '$y-$m-$d';
+}
+
+/// Today's `YYYY-MM-DD` in Dushanbe (UTC+5). The backend decides what is "past"
+/// by Dushanbe's calendar, not the phone's local clock.
+String dushanbeToday() {
+  final nowDushanbe = DateTime.now().toUtc().add(dushanbeOffset);
+  return _formatYmd(nowDushanbe);
+}
+
+/// Whether a calendar day is before today in Dushanbe; `false` on empty/invalid input.
+bool isBeforeDushanbeToday(Object? value) {
+  final date = parseDate(value);
+  if (date == null) return false;
+  return _formatYmd(date).compareTo(dushanbeToday()) < 0;
+}
+
+/// Whether a calendar day is after today in Dushanbe; `false` on empty/invalid input.
+bool isAfterDushanbeToday(Object? value) {
+  final date = parseDate(value);
+  if (date == null) return false;
+  return _formatYmd(date).compareTo(dushanbeToday()) > 0;
+}
+
+/// Full years from a birthday to today in Dushanbe; `null` on empty/invalid/future input.
+int? ageFromBirthday(Object? birthday) {
+  final birthDate = parseDate(birthday);
+  if (birthDate == null) return null;
+  final now = toDushanbe(DateTime.now());
+  var age = now.year - birthDate.year;
+  if (now.month < birthDate.month ||
+      (now.month == birthDate.month && now.day < birthDate.day)) {
+    age--;
+  }
+  return age >= 0 ? age : null;
 }
 
 /// `DD.MM.YYYY`, or an em dash when the value is empty or not a date.
+/// Formats in Dushanbe calendar day.
 String formatDate(Object? value) {
   final date = parseDate(value);
   if (date == null) return '—';

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/auth/data/auth_repository.dart';
 
 import 'auth_session.dart';
@@ -41,6 +42,7 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     required String username,
     required String password,
   }) async {
+    ref.read(subscriptionProvider.notifier).reset();
     final token = await ref
         .read(authRepositoryProvider)
         .login(username: username, password: password);
@@ -53,13 +55,22 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     state = AsyncData(session);
   }
 
+  /// Convenience alias for [login].
+  Future<void> signIn({required String username, required String password}) =>
+      login(username: username, password: password);
+
   Future<void> logout() async {
+    ref.read(subscriptionProvider.notifier).reset();
     await ref.read(tokenStorageProvider).clear();
     state = const AsyncData(null);
   }
 
+  /// Convenience alias for [logout].
+  Future<void> signOut() => logout();
+
   /// Called by the HTTP client on a 401: the token is no longer accepted.
   void handleUnauthorized() {
+    ref.read(subscriptionProvider.notifier).reset();
     if (state.valueOrNull == null) return;
     logout();
   }

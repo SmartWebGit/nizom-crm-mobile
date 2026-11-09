@@ -1,5 +1,8 @@
 import 'app_action.dart';
 import 'role.dart';
+import 'route_roles.dart';
+
+export 'route_roles.dart';
 
 /// Whether [role] may perform [action]. The one place UI code asks about rights.
 bool can(Role? role, AppAction action) {
@@ -7,35 +10,140 @@ bool can(Role? role, AppAction action) {
   return appActionRoles[action]?.contains(role) ?? false;
 }
 
-/// Roles allowed on each mobile route. Mirror of `ROUTE_PERMISSIONS` in the web's
-/// `app/config/permissions.ts`; add a route here in the same change that registers it in the router.
-/// A route that is not listed is open to every signed-in role.
-const Map<String, Set<Role>> routeRoles = {
-  '/students': {
-    Role.superAdmin,
-    Role.admin,
-    Role.manager,
-    Role.mentor,
-    Role.student,
-  },
-  '/groups': {
-    Role.superAdmin,
-    Role.admin,
-    Role.manager,
-    Role.mentor,
-    Role.student,
-  },
+/// Staff role rank: SuperAdmin > Manager > Admin > everyone else (`app/config/actions.ts`).
+/// A role can be granted, and an employee created/changed/deleted, only below one's own rank.
+const Map<Role, int> roleRank = {
+  Role.superAdmin: 3,
+  Role.manager: 2,
+  Role.admin: 1,
 };
 
-/// Whether [role] may open [path]. The most specific (longest) matching route wins, like on the web.
+int getRoleRank(Role? role) => role == null ? 0 : (roleRank[role] ?? 0);
+
+/// Whether [actorRole] may grant [targetRole] or manage a user who has it —
+/// [Role.superAdmin] may do anything.
+bool canManageRole(Role? actorRole, Role? targetRole) {
+  if (actorRole == null || targetRole == null) return false;
+  return actorRole == Role.superAdmin ||
+      getRoleRank(actorRole) > getRoleRank(targetRole);
+}
+
+/// What an actor may do with an employee row in `/employees`.
+class EmployeeRowAccess {
+  const EmployeeRowAccess({
+    required this.canView,
+    required this.canEdit,
+    required this.canDelete,
+  });
+
+  static const none = EmployeeRowAccess(
+    canView: false,
+    canEdit: false,
+    canDelete: false,
+  );
+
+  final bool canView;
+  final bool canEdit;
+  final bool canDelete;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EmployeeRowAccess &&
+          other.canView == canView &&
+          other.canEdit == canEdit &&
+          other.canDelete == canDelete;
+
+  @override
+  int get hashCode => Object.hash(canView, canEdit, canDelete);
+}
+
+/// What [actorRole] may do with an employee row. Editing and deleting go by the role hierarchy;
+/// one's own record is view-only — a user changes their photo, email and password from the profile,
+/// the rest is changed by a higher role.
+EmployeeRowAccess getEmployeeRowAccess({
+  required Role? actorRole,
+  required Role? employeeRole,
+  Object? actorId,
+  Object? employeeId,
+}) {
+  if (actorRole == null || employeeRole == null) {
+    return EmployeeRowAccess.none;
+  }
+
+  final actorIdText = actorId?.toString();
+  final employeeIdText = employeeId?.toString();
+  final isSelf =
+      actorIdText != null &&
+      actorIdText.isNotEmpty &&
+      employeeIdText != null &&
+      employeeIdText.isNotEmpty &&
+      actorIdText == employeeIdText;
+  if (isSelf) {
+    return const EmployeeRowAccess(
+      canView: true,
+      canEdit: false,
+      canDelete: false,
+    );
+  }
+
+  // A SuperAdmin isn't changed through the employees list, not even by another SuperAdmin.
+  if (employeeRole == Role.superAdmin) {
+    return actorRole == Role.superAdmin
+        ? const EmployeeRowAccess(
+            canView: true,
+            canEdit: false,
+            canDelete: false,
+          )
+        : EmployeeRowAccess.none;
+  }
+
+  return canManageRole(actorRole, employeeRole)
+      ? const EmployeeRowAccess(canView: true, canEdit: true, canDelete: true)
+      : EmployeeRowAccess.none;
+}
+
+List<String> _splitPath(String path) {
+  final clean = path.split('?').first.split('#').first;
+  return clean.split('/').where((s) => s.isNotEmpty).toList(growable: false);
+}
+
+bool _matchesPattern(List<String> patternSegments, List<String> pathSegments) {
+  if (patternSegments.length != pathSegments.length) return false;
+  for (var i = 0; i < patternSegments.length; i++) {
+    final pat = patternSegments[i];
+    if (pat.startsWith(':')) continue;
+    if (pat != pathSegments[i]) return false;
+  }
+  return true;
+}
+
+int _literalSegmentCount(List<String> patternSegments) =>
+    patternSegments.where((s) => !s.startsWith(':')).length;
+
+/// Whether [role] may open [path]. Matches segment-by-segment with `:param` support;
+/// the most specific matching route pattern wins, like `canAccess` on the web.
 bool canAccessPath(Role role, String path) {
-  String? best;
+  final pathSegments = _splitPath(path);
+  String? bestPattern;
+  var bestLiteralCount = -1;
+
   for (final pattern in routeRoles.keys) {
-    final matches = path == pattern || path.startsWith('$pattern/');
-    if (matches && (best == null || pattern.length > best.length)) {
-      best = pattern;
+    final patternSegments = _splitPath(pattern);
+    if (!_matchesPattern(patternSegments, pathSegments)) continue;
+
+    final literalCount = _literalSegmentCount(patternSegments);
+    final isMoreSpecific =
+        bestPattern == null ||
+        literalCount > bestLiteralCount ||
+        (literalCount == bestLiteralCount &&
+            pattern.length > bestPattern.length);
+    if (isMoreSpecific) {
+      bestPattern = pattern;
+      bestLiteralCount = literalCount;
     }
   }
-  if (best == null) return true;
-  return routeRoles[best]!.contains(role);
+
+  if (bestPattern == null) return true;
+  return routeRoles[bestPattern]!.contains(role);
 }

@@ -1,0 +1,180 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_en.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_tg.dart';
+
+void main() {
+  final l10nRu = AppLocalizationsRu();
+  final l10nEn = AppLocalizationsEn();
+  final l10nTg = AppLocalizationsTg();
+
+  group('ApiException.fromDio', () {
+    test('extracts kind, status, code, serverMessage, and errors', () {
+      final requestOptions = RequestOptions(path: '/test');
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 400,
+          data: {
+            'code': 'VALIDATION_FAILED',
+            'message': 'Хатогӣ дар маълумот',
+            'errors': {
+              'Amount': ['Маблағ бояд мусбат бошад', 'Ҳадди ақал 10 сомонӣ'],
+              'StartDate': ['Санаи оғоз ҳатмист'],
+            },
+          },
+        ),
+      );
+
+      final exception = ApiException.fromDio(dioException);
+      expect(exception.kind, ApiErrorKind.badRequest);
+      expect(exception.statusCode, 400);
+      expect(exception.code, 'VALIDATION_FAILED');
+      expect(exception.serverMessage, 'Хатогӣ дар маълумот');
+      expect(exception.errors?['Amount']?.length, 2);
+      expect(exception.errors?['StartDate'], ['Санаи оғоз ҳатмист']);
+    });
+
+    test('maps 402 SUBSCRIPTION_SUSPENDED to subscriptionSuspended kind', () {
+      final requestOptions = RequestOptions(path: '/test');
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 402,
+          data: {'code': 'SUBSCRIPTION_SUSPENDED'},
+        ),
+      );
+
+      final exception = ApiException.fromDio(dioException);
+      expect(exception.kind, ApiErrorKind.subscriptionSuspended);
+      expect(exception.statusCode, 402);
+    });
+
+    test('no response maps to noConnection kind', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/test'),
+        response: null,
+      );
+
+      final exception = ApiException.fromDio(dioException);
+      expect(exception.kind, ApiErrorKind.noConnection);
+    });
+  });
+
+  group('mapFieldErrors', () {
+    test(
+      'converts PascalCase to camelCase and joins messages with semicolon',
+      () {
+        const exception = ApiException(
+          kind: ApiErrorKind.badRequest,
+          statusCode: 400,
+          errors: {
+            'Amount': ['Must be positive', 'Minimum 10 TJS'],
+            'StartDate': ['Date is required'],
+            'custom_field': ['Invalid value'],
+          },
+        );
+
+        final fieldErrors = mapFieldErrors(exception);
+        expect(fieldErrors['amount'], 'Must be positive; Minimum 10 TJS');
+        expect(fieldErrors['startDate'], 'Date is required');
+        expect(fieldErrors['custom_field'], 'Invalid value');
+      },
+    );
+
+    test(
+      'falls back to fallbackField when no per-field errors are present',
+      () {
+        const exception = ApiException(
+          kind: ApiErrorKind.badRequest,
+          statusCode: 400,
+          serverMessage: 'General error message',
+        );
+
+        final fieldErrors = mapFieldErrors(exception, fallbackField: 'amount');
+        expect(fieldErrors['amount'], 'General error message');
+
+        final emptyErrors = mapFieldErrors(exception);
+        expect(emptyErrors.isEmpty, isTrue);
+      },
+    );
+  });
+
+  group('api_exception_l10n mapping priority', () {
+    test('specific ERROR_CODE_MESSAGES override raw serverMessage', () {
+      const exception = ApiException(
+        kind: ApiErrorKind.badRequest,
+        statusCode: 400,
+        code: 'PAYROLL_LOCKED',
+        serverMessage: 'Raw Tajik message from backend: Моҳ баста шудааст',
+      );
+
+      // In Russian
+      expect(exception.message(l10nRu), l10nRu.errorPayrollLocked);
+      // In English
+      expect(exception.message(l10nEn), l10nEn.errorPayrollLocked);
+      // In Tajik
+      expect(exception.message(l10nTg), l10nTg.errorPayrollLocked);
+    });
+
+    test('all 7 ERROR_CODE_MESSAGES map to localized strings', () {
+      final codes = {
+        'PAYROLL_LOCKED': l10nRu.errorPayrollLocked,
+        'PAYROLL_CENTER_REQUIRED': l10nRu.errorPayrollCenterRequired,
+        'PAYROLL_LINE_NOT_FOUND': l10nRu.errorPayrollLineNotFound,
+        'MENTOR_NO_CONTRACT': l10nRu.errorMentorNoContract,
+        'MENTOR_LAST_TEACHER': l10nRu.errorMentorLastTeacher,
+        'PAST_EDIT_FORBIDDEN': l10nRu.errorPastEditForbidden,
+        'PAST_EDIT_REASON_REQUIRED': l10nRu.errorPastEditReasonRequired,
+      };
+
+      for (final entry in codes.entries) {
+        final ex = ApiException(
+          kind: ApiErrorKind.badRequest,
+          code: entry.key,
+          serverMessage: 'raw message',
+        );
+        expect(ex.message(l10nRu), entry.value);
+      }
+    });
+
+    test('unknown code falls back to raw serverMessage if present', () {
+      const exception = ApiException(
+        kind: ApiErrorKind.badRequest,
+        statusCode: 400,
+        code: 'SOME_UNKNOWN_CODE',
+        serverMessage: 'Паёми мушаххаси хатогӣ аз сервер',
+      );
+
+      expect(exception.message(l10nRu), 'Паёми мушаххаси хатогӣ аз сервер');
+    });
+
+    test(
+      'no code and no serverMessage falls back to kind-based localized text',
+      () {
+        const notFound = ApiException(
+          kind: ApiErrorKind.notFound,
+          statusCode: 404,
+        );
+        expect(notFound.message(l10nRu), l10nRu.errorNotFound);
+
+        const forbidden = ApiException(
+          kind: ApiErrorKind.forbidden,
+          statusCode: 403,
+        );
+        expect(forbidden.message(l10nRu), l10nRu.errorForbidden);
+
+        const noConn = ApiException(
+          kind: ApiErrorKind.noConnection,
+          serverMessage: 'ignored server message',
+        );
+        expect(noConn.message(l10nRu), l10nRu.errorNoConnection);
+      },
+    );
+  });
+}

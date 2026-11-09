@@ -22,6 +22,7 @@ class ApiException implements Exception {
     this.statusCode,
     this.code,
     this.serverMessage,
+    this.errors,
   });
 
   /// Looks at the response the way the web's axios interceptor does.
@@ -37,6 +38,21 @@ class ApiException implements Exception {
     final message = body is Map
         ? (body['message'] ?? body['error'])?.toString()
         : null;
+
+    final rawErrors = body is Map ? body['errors'] : null;
+    Map<String, List<String>>? errors;
+    if (rawErrors is Map) {
+      errors = {};
+      for (final entry in rawErrors.entries) {
+        final k = entry.key.toString();
+        final v = entry.value;
+        if (v is List) {
+          errors[k] = v.map((e) => e.toString()).toList();
+        } else if (v != null) {
+          errors[k] = [v.toString()];
+        }
+      }
+    }
 
     final ApiErrorKind kind;
     if (status == 402 && code == 'SUBSCRIPTION_SUSPENDED') {
@@ -60,6 +76,7 @@ class ApiException implements Exception {
       statusCode: status,
       code: code,
       serverMessage: message,
+      errors: errors,
     );
   }
 
@@ -72,8 +89,44 @@ class ApiException implements Exception {
   /// Backend text. It is Tajik only, so the UI shows it only where the web does too.
   final String? serverMessage;
 
+  /// Per-field validation errors from 400/422 responses (e.g. `{ "Amount": ["Must be positive"] }`).
+  final Map<String, List<String>>? errors;
+
   @override
-  String toString() => 'ApiException($kind, status: $statusCode, code: $code)';
+  String toString() =>
+      'ApiException($kind, status: $statusCode, code: $code, errors: $errors)';
+}
+
+/// Converts PascalCase DTO field names (e.g. `Amount`, `StartDate`)
+/// to form field names in camelCase (`amount`, `startDate`), matching
+/// `app/lib/http.ts` (`setBadRequestErrors`) in web.
+String _pascalToCamelCase(String key) {
+  if (key.isEmpty) return key;
+  return key[0].toLowerCase() + key.substring(1);
+}
+
+/// Maps 400/422 validation errors (`errors: { FieldName: ['error'] }`) to form fields.
+/// Keys are converted from PascalCase to camelCase, messages joined with `'; '`.
+/// If no per-field errors exist and [fallbackField] is given, the [serverMessage]
+/// is placed under [fallbackField].
+Map<String, String> mapFieldErrors(
+  ApiException exception, {
+  String? fallbackField,
+}) {
+  final result = <String, String>{};
+  final errors = exception.errors;
+  if (errors != null && errors.isNotEmpty) {
+    for (final entry in errors.entries) {
+      final camelKey = _pascalToCamelCase(entry.key);
+      result[camelKey] = entry.value.join('; ');
+    }
+  } else if (fallbackField != null) {
+    final message = exception.serverMessage;
+    if (message != null && message.isNotEmpty) {
+      result[fallbackField] = message;
+    }
+  }
+  return result;
 }
 
 /// Runs a request and converts transport errors to [ApiException].
