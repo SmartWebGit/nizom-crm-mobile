@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 
 /// Asks "are you sure?" and returns whether the user confirmed. [danger] paints the confirm
 /// button red (delete, sign out).
@@ -13,7 +14,7 @@ Future<bool> showConfirmDialog(
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
-      final scheme = Theme.of(dialogContext).colorScheme;
+      final colors = dialogContext.appColors;
       return AlertDialog(
         title: Text(title),
         content: message == null ? null : Text(message),
@@ -25,8 +26,8 @@ Future<bool> showConfirmDialog(
           FilledButton(
             style: danger
                 ? FilledButton.styleFrom(
-                    backgroundColor: scheme.error,
-                    foregroundColor: scheme.onError,
+                    backgroundColor: colors.errorFill,
+                    foregroundColor: Colors.white,
                   )
                 : null,
             onPressed: () => Navigator.of(dialogContext).pop(true),

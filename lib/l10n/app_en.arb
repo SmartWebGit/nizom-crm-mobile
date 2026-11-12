@@ -81,5 +81,11 @@
   "dayFri": "Fr",
   "daySat": "Sa",
   "daySun": "Su",
-  "groupProgressPercent": "{percent}% completed"
+  "groupProgressPercent": "{percent}% completed",
+  "attendancePresent": "Present",
+  "attendanceAbsent": "Absent",
+  "attendanceLate": "Late",
+  "attendanceExcused": "Excused",
+  "attendanceUnmarked": "Mark",
+  "gradeLabel": "Grade"
 }

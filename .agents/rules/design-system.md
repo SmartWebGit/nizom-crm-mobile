@@ -1,0 +1,60 @@
+---
+trigger: model_decision
+description: Design system of Nizom CRM Mobile. Use when creating or changing any screen or widget - colors, text styles, sizes, radii, buttons, badges, lists, bottom bar, fonts, light and dark themes.
+---
+
+# Дизайн-система: как писать UI
+
+Полные правила: `DESIGN.md`. Картинки экранов: `docs/design/`. Здесь только то, как это выражается в коде.
+
+## Откуда брать значения
+
+| Нужно | Бери так | Не так |
+|---|---|---|
+| цвет текста, фона, границы | `Theme.of(context).colorScheme` (`onSurface`, `onSurfaceVariant`, `surface`, `surfaceContainer`, `outlineVariant`) | `Color(0xFF...)`, `Colors.grey` |
+| статус, заливка, подложка, предмет, тень | `context.appColors` (`success`/`successText`, `primaryFill`, `primaryText`, `primarySoft`, `errorFill`, `subject(slot)`, `tinted(c)`, `shadow`) | свой `withOpacity` |
+| текст | `Theme.of(context).textTheme.<роль>` (роли в комментарии к `AppTypography`) | `TextStyle(fontSize: 14)` |
+| отступ | `AppSpacing.s1…s6`, `AppSpacing.screenH` | `EdgeInsets.all(17)` |
+| радиус | `AppRadius.*Border` | `BorderRadius.circular(10)` |
+| высота кнопки, поля, строки | `AppSizes.*` | числа в экране |
+| шрифт | ничего, он задан в теме (Onest) | `fontFamily: ...` |
+
+Акцент текста и иконок на фоне экрана: `appColors.primaryText`. Заливка кнопки, FAB, hero: `appColors.primaryFill` (белый текст сверху). `colorScheme.primary` это акцент для рамки фокуса и индикаторов.
+
+## Готовые виджеты (сначала ищи здесь)
+
+| Задача | Виджет |
+|---|---|
+| кнопка | `AppButton` (`variant`: primary, tonal, text, danger; `size`: large 52, medium 48, small 40) |
+| статус | `StatusBadge(tone: success/warning/error/info/neutral)`; текст статуса берётся из enum-extension, не из виджета |
+| посещаемость в строке журнала | `AttendanceChip` + `AttendanceStatus.next(...)` по тапу |
+| оценка | `GradeTile(grade, bonus)` |
+| занятие в списке | `LessonCard(subject: appColors.subject(slot))` |
+| главная карточка (ближайшее занятие) | `HeroCard` |
+| переключатель режима (язык, тема, вид) | `AppSegmented` (2–4 пункта) |
+| фильтр-пилюля | `FilterOptionChip` |
+| карточка, показатели | `AppCard`, `MetricCard`, `KpiRow`, `InfoPanel`, `InfoItem` |
+| список с пагинацией | `PagedListView` + `PagedNotifier` |
+| форма | `FormSection`, `AppTextField`, `AppSelect` |
+| состояния | `EmptyState`, `ErrorState`, `Skeleton`, `AsyncValueView` |
+| нижняя панель | `FloatingNavBar` (через `AppShell`) |
+
+Нужного нет: сначала проверь `docs/design/README.md` (там список «ещё нужно»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным PR. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
+
+## Запрещено
+
+- Градиенты, размытие (`BackdropFilter`), свечение, 3D-картинки, розовый цвет.
+- Белый текст на `colorScheme.primary` в тёмной теме (мало контраста): белый только на `primaryFill` и `errorFill`.
+- Статус только цветом: рядом всегда текст или иконка.
+- Сплошная заливка бейджа (бейдж = подложка 10–15% + цвет текста статуса).
+- Шрифт меньше 12, зона касания меньше 40 (основные элементы 48).
+- Левая цветная полоса, кроме карточек занятий.
+- Смешивать три разных компонента: чипы фильтров (пилюля), сегмент (трек с ползунком), табы (линия снизу).
+
+## Темы и языки
+
+Каждый экран проверь в светлой и тёмной теме и на ru / en / tg: таджикские строки длиннее, текст не должен обрезаться без `ellipsis` и не должен ломать строку.
+
+## Автопроверка
+
+`python tool/check_design.py` перед сдачей: ловит сырые цвета, размеры шрифта, градиенты, размытие, нечётные отступы и русский текст прямо в коде. Одиночное исключение: комментарий `// design-ok: причина` в конце строки.

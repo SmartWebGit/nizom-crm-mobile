@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 class FilterOption<T> {
@@ -49,6 +50,7 @@ class FilterOptionChip<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final selected = _selectedLabel;
     final active = selected != null;
     return Semantics(
@@ -56,10 +58,12 @@ class FilterOptionChip<T> extends StatelessWidget {
       selected: active,
       label: title,
       child: Material(
-        color: active ? scheme.secondaryContainer : Colors.transparent,
+        color: active ? colors.primarySoft : scheme.surface,
         shape: StadiumBorder(
           side: BorderSide(
-            color: active ? Colors.transparent : scheme.outlineVariant,
+            color: active
+                ? scheme.primary.withValues(alpha: 0.4)
+                : colors.inputBorder,
           ),
         ),
         child: InkWell(
@@ -78,8 +82,8 @@ class FilterOptionChip<T> extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: active
-                            ? scheme.onSecondaryContainer
-                            : scheme.onSurface,
+                            ? colors.primaryText
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -88,7 +92,7 @@ class FilterOptionChip<T> extends StatelessWidget {
                     Icons.keyboard_arrow_down,
                     size: 18,
                     color: active
-                        ? scheme.onSecondaryContainer
+                        ? colors.primaryText
                         : scheme.onSurfaceVariant,
                   ),
                 ],

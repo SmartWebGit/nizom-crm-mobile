@@ -57,13 +57,8 @@ class _Fallback extends StatelessWidget {
         ? ''
         : text.trim().substring(0, 1).toUpperCase();
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primary, scheme.primary.withValues(alpha: 0.65)],
-        ),
-      ),
+      // Flat tint with the initial, like `UserAvatar`: the design has no gradients.
+      decoration: BoxDecoration(color: scheme.secondaryContainer),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
@@ -71,7 +66,7 @@ class _Fallback extends StatelessWidget {
           child: Text(
             letter,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: scheme.onPrimary.withValues(alpha: 0.9),
+              color: scheme.onSecondaryContainer,
               fontWeight: FontWeight.w700,
             ),
           ),

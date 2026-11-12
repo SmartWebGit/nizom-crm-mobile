@@ -113,5 +113,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "attendancePresent": "Был",
+  "attendanceAbsent": "Не был",
+  "attendanceLate": "Опоздал",
+  "attendanceExcused": "Уваж.",
+  "attendanceUnmarked": "Отметить",
+  "gradeLabel": "Оценка"
 }
