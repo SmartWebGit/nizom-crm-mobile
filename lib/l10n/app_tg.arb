@@ -81,5 +81,11 @@
   "dayFri": "Ҷм",
   "daySat": "Шн",
   "daySun": "Як",
-  "groupProgressPercent": "{percent}% гузашт"
+  "groupProgressPercent": "{percent}% гузашт",
+  "attendancePresent": "Ҳозир",
+  "attendanceAbsent": "Ғоиб",
+  "attendanceLate": "Дер омад",
+  "attendanceExcused": "Узрнок",
+  "attendanceUnmarked": "Қайд",
+  "gradeLabel": "Баҳо"
 }

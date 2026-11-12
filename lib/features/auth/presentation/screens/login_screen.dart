@@ -57,14 +57,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       body: DecoratedBox(
-        // A soft wash of the brand color at the top fades into the page background.
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.center,
-            colors: [scheme.primary.withValues(alpha: 0.12), scheme.surface],
-          ),
-        ),
+        // Flat background: the design has no gradients (DESIGN.md).
+        decoration: BoxDecoration(color: scheme.surface),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(

@@ -89,4 +89,5 @@
 - Groups (список, детали): эталонный модуль, `lib/features/groups`. Не сделано: студенты группы, журнал, создание/правка
 - Брендинг (2026-11-08): имя приложения «Nizom CRM» на Android и iOS, иконки из знака «n» (`tool/generate_brand_assets.py`), `BrandMark` на логине и сплэше. `applicationId` и bundle id не менялись.
 - Общие компоненты (2026-11-08): `MetricCard`, `KpiRow`, `SectionHeading`, `FormSection`, `AppSelect`, `FilterSheet`. Нужен прогон `flutter analyze` и `flutter test` на машине с Flutter.
+- Новый дизайн (2026-11-12, ветка `design/new-ui`): токены, шрифт Onest, `AppButton`, `StatusBadge`, `FloatingNavBar`, `AppSegmented`, `AttendanceChip`, `GradeTile`, `LessonCard`, `HeroCard`; кадры в `docs/design/`, правила для ИИ в `.agents/`. Код написан без запуска Flutter: нужен прогон `flutter analyze` и `flutter test`.
 - Новые модули делаются по `AGENTS.md` и `docs/NEW_MODULE_PROMPT.md`

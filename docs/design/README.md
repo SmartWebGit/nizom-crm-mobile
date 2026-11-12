@@ -1,0 +1,47 @@
+# Дизайн: кадры и как их собирать
+
+Эталон дизайна: холст Claude Design «Nizom CRM Mobile» (15 кадров × светлая и тёмная тема). Холст приватный, Antigravity его не видит, поэтому кадры лежат здесь как картинки (390 px шириной, как экран телефона): `docs/design/<кадр>-light.png` и `<кадр>-dark.png`. **Правила и токены: `DESIGN.md`.** Эти картинки показывают вид, а числа бери из `DESIGN.md` и кода (`lib/core/theme/`).
+
+Картинка это пример компоновки, а не пиксель-в-пиксель. Если картинка спорит с `DESIGN.md` или с API-докой, прав `DESIGN.md` и дока (и напиши об этом в ответе).
+
+## Кадры
+
+| Кадр | Экран | Роль | Модуль | API (`nizom-docs/api/`) | Готовые виджеты | Новое |
+|---|---|---|---|---|---|---|
+| `login` | Вход | все | `features/auth` (есть) | `auth.md` | `AppTextField`, `AppButton`, `BrandMark`, `LanguageSelector` | иконки в полях, подсказки под полями, «Нужна помощь?» |
+| `home-student` | Главная студента | Student | `features/home` | `students.md`, `wallet.md`, `groups.md` | `HeroCard`, `LessonCard`, `MetricCard`, `SectionHeading` | карточка баланса с бейджем «Долгов нет» |
+| `schedule` | Расписание | Student, Mentor | `features/schedule` (нового нет) | `groups.md`, `mentor-dashboard.md` (расписание недели) | `LessonCard`, `StatusBadge` | `WeekStrip` (дни недели с точками) |
+| `payments` | Платежи | Student | `features/payments` | `wallet.md`, `payment-status.md` | `AppCard`, `StatusBadge` | строки истории «+» и «−» |
+| `profile` | Профиль | все | `features/profile` (есть) | `users-employees.md` | `AppSegmented` (язык, тема), `AppCard` | строки-списки по секциям |
+| `journal` | Журнал дня | Mentor | `features/journal` | `journal.md` | `AttendanceChip`, `GradeTile`, `AppButton` | сводка (полоса + 5 счётчиков), закреплённая кнопка «Сохранить · N из M» |
+| `notifications` | Уведомления | Mentor | `features/notifications` | `mentor-notifications.md` | `FilterOptionChip`/чипы, `StatusBadge` | строка уведомления |
+| `home-admin` | Главная админа | Admin, Manager | `features/home` | `dashboard.md` | `MetricCard`, `KpiRow`, `LessonCard` | блок «Оплаты за месяц», список должников |
+| `students` | Студенты (список) | Admin, Manager | `features/students` | `students.md`, `export.md` | `PagedListView`, `SearchField`, `FilterOptionChip`, `StatusBadge` | строка студента, FAB «+» |
+| `filter` | Фильтр студентов | Admin, Manager | `features/students` | `students.md` (параметры списка) | `FilterSheet`, `AppSelect` | чипы «Без долга / С долгом» |
+| `student-card` | Карточка студента | Admin, Manager | `features/students` | `students.md`, `student-groups.md`, `wallet.md` | `InfoPanel`, `InfoItem`, `AppButton` | табы, опекуны (телефон + родство) |
+| `new-student` | Новый студент | Admin, Manager | `features/students` | `students.md` | `AppTextField`, `AppSelect`, `FormSection`, `AppButton` | закреплённая кнопка сохранения |
+| `comp-controls`, `comp-surfaces` | Лист компонентов | | | | | сверка вида виджетов |
+| `tokens` | Лист токенов | | | | | сверка цветов |
+
+Если нужного эндпоинта в доке нет (например «мои уроки на неделю» для студента), не придумывай: создай задачу бэку в `nizom-docs/tasks/` (см. `CLAUDE.md`).
+
+## Что уже сделано в коде (ветка `design/new-ui`)
+
+- Токены: `lib/core/theme/` (`AppColors` с `primaryFill`, `primaryText`, `primarySoft`, `successText`…, `subjects`; `AppRadius` 8/12/16/20/24; `AppSizes` 52/48/40; шрифт Onest в `assets/fonts/`).
+- Виджеты: `AppButton` (размеры и `danger`), `StatusBadge`, `FloatingNavBar` (плоская панель), `FilterOptionChip`, `AppSegmented`, `AttendanceChip`, `GradeTile`, `LessonCard`, `HeroCard`, `DashedBorder`; enum `AttendanceStatus` (`lib/core/enums/`).
+- Проверки: `test/core/theme/app_colors_contrast_test.dart` (контраст AA в обеих темах), `tool/check_design.py` (сырые цвета, размеры, градиенты, тексты в коде).
+
+## Что ещё нужно сделать (по порядку)
+
+1. Прогнать `flutter pub get`, `flutter gen-l10n`, `dart format .`, `flutter analyze`, `flutter test`, поправить замечания (код новой ветки писался без запуска Flutter).
+2. Посмотреть на телефоне существующие экраны (вход, главная, профиль, группы): они подхватили новые токены автоматически, но проверь отступы и шрифт.
+3. Новые общие виджеты по кадрам (по одному на PR): `WeekStrip`, `JournalSummary`, `KeyValueRow`, `SwitchRow`, `SubjectTile` (плитка предмета), `InitialsAvatar` (инициалы на тинте предмета; сейчас `UserAvatar`).
+4. Экраны по порядку: журнал дня (Mentor), расписание, главная студента, платежи, студенты (список, фильтр, карточка, форма), главная админа, уведомления.
+
+## Открытые вопросы к команде и владельцу
+
+- Шкала оценок: API принимает 0–100, а в примерах доков оценка 5. Уточнить у команды, прежде чем рисовать `GradeTile` как «из 100».
+- Бирюзовый цвет предмета (`#0891B2`) на вебе не используется: согласовать.
+- Как номер предмета (`subjectId`) отображается на слот цвета 0–3 (`AppColors.subject(slot)`): решить один раз и записать здесь.
+- Телефон центра для «Нужна помощь? Позвонить в центр»: откуда брать (поле центра в API?).
+- Таджикские строки журнала (`attendance*`, `gradeLabel`) написаны мной и не сверены с `nizom-frontend/public/locales/tg`: проверить.

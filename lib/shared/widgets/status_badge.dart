@@ -1,47 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 enum StatusTone { success, warning, error, info, neutral }
 
-/// Small status pill: tinted background, text in the status color (works on the card surface in
-/// both themes; a filled `secondary` pill would vanish in dark mode, see DESIGN.md).
+/// Small status pill (24 high): the status color at 10% (light) or 15% (dark) as background and
+/// the matching *text* color for the label, so contrast stays AA in both themes (DESIGN.md).
+/// There is no filled variant: white on the warning color is only about 3.2:1.
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,
     required this.label,
     this.tone = StatusTone.neutral,
+    this.icon,
   });
 
   final String label;
   final StatusTone tone;
 
+  /// Optional 14 dp icon before the label (a check for "paid", a clock for "soon").
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
-    final color = switch (tone) {
-      StatusTone.success => colors.success,
-      StatusTone.warning => colors.warning,
-      StatusTone.error => scheme.error,
-      StatusTone.info => scheme.primary,
-      StatusTone.neutral => scheme.onSurfaceVariant,
+    final (Color base, Color text) = switch (tone) {
+      StatusTone.success => (colors.success, colors.successText),
+      StatusTone.warning => (colors.warning, colors.warningText),
+      StatusTone.error => (Theme.of(context).colorScheme.error, colors.errorText),
+      StatusTone.info => (Theme.of(context).colorScheme.primary, colors.primaryText),
+      StatusTone.neutral => (colors.neutral, colors.neutralText),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s2,
-        vertical: AppSpacing.s1,
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: ShapeDecoration(
+        color: colors.tinted(base),
+        shape: const StadiumBorder(),
       ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.mdBorder,
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(color: color, fontWeight: FontWeight.w600),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: text),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            maxLines: 1,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: text,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

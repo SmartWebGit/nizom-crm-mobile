@@ -4,8 +4,11 @@ import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
-/// Light and dark themes built from the web palette (DESIGN.md). Screens never use raw colors:
-/// they read `Theme.of(context).colorScheme` and `context.appColors`.
+/// Light and dark themes of the new design (DESIGN.md). Screens never use raw colors: they read
+/// `Theme.of(context).colorScheme` and `context.appColors`.
+///
+/// Where the design departs from the web palette (and why) is listed in DESIGN.md: the font is
+/// Onest, secondary text is darker in light mode, the dark-mode button fill is `#2563EB`.
 abstract final class AppTheme {
   static final ThemeData light = _build(_lightScheme, AppColors.light);
   static final ThemeData dark = _build(_darkScheme, AppColors.dark);
@@ -24,7 +27,8 @@ abstract final class AppTheme {
     onError: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     onSurface: Color(0xFF0F172A),
-    onSurfaceVariant: Color(0xFF64748B),
+    // Darker than the web's #64748B: that one gives 4.34:1 on the muted background, AA needs 4.5.
+    onSurfaceVariant: Color(0xFF5E6E84),
     surfaceContainerLowest: Color(0xFFFFFFFF),
     surfaceContainerLow: Color(0xFFFFFFFF),
     surfaceContainer: Color(0xFFFFFFFF),
@@ -38,12 +42,14 @@ abstract final class AppTheme {
     brightness: Brightness.dark,
     primary: Color(0xFF3B82F6),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFF1E293B),
-    onPrimaryContainer: Color(0xFFDCE6F9),
+    // `primary` at 18% over the card color. The old value (#1E293B) was the card color itself, so
+    // a selected item disappeared in dark mode.
+    primaryContainer: Color(0xFF23395D),
+    onPrimaryContainer: Color(0xFF60A5FA),
     secondary: Color(0xFF3B82F6),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFF1E293B),
-    onSecondaryContainer: Color(0xFFDCE6F9),
+    secondaryContainer: Color(0xFF23395D),
+    onSecondaryContainer: Color(0xFF60A5FA),
     error: Color(0xFFEF4444),
     onError: Color(0xFFFFFFFF),
     surface: Color(0xFF0F172A),
@@ -54,7 +60,8 @@ abstract final class AppTheme {
     surfaceContainer: Color(0xFF1E293B),
     surfaceContainerHigh: Color(0xFF1E293B),
     surfaceContainerHighest: Color(0xFF1E293B),
-    outline: Color(0xFF334155),
+    // Field and chip border; #334155 almost merged with the screen background.
+    outline: Color(0xFF475569),
     outlineVariant: Color(0xFF334155),
   );
 
@@ -80,28 +87,69 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(
+          fontSize: 18,
           color: scheme.onSurface,
         ),
       ),
+      // Plain Material bar. The app itself uses `FloatingNavBar`; this keeps a stray
+      // `NavigationBar` consistent with it.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: colors.primarySoft,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => labelStyle.copyWith(
             color: states.contains(WidgetState.selected)
-                ? scheme.primary
+                ? colors.primaryText
                 : scheme.onSurfaceVariant,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? scheme.primary
+                ? colors.primaryText
                 : scheme.onSurfaceVariant,
           ),
+        ),
+      ),
+      // Do not set colors in `filledButtonTheme`: it also applies to `FilledButton.tonal`. The main
+      // button gets `primaryFill` in `AppButton`.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: colors.primaryText),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.primaryFill,
+        foregroundColor: scheme.onPrimary,
+        elevation: 3,
+        focusElevation: 3,
+        hoverElevation: 3,
+        highlightElevation: 3,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.lgBorder),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        modalBackgroundColor: scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: scheme.outline,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetBorder),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.white
+              : scheme.onSurfaceVariant,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primaryFill
+              : colors.muted,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primaryFill
+              : colors.inputBorder,
         ),
       ),
       snackBarTheme: SnackBarThemeData(

@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Checks Dart sources against the design rules (DESIGN.md, CLAUDE.md "Дизайн").
+
+    python tool/check_design.py            # files changed against origin/main (or all, if git cannot tell)
+    python tool/check_design.py --all      # every file under lib/
+
+Exit code 1 when something is found. Allowed places for raw values: lib/core/theme/, tests, the
+generated l10n files. Add `// design-ok: <reason>` at the end of a line to allow one exception.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LIB = ROOT / 'lib'
+
+# (name, regex, message). Every regex is searched on one line at a time, comments are stripped first.
+RULES = [
+    ('raw-color', re.compile(r'\bColor\(\s*0x'), 'raw Color(0x...): use colorScheme or context.appColors'),
+    ('named-color', re.compile(r'\bColors\.(?!transparent\b|white\b|black\b)[a-zA-Z]'),
+     'Colors.<name>: use colorScheme or context.appColors'),
+    ('font-size', re.compile(r'\bfontSize\s*:\s*\d'), 'fontSize: N: use a textTheme style'),
+    ('gradient', re.compile(r'\b(Linear|Radial|Sweep)Gradient\b'), 'no gradients in the design'),
+    ('blur', re.compile(r'\bBackdropFilter\b|\bImageFilter\.blur\b'), 'no blur/glass effects in the design'),
+    ('magic-padding', re.compile(r'EdgeInsets\.(all|symmetric|only|fromLTRB)\([^)]*\b(?!(?:0|1|2|4|6|8|10|12|14|16|18|20|24|32)\b)\d+(?:\.\d+)?\b'),
+     'odd spacing value: use AppSpacing (4 dp grid)'),
+    ('hardcoded-text', re.compile(r"""\b(?:Text|SnackBar|Tooltip)\(\s*(?:const\s+)?['"][^'"$]*[А-Яа-яЁёҒғӢӣҚқҲҳҶҷӮӯ][^'"]*['"]"""),
+     'visible Cyrillic string in code: add a key to the three ARB files (lib/l10n)'),
+]
+
+SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
+SKIP_SUFFIXES = ('.g.dart', '.freezed.dart')
+
+
+def changed_files():
+    try:
+        base = subprocess.run(['git', 'merge-base', 'HEAD', 'origin/main'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        out = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=ACMR', base], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        return [ROOT / line for line in out.splitlines() if line.startswith('lib/') and line.endswith('.dart')]
+    except Exception:
+        return None
+
+
+def targets(use_all):
+    files = None if use_all else changed_files()
+    if files is None:
+        files = sorted(LIB.rglob('*.dart'))
+    result = []
+    for f in files:
+        rel = f.relative_to(ROOT).as_posix()
+        if rel.startswith(SKIP_DIRS) or rel.endswith(SKIP_SUFFIXES) or not f.exists():
+            continue
+        result.append(f)
+    return result
+
+
+def main():
+    problems = 0
+    for f in targets('--all' in sys.argv):
+        rel = f.relative_to(ROOT).as_posix()
+        for number, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+            if 'design-ok' in line:
+                continue
+            # Strip a trailing comment, but leave lines with a URL alone (`//` inside a string).
+            code = line if 'http' in line else re.sub(r'//.*$', '', line)
+            for name, regex, message in RULES:
+                if regex.search(code):
+                    print(f'{rel}:{number}: [{name}] {message}')
+                    problems += 1
+    if problems:
+        print(f'\n{problems} design problem(s). Rules: DESIGN.md. One-off exception: `// design-ok: reason`.')
+        return 1
+    print('design check: ok')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
