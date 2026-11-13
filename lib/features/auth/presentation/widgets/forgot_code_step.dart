@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_reset_controller.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/otp_code_field.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/resend_code_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+
+/// Step 2 of "forgot password": the 6-digit code from the SMS, and a way to ask for another one.
+class ForgotCodeStep extends ConsumerStatefulWidget {
+  const ForgotCodeStep({super.key});
+
+  @override
+  ConsumerState<ForgotCodeStep> createState() => _ForgotCodeStepState();
+}
+
+class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
+  final _formKey = GlobalKey<FormState>();
+  final _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  PasswordResetController get _controller =>
+      ref.read(passwordResetControllerProvider.notifier);
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final accepted = await _controller.verifyCode(_code.text);
+    // A wrong or burnt code is useless to edit: start from an empty field.
+    if (!accepted && mounted) _code.clear();
+  }
+
+  Future<void> _resend() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = await _controller.resendCode();
+    if (!sent || !mounted) return;
+    _code.clear();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.forgotCodeResent)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(passwordResetControllerProvider);
+    final failure = state.failure;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ForgotStepHeader(text: l10n.forgotCodeSentTo(state.username)),
+          const SizedBox(height: AppSpacing.s2),
+          ForgotStepHeader(text: l10n.forgotOtpDescription),
+          const SizedBox(height: AppSpacing.s5),
+          OtpCodeField(
+            controller: _code,
+            label: l10n.forgotCodeLabel,
+            enabled: !state.submitting,
+            validator: AuthValidators.otpCode(l10n),
+            onSubmitted: (_) => _submit(),
+          ),
+          if (failure != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            AuthErrorText(
+              authErrorMessage(l10n, failure.error, failure.scope),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s5),
+          AppButton(
+            label: l10n.forgotConfirmCode,
+            loading: state.submitting,
+            onPressed: _submit,
+          ),
+          const SizedBox(height: AppSpacing.s2),
+          ResendCodeRow(
+            secondsLeft: state.resendSeconds,
+            busy: state.submitting,
+            onResend: _resend,
+          ),
+          AuthFieldHint(l10n.forgotNoSmsHint, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.s2),
+          AppButton(
+            label: l10n.forgotChangeUsername,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.medium,
+            onPressed: state.submitting ? null : _controller.back,
+          ),
+        ],
+      ),
+    );
+  }
+}

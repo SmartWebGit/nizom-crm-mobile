@@ -3,12 +3,113 @@
   "appName": "Nizom CRM",
   "authSignIn": "Войти",
   "authWelcome": "Добро пожаловать в Nizom CRM",
-  "authUsername": "Логин (Телефон)",
+  "authUsername": "Логин",
   "authPassword": "Пароль",
   "authSubmitting": "Загрузка...",
   "authLoginError": "Неверный логин или пароль",
   "validationUsernameRequired": "Введите логин",
   "validationPasswordRequired": "Введите пароль",
+  "authUsernameHint": "Логин, email или телефон без «+» и пробелов",
+  "@authUsernameHint": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authPasswordHint": "Пароль приходит в SMS при регистрации",
+  "@authPasswordHint": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authForgotPassword": "Забыли пароль?",
+  "authNeedHelp": "Нужна помощь?",
+  "@authNeedHelp": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authHelpBody": "Обратитесь к администратору вашего центра.",
+  "@authHelpBody": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorAccountLocked": "Аккаунт заблокирован на 15 минут из-за неверных паролей. Подождите или сбросьте пароль.",
+  "@authErrorAccountLocked": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorAccountInactive": "Аккаунт отключён. Обратитесь к администратору центра.",
+  "@authErrorAccountInactive": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorTooManyRequests": "Слишком много попыток. Попробуйте через несколько минут.",
+  "@authErrorTooManyRequests": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorUserNotFound": "Пользователь не найден. Проверьте логин, email или телефон.",
+  "@authErrorUserNotFound": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorSendCodeTooOften": "Код уже отправлен или превышен лимит. Подождите и попробуйте позже.",
+  "@authErrorSendCodeTooOften": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorCodeInvalid": "Неверный или просроченный код",
+  "@authErrorCodeInvalid": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorCodeTooManyAttempts": "Слишком много попыток. Запросите новый код или подождите.",
+  "@authErrorCodeTooManyAttempts": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorResetSessionExpired": "Время на смену пароля истекло. Начните заново.",
+  "@authErrorResetSessionExpired": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "authErrorPasswordRejected": "Пароль не подошёл. Выберите другой и попробуйте снова.",
+  "@authErrorPasswordRejected": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "validationUsernameTooLong": "Логин — не длиннее 100 символов",
+  "validationPasswordTooLong": "Пароль — не длиннее 128 символов",
+  "validationOtpLength": "Код состоит из 6 цифр",
+  "validationNewPasswordMin": "Новый пароль — не короче 6 символов",
+  "validationPasswordsMismatch": "Пароли не совпадают",
+  "forgotTitle": "Восстановление пароля",
+  "forgotUsernameDescription": "Введите логин, email или телефон — пришлём код по SMS.",
+  "forgotUsernameLabel": "Логин, email или телефон",
+  "forgotSendCode": "Отправить код",
+  "@forgotSendCode": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "forgotCodeSentTo": "Код отправлен по SMS на телефон из профиля «{username}».",
+  "@forgotCodeSentTo": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotOtpDescription": "Введите 6-значный код из SMS. Код действует 3 минуты.",
+  "@forgotOtpDescription": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "forgotCodeLabel": "Код из SMS",
+  "forgotConfirmCode": "Подтвердить",
+  "forgotNoSmsHint": "Если SMS не пришла — обратитесь к администратору центра.",
+  "@forgotNoSmsHint": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "forgotResend": "Отправить ещё раз",
+  "forgotResendIn": "Отправить ещё раз ({time})",
+  "@forgotResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotCodeResent": "Новый код отправлен",
+  "forgotChangeUsername": "Изменить логин",
+  "forgotPasswordDescription": "Придумайте новый пароль.",
+  "forgotNewPassword": "Новый пароль",
+  "forgotConfirmPassword": "Повторите пароль",
+  "forgotPasswordHint": "Не короче 6 символов",
+  "forgotSave": "Сохранить",
+  "forgotSuccess": "Пароль изменён, войдите с новым паролем",
+  "forgotBackToLogin": "Вернуться ко входу",
   "logout": "Выйти",
   "confirm": "Подтверждение",
   "cancel": "Отмена",

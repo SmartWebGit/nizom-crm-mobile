@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_layout.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_brand_header.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_selector.dart';
@@ -21,7 +30,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   bool _submitting = false;
-  String? _error;
+
+  /// The failed login's error, kept as an object (not as text) so the message is chosen when it
+  /// is drawn and follows the app language.
+  Object? _error;
 
   @override
   void dispose() {
@@ -32,7 +44,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (_submitting || !_formKey.currentState!.validate()) return;
-    final l10n = context.l10n;
     setState(() {
       _submitting = true;
       _error = null;
@@ -43,17 +54,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .login(username: _username.text.trim(), password: _password.text);
       // Success: the router sees the new session and leaves this screen by itself.
     } catch (error) {
-      if (mounted) setState(() => _error = errorMessage(l10n, error));
+      if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
+  /// Opens "forgot password" with what is typed so far. When the password is reset, the screen
+  /// hands the login back and it is filled in here.
+  Future<void> _openForgotPassword() async {
+    final typed = _username.text.trim();
+    final location = typed.isEmpty
+        ? AppRoutes.forgotPassword
+        : Uri(
+            path: AppRoutes.forgotPassword,
+            queryParameters: {'username': typed},
+          ).toString();
+    final username = await context.push<String>(location);
+    if (username == null || !mounted) return;
+    setState(() {
+      _username.text = username;
+      _password.clear();
+      _error = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
+    final error = _error;
+    // After a lockout the way out is a password reset, so the link is highlighted.
+    final lockedOut =
+        error is ApiException && error.code == AuthErrorCodes.accountLockedOut;
 
     return Scaffold(
       body: DecoratedBox(
@@ -64,7 +97,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
+                constraints: const BoxConstraints(
+                  maxWidth: AuthLayout.formMaxWidth,
+                ),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -84,11 +119,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         enabled: !_submitting,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                            ? l10n.validationUsernameRequired
-                            : null,
+                        validator: AuthValidators.username(l10n),
                       ),
+                      AuthFieldHint(l10n.authUsernameHint),
                       const SizedBox(height: AppSpacing.s4),
                       AppTextField(
                         controller: _password,
@@ -99,26 +132,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
                         onSubmitted: (_) => _submit(),
-                        validator: (value) => (value == null || value.isEmpty)
-                            ? l10n.validationPasswordRequired
-                            : null,
+                        validator: AuthValidators.loginPassword(l10n),
                       ),
-                      if (_error != null) ...[
-                        const SizedBox(height: AppSpacing.s4),
-                        Text(
-                          _error!,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.error,
-                          ),
+                      AuthFieldHint(l10n.authPasswordHint),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: AppButton(
+                          label: l10n.authForgotPassword,
+                          variant: lockedOut
+                              ? AppButtonVariant.tonal
+                              : AppButtonVariant.text,
+                          size: AppButtonSize.small,
+                          expanded: false,
+                          onPressed: _submitting ? null : _openForgotPassword,
+                        ),
+                      ),
+                      if (error != null) ...[
+                        const SizedBox(height: AppSpacing.s2),
+                        AuthErrorText(
+                          authErrorMessage(l10n, error, AuthErrorScope.login),
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.s5),
+                      const SizedBox(height: AppSpacing.s4),
                       AppButton(
                         label: l10n.authSignIn,
                         loading: _submitting,
                         onPressed: _submit,
                       ),
+                      const SizedBox(height: AppSpacing.s2),
+                      const LoginHelpButton(),
                     ],
                   ),
                 ),

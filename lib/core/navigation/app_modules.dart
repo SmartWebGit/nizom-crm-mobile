@@ -8,10 +8,14 @@ import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
+  static const forgotPassword = '/forgot-password';
   static const home = '/';
   static const groups = '/groups';
   static const students = '/students';
   static const profile = '/profile';
+
+  /// Screens a person without a session may open. A new one is added here and in the router.
+  static const Set<String> anonymous = {login, forgotPassword};
 }
 
 /// One entry of the bottom navigation and of the home quick links. A new module is one more item

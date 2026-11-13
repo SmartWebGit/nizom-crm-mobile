@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_reset_controller.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+
+/// Step 1 of "forgot password": who is asking for the code.
+class ForgotUsernameStep extends ConsumerStatefulWidget {
+  const ForgotUsernameStep({
+    super.key,
+    required this.initialUsername,
+    required this.onBackToLogin,
+  });
+
+  /// What was typed on the login screen (or on this step before the person came back to it).
+  final String initialUsername;
+  final VoidCallback onBackToLogin;
+
+  @override
+  ConsumerState<ForgotUsernameStep> createState() => _ForgotUsernameStepState();
+}
+
+class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _username = TextEditingController(
+    text: widget.initialUsername,
+  );
+
+  @override
+  void dispose() {
+    _username.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    await ref
+        .read(passwordResetControllerProvider.notifier)
+        .sendCode(_username.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(passwordResetControllerProvider);
+    final failure = state.failure;
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ForgotStepHeader(text: l10n.forgotUsernameDescription),
+          const SizedBox(height: AppSpacing.s5),
+          AppTextField(
+            controller: _username,
+            label: l10n.forgotUsernameLabel,
+            prefixIcon: Icons.person_outline,
+            enabled: !state.submitting,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.username],
+            onSubmitted: (_) => _submit(),
+            validator: AuthValidators.username(l10n),
+          ),
+          if (failure != null) ...[
+            const SizedBox(height: AppSpacing.s4),
+            AuthErrorText(
+              authErrorMessage(l10n, failure.error, failure.scope),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s5),
+          AppButton(
+            label: l10n.forgotSendCode,
+            loading: state.submitting,
+            onPressed: _submit,
+          ),
+          const SizedBox(height: AppSpacing.s2),
+          AppButton(
+            label: l10n.forgotBackToLogin,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.medium,
+            onPressed: state.submitting ? null : widget.onBackToLogin,
+          ),
+        ],
+      ),
+    );
+  }
+}
