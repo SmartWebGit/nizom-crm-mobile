@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// Outline decoration of the app's form fields: floating label, `radiusMd`, field border color,
+/// Outline decoration of the app's form fields: floating label (or none, when [label] is null and
+/// the label is printed above the field by `AppLabeledField`), `radiusMd`, field border color,
 /// primary border on focus, error color on error.
 ///
 /// Used by [AppSelect]. `AppTextField` still builds the same decoration by hand: moving it here is
 /// a separate cleanup, not part of the feature that introduced this helper.
 InputDecoration appFieldDecoration(
   BuildContext context, {
-  required String label,
+  String? label,
   String? hint,
   String? errorText,
   Widget? suffixIcon,

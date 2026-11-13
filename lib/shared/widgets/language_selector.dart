@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 
 /// Language switch: flag (SVG) + short code (`RU`). Saved on the device and applied at once.
 class LanguageSelector extends ConsumerWidget {
@@ -29,10 +29,6 @@ class LanguageSelector extends ConsumerWidget {
     ),
   ];
 
-  static const double _flagWidth = 24;
-  static const double _flagHeight = 16;
-  static const double _flagRadius = 2;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(localeProvider);
@@ -42,15 +38,7 @@ class LanguageSelector extends ConsumerWidget {
           AppSegment(
             value: option.code,
             label: option.shortName,
-            leading: ClipRRect(
-              borderRadius: BorderRadius.circular(_flagRadius),
-              child: SvgPicture.asset(
-                option.flagAsset,
-                width: _flagWidth,
-                height: _flagHeight,
-                fit: BoxFit.cover,
-              ),
-            ),
+            leading: LanguageFlag(asset: option.flagAsset),
           ),
       ],
       selected: current.languageCode,

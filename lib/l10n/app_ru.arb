@@ -17,6 +17,8 @@
   "@authPasswordHint": {
     "description": "New string, not on the web. Tajik needs review."
   },
+  "authUsernamePlaceholder": "Введите логин",
+  "authPasswordPlaceholder": "••••••••",
   "authForgotPassword": "Забыли пароль?",
   "authNeedHelp": "Нужна помощь?",
   "@authNeedHelp": {
@@ -58,7 +60,7 @@
   "@authErrorResetSessionExpired": {
     "description": "New string, not on the web. Tajik needs review."
   },
-  "authErrorPasswordRejected": "Пароль не подошёл. Выберите другой и попробуйте снова.",
+  "authErrorPasswordRejected": "Пароль не принят. Выберите другой и попробуйте снова.",
   "@authErrorPasswordRejected": {
     "description": "New string, not on the web. Tajik needs review."
   },
@@ -70,6 +72,7 @@
   "forgotTitle": "Восстановление пароля",
   "forgotUsernameDescription": "Введите логин, email или телефон — пришлём код по SMS.",
   "forgotUsernameLabel": "Логин, email или телефон",
+  "forgotUsernamePlaceholder": "Введите логин, email или телефон",
   "forgotSendCode": "Отправить код",
   "@forgotSendCode": {
     "description": "New string, not on the web. Tajik needs review."
@@ -87,6 +90,7 @@
     "description": "New string, not on the web. Tajik needs review."
   },
   "forgotCodeLabel": "Код из SMS",
+  "forgotCodePlaceholder": "••••••",
   "forgotConfirmCode": "Подтвердить",
   "forgotNoSmsHint": "Если SMS не пришла — обратитесь к администратору центра.",
   "@forgotNoSmsHint": {

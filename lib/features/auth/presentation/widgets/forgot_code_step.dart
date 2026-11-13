@@ -67,6 +67,7 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
           OtpCodeField(
             controller: _code,
             label: l10n.forgotCodeLabel,
+            hint: l10n.forgotCodePlaceholder,
             enabled: !state.submitting,
             validator: AuthValidators.otpCode(l10n),
             onSubmitted: (_) => _submit(),
