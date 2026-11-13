@@ -60,6 +60,7 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
           const SizedBox(height: AppSpacing.s5),
           AppTextField(
             controller: _username,
+            floatingLabel: false,
             label: l10n.forgotUsernameLabel,
             prefixIcon: Icons.person_outline,
             enabled: !state.submitting,

@@ -21,6 +21,7 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   shared_preferences: ^2.3.3
   cached_network_image: ^3.4.1
+  flutter_svg: ^2.0.10 # language flags (assets/flags/*.svg)
   intl: any # the exact version is pinned by flutter_localizations
 
 dev_dependencies:
@@ -36,6 +37,7 @@ flutter:
   # App icons are generated from the mark by tool/generate_brand_assets.py.
   assets:
     - assets/brand/
+    - assets/flags/
 
   # Onest: the app font. The web's Manrope has no Tajik letters (ӣ ӯ қ ғ ҳ ҷ), Onest has all of
   # them. Static weights 400/500/600/700, SIL Open Font License (assets/fonts/OFL.txt).
