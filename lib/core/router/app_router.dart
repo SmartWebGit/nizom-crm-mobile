@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
@@ -37,10 +38,11 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final session = auth.valueOrNull;
       if (session == null) {
-        return location == AppRoutes.login ? null : AppRoutes.login;
+        return AppRoutes.anonymous.contains(location) ? null : AppRoutes.login;
       }
 
-      if (location == AppRoutes.login || location == AppRoutes.splash) {
+      if (AppRoutes.anonymous.contains(location) ||
+          location == AppRoutes.splash) {
         return AppRoutes.home;
       }
       if (!canAccessPath(session.user.role, location)) {
@@ -51,6 +53,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (_, state) => ForgotPasswordScreen(
+          initialUsername: state.uri.queryParameters['username'] ?? '',
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) =>
             AppShell(location: state.uri.path, child: child),
