@@ -54,6 +54,20 @@ void main() {
       await tester.pump();
       expect(taps, 0);
     });
+
+    testWidgets('is disabled and shows a spinner while loading', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(AppButton(label: 'Save', onPressed: () {}, loading: true)),
+      );
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
+    });
   });
 
   group('StatusBadge', () {

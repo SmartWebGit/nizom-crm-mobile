@@ -40,7 +40,7 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonSize size;
 
-  /// Shows a spinner instead of the label and ignores taps; the button keeps its enabled look.
+  /// Shows a spinner instead of the label and disables the button (disabled look, no taps).
   final bool loading;
   final IconData? icon;
 
@@ -65,7 +65,7 @@ class AppButton extends StatelessWidget {
             height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: foreground,
+              color: Theme.of(context).disabledColor,
             ),
           )
         : Row(
@@ -79,7 +79,8 @@ class AppButton extends StatelessWidget {
             ],
           );
 
-    final VoidCallback? effectiveOnPressed = loading ? () {} : onPressed;
+    // While loading the button is disabled for real: Material gives it the disabled colors.
+    final VoidCallback? effectiveOnPressed = loading ? null : onPressed;
     final style = FilledButton.styleFrom(
       minimumSize: Size(expanded ? double.infinity : 0, size.height),
       padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
