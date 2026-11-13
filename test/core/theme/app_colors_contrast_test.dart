@@ -35,7 +35,10 @@ void main() {
           'info': (colors.primaryText, scheme.primary),
         };
         for (final MapEntry(key: name, value: (text, base)) in pairs.entries) {
-          final background = _over(colors.tinted(base), scheme.surfaceContainer);
+          final background = _over(
+            colors.tinted(base),
+            scheme.surfaceContainer,
+          );
           expect(
             _contrast(text, background),
             greaterThanOrEqualTo(aa),
@@ -44,18 +47,21 @@ void main() {
         }
       });
 
-      test('secondary text on the screen, the card and the muted background', () {
-        for (final background in [
-          scheme.surface,
-          scheme.surfaceContainer,
-          colors.muted,
-        ]) {
-          expect(
-            _contrast(scheme.onSurfaceVariant, background),
-            greaterThanOrEqualTo(aa),
-          );
-        }
-      });
+      test(
+        'secondary text on the screen, the card and the muted background',
+        () {
+          for (final background in [
+            scheme.surface,
+            scheme.surfaceContainer,
+            colors.muted,
+          ]) {
+            expect(
+              _contrast(scheme.onSurfaceVariant, background),
+              greaterThanOrEqualTo(aa),
+            );
+          }
+        },
+      );
 
       test('white text on the button fills', () {
         expect(
@@ -88,10 +94,7 @@ void main() {
             subject.color.withValues(alpha: 0.16),
             scheme.surfaceContainer,
           );
-          expect(
-            _contrast(subject.text, background),
-            greaterThanOrEqualTo(aa),
-          );
+          expect(_contrast(subject.text, background), greaterThanOrEqualTo(aa));
         }
       });
     });

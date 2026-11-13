@@ -13,7 +13,10 @@ void main() {
     test('is at most 100 characters after trimming', () {
       expect(PasswordResetRules.checkUsername('a' * 100), isNull);
       expect(PasswordResetRules.checkUsername('  ${'a' * 100}  '), isNull);
-      expect(PasswordResetRules.checkUsername('a' * 101), UsernameIssue.tooLong);
+      expect(
+        PasswordResetRules.checkUsername('a' * 101),
+        UsernameIssue.tooLong,
+      );
     });
 
     test('accepts a login, an email and a phone', () {
@@ -102,13 +105,16 @@ void main() {
       expect(result?.resetToken, 'secret-token');
     });
 
-    test('is null when the token is missing, empty or the data is not an object', () {
-      expect(VerifyOtpResult.tryParse(null), isNull);
-      expect(VerifyOtpResult.tryParse('token'), isNull);
-      expect(VerifyOtpResult.tryParse(<String, dynamic>{}), isNull);
-      expect(VerifyOtpResult.tryParse({'resetToken': ''}), isNull);
-      expect(VerifyOtpResult.tryParse({'resetToken': 42}), isNull);
-    });
+    test(
+      'is null when the token is missing, empty or the data is not an object',
+      () {
+        expect(VerifyOtpResult.tryParse(null), isNull);
+        expect(VerifyOtpResult.tryParse('token'), isNull);
+        expect(VerifyOtpResult.tryParse(<String, dynamic>{}), isNull);
+        expect(VerifyOtpResult.tryParse({'resetToken': ''}), isNull);
+        expect(VerifyOtpResult.tryParse({'resetToken': 42}), isNull);
+      },
+    );
 
     test('toString does not print the token', () {
       const result = VerifyOtpResult(resetToken: 'secret-token');

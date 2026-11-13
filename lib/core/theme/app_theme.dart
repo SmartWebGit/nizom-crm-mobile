@@ -133,7 +133,9 @@ abstract final class AppTheme {
         modalBackgroundColor: scheme.surfaceContainer,
         surfaceTintColor: Colors.transparent,
         dragHandleColor: scheme.outline,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetBorder),
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadius.sheetBorder,
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(

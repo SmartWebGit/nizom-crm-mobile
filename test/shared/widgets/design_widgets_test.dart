@@ -46,9 +46,7 @@ void main() {
     testWidgets('does not call onPressed while loading', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
-        _wrap(
-          AppButton(label: 'Save', onPressed: () => taps++, loading: true),
-        ),
+        _wrap(AppButton(label: 'Save', onPressed: () => taps++, loading: true)),
       );
       await tester.tap(find.byType(FilledButton));
       await tester.pump();
@@ -81,7 +79,9 @@ void main() {
   });
 
   group('AttendanceChip', () {
-    testWidgets('shows "Mark" when not marked and reports taps', (tester) async {
+    testWidgets('shows "Mark" when not marked and reports taps', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(
         _wrap(AttendanceChip(status: null, onTap: () => taps++)),
@@ -115,10 +115,7 @@ void main() {
           theme: AppTheme.dark,
         ),
       );
-      expect(
-        tester.getSize(find.byType(AttendanceChip)),
-        const Size(112, 40),
-      );
+      expect(tester.getSize(find.byType(AttendanceChip)), const Size(112, 40));
     });
   });
 

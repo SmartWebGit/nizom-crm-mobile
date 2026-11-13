@@ -184,23 +184,24 @@ void main() {
       expect(find.text(_l10n.authLoginError), findsNothing);
     });
 
-    testWidgets('400 and 404 say "wrong login or password", never the backend text', (
-      tester,
-    ) async {
-      await _pumpLogin(
-        tester,
-        loginError: const ApiException(
-          kind: ApiErrorKind.badRequest,
-          statusCode: 400,
-          serverMessage: 'RAW BACKEND TEXT',
-        ),
-      );
+    testWidgets(
+      '400 and 404 say "wrong login or password", never the backend text',
+      (tester) async {
+        await _pumpLogin(
+          tester,
+          loginError: const ApiException(
+            kind: ApiErrorKind.badRequest,
+            statusCode: 400,
+            serverMessage: 'RAW BACKEND TEXT',
+          ),
+        );
 
-      await _fillAndSignIn(tester);
+        await _fillAndSignIn(tester);
 
-      expect(find.text(_l10n.authLoginError), findsOneWidget);
-      expect(find.text('RAW BACKEND TEXT'), findsNothing);
-    });
+        expect(find.text(_l10n.authLoginError), findsOneWidget);
+        expect(find.text('RAW BACKEND TEXT'), findsNothing);
+      },
+    );
 
     testWidgets('403 says the account is disabled', (tester) async {
       await _pumpLogin(
