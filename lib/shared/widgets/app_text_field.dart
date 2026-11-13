@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 
-/// Outlined text field with a floating label (the reference kit's field). With [obscure] it gets
-/// a show/hide toggle.
+/// Outlined text field. By default the label floats onto the border (the reference kit's field);
+/// with [labelAbove] it is printed above the field and [hint] is the placeholder inside. With
+/// [obscure] it gets a show/hide toggle.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -18,7 +20,7 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.prefixIcon,
     this.enabled = true,
-    this.floatingLabel = true,
+    this.labelAbove = false,
   });
 
   final TextEditingController controller;
@@ -33,9 +35,9 @@ class AppTextField extends StatefulWidget {
   final IconData? prefixIcon;
   final bool enabled;
 
-  /// `true`: the label moves up onto the border when the field is focused or filled.
-  /// `false`: it stays inside as a placeholder and disappears once there is text.
-  final bool floatingLabel;
+  /// `true`: the label sits above the field and stays there; [hint] is the placeholder inside.
+  /// `false`: the label is inside and floats onto the border when the field is focused or filled.
+  final bool labelAbove;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -56,7 +58,7 @@ class _AppTextFieldState extends State<AppTextField> {
     final scheme = Theme.of(context).colorScheme;
     final inputBorder = context.appColors.inputBorder;
 
-    return TextFormField(
+    final field = TextFormField(
       controller: widget.controller,
       enabled: widget.enabled,
       obscureText: _hidden,
@@ -66,10 +68,7 @@ class _AppTextFieldState extends State<AppTextField> {
       onFieldSubmitted: widget.onSubmitted,
       autofillHints: widget.autofillHints,
       decoration: InputDecoration(
-        labelText: widget.label,
-        floatingLabelBehavior: widget.floatingLabel
-            ? null
-            : FloatingLabelBehavior.never,
+        labelText: widget.labelAbove ? null : widget.label,
         hintText: widget.hint,
         prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: widget.obscure
@@ -93,6 +92,13 @@ class _AppTextFieldState extends State<AppTextField> {
         errorBorder: _border(scheme.error),
         focusedErrorBorder: _border(scheme.error, width: 2),
       ),
+    );
+
+    if (!widget.labelAbove) return field;
+    return AppLabeledField(
+      label: widget.label,
+      enabled: widget.enabled,
+      child: field,
     );
   }
 }

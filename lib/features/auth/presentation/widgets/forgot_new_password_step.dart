@@ -61,8 +61,9 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
           const SizedBox(height: AppSpacing.s5),
           AppTextField(
             controller: _password,
-            floatingLabel: false,
+            labelAbove: true,
             label: l10n.forgotNewPassword,
+            hint: l10n.authPasswordPlaceholder,
             prefixIcon: Icons.lock_outline,
             obscure: true,
             enabled: !state.submitting,
@@ -74,8 +75,9 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
           const SizedBox(height: AppSpacing.s4),
           AppTextField(
             controller: _confirmation,
-            floatingLabel: false,
+            labelAbove: true,
             label: l10n.forgotConfirmPassword,
+            hint: l10n.authPasswordPlaceholder,
             prefixIcon: Icons.lock_outline,
             obscure: true,
             enabled: !state.submitting,

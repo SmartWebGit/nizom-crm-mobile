@@ -115,6 +115,23 @@ void main() {
       expect(find.text(_l10n.authNeedHelp), findsOneWidget);
     });
 
+    testWidgets('labels stay above the fields, placeholders sit inside', (
+      tester,
+    ) async {
+      await _pumpLogin(tester);
+
+      expect(find.text(_l10n.authUsername), findsOneWidget);
+      expect(find.text(_l10n.authPassword), findsOneWidget);
+      expect(find.text(_l10n.authUsernamePlaceholder), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'ivan');
+      await tester.pump();
+
+      // The label does not move or vanish once there is text; the placeholder does.
+      expect(find.text(_l10n.authUsername), findsOneWidget);
+      expect(find.text(_l10n.authUsernamePlaceholder), findsNothing);
+    });
+
     testWidgets('the language switch shows a short code for each language', (
       tester,
     ) async {

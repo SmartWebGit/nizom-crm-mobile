@@ -114,8 +114,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: AppSpacing.s6),
                       AppTextField(
                         controller: _username,
-                        floatingLabel: false,
+                        labelAbove: true,
                         label: l10n.authUsername,
+                        hint: l10n.authUsernamePlaceholder,
                         prefixIcon: Icons.person_outline,
                         enabled: !_submitting,
                         textInputAction: TextInputAction.next,
@@ -126,8 +127,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: AppSpacing.s4),
                       AppTextField(
                         controller: _password,
-                        floatingLabel: false,
+                        labelAbove: true,
                         label: l10n.authPassword,
+                        hint: l10n.authPasswordPlaceholder,
                         prefixIcon: Icons.lock_outline,
                         obscure: true,
                         enabled: !_submitting,
