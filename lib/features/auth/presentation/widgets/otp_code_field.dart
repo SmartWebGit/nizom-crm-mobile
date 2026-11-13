@@ -43,7 +43,11 @@ class OtpCodeField extends StatelessWidget {
       ).textTheme.titleLarge?.copyWith(letterSpacing: AppSpacing.s2),
       validator: validator,
       onFieldSubmitted: onSubmitted,
-      decoration: appFieldDecoration(context, label: label, enabled: enabled),
+      decoration: appFieldDecoration(
+        context,
+        label: label,
+        enabled: enabled,
+      ).copyWith(floatingLabelBehavior: FloatingLabelBehavior.never),
     );
   }
 }

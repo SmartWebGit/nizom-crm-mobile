@@ -5,7 +5,10 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 /// "Need help?" link at the bottom of the login screen; opens [LoginHelpSheet].
 class LoginHelpButton extends StatelessWidget {
-  const LoginHelpButton({super.key});
+  const LoginHelpButton({super.key, this.enabled = true});
+
+  /// `false` while the form is being sent.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +17,7 @@ class LoginHelpButton extends StatelessWidget {
       icon: Icons.headset_mic_outlined,
       variant: AppButtonVariant.text,
       size: AppButtonSize.medium,
-      onPressed: () => LoginHelpSheet.show(context),
+      onPressed: enabled ? () => LoginHelpSheet.show(context) : null,
     );
   }
 }

@@ -18,6 +18,7 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.prefixIcon,
     this.enabled = true,
+    this.floatingLabel = true,
   });
 
   final TextEditingController controller;
@@ -31,6 +32,10 @@ class AppTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final IconData? prefixIcon;
   final bool enabled;
+
+  /// `true`: the label moves up onto the border when the field is focused or filled.
+  /// `false`: it stays inside as a placeholder and disappears once there is text.
+  final bool floatingLabel;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -62,6 +67,9 @@ class _AppTextFieldState extends State<AppTextField> {
       autofillHints: widget.autofillHints,
       decoration: InputDecoration(
         labelText: widget.label,
+        floatingLabelBehavior: widget.floatingLabel
+            ? null
+            : FloatingLabelBehavior.never,
         hintText: widget.hint,
         prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: widget.obscure

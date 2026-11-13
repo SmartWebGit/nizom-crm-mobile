@@ -115,16 +115,16 @@ void main() {
       expect(find.text(_l10n.authNeedHelp), findsOneWidget);
     });
 
-    testWidgets('the language switch shows a flag and a short code', (
+    testWidgets('the language switch shows a short code for each language', (
       tester,
     ) async {
       await _pumpLogin(tester);
 
-      expect(find.text('🇷🇺 RU'), findsOneWidget);
-      expect(find.text('🇹🇯 TJ'), findsOneWidget);
-      expect(find.text('🇬🇧 EN'), findsOneWidget);
+      expect(find.text('RU'), findsOneWidget);
+      expect(find.text('TJ'), findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
 
-      await tester.tap(find.text('🇹🇯 TJ'));
+      await tester.tap(find.text('TJ'));
       await tester.pump();
 
       final container = ProviderScope.containerOf(

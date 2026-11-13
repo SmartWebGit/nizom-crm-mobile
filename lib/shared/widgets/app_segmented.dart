@@ -4,11 +4,19 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// One option of an [AppSegmented].
 class AppSegment<T> {
-  const AppSegment({required this.value, required this.label, this.icon});
+  const AppSegment({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.leading,
+  });
 
   final T value;
   final String label;
   final IconData? icon;
+
+  /// Any widget before the label (a flag, say); drawn after [icon] when both are given.
+  final Widget? leading;
 }
 
 /// Segmented control for 2–4 options that switch a *mode* (language, theme, list view): a gray
@@ -122,6 +130,10 @@ class _SegmentButton<T> extends StatelessWidget {
               children: [
                 if (segment.icon != null) ...[
                   Icon(segment.icon, size: 18, color: color),
+                  const SizedBox(width: 6),
+                ],
+                if (segment.leading != null) ...[
+                  segment.leading!,
                   const SizedBox(width: 6),
                 ],
                 Flexible(
