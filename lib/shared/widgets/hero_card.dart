@@ -133,10 +133,8 @@ class _Pill extends StatelessWidget {
       child: Text(
         text,
         maxLines: 1,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

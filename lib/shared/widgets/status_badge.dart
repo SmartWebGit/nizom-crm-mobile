@@ -26,8 +26,14 @@ class StatusBadge extends StatelessWidget {
     final (Color base, Color text) = switch (tone) {
       StatusTone.success => (colors.success, colors.successText),
       StatusTone.warning => (colors.warning, colors.warningText),
-      StatusTone.error => (Theme.of(context).colorScheme.error, colors.errorText),
-      StatusTone.info => (Theme.of(context).colorScheme.primary, colors.primaryText),
+      StatusTone.error => (
+        Theme.of(context).colorScheme.error,
+        colors.errorText,
+      ),
+      StatusTone.info => (
+        Theme.of(context).colorScheme.primary,
+        colors.primaryText,
+      ),
       StatusTone.neutral => (colors.neutral, colors.neutralText),
     };
 
@@ -48,10 +54,8 @@ class StatusBadge extends StatelessWidget {
           Text(
             label,
             maxLines: 1,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: text,
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: text, fontWeight: FontWeight.w700),
           ),
         ],
       ),

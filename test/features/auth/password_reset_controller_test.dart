@@ -10,7 +10,10 @@ import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_r
 import 'support/fake_password_reset_repository.dart';
 
 const _notFound = ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
-const _badRequest = ApiException(kind: ApiErrorKind.badRequest, statusCode: 400);
+const _badRequest = ApiException(
+  kind: ApiErrorKind.badRequest,
+  statusCode: 400,
+);
 const _tooMany = ApiException(
   kind: ApiErrorKind.tooManyRequests,
   statusCode: 429,
@@ -57,16 +60,19 @@ void main() {
   });
 
   group('sendCode', () {
-    test('trims the login, moves to the code step and starts the countdown', () async {
-      final ok = await controller().sendCode('  ivan  ');
+    test(
+      'trims the login, moves to the code step and starts the countdown',
+      () async {
+        final ok = await controller().sendCode('  ivan  ');
 
-      expect(ok, isTrue);
-      expect(repo.calls, ['send:ivan']);
-      expect(state().step, PasswordResetStep.code);
-      expect(state().username, 'ivan');
-      expect(state().submitting, isFalse);
-      expect(state().resendSeconds, PasswordResetRules.resendCooldownSeconds);
-    });
+        expect(ok, isTrue);
+        expect(repo.calls, ['send:ivan']);
+        expect(state().step, PasswordResetStep.code);
+        expect(state().username, 'ivan');
+        expect(state().submitting, isFalse);
+        expect(state().resendSeconds, PasswordResetRules.resendCooldownSeconds);
+      },
+    );
 
     test('stays on the first step when the user is not found', () async {
       repo.sendError = _notFound;
@@ -182,23 +188,26 @@ void main() {
       expect(repo.calls.where((c) => c.startsWith('reset:')), hasLength(1));
     });
 
-    test('RESET_TOKEN_INVALID sends the person back to the first step', () async {
-      await reachPasswordStep();
-      repo.resetError = _tokenInvalid;
+    test(
+      'RESET_TOKEN_INVALID sends the person back to the first step',
+      () async {
+        await reachPasswordStep();
+        repo.resetError = _tokenInvalid;
 
-      final ok = await controller().resetPassword(
-        newPassword: 'secret1',
-        confirmPassword: 'secret1',
-      );
+        final ok = await controller().resetPassword(
+          newPassword: 'secret1',
+          confirmPassword: 'secret1',
+        );
 
-      expect(ok, isFalse);
-      expect(state().step, PasswordResetStep.username);
-      expect(state().resetToken, isNull);
-      expect(state().username, 'ivan');
-      expect(state().failure?.scope, AuthErrorScope.resetPassword);
-      expect(state().failure?.error.code, AuthErrorCodes.resetTokenInvalid);
-      expect(state().submitting, isFalse);
-    });
+        expect(ok, isFalse);
+        expect(state().step, PasswordResetStep.username);
+        expect(state().resetToken, isNull);
+        expect(state().username, 'ivan');
+        expect(state().failure?.scope, AuthErrorScope.resetPassword);
+        expect(state().failure?.error.code, AuthErrorCodes.resetTokenInvalid);
+        expect(state().submitting, isFalse);
+      },
+    );
 
     test('another 400 stays on the password step', () async {
       await reachPasswordStep();
@@ -239,14 +248,17 @@ void main() {
       expect(state().resendSeconds, 0);
     });
 
-    test('from the password step drops the token and lands on the first', () async {
-      await reachPasswordStep();
+    test(
+      'from the password step drops the token and lands on the first',
+      () async {
+        await reachPasswordStep();
 
-      controller().back();
+        controller().back();
 
-      expect(state().step, PasswordResetStep.username);
-      expect(state().resetToken, isNull);
-    });
+        expect(state().step, PasswordResetStep.username);
+        expect(state().resetToken, isNull);
+      },
+    );
 
     test('on the first step it changes nothing', () {
       controller().back();

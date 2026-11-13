@@ -161,10 +161,7 @@ void main() {
 
     test('an unknown status shows the status, an unknown error a dash', () {
       expect(
-        text(
-          _error(ApiErrorKind.unknown, status: 418),
-          AuthErrorScope.login,
-        ),
+        text(_error(ApiErrorKind.unknown, status: 418), AuthErrorScope.login),
         l10n.errorUnknown('418'),
       );
       expect(

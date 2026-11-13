@@ -38,9 +38,8 @@ class OtpCodeField extends StatelessWidget {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(PasswordResetRules.otpLength),
       ],
-      style: Theme.of(
-        context,
-      ).textTheme.titleLarge?.copyWith(letterSpacing: AppSpacing.s2),
+      style: Theme.of(context).textTheme.titleLarge
+          ?.copyWith(letterSpacing: AppSpacing.s2),
       validator: validator,
       onFieldSubmitted: onSubmitted,
       decoration: appFieldDecoration(

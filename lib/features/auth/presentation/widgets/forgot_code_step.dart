@@ -73,9 +73,7 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
           ),
           if (failure != null) ...[
             const SizedBox(height: AppSpacing.s4),
-            AuthErrorText(
-              authErrorMessage(l10n, failure.error, failure.scope),
-            ),
+            AuthErrorText(authErrorMessage(l10n, failure.error, failure.scope)),
           ],
           const SizedBox(height: AppSpacing.s5),
           AppButton(
