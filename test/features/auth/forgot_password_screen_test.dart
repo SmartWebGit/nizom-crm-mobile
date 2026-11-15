@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/data/password_reset_repository.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_password_reset_repository.dart';
 
@@ -30,6 +32,9 @@ Future<void> _pumpApp(
   tester.view.physicalSize = const Size(800, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
 
   final router = GoRouter(
     initialLocation: '/login',
@@ -62,7 +67,10 @@ Future<void> _pumpApp(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [passwordResetRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        passwordResetRepositoryProvider.overrideWithValue(repo),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
       child: MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.light,

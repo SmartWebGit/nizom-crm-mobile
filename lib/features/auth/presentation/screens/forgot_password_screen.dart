@@ -6,9 +6,11 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_layout.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_reset_controller.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_background.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_code_step.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_new_password_step.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_username_step.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 
 /// "Forgot password": one screen, three steps (login → SMS code → new password). The step lives in
 /// [PasswordResetController]; back goes one step back, and from the first step closes the screen.
@@ -51,34 +53,44 @@ class ForgotPasswordScreen extends ConsumerWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) controller.back();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.forgotTitle),
-          leading: BackButton(
-            onPressed: onFirstStep ? () => _leave(context) : controller.back,
+      child: AuthBackground(
+        child: Scaffold(
+          // The background paints the screen, as on the login screen.
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            title: Text(l10n.forgotTitle),
+            leading: BackButton(
+              onPressed: onFirstStep ? () => _leave(context) : controller.back,
+            ),
+            actions: const [
+              LanguageMenuButton(),
+              SizedBox(width: AppSpacing.screenH),
+            ],
           ),
-        ),
-        body: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.screenH),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AuthLayout.formMaxWidth,
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.screenH),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AuthLayout.formMaxWidth,
+                  ),
+                  child: switch (state.step) {
+                    PasswordResetStep.username => ForgotUsernameStep(
+                      initialUsername: state.username.isEmpty
+                          ? initialUsername
+                          : state.username,
+                      onBackToLogin: () => _leave(context),
+                    ),
+                    PasswordResetStep.code => const ForgotCodeStep(),
+                    PasswordResetStep.newPassword => ForgotNewPasswordStep(
+                      onPasswordChanged: () => _onPasswordChanged(context, ref),
+                    ),
+                  },
                 ),
-                child: switch (state.step) {
-                  PasswordResetStep.username => ForgotUsernameStep(
-                    initialUsername: state.username.isEmpty
-                        ? initialUsername
-                        : state.username,
-                    onBackToLogin: () => _leave(context),
-                  ),
-                  PasswordResetStep.code => const ForgotCodeStep(),
-                  PasswordResetStep.newPassword => ForgotNewPasswordStep(
-                    onPasswordChanged: () => _onPasswordChanged(context, ref),
-                  ),
-                },
               ),
             ),
           ),
