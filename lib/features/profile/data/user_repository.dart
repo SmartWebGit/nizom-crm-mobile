@@ -26,4 +26,22 @@ class UserRepository {
       ).data;
     });
   }
+
+  /// `PUT /api/Account/change-password` (the backend DTO names the new password field `password`).
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) {
+    return guardApi(() async {
+      await _dio.put<Object?>(
+        '/Account/change-password',
+        data: {
+          'oldPassword': oldPassword,
+          'password': newPassword,
+          'confirmPassword': confirmPassword,
+        },
+      );
+    });
+  }
 }
