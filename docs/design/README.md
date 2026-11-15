@@ -4,6 +4,8 @@
 
 Картинка это пример компоновки, а не пиксель-в-пиксель. Если картинка спорит с `DESIGN.md` или с API-докой, прав `DESIGN.md` и дока (и напиши об этом в ответе).
 
+**Кадр показывает вид, а не полный состав экрана.** Он нарисован на типичном случае (одна роль, основные блоки). Функции веба, которых на кадре нет, всё равно нужны и делаются в том же стиле. Полный список функций: `docs/audit/FEATURE_PARITY.md` (строка маршрута) и задача `TASK-NN` в `docs/IMPLEMENTATION_PLAN.md`; порядок работы: `.agents/skills/build-screen/SKILL.md`, шаги 1–3. Вид: кадр главнее веба. Состав: веб и API главнее кадра.
+
 ## Кадры
 
 | Кадр | Экран | Роль | Модуль | API (`nizom-docs/api/`) | Готовые виджеты | Новое |
@@ -12,7 +14,7 @@
 | `home-student` | Главная студента | Student | `features/home` | `students.md`, `wallet.md`, `groups.md` | `HeroCard`, `LessonCard`, `MetricCard`, `SectionHeading` | карточка баланса с бейджем «Долгов нет» |
 | `schedule` | Расписание | Student, Mentor | `features/schedule` (нового нет) | `groups.md`, `mentor-dashboard.md` (расписание недели) | `LessonCard`, `StatusBadge` | `WeekStrip` (дни недели с точками) |
 | `payments` | Платежи | Student | `features/payments` | `wallet.md`, `payment-status.md` | `AppCard`, `StatusBadge` | строки истории «+» и «−» |
-| `profile` | Профиль | все | `features/profile` (есть) | `users-employees.md` | `AppSegmented` (язык, тема), `AppCard` | строки-списки по секциям |
+| `profile` | Профиль (каркас, состав зависит от роли) | все | `features/profile` (есть) | `users-employees.md` и доки ролевых блоков | `AppSegmented` (язык, тема), `AppCard` | строки-списки по секциям; ролевой состав в `DESIGN.md`, «Профиль: состав по ролям» |
 | `journal` | Журнал дня | Mentor | `features/journal` | `journal.md` | `AttendanceChip`, `GradeTile`, `AppButton` | сводка (полоса + 5 счётчиков), закреплённая кнопка «Сохранить · N из M» |
 | `notifications` | Уведомления | Mentor | `features/notifications` | `mentor-notifications.md` | `FilterOptionChip`/чипы, `StatusBadge` | строка уведомления |
 | `home-admin` | Главная админа | Admin, Manager | `features/home` | `dashboard.md` | `MetricCard`, `KpiRow`, `LessonCard` | блок «Оплаты за месяц», список должников |
@@ -37,6 +39,7 @@
 2. Посмотреть на телефоне существующие экраны (вход, главная, профиль, группы): они подхватили новые токены автоматически, но проверь отступы и шрифт.
 3. Новые общие виджеты по кадрам (по одному на PR): `WeekStrip`, `JournalSummary`, `KeyValueRow`, `SwitchRow`, `SubjectTile` (плитка предмета), `InitialsAvatar` (инициалы на тинте предмета; сейчас `UserAvatar`).
 4. Экраны по порядку: журнал дня (Mentor), расписание, главная студента, платежи, студенты (список, фильтр, карточка, форма), главная админа, уведомления.
+5. Профиль: дополнить составом по ролям (смена почты и фото, личные данные, Mentor: зарплата и дашборд, Student: кабинет, SuperAdmin: выбор центра). Перечень в `DESIGN.md`, «Профиль: состав по ролям», задача `TASK-10`.
 
 ## Открытые вопросы к команде и владельцу
 
@@ -45,3 +48,4 @@
 - Как номер предмета (`subjectId`) отображается на слот цвета 0–3 (`AppColors.subject(slot)`): решить один раз и записать здесь.
 - Телефон центра для «Нужна помощь? Позвонить в центр»: откуда брать (поле центра в API?).
 - Таджикские строки журнала (`attendance*`, `gradeLabel`) написаны мной и не сверены с `nizom-frontend/public/locales/tg`: проверить.
+- Профиль: ролевое содержимое не нарисовано (кабинет студента, дашборд и зарплата ментора, личные данные). Дорисовать кадры `profile-student`, `profile-mentor`, `profile-staff` в холсте или принять сборку по паттерну «Детали».
