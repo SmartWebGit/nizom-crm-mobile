@@ -43,7 +43,7 @@ description: Design system of Nizom CRM Mobile. Use when creating or changing an
 
 ## Запрещено
 
-- Градиенты, размытие (`BackdropFilter`), свечение, 3D-картинки, розовый цвет.
+- Градиенты, размытие (`BackdropFilter`), свечение, 3D-картинки, розовый цвет. Единственное локальное исключение — утверждённая иллюстрация `assets/illustrations/auth_background.svg` для светлого `AuthBackground`; не переносить этот приём на другие экраны.
 - Белый текст на `colorScheme.primary` в тёмной теме (мало контраста): белый только на `primaryFill` и `errorFill`.
 - Статус только цветом: рядом всегда текст или иконка.
 - Сплошная заливка бейджа (бейдж = подложка 10–15% + цвет текста статуса).

@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="810" viewBox="0 0 390 810" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1F6FF"/>
+      <stop offset="0.48" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EDF3FF"/>
+    </linearGradient>
+    <radialGradient id="centerGlow" cx="48%" cy="40%" r="68%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="0.65" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="1" stop-color="#DCE8FF" stop-opacity="0.18"/>
+    </radialGradient>
+    <linearGradient id="topArc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#76A7FF"/>
+      <stop offset="1" stop-color="#A8C5FF"/>
+    </linearGradient>
+    <linearGradient id="topArcLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9C8FF"/>
+      <stop offset="1" stop-color="#D5E2FF"/>
+    </linearGradient>
+    <linearGradient id="bottomArc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B8D0FF"/>
+      <stop offset="1" stop-color="#77A7FF"/>
+    </linearGradient>
+    <linearGradient id="capTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EAF2FF"/>
+      <stop offset="0.52" stop-color="#B5CEFF"/>
+      <stop offset="1" stop-color="#DCE8FF"/>
+    </linearGradient>
+    <linearGradient id="capEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FB5FF"/>
+      <stop offset="1" stop-color="#D4E2FF"/>
+    </linearGradient>
+    <linearGradient id="capCrown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DDEAFF"/>
+      <stop offset="0.5" stop-color="#91B6FF"/>
+      <stop offset="1" stop-color="#C8DAFF"/>
+    </linearGradient>
+    <linearGradient id="bookCover" x1="0" y1="0" x2="0.95" y2="1">
+      <stop offset="0" stop-color="#8DB4FF"/>
+      <stop offset="0.45" stop-color="#4F86F4"/>
+      <stop offset="1" stop-color="#2459C6"/>
+    </linearGradient>
+    <linearGradient id="bookCoverDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#76A5FF"/>
+      <stop offset="0.5" stop-color="#3D73DF"/>
+      <stop offset="1" stop-color="#1948AB"/>
+    </linearGradient>
+    <linearGradient id="bookPages" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.65" stop-color="#F2F6FF"/>
+      <stop offset="1" stop-color="#CFDDFA"/>
+    </linearGradient>
+    <linearGradient id="bookSpine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3C78E8"/>
+      <stop offset="1" stop-color="#1D4EA9"/>
+    </linearGradient>
+    <linearGradient id="tassel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C5D8FF"/>
+      <stop offset="1" stop-color="#7FA8F5"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="390" height="810" fill="url(#canvas)"/>
+  <rect width="390" height="810" fill="url(#centerGlow)"/>
+
+  <!-- Broad blue ribbons in the upper-left corner. -->
+  <g fill="none" stroke-linecap="round">
+    <circle cx="-35" cy="-93" r="236" stroke="url(#topArc)" stroke-width="52" opacity="0.9"/>
+    <circle cx="-35" cy="-93" r="190" stroke="url(#topArcLight)" stroke-width="25" opacity="0.82"/>
+    <circle cx="-35" cy="-93" r="151" stroke="#DCE8FF" stroke-width="17" opacity="0.88"/>
+  </g>
+
+  <!-- Soft decorative halo behind the cap. -->
+  <path d="M232 132 C278 92 330 83 403 104 L403 218 C345 248 275 226 226 189 Z" fill="#C7DAFF" opacity="0.12"/>
+
+  <!-- Floating translucent squares. -->
+  <g fill="#8FB5FF">
+    <rect x="79" y="117" width="19" height="19" rx="5" transform="rotate(-29 88.5 126.5)" opacity="0.42"/>
+    <rect x="216" y="103" width="13" height="13" rx="4" transform="rotate(-27 222.5 109.5)" opacity="0.38"/>
+    <rect x="25" y="188" width="11" height="11" rx="3" transform="rotate(-27 30.5 193.5)" opacity="0.34"/>
+    <rect x="235" y="700" width="18" height="18" rx="5" transform="rotate(-29 244 709)" opacity="0.48"/>
+    <rect x="346" y="588" width="12" height="12" rx="4" transform="rotate(19 352 594)" opacity="0.24"/>
+  </g>
+
+  <!-- Three-dimensional graduation cap in the upper-right corner. -->
+  <g>
+    <ellipse cx="329" cy="196" rx="67" ry="10" fill="#6E9AE8" opacity="0.10"/>
+    <path d="M282 117 C284 97 301 85 322 84 C345 83 364 96 367 117 L360 164 C344 179 305 176 288 157 Z" fill="url(#capCrown)"/>
+    <path d="M289 128 C310 141 342 142 363 128 L360 164 C342 179 305 176 288 157 Z" fill="#7EA8F3" opacity="0.26"/>
+    <path d="M235 116 L325 78 L415 109 L325 153 Z" fill="url(#capTop)"/>
+    <path d="M235 116 L325 153 L415 109 L414 125 L325 168 L235 132 Z" fill="url(#capEdge)" opacity="0.78"/>
+    <path d="M250 116 L325 85 L397 110" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.42"/>
+    <path d="M381 98 C385 124 385 150 383 181" fill="none" stroke="url(#tassel)" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="381" cy="99" r="5" fill="#8EAEED" opacity="0.58"/>
+    <path d="M378 178 L388 178 L389 198 C387 204 378 204 376 198 Z" fill="url(#tassel)" opacity="0.9"/>
+  </g>
+
+  <!-- A stack of blue books in the lower-left corner. -->
+  <g>
+    <ellipse cx="52" cy="801" rx="106" ry="13" fill="#4E7FD9" opacity="0.12"/>
+
+    <!-- Bottom book: pages, spine and blue cover. -->
+    <path d="M-42 754 L102 724 L166 750 L18 796 L-42 779 Z" fill="url(#bookCoverDark)"/>
+    <path d="M-37 753 L101 727 L157 750 L16 791 L-37 776 Z" fill="url(#bookPages)"/>
+    <path d="M16 791 L157 750 L159 768 L17 810 L-38 791 L-37 776 Z" fill="url(#bookPages)"/>
+    <path d="M-42 754 L-37 753 L-37 776 L-38 791 L-46 787 L-47 762 Z" fill="#3E75D9"/>
+    <path d="M16 791 L159 750 L159 768 L17 810 Z" fill="#D5E1F8" opacity="0.86"/>
+    <path d="M-29 760 L101 735 L145 752" fill="none" stroke="#DDE8FF" stroke-width="2" opacity="0.7"/>
+    <path d="M-26 768 L104 742 L147 758" fill="none" stroke="#B7C9E8" stroke-width="1.5" opacity="0.46"/>
+    <path d="M-24 776 L108 750 L148 765" fill="none" stroke="#B7C9E8" stroke-width="1.5" opacity="0.38"/>
+    <path d="M-39 779 L16 796 L159 755" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.48"/>
+    <path d="M-42 754 L102 724 L166 750 L18 796 L-42 779 Z" fill="none" stroke="#8DB3FF" stroke-width="2" opacity="0.42"/>
+
+    <!-- Middle book. -->
+    <path d="M-36 713 L83 687 L137 706 L10 744 L-36 732 Z" fill="url(#bookCoverDark)"/>
+    <path d="M-33 714 L83 692 L130 707 L8 739 L-33 728 Z" fill="url(#bookPages)"/>
+    <path d="M8 739 L130 707 L133 721 L9 756 L-34 741 L-33 728 Z" fill="url(#bookPages)"/>
+    <path d="M-36 713 L-33 714 L-33 728 L-34 741 L-42 737 L-42 721 Z" fill="#2C62C6"/>
+    <path d="M8 739 L133 707 L133 721 L9 756 Z" fill="#BFD1F3" opacity="0.82"/>
+    <path d="M-24 719 L82 698 L119 710" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.68"/>
+    <path d="M-20 727 L86 705 L122 717" fill="none" stroke="#B9CBEA" stroke-width="1.5" opacity="0.52"/>
+    <path d="M-17 735 L89 713 L125 724" fill="none" stroke="#B9CBEA" stroke-width="1.5" opacity="0.42"/>
+    <path d="M-36 713 L83 687 L137 706 L10 744 L-36 732 Z" fill="none" stroke="#8DB3FF" stroke-width="2" opacity="0.52"/>
+
+    <!-- Top book. -->
+    <path d="M-5 681 L75 663 L121 678 L34 704 L-5 695 Z" fill="url(#bookCover)"/>
+    <path d="M-2 682 L75 667 L115 679 L32 700 L-2 692 Z" fill="url(#bookPages)"/>
+    <path d="M32 700 L115 679 L117 690 L33 715 L-3 702 L-2 692 Z" fill="url(#bookPages)"/>
+    <path d="M-5 681 L-2 682 L-2 692 L-3 702 L-10 698 L-10 687 Z" fill="#3D73D9"/>
+    <path d="M32 700 L117 679 L117 690 L33 715 Z" fill="#BFD1F3" opacity="0.72"/>
+    <path d="M8 686 L75 672 L105 681" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.75"/>
+    <path d="M12 693 L78 678 L108 687" fill="none" stroke="#B9CBEA" stroke-width="1.3" opacity="0.45"/>
+    <path d="M-5 681 L75 663 L121 678 L34 704 L-5 695 Z" fill="none" stroke="#A7C4FF" stroke-width="1.8" opacity="0.7"/>
+  </g>
+
+  <!-- Large curved blue ribbons in the lower-right corner. -->
+  <g fill="none" stroke-linecap="round">
+    <circle cx="421" cy="835" r="252" stroke="url(#bottomArc)" stroke-width="42" opacity="0.54"/>
+    <circle cx="421" cy="835" r="199" stroke="#A9C8FF" stroke-width="22" opacity="0.48"/>
+    <circle cx="421" cy="835" r="151" stroke="#D6E4FF" stroke-width="18" opacity="0.7"/>
+  </g>
+</svg>
