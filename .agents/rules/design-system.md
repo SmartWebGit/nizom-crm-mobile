@@ -7,6 +7,8 @@ description: Design system of Nizom CRM Mobile. Use when creating or changing an
 
 Полные правила: `DESIGN.md`. Картинки экранов: `docs/design/`. Здесь только то, как это выражается в коде.
 
+Картинки показывают вид, а не полный состав экрана: функции веба, которых на кадре нет, всё равно делаются (порядок: `.agents/skills/build-screen/SKILL.md`, шаги 1–3).
+
 ## Откуда брать значения
 
 | Нужно | Бери так | Не так |
