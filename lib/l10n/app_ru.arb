@@ -224,5 +224,25 @@
   "attendanceLate": "Опоздал",
   "attendanceExcused": "Уваж.",
   "attendanceUnmarked": "Отметить",
-  "gradeLabel": "Оценка"
+  "gradeLabel": "Оценка",
+  "profileId": "ID {id}",
+  "@profileId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "profileChangePhoto": "Изменить фото",
+  "profileChangePassword": "Сменить пароль",
+  "profileSupport": "Поддержка",
+  "profileAboutApp": "О приложении",
+  "@profileAboutApp": {
+    "description": "New string, not on the web. Tajik needs review."
+  },
+  "changePasswordOld": "Текущий пароль",
+  "validationOldPasswordRequired": "Введите текущий пароль",
+  "validationChangePasswordMin": "Пароль должен содержать не менее 8 символов",
+  "changePasswordSuccess": "Пароль успешно обновлён",
+  "changePasswordError": "Не удалось обновить пароль"
 }
