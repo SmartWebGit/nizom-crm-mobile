@@ -130,5 +130,15 @@
   "attendanceLate": "Дер омад",
   "attendanceExcused": "Узрнок",
   "attendanceUnmarked": "Қайд",
-  "gradeLabel": "Баҳо"
+  "gradeLabel": "Баҳо",
+  "profileId": "ID {id}",
+  "profileChangePhoto": "Иваз кардани сурат",
+  "profileChangePassword": "Иваз кардани рамз",
+  "profileSupport": "Дастгирӣ",
+  "profileAboutApp": "Дар бораи барнома",
+  "changePasswordOld": "Рамзи кунунӣ",
+  "validationOldPasswordRequired": "Рамзи феълиро ворид кунед",
+  "validationChangePasswordMin": "Рамз бояд ҳадди аққал 8 аломат бошад",
+  "changePasswordSuccess": "Рамз бомуваффақият навсозӣ шуд",
+  "changePasswordError": "Навсозии рамз ноком шуд"
 }
