@@ -130,5 +130,15 @@
   "attendanceLate": "Late",
   "attendanceExcused": "Excused",
   "attendanceUnmarked": "Mark",
-  "gradeLabel": "Grade"
+  "gradeLabel": "Grade",
+  "profileId": "ID {id}",
+  "profileChangePhoto": "Change photo",
+  "profileChangePassword": "Change password",
+  "profileSupport": "Support",
+  "profileAboutApp": "About the app",
+  "changePasswordOld": "Current password",
+  "validationOldPasswordRequired": "Current password is required",
+  "validationChangePasswordMin": "Password must be at least 8 characters",
+  "changePasswordSuccess": "Password updated successfully",
+  "changePasswordError": "Failed to update password"
 }
