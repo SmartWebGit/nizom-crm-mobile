@@ -8,7 +8,7 @@
 
 | Кадр | Экран | Роль | Модуль | API (`nizom-docs/api/`) | Готовые виджеты | Новое |
 |---|---|---|---|---|---|---|
-| `login` | Вход | все | `features/auth` (есть) | `auth.md` | `AppTextField`, `AppButton`, `AuthBrandHeader`, `LanguageMenuButton`, `AuthBackground` | иконки в полях, подсказки под полями, «Нужна помощь?», компактный язык справа вверху, фон с иллюстрациями |
+| `login` | Вход | все | `features/auth` (есть) | `auth.md` | `AppTextField`, `AppButton`, `AuthBrandHeader`, `LanguageMenuButton`, `AuthBackground` | иконки в полях, подсказки под полями, «Нужна помощь?», компактный язык справа вверху, однотонный фон без иллюстраций |
 | `home-student` | Главная студента | Student | `features/home` | `students.md`, `wallet.md`, `groups.md` | `HeroCard`, `LessonCard`, `MetricCard`, `SectionHeading` | карточка баланса с бейджем «Долгов нет» |
 | `schedule` | Расписание | Student, Mentor | `features/schedule` (нового нет) | `groups.md`, `mentor-dashboard.md` (расписание недели) | `LessonCard`, `StatusBadge` | `WeekStrip` (дни недели с точками) |
 | `payments` | Платежи | Student | `features/payments` | `wallet.md`, `payment-status.md` | `AppCard`, `StatusBadge` | строки истории «+» и «−» |
