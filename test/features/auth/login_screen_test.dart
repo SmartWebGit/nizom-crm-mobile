@@ -11,9 +11,22 @@ import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _l10n = AppLocalizationsRu();
+
+/// The Nizom wordmark at the top of the screen. A new finder per call: a finder keeps what it
+/// found until it is asked again.
+Finder _logo() => find.image(const AssetImage('assets/brand/nizom_logo.png'));
+
+/// The logo stands on a white tile in the dark theme (its navy letters would sink into the dark
+/// surface).
+bool _isWhiteTile(DecoratedBox box) {
+  final decoration = box.decoration;
+  return decoration is BoxDecoration && decoration.color == Colors.white;
+}
 
 /// Stands in for the real controller: no token storage, no network. `login` fails with the error
 /// the test hands over, or succeeds.
@@ -40,8 +53,10 @@ class _FakeAuthController extends AuthController {
 Future<_FakeAuthController> _pumpLogin(
   WidgetTester tester, {
   Object? loginError,
+  Size size = const Size(800, 1600),
+  ThemeData? theme,
 }) async {
-  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -79,7 +94,7 @@ Future<_FakeAuthController> _pumpLogin(
       ],
       child: MaterialApp.router(
         routerConfig: router,
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         locale: AppLocales.ru,
         supportedLocales: AppLocales.supported,
         localizationsDelegates: AppLocales.delegates,
@@ -127,27 +142,83 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(0), 'ivan');
       await tester.pump();
 
-      // The label does not move or vanish once there is text; the placeholder does.
+      // The label does not move or vanish once there is text; the placeholder is
+      // still in the tree but fully transparent.
       expect(find.text(_l10n.authUsername), findsOneWidget);
-      expect(find.text(_l10n.authUsernamePlaceholder), findsNothing);
+      final placeholderOpacity = tester.widget<AnimatedOpacity>(
+        find
+            .ancestor(
+              of: find.text(_l10n.authUsernamePlaceholder),
+              matching: find.byType(AnimatedOpacity),
+            )
+            .first,
+      );
+      expect(placeholderOpacity.opacity, 0);
     });
 
-    testWidgets('the language switch shows a short code for each language', (
+    testWidgets('the language switch is one compact button', (tester) async {
+      await _pumpLogin(tester);
+
+      // Only the current language shows; the other two wait in the menu.
+      expect(find.text('RU'), findsOneWidget);
+      expect(find.text('TJ'), findsNothing);
+      expect(find.text('EN'), findsNothing);
+      expect(find.text('Тоҷикӣ'), findsNothing);
+    });
+
+    testWidgets('the menu lists three languages and applies the pick', (
       tester,
     ) async {
       await _pumpLogin(tester);
 
-      expect(find.text('RU'), findsOneWidget);
-      expect(find.text('TJ'), findsOneWidget);
-      expect(find.text('EN'), findsOneWidget);
+      await tester.tap(find.byType(LanguageMenuButton));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.text('TJ'));
-      await tester.pump();
+      expect(find.text('Русский'), findsOneWidget);
+      expect(find.text('Тоҷикӣ'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
+
+      await tester.tap(find.text('Тоҷикӣ'));
+      await tester.pumpAndSettle();
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(LoginScreen)),
       );
       expect(container.read(localeProvider).languageCode, 'tg');
+      // The menu is closed again and the button shows the new language.
+      expect(find.text('Русский'), findsNothing);
+      expect(find.text('TJ'), findsOneWidget);
+    });
+
+    testWidgets('the language button sits at the top right, above the logo', (
+      tester,
+    ) async {
+      await _pumpLogin(tester);
+
+      final button = tester.getRect(find.byType(LanguageMenuButton));
+      final field = tester.getRect(find.byType(AppTextField).first);
+      final logo = tester.getRect(_logo());
+
+      // On the right edge of the form column, a small pill and not a full-width panel.
+      expect(button.right, closeTo(field.right, 0.01));
+      expect(button.width, lessThan(field.width / 2));
+      expect(button.bottom, lessThanOrEqualTo(logo.top));
+    });
+
+    testWidgets('the logo and the welcome line are centered above the form', (
+      tester,
+    ) async {
+      await _pumpLogin(tester);
+
+      final centerX = tester.getSize(find.byType(LoginScreen)).width / 2;
+      final logo = tester.getRect(_logo());
+      final welcome = tester.getRect(find.text(_l10n.authWelcome));
+      final firstLabel = tester.getRect(find.text(_l10n.authUsername));
+
+      expect(logo.center.dx, closeTo(centerX, 0.5));
+      expect(welcome.center.dx, closeTo(centerX, 0.5));
+      expect(logo.bottom, lessThanOrEqualTo(welcome.top));
+      expect(welcome.bottom, lessThanOrEqualTo(firstLabel.top));
     });
 
     testWidgets('"Need help?" opens a sheet that sends to the administrator', (
@@ -162,13 +233,47 @@ void main() {
     });
   });
 
+  group('screen sizes and themes', () {
+    testWidgets('a very small phone scrolls instead of overflowing', (
+      tester,
+    ) async {
+      final auth = await _pumpLogin(tester, size: const Size(320, 480));
+
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'ivan');
+      await tester.enterText(find.byType(TextFormField).at(1), 'secret1');
+      // The form is taller than the screen: the button is reached by scrolling.
+      await tester.ensureVisible(find.text(_l10n.authSignIn));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.authSignIn));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(auth.logins, 1);
+    });
+
+    testWidgets('the dark theme keeps the logo on a white tile', (
+      tester,
+    ) async {
+      await _pumpLogin(tester, theme: AppTheme.dark);
+
+      expect(tester.takeException(), isNull);
+      final boxes = tester.widgetList<DecoratedBox>(
+        find.ancestor(of: _logo(), matching: find.byType(DecoratedBox)),
+      );
+      expect(boxes.any(_isWhiteTile), isTrue);
+    });
+  });
+
   group('validation', () {
     testWidgets('an empty form is not sent', (tester) async {
       final auth = await _pumpLogin(tester);
 
       await _signIn(tester);
 
-      expect(find.text(_l10n.validationUsernameRequired), findsOneWidget);
+      // In Russian the placeholder and the error say the same words: two texts.
+      expect(find.text(_l10n.validationUsernameRequired), findsNWidgets(2));
       expect(find.text(_l10n.validationPasswordRequired), findsOneWidget);
       expect(auth.logins, 0);
     });

@@ -10,13 +10,14 @@ import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_layout.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_background.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
-import 'package:nizom_crm_mobile/shared/widgets/language_selector.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -82,20 +83,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final error = _error;
     // After a lockout the way out is a password reset, so the link is highlighted.
     final lockedOut =
         error is ApiException && error.code == AuthErrorCodes.accountLockedOut;
+    final screenHeight = MediaQuery.sizeOf(context).height;
 
-    return Scaffold(
-      body: DecoratedBox(
-        // Flat background: the design has no gradients (DESIGN.md).
-        decoration: BoxDecoration(color: scheme.surface),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.screenH),
+    return AuthBackground(
+      child: Scaffold(
+        // The background paints the screen and stays put when the keyboard opens.
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.s3,
+              AppSpacing.screenH,
+              AppSpacing.s5,
+            ),
+            child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxWidth: AuthLayout.formMaxWidth,
@@ -106,12 +112,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Align(
-                        alignment: Alignment.centerRight,
-                        child: LanguageSelector(),
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: LanguageMenuButton(),
                       ),
-                      const SizedBox(height: AppSpacing.s6),
+                      SizedBox(height: AuthLayout.logoTopGap(screenHeight)),
                       const AuthBrandHeader(),
-                      const SizedBox(height: AppSpacing.s6),
+                      SizedBox(height: AuthLayout.formTopGap(screenHeight)),
                       AppTextField(
                         controller: _username,
                         labelAbove: true,
