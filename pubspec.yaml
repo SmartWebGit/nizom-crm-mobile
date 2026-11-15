@@ -35,9 +35,12 @@ flutter:
 
   # Brand: nizom_mark.png (the "n" with the cap, used in the app) and nizom_logo.png (wordmark).
   # App icons are generated from the mark by tool/generate_brand_assets.py.
+  # illustrations: the art behind the login screen. Flat black SVGs with transparency, tinted with
+  # the theme color at runtime (AuthBackground).
   assets:
     - assets/brand/
     - assets/flags/
+    - assets/illustrations/
 
   # Onest: the app font. The web's Manrope has no Tajik letters (ӣ ӯ қ ғ ҳ ҷ), Onest has all of
   # them. Static weights 400/500/600/700, SIL Open Font License (assets/fonts/OFL.txt).
