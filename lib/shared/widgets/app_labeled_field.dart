@@ -24,9 +24,8 @@ class AppLabeledField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final style = Theme.of(context).textTheme.labelLarge?.copyWith(
-      color: enabled ? scheme.onSurface : scheme.onSurfaceVariant,
-    );
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(color: enabled ? scheme.onSurface : scheme.onSurfaceVariant);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
