@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Требуется доступ к камере для обновления фото профиля.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Требуется доступ к галерее для обновления фото профиля.</string>
 </dict>
 </plist>
