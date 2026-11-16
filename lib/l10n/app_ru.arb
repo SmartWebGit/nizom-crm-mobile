@@ -1,248 +1,409 @@
 {
-  "@@locale": "ru",
-  "appName": "Nizom CRM",
-  "authSignIn": "Войти",
-  "authWelcome": "Добро пожаловать в Nizom CRM",
-  "authUsername": "Логин",
-  "authPassword": "Пароль",
-  "authSubmitting": "Загрузка...",
-  "authLoginError": "Неверный логин или пароль",
-  "validationUsernameRequired": "Введите логин",
-  "validationPasswordRequired": "Введите пароль",
-  "authUsernameHint": "Логин, email или телефон без «+» и пробелов",
-  "@authUsernameHint": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authPasswordHint": "Пароль приходит в SMS при регистрации",
-  "@authPasswordHint": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authUsernamePlaceholder": "Введите логин",
-  "authPasswordPlaceholder": "••••••••",
-  "authForgotPassword": "Забыли пароль?",
-  "authNeedHelp": "Нужна помощь?",
-  "@authNeedHelp": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authHelpBody": "Обратитесь к администратору вашего центра.",
-  "@authHelpBody": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorAccountLocked": "Аккаунт заблокирован на 15 минут из-за неверных паролей. Подождите или сбросьте пароль.",
-  "@authErrorAccountLocked": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorAccountInactive": "Аккаунт отключён. Обратитесь к администратору центра.",
-  "@authErrorAccountInactive": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorTooManyRequests": "Слишком много попыток. Попробуйте через несколько минут.",
-  "@authErrorTooManyRequests": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorUserNotFound": "Пользователь не найден. Проверьте логин, email или телефон.",
-  "@authErrorUserNotFound": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorSendCodeTooOften": "Код уже отправлен или превышен лимит. Подождите и попробуйте позже.",
-  "@authErrorSendCodeTooOften": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorCodeInvalid": "Неверный или просроченный код",
-  "@authErrorCodeInvalid": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorCodeTooManyAttempts": "Слишком много попыток. Запросите новый код или подождите.",
-  "@authErrorCodeTooManyAttempts": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorResetSessionExpired": "Время на смену пароля истекло. Начните заново.",
-  "@authErrorResetSessionExpired": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "authErrorPasswordRejected": "Пароль не принят. Выберите другой и попробуйте снова.",
-  "@authErrorPasswordRejected": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "validationUsernameTooLong": "Логин — не длиннее 100 символов",
-  "validationPasswordTooLong": "Пароль — не длиннее 128 символов",
-  "validationOtpLength": "Код состоит из 6 цифр",
-  "validationNewPasswordMin": "Новый пароль — не короче 6 символов",
-  "validationPasswordsMismatch": "Пароли не совпадают",
-  "forgotTitle": "Восстановление пароля",
-  "forgotUsernameDescription": "Введите логин, email или телефон — пришлём код по SMS.",
-  "forgotUsernameLabel": "Логин, email или телефон",
-  "forgotUsernamePlaceholder": "Введите логин, email или телефон",
-  "forgotSendCode": "Отправить код",
-  "@forgotSendCode": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "forgotCodeSentTo": "Код отправлен по SMS на телефон из профиля «{username}».",
-  "@forgotCodeSentTo": {
-    "placeholders": {
-      "username": {
-        "type": "String"
-      }
-    }
-  },
-  "forgotOtpDescription": "Введите 6-значный код из SMS. Код действует 3 минуты.",
-  "@forgotOtpDescription": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "forgotCodeLabel": "Код из SMS",
-  "forgotCodePlaceholder": "••••••",
-  "forgotConfirmCode": "Подтвердить",
-  "forgotNoSmsHint": "Если SMS не пришла — обратитесь к администратору центра.",
-  "@forgotNoSmsHint": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "forgotResend": "Отправить ещё раз",
-  "forgotResendIn": "Отправить ещё раз ({time})",
-  "@forgotResendIn": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "forgotCodeResent": "Новый код отправлен",
-  "forgotChangeUsername": "Изменить логин",
-  "forgotPasswordDescription": "Придумайте новый пароль.",
-  "forgotNewPassword": "Новый пароль",
-  "forgotConfirmPassword": "Повторите пароль",
-  "forgotPasswordHint": "Не короче 6 символов",
-  "forgotSave": "Сохранить",
-  "forgotSuccess": "Пароль изменён, войдите с новым паролем",
-  "forgotBackToLogin": "Вернуться ко входу",
-  "logout": "Выйти",
-  "confirm": "Подтверждение",
-  "cancel": "Отмена",
-  "settings": "Настройки",
-  "language": "Язык",
-  "theme": "Тема",
-  "noData": "Нет данных",
-  "comingSoon": "Скоро",
-  "navStudents": "Студенты",
-  "navGroups": "Группы",
-  "navProfile": "Профиль",
-  "roleSuperAdmin": "Суперадмин",
-  "roleAdmin": "Администратор",
-  "roleManager": "Менеджер",
-  "roleMentor": "Ментор",
-  "roleStudent": "Студент",
-  "roleUser": "Пользователь",
-  "fieldPhone": "Телефон",
-  "fieldEmail": "Email",
-  "fieldAddress": "Адрес",
-  "fieldBirthday": "Дата рождения",
-  "fieldCenter": "Центр",
-  "errorNoConnection": "Нет соединения с сервером. Проверьте интернет.",
-  "errorBadRequest": "Некорректный запрос",
-  "errorForbidden": "Доступ запрещён",
-  "errorNotFound": "Ресурс не найден",
-  "errorValidation": "Ошибка валидации данных",
-  "errorTooManyRequests": "Слишком много запросов. Попробуйте позже",
-  "errorServer": "Внутренняя ошибка сервера",
-  "errorBadGateway": "Сервер временно недоступен",
-  "errorServiceUnavailable": "Сервис недоступен",
-  "errorPayrollLocked": "Месяц закрыт в зарплате — изменение не сохранено. Чтобы его внести, снимите утверждение зарплаты за этот месяц.",
-  "errorPayrollCenterRequired": "Выберите центр — у учителя договоры в нескольких центрах, расчёт идёт по одному.",
-  "errorPayrollLineNotFound": "Расчёт изменился — карточка обновлена, проверьте строку ещё раз.",
-  "errorMentorNoContract": "У учителя нет действующего договора зарплаты на эту дату — сначала заведите договор.",
-  "errorMentorLastTeacher": "Это единственный учитель подгруппы с будущими уроками — сначала добавьте в подгруппу другого учителя.",
-  "errorPastEditForbidden": "Прошедшие даты расписания может менять только управляющий или SuperAdmin.",
-  "errorPastEditReasonRequired": "Это изменение прошедшей даты — укажите причину и сохраните ещё раз.",
-  "navHome": "Главная",
-  "@navHome": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "retry": "Повторить",
-  "@retry": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "themeLight": "Светлая",
-  "@themeLight": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "themeDark": "Тёмная",
-  "@themeDark": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "themeSystem": "Как в системе",
-  "@themeSystem": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "logoutConfirm": "Выйти из аккаунта?",
-  "@logoutConfirm": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "errorUnknown": "Неизвестная ошибка ({status})",
-  "@errorUnknown": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "groupsSearchHint": "Поиск...",
-  "filterAll": "Все",
-  "filterStatus": "Статус",
-  "filterCourse": "Курс",
-  "groupsEmpty": "Группы не найдены",
-  "groupNotFound": "Группа не найдена",
-  "groupNoClassroom": "Без аудитории",
-  "groupClusterSubgroup": "Кластерная подгруппа",
-  "groupStatusActive": "Активен",
-  "groupStatusInactive": "Неактивен",
-  "groupStatusCompleted": "Завершён",
-  "groupMentor": "Ментор",
-  "groupMentorDescription": "Ментор группы",
-  "groupSchedule": "Расписание",
-  "groupProgress": "Прогресс курса",
-  "groupWeeksUnit": "нед",
-  "groupStudents": "Студенты",
-  "groupDescription": "Описание",
-  "groupStartDate": "Дата начала",
-  "groupEndDate": "Дата окончания",
-  "dayMon": "Пн",
-  "dayTue": "Вт",
-  "dayWed": "Ср",
-  "dayThu": "Чт",
-  "dayFri": "Пт",
-  "daySat": "Сб",
-  "daySun": "Вс",
-  "groupProgressPercent": "{percent}% пройдено",
-  "@groupProgressPercent": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "attendancePresent": "Был",
-  "attendanceAbsent": "Не был",
-  "attendanceLate": "Опоздал",
-  "attendanceExcused": "Уваж.",
-  "attendanceUnmarked": "Отметить",
-  "gradeLabel": "Оценка",
-  "profileId": "ID {id}",
-  "@profileId": {
-    "placeholders": {
-      "id": {
-        "type": "int"
-      }
-    }
-  },
-  "profileChangePhoto": "Изменить фото",
-  "profileChangePassword": "Сменить пароль",
-  "profileSupport": "Поддержка",
-  "profileAboutApp": "О приложении",
-  "@profileAboutApp": {
-    "description": "New string, not on the web. Tajik needs review."
-  },
-  "changePasswordOld": "Текущий пароль",
-  "validationOldPasswordRequired": "Введите текущий пароль",
-  "validationChangePasswordMin": "Пароль должен содержать не менее 8 символов",
-  "changePasswordSuccess": "Пароль успешно обновлён",
-  "changePasswordError": "Не удалось обновить пароль"
+	"@@locale": "ru",
+	"appName": "Nizom CRM",
+	"authSignIn": "Войти",
+	"authWelcome": "Добро пожаловать в Nizom CRM",
+	"authUsername": "Логин",
+	"authPassword": "Пароль",
+	"authSubmitting": "Загрузка...",
+	"authLoginError": "Неверный логин или пароль",
+	"validationUsernameRequired": "Введите логин",
+	"validationPasswordRequired": "Введите пароль",
+	"authUsernameHint": "Логин, email или телефон без «+» и пробелов",
+	"@authUsernameHint": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authPasswordHint": "Пароль приходит в SMS при регистрации",
+	"@authPasswordHint": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authUsernamePlaceholder": "Введите логин",
+	"authPasswordPlaceholder": "••••••••",
+	"authForgotPassword": "Забыли пароль?",
+	"authNeedHelp": "Нужна помощь?",
+	"@authNeedHelp": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authHelpBody": "Обратитесь к администратору вашего центра.",
+	"@authHelpBody": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorAccountLocked": "Аккаунт заблокирован на 15 минут из-за неверных паролей. Подождите или сбросьте пароль.",
+	"@authErrorAccountLocked": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorAccountInactive": "Аккаунт отключён. Обратитесь к администратору центра.",
+	"@authErrorAccountInactive": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorTooManyRequests": "Слишком много попыток. Попробуйте через несколько минут.",
+	"@authErrorTooManyRequests": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorUserNotFound": "Пользователь не найден. Проверьте логин, email или телефон.",
+	"@authErrorUserNotFound": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorSendCodeTooOften": "Код уже отправлен или превышен лимит. Подождите и попробуйте позже.",
+	"@authErrorSendCodeTooOften": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorCodeInvalid": "Неверный или просроченный код",
+	"@authErrorCodeInvalid": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorCodeTooManyAttempts": "Слишком много попыток. Запросите новый код или подождите.",
+	"@authErrorCodeTooManyAttempts": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorResetSessionExpired": "Время на смену пароля истекло. Начните заново.",
+	"@authErrorResetSessionExpired": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"authErrorPasswordRejected": "Пароль не принят. Выберите другой и попробуйте снова.",
+	"@authErrorPasswordRejected": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"validationUsernameTooLong": "Логин — не длиннее 100 символов",
+	"validationPasswordTooLong": "Пароль — не длиннее 128 символов",
+	"validationOtpLength": "Код состоит из 6 цифр",
+	"validationNewPasswordMin": "Новый пароль — не короче 6 символов",
+	"validationPasswordsMismatch": "Пароли не совпадают",
+	"forgotTitle": "Восстановление пароля",
+	"forgotUsernameDescription": "Введите логин, email или телефон — пришлём код по SMS.",
+	"forgotUsernameLabel": "Логин, email или телефон",
+	"forgotUsernamePlaceholder": "Введите логин, email или телефон",
+	"forgotSendCode": "Отправить код",
+	"@forgotSendCode": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"forgotCodeSentTo": "Код отправлен по SMS на телефон из профиля «{username}».",
+	"@forgotCodeSentTo": {
+		"placeholders": {
+			"username": {
+				"type": "String"
+			}
+		}
+	},
+	"forgotOtpDescription": "Введите 6-значный код из SMS. Код действует 3 минуты.",
+	"@forgotOtpDescription": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"forgotCodeLabel": "Код из SMS",
+	"forgotCodePlaceholder": "••••••",
+	"forgotConfirmCode": "Подтвердить",
+	"forgotNoSmsHint": "Если SMS не пришла — обратитесь к администратору центра.",
+	"@forgotNoSmsHint": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"forgotResend": "Отправить ещё раз",
+	"forgotResendIn": "Отправить ещё раз ({time})",
+	"@forgotResendIn": {
+		"placeholders": {
+			"time": {
+				"type": "String"
+			}
+		}
+	},
+	"forgotCodeResent": "Новый код отправлен",
+	"forgotChangeUsername": "Изменить логин",
+	"forgotPasswordDescription": "Придумайте новый пароль.",
+	"forgotNewPassword": "Новый пароль",
+	"forgotConfirmPassword": "Повторите пароль",
+	"forgotPasswordHint": "Не короче 6 символов",
+	"forgotSave": "Сохранить",
+	"forgotSuccess": "Пароль изменён, войдите с новым паролем",
+	"forgotBackToLogin": "Вернуться ко входу",
+	"logout": "Выйти",
+	"confirm": "Подтверждение",
+	"cancel": "Отмена",
+	"settings": "Настройки",
+	"language": "Язык",
+	"theme": "Тема",
+	"noData": "Нет данных",
+	"comingSoon": "Скоро",
+	"navStudents": "Студенты",
+	"navGroups": "Группы",
+	"navProfile": "Профиль",
+	"roleSuperAdmin": "Суперадмин",
+	"roleAdmin": "Администратор",
+	"roleManager": "Менеджер",
+	"roleMentor": "Ментор",
+	"roleStudent": "Студент",
+	"roleUser": "Пользователь",
+	"fieldPhone": "Телефон",
+	"fieldEmail": "Email",
+	"fieldAddress": "Адрес",
+	"fieldBirthday": "Дата рождения",
+	"fieldCenter": "Центр",
+	"errorNoConnection": "Нет соединения с сервером. Проверьте интернет.",
+	"errorBadRequest": "Некорректный запрос",
+	"errorForbidden": "Доступ запрещён",
+	"errorNotFound": "Ресурс не найден",
+	"errorValidation": "Ошибка валидации данных",
+	"errorTooManyRequests": "Слишком много запросов. Попробуйте позже",
+	"errorServer": "Внутренняя ошибка сервера",
+	"errorBadGateway": "Сервер временно недоступен",
+	"errorServiceUnavailable": "Сервис недоступен",
+	"errorPayrollLocked": "Месяц закрыт в зарплате — изменение не сохранено. Чтобы его внести, снимите утверждение зарплаты за этот месяц.",
+	"errorPayrollCenterRequired": "Выберите центр — у учителя договоры в нескольких центрах, расчёт идёт по одному.",
+	"errorPayrollLineNotFound": "Расчёт изменился — карточка обновлена, проверьте строку ещё раз.",
+	"errorMentorNoContract": "У учителя нет действующего договора зарплаты на эту дату — сначала заведите договор.",
+	"errorMentorLastTeacher": "Это единственный учитель подгруппы с будущими уроками — сначала добавьте в подгруппу другого учителя.",
+	"errorPastEditForbidden": "Прошедшие даты расписания может менять только управляющий или SuperAdmin.",
+	"errorPastEditReasonRequired": "Это изменение прошедшей даты — укажите причину и сохраните ещё раз.",
+	"navHome": "Главная",
+	"@navHome": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"retry": "Повторить",
+	"@retry": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"themeLight": "Светлая",
+	"@themeLight": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"themeDark": "Тёмная",
+	"@themeDark": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"themeSystem": "Системная",
+	"@themeSystem": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"logoutConfirm": "Выйти из аккаунта?",
+	"@logoutConfirm": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"errorUnknown": "Неизвестная ошибка ({status})",
+	"@errorUnknown": {
+		"placeholders": {
+			"status": {
+				"type": "String"
+			}
+		}
+	},
+	"groupsSearchHint": "Поиск...",
+	"filterAll": "Все",
+	"filterStatus": "Статус",
+	"filterCourse": "Курс",
+	"groupsEmpty": "Группы не найдены",
+	"groupNotFound": "Группа не найдена",
+	"groupNoClassroom": "Без аудитории",
+	"groupClusterSubgroup": "Кластерная подгруппа",
+	"groupStatusActive": "Активен",
+	"groupStatusInactive": "Неактивен",
+	"groupStatusCompleted": "Завершён",
+	"groupMentor": "Ментор",
+	"groupMentorDescription": "Ментор группы",
+	"groupSchedule": "Расписание",
+	"groupProgress": "Прогресс курса",
+	"groupWeeksUnit": "нед",
+	"groupStudents": "Студенты",
+	"groupDescription": "Описание",
+	"groupStartDate": "Дата начала",
+	"groupEndDate": "Дата окончания",
+	"dayMon": "Пн",
+	"dayTue": "Вт",
+	"dayWed": "Ср",
+	"dayThu": "Чт",
+	"dayFri": "Пт",
+	"daySat": "Сб",
+	"daySun": "Вс",
+	"groupProgressPercent": "{percent}% пройдено",
+	"@groupProgressPercent": {
+		"placeholders": {
+			"percent": {
+				"type": "int"
+			}
+		}
+	},
+	"attendancePresent": "Был",
+	"attendanceAbsent": "Не был",
+	"attendanceLate": "Опоздал",
+	"attendanceExcused": "Уваж.",
+	"attendanceUnmarked": "Отметить",
+	"gradeLabel": "Оценка",
+	"profileId": "ID {id}",
+	"@profileId": {
+		"placeholders": {
+			"id": {
+				"type": "int"
+			}
+		}
+	},
+	"profileChangePhoto": "Изменить фото",
+	"updateProfilePictureSuccess": "Фото профиля успешно обновлено",
+	"updateProfilePictureError": "Не удалось обновить фото профиля",
+	"updateProfilePictureHint": "Принимаемые форматы: JPG, PNG. Максимальный размер: 5 МБ",
+	"photoSourceCamera": "Сделать снимок",
+	"photoSourceGallery": "Выбрать из галереи",
+	"photoUpload": "Загрузить",
+	"photoUploading": "Загрузка фото...",
+	"photoFileSizeExceeded": "Файл превышает допустимый размер (5 МБ)",
+	"profileChangePassword": "Сменить пароль",
+	"profileSupport": "Поддержка",
+	"profileAboutApp": "О приложении",
+	"@profileAboutApp": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"changePasswordOld": "Текущий пароль",
+	"validationOldPasswordRequired": "Введите текущий пароль",
+	"validationChangePasswordMin": "Пароль должен содержать не менее 8 символов",
+	"changePasswordSuccess": "Пароль успешно обновлён",
+	"changePasswordError": "Не удалось обновить пароль",
+	"profileChangeEmail": "Изменить почту",
+	"changeEmailNew": "Новый email",
+	"changeEmailSuccess": "Email успешно обновлён",
+	"changeEmailError": "Не удалось обновить email",
+	"validationEmailInvalid": "Введите корректный email",
+	"allCenters": "Все центры",
+	"profilePersonalInfoTitle": "Личная и контактная информация",
+	"fieldFullName": "Ф.И.О.",
+	"fieldGender": "Пол",
+	"genderMale": "Мужской",
+	"genderFemale": "Женский",
+	"profileAgeYears": "{count, plural, one{{count} год} few{{count} года} many{{count} лет} other{{count} лет}}",
+	"@profileAgeYears": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"mentorTotalStudents": "Студенты",
+	"mentorActiveGroups": "Группы",
+	"mentorCompletedLessons": "Уроки",
+	"mentorAverageRating": "Рейтинг",
+	"mentorSalaryHistory": "История зарплаты",
+	"mentorTotalPaid": "Всего выплачено",
+	"mentorNoSalary": "Выплат пока нет",
+	"mentorMyGroups": "Мои группы",
+	"mentorNoGroups": "Нет групп",
+	"mentorWeeklySchedule": "Расписание на неделю",
+	"mentorNoSchedule": "Расписание пусто",
+	"mentorRecentLessons": "Последние уроки",
+	"mentorNoLessons": "Уроков пока нет",
+	"mentorNoTopic": "Тема не указана",
+	"mentorPresent": "Пришли",
+	"mentorAbsent": "Отсутствовали",
+	"mentorAttendanceNotMarked": "Посещаемость не отмечена",
+	"mentorRecentActivities": "Последние действия",
+	"mentorNoActivities": "Действий пока нет",
+	"salaryStatusDraft": "Черновик",
+	"salaryStatusCalculated": "Рассчитано",
+	"salaryStatusApproved": "Утверждено",
+	"salaryStatusPaid": "Оплачено",
+	"studentStudyingNow": "Учится",
+	"studentNotStudying": "Не учится",
+	"studentStudyingSinceShort": "учится с {date}",
+	"@studentStudyingSinceShort": {
+		"placeholders": {
+			"date": {
+				"type": "String"
+			}
+		}
+	},
+	"studentToPay": "К оплате",
+	"studentAllPaid": "Всё оплачено",
+	"studentActiveGroups": "Групп сейчас",
+	"studentAttendance": "Посещаемость",
+	"studentAverageGrade": "Средний балл",
+	"studentWalletTitle": "Кошелёк",
+	"studentWalletAccount": "Счёт",
+	"studentWalletInactive": "Кошелёк не активен",
+	"studentUpcomingTitle": "Ближайшие занятия",
+	"studentUpcomingEmpty": "Ближайших занятий нет",
+	"studentNoActiveGroups": "Нет активных групп",
+	"studentPastGroups": "Прошлые группы ({count})",
+	"@studentPastGroups": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"studentCommentsTitle": "Комментарии",
+	"studentEmptyComments": "Комментариев нет",
+	"studentTabPayment": "Оплата",
+	"studentTabHistory": "Операции",
+	"studentTabDetails": "Данные",
+	"studentPaymentEmpty": "В этом месяце платить не за что",
+	"studentPreviousDebt": "Долг за прошлые месяцы",
+	"studentRowPaid": "оплачено",
+	"studentRowOverdue": "просрочено · {date}",
+	"@studentRowOverdue": {
+		"placeholders": {
+			"date": {
+				"type": "String"
+			}
+		}
+	},
+	"studentRowDue": "до {date}",
+	"@studentRowDue": {
+		"placeholders": {
+			"date": {
+				"type": "String"
+			}
+		}
+	},
+	"studentPaid": "Оплачено",
+	"studentUnpaid": "Не оплачено",
+	"studentEmptyHistory": "История пуста",
+	"studentOnlineReceipt": "Онлайн-чек",
+	"studentContactsTitle": "Контакты",
+	"studentProfileTitle": "Анкета",
+	"studentRegistered": "В системе с",
+	"studentNoGuardians": "Телефоны родителей не указаны",
+	"guardianFather": "Отец",
+	"guardianMother": "Мать",
+	"guardianGrandfather": "Дедушка",
+	"guardianGrandmother": "Бабушка",
+	"guardianBrother": "Брат",
+	"guardianSister": "Сестра",
+	"guardianUncle": "Дядя",
+	"guardianAunt": "Тётя",
+	"guardianOther": "Другое",
+	"dayMonday": "Понедельник",
+	"dayTuesday": "Вторник",
+	"dayWednesday": "Среда",
+	"dayThursday": "Четверг",
+	"dayFriday": "Пятница",
+	"daySaturday": "Суббота",
+	"daySunday": "Воскресенье",
+	"monthJan": "Январь",
+	"monthFeb": "Февраль",
+	"monthMar": "Март",
+	"monthApr": "Апрель",
+	"monthMay": "Май",
+	"monthJun": "Июнь",
+	"monthJul": "Июль",
+	"monthAug": "Август",
+	"monthSep": "Сентябрь",
+	"monthOct": "Октябрь",
+	"monthNov": "Ноябрь",
+	"monthDec": "Декабрь",
+	"studentsCount": "{count, plural, one{{count} студент} few{{count} студента} many{{count} студентов} other{{count} студентов}}",
+	"@studentsCount": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"notSpecified": "Не указано",
+	"notSpecifiedFeminine": "Не указана",
+	"loadingLabel": "Загрузка",
+	"blockLoadError": "Не удалось загрузить",
+	"showAll": "Все",
+	"dateToday": "Сегодня",
+	"dateYesterday": "Вчера",
+	"subscriptionReadOnlyBanner": "Подписка центра приостановлена — изменение данных отключено",
+	"mentorSalaryTitle": "Зарплата",
+	"mentorActivitiesTitle": "Активность",
+	"studentWalletAndPayments": "Кошелёк и оплаты",
+	"studentWalletBalance": "Баланс",
+	"studentMentorCommentsTitle": "Комментарии менторов",
+	"studentProfileAndGuardiansTitle": "Анкета и родители"
 }
