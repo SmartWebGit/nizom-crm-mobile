@@ -170,6 +170,22 @@ void main() {
       expect(find.text('RAW BACKEND TEXT'), findsNothing);
       expect(find.text(_l10n.forgotSendCode), findsOneWidget);
     });
+
+    testWidgets('typing in username clears failure message', (tester) async {
+      repo.sendError = const ApiException(
+        kind: ApiErrorKind.notFound,
+        statusCode: 404,
+      );
+      await _pumpApp(tester, repo, result);
+
+      await _tap(tester, _l10n.forgotSendCode);
+      expect(find.text(_l10n.authErrorUserNotFound), findsOneWidget);
+
+      await tester.enterText(find.byType(TextFormField), 'maria');
+      await tester.pump();
+      expect(find.text(_l10n.authErrorUserNotFound), findsNothing);
+      await _finish(tester);
+    });
   });
 
   group('step 2: code', () {
