@@ -12,21 +12,21 @@ class ProfileHeaderSkeleton extends StatelessWidget {
     return const AppCard(
       child: Row(
         children: [
-          SkeletonBox(width: 64, height: 64, radius: 32),
-          SizedBox(width: AppSpacing.s4),
+          SkeletonBox(width: 56, height: 56, radius: 28),
+          SizedBox(width: AppSpacing.s3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SkeletonBox(width: 160, height: 18),
                 SizedBox(height: AppSpacing.s2),
-                SkeletonBox(width: 110, height: 14),
+                SkeletonBox(width: 120, height: 14),
                 SizedBox(height: AppSpacing.s1),
-                SkeletonBox(width: 130, height: 14),
+                SkeletonBox(width: 136, height: 14),
               ],
             ),
           ),
-          SizedBox(width: AppSpacing.s3),
+          SizedBox(width: AppSpacing.s2),
           SkeletonBox(
             width: AppSizes.buttonMedium,
             height: AppSizes.buttonMedium,

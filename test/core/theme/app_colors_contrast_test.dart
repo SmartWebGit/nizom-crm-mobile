@@ -33,6 +33,8 @@ void main() {
           'error': (colors.errorText, scheme.error),
           'neutral': (colors.neutralText, colors.neutral),
           'info': (colors.primaryText, scheme.primary),
+          'male': (colors.primaryText, scheme.primary),
+          'female': (colors.femaleText, colors.female),
         };
         for (final MapEntry(key: name, value: (text, base)) in pairs.entries) {
           final background = _over(
@@ -43,6 +45,20 @@ void main() {
             _contrast(text, background),
             greaterThanOrEqualTo(aa),
             reason: '$name badge text',
+          );
+        }
+      });
+
+      test('skeleton block contrast at 50% pulse phase is at least 1.2 on surface and card', () {
+        for (final background in [scheme.surface, scheme.surfaceContainer]) {
+          final blended = _over(
+            colors.skeleton.withValues(alpha: 0.5),
+            background,
+          );
+          expect(
+            _contrast(blended, background),
+            greaterThanOrEqualTo(1.2),
+            reason: 'skeleton 50% phase over $background',
           );
         }
       });

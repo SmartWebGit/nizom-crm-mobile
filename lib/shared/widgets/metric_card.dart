@@ -29,42 +29,42 @@ class MetricCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     return AppCard(
       onTap: onTap,
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s2),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
                 // Long sums shrink instead of wrapping or getting cut.
-                FittedBox(
+                child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(value, style: theme.textTheme.headlineSmall),
                 ),
-              ],
-            ),
-          ),
-          if (icon != null) ...[
-            const SizedBox(width: AppSpacing.s2),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.s2),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: AppRadius.mdBorder,
               ),
-              child: Icon(icon, size: 20, color: scheme.onPrimaryContainer),
-            ),
-          ],
+              if (icon != null) ...[
+                const SizedBox(width: AppSpacing.s2),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.s2),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: AppRadius.mdBorder,
+                  ),
+                  child: Icon(icon, size: 20, color: scheme.onPrimaryContainer),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
     );
