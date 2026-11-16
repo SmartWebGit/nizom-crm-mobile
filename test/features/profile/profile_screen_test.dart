@@ -755,6 +755,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.ensureVisible(find.text('alisher@nizom.tj'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('alisher@nizom.tj'));
       await tester.pumpAndSettle();
       expect(find.text(_l10n.changeEmailNew), findsNothing);

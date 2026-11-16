@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/pressable_scale.dart';
 
 enum AppButtonVariant { primary, tonal, text, danger }
 
@@ -21,6 +23,9 @@ enum AppButtonSize {
 /// The app's only button. One primary action per screen; pair it with a [AppButtonVariant.tonal]
 /// secondary one (Filter / Cancel). [AppButtonVariant.danger] is a solid red button for
 /// irreversible actions; "Sign out" is a red *text* button, not this one.
+///
+/// Motion: shrinks to [AppMotion.pressedScale] while pressed; label and spinner crossfade when
+/// [loading] changes.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -49,7 +54,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final colors = context.appColors;
 
     final (Color background, Color foreground) = switch (variant) {
@@ -59,13 +65,17 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.danger => (colors.errorFill, Colors.white),
     };
 
-    final content = loading
-        ? SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
-          )
-        : Row(
+    // The label stays in the tree (invisible) while loading, so the button keeps its width.
+    final fade = AppMotion.resolve(context, AppMotion.base);
+    final content = Stack(
+      alignment: Alignment.center,
+      children: [
+        AnimatedOpacity(
+          opacity: loading ? 0 : 1,
+          duration: fade,
+          curve: AppMotion.curve,
+          alwaysIncludeSemantics: true,
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
@@ -74,43 +84,63 @@ class AppButton extends StatelessWidget {
               ],
               Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
             ],
-          );
+          ),
+        ),
+        AnimatedSwitcher(
+          duration: fade,
+          switchInCurve: AppMotion.curve,
+          switchOutCurve: AppMotion.curve,
+          child: loading
+              ? SizedBox(
+                  key: const ValueKey('loading'),
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: foreground,
+                  ),
+                )
+              : const SizedBox.shrink(key: ValueKey('idle')),
+        ),
+      ],
+    );
 
     // While loading the button is disabled for real: Material gives it the disabled colors.
     final VoidCallback? effectiveOnPressed = loading ? null : onPressed;
-    final style = FilledButton.styleFrom(
-      minimumSize: Size(expanded ? double.infinity : 0, size.height),
-      padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
-      backgroundColor: background,
-      foregroundColor: foreground,
-      textStyle: TextStyle(
-        fontSize: size.fontSize,
-        fontWeight: FontWeight.w700,
-      ),
-    );
 
-    if (variant == AppButtonVariant.text) {
-      return TextButton(
-        onPressed: effectiveOnPressed,
-        style: TextButton.styleFrom(
-          minimumSize: Size(expanded ? double.infinity : 0, size.height),
-          padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
-          foregroundColor: foreground,
-          textStyle: TextStyle(
-            fontSize: size.fontSize,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        child: content,
-      );
-    }
+    // Based on the theme's labelLarge so the font stays Onest: a bare TextStyle(fontSize: ...)
+    // replaces the theme style completely and falls back to the system font.
+    final textStyle = (theme.textTheme.labelLarge ?? const TextStyle())
+        .copyWith(fontSize: size.fontSize, fontWeight: FontWeight.w700);
+    final minimumSize = Size(expanded ? double.infinity : 0, size.height);
+    final padding = EdgeInsets.symmetric(horizontal: size.horizontalPadding);
+    const shape = RoundedRectangleBorder(borderRadius: AppRadius.mdBorder);
 
-    return FilledButton(
-      onPressed: effectiveOnPressed,
-      style: style,
-      child: content,
-    );
+    final Widget button = variant == AppButtonVariant.text
+        ? TextButton(
+            onPressed: effectiveOnPressed,
+            style: TextButton.styleFrom(
+              minimumSize: minimumSize,
+              padding: padding,
+              shape: shape,
+              foregroundColor: foreground,
+              textStyle: textStyle,
+            ),
+            child: content,
+          )
+        : FilledButton(
+            onPressed: effectiveOnPressed,
+            style: FilledButton.styleFrom(
+              minimumSize: minimumSize,
+              padding: padding,
+              shape: shape,
+              backgroundColor: background,
+              foregroundColor: foreground,
+              textStyle: textStyle,
+            ),
+            child: content,
+          );
+
+    return PressableScale(enabled: effectiveOnPressed != null, child: button);
   }
 }

@@ -29,6 +29,11 @@ RULES = [
      'visible Cyrillic string in code: add a key to the three ARB files (lib/l10n)'),
 ]
 
+FEATURE_RULES = [
+    ('feature-motion', re.compile(r'\b(?:Animated[A-Z]\w*|Hero\s*\(|AnimationController\b|TweenAnimationBuilder\b)'),
+     'screens/features must not animate directly: use shared widgets and AppMotion'),
+]
+
 SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
 SKIP_SUFFIXES = ('.g.dart', '.freezed.dart')
 
@@ -64,7 +69,8 @@ def main():
                 continue
             # Strip a trailing comment, but leave lines with a URL alone (`//` inside a string).
             code = line if 'http' in line else re.sub(r'//.*$', '', line)
-            for name, regex, message in RULES:
+            rules = RULES + (FEATURE_RULES if rel.startswith('lib/features/') else [])
+            for name, regex, message in rules:
                 if regex.search(code):
                     print(f'{rel}:{number}: [{name}] {message}')
                     problems += 1

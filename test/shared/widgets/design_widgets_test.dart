@@ -64,7 +64,13 @@ void main() {
         isNull,
       );
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.text('Save'), findsNothing);
+      final labelOpacity = tester.widget<AnimatedOpacity>(
+        find.ancestor(
+          of: find.text('Save'),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      );
+      expect(labelOpacity.opacity, 0);
     });
   });
 
