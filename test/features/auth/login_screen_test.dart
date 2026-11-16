@@ -253,7 +253,7 @@ void main() {
       expect(auth.logins, 1);
     });
 
-    testWidgets('the dark theme keeps the logo on a white tile', (
+    testWidgets('the dark theme keeps the logo on a transparent background', (
       tester,
     ) async {
       await _pumpLogin(tester, theme: AppTheme.dark);
@@ -262,7 +262,7 @@ void main() {
       final boxes = tester.widgetList<DecoratedBox>(
         find.ancestor(of: _logo(), matching: find.byType(DecoratedBox)),
       );
-      expect(boxes.any(_isWhiteTile), isTrue);
+      expect(boxes.any(_isWhiteTile), isFalse);
     });
   });
 

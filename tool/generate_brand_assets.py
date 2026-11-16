@@ -21,10 +21,9 @@ MARK = ROOT / "assets" / "brand" / "nizom_mark.png"
 ANDROID_RES = ROOT / "android" / "app" / "src" / "main" / "res"
 IOS_ICONS = ROOT / "ios" / "Runner" / "Assets.xcassets" / "AppIcon.appiconset"
 
-# Soft blue tile behind the mark (same family as the web `secondary` token), so the icon does not
-# dissolve on a white home screen.
-BACKGROUND = (234, 241, 255, 255)
-BACKGROUND_HEX = "#EAF1FF"
+# Pure white tile behind the mark.
+BACKGROUND = (255, 255, 255, 255)
+BACKGROUND_HEX = "#FFFFFF"
 
 # Share of the icon's side the mark may take.
 LEGACY_MARK_SHARE = 0.74  # legacy square icon
