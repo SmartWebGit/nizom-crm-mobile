@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
+import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_layout.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
@@ -28,9 +29,12 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _usernameKey = GlobalKey<AppTextFieldState>();
+  final _passwordKey = GlobalKey<AppTextFieldState>();
   final _username = TextEditingController();
   final _password = TextEditingController();
   bool _submitting = false;
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   /// The failed login's error, kept as an object (not as text) so the message is chosen when it
   /// is drawn and follows the app language.
@@ -43,8 +47,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  void _onFieldChanged() {
+    if (_error != null) {
+      setState(() => _error = null);
+    }
+  }
+
   Future<void> _submit() async {
-    if (_submitting || !_formKey.currentState!.validate()) return;
+    if (_submitting) return;
+
+    final isValid = _formKey.currentState!.validate();
+    if (!isValid) {
+      setState(() {
+        _autovalidateMode = AutovalidateMode.onUserInteraction;
+      });
+      final usernameIssue = PasswordResetRules.checkUsername(_username.text);
+      final passwordIssue = PasswordResetRules.checkLoginPassword(
+        _password.text,
+      );
+      if (usernameIssue != null) _usernameKey.currentState?.shake();
+      if (passwordIssue != null) _passwordKey.currentState?.shake();
+      return;
+    }
+
     setState(() {
       _submitting = true;
       _error = null;
@@ -55,7 +80,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .login(username: _username.text.trim(), password: _password.text);
       // Success: the router sees the new session and leaves this screen by itself.
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() => _error = error);
+        _usernameKey.currentState?.shake();
+        _passwordKey.currentState?.shake();
+      }
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -77,6 +106,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _username.text = username;
       _password.clear();
       _error = null;
+      _autovalidateMode = AutovalidateMode.disabled;
     });
   }
 
@@ -108,6 +138,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: _autovalidateMode,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -119,6 +150,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const AuthBrandHeader(),
                       SizedBox(height: AuthLayout.formTopGap(screenHeight)),
                       AppTextField(
+                        key: _usernameKey,
                         controller: _username,
                         labelAbove: true,
                         label: l10n.authUsername,
@@ -127,11 +159,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         enabled: !_submitting,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
+                        onChanged: (_) => _onFieldChanged(),
                         validator: AuthValidators.username(l10n),
                       ),
                       AuthFieldHint(l10n.authUsernameHint),
                       const SizedBox(height: AppSpacing.s4),
                       AppTextField(
+                        key: _passwordKey,
                         controller: _password,
                         labelAbove: true,
                         label: l10n.authPassword,
@@ -141,6 +175,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         enabled: !_submitting,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
+                        onChanged: (_) => _onFieldChanged(),
                         onSubmitted: (_) => _submit(),
                         validator: AuthValidators.loginPassword(l10n),
                       ),
@@ -157,12 +192,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onPressed: _submitting ? null : _openForgotPassword,
                         ),
                       ),
-                      if (error != null) ...[
-                        const SizedBox(height: AppSpacing.s2),
-                        AuthErrorText(
-                          authErrorMessage(l10n, error, AuthErrorScope.login),
-                        ),
-                      ],
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        child: error == null
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(
+                                  top: AppSpacing.s2,
+                                ),
+                                child: AuthErrorText(
+                                  authErrorMessage(
+                                    l10n,
+                                    error,
+                                    AuthErrorScope.login,
+                                  ),
+                                ),
+                              ),
+                      ),
                       const SizedBox(height: AppSpacing.s4),
                       AppButton(
                         label: l10n.authSignIn,

@@ -217,6 +217,13 @@ class PasswordResetController extends AutoDisposeNotifier<PasswordResetState> {
     );
   }
 
+  /// Clears any visible error as soon as the user starts correcting the form.
+  void clearFailure() {
+    if (state.failure != null) {
+      state = state.copyWith(clearFailure: true);
+    }
+  }
+
   void _fail(Object error, AuthErrorScope scope) {
     if (_disposed) return;
     final exception = error is ApiException

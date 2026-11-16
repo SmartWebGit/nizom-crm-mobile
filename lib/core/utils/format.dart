@@ -5,10 +5,103 @@ String formatTjs(num value) {
   final parts = fixed.split('.');
   final integer = parts[0].replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => ' ',
+    (_) => '\u00A0',
   );
   final fraction = parts[1].replaceFirst(RegExp(r'0+$'), '');
   final number = fraction.isEmpty ? integer : '$integer,$fraction';
   final sign = value < 0 ? '-' : '';
   return '$sign$number TJS';
+}
+
+/// Formats phone numbers consistently (`+992 93 123 45 67`). Masked values (`+99********04`) stay intact.
+String formatPhone(String? raw) {
+  if (raw == null) return '';
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+  if (trimmed.contains('*')) return trimmed;
+
+  final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+  if (digits.length == 12 && digits.startsWith('992')) {
+    return '+992 ${digits.substring(3, 5)} ${digits.substring(5, 8)} ${digits.substring(8, 10)} ${digits.substring(10, 12)}';
+  }
+  if (digits.length == 9) {
+    return '+992 ${digits.substring(0, 2)} ${digits.substring(2, 5)} ${digits.substring(5, 7)} ${digits.substring(7, 9)}';
+  }
+  if (digits.length == 11 && digits.startsWith('7')) {
+    return '+7 ${digits.substring(1, 4)} ${digits.substring(4, 7)} ${digits.substring(7, 9)} ${digits.substring(9, 11)}';
+  }
+  if (digits.length >= 6) {
+    final prefix = trimmed.startsWith('+') ? '+' : '';
+    final groups = <String>[];
+    var index = 0;
+    while (index < digits.length) {
+      final end = (index + 3 <= digits.length) ? index + 3 : digits.length;
+      groups.add(digits.substring(index, end));
+      index = end;
+    }
+    return '$prefix${groups.join(' ')}';
+  }
+  return trimmed;
+}
+
+/// Dense-row person name (`Шарипов Рустам` -> `Шарипов Р.`). Matches the journal convention.
+String formatShortName(String? fullName) {
+  if (fullName == null) return '';
+  final parts = fullName
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return '';
+  if (parts.length == 1) return parts[0];
+  return '${parts[0]} ${parts[1].substring(0, 1).toUpperCase()}.';
+}
+
+/// Removes raw backend artifacts from feed descriptions (`сомони` -> `TJS`, strips internal IDs).
+String sanitizeBackendText(String? raw) {
+  if (raw == null) return '';
+  var result = raw.trim();
+  if (result.isEmpty) return '';
+
+  // Replace "<amount> сомони|сомонӣ|somoni" with formatted TJS.
+  result = result.replaceAllMapped(
+    RegExp(
+      r'(\d[\d\s,.]*)\s*(?:сомони|сомонӣ|somoni)(?!\p{L})',
+      caseSensitive: false,
+      unicode: true,
+    ),
+    (match) {
+      final numericRaw = match
+          .group(1)!
+          .replaceAll(RegExp(r'[\s\u00A0]'), '')
+          .replaceAll(',', '.');
+      final amount = num.tryParse(numericRaw);
+      if (amount == null) return '${match.group(1)!.trim()} TJS';
+      return formatTjs(amount);
+    },
+  );
+  // Standalone currency word without a preceding number.
+  result = result.replaceAll(
+    RegExp(
+      r'(?<!\p{L})(?:сомони|сомонӣ|somoni)(?!\p{L})',
+      caseSensitive: false,
+      unicode: true,
+    ),
+    'TJS',
+  );
+  // Strip parenthesized or inline internal entity IDs such as `(ID: 42)` or `ID 42`.
+  result = result.replaceAll(
+    RegExp(r'\(\s*ID\s*:?\s*\d+\s*\)', caseSensitive: false, unicode: true),
+    '',
+  );
+  result = result.replaceAll(
+    RegExp(
+      r'(?<!\p{L})ID\s*:?\s*\d+(?!\d)',
+      caseSensitive: false,
+      unicode: true,
+    ),
+    '',
+  );
+  result = result.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
+  return result;
 }
