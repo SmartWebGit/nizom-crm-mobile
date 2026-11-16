@@ -42,7 +42,7 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
   void _onPasswordChanged() {
     ref.read(passwordResetControllerProvider.notifier).clearFailure();
     if (_confirmation.text.isNotEmpty &&
-        _autovalidateMode == AutovalidateMode.onUserInteraction) {
+        _autovalidateMode == AutovalidateMode.always) {
       _formKey.currentState?.validate();
     }
   }
@@ -55,7 +55,7 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
     final isValid = _formKey.currentState!.validate();
     if (!isValid) {
       setState(() {
-        _autovalidateMode = AutovalidateMode.onUserInteraction;
+        _autovalidateMode = AutovalidateMode.always;
       });
       final newPassIssue = PasswordResetRules.checkNewPassword(_password.text);
       final match = PasswordResetRules.passwordsMatch(

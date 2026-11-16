@@ -277,6 +277,55 @@ void main() {
       expect(find.text(_l10n.validationPasswordRequired), findsOneWidget);
       expect(auth.logins, 0);
     });
+
+    testWidgets('validation updates live after first submission attempt', (
+      tester,
+    ) async {
+      await _pumpLogin(tester);
+
+      await _signIn(tester);
+      expect(find.text(_l10n.validationUsernameRequired), findsNWidgets(2));
+
+      // Entering username immediately clears the username error live (only the placeholder remains)
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'ivan');
+      await tester.pump();
+      expect(find.text(_l10n.validationUsernameRequired), findsOneWidget);
+      expect(find.text(_l10n.validationPasswordRequired), findsOneWidget);
+
+      // Entering password immediately clears password error live
+      await tester.enterText(fields.at(1), 'secret');
+      await tester.pump();
+      expect(find.text(_l10n.validationPasswordRequired), findsNothing);
+    });
+
+    testWidgets('typing clears backend login error', (tester) async {
+      await _pumpLogin(
+        tester,
+        loginError: const ApiException(
+          kind: ApiErrorKind.badRequest,
+          statusCode: 400,
+        ),
+      );
+
+      await _fillAndSignIn(tester);
+      expect(find.text(_l10n.authLoginError), findsOneWidget);
+
+      // Typing in username clears the error
+      await tester.enterText(find.byType(TextFormField).at(0), 'new_username');
+      await tester.pump();
+      expect(find.text(_l10n.authLoginError), findsNothing);
+    });
+
+    testWidgets('password field has animated obscure toggle', (tester) async {
+      await _pumpLogin(tester);
+
+      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    });
   });
 
   group('errors', () {
