@@ -27,6 +27,16 @@ enum Weekday {
     return result;
   }
 
+  /// `null` if unknown. Treats Sunday `0` (used in some schedule payloads) as [Weekday.sunday].
+  static Weekday? fromNumber(int? number) {
+    if (number == null) return null;
+    final normalized = number == 0 ? 7 : number;
+    for (final day in values) {
+      if (day.number == normalized) return day;
+    }
+    return null;
+  }
+
   String shortLabel(AppLocalizations l10n) => switch (this) {
     Weekday.monday => l10n.dayMon,
     Weekday.tuesday => l10n.dayTue,
@@ -35,5 +45,15 @@ enum Weekday {
     Weekday.friday => l10n.dayFri,
     Weekday.saturday => l10n.daySat,
     Weekday.sunday => l10n.daySun,
+  };
+
+  String fullLabel(AppLocalizations l10n) => switch (this) {
+    Weekday.monday => l10n.dayMonday,
+    Weekday.tuesday => l10n.dayTuesday,
+    Weekday.wednesday => l10n.dayWednesday,
+    Weekday.thursday => l10n.dayThursday,
+    Weekday.friday => l10n.dayFriday,
+    Weekday.saturday => l10n.daySaturday,
+    Weekday.sunday => l10n.daySunday,
   };
 }
