@@ -1,3 +1,5 @@
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+
 /// Dushanbe timezone offset is UTC+5 constant (no DST), matching the backend convention.
 const Duration dushanbeOffset = Duration(hours: 5);
 
@@ -67,6 +69,45 @@ String _formatYmd(DateTime date) {
 String dushanbeToday() {
   final nowDushanbe = DateTime.now().toUtc().add(dushanbeOffset);
   return _formatYmd(nowDushanbe);
+}
+
+/// Yesterday's `YYYY-MM-DD` in Dushanbe (UTC+5).
+String dushanbeYesterday() {
+  final yesterday = DateTime.now()
+      .toUtc()
+      .add(dushanbeOffset)
+      .subtract(const Duration(days: 1));
+  return _formatYmd(yesterday);
+}
+
+/// Groups a timestamp into `Сегодня` / `Вчера` / `DD.MM.YYYY` by Dushanbe calendar day.
+String formatDayGroup(AppLocalizations l10n, Object? value) {
+  final date = parseDate(value);
+  if (date == null) return l10n.notSpecified;
+  final ymd = _formatYmd(date);
+  if (ymd == dushanbeToday()) return l10n.dateToday;
+  if (ymd == dushanbeYesterday()) return l10n.dateYesterday;
+  return formatDate(date);
+}
+
+/// Full month name + year, e.g. `Ноябрь 2026` or `November 2026`.
+String formatMonthYear(AppLocalizations l10n, int month, int year) {
+  final name = switch (month) {
+    1 => l10n.monthJan,
+    2 => l10n.monthFeb,
+    3 => l10n.monthMar,
+    4 => l10n.monthApr,
+    5 => l10n.monthMay,
+    6 => l10n.monthJun,
+    7 => l10n.monthJul,
+    8 => l10n.monthAug,
+    9 => l10n.monthSep,
+    10 => l10n.monthOct,
+    11 => l10n.monthNov,
+    12 => l10n.monthDec,
+    _ => month.toString().padLeft(2, '0'),
+  };
+  return '$name $year';
 }
 
 /// Whether a calendar day is before today in Dushanbe; `false` on empty/invalid input.
