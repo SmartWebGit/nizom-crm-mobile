@@ -43,7 +43,7 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
     final isValid = _formKey.currentState!.validate();
     if (!isValid) {
       setState(() {
-        _autovalidateMode = AutovalidateMode.onUserInteraction;
+        _autovalidateMode = AutovalidateMode.always;
       });
       _codeKey.currentState?.shake();
       return;

@@ -48,7 +48,7 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
     final isValid = _formKey.currentState!.validate();
     if (!isValid) {
       setState(() {
-        _autovalidateMode = AutovalidateMode.onUserInteraction;
+        _autovalidateMode = AutovalidateMode.always;
       });
       _usernameKey.currentState?.shake();
       return;

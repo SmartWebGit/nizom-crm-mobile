@@ -59,7 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isValid = _formKey.currentState!.validate();
     if (!isValid) {
       setState(() {
-        _autovalidateMode = AutovalidateMode.onUserInteraction;
+        _autovalidateMode = AutovalidateMode.always;
       });
       final usernameIssue = PasswordResetRules.checkUsername(_username.text);
       final passwordIssue = PasswordResetRules.checkLoginPassword(
