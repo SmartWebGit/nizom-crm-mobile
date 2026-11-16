@@ -32,6 +32,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.warning,
     required this.onWarning,
     required this.muted,
+    required this.skeleton,
     required this.inputBorder,
     required this.primaryFill,
     required this.primaryText,
@@ -42,6 +43,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.errorText,
     required this.neutral,
     required this.neutralText,
+    required this.female,
+    required this.femaleText,
     required this.tint,
     required this.shadow,
     required this.subjects,
@@ -52,8 +55,11 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color warning;
   final Color onWarning;
 
-  /// Quiet background: skeletons, filled chips, the track of a segmented control.
+  /// Quiet background: filled chips, the track of a segmented control.
   final Color muted;
+
+  /// Skeleton loading blocks (high enough contrast on both surface and card).
+  final Color skeleton;
 
   /// Border of text fields and chips (a bit darker than the card border).
   final Color inputBorder;
@@ -79,6 +85,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color neutral;
   final Color neutralText;
 
+  /// Pink badge tokens reserved solely for the Female `GenderBadge`.
+  final Color female;
+  final Color femaleText;
+
   /// Opacity of a status color used as a badge background (0.10 light, 0.15 dark).
   final double tint;
 
@@ -101,6 +111,7 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFD97706),
     onWarning: Color(0xFFFFFFFF),
     muted: Color(0xFFF1F5F9),
+    skeleton: Color(0xFFCBD5E1),
     inputBorder: Color(0xFFD1D7DF),
     primaryFill: Color(0xFF2859B1),
     primaryText: Color(0xFF2859B1),
@@ -112,6 +123,8 @@ class AppColors extends ThemeExtension<AppColors> {
     errorText: Color(0xFFB91C1C),
     neutral: Color(0xFF64748B),
     neutralText: Color(0xFF475569),
+    female: Color(0xFFDB2777),
+    femaleText: Color(0xFFBE185D),
     tint: 0.10,
     shadow: Color(0x1A0F172A),
     subjects: [
@@ -128,6 +141,7 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFFBBF24),
     onWarning: Color(0xFF0F172A),
     muted: Color(0xFF1E293B),
+    skeleton: Color(0xFF475569),
     inputBorder: Color(0xFF475569),
     primaryFill: Color(0xFF2563EB),
     primaryText: Color(0xFF60A5FA),
@@ -138,6 +152,8 @@ class AppColors extends ThemeExtension<AppColors> {
     errorText: Color(0xFFF87171),
     neutral: Color(0xFF94A3B8),
     neutralText: Color(0xFFCBD5E1),
+    female: Color(0xFFF472B6),
+    femaleText: Color(0xFFF9A8D4),
     tint: 0.15,
     shadow: Color(0x73000000),
     subjects: [
@@ -155,6 +171,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? warning,
     Color? onWarning,
     Color? muted,
+    Color? skeleton,
     Color? inputBorder,
     Color? primaryFill,
     Color? primaryText,
@@ -165,6 +182,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? errorText,
     Color? neutral,
     Color? neutralText,
+    Color? female,
+    Color? femaleText,
     double? tint,
     Color? shadow,
     List<SubjectColor>? subjects,
@@ -175,6 +194,7 @@ class AppColors extends ThemeExtension<AppColors> {
       warning: warning ?? this.warning,
       onWarning: onWarning ?? this.onWarning,
       muted: muted ?? this.muted,
+      skeleton: skeleton ?? this.skeleton,
       inputBorder: inputBorder ?? this.inputBorder,
       primaryFill: primaryFill ?? this.primaryFill,
       primaryText: primaryText ?? this.primaryText,
@@ -185,6 +205,8 @@ class AppColors extends ThemeExtension<AppColors> {
       errorText: errorText ?? this.errorText,
       neutral: neutral ?? this.neutral,
       neutralText: neutralText ?? this.neutralText,
+      female: female ?? this.female,
+      femaleText: femaleText ?? this.femaleText,
       tint: tint ?? this.tint,
       shadow: shadow ?? this.shadow,
       subjects: subjects ?? this.subjects,
@@ -200,6 +222,7 @@ class AppColors extends ThemeExtension<AppColors> {
       warning: Color.lerp(warning, other.warning, t)!,
       onWarning: Color.lerp(onWarning, other.onWarning, t)!,
       muted: Color.lerp(muted, other.muted, t)!,
+      skeleton: Color.lerp(skeleton, other.skeleton, t)!,
       inputBorder: Color.lerp(inputBorder, other.inputBorder, t)!,
       primaryFill: Color.lerp(primaryFill, other.primaryFill, t)!,
       primaryText: Color.lerp(primaryText, other.primaryText, t)!,
@@ -210,6 +233,8 @@ class AppColors extends ThemeExtension<AppColors> {
       errorText: Color.lerp(errorText, other.errorText, t)!,
       neutral: Color.lerp(neutral, other.neutral, t)!,
       neutralText: Color.lerp(neutralText, other.neutralText, t)!,
+      female: Color.lerp(female, other.female, t)!,
+      femaleText: Color.lerp(femaleText, other.femaleText, t)!,
       tint: lerpDouble(tint, other.tint, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
       subjects: [

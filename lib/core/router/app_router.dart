@@ -10,7 +10,10 @@ import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_deta
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
 
@@ -85,8 +88,30 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.profile,
             builder: (_, _) => const ProfileScreen(),
+            routes: [
+              GoRoute(
+                path: 'settings',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (_, _) => const ProfileSettingsScreen(),
+              ),
+              GoRoute(
+                path: 'schedule',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (_, _) => const MentorScheduleScreen(),
+              ),
+            ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.mySalary,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const MentorSalaryScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const ProfileSettingsScreen(),
       ),
     ],
   );

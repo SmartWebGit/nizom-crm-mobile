@@ -13,6 +13,9 @@ abstract final class AppRoutes {
   static const groups = '/groups';
   static const students = '/students';
   static const profile = '/profile';
+  static const settings = '/profile/settings';
+  static const profileSchedule = '/profile/schedule';
+  static const mySalary = '/my-salary';
 
   /// Screens a person without a session may open. A new one is added here and in the router.
   static const Set<String> anonymous = {login, forgotPassword};
