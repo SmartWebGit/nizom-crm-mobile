@@ -78,18 +78,48 @@ class ForgotPasswordScreen extends ConsumerWidget {
                   constraints: const BoxConstraints(
                     maxWidth: AuthLayout.formMaxWidth,
                   ),
-                  child: switch (state.step) {
-                    PasswordResetStep.username => ForgotUsernameStep(
-                      initialUsername: state.username.isEmpty
-                          ? initialUsername
-                          : state.username,
-                      onBackToLogin: () => _leave(context),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          ...previousChildren,
+                          ?currentChild,
+                        ],
+                      );
+                    },
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.04, 0),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey(state.step),
+                      child: switch (state.step) {
+                        PasswordResetStep.username => ForgotUsernameStep(
+                          initialUsername: state.username.isEmpty
+                              ? initialUsername
+                              : state.username,
+                          onBackToLogin: () => _leave(context),
+                        ),
+                        PasswordResetStep.code => const ForgotCodeStep(),
+                        PasswordResetStep.newPassword => ForgotNewPasswordStep(
+                          onPasswordChanged: () =>
+                              _onPasswordChanged(context, ref),
+                        ),
+                      },
                     ),
-                    PasswordResetStep.code => const ForgotCodeStep(),
-                    PasswordResetStep.newPassword => ForgotNewPasswordStep(
-                      onPasswordChanged: () => _onPasswordChanged(context, ref),
-                    ),
-                  },
+                  ),
                 ),
               ),
             ),

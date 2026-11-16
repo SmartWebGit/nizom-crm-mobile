@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_reset_controller.dart';
@@ -25,8 +26,11 @@ class ForgotNewPasswordStep extends ConsumerStatefulWidget {
 
 class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
   final _formKey = GlobalKey<FormState>();
+  final _passwordKey = GlobalKey<AppTextFieldState>();
+  final _confirmationKey = GlobalKey<AppTextFieldState>();
   final _password = TextEditingController();
   final _confirmation = TextEditingController();
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   @override
   void dispose() {
@@ -35,15 +39,46 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
     super.dispose();
   }
 
+  void _onPasswordChanged() {
+    ref.read(passwordResetControllerProvider.notifier).clearFailure();
+    if (_confirmation.text.isNotEmpty &&
+        _autovalidateMode == AutovalidateMode.onUserInteraction) {
+      _formKey.currentState?.validate();
+    }
+  }
+
+  void _onConfirmationChanged() {
+    ref.read(passwordResetControllerProvider.notifier).clearFailure();
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final isValid = _formKey.currentState!.validate();
+    if (!isValid) {
+      setState(() {
+        _autovalidateMode = AutovalidateMode.onUserInteraction;
+      });
+      final newPassIssue = PasswordResetRules.checkNewPassword(_password.text);
+      final match = PasswordResetRules.passwordsMatch(
+        _password.text,
+        _confirmation.text,
+      );
+      if (newPassIssue != null) _passwordKey.currentState?.shake();
+      if (!match) _confirmationKey.currentState?.shake();
+      return;
+    }
+
     final changed = await ref
         .read(passwordResetControllerProvider.notifier)
         .resetPassword(
           newPassword: _password.text,
           confirmPassword: _confirmation.text,
         );
-    if (changed && mounted) widget.onPasswordChanged();
+    if (changed && mounted) {
+      widget.onPasswordChanged();
+    } else if (mounted) {
+      _passwordKey.currentState?.shake();
+      _confirmationKey.currentState?.shake();
+    }
   }
 
   @override
@@ -54,12 +89,14 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
 
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ForgotStepHeader(text: l10n.forgotPasswordDescription),
           const SizedBox(height: AppSpacing.s5),
           AppTextField(
+            key: _passwordKey,
             controller: _password,
             labelAbove: true,
             label: l10n.forgotNewPassword,
@@ -69,11 +106,13 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
             enabled: !state.submitting,
             textInputAction: TextInputAction.next,
             autofillHints: const [AutofillHints.newPassword],
+            onChanged: (_) => _onPasswordChanged(),
             validator: AuthValidators.newPassword(l10n),
           ),
           AuthFieldHint(l10n.forgotPasswordHint),
           const SizedBox(height: AppSpacing.s4),
           AppTextField(
+            key: _confirmationKey,
             controller: _confirmation,
             labelAbove: true,
             label: l10n.forgotConfirmPassword,
@@ -83,16 +122,25 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
             enabled: !state.submitting,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.newPassword],
+            onChanged: (_) => _onConfirmationChanged(),
             onSubmitted: (_) => _submit(),
             validator: AuthValidators.passwordConfirmation(
               l10n,
               () => _password.text,
             ),
           ),
-          if (failure != null) ...[
-            const SizedBox(height: AppSpacing.s4),
-            AuthErrorText(authErrorMessage(l10n, failure.error, failure.scope)),
-          ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            child: failure == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s4),
+                    child: AuthErrorText(
+                      authErrorMessage(l10n, failure.error, failure.scope),
+                    ),
+                  ),
+          ),
           const SizedBox(height: AppSpacing.s5),
           AppButton(
             label: l10n.forgotSave,

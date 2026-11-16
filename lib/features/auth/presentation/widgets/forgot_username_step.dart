@@ -28,9 +28,11 @@ class ForgotUsernameStep extends ConsumerStatefulWidget {
 
 class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
   final _formKey = GlobalKey<FormState>();
+  final _usernameKey = GlobalKey<AppTextFieldState>();
   late final TextEditingController _username = TextEditingController(
     text: widget.initialUsername,
   );
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   @override
   void dispose() {
@@ -38,11 +40,25 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
     super.dispose();
   }
 
+  void _onChanged() {
+    ref.read(passwordResetControllerProvider.notifier).clearFailure();
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    await ref
+    final isValid = _formKey.currentState!.validate();
+    if (!isValid) {
+      setState(() {
+        _autovalidateMode = AutovalidateMode.onUserInteraction;
+      });
+      _usernameKey.currentState?.shake();
+      return;
+    }
+    final ok = await ref
         .read(passwordResetControllerProvider.notifier)
         .sendCode(_username.text);
+    if (!ok && mounted) {
+      _usernameKey.currentState?.shake();
+    }
   }
 
   @override
@@ -53,12 +69,14 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
 
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ForgotStepHeader(text: l10n.forgotUsernameDescription),
           const SizedBox(height: AppSpacing.s5),
           AppTextField(
+            key: _usernameKey,
             controller: _username,
             labelAbove: true,
             label: l10n.forgotUsernameLabel,
@@ -67,13 +85,22 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
             enabled: !state.submitting,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.username],
+            onChanged: (_) => _onChanged(),
             onSubmitted: (_) => _submit(),
             validator: AuthValidators.username(l10n),
           ),
-          if (failure != null) ...[
-            const SizedBox(height: AppSpacing.s4),
-            AuthErrorText(authErrorMessage(l10n, failure.error, failure.scope)),
-          ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            child: failure == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s4),
+                    child: AuthErrorText(
+                      authErrorMessage(l10n, failure.error, failure.scope),
+                    ),
+                  ),
+          ),
           const SizedBox(height: AppSpacing.s5),
           AppButton(
             label: l10n.forgotSendCode,

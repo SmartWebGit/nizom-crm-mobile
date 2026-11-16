@@ -22,7 +22,9 @@ class ForgotCodeStep extends ConsumerStatefulWidget {
 
 class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
   final _formKey = GlobalKey<FormState>();
+  final _codeKey = GlobalKey<OtpCodeFieldState>();
   final _code = TextEditingController();
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
 
   @override
   void dispose() {
@@ -33,11 +35,25 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
   PasswordResetController get _controller =>
       ref.read(passwordResetControllerProvider.notifier);
 
+  void _onChanged() {
+    _controller.clearFailure();
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final isValid = _formKey.currentState!.validate();
+    if (!isValid) {
+      setState(() {
+        _autovalidateMode = AutovalidateMode.onUserInteraction;
+      });
+      _codeKey.currentState?.shake();
+      return;
+    }
     final accepted = await _controller.verifyCode(_code.text);
     // A wrong or burnt code is useless to edit: start from an empty field.
-    if (!accepted && mounted) _code.clear();
+    if (!accepted && mounted) {
+      _codeKey.currentState?.shake();
+      _code.clear();
+    }
   }
 
   Future<void> _resend() async {
@@ -57,6 +73,7 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
 
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -65,17 +82,27 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
           ForgotStepHeader(text: l10n.forgotOtpDescription),
           const SizedBox(height: AppSpacing.s5),
           OtpCodeField(
+            key: _codeKey,
             controller: _code,
             label: l10n.forgotCodeLabel,
             hint: l10n.forgotCodePlaceholder,
             enabled: !state.submitting,
+            onChanged: (_) => _onChanged(),
             validator: AuthValidators.otpCode(l10n),
             onSubmitted: (_) => _submit(),
           ),
-          if (failure != null) ...[
-            const SizedBox(height: AppSpacing.s4),
-            AuthErrorText(authErrorMessage(l10n, failure.error, failure.scope)),
-          ],
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            child: failure == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.s4),
+                    child: AuthErrorText(
+                      authErrorMessage(l10n, failure.error, failure.scope),
+                    ),
+                  ),
+          ),
           const SizedBox(height: AppSpacing.s5),
           AppButton(
             label: l10n.forgotConfirmCode,
