@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 
@@ -64,7 +65,7 @@ class AppTextFieldState extends State<AppTextField>
 
   late final AnimationController _shakeController = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 350),
+    duration: AppMotion.slow,
   );
 
   late final Animation<double> _shakeAnimation = TweenSequence<double>(
@@ -80,7 +81,7 @@ class AppTextFieldState extends State<AppTextField>
 
   /// Performs a smooth horizontal shake animation on validation or API error.
   void shake() {
-    if (mounted) {
+    if (mounted && !AppMotion.reduced(context)) {
       _shakeController.forward(from: 0.0);
     }
   }
@@ -159,8 +160,8 @@ class AppTextFieldState extends State<AppTextField>
                   tween: ColorTween(
                     end: _isFocused ? scheme.primary : scheme.onSurfaceVariant,
                   ),
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOut,
+                  duration: AppMotion.resolve(context, AppMotion.base),
+                  curve: AppMotion.curve,
                   builder: (context, color, _) {
                     return Icon(widget.prefixIcon, color: color);
                   },
@@ -168,7 +169,7 @@ class AppTextFieldState extends State<AppTextField>
           suffixIcon: widget.obscure
               ? IconButton(
                   icon: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
+                    duration: AppMotion.resolve(context, AppMotion.base),
                     transitionBuilder: (child, animation) {
                       return FadeTransition(
                         opacity: animation,

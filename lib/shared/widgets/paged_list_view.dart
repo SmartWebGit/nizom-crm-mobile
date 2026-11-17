@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
@@ -72,7 +73,8 @@ class PagedListView<T> extends StatelessWidget {
               },
               child: AnimatedOpacity(
                 opacity: value.isLoading ? 0.5 : 1,
-                duration: const Duration(milliseconds: 150),
+                duration: AppMotion.resolve(context, AppMotion.base),
+                curve: AppMotion.curve,
                 child: ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: context.screenPadding,

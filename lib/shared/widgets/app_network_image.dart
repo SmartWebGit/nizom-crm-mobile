@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// Server image with a disk cache and a fallback (initial letter on a gradient) for "no image",
@@ -36,7 +37,7 @@ class AppNetworkImage extends StatelessWidget {
             : CachedNetworkImage(
                 imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                fadeInDuration: const Duration(milliseconds: 150),
+                fadeInDuration: AppMotion.resolve(context, AppMotion.base),
                 placeholder: (_, _) => fallback,
                 errorWidget: (_, _, _) => fallback,
               ),
