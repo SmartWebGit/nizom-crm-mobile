@@ -30,9 +30,11 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_s
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header_skeleton.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
@@ -522,8 +524,9 @@ _pumpProfile(
             routerConfig: router,
             builder: (context, child) {
               return MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(textScale)),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(textScale)),
                 child: child!,
               );
             },
@@ -547,6 +550,12 @@ _pumpProfile(
   return (auth: auth, repo: repo, container: container);
 }
 
+/// The student's name as shown in the header (the details card repeats it further down).
+Finder _headerName(String name) => find.descendant(
+  of: find.byType(ProfileHeader),
+  matching: find.text(name),
+);
+
 void main() {
   group('layout, header and themes', () {
     testWidgets(
@@ -558,7 +567,7 @@ void main() {
         expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
 
         // Compact header: name, Role · Center (no ID in header), formatted phone.
-        expect(find.text('Бобоев Алишер'), findsOneWidget);
+        expect(_headerName('Бобоев Алишер'), findsOneWidget);
         expect(find.text('Студент · Nizom Academy'), findsOneWidget);
         expect(find.text('+992 93 123 45 67'), findsOneWidget);
         expect(
@@ -575,6 +584,7 @@ void main() {
         expect(find.textContaining('Withdraw'), findsNothing);
         expect(find.textContaining('сомони'), findsNothing);
         expect(find.textContaining('ALIF-9912'), findsNothing);
+        expect(find.textContaining('ACC-0052'), findsNothing);
         expect(find.textContaining('null'), findsNothing);
 
         // Camera icon in header opens UpdateProfilePictureSheet.
@@ -622,7 +632,8 @@ void main() {
         onStudentGroups: () async => const [
           StudentGroupOverviewItem(
             groupId: 10,
-            groupName: 'Интенсивный курс мобильной разработки Flutter + Riverpod для продвинутых групп #2026',
+            groupName:
+                'Интенсивный курс мобильной разработки Flutter + Riverpod для продвинутых групп #2026',
             courseName: 'Мобильная разработка Flutter',
             isActiveMembership: true,
             paymentStatus: 2,
@@ -660,7 +671,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ProfileHeaderSkeleton), findsNothing);
-        expect(find.text('Бобоев Алишер'), findsOneWidget);
+        expect(_headerName('Бобоев Алишер'), findsOneWidget);
       },
     );
 
@@ -682,7 +693,7 @@ void main() {
       await tester.tap(find.text(_l10n.retry));
       await tester.pumpAndSettle();
 
-      expect(find.text('Бобоев Алишер'), findsOneWidget);
+      expect(_headerName('Бобоев Алишер'), findsOneWidget);
       expect(repo.meCalls, 2);
     });
 
@@ -780,6 +791,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text(_l10n.settings), findsOneWidget);
+
+        // Theme switcher shows sun / moon / computer icons next to the labels.
+        expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+        expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+        expect(find.byIcon(Icons.computer_outlined), findsOneWidget);
 
         await tester.tap(find.text('TJ'));
         await tester.pumpAndSettle();
@@ -933,7 +949,7 @@ void main() {
     );
 
     testWidgets(
-      'Admin and User roles show PersonalInfoCard without duplicate header info and hide null gender',
+      'Admin and User roles show PersonalInfoCard without duplicate header info and use gender-agreed muted placeholders',
       (tester) async {
         await _pumpProfile(
           tester,
@@ -951,7 +967,8 @@ void main() {
         // Active status badge hidden when active (only exceptions show badges).
         expect(find.text(_l10n.groupStatusActive), findsNothing);
 
-        // User role without gender hides Gender row and shows muted "Not specified" for address.
+        // User role without gender hides Gender row and uses gender-agreed placeholders:
+        // birthday & email -> "Не указана", address -> "Не указан".
         await _pumpProfile(
           tester,
           repository: _FakeUserRepository(
@@ -960,7 +977,9 @@ void main() {
         );
         expect(find.text(_l10n.fieldGender), findsNothing);
         expect(find.byType(GenderBadge), findsNothing);
-        expect(find.text(_l10n.notSpecified), findsWidgets);
+        expect(find.text(_l10n.notSpecifiedFeminine), findsNWidgets(2));
+        expect(find.text(_l10n.notSpecifiedMasculine), findsOneWidget);
+        expect(find.text(_l10n.notSpecified), findsNothing);
       },
     );
 
@@ -1050,14 +1069,175 @@ void main() {
     );
 
     testWidgets(
-      'Student shows KpiGrid, wallet summary, debt badge only on unpaid, short comment author, guardians formatted phone, ID row',
+      'Mentor hides raw ID=276/service-code activities, collapses duplicates, caps at 3, and renders muted small rating when null',
+      (tester) async {
+        final today = parseDate(dushanbeToday())!;
+        final yesterday = today.subtract(const Duration(days: 1));
+        final repo = _FakeUserRepository(
+          onMe: () async => _sampleMentorProfile,
+          onMentorDashboard: () async => MentorDashboard(
+            stats: const MentorDashboardStats(
+              totalStudents: 10,
+              activeGroups: 1,
+              completedLessons: 5,
+              averageRating: null,
+            ),
+            recentActivities: [
+              MentorActivityItem(id: 1, title: 'Урок ID=276', createdAt: today),
+              MentorActivityItem(
+                id: 2,
+                title: 'LessonCreated',
+                createdAt: today,
+              ),
+              MentorActivityItem(
+                id: 3,
+                title: 'status=active',
+                createdAt: today,
+              ),
+              MentorActivityItem(
+                id: 4,
+                title: 'Проведён урок в группе Flutter #1',
+                description: 'Занятия (ID=276)',
+                createdAt: today,
+              ),
+              MentorActivityItem(
+                id: 5,
+                title: 'Проведён урок в группе Flutter #1',
+                description: 'Занятия (ID=276)',
+                createdAt: today,
+              ),
+              MentorActivityItem(
+                id: 6,
+                title: 'Оплата (ID=276) · 500 сомони',
+                createdAt: today,
+              ),
+              MentorActivityItem(
+                id: 7,
+                title: 'Обновлено расписание группы Dart Base',
+                createdAt: yesterday,
+              ),
+              MentorActivityItem(
+                id: 8,
+                title: 'Четвёртая строка не должна показаться',
+                createdAt: yesterday,
+              ),
+            ],
+          ),
+        );
+
+        await _pumpProfile(tester, repository: repo);
+
+        // Missing rating uses muted, regular-weight, bodySmall masculine placeholder.
+        final ratingPlaceholder = tester.widget<Text>(
+          find.text(_l10n.notSpecifiedMasculine),
+        );
+        expect(ratingPlaceholder.style?.fontWeight, FontWeight.w400);
+        expect(
+          ratingPlaceholder.style?.fontSize,
+          AppTheme.light.textTheme.bodySmall?.fontSize,
+        );
+
+        final scrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.text(_l10n.mentorActivitiesTitle),
+          300,
+          scrollable: scrollable,
+        );
+
+        expect(find.textContaining('ID=276'), findsNothing);
+        expect(find.text('LessonCreated'), findsNothing);
+        expect(find.text('status=active'), findsNothing);
+        expect(find.text('Проведён урок в группе Flutter #1'), findsOneWidget);
+        expect(find.text('Оплата · 500 TJS'), findsOneWidget);
+        expect(find.text(_l10n.dateToday), findsOneWidget);
+        expect(find.text(_l10n.dateYesterday), findsOneWidget);
+        expect(
+          find.text('Обновлено расписание группы Dart Base'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Четвёртая строка не должна показаться'),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'Mentor hides activity card completely when all backend activities are raw IDs/codes',
+      (tester) async {
+        final repo = _FakeUserRepository(
+          onMe: () async => _sampleMentorProfile,
+          onMentorDashboard: () async => MentorDashboard(
+            stats: const MentorDashboardStats(
+              totalStudents: 10,
+              activeGroups: 1,
+              completedLessons: 5,
+              averageRating: 4.5,
+            ),
+            recentActivities: [
+              MentorActivityItem(
+                id: 1,
+                title: 'ID=276',
+                createdAt: parseDate(dushanbeToday()),
+              ),
+              MentorActivityItem(
+                id: 2,
+                title: 'LessonCreated',
+                createdAt: parseDate(dushanbeToday()),
+              ),
+            ],
+          ),
+        );
+
+        await _pumpProfile(tester, repository: repo);
+
+        final scrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.text(_l10n.mentorWeeklySchedule),
+          300,
+          scrollable: scrollable,
+        );
+        expect(find.text(_l10n.mentorActivitiesTitle), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Student shows KpiGrid, filled wallet hero card, debt badge only on unpaid, short comment author, guardians formatted phone, full name instead of ID',
       (tester) async {
         await _pumpProfile(tester);
 
         expect(find.byType(KpiGrid), findsOneWidget);
-        expect(find.textContaining(_l10n.studentStudyingNow), findsOneWidget);
+        expect(
+          find.text(_l10n.studentStudyingSinceDate('01.09.2025')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Учится · учится с'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(ProfileHeader),
+            matching: find.textContaining('ID 52'),
+          ),
+          findsNothing,
+        );
+
+        // Wallet is its own filled card (not a plain AppCard) with the balance and the debt.
+        expect(find.byType(StudentWalletCard), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(StudentWalletCard),
+            matching: find.byType(AppCard),
+          ),
+          findsNothing,
+        );
         expect(find.text(_l10n.studentWalletAndPayments), findsOneWidget);
         expect(find.textContaining('1\u00A0200 TJS'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(StudentWalletCard),
+            matching: find.text(_l10n.studentToPay),
+          ),
+          findsOneWidget,
+        );
 
         final scrollable = find.byType(Scrollable).first;
         await tester.scrollUntilVisible(
@@ -1082,13 +1262,16 @@ void main() {
         expect(find.textContaining('Шарипов Р.'), findsOneWidget);
         expect(find.textContaining('100 TJS'), findsOneWidget);
 
-        // Profile & guardians show separate ID 52, formatted guardian phone and GenderBadge.
+        // Profile & guardians start with the full name (no technical ID), then username,
+        // formatted guardian phone and GenderBadge.
         await tester.scrollUntilVisible(
           find.text(_l10n.studentProfileAndGuardiansTitle),
           300,
           scrollable: scrollable,
         );
-        expect(find.text('ID 52'), findsOneWidget);
+        expect(find.textContaining('ID 52'), findsNothing);
+        expect(find.text(_l10n.fieldFullName), findsOneWidget);
+        expect(find.text('Бобоев Алишер'), findsNWidgets(2));
         expect(find.text('alisher_52'), findsOneWidget);
         expect(find.text('+992 93 111 22 33'), findsOneWidget);
         expect(find.byType(GenderBadge), findsOneWidget);
@@ -1098,6 +1281,170 @@ void main() {
         await tester.tap(find.text('alisher@nizom.tj'));
         await tester.pumpAndSettle();
         expect(find.text(_l10n.changeEmailNew), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Student renders muted gender-agreed placeholders for missing KPIs, wallet and details',
+      (tester) async {
+        final repo = _FakeUserRepository(
+          onMe: () async => const UserProfile(
+            id: 52,
+            fullName: 'Бобоев Алишер',
+            phoneNumber: '931234567',
+            role: Role.student,
+            centerName: 'Nizom Academy',
+          ),
+          onStudentSummary: () async => const StudentStudySummary(
+            attendanceRatePercent: 0,
+            presentCount: 0,
+            lateCount: 0,
+            absentCount: 0,
+            averageGrade: null,
+            scoredLessonsCount: 0,
+            activeGroupsCount: 1,
+          ),
+          onStudentWallet: () async => null,
+          onStudentDetail: () async => const StudentProfileDetail(
+            id: 52,
+            fullName: 'Бобоев Алишер',
+            phone: '931234567',
+            guardians: [],
+          ),
+        );
+
+        await _pumpProfile(tester, repository: repo);
+
+        // KPI placeholders: averageGrade -> "Не указан", attendance -> "Не указана" (both bodySmall w400).
+        final kpiGrid = find.byType(KpiGrid);
+        final avgGradePlaceholder = tester.widget<Text>(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.notSpecifiedMasculine),
+          ),
+        );
+        expect(avgGradePlaceholder.style?.fontWeight, FontWeight.w400);
+        expect(
+          avgGradePlaceholder.style?.fontSize,
+          AppTheme.light.textTheme.bodySmall?.fontSize,
+        );
+
+        final attendancePlaceholder = tester.widget<Text>(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.notSpecifiedFeminine),
+          ),
+        );
+        expect(attendancePlaceholder.style?.fontWeight, FontWeight.w400);
+        expect(
+          attendancePlaceholder.style?.fontSize,
+          AppTheme.light.textTheme.bodySmall?.fontSize,
+        );
+
+        // Wallet missing balance uses muted masculine placeholder inside the wallet card.
+        expect(
+          find.textContaining(_l10n.studentWalletBalance),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(StudentWalletCard),
+            matching: find.text(_l10n.notSpecifiedMasculine),
+          ),
+          findsOneWidget,
+        );
+
+        // Details section uses gender-agreed placeholders across missing fields.
+        final scrollable = find.byType(Scrollable).first;
+        await tester.scrollUntilVisible(
+          find.text(_l10n.studentNoGuardians),
+          300,
+          scrollable: scrollable,
+        );
+        final detailsCard = find.ancestor(
+          of: find.text(_l10n.studentProfileAndGuardiansTitle),
+          matching: find.byType(AppCard),
+        );
+        // Masculine: username, gender, address = 3 Text widgets.
+        expect(
+          find.descendant(
+            of: detailsCard,
+            matching: find.text(_l10n.notSpecifiedMasculine),
+          ),
+          findsNWidgets(3),
+        );
+        // Feminine: email, birthday = 2 Text widgets.
+        expect(
+          find.descendant(
+            of: detailsCard,
+            matching: find.text(_l10n.notSpecifiedFeminine),
+          ),
+          findsNWidgets(2),
+        );
+        // Neuter: studentRegistered = 1 Text widget.
+        expect(
+          find.descendant(
+            of: detailsCard,
+            matching: find.text(_l10n.notSpecified),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Student surfaces payment error via BlockErrorCard and omits To Pay on 403',
+      (tester) async {
+        // Real error on payment summary shows BlockErrorCard in KPI & wallet blocks (not masked as "Не указано").
+        final errorRepo = _FakeUserRepository(
+          onStudentPayment: () async =>
+              throw const ApiException(kind: ApiErrorKind.noConnection),
+        );
+        await _pumpProfile(tester, repository: errorRepo);
+
+        expect(find.byType(BlockErrorCard), findsNWidgets(2));
+        expect(find.text(_l10n.studentToPay), findsNothing);
+
+        // 403 on payment summary omits only the "To pay" tile and keeps remaining 3 KPIs.
+        final forbiddenRepo = _FakeUserRepository(
+          onStudentPayment: () async => throw const ApiException(
+            kind: ApiErrorKind.forbidden,
+            statusCode: 403,
+          ),
+        );
+        await _pumpProfile(tester, repository: forbiddenRepo);
+
+        final kpiGrid = find.byType(KpiGrid);
+        expect(kpiGrid, findsOneWidget);
+        expect(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.studentToPay),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.studentActiveGroups),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.studentAttendance),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.studentAverageGrade),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(BlockErrorCard), findsNothing);
       },
     );
   });

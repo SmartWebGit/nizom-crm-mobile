@@ -103,7 +103,9 @@ class ProfileHeader extends StatelessWidget {
                   const SizedBox(height: AppSpacing.s1),
                   if (isStudying!)
                     Text(
-                      [l10n.studentStudyingNow, ?sinceText].join(' · '),
+                      sinceDate != null
+                          ? l10n.studentStudyingSinceDate(formatDate(sinceDate))
+                          : l10n.studentStudyingNow,
                       style: subStyle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

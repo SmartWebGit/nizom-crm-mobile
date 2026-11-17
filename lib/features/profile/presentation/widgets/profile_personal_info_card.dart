@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
@@ -12,8 +13,8 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// Personal details card for non-Student roles (P1-6, P1-8, P1-9, P0-3):
 /// omits name & phone already shown in [ProfileHeader], hides `activeStatus` when active, hides
-/// gender row when absent from `/User/me`, formats empty values as muted "Not specified", and makes
-/// the email row tappable with a chevron (`ChangeEmailSheet`).
+/// gender row when absent from `/User/me`, formats empty values as muted grammatical-gender-aware
+/// placeholders, and makes the email row tappable with a chevron (`ChangeEmailSheet`).
 class ProfilePersonalInfoCard extends StatelessWidget {
   const ProfilePersonalInfoCard({
     super.key,
@@ -67,17 +68,17 @@ class ProfilePersonalInfoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.s3),
-          _InfoFieldRow(
+          ProfileInfoRow(
             label: l10n.fieldBirthday,
             value: birthdayText,
-            placeholder: l10n.notSpecified,
+            fieldKind: ProfileFieldKind.birthday,
           ),
           if (!hasPhoneInHeader) ...[
             const Divider(height: AppSpacing.s4),
-            _InfoFieldRow(
+            ProfileInfoRow(
               label: l10n.fieldPhone,
               value: null,
-              placeholder: l10n.notSpecified,
+              fieldKind: ProfileFieldKind.phone,
             ),
           ],
           const Divider(height: AppSpacing.s4),
@@ -89,10 +90,10 @@ class ProfilePersonalInfoCard extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: _InfoFieldRow(
+                    child: ProfileInfoRow(
                       label: l10n.fieldEmail,
                       value: emailText,
-                      placeholder: l10n.notSpecifiedFeminine,
+                      fieldKind: ProfileFieldKind.email,
                     ),
                   ),
                   if (onChangeEmail != null) ...[
@@ -104,10 +105,10 @@ class ProfilePersonalInfoCard extends StatelessWidget {
             ),
           ),
           const Divider(height: AppSpacing.s4),
-          _InfoFieldRow(
+          ProfileInfoRow(
             label: l10n.fieldAddress,
             value: addressText,
-            placeholder: l10n.notSpecified,
+            fieldKind: ProfileFieldKind.address,
           ),
           if (gender != null) ...[
             const Divider(height: AppSpacing.s4),
@@ -127,45 +128,6 @@ class ProfilePersonalInfoCard extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _InfoFieldRow extends StatelessWidget {
-  const _InfoFieldRow({
-    required this.label,
-    required this.value,
-    required this.placeholder,
-  });
-
-  final String label;
-  final String? value;
-  final String placeholder;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final hasValue = value != null && value!.trim().isNotEmpty;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s1),
-        Text(
-          hasValue ? value! : placeholder,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: hasValue ? FontWeight.w500 : FontWeight.w400,
-            color: hasValue ? scheme.onSurface : scheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }
