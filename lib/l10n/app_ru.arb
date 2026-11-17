@@ -305,6 +305,15 @@
 			}
 		}
 	},
+	"studentStudyingSinceDate": "Учится с {date}",
+	"@studentStudyingSinceDate": {
+		"description": "New string, not on the web. Tajik needs review.",
+		"placeholders": {
+			"date": {
+				"type": "String"
+			}
+		}
+	},
 	"studentToPay": "К оплате",
 	"studentAllPaid": "Всё оплачено",
 	"studentActiveGroups": "Групп сейчас",
@@ -393,6 +402,10 @@
 		}
 	},
 	"notSpecified": "Не указано",
+	"notSpecifiedMasculine": "Не указан",
+	"@notSpecifiedMasculine": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
 	"notSpecifiedFeminine": "Не указана",
 	"loadingLabel": "Загрузка",
 	"blockLoadError": "Не удалось загрузить",
