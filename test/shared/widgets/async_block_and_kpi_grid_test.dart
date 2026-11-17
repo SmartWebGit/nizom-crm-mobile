@@ -14,14 +14,17 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 final _l10n = AppLocalizationsRu();
 
-Widget _wrap(Widget child, {ThemeData? theme}) {
+Widget _wrap(Widget child, {ThemeData? theme, bool disableAnimations = false}) {
   return MaterialApp(
     theme: theme ?? AppTheme.light,
     locale: AppLocales.ru,
     supportedLocales: AppLocales.supported,
     localizationsDelegates: AppLocales.delegates,
-    home: Scaffold(
-      body: Padding(padding: const EdgeInsets.all(16), child: child),
+    home: MediaQuery(
+      data: MediaQueryData(disableAnimations: disableAnimations),
+      child: Scaffold(
+        body: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
     ),
   );
 }
@@ -134,6 +137,75 @@ void main() {
 
         expect(find.text('Existing content'), findsOneWidget);
         expect(find.byType(SkeletonGroup), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'fades content in after skeleton and respects disableAnimations',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            AsyncBlock<String>(
+              key: const ValueKey('animated'),
+              value: const AsyncValue.loading(),
+              loading: const SkeletonBox(height: 40),
+              data: (d) => Text(d),
+            ),
+          ),
+        );
+        expect(find.byType(SkeletonGroup), findsOneWidget);
+
+        await tester.pumpWidget(
+          _wrap(
+            AsyncBlock<String>(
+              key: const ValueKey('animated'),
+              value: const AsyncValue.data('Loaded'),
+              loading: const SkeletonBox(height: 40),
+              data: (d) => Text(d),
+            ),
+          ),
+        );
+
+        expect(find.byType(SkeletonGroup), findsNothing);
+        final fade = tester.widget<FadeTransition>(
+          find.ancestor(
+            of: find.text('Loaded'),
+            matching: find.byType(FadeTransition),
+          ),
+        );
+        expect(fade.opacity.value, lessThan(1.0));
+        await tester.pumpAndSettle();
+        expect(fade.opacity.value, 1.0);
+
+        await tester.pumpWidget(
+          _wrap(
+            AsyncBlock<String>(
+              key: const ValueKey('disabled'),
+              value: const AsyncValue.loading(),
+              loading: const SkeletonBox(height: 40),
+              data: (d) => Text(d),
+            ),
+            disableAnimations: true,
+          ),
+        );
+        await tester.pumpWidget(
+          _wrap(
+            AsyncBlock<String>(
+              key: const ValueKey('disabled'),
+              value: const AsyncValue.data('Instant'),
+              loading: const SkeletonBox(height: 40),
+              data: (d) => Text(d),
+            ),
+            disableAnimations: true,
+          ),
+        );
+        final instantFade = tester.widget<FadeTransition>(
+          find.ancestor(
+            of: find.text('Instant'),
+            matching: find.byType(FadeTransition),
+          ),
+        );
+        expect(instantFade.opacity.value, 1.0);
       },
     );
 
