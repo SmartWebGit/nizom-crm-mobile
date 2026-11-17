@@ -34,6 +34,12 @@ FEATURE_RULES = [
      'screens/features must not animate directly: use shared widgets and AppMotion'),
 ]
 
+# Shared widgets take their durations from AppMotion, so one change re-tunes every component.
+SHARED_RULES = [
+    ('raw-duration', re.compile(r'\bDuration\(\s*(?:milliseconds|seconds|microseconds)\s*:'),
+     'raw Duration in a shared widget: use AppMotion (timers and the skeleton pulse: `// design-ok: reason`)'),
+]
+
 SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
 SKIP_SUFFIXES = ('.g.dart', '.freezed.dart')
 
@@ -69,7 +75,7 @@ def main():
                 continue
             # Strip a trailing comment, but leave lines with a URL alone (`//` inside a string).
             code = line if 'http' in line else re.sub(r'//.*$', '', line)
-            rules = RULES + (FEATURE_RULES if rel.startswith('lib/features/') else [])
+            rules = RULES + (FEATURE_RULES if rel.startswith('lib/features/') else []) + (SHARED_RULES if rel.startswith('lib/shared/') else [])
             for name, regex, message in rules:
                 if regex.search(code):
                     print(f'{rel}:{number}: [{name}] {message}')

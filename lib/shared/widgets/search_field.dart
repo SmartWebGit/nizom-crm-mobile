@@ -12,7 +12,7 @@ class SearchField extends StatefulWidget {
     required this.hint,
     required this.onChanged,
     this.initialValue = '',
-    this.debounce = const Duration(milliseconds: 400),
+    this.debounce = const Duration(milliseconds: 400), // design-ok: таймер debounce, не анимация
   });
 
   final String hint;

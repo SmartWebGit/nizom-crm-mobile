@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// One option of an [AppSegmented].
@@ -108,7 +109,8 @@ class _SegmentButton<T> extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(radius),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
+            duration: AppMotion.resolve(context, AppMotion.base),
+            curve: AppMotion.curve,
             height: height,
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
