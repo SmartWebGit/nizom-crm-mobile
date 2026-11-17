@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
-import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -184,11 +184,9 @@ class _StudentSelfProfileSectionState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final colors = context.appColors;
     final id = widget.studentId;
 
-    final summaryAsync = ref.watch(studentStudySummaryProvider(id));
-    final paymentAsync = ref.watch(studentPaymentSummaryProvider(id));
+    final kpiBlockAsync = ref.watch(studentKpiBlockProvider(id));
     final walletBlockAsync = ref.watch(studentWalletBlockProvider(id));
     final groupsAsync = ref.watch(studentGroupsOverviewProvider(id));
     final commentsAsync = ref.watch(studentCommentsProvider(id));
@@ -197,45 +195,47 @@ class _StudentSelfProfileSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AsyncBlock<StudentStudySummary>(
-          value: summaryAsync,
+        AsyncBlock<
+          ({StudentStudySummary summary, StudentPaymentSummary? payment})
+        >(
+          value: kpiBlockAsync,
           onRetry: () {
             ref.invalidate(studentStudySummaryProvider(id));
             ref.invalidate(studentPaymentSummaryProvider(id));
           },
           loading: const _KpiGridSkeleton(),
-          data: (summary) {
-            final payment = paymentAsync.valueOrNull;
-            final toPayValue = payment != null
-                ? formatTjs(payment.totalDue)
-                : l10n.notSpecified;
+          data: (block) {
+            final summary = block.summary;
+            final payment = block.payment;
             final attendanceValue = summary.totalLessons > 0
                 ? '${summary.attendanceRatePercent.round()}%'
-                : l10n.notSpecified;
-            final gradeValue = summary.averageGrade != null
-                ? summary.averageGrade!.round().toString()
-                : l10n.notSpecified;
+                : null;
+            final gradeValue = summary.averageGrade?.round().toString();
 
             return KpiGrid(
               children: [
-                MetricCard(
-                  label: l10n.studentToPay,
-                  value: toPayValue,
-                  icon: Icons.payments_outlined,
-                ),
-                MetricCard(
+                if (payment != null)
+                  ProfileKpiTile(
+                    label: l10n.studentToPay,
+                    value: formatTjs(payment.totalDue),
+                    fieldKind: ProfileFieldKind.toPay,
+                    icon: Icons.payments_outlined,
+                  ),
+                ProfileKpiTile(
                   label: l10n.studentActiveGroups,
                   value: summary.activeGroupsCount.toString(),
                   icon: Icons.groups_outlined,
                 ),
-                MetricCard(
+                ProfileKpiTile(
                   label: l10n.studentAttendance,
                   value: attendanceValue,
+                  fieldKind: ProfileFieldKind.attendance,
                   icon: Icons.fact_check_outlined,
                 ),
-                MetricCard(
+                ProfileKpiTile(
                   label: l10n.studentAverageGrade,
                   value: gradeValue,
+                  fieldKind: ProfileFieldKind.averageGrade,
                   icon: Icons.grade_outlined,
                 ),
               ],
@@ -252,13 +252,9 @@ class _StudentSelfProfileSectionState
             ref.invalidate(studentPaymentSummaryProvider(id));
           },
           loading: const _BlockSkeleton(lines: 2),
-          data: (block) => _buildWalletRowCard(
-            theme,
-            l10n,
-            colors,
-            block.wallet,
-            block.payment,
-          ),
+          // Payments tab is not yet implemented, so no chevron / tap action per P1-7 & P1-9.
+          data: (block) =>
+              StudentWalletCard(wallet: block.wallet, payment: block.payment),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentGroupOverviewItem>>(
@@ -300,88 +296,6 @@ class _StudentSelfProfileSectionState
           data: (student) => _buildDetailsCard(context, theme, l10n, student),
         ),
       ],
-    );
-  }
-
-  Widget _buildWalletRowCard(
-    ThemeData theme,
-    AppLocalizations l10n,
-    AppColors colors,
-    StudentWalletAccount? wallet,
-    StudentPaymentSummary payment,
-  ) {
-    final scheme = theme.colorScheme;
-    final balanceText = wallet != null
-        ? formatTjs(wallet.balance)
-        : l10n.notSpecified;
-    final toPayText = payment.totalDue > 0
-        ? formatTjs(payment.totalDue)
-        : l10n.studentAllPaid;
-
-    // Payments tab is not yet implemented, so no chevron / tap action per P1-7 & P1-9.
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: AppSizes.chip,
-            height: AppSizes.chip,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colors.primarySoft,
-              borderRadius: AppRadius.mdBorder,
-            ),
-            child: Icon(
-              Icons.account_balance_wallet_outlined,
-              size: 20,
-              color: colors.primaryText,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.studentWalletAndPayments,
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: AppSpacing.s1),
-                Wrap(
-                  spacing: AppSpacing.s3,
-                  runSpacing: AppSpacing.s1,
-                  children: [
-                    Text(
-                      '${l10n.studentWalletBalance}: $balanceText',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      '${l10n.studentToPay}: $toPayText',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: payment.totalDue > 0
-                            ? colors.errorText
-                            : colors.successText,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                if (wallet != null && !wallet.isActive) ...[
-                  const SizedBox(height: AppSpacing.s1),
-                  Text(
-                    l10n.studentWalletInactive,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -663,26 +577,24 @@ class _StudentSelfProfileSectionState
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.s3),
-          if (student.id > 0) ...[
-            Text(
-              l10n.profileId(student.id),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const Divider(height: AppSpacing.s4),
-          ],
-          _StudentInfoRow(
+          // A person, not a database row: full name instead of the technical student ID.
+          ProfileInfoRow(
+            label: l10n.fieldFullName,
+            value: student.fullName,
+            fieldKind: ProfileFieldKind.fullName,
+          ),
+          const Divider(height: AppSpacing.s4),
+          ProfileInfoRow(
             label: l10n.authUsername,
             value: student.username,
-            placeholder: l10n.notSpecified,
+            fieldKind: ProfileFieldKind.username,
           ),
           const Divider(height: AppSpacing.s4),
           if (showPhoneRow) ...[
-            _StudentInfoRow(
+            ProfileInfoRow(
               label: l10n.fieldPhone,
               value: studentPhone.isNotEmpty ? studentPhone : null,
-              placeholder: l10n.notSpecified,
+              fieldKind: ProfileFieldKind.phone,
             ),
             const Divider(height: AppSpacing.s4),
           ],
@@ -694,10 +606,10 @@ class _StudentSelfProfileSectionState
               child: Row(
                 children: [
                   Expanded(
-                    child: _StudentInfoRow(
+                    child: ProfileInfoRow(
                       label: l10n.fieldEmail,
                       value: emailValue,
-                      placeholder: l10n.notSpecifiedFeminine,
+                      fieldKind: ProfileFieldKind.email,
                     ),
                   ),
                   if (widget.onChangeEmail != null) ...[
@@ -709,10 +621,10 @@ class _StudentSelfProfileSectionState
             ),
           ),
           const Divider(height: AppSpacing.s4),
-          _StudentInfoRow(
+          ProfileInfoRow(
             label: l10n.fieldBirthday,
             value: _birthdayWithAge(l10n, student.birthday),
-            placeholder: l10n.notSpecified,
+            fieldKind: ProfileFieldKind.birthday,
           ),
           const Divider(height: AppSpacing.s4),
           Row(
@@ -725,22 +637,25 @@ class _StudentSelfProfileSectionState
                   ),
                 ),
               ),
-              GenderBadge(gender: student.gender),
+              if (student.gender != null)
+                GenderBadge(gender: student.gender)
+              else
+                const ProfileMutedPlaceholder(kind: ProfileFieldKind.gender),
             ],
           ),
           const Divider(height: AppSpacing.s4),
-          _StudentInfoRow(
+          ProfileInfoRow(
             label: l10n.fieldAddress,
             value: student.address,
-            placeholder: l10n.notSpecified,
+            fieldKind: ProfileFieldKind.address,
           ),
           const Divider(height: AppSpacing.s4),
-          _StudentInfoRow(
+          ProfileInfoRow(
             label: l10n.studentRegistered,
             value: student.createdAt != null
                 ? formatDate(student.createdAt)
                 : null,
-            placeholder: l10n.notSpecified,
+            fieldKind: ProfileFieldKind.registeredAt,
           ),
           const Divider(height: AppSpacing.s5),
           Text(l10n.studentContactsTitle, style: theme.textTheme.titleSmall),
@@ -755,53 +670,14 @@ class _StudentSelfProfileSectionState
           else
             for (var i = 0; i < guardians.length; i++) ...[
               if (i > 0) const Divider(height: AppSpacing.s4),
-              _StudentInfoRow(
+              ProfileInfoRow(
                 label: _guardianLabel(l10n, guardians[i].relation),
                 value: formatPhone(guardians[i].phoneNumber),
-                placeholder: l10n.notSpecified,
+                fieldKind: ProfileFieldKind.guardianPhone,
               ),
             ],
         ],
       ),
-    );
-  }
-}
-
-class _StudentInfoRow extends StatelessWidget {
-  const _StudentInfoRow({
-    required this.label,
-    required this.value,
-    required this.placeholder,
-  });
-
-  final String label;
-  final String? value;
-  final String placeholder;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    final hasValue = value != null && value!.trim().isNotEmpty;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.s1),
-        Text(
-          hasValue ? value! : placeholder,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: hasValue ? FontWeight.w500 : FontWeight.w400,
-            color: hasValue ? scheme.onSurface : scheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }
