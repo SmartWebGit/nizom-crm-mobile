@@ -8,12 +8,13 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_activity_formatter.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_salary_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row_tile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
@@ -109,9 +110,10 @@ class MentorDashboardSection extends ConsumerWidget {
       data: (data) {
         final groupsPreview = data.groups.take(3).toList(growable: false);
         final lessonsPreview = _pastOrTodayLessons(data.recentLessons);
-        final activitiesPreview = data.recentActivities
-            .take(3)
-            .toList(growable: false);
+        final activitiesPreview = formatMentorActivities(
+          l10n,
+          data.recentActivities,
+        );
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -170,9 +172,10 @@ class MentorDashboardSection extends ConsumerWidget {
           value: stats.completedLessons.toString(),
           icon: Icons.fact_check_outlined,
         ),
-        MetricCard(
+        ProfileKpiTile(
           label: l10n.mentorAverageRating,
-          value: stats.averageRating?.toStringAsFixed(1) ?? l10n.notSpecified,
+          value: stats.averageRating?.toStringAsFixed(1),
+          fieldKind: ProfileFieldKind.rating,
           icon: Icons.star_outline,
         ),
       ],
@@ -443,13 +446,12 @@ class MentorDashboardSection extends ConsumerWidget {
   Widget _buildActivitiesCard(
     ThemeData theme,
     AppLocalizations l10n,
-    List<MentorActivityItem> activities,
+    List<FormattedMentorActivity> activities,
   ) {
     final scheme = theme.colorScheme;
-    final grouped = <String, List<MentorActivityItem>>{};
+    final grouped = <String, List<FormattedMentorActivity>>{};
     for (final item in activities) {
-      final key = formatDayGroup(l10n, item.createdAt);
-      grouped.putIfAbsent(key, () => []).add(item);
+      grouped.putIfAbsent(item.dayLabel, () => []).add(item);
     }
 
     return AppCard(
@@ -465,13 +467,15 @@ class MentorDashboardSection extends ConsumerWidget {
           const SizedBox(height: AppSpacing.s3),
           for (var g = 0; g < grouped.length; g++) ...[
             if (g > 0) const SizedBox(height: AppSpacing.s3),
-            Text(
-              grouped.keys.elementAt(g),
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+            if (grouped.keys.elementAt(g).isNotEmpty) ...[
+              Text(
+                grouped.keys.elementAt(g),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s2),
+              const SizedBox(height: AppSpacing.s2),
+            ],
             for (var i = 0; i < grouped.values.elementAt(g).length; i++) ...[
               if (i > 0) const Divider(height: AppSpacing.s3),
               _buildActivityRow(theme, grouped.values.elementAt(g)[i]),
@@ -482,21 +486,16 @@ class MentorDashboardSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildActivityRow(ThemeData theme, MentorActivityItem activity) {
-    final cleanTitle = sanitizeBackendText(activity.title);
-    final cleanDesc = sanitizeBackendText(activity.description);
-
+  Widget _buildActivityRow(ThemeData theme, FormattedMentorActivity activity) {
+    final desc = activity.description;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          cleanTitle.isEmpty ? activity.title : cleanTitle,
-          style: theme.textTheme.titleSmall,
-        ),
-        if (cleanDesc.isNotEmpty) ...[
+        Text(activity.title, style: theme.textTheme.titleSmall),
+        if (desc != null && desc.isNotEmpty) ...[
           const SizedBox(height: 2),
           Text(
-            cleanDesc,
+            desc,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

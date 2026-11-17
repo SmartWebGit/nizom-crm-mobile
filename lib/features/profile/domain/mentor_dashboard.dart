@@ -167,23 +167,38 @@ class MentorActivityItem {
   const MentorActivityItem({
     required this.id,
     required this.title,
+    this.type = '',
     this.description,
     this.createdAt,
+    this.subjectType,
+    this.subjectId,
+    this.relatedEntityType,
+    this.relatedEntityId,
   });
 
   factory MentorActivityItem.fromJson(Map<String, dynamic> json) {
     return MentorActivityItem(
       id: (json['id'] as num?)?.toInt() ?? 0,
+      type: json['type'] as String? ?? '',
       title: json['title'] as String? ?? '',
       description: _nonEmpty(json['description']),
       createdAt: parseDate(json['createdAt']),
+      subjectType: _nonEmpty(json['subjectType']),
+      subjectId: (json['subjectId'] as num?)?.toInt(),
+      relatedEntityType: _nonEmpty(json['relatedEntityType']),
+      relatedEntityId: (json['relatedEntityId'] as num?)?.toInt(),
     );
   }
 
   final int id;
+  final String type;
   final String title;
   final String? description;
   final DateTime? createdAt;
+  final String? subjectType;
+  final int? subjectId;
+  final String? relatedEntityType;
+  final int? relatedEntityId;
 }
 
 /// `GET /api/Mentor/dashboard`
