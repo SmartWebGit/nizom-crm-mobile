@@ -59,6 +59,15 @@ void main() {
           _plain(sanitizeBackendText('Пардохт 1200,5 сомонӣ ID 19')),
           'Пардохт 1 200,5 TJS',
         );
+        expect(sanitizeBackendText('ID=276'), '');
+        expect(
+          sanitizeBackendText('Оплата (ID=276) · 300 сомони'),
+          'Оплата · 300 TJS',
+        );
+        expect(
+          sanitizeBackendText('Урок · ID=276'),
+          'Урок',
+        );
         expect(
           sanitizeBackendText('Урок в группе Flutter #1'),
           'Урок в группе Flutter #1',

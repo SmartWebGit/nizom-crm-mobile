@@ -89,19 +89,20 @@ String sanitizeBackendText(String? raw) {
     ),
     'TJS',
   );
-  // Strip parenthesized or inline internal entity IDs such as `(ID: 42)` or `ID 42`.
+  // Strip parenthesized or inline internal entity IDs such as `(ID: 42)`, `ID=276`, or `ID 42`.
   result = result.replaceAll(
-    RegExp(r'\(\s*ID\s*:?\s*\d+\s*\)', caseSensitive: false, unicode: true),
+    RegExp(r'\(\s*ID\s*[:=]?\s*\d+\s*\)', caseSensitive: false, unicode: true),
     '',
   );
   result = result.replaceAll(
     RegExp(
-      r'(?<!\p{L})ID\s*:?\s*\d+(?!\d)',
+      r'(?<!\p{L})ID\s*[:=]?\s*\d+(?!\d)',
       caseSensitive: false,
       unicode: true,
     ),
     '',
   );
   result = result.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
+  result = result.replaceAll(RegExp(r'^[\s·,;:\-—]+|[\s·,;:\-—]+$'), '').trim();
   return result;
 }
