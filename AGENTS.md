@@ -45,7 +45,7 @@ lib/features/<модуль>/
 1. Не угадывай API. Модели и эндпоинты только по `nizom-docs/api/<фича>.md` (или по коду веба `nizom-frontend`, если файла нет). Если поле неясно, спроси.
 2. Экран не ходит в dio: экран → provider → repository.
 3. Все видимые строки через l10n: ключ добавляется во все три файла `lib/l10n/app_ru.arb`, `app_en.arb`, `app_tg.arb`. Таджикские тексты бери из веба `nizom-frontend/public/locales/tg/*.json`, свои помечай в ответе для проверки.
-4. Никаких `Color(0x...)`, `fontSize: N`, `EdgeInsets.all(17)`, градиентов и размытия. Только `Theme.of(context)`, `AppSpacing`, `AppRadius`, `AppSizes`, `context.appColors`. Подробно: `.agents/rules/design-system.md`.
+4. Никаких `Color(0x...)`, `fontSize: N`, `EdgeInsets.all(17)`, градиентов и размытия. Только `Theme.of(context)`, `AppSpacing`, `AppRadius`, `AppSizes`, `context.appColors`. Подробно: `.agents/rules/design-system.md`. Эти запреты действуют по умолчанию; если они мешают цели «дружелюбно и понятно», предложи правку `DESIGN.md` в том же PR, а не обходи молча.
 5. Даты через `lib/core/utils/date.dart`, деньги через `formatTjs`, роли и enum-лейблы через extension в `lib/core/enums/`.
 6. Права: кнопки через `can(role, AppAction.x)`, новый защищённый маршрут регистрируется в роутере, в `routeRoles` и в `app_modules.dart`.
 7. Сначала ищи готовый виджет в `lib/shared/widgets/` и `lib/core/`. Общие виджеты не менять ради одной фичи: если нужно, отдельная правка с пояснением.
