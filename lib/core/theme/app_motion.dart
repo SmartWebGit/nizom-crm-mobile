@@ -7,6 +7,14 @@ abstract final class AppMotion {
   static const Duration slow = Duration(milliseconds: 300);
   static const Curve curve = Curves.easeOutCubic;
 
+  /// Entrance of a list: row `i` starts [stagger] later than row `i - 1`; only the first
+  /// [staggerCount] rows cascade (the rest are already below the fold).
+  static const Duration stagger = Duration(milliseconds: 45);
+  static const int staggerCount = 6;
+
+  /// How far (dp) an entering row travels up while it fades in.
+  static const double enterShift = 12;
+
   /// Scale of a pressed button or tappable tile.
   static const double pressedScale = 0.97;
 

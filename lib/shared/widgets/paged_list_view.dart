@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'app_button.dart';
 import 'empty_state.dart';
 import 'error_state.dart';
+import 'fade_slide_in.dart';
 import 'skeleton.dart';
 
 /// One list for every paginated screen: skeleton on first load, pull-to-refresh, endless scroll
@@ -82,7 +83,10 @@ class PagedListView<T> extends StatelessWidget {
                   separatorBuilder: (_, _) => SizedBox(height: separatorHeight),
                   itemBuilder: (context, index) {
                     if (index < data.items.length) {
-                      return itemBuilder(context, data.items[index]);
+                      return FadeSlideIn(
+                        index: index,
+                        child: itemBuilder(context, data.items[index]),
+                      );
                     }
                     return _Footer(data: data, onRetry: onLoadMore);
                   },

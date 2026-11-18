@@ -1,3 +1,5 @@
+import 'package:animations/animations.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -89,9 +91,19 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(
-          fontSize: 18,
           color: scheme.onSurface,
         ),
+      ),
+      // Screens slide in sideways with a fade (Material "shared axis"); iOS keeps its native
+      // swipe-back. The package is `animations` (flutter.dev); `fillColor` hides what is behind.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: SharedAxisPageTransitionsBuilder(
+            transitionType: SharedAxisTransitionType.horizontal,
+            fillColor: scheme.surface,
+          ),
+          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+        },
       ),
       // Plain Material bar. The app itself uses `FloatingNavBar`; this keeps a stray
       // `NavigationBar` consistent with it.
