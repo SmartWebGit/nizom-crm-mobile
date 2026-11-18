@@ -34,6 +34,13 @@ FEATURE_RULES = [
      'screens/features must not animate directly: use shared widgets and AppMotion'),
 ]
 
+# Service fields (ID, UUID) are never shown to the user. A one-line check; the wider rule is in
+# .agents/skills/build-screen/SKILL.md ("Какие поля показывать").
+FEATURE_RULES.append(
+    ('service-field', re.compile(r'\bText\([^;]*?(?:\$\{?\w+(?:\.\w+)*\.(?:id|uuid|\w*Id)\b|(?<!Key\()\b\w+(?:\.\w+)*\.(?:id|uuid|\w*Id)\b\s*(?:\.toString\(\)|[,)]))'),
+     'an ID/UUID in visible text: service fields are never shown (build-screen skill, "Какие поля показывать")'),
+)
+
 # Shared widgets take their durations from AppMotion, so one change re-tunes every component.
 SHARED_RULES = [
     ('raw-duration', re.compile(r'\bDuration\(\s*(?:milliseconds|seconds|microseconds)\s*:'),

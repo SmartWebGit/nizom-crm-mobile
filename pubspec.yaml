@@ -24,6 +24,9 @@ dependencies:
   flutter_svg: ^2.0.10 # language flags (assets/flags/*.svg)
   intl: any # the exact version is pinned by flutter_localizations
   image_picker: ^1.1.2
+  # Screen transitions (SharedAxis, see DESIGN.md "Движение"). Stay on 2.x until the project moves to
+  # material_ui: 3.0.0 is built on it and needs Flutter 3.44+ imports of material_ui.
+  animations: ^2.2.0
 
 dev_dependencies:
   flutter_test:
