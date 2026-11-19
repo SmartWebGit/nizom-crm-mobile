@@ -136,9 +136,35 @@ lib/
 
 ## Эталонный модуль и общие кирпичи
 
-- Эталон: `lib/features/groups` (список + детали). Новые модули копируют его, см. `AGENTS.md`.
+- Эталон: `lib/features/groups` (список + детали). Новые модули копируют его структуру, свою не придумывать (таблица ниже).
 - Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
 - Нижняя панель: `FloatingNavBar` (стеклянная, плавающая); отступ под неё даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
 - Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).
+
+### Где смотреть в эталоне `groups`
+
+| Что делаем | Смотри как сделано |
+|---|---|
+| Модель из JSON | `lib/features/groups/domain/group.dart` |
+| Enum + лейбл + цвет | `group_status.dart` и `lib/core/enums/group_status_label.dart` |
+| Repository | `lib/features/groups/data/groups_repository.dart` |
+| Список с пагинацией и фильтрами | `groups_list_provider.dart` (наследник `PagedNotifier`), `groups_filter_provider.dart`, `groups_screen.dart`, `PagedListView` |
+| Карточка списка | `widgets/group_card.dart` |
+| Фильтры (поиск, чипы) | `groups_filters_bar.dart`, `SearchField`, `FilterOptionChip` |
+| Экран деталей | `group_detail_screen.dart`, `InfoPanel` |
+| Маршрут и права | `lib/core/router/app_router.dart`, `lib/core/permissions/permissions.dart`, `lib/core/navigation/app_modules.dart` |
+| Тесты | `test/features/groups/`, `test/shared/paged_notifier_test.dart` |
+
+### Структура нового модуля
+
+```
+lib/features/<модуль>/
+  domain/        модели и enum (fromJson вручную)
+  data/          <модуль>_repository.dart (dio только здесь)
+  presentation/
+    providers/   фильтр, список (PagedNotifier), детали (FutureProvider.family)
+    screens/     по одному экрану на файл
+    widgets/     один виджет = один файл
+```

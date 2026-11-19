@@ -1,13 +1,13 @@
 ---
-trigger: model_decision
-description: Design system of Nizom CRM Mobile. Use when creating or changing any screen or widget - colors, text styles, sizes, radii, buttons, badges, lists, bottom bar, fonts, light and dark themes.
+paths:
+  - "lib/**/*.dart"
 ---
 
 # Дизайн-система: как писать UI
 
 Полные правила: `DESIGN.md`. Это ориентир, не закон: цель команды (дружелюбно, понятно, удобно) главнее отдельного правила. Правило мешает цели: назови, объясни, предложи правку `DESIGN.md` в том же PR, молча не обходи. Запреты по умолчанию (градиенты, блюр, сильные тени, розовый) остаются, пока их не снимет отдельное решение в `DESIGN.md`. Картинки экранов: `docs/design/`. Здесь только то, как это выражается в коде.
 
-Картинки показывают вид, а не полный состав экрана: функции веба, которых на кадре нет, всё равно делаются (порядок: `.agents/skills/build-screen/SKILL.md`, шаги 1–3).
+Картинки показывают вид, а не полный состав экрана: функции веба, которых на кадре нет, всё равно делаются (порядок: `.claude/skills/build-screen/SKILL.md`, шаги 1–3).
 
 ## Откуда брать значения
 
