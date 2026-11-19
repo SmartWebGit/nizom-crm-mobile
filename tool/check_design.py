@@ -35,7 +35,7 @@ FEATURE_RULES = [
 ]
 
 # Service fields (ID, UUID) are never shown to the user. A one-line check; the wider rule is in
-# .agents/skills/build-screen/SKILL.md ("Какие поля показывать").
+# .claude/skills/build-screen/SKILL.md ("Какие поля показывать").
 FEATURE_RULES.append(
     ('service-field', re.compile(r'\bText\([^;]*?(?:\$\{?\w+(?:\.\w+)*\.(?:id|uuid|\w*Id)\b|(?<!Key\()\b\w+(?:\.\w+)*\.(?:id|uuid|\w*Id)\b\s*(?:\.toString\(\)|[,)]))'),
      'an ID/UUID in visible text: service fields are never shown (build-screen skill, "Какие поля показывать")'),
