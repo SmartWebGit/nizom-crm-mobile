@@ -441,6 +441,9 @@ class _FakeUserRepository extends UserRepository {
   }) => _onStudentComments();
 }
 
+/// A very tall window for tests that read many blocks of one long profile.
+const _tallScreen = Size(412, 2400);
+
 Future<
   ({
     _FakeAuthController auth,
@@ -1132,7 +1135,8 @@ void main() {
           ),
         );
 
-        await _pumpProfile(tester, repository: repo);
+        // Tall window: the whole profile is built, so no row hides below the scroll cache.
+        await _pumpProfile(tester, repository: repo, size: _tallScreen);
 
         // A missing rating is not drawn at all (no "Not specified" tile).
         expect(find.text(_l10n.mentorAverageRating), findsNothing);
@@ -1206,7 +1210,7 @@ void main() {
     testWidgets(
       'Student shows KpiGrid, filled wallet hero card, debt badge only on unpaid, short comment author, guardians formatted phone, full name instead of ID',
       (tester) async {
-        await _pumpProfile(tester);
+        await _pumpProfile(tester, size: _tallScreen);
 
         expect(find.byType(KpiGrid), findsOneWidget);
         expect(
