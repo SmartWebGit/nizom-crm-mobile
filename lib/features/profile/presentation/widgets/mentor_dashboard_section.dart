@@ -14,7 +14,6 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_activity_formatter.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_salary_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row_tile.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
@@ -119,8 +118,10 @@ class MentorDashboardSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildGroupsCard(context, theme, l10n, groupsPreview),
-            const SizedBox(height: AppSpacing.s4),
-            _buildLessonsCard(context, theme, l10n, colors, lessonsPreview),
+            if (lessonsPreview.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.s4),
+              _buildLessonsCard(context, theme, l10n, colors, lessonsPreview),
+            ],
             if (activitiesPreview.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.s4),
               _buildActivitiesCard(theme, l10n, activitiesPreview),
@@ -155,6 +156,7 @@ class MentorDashboardSection extends ConsumerWidget {
   }
 
   Widget _buildKpiGrid(AppLocalizations l10n, MentorDashboardStats stats) {
+    final rating = stats.averageRating;
     return KpiGrid(
       children: [
         MetricCard(
@@ -172,12 +174,12 @@ class MentorDashboardSection extends ConsumerWidget {
           value: stats.completedLessons.toString(),
           icon: Icons.fact_check_outlined,
         ),
-        ProfileKpiTile(
-          label: l10n.mentorAverageRating,
-          value: stats.averageRating?.toStringAsFixed(1),
-          fieldKind: ProfileFieldKind.rating,
-          icon: Icons.star_outline,
-        ),
+        if (rating != null)
+          MetricCard(
+            label: l10n.mentorAverageRating,
+            value: rating.toStringAsFixed(1),
+            icon: Icons.star_outline,
+          ),
       ],
     );
   }
@@ -278,7 +280,7 @@ class MentorDashboardSection extends ConsumerWidget {
                         child: Text(
                           group.groupName,
                           style: theme.textTheme.titleSmall,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -320,13 +322,6 @@ class MentorDashboardSection extends ConsumerWidget {
     AppColors colors,
     List<MentorDashboardLesson> lessons,
   ) {
-    if (lessons.isEmpty) {
-      return BlockEmptyCard(
-        icon: Icons.fact_check_outlined,
-        message: l10n.mentorNoLessons,
-      );
-    }
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

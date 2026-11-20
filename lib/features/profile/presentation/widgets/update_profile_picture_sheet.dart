@@ -41,6 +41,8 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
     final updated = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
+      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
+      useRootNavigator: true,
       isScrollControlled: true,
       builder: (_) => UpdateProfilePictureSheet(
         picker: picker,

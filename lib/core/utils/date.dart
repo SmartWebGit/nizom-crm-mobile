@@ -124,6 +124,19 @@ bool isAfterDushanbeToday(Object? value) {
   return _formatYmd(date).compareTo(dushanbeToday()) > 0;
 }
 
+/// Earliest year accepted as a real birthday. The backend sends `0001-01-01` for "not set",
+/// which must not be shown as `01.01.1 (2025 лет)`.
+const int _earliestBirthYear = 1900;
+
+/// Parses a birthday and returns `null` for a "not set" placeholder (`0001-01-01`), a year before
+/// [_earliestBirthYear] or a day after today in Dushanbe. Use it instead of [parseDate] for birthdays.
+DateTime? parseBirthday(Object? value) {
+  final date = parseDate(value);
+  if (date == null || date.year < _earliestBirthYear) return null;
+  if (isAfterDushanbeToday(date)) return null;
+  return date;
+}
+
 /// Full years from a birthday to today in Dushanbe; `null` on empty/invalid/future input.
 int? ageFromBirthday(Object? birthday) {
   final birthDate = parseDate(birthday);

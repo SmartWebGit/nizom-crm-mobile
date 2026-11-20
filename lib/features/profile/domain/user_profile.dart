@@ -24,9 +24,9 @@ class UserProfile {
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
-    final birthDate = parseDate(json['dateOfBirth']);
-    final parsedAge =
-        ageFromBirthday(birthDate) ?? (json['age'] as num?)?.toInt();
+    // Age comes only from a valid birthday: the backend `age` of a placeholder date is nonsense.
+    final birthDate = parseBirthday(json['dateOfBirth']);
+    final parsedAge = ageFromBirthday(birthDate);
     return UserProfile(
       id: (json['userId'] as num?)?.toInt() ?? 0,
       fullName: json['fullName'] as String? ?? '',

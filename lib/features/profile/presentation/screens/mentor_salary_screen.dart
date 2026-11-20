@@ -68,17 +68,22 @@ class MentorSalaryScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              data: (items) => AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < items.length; i++) ...[
-                      if (i > 0) const Divider(height: AppSpacing.s4),
-                      _buildRow(l10n, theme, items[i]),
+              data: (items) {
+                // The center name is only worth showing when the salary comes from several centers.
+                final showCenter =
+                    items.map((item) => item.centerName).toSet().length > 1;
+                return AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < items.length; i++) ...[
+                        if (i > 0) const Divider(height: AppSpacing.s4),
+                        _buildRow(l10n, theme, items[i], showCenter),
+                      ],
                     ],
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -90,11 +95,12 @@ class MentorSalaryScreen extends ConsumerWidget {
     AppLocalizations l10n,
     ThemeData theme,
     MentorSalaryItem item,
+    bool showCenter,
   ) {
     final (label, tone) = _statusBadge(l10n, item.status);
     final period = formatMonthYear(l10n, item.month, item.year);
     final subtitleParts = [
-      if (item.centerName != null) item.centerName!,
+      if (showCenter && item.centerName != null) item.centerName!,
       if (item.paidDate != null) formatDate(item.paidDate),
     ];
 

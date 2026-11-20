@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
+import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -82,6 +83,8 @@ class _StudentSelfProfileSectionState
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
+      useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
         child: DraggableScrollableSheet(
           expand: false,
@@ -136,6 +139,8 @@ class _StudentSelfProfileSectionState
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
+      useRootNavigator: true,
       builder: (sheetContext) => SafeArea(
         child: DraggableScrollableSheet(
           expand: false,
@@ -186,7 +191,7 @@ class _StudentSelfProfileSectionState
     final theme = Theme.of(context);
     final id = widget.studentId;
 
-    final kpiBlockAsync = ref.watch(studentKpiBlockProvider(id));
+    final summaryAsync = ref.watch(studentStudySummaryProvider(id));
     final walletBlockAsync = ref.watch(studentWalletBlockProvider(id));
     final groupsAsync = ref.watch(studentGroupsOverviewProvider(id));
     final commentsAsync = ref.watch(studentCommentsProvider(id));
@@ -195,49 +200,37 @@ class _StudentSelfProfileSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AsyncBlock<
-          ({StudentStudySummary summary, StudentPaymentSummary? payment})
-        >(
-          value: kpiBlockAsync,
-          onRetry: () {
-            ref.invalidate(studentStudySummaryProvider(id));
-            ref.invalidate(studentPaymentSummaryProvider(id));
-          },
+        AsyncBlock<StudentStudySummary>(
+          value: summaryAsync,
+          onRetry: () => ref.invalidate(studentStudySummaryProvider(id)),
           loading: const _KpiGridSkeleton(),
-          data: (block) {
-            final summary = block.summary;
-            final payment = block.payment;
+          data: (summary) {
             final attendanceValue = summary.totalLessons > 0
                 ? '${summary.attendanceRatePercent.round()}%'
                 : null;
             final gradeValue = summary.averageGrade?.round().toString();
 
+            // "To pay" is shown once, in the wallet card below. Tiles without a value are
+            // skipped: a row of "Not specified" cards says nothing to the student.
             return KpiGrid(
               children: [
-                if (payment != null)
-                  ProfileKpiTile(
-                    label: l10n.studentToPay,
-                    value: formatTjs(payment.totalDue),
-                    fieldKind: ProfileFieldKind.toPay,
-                    icon: Icons.payments_outlined,
-                  ),
-                ProfileKpiTile(
+                MetricCard(
                   label: l10n.studentActiveGroups,
                   value: summary.activeGroupsCount.toString(),
                   icon: Icons.groups_outlined,
                 ),
-                ProfileKpiTile(
-                  label: l10n.studentAttendance,
-                  value: attendanceValue,
-                  fieldKind: ProfileFieldKind.attendance,
-                  icon: Icons.fact_check_outlined,
-                ),
-                ProfileKpiTile(
-                  label: l10n.studentAverageGrade,
-                  value: gradeValue,
-                  fieldKind: ProfileFieldKind.averageGrade,
-                  icon: Icons.grade_outlined,
-                ),
+                if (attendanceValue != null)
+                  MetricCard(
+                    label: l10n.studentAttendance,
+                    value: attendanceValue,
+                    icon: Icons.fact_check_outlined,
+                  ),
+                if (gradeValue != null)
+                  MetricCard(
+                    label: l10n.studentAverageGrade,
+                    value: gradeValue,
+                    icon: Icons.grade_outlined,
+                  ),
               ],
             );
           },
@@ -436,7 +429,7 @@ class _StudentSelfProfileSectionState
                         child: Text(
                           group.groupName,
                           style: theme.textTheme.titleSmall,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -577,19 +570,6 @@ class _StudentSelfProfileSectionState
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.s3),
-          // A person, not a database row: full name instead of the technical student ID.
-          ProfileInfoRow(
-            label: l10n.fieldFullName,
-            value: student.fullName,
-            fieldKind: ProfileFieldKind.fullName,
-          ),
-          const Divider(height: AppSpacing.s4),
-          ProfileInfoRow(
-            label: l10n.authUsername,
-            value: student.username,
-            fieldKind: ProfileFieldKind.username,
-          ),
-          const Divider(height: AppSpacing.s4),
           if (showPhoneRow) ...[
             ProfileInfoRow(
               label: l10n.fieldPhone,
@@ -648,14 +628,6 @@ class _StudentSelfProfileSectionState
             label: l10n.fieldAddress,
             value: student.address,
             fieldKind: ProfileFieldKind.address,
-          ),
-          const Divider(height: AppSpacing.s4),
-          ProfileInfoRow(
-            label: l10n.studentRegistered,
-            value: student.createdAt != null
-                ? formatDate(student.createdAt)
-                : null,
-            fieldKind: ProfileFieldKind.registeredAt,
           ),
           const Divider(height: AppSpacing.s5),
           Text(l10n.studentContactsTitle, style: theme.textTheme.titleSmall),
