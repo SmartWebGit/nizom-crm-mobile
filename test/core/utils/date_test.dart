@@ -85,4 +85,26 @@ void main() {
       expect(ageFromBirthday(''), isNull);
     });
   });
+
+  group('parseBirthday', () {
+    test('keeps a real birthday', () {
+      final date = parseBirthday('1994-05-10');
+      expect(date?.year, 1994);
+      expect(date?.month, 5);
+      expect(date?.day, 10);
+    });
+
+    test('treats the backend "not set" placeholder as missing', () {
+      expect(parseBirthday('0001-01-01'), isNull);
+      expect(parseBirthday('0001-01-01T00:00:00'), isNull);
+      expect(parseBirthday('1899-12-31'), isNull);
+    });
+
+    test('rejects a future date, empty and invalid input', () {
+      expect(parseBirthday('2099-01-01'), isNull);
+      expect(parseBirthday(null), isNull);
+      expect(parseBirthday(''), isNull);
+      expect(parseBirthday('not a date'), isNull);
+    });
+  });
 }

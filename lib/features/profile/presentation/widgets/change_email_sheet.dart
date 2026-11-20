@@ -23,6 +23,8 @@ class ChangeEmailSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
+      useRootNavigator: true,
       builder: (_) => ChangeEmailSheet(initialEmail: initialEmail),
     );
     return changed ?? false;

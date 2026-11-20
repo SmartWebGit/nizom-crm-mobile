@@ -94,7 +94,7 @@
   "retry": "Retry",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "themeSystem": "System",
+  "themeSystem": "Auto",
   "logoutConfirm": "Sign out?",
   "errorUnknown": "Unknown error ({status})",
   "groupsSearchHint": "Search...",

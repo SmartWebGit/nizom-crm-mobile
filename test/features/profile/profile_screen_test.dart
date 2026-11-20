@@ -441,6 +441,9 @@ class _FakeUserRepository extends UserRepository {
   }) => _onStudentComments();
 }
 
+/// A very tall window for tests that read many blocks of one long profile.
+const _tallScreen = Size(412, 2400);
+
 Future<
   ({
     _FakeAuthController auth,
@@ -968,7 +971,7 @@ void main() {
         expect(find.text(_l10n.groupStatusActive), findsNothing);
 
         // User role without gender hides Gender row and uses gender-agreed placeholders:
-        // birthday & email -> "Не указана", address -> "Не указан".
+        // birthday -> "Не указана"; email & address -> "Не указан".
         await _pumpProfile(
           tester,
           repository: _FakeUserRepository(
@@ -977,8 +980,8 @@ void main() {
         );
         expect(find.text(_l10n.fieldGender), findsNothing);
         expect(find.byType(GenderBadge), findsNothing);
-        expect(find.text(_l10n.notSpecifiedFeminine), findsNWidgets(2));
-        expect(find.text(_l10n.notSpecifiedMasculine), findsOneWidget);
+        expect(find.text(_l10n.notSpecifiedFeminine), findsOneWidget);
+        expect(find.text(_l10n.notSpecifiedMasculine), findsNWidgets(2));
         expect(find.text(_l10n.notSpecified), findsNothing);
       },
     );
@@ -1069,7 +1072,7 @@ void main() {
     );
 
     testWidgets(
-      'Mentor hides raw ID=276/service-code activities, collapses duplicates, caps at 3, and renders muted small rating when null',
+      'Mentor hides raw ID=276/service-code and money activities, collapses duplicates, caps at 3, and skips the rating tile when null',
       (tester) async {
         final today = parseDate(dushanbeToday())!;
         final yesterday = today.subtract(const Duration(days: 1));
@@ -1083,6 +1086,13 @@ void main() {
               averageRating: null,
             ),
             recentActivities: [
+              MentorActivityItem(
+                id: 9,
+                type: 'group_charge_failed_insufficient',
+                title:
+                    'Не удалось списать оплату за группу: недостаточно средств',
+                createdAt: today,
+              ),
               MentorActivityItem(id: 1, title: 'Урок ID=276', createdAt: today),
               MentorActivityItem(
                 id: 2,
@@ -1125,17 +1135,12 @@ void main() {
           ),
         );
 
-        await _pumpProfile(tester, repository: repo);
+        // Tall window: the whole profile is built, so no row hides below the scroll cache.
+        await _pumpProfile(tester, repository: repo, size: _tallScreen);
 
-        // Missing rating uses muted, regular-weight, bodySmall masculine placeholder.
-        final ratingPlaceholder = tester.widget<Text>(
-          find.text(_l10n.notSpecifiedMasculine),
-        );
-        expect(ratingPlaceholder.style?.fontWeight, FontWeight.w400);
-        expect(
-          ratingPlaceholder.style?.fontSize,
-          AppTheme.light.textTheme.bodySmall?.fontSize,
-        );
+        // A missing rating is not drawn at all (no "Not specified" tile).
+        expect(find.text(_l10n.mentorAverageRating), findsNothing);
+        expect(find.text(_l10n.notSpecifiedMasculine), findsNothing);
 
         final scrollable = find.byType(Scrollable).first;
         await tester.scrollUntilVisible(
@@ -1145,6 +1150,7 @@ void main() {
         );
 
         expect(find.textContaining('ID=276'), findsNothing);
+        expect(find.textContaining('недостаточно средств'), findsNothing);
         expect(find.text('LessonCreated'), findsNothing);
         expect(find.text('status=active'), findsNothing);
         expect(find.text('Проведён урок в группе Flutter #1'), findsOneWidget);
@@ -1204,7 +1210,7 @@ void main() {
     testWidgets(
       'Student shows KpiGrid, filled wallet hero card, debt badge only on unpaid, short comment author, guardians formatted phone, full name instead of ID',
       (tester) async {
-        await _pumpProfile(tester);
+        await _pumpProfile(tester, size: _tallScreen);
 
         expect(find.byType(KpiGrid), findsOneWidget);
         expect(
@@ -1231,6 +1237,8 @@ void main() {
         );
         expect(find.text(_l10n.studentWalletAndPayments), findsOneWidget);
         expect(find.textContaining('1\u00A0200 TJS'), findsOneWidget);
+        // "To pay" lives only in the wallet card, not duplicated in the KPI grid.
+        expect(find.text(_l10n.studentToPay), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(StudentWalletCard),
@@ -1262,17 +1270,19 @@ void main() {
         expect(find.textContaining('Шарипов Р.'), findsOneWidget);
         expect(find.textContaining('100 TJS'), findsOneWidget);
 
-        // Profile & guardians start with the full name (no technical ID), then username,
-        // formatted guardian phone and GenderBadge.
+        // Profile & guardians: no technical ID, no login code, no repeated full name; formatted
+        // guardian phone and GenderBadge.
         await tester.scrollUntilVisible(
           find.text(_l10n.studentProfileAndGuardiansTitle),
           300,
           scrollable: scrollable,
         );
         expect(find.textContaining('ID 52'), findsNothing);
-        expect(find.text(_l10n.fieldFullName), findsOneWidget);
-        expect(find.text('Бобоев Алишер'), findsNWidgets(2));
-        expect(find.text('alisher_52'), findsOneWidget);
+        expect(find.text(_l10n.fieldFullName), findsNothing);
+        expect(find.text(_l10n.authUsername), findsNothing);
+        expect(find.text('alisher_52'), findsNothing);
+        expect(find.text(_l10n.studentRegistered), findsNothing);
+        expect(find.text('Бобоев Алишер'), findsOneWidget);
         expect(find.text('+992 93 111 22 33'), findsOneWidget);
         expect(find.byType(GenderBadge), findsOneWidget);
 
@@ -1285,7 +1295,7 @@ void main() {
     );
 
     testWidgets(
-      'Student renders muted gender-agreed placeholders for missing KPIs, wallet and details',
+      'Student skips empty KPI tiles and renders muted gender-agreed placeholders for wallet and details',
       (tester) async {
         final repo = _FakeUserRepository(
           onMe: () async => const UserProfile(
@@ -1315,30 +1325,35 @@ void main() {
 
         await _pumpProfile(tester, repository: repo);
 
-        // KPI placeholders: averageGrade -> "Не указан", attendance -> "Не указана" (both bodySmall w400).
+        // KPI tiles without a value (no lessons yet, no grade) are not drawn.
         final kpiGrid = find.byType(KpiGrid);
-        final avgGradePlaceholder = tester.widget<Text>(
+        expect(
           find.descendant(
             of: kpiGrid,
-            matching: find.text(_l10n.notSpecifiedMasculine),
+            matching: find.text(_l10n.studentActiveGroups),
           ),
+          findsOneWidget,
         );
-        expect(avgGradePlaceholder.style?.fontWeight, FontWeight.w400);
         expect(
-          avgGradePlaceholder.style?.fontSize,
-          AppTheme.light.textTheme.bodySmall?.fontSize,
-        );
-
-        final attendancePlaceholder = tester.widget<Text>(
           find.descendant(
             of: kpiGrid,
-            matching: find.text(_l10n.notSpecifiedFeminine),
+            matching: find.text(_l10n.studentAttendance),
           ),
+          findsNothing,
         );
-        expect(attendancePlaceholder.style?.fontWeight, FontWeight.w400);
         expect(
-          attendancePlaceholder.style?.fontSize,
-          AppTheme.light.textTheme.bodySmall?.fontSize,
+          find.descendant(
+            of: kpiGrid,
+            matching: find.text(_l10n.studentAverageGrade),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: kpiGrid,
+            matching: find.textContaining(_l10n.notSpecifiedMasculine),
+          ),
+          findsNothing,
         );
 
         // Wallet missing balance uses muted masculine placeholder inside the wallet card.
@@ -1365,7 +1380,7 @@ void main() {
           of: find.text(_l10n.studentProfileAndGuardiansTitle),
           matching: find.byType(AppCard),
         );
-        // Masculine: username, gender, address = 3 Text widgets.
+        // Masculine: email, gender, address = 3 Text widgets.
         expect(
           find.descendant(
             of: detailsCard,
@@ -1373,21 +1388,21 @@ void main() {
           ),
           findsNWidgets(3),
         );
-        // Feminine: email, birthday = 2 Text widgets.
+        // Feminine: birthday = 1 Text widget.
         expect(
           find.descendant(
             of: detailsCard,
             matching: find.text(_l10n.notSpecifiedFeminine),
           ),
-          findsNWidgets(2),
+          findsOneWidget,
         );
-        // Neuter: studentRegistered = 1 Text widget.
+        // No neuter placeholders are left in the details card.
         expect(
           find.descendant(
             of: detailsCard,
             matching: find.text(_l10n.notSpecified),
           ),
-          findsOneWidget,
+          findsNothing,
         );
       },
     );
@@ -1395,14 +1410,15 @@ void main() {
     testWidgets(
       'Student surfaces payment error via BlockErrorCard and omits To Pay on 403',
       (tester) async {
-        // Real error on payment summary shows BlockErrorCard in KPI & wallet blocks (not masked as "Не указано").
+        // Real error on payment summary shows BlockErrorCard in the wallet block only (not masked as
+        // "Не указано"); the KPI block does not depend on payments.
         final errorRepo = _FakeUserRepository(
           onStudentPayment: () async =>
               throw const ApiException(kind: ApiErrorKind.noConnection),
         );
         await _pumpProfile(tester, repository: errorRepo);
 
-        expect(find.byType(BlockErrorCard), findsNWidgets(2));
+        expect(find.byType(BlockErrorCard), findsOneWidget);
         expect(find.text(_l10n.studentToPay), findsNothing);
 
         // 403 on payment summary omits only the "To pay" tile and keeps remaining 3 KPIs.

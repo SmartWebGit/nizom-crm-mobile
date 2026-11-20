@@ -22,6 +22,8 @@ class ChangePasswordSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
+      useRootNavigator: true,
       builder: (_) => const ChangePasswordSheet(),
     );
     return changed ?? false;

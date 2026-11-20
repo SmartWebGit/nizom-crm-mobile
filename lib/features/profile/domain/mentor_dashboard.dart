@@ -199,7 +199,22 @@ class MentorActivityItem {
   final int? subjectId;
   final String? relatedEntityType;
   final int? relatedEntityId;
+
+  /// Money events (`wallet_topup`, `group_charge_*`, `debt_catchup_charge`, `*_discount_*`,
+  /// `zero_payment_completed`, `transaction_reversed`; `nizom-docs/api/activities.md`). They are
+  /// about students' wallets, not about a mentor's work, so the mentor feed does not show them.
+  bool get isMoneyEvent =>
+      _moneyTypeMarkers.any((marker) => type.contains(marker));
 }
+
+const _moneyTypeMarkers = <String>[
+  'wallet_',
+  'charge',
+  'debt_',
+  'discount',
+  'zero_payment',
+  'transaction_',
+];
 
 /// `GET /api/Mentor/dashboard`
 class MentorDashboard {

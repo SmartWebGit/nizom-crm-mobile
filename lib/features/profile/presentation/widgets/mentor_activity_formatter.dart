@@ -35,7 +35,9 @@ final _camelOrPascalCodePattern = RegExp(
 final _upperCodePattern = RegExp(r'^[A-Z][A-Z0-9_]{2,}$');
 
 bool _looksLikeServiceCode(String raw) {
-  final trimmed = raw.trim();
+  // `Оплата (ID=276)`: the parenthetical ID is cut out later, so it must not make the whole
+  // text look like a `key=value` service string.
+  final trimmed = raw.replaceAll(_parentheticalIdPattern, '').trim();
   if (trimmed.isEmpty) return true;
   if (_keyValuePattern.hasMatch(trimmed)) return true;
   if (trimmed.contains(RegExp(r'\s'))) return false;
@@ -72,16 +74,20 @@ String? _cleanDescription(String? raw) {
 /// Formats mentor activities for `/profile`:
 /// - sanitizes currency (`сомони` -> `TJS`) and parenthetical IDs,
 /// - hides rows whose title cannot be rendered cleanly without raw IDs or internal codes,
+/// - hides money events about students' wallets ([MentorActivityItem.isMoneyEvent]),
 /// - groups dates via [formatDayGroup] (Dushanbe UTC+5),
-/// - collapses consecutive duplicate rows,
+/// - collapses duplicate rows of the same day,
 /// - caps the visible feed at 3 rows.
 List<FormattedMentorActivity> formatMentorActivities(
   AppLocalizations l10n,
   List<MentorActivityItem> activities,
 ) {
   final result = <FormattedMentorActivity>[];
+  final seen = <String>{};
 
   for (final item in activities) {
+    if (item.isMoneyEvent) continue;
+
     final rawTitle = item.title.trim();
     if (rawTitle.isEmpty || _looksLikeServiceCode(rawTitle)) continue;
 
@@ -97,12 +103,7 @@ List<FormattedMentorActivity> formatMentorActivities(
         ? formatDayGroup(l10n, item.createdAt)
         : '';
 
-    if (result.isNotEmpty &&
-        result.last.dayLabel == dayLabel &&
-        result.last.title == cleanTitle &&
-        result.last.description == cleanDesc) {
-      continue;
-    }
+    if (!seen.add('$dayLabel|$cleanTitle|${cleanDesc ?? ''}')) continue;
 
     result.add(
       FormattedMentorActivity(

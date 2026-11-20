@@ -44,7 +44,7 @@ class StudentProfileDetail {
       email: _nonEmpty(json['email']),
       phone: _nonEmpty(json['phone']),
       address: _nonEmpty(json['address']),
-      birthday: parseDate(json['birthday']),
+      birthday: parseBirthday(json['birthday']),
       gender: Gender.fromValue(json['gender']),
       username: _nonEmpty(json['username']),
       centerName: _nonEmpty(json['centerName']),

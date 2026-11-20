@@ -15,6 +15,8 @@ class CenterPickerSheet extends ConsumerWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
+      useRootNavigator: true,
       isScrollControlled: true,
       builder: (_) => const CenterPickerSheet(),
     );
