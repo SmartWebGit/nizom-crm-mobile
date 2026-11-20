@@ -35,7 +35,9 @@ final _camelOrPascalCodePattern = RegExp(
 final _upperCodePattern = RegExp(r'^[A-Z][A-Z0-9_]{2,}$');
 
 bool _looksLikeServiceCode(String raw) {
-  final trimmed = raw.trim();
+  // `Оплата (ID=276)`: the parenthetical ID is cut out later, so it must not make the whole
+  // text look like a `key=value` service string.
+  final trimmed = raw.replaceAll(_parentheticalIdPattern, '').trim();
   if (trimmed.isEmpty) return true;
   if (_keyValuePattern.hasMatch(trimmed)) return true;
   if (trimmed.contains(RegExp(r'\s'))) return false;
