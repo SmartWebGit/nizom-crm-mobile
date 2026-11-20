@@ -527,9 +527,8 @@ _pumpProfile(
             routerConfig: router,
             builder: (context, child) {
               return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(textScale)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(textScale)),
                 child: child!,
               );
             },
@@ -554,10 +553,8 @@ _pumpProfile(
 }
 
 /// The student's name as shown in the header (the details card repeats it further down).
-Finder _headerName(String name) => find.descendant(
-  of: find.byType(ProfileHeader),
-  matching: find.text(name),
-);
+Finder _headerName(String name) =>
+    find.descendant(of: find.byType(ProfileHeader), matching: find.text(name));
 
 void main() {
   group('layout, header and themes', () {
@@ -635,8 +632,7 @@ void main() {
         onStudentGroups: () async => const [
           StudentGroupOverviewItem(
             groupId: 10,
-            groupName:
-                'Интенсивный курс мобильной разработки Flutter + Riverpod для продвинутых групп #2026',
+            groupName: 'Интенсивный курс мобильной разработки Flutter + Riverpod для продвинутых групп #2026',
             courseName: 'Мобильная разработка Flutter',
             isActiveMembership: true,
             paymentStatus: 2,
@@ -1357,10 +1353,7 @@ void main() {
         );
 
         // Wallet missing balance uses muted masculine placeholder inside the wallet card.
-        expect(
-          find.textContaining(_l10n.studentWalletBalance),
-          findsOneWidget,
-        );
+        expect(find.textContaining(_l10n.studentWalletBalance), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(StudentWalletCard),
@@ -1433,10 +1426,7 @@ void main() {
         final kpiGrid = find.byType(KpiGrid);
         expect(kpiGrid, findsOneWidget);
         expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentToPay),
-          ),
+          find.descendant(of: kpiGrid, matching: find.text(_l10n.studentToPay)),
           findsNothing,
         );
         expect(

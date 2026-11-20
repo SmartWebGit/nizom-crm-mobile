@@ -29,7 +29,9 @@ class _SkeletonGroupState extends State<SkeletonGroup>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1000), // design-ok: пульс скелетона, исключение по длительности
+    duration: const Duration(
+      milliseconds: 1000,
+    ), // design-ok: пульс скелетона, исключение по длительности
   )..repeat(reverse: true);
 
   @override
@@ -97,7 +99,9 @@ class _StandalonePulseState extends State<_StandalonePulse>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1000), // design-ok: пульс скелетона, исключение по длительности
+    duration: const Duration(
+      milliseconds: 1000,
+    ), // design-ok: пульс скелетона, исключение по длительности
   )..repeat(reverse: true);
 
   @override

@@ -29,7 +29,9 @@ class StudentWalletCard extends StatelessWidget {
     final onFill = theme.colorScheme.onPrimary;
     final softOnFill = onFill.withValues(alpha: 0.8);
     final hasDebt = payment.totalDue > 0;
-    final toPayText = hasDebt ? formatTjs(payment.totalDue) : l10n.studentAllPaid;
+    final toPayText = hasDebt
+        ? formatTjs(payment.totalDue)
+        : l10n.studentAllPaid;
     final account = wallet;
 
     return Container(

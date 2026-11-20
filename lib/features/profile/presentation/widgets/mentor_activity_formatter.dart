@@ -56,7 +56,8 @@ bool _dependsOnRawEntityId(String raw, String sanitized) {
       .length;
   // Unparenthesized `ID=276` or short stub like `"Урок ID=276"` cannot be shown meaningfully
   // without the ID itself.
-  return words < 2 || withoutParens.contains(RegExp(r'ID\s*=', caseSensitive: false));
+  return words < 2 ||
+      withoutParens.contains(RegExp(r'ID\s*=', caseSensitive: false));
 }
 
 String? _cleanDescription(String? raw) {

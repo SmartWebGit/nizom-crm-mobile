@@ -33,21 +33,24 @@ void main() {
     bool isMoney(String type) =>
         MentorActivityItem(id: 1, title: 'x', type: type).isMoneyEvent;
 
-    test('wallet, charge, debt, discount and reversal events are money events', () {
-      for (final type in [
-        'wallet_topup',
-        'group_charge_success',
-        'group_charge_failed_insufficient',
-        'cluster_group_charge_failed_insufficient',
-        'debt_catchup_charge',
-        'zero_payment_completed',
-        'discount_assigned',
-        'cluster_discount_removed',
-        'transaction_reversed',
-      ]) {
-        expect(isMoney(type), isTrue, reason: type);
-      }
-    });
+    test(
+      'wallet, charge, debt, discount and reversal events are money events',
+      () {
+        for (final type in [
+          'wallet_topup',
+          'group_charge_success',
+          'group_charge_failed_insufficient',
+          'cluster_group_charge_failed_insufficient',
+          'debt_catchup_charge',
+          'zero_payment_completed',
+          'discount_assigned',
+          'cluster_discount_removed',
+          'transaction_reversed',
+        ]) {
+          expect(isMoney(type), isTrue, reason: type);
+        }
+      },
+    );
 
     test('group, lesson and membership events are not', () {
       for (final type in [

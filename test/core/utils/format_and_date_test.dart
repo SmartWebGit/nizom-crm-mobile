@@ -64,10 +64,7 @@ void main() {
           sanitizeBackendText('Оплата (ID=276) · 300 сомони'),
           'Оплата · 300 TJS',
         );
-        expect(
-          sanitizeBackendText('Урок · ID=276'),
-          'Урок',
-        );
+        expect(sanitizeBackendText('Урок · ID=276'), 'Урок');
         expect(
           sanitizeBackendText('Урок в группе Flutter #1'),
           'Урок в группе Flutter #1',
