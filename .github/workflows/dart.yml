@@ -30,7 +30,9 @@ jobs:
         run: python3 tool/check_design.py --all
 
       - name: Analyze project source
+        if: always()
         run: flutter analyze
 
       - name: Run tests
+        if: always()
         run: flutter test
