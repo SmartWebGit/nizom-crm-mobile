@@ -181,4 +181,15 @@ void main() {
       }
     });
   });
+
+  group('isWrongCredentials', () {
+    test('is true only when the typed login or password was refused', () {
+      expect(isWrongCredentials(_error(ApiErrorKind.badRequest)), isTrue);
+      expect(isWrongCredentials(_error(ApiErrorKind.notFound)), isTrue);
+      expect(isWrongCredentials(_error(ApiErrorKind.noConnection)), isFalse);
+      expect(isWrongCredentials(_error(ApiErrorKind.server)), isFalse);
+      expect(isWrongCredentials(_error(ApiErrorKind.tooManyRequests)), isFalse);
+      expect(isWrongCredentials(StateError('not an api error')), isFalse);
+    });
+  });
 }

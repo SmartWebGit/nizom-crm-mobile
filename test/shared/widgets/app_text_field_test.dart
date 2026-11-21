@@ -65,6 +65,38 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('hasError paints the frame in the error color, no message', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+
+      Future<Color> frameColor({required bool hasError}) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: AppTextField(
+                controller: controller,
+                label: 'Username',
+                hasError: hasError,
+              ),
+            ),
+          ),
+        );
+        final decoration = tester
+            .widget<InputDecorator>(find.byType(InputDecorator))
+            .decoration;
+        return (decoration.enabledBorder! as OutlineInputBorder)
+            .borderSide
+            .color;
+      }
+
+      final error = AppTheme.light.colorScheme.error;
+      expect(await frameColor(hasError: true), error);
+      expect(await frameColor(hasError: false), isNot(error));
+    });
+
     testWidgets('focuses smoothly and animates prefix icon', (tester) async {
       final controller = TextEditingController();
       final focusNode = FocusNode();

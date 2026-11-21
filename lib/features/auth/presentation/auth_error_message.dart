@@ -6,6 +6,14 @@ import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 /// a `404` on login is "wrong login or password", on send-otp it is "no such user".
 enum AuthErrorScope { login, sendCode, verifyCode, resetPassword }
 
+/// The login was refused because of what was typed ("wrong login or password"): sending the same
+/// values again cannot help, and each try counts toward the lockout. Other failures (no network, a
+/// server error) are not the person's fault and can be retried as they are.
+bool isWrongCredentials(Object error) =>
+    error is ApiException &&
+    (error.kind == ApiErrorKind.badRequest ||
+        error.kind == ApiErrorKind.notFound);
+
 /// Text for an error of the auth endpoints, chosen by kind and backend `code`, never by the
 /// backend's own `message` (it is Tajik only, and it must not reveal more than we mean to).
 ///
@@ -40,11 +48,13 @@ String? _scopedMessage(
   AuthErrorScope scope,
 ) {
   return switch (scope) {
-    AuthErrorScope.login => switch (error.kind) {
-      ApiErrorKind.badRequest || ApiErrorKind.notFound => l10n.authLoginError,
-      ApiErrorKind.tooManyRequests => l10n.authErrorTooManyRequests,
-      _ => null,
-    },
+    AuthErrorScope.login =>
+      isWrongCredentials(error)
+          ? l10n.authLoginError
+          : switch (error.kind) {
+              ApiErrorKind.tooManyRequests => l10n.authErrorTooManyRequests,
+              _ => null,
+            },
     AuthErrorScope.sendCode => switch (error.kind) {
       ApiErrorKind.notFound => l10n.authErrorUserNotFound,
       ApiErrorKind.tooManyRequests => l10n.authErrorSendCodeTooOften,

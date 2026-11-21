@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_t
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 /// Step 3 of "forgot password": the new password, typed twice.
@@ -129,11 +130,9 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
               () => _password.text,
             ),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
+          AppReveal(
             child: failure == null
-                ? const SizedBox.shrink()
+                ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.s4),
                     child: AuthErrorText(

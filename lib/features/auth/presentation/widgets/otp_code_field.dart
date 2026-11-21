@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
 /// Field for the 6-digit code from the SMS, label above: digits only, no more than six, centered
 /// and spaced out.
@@ -41,46 +42,16 @@ class OtpCodeField extends StatefulWidget {
   OtpCodeFieldState createState() => OtpCodeFieldState();
 }
 
-class OtpCodeFieldState extends State<OtpCodeField>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _shakeController = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 350),
-  );
+class OtpCodeFieldState extends State<OtpCodeField> {
+  final _shakeKey = GlobalKey<AppShakeState>();
 
-  late final Animation<double> _shakeAnimation = TweenSequence<double>(
-    [
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: -8.0, end: 8.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 8.0, end: -6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -6.0, end: 6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 6.0, end: -2.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -2.0, end: 0.0), weight: 1),
-    ],
-  ).animate(CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut));
-
-  /// Performs a smooth horizontal shake animation on validation or API error.
-  void shake() {
-    if (mounted) {
-      _shakeController.forward(from: 0.0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _shakeController.dispose();
-    super.dispose();
-  }
+  /// Shakes the field sideways on a validation or server error.
+  void shake() => _shakeKey.currentState?.shake();
 
   @override
   Widget build(BuildContext context) {
-    final field = AnimatedBuilder(
-      animation: _shakeAnimation,
-      builder: (context, child) {
-        final dx = _shakeAnimation.value;
-        if (dx == 0.0) return child!;
-        return Transform.translate(offset: Offset(dx, 0), child: child);
-      },
+    final field = AppShake(
+      key: _shakeKey,
       child: TextFormField(
         controller: widget.controller,
         focusNode: widget.focusNode,

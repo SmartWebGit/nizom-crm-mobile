@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
 /// Outlined text field. By default the label floats onto the border (the reference kit's field);
 /// with [labelAbove] it is printed above the field and [hint] is the placeholder inside. With
@@ -22,6 +23,7 @@ class AppTextField extends StatefulWidget {
     this.autofillHints,
     this.prefixIcon,
     this.enabled = true,
+    this.hasError = false,
     this.labelAbove = false,
     this.onChanged,
     this.autovalidateMode,
@@ -41,6 +43,10 @@ class AppTextField extends StatefulWidget {
   final IconData? prefixIcon;
   final bool enabled;
 
+  /// Paints the field as rejected (red frame and icon) without any text of its own: for an error
+  /// that comes from the server, which a `validator` cannot know. Clear it when the user edits.
+  final bool hasError;
+
   /// `true`: the label sits above the field and stays there; [hint] is the placeholder inside.
   /// `false`: the label is inside and floats onto the border when the field is focused or filled.
   final bool labelAbove;
@@ -54,37 +60,17 @@ class AppTextField extends StatefulWidget {
   AppTextFieldState createState() => AppTextFieldState();
 }
 
-class AppTextFieldState extends State<AppTextField>
-    with SingleTickerProviderStateMixin {
+class AppTextFieldState extends State<AppTextField> {
   late bool _hidden = widget.obscure;
   FocusNode? _internalFocusNode;
   bool _isFocused = false;
+  final _shakeKey = GlobalKey<AppShakeState>();
 
   FocusNode get _effectiveFocusNode =>
       widget.focusNode ?? (_internalFocusNode ??= FocusNode());
 
-  late final AnimationController _shakeController = AnimationController(
-    vsync: this,
-    duration: AppMotion.slow,
-  );
-
-  late final Animation<double> _shakeAnimation = TweenSequence<double>(
-    [
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: -8.0, end: 8.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 8.0, end: -6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -6.0, end: 6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 6.0, end: -2.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -2.0, end: 0.0), weight: 1),
-    ],
-  ).animate(CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut));
-
-  /// Performs a smooth horizontal shake animation on validation or API error.
-  void shake() {
-    if (mounted && !AppMotion.reduced(context)) {
-      _shakeController.forward(from: 0.0);
-    }
-  }
+  /// Shakes the field sideways on a validation or server error.
+  void shake() => _shakeKey.currentState?.shake();
 
   @override
   void initState() {
@@ -109,7 +95,6 @@ class AppTextFieldState extends State<AppTextField>
   void dispose() {
     _effectiveFocusNode.removeListener(_onFocusChange);
     _internalFocusNode?.dispose();
-    _shakeController.dispose();
     super.dispose();
   }
 
@@ -131,13 +116,9 @@ class AppTextFieldState extends State<AppTextField>
     final scheme = Theme.of(context).colorScheme;
     final inputBorder = context.appColors.inputBorder;
 
-    final field = AnimatedBuilder(
-      animation: _shakeAnimation,
-      builder: (context, child) {
-        final dx = _shakeAnimation.value;
-        if (dx == 0.0) return child!;
-        return Transform.translate(offset: Offset(dx, 0), child: child);
-      },
+    final hasError = widget.hasError;
+    final field = AppShake(
+      key: _shakeKey,
       child: TextFormField(
         controller: widget.controller,
         focusNode: _effectiveFocusNode,
@@ -158,7 +139,11 @@ class AppTextFieldState extends State<AppTextField>
               ? null
               : TweenAnimationBuilder<Color?>(
                   tween: ColorTween(
-                    end: _isFocused ? scheme.primary : scheme.onSurfaceVariant,
+                    end: hasError
+                        ? scheme.error
+                        : (_isFocused
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant),
                   ),
                   duration: AppMotion.resolve(context, AppMotion.base),
                   curve: AppMotion.curve,
@@ -196,10 +181,12 @@ class AppTextFieldState extends State<AppTextField>
             horizontal: AppSpacing.s4,
             vertical: AppSpacing.s4,
           ),
-          border: _border(inputBorder),
-          enabledBorder: _border(inputBorder),
+          border: _border(hasError ? scheme.error : inputBorder),
+          enabledBorder: _border(hasError ? scheme.error : inputBorder),
           disabledBorder: _border(scheme.outlineVariant),
-          focusedBorder: _border(scheme.primary, width: 2),
+          focusedBorder: hasError
+              ? _border(scheme.error, width: 2)
+              : _border(scheme.primary, width: 2),
           errorBorder: _border(scheme.error),
           focusedErrorBorder: _border(scheme.error, width: 2),
         ),
