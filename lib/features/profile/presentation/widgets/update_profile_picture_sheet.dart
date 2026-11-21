@@ -236,28 +236,32 @@ class _UpdateProfilePictureSheetState
                       }),
               ),
             ] else ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: _SourceCard(
-                      icon: Icons.photo_camera_outlined,
-                      label: l10n.photoSourceCamera,
-                      onTap: isReadOnly
-                          ? null
-                          : () => _pickImage(ImageSource.camera),
+              // Stretch: a label that wraps to two lines must not make its card taller than the other.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _SourceCard(
+                        icon: Icons.photo_camera_outlined,
+                        label: l10n.photoSourceCamera,
+                        onTap: isReadOnly
+                            ? null
+                            : () => _pickImage(ImageSource.camera),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.s3),
-                  Expanded(
-                    child: _SourceCard(
-                      icon: Icons.photo_library_outlined,
-                      label: l10n.photoSourceGallery,
-                      onTap: isReadOnly
-                          ? null
-                          : () => _pickImage(ImageSource.gallery),
+                    const SizedBox(width: AppSpacing.s3),
+                    Expanded(
+                      child: _SourceCard(
+                        icon: Icons.photo_library_outlined,
+                        label: l10n.photoSourceGallery,
+                        onTap: isReadOnly
+                            ? null
+                            : () => _pickImage(ImageSource.gallery),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ],

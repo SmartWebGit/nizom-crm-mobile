@@ -60,28 +60,28 @@ class ProfileRowTile extends StatelessWidget {
                 child: Icon(leadingIcon, size: 20, color: iconColor),
               ),
               const SizedBox(width: AppSpacing.s3),
+              // Two lines: Tajik titles are long ("Иваз кардани почтаи электронӣ") and must not be cut.
               Expanded(
                 child: Text(
                   title,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: effectiveTitleColor,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              // Short value (the app version). Not `Flexible`: it would split the free width with
+              // the title and cut the title while there is still room.
               if (trailingText != null) ...[
                 const SizedBox(width: AppSpacing.s2),
-                Flexible(
-                  child: Text(
-                    trailingText!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
+                Text(
+                  trailingText!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
+                  maxLines: 1,
+                  textAlign: TextAlign.end,
                 ),
               ],
               if (showChevron) ...[

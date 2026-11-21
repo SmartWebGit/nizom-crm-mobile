@@ -34,6 +34,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_w
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
@@ -906,6 +907,84 @@ void main() {
         expect(find.text('RAW SERVER PASSWORD ERROR'), findsNothing);
       },
     );
+
+    testWidgets(
+      'Change email: save is inactive until a different valid address is typed, and a server error goes away on edit',
+      (tester) async {
+        final repo = _FakeUserRepository(
+          changeEmailError: const ApiException(
+            kind: ApiErrorKind.badRequest,
+            statusCode: 400,
+            serverMessage: 'RAW SERVER EMAIL ERROR',
+          ),
+        );
+        await _pumpProfile(tester, repository: repo);
+
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_l10n.profileChangeEmail));
+        await tester.pumpAndSettle();
+
+        VoidCallback? onSave() => tester
+            .widget<AppButton>(find.widgetWithText(AppButton, _l10n.forgotSave))
+            .onPressed;
+
+        // The current address is prefilled: there is nothing to save yet.
+        expect(onSave(), isNull);
+
+        await tester.enterText(find.byType(TextFormField), 'bad-email');
+        await tester.pump();
+        expect(onSave(), isNull);
+        expect(find.text(_l10n.validationEmailInvalid), findsOneWidget);
+
+        await tester.enterText(find.byType(TextFormField), 'taken@nizom.tj');
+        await tester.pump();
+        expect(onSave(), isNotNull);
+        expect(find.text(_l10n.validationEmailInvalid), findsNothing);
+
+        await tester.tap(find.text(_l10n.forgotSave));
+        await tester.pumpAndSettle();
+        expect(find.text(_l10n.changeEmailError), findsOneWidget);
+
+        // One more character: the old server error is gone.
+        await tester.enterText(find.byType(TextFormField), 'taken2@nizom.tj');
+        await tester.pump();
+        expect(find.text(_l10n.changeEmailError), findsNothing);
+        expect(onSave(), isNotNull);
+      },
+    );
+
+    testWidgets(
+      'Change password: save is inactive until all three fields are filled in correctly',
+      (tester) async {
+        await _pumpProfile(tester);
+
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_l10n.profileChangePassword));
+        await tester.pumpAndSettle();
+
+        VoidCallback? onSave() => tester
+            .widget<AppButton>(find.widgetWithText(AppButton, _l10n.forgotSave))
+            .onPressed;
+
+        final fields = find.byType(TextFormField);
+        expect(onSave(), isNull);
+
+        await tester.enterText(fields.at(0), 'old-pass');
+        await tester.enterText(fields.at(1), 'new-password-8');
+        await tester.pump();
+        expect(onSave(), isNull);
+
+        await tester.enterText(fields.at(2), 'different-8');
+        await tester.pump();
+        expect(onSave(), isNull);
+
+        await tester.enterText(fields.at(2), 'new-password-8');
+        await tester.pump();
+        expect(onSave(), isNotNull);
+      },
+    );
   });
 
   group('role-specific sections', () {
@@ -1064,6 +1143,41 @@ void main() {
         expect(find.byType(MentorScheduleScreen), findsOneWidget);
         expect(find.text(_l10n.dayMonday), findsOneWidget);
         expect(find.text('14:00–16:00 · Кабинет 204'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Mentor recent lesson without a topic uses the group as its title instead of a cut "no topic" placeholder',
+      (tester) async {
+        final repo = _FakeUserRepository(
+          onMe: () async => _sampleMentorProfile,
+          onMentorDashboard: () async => MentorDashboard(
+            stats: const MentorDashboardStats(
+              totalStudents: 10,
+              activeGroups: 1,
+              completedLessons: 5,
+              averageRating: 4.5,
+            ),
+            recentLessons: [
+              MentorDashboardLesson(
+                lessonId: 1,
+                groupId: 10,
+                groupName: 'Математика 9 класс',
+                lessonDate: DateTime(2026, 10, 14),
+                topic: null,
+                presentCount: 0,
+                absentCount: 0,
+              ),
+            ],
+          ),
+        );
+
+        await _pumpProfile(tester, repository: repo, size: _tallScreen);
+
+        expect(find.text(_l10n.mentorNoTopic), findsNothing);
+        expect(find.text('Математика 9 класс'), findsOneWidget);
+        expect(find.text('14.10.2026'), findsOneWidget);
+        expect(find.text(_l10n.mentorAttendanceNotMarked), findsOneWidget);
       },
     );
 

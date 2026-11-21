@@ -70,6 +70,18 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     return null;
   }
 
+  /// Any edit takes the previous server error off the screen.
+  void _onEdited() => setState(() => _error = null);
+
+  /// All three fields are filled in correctly: otherwise the button stays inactive.
+  bool _canSave(AppLocalizations l10n) =>
+      _validateOldPassword(l10n, _oldPassword.text) == null &&
+      _validateNewPassword(l10n, _newPassword.text) == null &&
+      PasswordResetRules.passwordsMatch(
+        _newPassword.text,
+        _confirmPassword.text,
+      );
+
   String _errorMessage(AppLocalizations l10n, Object error) {
     if (error is! ApiException) return l10n.changePasswordError;
     return switch (error.kind) {
@@ -84,7 +96,11 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
   }
 
   Future<void> _submit() async {
-    if (_submitting || !_formKey.currentState!.validate()) return;
+    if (_submitting ||
+        !_canSave(context.l10n) ||
+        !_formKey.currentState!.validate()) {
+      return;
+    }
     setState(() {
       _submitting = true;
       _error = null;
@@ -111,6 +127,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     final theme = Theme.of(context);
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = _error;
+    final canSave = _canSave(l10n);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return SafeArea(
@@ -125,6 +142,8 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
           ),
           child: Form(
             key: _formKey,
+            // Messages appear while the user types and go away as soon as the value is fixed.
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,6 +163,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                   enabled: !_submitting && !isReadOnly,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.password],
+                  onChanged: (_) => _onEdited(),
                   validator: (value) => _validateOldPassword(l10n, value),
                 ),
                 const SizedBox(height: AppSpacing.s4),
@@ -157,6 +177,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                   enabled: !_submitting && !isReadOnly,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.newPassword],
+                  onChanged: (_) => _onEdited(),
                   validator: (value) => _validateNewPassword(l10n, value),
                 ),
                 const SizedBox(height: AppSpacing.s4),
@@ -170,6 +191,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                   enabled: !_submitting && !isReadOnly,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.newPassword],
+                  onChanged: (_) => _onEdited(),
                   onSubmitted: (_) => _submit(),
                   validator: AuthValidators.passwordConfirmation(
                     l10n,
@@ -189,7 +211,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
                 AppButton(
                   label: l10n.forgotSave,
                   loading: _submitting,
-                  onPressed: isReadOnly ? null : _submit,
+                  onPressed: (isReadOnly || !canSave) ? null : _submit,
                 ),
               ],
             ),

@@ -135,7 +135,7 @@
   "profileChangePhoto": "Change photo",
   "updateProfilePictureSuccess": "Profile photo updated successfully",
   "updateProfilePictureError": "Failed to update profile photo",
-  "updateProfilePictureHint": "Accepted formats: JPG, PNG. Max size: 5 MB",
+  "updateProfilePictureHint": "Accepted formats: JPG, PNG. Max size: 5\u00a0MB",
   "photoSourceCamera": "Take photo",
   "photoSourceGallery": "Choose from gallery",
   "photoUpload": "Upload",
