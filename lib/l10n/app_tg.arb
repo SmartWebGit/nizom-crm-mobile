@@ -135,7 +135,7 @@
 	"profileChangePhoto": "Иваз кардани сурат",
 	"updateProfilePictureSuccess": "Акси профил бомуваффақият навсозӣ шуд",
 	"updateProfilePictureError": "Навсозии акси профил ноком шуд",
-	"updateProfilePictureHint": "Форматҳои қабулшаванда: JPG, PNG. Ҳадди аксар: 5 МБ",
+	"updateProfilePictureHint": "Форматҳои қабулшаванда: JPG, PNG. Ҳадди аксар: 5\u00a0МБ",
 	"photoSourceCamera": "Акс гирифтан",
 	"photoSourceGallery": "Аз галерея интихоб кардан",
 	"photoUpload": "Боргирӣ кардан",

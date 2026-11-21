@@ -236,7 +236,7 @@
 	"profileChangePhoto": "Изменить фото",
 	"updateProfilePictureSuccess": "Фото профиля успешно обновлено",
 	"updateProfilePictureError": "Не удалось обновить фото профиля",
-	"updateProfilePictureHint": "Принимаемые форматы: JPG, PNG. Максимальный размер: 5 МБ",
+	"updateProfilePictureHint": "Принимаемые форматы: JPG, PNG. Максимальный размер: 5\u00a0МБ",
 	"photoSourceCamera": "Сделать снимок",
 	"photoSourceGallery": "Выбрать из галереи",
 	"photoUpload": "Загрузить",

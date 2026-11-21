@@ -352,8 +352,15 @@ class MentorDashboardSection extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final unmarked = lesson.presentCount + lesson.absentCount == 0;
     final canOpen = lesson.groupId > 0;
+    final topic = lesson.topic?.trim() ?? '';
+    final groupName = lesson.groupName.trim();
+    // No topic: the group name is the title (a "no topic" placeholder as a title only gets cut).
+    final title = topic.isNotEmpty
+        ? topic
+        : (groupName.isNotEmpty ? groupName : l10n.mentorNoTopic);
+    final titleIsPlaceholder = topic.isEmpty && groupName.isEmpty;
     final meta = [
-      if (lesson.groupName.trim().isNotEmpty) lesson.groupName.trim(),
+      if (topic.isNotEmpty && groupName.isNotEmpty) groupName,
       if (lesson.lessonDate != null) formatDate(lesson.lessonDate),
     ].join(' · ');
 
@@ -369,23 +376,23 @@ class MentorDashboardSection extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    lesson.topic ?? l10n.mentorNoTopic,
+                    title,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: lesson.topic == null
+                      color: titleIsPlaceholder
                           ? scheme.onSurfaceVariant
                           : null,
                     ),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (meta.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.s1),
                     Text(
                       meta,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],

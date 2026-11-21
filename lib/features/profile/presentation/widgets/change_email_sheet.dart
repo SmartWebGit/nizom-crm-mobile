@@ -16,6 +16,12 @@ class ChangeEmailSheet extends ConsumerStatefulWidget {
   static const int maxEmailLength = 254;
   static final RegExp _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
+  /// Whether [trimmed] looks like an e-mail address the backend will accept.
+  static bool isValidEmail(String trimmed) =>
+      trimmed.isNotEmpty &&
+      trimmed.length <= maxEmailLength &&
+      _emailPattern.hasMatch(trimmed);
+
   final String? initialEmail;
 
   static Future<bool> show(BuildContext context, {String? initialEmail}) async {
@@ -37,13 +43,15 @@ class ChangeEmailSheet extends ConsumerStatefulWidget {
 class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _email;
+  late final String _currentEmail;
   bool _submitting = false;
   Object? _error;
 
   @override
   void initState() {
     super.initState();
-    _email = TextEditingController(text: widget.initialEmail ?? '');
+    _currentEmail = (widget.initialEmail ?? '').trim();
+    _email = TextEditingController(text: _currentEmail);
   }
 
   @override
@@ -53,14 +61,21 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
   }
 
   String? _validateEmail(AppLocalizations l10n, String? value) {
-    final trimmed = (value ?? '').trim();
-    if (trimmed.isEmpty ||
-        trimmed.length > ChangeEmailSheet.maxEmailLength ||
-        !ChangeEmailSheet._emailPattern.hasMatch(trimmed)) {
-      return l10n.validationEmailInvalid;
-    }
-    return null;
+    return ChangeEmailSheet.isValidEmail((value ?? '').trim())
+        ? null
+        : l10n.validationEmailInvalid;
   }
+
+  /// Save is possible only for a valid address that differs from the current one: nothing to save
+  /// otherwise, and the button says so by staying inactive.
+  bool get _canSave {
+    final typed = _email.text.trim();
+    return ChangeEmailSheet.isValidEmail(typed) &&
+        typed.toLowerCase() != _currentEmail.toLowerCase();
+  }
+
+  /// Any edit takes the previous server error off the screen.
+  void _onEdited() => setState(() => _error = null);
 
   String _errorMessage(AppLocalizations l10n, Object error) {
     if (error is! ApiException) return l10n.changeEmailError;
@@ -76,7 +91,7 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
   }
 
   Future<void> _submit() async {
-    if (_submitting || !_formKey.currentState!.validate()) return;
+    if (_submitting || !_canSave || !_formKey.currentState!.validate()) return;
     setState(() {
       _submitting = true;
       _error = null;
@@ -113,6 +128,8 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
           ),
           child: Form(
             key: _formKey,
+            // Messages appear while the user types and go away as soon as the value is fixed.
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,6 +149,7 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
                   enabled: !_submitting && !isReadOnly,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.email],
+                  onChanged: (_) => _onEdited(),
                   onSubmitted: (_) => _submit(),
                   validator: (value) => _validateEmail(l10n, value),
                 ),
@@ -148,7 +166,7 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
                 AppButton(
                   label: l10n.forgotSave,
                   loading: _submitting,
-                  onPressed: isReadOnly ? null : _submit,
+                  onPressed: (isReadOnly || !_canSave) ? null : _submit,
                 ),
               ],
             ),
