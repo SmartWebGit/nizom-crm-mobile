@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_backgro
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_code_step.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_new_password_step.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_username_step.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_step_switcher.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 
 /// "Forgot password": one screen, three steps (login → SMS code → new password). The step lives in
@@ -78,28 +79,7 @@ class ForgotPasswordScreen extends ConsumerWidget {
                   constraints: const BoxConstraints(
                     maxWidth: AuthLayout.formMaxWidth,
                   ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    layoutBuilder: (currentChild, previousChildren) {
-                      return Stack(
-                        alignment: Alignment.topCenter,
-                        children: [...previousChildren, ?currentChild],
-                      );
-                    },
-                    transitionBuilder: (child, animation) {
-                      return FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0.04, 0),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                      );
-                    },
+                  child: AppStepSwitcher(
                     child: KeyedSubtree(
                       key: ValueKey(state.step),
                       child: switch (state.step) {

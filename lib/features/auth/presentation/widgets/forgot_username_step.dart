@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_r
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 /// Step 1 of "forgot password": who is asking for the code.
@@ -89,11 +90,9 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
             onSubmitted: (_) => _submit(),
             validator: AuthValidators.username(l10n),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
+          AppReveal(
             child: failure == null
-                ? const SizedBox.shrink()
+                ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.s4),
                     child: AuthErrorText(

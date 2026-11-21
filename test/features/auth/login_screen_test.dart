@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -422,6 +423,70 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  group('rejected login or password', () {
+    VoidCallback? onSignIn(WidgetTester tester) => tester
+        .widget<AppButton>(find.widgetWithText(AppButton, _l10n.authSignIn))
+        .onPressed;
+
+    List<bool> marked(WidgetTester tester) => tester
+        .widgetList<AppTextField>(find.byType(AppTextField))
+        .map((field) => field.hasError)
+        .toList();
+
+    testWidgets(
+      'both fields turn red and the button waits until one character is changed',
+      (tester) async {
+        final auth = await _pumpLogin(
+          tester,
+          loginError: const ApiException(
+            kind: ApiErrorKind.badRequest,
+            statusCode: 400,
+          ),
+        );
+        expect(marked(tester), [false, false]);
+        expect(onSignIn(tester), isNotNull);
+
+        await _fillAndSignIn(tester);
+        expect(auth.logins, 1);
+        expect(find.text(_l10n.authLoginError), findsOneWidget);
+        expect(marked(tester), [true, true]);
+        expect(onSignIn(tester), isNull);
+
+        // The same wrong values are not sent again (each try counts toward the lockout).
+        await _signIn(tester);
+        expect(auth.logins, 1);
+
+        // One more character: the red and the message are gone, the button works again.
+        await tester.enterText(find.byType(TextFormField).at(1), 'secret12');
+        await tester.pump();
+        expect(marked(tester), [false, false]);
+        expect(find.text(_l10n.authLoginError), findsNothing);
+        expect(onSignIn(tester), isNotNull);
+
+        await _signIn(tester);
+        expect(auth.logins, 2);
+      },
+    );
+
+    testWidgets(
+      'a failure that is not about the typed values (no network) keeps the button active for a retry',
+      (tester) async {
+        final auth = await _pumpLogin(
+          tester,
+          loginError: const ApiException(kind: ApiErrorKind.noConnection),
+        );
+
+        await _fillAndSignIn(tester);
+        expect(find.text(_l10n.errorNoConnection), findsOneWidget);
+        expect(marked(tester), [false, false]);
+        expect(onSignIn(tester), isNotNull);
+
+        await _signIn(tester);
+        expect(auth.logins, 2);
+      },
+    );
   });
 
   group('forgot password', () {
