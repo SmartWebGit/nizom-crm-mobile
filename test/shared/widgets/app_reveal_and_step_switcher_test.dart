@@ -28,26 +28,27 @@ void main() {
   });
 
   group('AppStepSwitcher', () {
-    testWidgets('shows the new step and drops the old one when the key changes', (
-      tester,
-    ) async {
-      Widget step(int n) => _wrap(
-        AppStepSwitcher(
-          child: KeyedSubtree(key: ValueKey(n), child: Text('step $n')),
-        ),
-      );
+    testWidgets(
+      'shows the new step and drops the old one when the key changes',
+      (tester) async {
+        Widget step(int n) => _wrap(
+          AppStepSwitcher(
+            child: KeyedSubtree(key: ValueKey(n), child: Text('step $n')),
+          ),
+        );
 
-      await tester.pumpWidget(step(1));
-      expect(find.text('step 1'), findsOneWidget);
+        await tester.pumpWidget(step(1));
+        expect(find.text('step 1'), findsOneWidget);
 
-      await tester.pumpWidget(step(2));
-      // Both are on screen while the switch plays.
-      expect(find.text('step 1'), findsOneWidget);
-      expect(find.text('step 2'), findsOneWidget);
+        await tester.pumpWidget(step(2));
+        // Both are on screen while the switch plays.
+        expect(find.text('step 1'), findsOneWidget);
+        expect(find.text('step 2'), findsOneWidget);
 
-      await tester.pumpAndSettle();
-      expect(find.text('step 1'), findsNothing);
-      expect(find.text('step 2'), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+        expect(find.text('step 1'), findsNothing);
+        expect(find.text('step 2'), findsOneWidget);
+      },
+    );
   });
 }
