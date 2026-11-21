@@ -822,6 +822,7 @@ void main() {
         await tester.tap(find.text(_l10n.profileChangeEmail));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'bad-email');
+        await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
         expect(find.text(_l10n.validationEmailInvalid), findsOneWidget);
@@ -830,6 +831,7 @@ void main() {
           find.byType(TextFormField),
           'new.alisher@nizom.tj',
         );
+        await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
         expect(repo.changeEmailCalls, 1);
@@ -843,6 +845,7 @@ void main() {
         await tester.enterText(fields.at(0), 'old-pass');
         await tester.enterText(fields.at(1), 'new-password-8');
         await tester.enterText(fields.at(2), 'new-password-8');
+        await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
         expect(repo.changePasswordCalls, 1);
@@ -887,6 +890,7 @@ void main() {
         await tester.tap(find.text(_l10n.profileChangeEmail));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'taken@nizom.tj');
+        await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
         expect(find.text(_l10n.changeEmailError), findsOneWidget);
@@ -901,6 +905,7 @@ void main() {
         await tester.enterText(fields.at(0), 'wrong-old');
         await tester.enterText(fields.at(1), 'new-password-8');
         await tester.enterText(fields.at(2), 'new-password-8');
+        await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
         expect(find.text(_l10n.changePasswordError), findsOneWidget);
@@ -941,6 +946,8 @@ void main() {
         await tester.pump();
         expect(onSave(), isNotNull);
         expect(find.text(_l10n.validationEmailInvalid), findsNothing);
+
+        await tester.pump();
 
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
