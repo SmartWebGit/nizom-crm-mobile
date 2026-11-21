@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_t
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 
@@ -53,8 +54,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  /// The last try was refused because of the typed login or password. Until one of them is
+  /// changed there is nothing to send again.
+  bool get _credentialsRejected {
+    final error = _error;
+    return error != null && isWrongCredentials(error);
+  }
+
   Future<void> _submit() async {
-    if (_submitting) return;
+    if (_submitting || _credentialsRejected) return;
 
     final isValid = _formKey.currentState!.validate();
     if (!isValid) {
@@ -117,6 +125,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     // After a lockout the way out is a password reset, so the link is highlighted.
     final lockedOut =
         error is ApiException && error.code == AuthErrorCodes.accountLockedOut;
+    // Wrong login or password: both fields are marked and the button waits for a change.
+    final rejected = _credentialsRejected;
     final screenHeight = MediaQuery.sizeOf(context).height;
 
     return AuthBackground(
@@ -157,6 +167,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         hint: l10n.authUsernamePlaceholder,
                         prefixIcon: Icons.person_outline,
                         enabled: !_submitting,
+                        hasError: rejected,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
                         onChanged: (_) => _onFieldChanged(),
@@ -173,6 +184,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         prefixIcon: Icons.lock_outline,
                         obscure: true,
                         enabled: !_submitting,
+                        hasError: rejected,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
                         onChanged: (_) => _onFieldChanged(),
@@ -192,11 +204,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onPressed: _submitting ? null : _openForgotPassword,
                         ),
                       ),
-                      AnimatedSize(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
+                      AppReveal(
                         child: error == null
-                            ? const SizedBox.shrink()
+                            ? null
                             : Padding(
                                 padding: const EdgeInsets.only(
                                   top: AppSpacing.s2,
@@ -214,7 +224,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       AppButton(
                         label: l10n.authSignIn,
                         loading: _submitting,
-                        onPressed: _submit,
+                        onPressed: rejected ? null : _submit,
                       ),
                       const SizedBox(height: AppSpacing.s2),
                       LoginHelpButton(enabled: !_submitting),

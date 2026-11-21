@@ -7,6 +7,12 @@ abstract final class AppMotion {
   static const Duration slow = Duration(milliseconds: 300);
   static const Curve curve = Curves.easeOutCubic;
 
+  /// Leaving: starts slowly and speeds up, the mirror of [curve].
+  static const Curve exitCurve = Curves.easeInCubic;
+
+  /// Back-and-forth movement that returns to where it began (the "not accepted" shake).
+  static const Curve shakeCurve = Curves.easeInOut;
+
   /// Entrance of a list: row `i` starts [stagger] later than row `i - 1`; only the first
   /// [staggerCount] rows cascade (the rest are already below the fold).
   static const Duration stagger = Duration(milliseconds: 45);

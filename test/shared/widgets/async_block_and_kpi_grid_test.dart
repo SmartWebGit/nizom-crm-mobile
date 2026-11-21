@@ -167,11 +167,14 @@ void main() {
         );
 
         expect(find.byType(SkeletonGroup), findsNothing);
+        // The nearest fade is the block's own; the page route above adds fades of its own.
         final fade = tester.widget<FadeTransition>(
-          find.ancestor(
-            of: find.text('Loaded'),
-            matching: find.byType(FadeTransition),
-          ),
+          find
+              .ancestor(
+                of: find.text('Loaded'),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
         );
         expect(fade.opacity.value, lessThan(1.0));
         await tester.pumpAndSettle();
@@ -200,10 +203,12 @@ void main() {
           ),
         );
         final instantFade = tester.widget<FadeTransition>(
-          find.ancestor(
-            of: find.text('Instant'),
-            matching: find.byType(FadeTransition),
-          ),
+          find
+              .ancestor(
+                of: find.text('Instant'),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
         );
         expect(instantFade.opacity.value, 1.0);
       },

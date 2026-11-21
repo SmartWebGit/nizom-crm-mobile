@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/otp_code_field.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/resend_code_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 
 /// Step 2 of "forgot password": the 6-digit code from the SMS, and a way to ask for another one.
 class ForgotCodeStep extends ConsumerStatefulWidget {
@@ -91,11 +92,9 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
             validator: AuthValidators.otpCode(l10n),
             onSubmitted: (_) => _submit(),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
+          AppReveal(
             child: failure == null
-                ? const SizedBox.shrink()
+                ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.s4),
                     child: AuthErrorText(
