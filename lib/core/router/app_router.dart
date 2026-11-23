@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
@@ -77,6 +78,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => GroupDetailScreen(
                   groupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'journal',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, state) => GroupJournalScreen(
+                      groupId:
+                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
