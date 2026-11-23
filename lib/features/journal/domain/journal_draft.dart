@@ -1,0 +1,124 @@
+import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+
+import 'comment_category.dart';
+import 'journal_day.dart';
+import 'journal_lesson_update.dart';
+
+/// What the mentor changed in one student's cell and has not saved yet. A `null` field is
+/// "untouched": it keeps the value from the server.
+class JournalEntryEdit {
+  const JournalEntryEdit({
+    this.attendance,
+    this.grade,
+    this.bonusPoints,
+    this.comment,
+    this.category,
+  });
+
+  final AttendanceStatus? attendance;
+  final double? grade;
+  final double? bonusPoints;
+  final String? comment;
+  final CommentCategory? category;
+
+  bool get isEmpty =>
+      attendance == null &&
+      grade == null &&
+      bonusPoints == null &&
+      comment == null &&
+      category == null;
+
+  /// This edit with [other] on top: its fields win where it has them.
+  JournalEntryEdit merge(JournalEntryEdit other) => JournalEntryEdit(
+    attendance: other.attendance ?? attendance,
+    grade: other.grade ?? grade,
+    bonusPoints: other.bonusPoints ?? bonusPoints,
+    comment: other.comment ?? comment,
+    category: other.category ?? category,
+  );
+}
+
+/// Unsaved changes of one lesson's day screen. Held apart from the server data, so a failed save
+/// loses nothing and "is there anything to save" is a plain question to this object.
+class JournalDraft {
+  const JournalDraft({
+    this.topic,
+    this.homework,
+    this.entries = const {},
+    this.saving = false,
+  });
+
+  /// `null`: untouched.
+  final String? topic;
+  final String? homework;
+
+  /// Changed cells by `entryId`.
+  final Map<int, JournalEntryEdit> entries;
+  final bool saving;
+
+  bool get isDirty =>
+      topic != null ||
+      homework != null ||
+      entries.values.any((edit) => !edit.isEmpty);
+
+  JournalDraft copyWith({
+    String? topic,
+    String? homework,
+    Map<int, JournalEntryEdit>? entries,
+    bool? saving,
+  }) => JournalDraft(
+    topic: topic ?? this.topic,
+    homework: homework ?? this.homework,
+    entries: entries ?? this.entries,
+    saving: saving ?? this.saving,
+  );
+
+  /// Adds [change] to what is already changed in the cell [entryId].
+  JournalDraft withEntry(int entryId, JournalEntryEdit change) {
+    final current = entries[entryId];
+    return copyWith(
+      entries: {
+        ...entries,
+        entryId: current == null ? change : current.merge(change),
+      },
+    );
+  }
+
+  JournalEntryEdit? _editOf(JournalStudentEntry student) {
+    final id = student.entryId;
+    return id == null ? null : entries[id];
+  }
+
+  /// What the screen shows: the unsaved value if there is one, else the saved one.
+  AttendanceStatus? attendanceOf(JournalStudentEntry student) =>
+      _editOf(student)?.attendance ?? student.attendance;
+
+  double? gradeOf(JournalStudentEntry student) =>
+      _editOf(student)?.grade ?? student.grade;
+
+  double? bonusOf(JournalStudentEntry student) =>
+      _editOf(student)?.bonusPoints ?? student.bonusPoints;
+
+  String? commentOf(JournalStudentEntry student) =>
+      _editOf(student)?.comment ?? student.comment;
+
+  CommentCategory? categoryOf(JournalStudentEntry student) =>
+      _editOf(student)?.category ?? student.category;
+
+  JournalLessonUpdate toUpdate() => JournalLessonUpdate(
+    topic: topic,
+    homework: homework,
+    entries: [
+      for (final entry in entries.entries)
+        if (!entry.value.isEmpty)
+          JournalEntryUpdate(
+            entryId: entry.key,
+            grade: entry.value.grade,
+            bonusPoints: entry.value.bonusPoints,
+            attendance: entry.value.attendance,
+            comment: entry.value.comment,
+            category: entry.value.category,
+          ),
+    ],
+  );
+}

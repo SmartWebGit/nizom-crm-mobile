@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
@@ -9,6 +12,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_peri
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_progress_panel.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_schedule_panel.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_students_panel.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
@@ -35,6 +39,13 @@ class GroupDetailScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               GroupHeader(group: data),
+              const SizedBox(height: AppSpacing.s4),
+              AppButton(
+                label: context.l10n.journalTitle,
+                icon: Icons.menu_book_outlined,
+                variant: AppButtonVariant.tonal,
+                onPressed: () => context.push(AppRoutes.groupJournal(groupId)),
+              ),
               const SizedBox(height: AppSpacing.s4),
               _PanelRow(
                 left: GroupProgressPanel(group: data),

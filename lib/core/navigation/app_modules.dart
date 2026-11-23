@@ -11,6 +11,10 @@ abstract final class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const home = '/';
   static const groups = '/groups';
+
+  /// Journal of one group (opened from the group's screen).
+  static String groupJournal(int groupId) => '$groups/$groupId/journal';
+
   static const students = '/students';
   static const profile = '/profile';
   static const settings = '/profile/settings';
