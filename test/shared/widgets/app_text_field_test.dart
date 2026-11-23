@@ -6,6 +6,81 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 void main() {
   group('AppTextField', () {
+    Future<double> fieldHeight(
+      WidgetTester tester, {
+      int? minLines,
+      int? maxLines = 1,
+      String text = '',
+    }) async {
+      final controller = TextEditingController(text: text);
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: AppTextField(
+              controller: controller,
+              label: 'Comment',
+              minLines: minLines,
+              maxLines: maxLines,
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(TextField)).height;
+    }
+
+    testWidgets('is one line by default', (tester) async {
+      final empty = await fieldHeight(tester);
+      final withNewlines = await fieldHeight(tester, text: 'a\nb\nc');
+      expect(withNewlines, empty);
+    });
+
+    testWidgets('minLines makes the empty field taller', (tester) async {
+      final oneLine = await fieldHeight(tester);
+      final threeLines = await fieldHeight(tester, minLines: 3, maxLines: 5);
+      expect(threeLines, greaterThan(oneLine));
+    });
+
+    testWidgets('a multiline field grows with its text up to maxLines', (
+      tester,
+    ) async {
+      final two = await fieldHeight(
+        tester,
+        minLines: 1,
+        maxLines: 4,
+        text: 'a\nb',
+      );
+      final four = await fieldHeight(
+        tester,
+        minLines: 1,
+        maxLines: 4,
+        text: 'a\nb\nc\nd',
+      );
+      final ten = await fieldHeight(
+        tester,
+        minLines: 1,
+        maxLines: 4,
+        text: List.filled(10, 'x').join('\n'),
+      );
+      expect(four, greaterThan(two));
+      expect(ten, four, reason: 'beyond maxLines the field scrolls inside');
+    });
+
+    testWidgets('a hidden field cannot be multiline', (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      expect(
+        () => AppTextField(
+          controller: controller,
+          label: 'Password',
+          obscure: true,
+          maxLines: 2,
+        ),
+        throwsAssertionError,
+      );
+    });
+
     testWidgets('animates obscure toggle between visible and hidden', (
       tester,
     ) async {
