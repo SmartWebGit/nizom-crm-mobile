@@ -29,7 +29,7 @@ class JournalActions {
         .read(journalRepositoryProvider)
         .setHeld(key.lessonId, isHeld: isHeld);
     try {
-      await _ref.refresh(journalDayProvider(key).future);
+      final _ = await _ref.refresh(journalDayProvider(key).future);
     } on Object {
       // The mark is saved; a failed reload is shown by the day itself, with a retry.
     }

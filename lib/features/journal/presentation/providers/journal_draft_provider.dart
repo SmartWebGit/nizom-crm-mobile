@@ -90,7 +90,7 @@ class JournalDraftNotifier
 
     // Reload before dropping the draft, so the rows never flash their old values.
     try {
-      await ref.refresh(journalDayProvider(arg).future);
+      final _ = await ref.refresh(journalDayProvider(arg).future);
     } on Object {
       // Saved. A failed reload is shown by the day itself, with a retry.
     }

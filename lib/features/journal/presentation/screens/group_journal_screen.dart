@@ -31,7 +31,7 @@ class GroupJournalScreen extends ConsumerWidget {
     ref.invalidate(journalLessonsProvider);
     if (lesson == null) return;
     try {
-      await ref.refresh(
+      final _ = await ref.refresh(
         journalDayProvider((groupId: groupId, lessonId: lesson.id)).future,
       );
     } on Object {
