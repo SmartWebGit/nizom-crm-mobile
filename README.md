@@ -101,7 +101,6 @@ python tool/sync_permissions.py ../nizom-frontend
 │   └── ...
 ├── test/
 ├── tool/
-├── AGENTS.md
 ├── ARCHITECTURE.md
 ├── CLAUDE.md
 ├── DESIGN.md
@@ -167,7 +166,6 @@ dart format .
 - `ARCHITECTURE.md` — архитектура проекта и принципы разработки
 - `DESIGN.md` — дизайн-система и UI-компоненты
 - `ROADMAP.md` — дорожная карта проекта
-- `AGENTS.md` — указатель на `CLAUDE.md` для других ИИ-инструментов
 - `CLAUDE.md` — проектные правила для разработки в этом репозитории
 
 ## Лицензия
