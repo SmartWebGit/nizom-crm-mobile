@@ -23,6 +23,7 @@ class ApiException implements Exception {
     this.code,
     this.serverMessage,
     this.errors,
+    this.data,
   });
 
   /// Looks at the response the way the web's axios interceptor does.
@@ -77,6 +78,7 @@ class ApiException implements Exception {
       code: code,
       serverMessage: message,
       errors: errors,
+      data: body is Map ? body['data'] : null,
     );
   }
 
@@ -91,6 +93,10 @@ class ApiException implements Exception {
 
   /// Per-field validation errors from 400/422 responses (e.g. `{ "Amount": ["Must be positive"] }`).
   final Map<String, List<String>>? errors;
+
+  /// The `data` of the error body, as it came. A few errors carry details there, e.g.
+  /// `MENTOR_TIME_CONFLICT` lists the clashing lessons (see `mentor_conflict.dart`).
+  final Object? data;
 
   @override
   String toString() =>

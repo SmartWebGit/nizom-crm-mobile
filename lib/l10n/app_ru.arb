@@ -540,5 +540,27 @@
 			}
 		}
 	},
-	"auditSystem": "система"
+	"auditSystem": "система",
+	"pastEditReasonLabel": "Причина изменения прошлого",
+	"pastEditReasonPlaceholder": "Например: урок был 03.11, забыли внести",
+	"pastEditReasonHint": "Дата раньше сегодняшней — это влияет на зарплату учителя. Причина попадёт в журнал действий.",
+	"validationMinChars": "Минимум {count} символов",
+	"@validationMinChars": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"validationMaxChars": "Максимум {count} символов",
+	"@validationMaxChars": {
+		"placeholders": {
+			"count": {
+				"type": "int"
+			}
+		}
+	},
+	"mentorConflictTitle": "Учитель занят в это время",
+	"mentorConflictDescription": "Учитель в это время ведёт урок в другой группе. Если сохранить, оплата пойдёт за обе группы.",
+	"mentorConflictConfirm": "Всё равно сохранить"
 }

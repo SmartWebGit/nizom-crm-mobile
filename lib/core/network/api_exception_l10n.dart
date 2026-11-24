@@ -20,6 +20,7 @@ extension ApiExceptionMessage on ApiException {
       'MENTOR_LAST_TEACHER' => l10n.errorMentorLastTeacher,
       'PAST_EDIT_FORBIDDEN' => l10n.errorPastEditForbidden,
       'PAST_EDIT_REASON_REQUIRED' => l10n.errorPastEditReasonRequired,
+      'MENTOR_TIME_CONFLICT' => l10n.mentorConflictDescription,
       _ => null,
     };
     if (codeMessage != null) return codeMessage;

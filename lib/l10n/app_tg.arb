@@ -316,5 +316,13 @@
 	"journalEntrySave": "Захира кардан",
 	"journalEntryClose": "Пӯшидан",
 	"auditUpdated": "Тағйир дода шуд: {who}",
-	"auditSystem": "система"
+	"auditSystem": "система",
+	"pastEditReasonLabel": "Сабаби тағйири гузашта",
+	"pastEditReasonPlaceholder": "Масалан: дарс 03.11 буд, ворид накарданд",
+	"pastEditReasonHint": "Сана пеш аз имрӯз аст — ин ба музди меҳнати омӯзгор таъсир мерасонад. Сабаб ба журнали амалҳо меафтад.",
+	"validationMinChars": "Ҳадди аққал {count} аломат",
+	"validationMaxChars": "Ҳадди аксар {count} аломат",
+	"mentorConflictTitle": "Омӯзгор дар ин вақт банд аст",
+	"mentorConflictDescription": "Омӯзгор дар ин вақт дар гурӯҳи дигар дарс мегузарад. Агар сабт кунед, музд барои ҳарду гурӯҳ дода мешавад.",
+	"mentorConflictConfirm": "Бо вуҷуди ин сабт кардан"
 }
