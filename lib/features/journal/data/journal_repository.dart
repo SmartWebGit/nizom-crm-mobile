@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 
 final journalRepositoryProvider = Provider<JournalRepository>(
@@ -64,6 +65,31 @@ class JournalRepository {
     });
   }
 
+  /// `GET /Journal/{groupId}/month?year&month` -> `{ data: { lessons, progresses, ... } }`: the whole
+  /// month as a table. `null` for a month without lessons: the API answers 404 for it, which is
+  /// "an empty month", not a failure. (The group itself exists by then: the months came first.)
+  Future<JournalMonthGrid?> getMonthGrid(
+    int groupId, {
+    required int year,
+    required int month,
+  }) async {
+    try {
+      return await guardApi(() async {
+        final body = await _get(
+          '/Journal/$groupId/month',
+          query: {'year': year, 'month': month},
+        );
+        return ApiResponse<JournalMonthGrid>.fromJson(
+          body,
+          (data) => JournalMonthGrid.fromJson(data as Map<String, dynamic>),
+        ).data;
+      });
+    } on ApiException catch (error) {
+      if (error.kind == ApiErrorKind.notFound) return null;
+      rethrow;
+    }
+  }
+
   /// `PATCH /Journal/lesson/{lessonId}/batch`: topic, homework and several cells in one request.
   /// Marking attendance makes the server count the lesson as held. Errors worth knowing:
   /// 403 (not your lesson), 409 `PAYROLL_LOCKED` (the month is closed in payroll).
@@ -72,6 +98,17 @@ class JournalRepository {
       await _dio.patch<Object?>(
         '/Journal/lesson/$lessonId/batch',
         data: update.toJson(),
+      );
+    });
+  }
+
+  /// `PATCH /Journal/entry/{entryId}`: one cell, saved at once (the month table has no draft). A
+  /// `null` field is "do not change"; same errors as the batch.
+  Future<void> saveEntry(JournalEntryUpdate update) {
+    return guardApi(() async {
+      await _dio.patch<Object?>(
+        '/Journal/entry/${update.entryId}',
+        data: update.toBody(),
       );
     });
   }

@@ -15,11 +15,13 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_skeleton.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 
 import 'support/fake_journal_repository.dart';
 
@@ -71,6 +73,35 @@ Future<void> _pump(
 
 FakeJournalRepository _repo({JournalDay? day}) =>
     FakeJournalRepository(lessons: [sampleLesson()], day: day);
+
+/// Sharipov is present with 8 + 2 and a comment, Karimova is absent: a day that has something to read.
+JournalDay _dayWithComment() => JournalDay.fromJson(
+  sampleDayJson(
+    students: [
+      {
+        'studentId': 1,
+        'studentName': 'Шарипов Рустам',
+        'entryId': 100,
+        'attendanceStatus': 0,
+        'grade': 8,
+        'bonusPoints': 2,
+        'comment': 'Молодец',
+        'commentCategory': 1,
+        'audit': sampleAuditJson(),
+      },
+      {
+        'studentId': 2,
+        'studentName': 'Каримова Мадина',
+        'entryId': 101,
+        'attendanceStatus': 1,
+      },
+    ],
+  ),
+);
+
+/// Looks only inside the open cell sheet: the topic fields of the lesson are on screen too.
+Finder _inSheet(Finder finder) =>
+    find.descendant(of: find.byType(JournalEntrySheet), matching: finder);
 
 Finder _saveButton(String label) => find.widgetWithText(AppButton, label);
 
@@ -286,5 +317,73 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Абдурахмонов-Шарипов'), findsOneWidget);
+  });
+
+  testWidgets('a student reads the comment of a cell, and cannot change it', (
+    tester,
+  ) async {
+    final repo = _repo(day: _dayWithComment());
+    await _pump(tester, repo, role: Role.student);
+    await tester.pumpAndSettle();
+
+    // A speech bubble after the name says there is something to read.
+    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+
+    await tester.tap(find.byType(GradeTile).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Молодец'), findsOneWidget);
+    expect(
+      find.text('Изменено: Али Каримов, 27.10.2026 15:25'),
+      findsOneWidget,
+    );
+    expect(_inSheet(find.byType(TextFormField)), findsNothing);
+
+    await tester.tap(find.text(_l10n.journalEntryClose));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Молодец'), findsNothing);
+    expect(repo.saved, isEmpty);
+  });
+
+  testWidgets('a student without a comment has nothing to open', (
+    tester,
+  ) async {
+    await _pump(tester, _repo(), role: Role.student);
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.chat_bubble_outline), findsNothing);
+    await tester.tap(find.byType(GradeTile).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.journalEntryClose), findsNothing);
+  });
+
+  testWidgets('a grade typed in the cell sheet goes to the draft and is saved with it', (
+    tester,
+  ) async {
+    final repo = _repo(day: _dayWithComment());
+    await _pump(tester, repo);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(GradeTile).first);
+    await tester.pumpAndSettle();
+    // The attendance stays on the chip of the row: the day sheet has no picker of its own.
+    expect(find.text(_l10n.journalEntryAttendance), findsNothing);
+
+    await tester.enterText(_inSheet(find.byType(TextFormField)).first, '9');
+    await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntryDone));
+    await tester.pumpAndSettle();
+
+    await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+    await tester.pumpAndSettle();
+
+    final (lessonId, update) = repo.saved.single;
+    expect(lessonId, 10);
+    expect(update.toJson(), {
+      'entries': [
+        {'entryId': 100, 'grade': 9.0},
+      ],
+    });
   });
 }

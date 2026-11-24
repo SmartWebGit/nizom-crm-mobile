@@ -24,6 +24,7 @@ class JournalStudentRow extends StatelessWidget {
     required this.bonus,
     required this.onAttendanceTap,
     required this.onGradeTap,
+    this.hasComment = false,
   });
 
   final JournalStudentEntry student;
@@ -34,6 +35,9 @@ class JournalStudentRow extends StatelessWidget {
   final double? bonus;
   final VoidCallback? onAttendanceTap;
   final VoidCallback? onGradeTap;
+
+  /// A small speech bubble after the name: the cell has a comment (it opens with the grade tile).
+  final bool hasComment;
 
   /// Column widths shared with the header above the rows (`JournalColumnsHeader`).
   static const double avatarRadius = 20;
@@ -63,14 +67,7 @@ class JournalStudentRow extends StatelessWidget {
                 UserAvatar(name: student.studentName, radius: avatarRadius),
                 const SizedBox(width: AppSpacing.s3),
               ],
-              Expanded(
-                child: Text(
-                  formatShortName(student.studentName),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
+              Expanded(child: _name(context, theme)),
               const SizedBox(width: AppSpacing.s2),
               SizedBox(width: attendanceWidth, child: _attendance(context)),
               const SizedBox(width: AppSpacing.s3),
@@ -79,6 +76,29 @@ class JournalStudentRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _name(BuildContext context, ThemeData theme) {
+    final name = Text(
+      formatShortName(student.studentName),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.titleSmall,
+    );
+    if (!hasComment) return name;
+
+    return Row(
+      children: [
+        Flexible(child: name),
+        const SizedBox(width: AppSpacing.s1),
+        Icon(
+          Icons.chat_bubble_outline,
+          size: 16,
+          color: theme.colorScheme.onSurfaceVariant,
+          semanticLabel: context.l10n.journalEntryComment,
+        ),
+      ],
     );
   }
 

@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+
+import 'journal_month_grid_body.dart';
+import 'journal_month_skeleton.dart';
+
+/// Everything under the month bar in the month view. Works out the month on screen, then hands
+/// it to [JournalMonthGridBody]: loading (skeleton), a failure with "Retry", or "no lessons" here,
+/// the table there.
+class JournalMonthBody extends ConsumerWidget {
+  const JournalMonthBody({super.key, required this.groupId});
+
+  final int groupId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final month = ref.watch(journalActiveMonthProvider(groupId));
+
+    return month.when(
+      loading: () => const JournalMonthSkeleton(),
+      error: (error, _) {
+        if (month.isLoading) return const JournalMonthSkeleton();
+        return ErrorState(
+          message: errorMessage(l10n, error),
+          onRetry: () => ref.invalidate(journalMonthsProvider(groupId)),
+        );
+      },
+      data: (active) {
+        if (active == null) {
+          return EmptyState(
+            message: l10n.journalNoLessons,
+            icon: Icons.event_busy_outlined,
+          );
+        }
+        return JournalMonthGridBody(groupId: groupId, month: active);
+      },
+    );
+  }
+}

@@ -36,4 +36,37 @@ void main() {
       expect(formatDate(null), '—');
     });
   });
+
+  group('formatDateTime', () {
+    test('moves a UTC time to Dushanbe', () {
+      expect(formatDateTime('2026-10-27T10:25:00Z'), '27.10.2026 15:25');
+    });
+    test('moves an offset time to Dushanbe', () {
+      expect(formatDateTime('2026-10-27T10:25:00+03:00'), '27.10.2026 12:25');
+    });
+    test('reads a time without a zone as it stands', () {
+      expect(formatDateTime('2026-10-27T08:05:00'), '27.10.2026 08:05');
+    });
+    test('crosses midnight with the date', () {
+      expect(formatDateTime('2026-10-27T20:30:00Z'), '28.10.2026 01:30');
+    });
+    test('prints a dash for an empty or broken value', () {
+      expect(formatDateTime(null), '—');
+      expect(formatDateTime(''), '—');
+      expect(formatDateTime('not a date'), '—');
+    });
+  });
+
+  group('formatScore', () {
+    test('a whole number has no fraction', () {
+      expect(formatScore(8), '8');
+      expect(formatScore(8.0), '8');
+      expect(formatScore(0), '0');
+      expect(formatScore(100), '100');
+    });
+    test('a fraction keeps one digit', () {
+      expect(formatScore(7.5), '7.5');
+      expect(formatScore(0.5), '0.5');
+    });
+  });
 }

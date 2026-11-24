@@ -36,6 +36,9 @@ class JournalLesson {
   final LessonStatus status;
   final bool canEdit;
   final bool canSetHeld;
+
+  /// Whether the lesson day is after today in Dushanbe: such a lesson is only shown.
+  bool get isInFuture => isAfterDushanbeToday(date);
 }
 
 /// The text of a payload field, or `null` when it is missing or blank.
