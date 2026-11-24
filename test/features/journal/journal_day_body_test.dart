@@ -369,7 +369,7 @@ void main() {
     await tester.tap(find.byType(GradeTile).first);
     await tester.pumpAndSettle();
     // The attendance stays on the chip of the row: the day sheet has no picker of its own.
-    expect(find.text(_l10n.journalEntryAttendance), findsNothing);
+    expect(_inSheet(find.text(_l10n.journalEntryAttendance)), findsNothing);
 
     await tester.enterText(_inSheet(find.byType(TextFormField)).first, '9');
     await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntryDone));
