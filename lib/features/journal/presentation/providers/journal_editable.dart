@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 
 /// Whether the person may change a lesson: the server says so for this very lesson (`canEdit`), the
@@ -22,6 +23,18 @@ bool isLessonEditable(
 /// [isLessonEditable] for the lesson on the day screen.
 bool isJournalEditable(WidgetRef ref, JournalDay day) =>
     isLessonEditable(ref, canEdit: day.canEdit, isInFuture: day.isInFuture);
+
+/// Whether the person may cancel the lesson (delete it with its cells). A lesson in the future can be
+/// cancelled too. A past one only by Manager and SuperAdmin, and then with a reason.
+bool canCancelJournalLesson(WidgetRef ref, JournalDay day) {
+  final role = ref.watch(currentRoleProvider);
+  final readOnly = ref.watch(isReadOnlyProvider);
+  if (readOnly || !day.canEdit || !can(role, AppAction.journalEdit)) {
+    return false;
+  }
+  return !isBeforeDushanbeToday(day.date) ||
+      can(role, AppAction.scheduleEditPast);
+}
 
 /// Same, for marking the lesson as held by hand (`canSetHeld`, which the server computes with the
 /// 7-day window for a mentor). The server refuses a lesson from the future, so it is not offered.

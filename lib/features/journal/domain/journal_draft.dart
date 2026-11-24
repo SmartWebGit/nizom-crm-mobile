@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'comment_category.dart';
 import 'journal_day.dart';
 import 'journal_lesson_update.dart';
+import 'lesson_type.dart';
 
 /// What the mentor changed in one student's cell and has not saved yet. A `null` field is
 /// "untouched": it keeps the value from the server.
@@ -44,6 +45,8 @@ class JournalDraft {
   const JournalDraft({
     this.topic,
     this.homework,
+    this.lessonType,
+    this.mentorId,
     this.entries = const {},
     this.saving = false,
   });
@@ -52,6 +55,12 @@ class JournalDraft {
   final String? topic;
   final String? homework;
 
+  /// `null`: untouched, or back to the lesson's own type (then nothing is sent).
+  final LessonType? lessonType;
+
+  /// `null`: untouched, or back to the lesson's own teacher.
+  final int? mentorId;
+
   /// Changed cells by `entryId`.
   final Map<int, JournalEntryEdit> entries;
   final bool saving;
@@ -59,6 +68,8 @@ class JournalDraft {
   bool get isDirty =>
       topic != null ||
       homework != null ||
+      lessonType != null ||
+      mentorId != null ||
       entries.values.any((edit) => !edit.isEmpty);
 
   JournalDraft copyWith({
@@ -69,8 +80,30 @@ class JournalDraft {
   }) => JournalDraft(
     topic: topic ?? this.topic,
     homework: homework ?? this.homework,
+    lessonType: lessonType,
+    mentorId: mentorId,
     entries: entries ?? this.entries,
     saving: saving ?? this.saving,
+  );
+
+  /// The draft with the lesson type set to [value]; `null` drops the change.
+  JournalDraft withLessonType(LessonType? value) => JournalDraft(
+    topic: topic,
+    homework: homework,
+    lessonType: value,
+    mentorId: mentorId,
+    entries: entries,
+    saving: saving,
+  );
+
+  /// The draft with the teacher set to [value]; `null` drops the change.
+  JournalDraft withMentorId(int? value) => JournalDraft(
+    topic: topic,
+    homework: homework,
+    lessonType: lessonType,
+    mentorId: value,
+    entries: entries,
+    saving: saving,
   );
 
   /// Adds [change] to what is already changed in the cell [entryId].
@@ -105,20 +138,24 @@ class JournalDraft {
   CommentCategory? categoryOf(JournalStudentEntry student) =>
       _editOf(student)?.category ?? student.category;
 
-  JournalLessonUpdate toUpdate() => JournalLessonUpdate(
-    topic: topic,
-    homework: homework,
-    entries: [
-      for (final entry in entries.entries)
-        if (!entry.value.isEmpty)
-          JournalEntryUpdate(
-            entryId: entry.key,
-            grade: entry.value.grade,
-            bonusPoints: entry.value.bonusPoints,
-            attendance: entry.value.attendance,
-            comment: entry.value.comment,
-            category: entry.value.category,
-          ),
-    ],
-  );
+  JournalLessonUpdate toUpdate({bool confirmMentorConflict = false}) =>
+      JournalLessonUpdate(
+        topic: topic,
+        homework: homework,
+        lessonType: lessonType,
+        mentorId: mentorId,
+        confirmMentorConflict: confirmMentorConflict,
+        entries: [
+          for (final entry in entries.entries)
+            if (!entry.value.isEmpty)
+              JournalEntryUpdate(
+                entryId: entry.key,
+                grade: entry.value.grade,
+                bonusPoints: entry.value.bonusPoints,
+                attendance: entry.value.attendance,
+                comment: entry.value.comment,
+                category: entry.value.category,
+              ),
+        ],
+      );
 }

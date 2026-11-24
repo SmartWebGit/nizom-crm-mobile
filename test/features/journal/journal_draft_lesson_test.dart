@@ -1,0 +1,150 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+
+import 'support/fake_journal_repository.dart';
+
+const _key = (groupId: 1, lessonId: 10);
+const _forbidden = ApiException(kind: ApiErrorKind.forbidden, statusCode: 403);
+
+void main() {
+  late FakeJournalRepository repo;
+  late ProviderContainer container;
+
+  setUp(() {
+    repo = FakeJournalRepository();
+    container = ProviderContainer(
+      overrides: [journalRepositoryProvider.overrideWithValue(repo)],
+    );
+    // Auto-dispose providers forget their state when nobody listens; the screen listens.
+    container
+      ..listen(journalDraftProvider(_key), (_, _) {})
+      ..listen(journalDayProvider(_key), (_, _) {}, onError: (_, _) {});
+    addTearDown(container.dispose);
+  });
+
+  final day = FakeJournalRepository().day;
+  final sharipov = day.students[0]; // cell, entry 100
+
+  JournalDraftNotifier notifier() =>
+      container.read(journalDraftProvider(_key).notifier);
+  JournalDraft draft() => container.read(journalDraftProvider(_key));
+
+  group('exam switch', () {
+    test('moving to the 0–100 scale resets the grades to 0', () {
+      notifier()
+        ..setEntryDetails(100, grade: 8)
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        );
+
+      expect(draft().gradeOf(sharipov), 0);
+      expect(draft().lessonType, LessonType.exam);
+    });
+
+    test('a switch without any grades only sets the type', () {
+      notifier().setLessonType(
+        LessonType.exam,
+        original: LessonType.regular,
+        students: day.students,
+      );
+
+      expect(draft().entries, isEmpty);
+      expect(draft().lessonType, LessonType.exam);
+    });
+
+    test('switching back to the lesson\'s own type drops the change', () {
+      notifier()
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        )
+        ..setLessonType(
+          LessonType.regular,
+          original: LessonType.regular,
+          students: day.students,
+        );
+
+      expect(draft().lessonType, isNull);
+      expect(draft().isDirty, isFalse);
+    });
+  });
+
+  group('teacher of the lesson', () {
+    test('another teacher is a change, the original one is not', () {
+      notifier().setMentor(5, original: 3);
+      expect(draft().mentorId, 5);
+      expect(draft().isDirty, isTrue);
+
+      notifier().setMentor(3, original: 3);
+      expect(draft().mentorId, isNull);
+      expect(draft().isDirty, isFalse);
+    });
+  });
+
+  group('save', () {
+    test('sends the type, the teacher and the conflict confirmation', () async {
+      await container.read(journalDayProvider(_key).future);
+      notifier()
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        )
+        ..setMentor(5, original: 3);
+
+      final saved = await notifier().save(confirmMentorConflict: true);
+
+      expect(saved, isTrue);
+      final update = repo.saved.single.$2;
+      expect(update.lessonType, LessonType.exam);
+      expect(update.mentorId, 5);
+      expect(update.confirmMentorConflict, isTrue);
+      expect(draft().isDirty, isFalse, reason: 'cleared after a save');
+    });
+
+    test('keeps the draft when the server refuses', () async {
+      notifier().setMentor(5, original: 3);
+      repo.saveError = _forbidden;
+
+      await expectLater(notifier().save(), throwsA(isA<ApiException>()));
+      expect(draft().mentorId, 5);
+      expect(draft().saving, isFalse);
+    });
+
+    test('returns false and sends nothing when nothing changed', () async {
+      expect(await notifier().save(), isFalse);
+      expect(repo.saved, isEmpty);
+    });
+  });
+
+  group('lessonOnDate', () {
+    test('finds the lesson of that calendar day, or none', () {
+      final lessons = [
+        sampleLesson(), // 2000-01-10, id 10
+        JournalLesson.fromJson({
+          'id': 11,
+          'lessonDate': '2000-01-12',
+          'dayOfWeek': 3,
+          'lessonType': 1,
+          'status': 0,
+          'canEdit': true,
+          'canSetHeld': true,
+        }),
+      ];
+
+      expect(lessonOnDate(lessons, DateTime(2000, 1, 12))?.id, 11);
+      expect(lessonOnDate(lessons, DateTime(2000, 1, 13)), isNull);
+    });
+  });
+}

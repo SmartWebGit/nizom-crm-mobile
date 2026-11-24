@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'journal_columns_header.dart';
 import 'journal_entry_sheet.dart';
 import 'journal_lesson_actions.dart';
+import 'journal_lesson_settings.dart';
 import 'journal_student_row.dart';
 import 'journal_summary.dart';
 import 'journal_topic_card.dart';
@@ -116,6 +117,10 @@ class JournalDayView extends ConsumerWidget {
           onHomeworkChanged: notifier.setHomework,
         ),
         const SizedBox(height: AppSpacing.s3),
+        if (editable) ...[
+          JournalLessonSettings(groupId: groupId, day: day),
+          const SizedBox(height: AppSpacing.s3),
+        ],
         JournalSummary(counts: counts),
         const SizedBox(height: AppSpacing.s3),
         JournalLessonActions(groupId: groupId, day: day),

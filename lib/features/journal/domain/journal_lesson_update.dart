@@ -1,6 +1,7 @@
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 
 import 'comment_category.dart';
+import 'lesson_type.dart';
 
 /// Changes to one student's cell: an element of `entries[]` in `PATCH /api/Journal/lesson/{id}/batch`,
 /// or the body of `PATCH /api/Journal/entry/{id}` for a single cell.
@@ -44,21 +45,49 @@ class JournalEntryUpdate {
   bool get isEmpty => toBody().isEmpty;
 }
 
-/// Body of `PATCH /api/Journal/lesson/{id}/batch`: the lesson's text fields and its changed cells.
-/// The lesson type and the mentor are not part of the day screen yet, so they are never sent.
+/// Body of `PATCH /api/Journal/lesson/{id}/batch`: the lesson's text, its type and teacher, and its
+/// changed cells, in one request.
 class JournalLessonUpdate {
-  const JournalLessonUpdate({this.topic, this.homework, this.entries = const []});
+  const JournalLessonUpdate({
+    this.topic,
+    this.homework,
+    this.lessonType,
+    this.mentorId,
+    this.confirmMentorConflict = false,
+    this.entries = const [],
+  });
 
   /// `null`: do not change; `''`: clear.
   final String? topic;
   final String? homework;
+
+  /// `null`: do not change. Every cell of the lesson gets the new scale with it.
+  final LessonType? lessonType;
+
+  /// `null`: do not change. Only staff may send it: the API answers 403 to a mentor.
+  final int? mentorId;
+
+  /// Set once the user has accepted that the new teacher teaches another group at the same time.
+  /// Without it the server refuses the change (409) and saves nothing.
+  final bool confirmMentorConflict;
+
   final List<JournalEntryUpdate> entries;
 
-  bool get isEmpty => topic == null && homework == null && entries.isEmpty;
+  bool get isEmpty =>
+      topic == null &&
+      homework == null &&
+      lessonType == null &&
+      mentorId == null &&
+      entries.isEmpty;
 
   Map<String, dynamic> toJson() => {
     'topic': ?topic,
     'homework': ?homework,
+    if (lessonType != null) 'lessonType': lessonType!.value,
+    if (mentorId != null) ...{
+      'mentorId': mentorId,
+      'confirmMentorConflict': confirmMentorConflict,
+    },
     if (entries.isNotEmpty) 'entries': [for (final e in entries) e.toJson()],
   };
 }

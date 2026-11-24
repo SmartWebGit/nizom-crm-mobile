@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
@@ -30,6 +31,7 @@ class FakeJournalRepository implements JournalRepository {
   Object? getError;
   Object? saveError;
   Object? heldError;
+  Object? createError;
 
   /// When set, `getMonths` waits for it (a slow network).
   Completer<void>? monthsGate;
@@ -43,6 +45,9 @@ class FakeJournalRepository implements JournalRepository {
   final List<(int, JournalLessonUpdate)> saved = [];
   final List<JournalEntryUpdate> savedEntries = [];
   final List<(int, bool)> heldCalls = [];
+  final List<(int, JournalLessonCreate)> created = [];
+  final List<(int, String?)> cancelled = [];
+  final List<(List<int>, bool)> heldBulkCalls = [];
 
   @override
   Future<List<JournalMonth>> getMonths(int groupId) async {
@@ -104,6 +109,25 @@ class FakeJournalRepository implements JournalRepository {
     final error = heldError;
     if (error != null) throw error;
     heldCalls.add((lessonId, isHeld));
+  }
+
+  @override
+  Future<void> createLesson(int groupId, JournalLessonCreate create) async {
+    final error = createError;
+    if (error != null) throw error;
+    created.add((groupId, create));
+  }
+
+  @override
+  Future<void> cancelLesson(int lessonId, {String? reason}) async {
+    cancelled.add((lessonId, reason));
+  }
+
+  @override
+  Future<void> setHeldBulk(List<int> lessonIds, {required bool isHeld}) async {
+    final error = heldError;
+    if (error != null) throw error;
+    heldBulkCalls.add((List.of(lessonIds), isHeld));
   }
 }
 

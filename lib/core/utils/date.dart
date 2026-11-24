@@ -65,6 +65,9 @@ String _formatYmd(DateTime date) {
   return '$y-$m-$d';
 }
 
+/// `YYYY-MM-DD` of a calendar day: the form the API takes for a date (no time, no zone).
+String formatApiDate(DateTime date) => _formatYmd(date);
+
 /// Today's `YYYY-MM-DD` in Dushanbe (UTC+5). The backend decides what is "past"
 /// by Dushanbe's calendar, not the phone's local clock.
 String dushanbeToday() {

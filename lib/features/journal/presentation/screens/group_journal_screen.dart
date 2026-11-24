@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_d
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_strip.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_body.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_tools.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_title.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_view_switch.dart';
@@ -99,6 +100,8 @@ class GroupJournalScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.s2),
               JournalMonthBar(groupId: groupId),
               if (isDay) ...[
+                JournalMonthTools(groupId: groupId),
+                const SizedBox(height: AppSpacing.s2),
                 JournalLessonStrip(groupId: groupId),
                 const SizedBox(height: AppSpacing.s3),
                 JournalDayBody(groupId: groupId),

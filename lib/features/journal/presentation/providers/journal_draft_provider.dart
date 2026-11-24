@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 
 import 'journal_day_provider.dart';
 import 'journal_lessons_provider.dart';
@@ -72,21 +73,53 @@ class JournalDraftNotifier
 
   void setHomework(String value) => state = state.copyWith(homework: value);
 
-  /// Sends the draft. Throws `ApiException` and keeps the draft when the server refuses, so
-  /// nothing the mentor typed is lost. On success the lesson is reloaded and the draft cleared.
-  Future<void> save() async {
+  /// The lesson type, as the exam switch sets it. Moving to a scale of another size (0–10 or
+  /// 0–100) resets the grades, as on the web: every cell with a grade gets 0 in the draft.
+  /// Picking the lesson's own type again drops the change.
+  void setLessonType(
+    LessonType next, {
+    required LessonType original,
+    required List<JournalStudentEntry> students,
+  }) {
+    final previous = state.lessonType ?? original;
+    var draft = state.withLessonType(next == original ? null : next);
+    if (next.maxGrade != previous.maxGrade) {
+      for (final student in students) {
+        final entryId = student.entryId;
+        if (entryId == null) continue;
+        final grade = draft.gradeOf(student);
+        if (grade == null || grade == 0) continue;
+        draft = draft.withEntry(entryId, const JournalEntryEdit(grade: 0));
+      }
+    }
+    state = draft;
+  }
+
+  /// The teacher of the lesson, picked by staff. The original teacher means "no change".
+  void setMentor(int mentorId, {required int? original}) =>
+      state = state.withMentorId(mentorId == original ? null : mentorId);
+
+  /// Sends the draft. Returns `false` when there was nothing to send. Throws `ApiException` and
+  /// keeps the draft when the server refuses, so nothing the mentor typed is lost; a clash of the
+  /// new teacher (409 `MENTOR_TIME_CONFLICT`) comes back the same way, and the caller asks the
+  /// user and calls again with [confirmMentorConflict]. On success the lesson is reloaded and the
+  /// draft cleared.
+  Future<bool> save({bool confirmMentorConflict = false}) async {
     final draft = state;
-    if (draft.saving || !draft.isDirty) return;
+    if (draft.saving || !draft.isDirty) return false;
     state = draft.copyWith(saving: true);
     try {
       await ref
           .read(journalRepositoryProvider)
-          .saveLesson(arg.lessonId, draft.toUpdate());
+          .saveLesson(
+            arg.lessonId,
+            draft.toUpdate(confirmMentorConflict: confirmMentorConflict),
+          );
     } on Object {
       if (!_disposed) state = state.copyWith(saving: false);
       rethrow;
     }
-    if (_disposed) return;
+    if (_disposed) return true;
 
     // Reload before dropping the draft, so the rows never flash their old values.
     try {
@@ -94,8 +127,9 @@ class JournalDraftNotifier
     } on Object {
       // Saved. A failed reload is shown by the day itself, with a retry.
     }
-    if (_disposed) return;
+    if (_disposed) return true;
     ref.invalidate(journalLessonsProvider);
     state = const JournalDraft();
+    return true;
   }
 }
