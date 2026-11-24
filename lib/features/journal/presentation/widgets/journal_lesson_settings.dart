@@ -49,8 +49,8 @@ class JournalLessonSettings extends ConsumerWidget {
         title: exam ? l10n.journalSwitchExamTitle : l10n.journalSwitchLessonTitle,
         message: l10n.journalSwitchScaleDesc(
           gradedCount,
-          current.maxGrade,
-          target.maxGrade,
+          current.maxGrade.toInt(),
+          target.maxGrade.toInt(),
         ),
         confirmLabel: l10n.journalSwitchAndReset,
       );
