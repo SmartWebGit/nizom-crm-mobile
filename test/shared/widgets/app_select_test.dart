@@ -77,6 +77,57 @@ void main() {
       expect(calls, [null]);
     });
 
+    testWidgets('labelAbove prints the label over the field, hint inside', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          AppSelect<int>(
+            label: 'Status',
+            hint: 'Pick one',
+            labelAbove: true,
+            options: _options,
+            value: null,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+
+      expect(find.text('Status'), findsOneWidget);
+      expect(find.text('Pick one'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Status')).dy,
+        lessThan(tester.getTopLeft(find.text('Pick one')).dy),
+      );
+    });
+
+    testWidgets('labelAbove still opens the sheet and reports the pick', (
+      tester,
+    ) async {
+      final calls = <int?>[];
+      await tester.pumpWidget(
+        _wrap(
+          AppSelect<int>(
+            label: 'Status',
+            labelAbove: true,
+            options: _options,
+            value: 1,
+            onChanged: calls.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Active'));
+      await tester.pumpAndSettle();
+      // The sheet is titled with the same label.
+      expect(find.text('Status'), findsNWidgets(2));
+
+      await tester.tap(find.text('Closed'));
+      await tester.pumpAndSettle();
+
+      expect(calls, [2]);
+    });
+
     testWidgets('does not open when disabled', (tester) async {
       await tester.pumpWidget(
         _wrap(

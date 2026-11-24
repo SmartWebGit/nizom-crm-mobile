@@ -8,7 +8,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
 /// Outlined text field. By default the label floats onto the border (the reference kit's field);
 /// with [labelAbove] it is printed above the field and [hint] is the placeholder inside. With
-/// [obscure] it gets a show/hide toggle.
+/// [obscure] it gets a show/hide toggle. One line by default; [minLines] / [maxLines] make a
+/// multiline field (a comment, a description) that grows with its text.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -29,7 +30,12 @@ class AppTextField extends StatefulWidget {
     this.autovalidateMode,
     this.focusNode,
     this.inputFormatters,
-  });
+    this.minLines,
+    this.maxLines = 1,
+  }) : assert(
+         !obscure || maxLines == 1,
+         'A hidden (password) field is always one line',
+       );
 
   final TextEditingController controller;
   final String label;
@@ -55,6 +61,13 @@ class AppTextField extends StatefulWidget {
   final AutovalidateMode? autovalidateMode;
   final FocusNode? focusNode;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Height of the field in lines when it is empty. `null`: [maxLines] decides (one line).
+  final int? minLines;
+
+  /// The field grows with its text up to this many lines, then scrolls inside. `null`: no limit.
+  /// A hidden (`obscure`) field is always one line.
+  final int? maxLines;
 
   @override
   AppTextFieldState createState() => AppTextFieldState();
@@ -132,6 +145,8 @@ class AppTextFieldState extends State<AppTextField> {
         autofillHints: widget.autofillHints,
         autovalidateMode: widget.autovalidateMode,
         inputFormatters: widget.inputFormatters,
+        minLines: widget.minLines,
+        maxLines: widget.maxLines,
         decoration: InputDecoration(
           labelText: widget.labelAbove ? null : widget.label,
           hintText: widget.hint,

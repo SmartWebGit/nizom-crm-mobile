@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 
 import 'app_field_decoration.dart';
 
@@ -24,6 +25,8 @@ class _Picked<T> {
 ///
 /// The widget holds no state: the caller keeps [value] and updates it in [onChanged].
 /// Pass [clearLabel] to add a first row that resets the value to `null` (usually the "All" filter).
+/// With [labelAbove] the label is printed above the field, like `AppTextField(labelAbove: true)`,
+/// and [hint] is the placeholder inside: use it in forms where every field has its label above.
 class AppSelect<T> extends StatelessWidget {
   const AppSelect({
     super.key,
@@ -35,6 +38,7 @@ class AppSelect<T> extends StatelessWidget {
     this.clearLabel,
     this.errorText,
     this.enabled = true,
+    this.labelAbove = false,
   });
 
   final String label;
@@ -47,6 +51,10 @@ class AppSelect<T> extends StatelessWidget {
   final String? clearLabel;
   final String? errorText;
   final bool enabled;
+
+  /// `true`: the label sits above the field and stays there; [hint] is the placeholder inside.
+  /// `false`: the label is inside and floats onto the border when a value is picked.
+  final bool labelAbove;
 
   String? get _selectedLabel {
     for (final option in options) {
@@ -78,14 +86,14 @@ class AppSelect<T> extends StatelessWidget {
         ? theme.colorScheme.onSurface
         : theme.colorScheme.onSurfaceVariant;
 
-    return InkWell(
+    final field = InkWell(
       borderRadius: AppRadius.mdBorder,
       onTap: enabled ? () => _open(context) : null,
       child: InputDecorator(
         isEmpty: selected == null,
         decoration: appFieldDecoration(
           context,
-          label: label,
+          label: labelAbove ? null : label,
           hint: hint,
           errorText: errorText,
           enabled: enabled,
@@ -99,6 +107,9 @@ class AppSelect<T> extends StatelessWidget {
         ),
       ),
     );
+
+    if (!labelAbove) return field;
+    return AppLabeledField(label: label, enabled: enabled, child: field);
   }
 }
 
