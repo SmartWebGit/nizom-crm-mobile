@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_counts.dart';
@@ -42,11 +41,12 @@ class JournalDayView extends ConsumerWidget {
       context,
       studentName: student.studentName,
       maxGrade: day.type.maxGrade,
-      gradeEnabled: draft.attendanceOf(student) != AttendanceStatus.absent,
+      attendance: draft.attendanceOf(student),
       grade: draft.gradeOf(student),
       bonusPoints: draft.bonusOf(student),
       comment: draft.commentOf(student),
       category: draft.categoryOf(student),
+      audit: student.attendance == null ? null : student.audit,
     );
     if (result == null) return;
 
@@ -57,6 +57,40 @@ class JournalDayView extends ConsumerWidget {
       comment: result.comment,
       category: result.category,
     );
+  }
+
+  /// The cell as text, for someone who cannot change it.
+  Future<void> _viewEntry(BuildContext context, JournalStudentEntry student) {
+    return JournalEntrySheet.show(
+      context,
+      studentName: student.studentName,
+      maxGrade: day.type.maxGrade,
+      attendance: student.attendance,
+      readOnly: true,
+      grade: student.grade,
+      bonusPoints: student.bonusPoints,
+      comment: student.comment,
+      category: student.category,
+      audit: student.attendance == null ? null : student.audit,
+    );
+  }
+
+  /// What a tap on the grade tile does. Like on the web, the editable cell opens once the student
+  /// is marked (an absent one can still get a comment). A cell that cannot be changed opens only
+  /// when there is a comment to read.
+  VoidCallback? _gradeTap(
+    BuildContext context, {
+    required bool editable,
+    required JournalStudentEntry student,
+    required JournalDraft draft,
+    required JournalDraftNotifier notifier,
+  }) {
+    if (!student.hasEntry) return null;
+    if (!editable) {
+      return student.comment == null ? null : () => _viewEntry(context, student);
+    }
+    if (draft.attendanceOf(student) == null) return null;
+    return () => _editEntry(context, student, draft, notifier);
   }
 
   @override
@@ -114,14 +148,14 @@ class JournalDayView extends ConsumerWidget {
               onAttendanceTap: editable && student.hasEntry
                   ? () => notifier.cycleAttendance(student)
                   : null,
-              // Like on the web: the cell opens once the student is marked (an absent one can
-              // still get a comment), and not before.
-              onGradeTap:
-                  editable &&
-                      student.hasEntry &&
-                      draft.attendanceOf(student) != null
-                  ? () => _editEntry(context, student, draft, notifier)
-                  : null,
+              hasComment: draft.commentOf(student) != null,
+              onGradeTap: _gradeTap(
+                context,
+                editable: editable,
+                student: student,
+                draft: draft,
+                notifier: notifier,
+              ),
             ),
           ],
         ],

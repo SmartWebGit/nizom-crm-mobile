@@ -13,6 +13,10 @@ String formatTjs(num value) {
   return '$sign$number TJS';
 }
 
+/// A grade or a sum of points: `8`, `7.5`. A whole number has no fraction.
+String formatScore(num value) =>
+    value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
+
 /// Formats phone numbers consistently (`+992 93 123 45 67`). Masked values (`+99********04`) stay intact.
 String formatPhone(String? raw) {
   if (raw == null) return '';

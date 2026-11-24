@@ -159,3 +159,14 @@ String formatDate(Object? value) {
   final month = date.month.toString().padLeft(2, '0');
   return '$day.$month.${date.year}';
 }
+
+/// `DD.MM.YYYY HH:mm` in Dushanbe time, or an em dash when the value is empty or not a date.
+/// A value with a zone or an offset (`...+05:00`, `...Z`) is moved to Dushanbe; one without is
+/// read as it stands.
+String formatDateTime(Object? value) {
+  final date = parseDate(value);
+  if (date == null) return '—';
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+  return '${formatDate(date)} $hour:$minute';
+}

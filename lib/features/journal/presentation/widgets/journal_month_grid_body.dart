@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+
+import 'journal_grid_legend.dart';
+import 'journal_grid_table.dart';
+import 'journal_month_skeleton.dart';
+
+/// One month of the journal: loads it and shows loading (skeleton), a failure with "Retry", "no
+/// lessons" (a month the server has none for is not an error), or the legend and the table.
+///
+/// A reload of the same month (after a cell was saved) keeps the table on screen; only another
+/// month starts from the skeleton.
+class JournalMonthGridBody extends ConsumerWidget {
+  const JournalMonthGridBody({
+    super.key,
+    required this.groupId,
+    required this.month,
+  });
+
+  final int groupId;
+  final JournalMonth month;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final key = (groupId: groupId, month: month);
+    final grid = ref.watch(journalGridProvider(key));
+
+    return grid.when(
+      skipLoadingOnReload: true,
+      loading: () => const JournalMonthSkeleton(),
+      error: (error, _) {
+        if (grid.isLoading) return const JournalMonthSkeleton();
+        return ErrorState(
+          message: errorMessage(l10n, error),
+          onRetry: () => ref.invalidate(journalGridProvider(key)),
+        );
+      },
+      data: (data) {
+        if (data == null || data.isEmpty) {
+          return EmptyState(
+            message: l10n.journalNoLessons,
+            icon: Icons.event_busy_outlined,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            JournalGridLegend(
+              hasExam: data.lessons.any(
+                (lesson) => lesson.type == LessonType.exam,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s3),
+            JournalGridTable(
+              key: ValueKey(month),
+              groupId: groupId,
+              month: key,
+              grid: data,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

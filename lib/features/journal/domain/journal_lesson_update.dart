@@ -2,7 +2,8 @@ import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 
 import 'comment_category.dart';
 
-/// Changes to one student's cell: an element of `entries[]` in `PATCH /api/Journal/lesson/{id}/batch`.
+/// Changes to one student's cell: an element of `entries[]` in `PATCH /api/Journal/lesson/{id}/batch`,
+/// or the body of `PATCH /api/Journal/entry/{id}` for a single cell.
 /// A `null` field is left out of the request, which the API reads as "do not change".
 class JournalEntryUpdate {
   const JournalEntryUpdate({
@@ -27,14 +28,20 @@ class JournalEntryUpdate {
   final String? comment;
   final CommentCategory? category;
 
-  Map<String, dynamic> toJson() => {
-    'entryId': entryId,
+  /// The cell's fields without its id: the body of `PATCH /api/Journal/entry/{entryId}`.
+  Map<String, dynamic> toBody() => {
     'grade': ?grade,
     'bonusPoints': ?bonusPoints,
     if (attendance != null) 'attendanceStatus': attendance!.value,
     if (comment != null && comment!.isNotEmpty) 'comment': comment,
     if (category != null) 'commentCategory': category!.value,
   };
+
+  /// An element of `entries[]` of the batch request.
+  Map<String, dynamic> toJson() => {'entryId': entryId, ...toBody()};
+
+  /// Nothing to send.
+  bool get isEmpty => toBody().isEmpty;
 }
 
 /// Body of `PATCH /api/Journal/lesson/{id}/batch`: the lesson's text fields and its changed cells.

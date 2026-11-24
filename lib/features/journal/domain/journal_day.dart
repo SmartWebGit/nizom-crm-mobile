@@ -1,6 +1,7 @@
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
 import 'comment_category.dart';
 import 'journal_lesson.dart';
@@ -18,6 +19,7 @@ class JournalStudentEntry {
     this.attendance,
     this.comment,
     this.category,
+    this.audit,
   });
 
   factory JournalStudentEntry.fromJson(Map<String, dynamic> json) =>
@@ -30,6 +32,7 @@ class JournalStudentEntry {
         attendance: AttendanceStatus.fromValue(json['attendanceStatus']),
         comment: journalText(json['comment']),
         category: CommentCategory.fromValue(json['commentCategory']),
+        audit: AuditStamp.tryParse(json['audit']),
       );
 
   /// Used only as a list key, never shown.
@@ -45,6 +48,9 @@ class JournalStudentEntry {
   final AttendanceStatus? attendance;
   final String? comment;
   final CommentCategory? category;
+
+  /// Who marked the cell last, and when; `null` for a student without a cell.
+  final AuditStamp? audit;
 
   bool get hasEntry => entryId != null;
 }

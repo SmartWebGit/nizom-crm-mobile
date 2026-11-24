@@ -308,5 +308,13 @@
   "lessonTypeRegular": "Regular lesson",
   "lessonTypeExam": "Exam",
   "lessonTypeTest": "Test",
-  "lessonTypePractice": "Practice"
+  "lessonTypePractice": "Practice",
+  "journalViewDay": "Day",
+  "journalViewMonth": "Month",
+  "journalTotal": "Total",
+  "journalEntryAttendance": "Attendance",
+  "journalEntrySave": "Save",
+  "journalEntryClose": "Close",
+  "auditUpdated": "Changed: {who}",
+  "auditSystem": "system"
 }

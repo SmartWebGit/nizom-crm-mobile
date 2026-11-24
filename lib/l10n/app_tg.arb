@@ -308,5 +308,13 @@
 	"lessonTypeRegular": "Дарси оддӣ",
 	"lessonTypeExam": "Имтиҳон",
 	"lessonTypeTest": "Тест",
-	"lessonTypePractice": "Амалия"
+	"lessonTypePractice": "Амалия",
+	"journalViewDay": "Рӯзона",
+	"journalViewMonth": "Моҳона",
+	"journalTotal": "Ҷамъ",
+	"journalEntryAttendance": "Ҳузур",
+	"journalEntrySave": "Захира кардан",
+	"journalEntryClose": "Пӯшидан",
+	"auditUpdated": "Тағйир дода шуд: {who}",
+	"auditSystem": "система"
 }

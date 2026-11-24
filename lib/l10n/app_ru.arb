@@ -522,5 +522,23 @@
 	"lessonTypeRegular": "Обычный урок",
 	"lessonTypeExam": "Экзамен",
 	"lessonTypeTest": "Тест",
-	"lessonTypePractice": "Практика"
+	"lessonTypePractice": "Практика",
+	"journalViewDay": "День",
+	"journalViewMonth": "Месяц",
+	"journalTotal": "Итого",
+	"journalEntryAttendance": "Посещаемость",
+	"journalEntrySave": "Сохранить",
+	"journalEntryClose": "Закрыть",
+	"@journalEntryClose": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
+	"auditUpdated": "Изменено: {who}",
+	"@auditUpdated": {
+		"placeholders": {
+			"who": {
+				"type": "String"
+			}
+		}
+	},
+	"auditSystem": "система"
 }

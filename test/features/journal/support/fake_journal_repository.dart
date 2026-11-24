@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 
 /// A journal repository that answers from memory and remembers what it was asked.
 /// A lesson date in the year 2000 is always "already started", whatever today is.
@@ -13,6 +14,7 @@ class FakeJournalRepository implements JournalRepository {
     List<JournalMonth>? months,
     List<JournalLesson>? lessons,
     JournalDay? day,
+    this.monthGrid,
   }) : months = months ?? const [JournalMonth(2000, 1)],
        lessons = lessons ?? const [],
        day = day ?? JournalDay.fromJson(sampleDayJson());
@@ -20,6 +22,9 @@ class FakeJournalRepository implements JournalRepository {
   List<JournalMonth> months;
   List<JournalLesson> lessons;
   JournalDay day;
+
+  /// What `getMonthGrid` answers; `null` is a month without lessons (the real API says 404).
+  JournalMonthGrid? monthGrid;
 
   /// Set to make the next calls fail; `null` to let them pass.
   Object? getError;
@@ -29,9 +34,14 @@ class FakeJournalRepository implements JournalRepository {
   /// When set, `getMonths` waits for it (a slow network).
   Completer<void>? monthsGate;
 
+  /// Same for `getMonthGrid`.
+  Completer<void>? gridGate;
+
   int monthsLoads = 0;
   int dayLoads = 0;
+  int gridLoads = 0;
   final List<(int, JournalLessonUpdate)> saved = [];
+  final List<JournalEntryUpdate> savedEntries = [];
   final List<(int, bool)> heldCalls = [];
 
   @override
@@ -60,6 +70,26 @@ class FakeJournalRepository implements JournalRepository {
     final error = getError;
     if (error != null) throw error;
     return day;
+  }
+
+  @override
+  Future<JournalMonthGrid?> getMonthGrid(
+    int groupId, {
+    required int year,
+    required int month,
+  }) async {
+    gridLoads++;
+    await gridGate?.future;
+    final error = getError;
+    if (error != null) throw error;
+    return monthGrid;
+  }
+
+  @override
+  Future<void> saveEntry(JournalEntryUpdate update) async {
+    final error = saveError;
+    if (error != null) throw error;
+    savedEntries.add(update);
   }
 
   @override
@@ -138,3 +168,82 @@ JournalLesson sampleLesson({bool canEdit = true, bool canSetHeld = true}) =>
       'canEdit': canEdit,
       'canSetHeld': canSetHeld,
     });
+
+/// A month of two lessons (a regular one, long past, and an exam) and three students.
+///
+/// Sharipov: present at lesson 10 with 8 + 2 bonus and a comment, nothing at lesson 11.
+/// Karimova: absent at lesson 10, nothing at lesson 11. Nazarov has no cells at all.
+Map<String, dynamic> sampleMonthJson({
+  bool canEdit = true,
+  String secondLessonDate = '2000-01-12',
+}) => {
+  'id': 5,
+  'groupName': 'FL-01',
+  'year': 2000,
+  'month': 1,
+  'lessons': [
+    {
+      'id': 10,
+      'lessonDate': '2000-01-10',
+      'dayOfWeek': 1,
+      'lessonType': 0,
+      'status': 1,
+      'canEdit': canEdit,
+      'canSetHeld': true,
+    },
+    {
+      'id': 11,
+      'lessonDate': secondLessonDate,
+      'dayOfWeek': 3,
+      'lessonType': 1,
+      'status': 0,
+      'canEdit': canEdit,
+      'canSetHeld': true,
+    },
+  ],
+  'progresses': [
+    {
+      'studentId': 1,
+      'studentName': 'Шарипов Рустам',
+      'monthlyTotalScores': 10,
+      'studentEntries': [
+        {
+          'id': 100,
+          'lessonId': 10,
+          'grade': 8,
+          'bonusPoints': 2,
+          'attendanceStatus': 0,
+          'comment': 'Молодец',
+          'commentCategory': 1,
+          'audit': sampleAuditJson(),
+        },
+        {'id': 102, 'lessonId': 11, 'grade': 0, 'attendanceStatus': null},
+      ],
+    },
+    {
+      'studentId': 2,
+      'studentName': 'Каримова Мадина',
+      'monthlyTotalScores': 0,
+      'studentEntries': [
+        {'id': 101, 'lessonId': 10, 'grade': 0, 'attendanceStatus': 1},
+        {'id': 103, 'lessonId': 11, 'grade': 0, 'attendanceStatus': null},
+      ],
+    },
+    {
+      'studentId': 3,
+      'studentName': 'Назаров Фарход',
+      'monthlyTotalScores': 0,
+      'studentEntries': <Map<String, Object?>>[],
+    },
+  ],
+};
+
+/// The `audit` block of `nizom-docs/api/audit.md`: Ali changed it on 27.10.2026 at 15:25 (Dushanbe).
+Map<String, Object?> sampleAuditJson() => {
+  'createdAt': '2026-10-27T09:00:00Z',
+  'createdBy': {'id': 3, 'name': 'Али Каримов'},
+  'createdBySource': 'User',
+  'updatedAt': '2026-10-27T10:25:00Z',
+  'updatedBy': {'id': 3, 'name': 'Али Каримов'},
+  'updatedBySource': 'User',
+};

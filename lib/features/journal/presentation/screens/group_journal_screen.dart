@@ -2,19 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_strip.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_bar.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_title.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_view_switch.dart';
 
-/// The journal of one group, day view: pick a month and a lesson, mark attendance, put grades,
-/// write the topic and the homework, save once. Opened above the tab bar (root navigator).
+/// The journal of one group. Two views, switched at the top:
+///  - the day: pick a month and a lesson, mark attendance, put grades, write the topic and the
+///    homework, save once;
+///  - the month: the whole month as a table; a cell is edited in a sheet and saved at once.
+/// Opened above the tab bar (root navigator).
 ///
 /// The student sees it too, read-only: what may be changed is decided by the lesson itself
 /// (`canEdit`), the role and the center's subscription (see `isJournalEditable`).
@@ -23,26 +31,42 @@ class GroupJournalScreen extends ConsumerWidget {
 
   final int groupId;
 
-  /// Pull to refresh: months, the lessons of the month and the lesson on screen. Unsaved changes
-  /// are not touched, they live in the draft.
+  /// Pull to refresh: months, the lessons of the month and what is on screen (the table, or the
+  /// lesson of the day). Unsaved changes are not touched, they live in the draft.
   Future<void> _refresh(WidgetRef ref) async {
+    final view = ref.read(journalNavProvider(groupId)).view;
+    final month = ref.read(journalActiveMonthProvider(groupId)).valueOrNull;
     final lesson = ref.read(journalActiveLessonProvider(groupId)).valueOrNull;
     ref.invalidate(journalMonthsProvider(groupId));
     ref.invalidate(journalLessonsProvider);
-    if (lesson == null) return;
+
     try {
-      final _ = await ref.refresh(
-        journalDayProvider((groupId: groupId, lessonId: lesson.id)).future,
-      );
+      if (view == JournalView.month) {
+        if (month == null) return;
+        final _ = await ref.refresh(
+          journalGridProvider((groupId: groupId, month: month)).future,
+        );
+      } else {
+        if (lesson == null) return;
+        final _ = await ref.refresh(
+          journalDayProvider((groupId: groupId, lessonId: lesson.id)).future,
+        );
+      }
     } on Object {
-      // The day shows its own error with "Retry"; the pull gesture just ends.
+      // The screen shows its own error with "Retry"; the pull gesture just ends.
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(
+      journalNavProvider(groupId).select((state) => state.view),
+    );
+    final isDay = view == JournalView.day;
     final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+    // Only the day keeps unsaved changes; the month table saves a cell at once.
     final hasUnsaved =
+        isDay &&
         lesson != null &&
         ref.watch(
           journalDraftProvider(
@@ -71,14 +95,21 @@ class GroupJournalScreen extends ConsumerWidget {
               AppSpacing.s5,
             ),
             children: [
+              JournalViewSwitch(groupId: groupId),
+              const SizedBox(height: AppSpacing.s2),
               JournalMonthBar(groupId: groupId),
-              JournalLessonStrip(groupId: groupId),
-              const SizedBox(height: AppSpacing.s3),
-              JournalDayBody(groupId: groupId),
+              if (isDay) ...[
+                JournalLessonStrip(groupId: groupId),
+                const SizedBox(height: AppSpacing.s3),
+                JournalDayBody(groupId: groupId),
+              ] else ...[
+                const SizedBox(height: AppSpacing.s2),
+                JournalMonthBody(groupId: groupId),
+              ],
             ],
           ),
         ),
-        bottomNavigationBar: JournalSaveBar(groupId: groupId),
+        bottomNavigationBar: isDay ? JournalSaveBar(groupId: groupId) : null,
       ),
     );
   }
