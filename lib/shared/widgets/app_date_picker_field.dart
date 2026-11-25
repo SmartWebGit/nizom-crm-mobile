@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_picker_field.dart';
 
+import 'app_month_calendar.dart';
 import 'app_sheet.dart';
 
 /// Field that picks one calendar day. Shows it as `DD.MM.YYYY`; on tap a month calendar slides up
@@ -117,11 +118,13 @@ class _CalendarSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(title, style: Theme.of(context).textTheme.titleMedium),
-            CalendarDatePicker(
-              initialDate: initial,
-              firstDate: first,
-              lastDate: last,
-              onDateChanged: (day) => Navigator.of(context).pop(day),
+            const SizedBox(height: AppSpacing.s2),
+            AppMonthCalendar(
+              initial: initial,
+              first: first,
+              last: last,
+              selected: initial,
+              onPicked: (day) => Navigator.of(context).pop(day),
             ),
           ],
         ),

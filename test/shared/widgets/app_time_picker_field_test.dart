@@ -96,4 +96,19 @@ void main() {
 
     expect(calls, 0);
   });
+
+  testWidgets('an empty time shows the hint, not an empty box', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        AppTimePickerField(
+          label: 'Начало',
+          value: null,
+          hint: 'Выберите время',
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    expect(find.text('Выберите время'), findsOneWidget);
+  });
 }

@@ -429,6 +429,7 @@
 		"description": "New string, not on the web. Tajik needs review."
 	},
 	"journalTopicHint": "Введите тему урока",
+	"journalPickTime": "Выберите время",
 	"journalHomework": "Домашнее задание",
 	"journalHomeworkHint": "Введите домашнее задание",
 	"journalTeacher": "Учитель: {name}",

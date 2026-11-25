@@ -185,6 +185,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                   Expanded(
                     child: AppTimePickerField(
                       label: l10n.journalLessonStart,
+                      hint: l10n.journalPickTime,
                       value: _start,
                       onChanged: (time) => setState(() => _start = time),
                     ),
@@ -193,6 +194,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                   Expanded(
                     child: AppTimePickerField(
                       label: l10n.journalLessonEnd,
+                      hint: l10n.journalPickTime,
                       value: _end,
                       errorText: _endBeforeStart
                           ? l10n.journalEndBeforeStart

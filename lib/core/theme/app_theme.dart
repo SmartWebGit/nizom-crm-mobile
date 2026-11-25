@@ -202,44 +202,6 @@ abstract final class AppTheme {
           AppSpacing.s5,
         ),
       ),
-      // The month calendar of `AppDatePickerField` (it sits in a bottom sheet). The picked day is
-      // a `primaryFill` circle with white digits: white on the dark-theme `primary` is too faint.
-      datePickerTheme: DatePickerThemeData(
-        backgroundColor: scheme.surfaceContainer,
-        surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlBorder),
-        dayStyle: AppTypography.textTheme.bodyLarge,
-        dayBackgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? colors.primaryFill : null,
-        ),
-        dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return scheme.onPrimary;
-          if (states.contains(WidgetState.disabled)) {
-            return scheme.onSurfaceVariant.withValues(alpha: 0.5);
-          }
-          return scheme.onSurface;
-        }),
-        todayForegroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? scheme.onPrimary
-              : colors.primaryText,
-        ),
-        todayBackgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? colors.primaryFill : null,
-        ),
-        todayBorder: BorderSide(color: colors.primaryText),
-        yearForegroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? scheme.onPrimary
-              : scheme.onSurface,
-        ),
-        yearBackgroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? colors.primaryFill : null,
-        ),
-      ),
       // Content and icon come from `AppSnackBar` (success, error, info).
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
