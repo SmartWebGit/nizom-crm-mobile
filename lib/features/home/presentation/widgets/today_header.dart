@@ -6,11 +6,13 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// Top of "Today": avatar, name (18/800) and role, as on the canvas.
+/// Top of "Today": avatar, name (18/800) and role, and on the right whatever [trailing] is (the
+/// bell), as on the canvas.
 class TodayHeader extends StatelessWidget {
-  const TodayHeader({super.key, required this.user});
+  const TodayHeader({super.key, required this.user, this.trailing});
 
   final AuthUser user;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,7 @@ class TodayHeader extends StatelessWidget {
             ],
           ),
         ),
+        ?trailing,
       ],
     );
   }

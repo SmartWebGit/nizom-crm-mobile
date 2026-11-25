@@ -21,6 +21,9 @@ abstract final class AppRoutes {
   static const profileSchedule = '/profile/schedule';
   static const mySalary = '/my-salary';
 
+  /// The mentor's notifications (the bell on "Today").
+  static const notifications = '/notifications';
+
   /// Living UI kit, debug builds only (long press on the version in Settings).
   static const uiKit = '/ui-kit';
 

@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/providers/mentor_today_provider.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
@@ -19,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 import 'today_attention_row.dart';
+import 'today_bell.dart';
 import 'today_counters.dart';
 import 'today_header.dart';
 import 'today_hero_card.dart';
@@ -41,7 +43,9 @@ class MentorTodayView extends ConsumerWidget {
     final today = ref.watch(mentorTodayProvider);
 
     Future<void> refresh() async {
-      ref.invalidate(mentorDashboardProvider);
+      ref
+        ..invalidate(mentorDashboardProvider)
+        ..invalidate(unreadNotificationsCountProvider);
       await ref.read(mentorTodayProvider.future);
     }
 
@@ -63,7 +67,7 @@ class MentorTodayView extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: context.screenPadding,
         children: [
-          TodayHeader(user: user),
+          TodayHeader(user: user, trailing: const TodayBell()),
           const SizedBox(height: AppSpacing.s3),
           ...body,
         ],

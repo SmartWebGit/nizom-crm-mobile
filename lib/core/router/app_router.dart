@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_sc
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
 
@@ -126,6 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const NotificationsScreen(),
       ),
       if (kDebugMode)
         GoRoute(

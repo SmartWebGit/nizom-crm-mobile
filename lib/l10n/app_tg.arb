@@ -386,5 +386,11 @@
 	"salaryPaidForYear": "Пардохт дар соли {year}",
 	"salaryMonthsLabel": "Моҳҳо",
 	"salaryAppearsHint": "Моҳ пас аз тасдиқи филиал дар ин ҷо пайдо мешавад",
-	"salaryPaidOn": "Пардохт шуд {date}"
+	"salaryPaidOn": "Пардохт шуд {date}",
+	"notificationsTitle": "Огоҳиномаҳо",
+	"notificationsReadAll": "Ҳамаро хондан",
+	"notificationsTabAll": "Ҳама",
+	"notificationsTabUnread": "Хонданашуда",
+	"notificationsEmpty": "Ҳоло огоҳинома нест",
+	"notificationsEmptyUnread": "Ҳама хонда шуд"
 }

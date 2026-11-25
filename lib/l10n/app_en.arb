@@ -386,5 +386,11 @@
 	"salaryPaidForYear": "Paid in {year}",
 	"salaryMonthsLabel": "Months",
 	"salaryAppearsHint": "A month appears here once the branch approves it",
-	"salaryPaidOn": "Paid {date}"
+	"salaryPaidOn": "Paid {date}",
+	"notificationsTitle": "Notifications",
+	"notificationsReadAll": "Read all",
+	"notificationsTabAll": "All",
+	"notificationsTabUnread": "Unread",
+	"notificationsEmpty": "No notifications yet",
+	"notificationsEmptyUnread": "All caught up"
 }

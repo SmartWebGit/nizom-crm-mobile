@@ -663,5 +663,17 @@
 	"salaryAppearsHint": "Месяц появится здесь, когда филиал его утвердит",
 	"@salaryAppearsHint": {"description": "Mentor salary (2026-11-25). Tajik needs review."},
 	"salaryPaidOn": "Выплачено {date}",
-	"@salaryPaidOn": {"description": "Mentor salary (2026-11-25). Tajik needs review.", "placeholders": {"date": {"type": "String"}}}
+	"@salaryPaidOn": {"description": "Mentor salary (2026-11-25). Tajik needs review.", "placeholders": {"date": {"type": "String"}}},
+	"notificationsTitle": "Уведомления",
+	"@notificationsTitle": {"description": "Mentor notifications (2026-11-25). Tajik needs review."},
+	"notificationsReadAll": "Прочитать все",
+	"@notificationsReadAll": {"description": "Mentor notifications (2026-11-25). Tajik needs review."},
+	"notificationsTabAll": "Все",
+	"@notificationsTabAll": {"description": "Mentor notifications (2026-11-25). Tajik needs review."},
+	"notificationsTabUnread": "Непрочитанные",
+	"@notificationsTabUnread": {"description": "Mentor notifications (2026-11-25). Tajik needs review."},
+	"notificationsEmpty": "Уведомлений пока нет",
+	"@notificationsEmpty": {"description": "Mentor notifications (2026-11-25). Tajik needs review."},
+	"notificationsEmptyUnread": "Всё прочитано",
+	"@notificationsEmptyUnread": {"description": "Mentor notifications (2026-11-25). Tajik needs review."}
 }
