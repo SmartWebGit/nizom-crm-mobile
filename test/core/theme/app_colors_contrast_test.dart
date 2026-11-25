@@ -26,30 +26,78 @@ void main() {
       final colors = theme.extension<AppColors>()!;
       const aa = 4.5;
 
-      test('status text on its tinted badge background (over the card)', () {
-        final pairs = {
-          'success': (colors.successText, colors.success),
-          'warning': (colors.warningText, colors.warning),
-          'error': (colors.errorText, scheme.error),
-          'neutral': (colors.neutralText, colors.neutral),
-          'info': (colors.primaryText, scheme.primary),
-          'male': (colors.primaryText, scheme.primary),
-          'female': (colors.femaleText, colors.female),
-        };
-        for (final MapEntry(key: name, value: (text, base)) in pairs.entries) {
-          final background = _over(
-            colors.tinted(base),
-            scheme.surfaceContainer,
-          );
+      test('badge text on its soft plate (all tones) and the female badge', () {
+        for (final tone in AppTone.values) {
+          final soft = colors.soft(tone);
           expect(
-            _contrast(text, background),
+            _contrast(soft.foreground, soft.background),
             greaterThanOrEqualTo(aa),
-            reason: '$name badge text',
+            reason: '$tone badge',
+          );
+        }
+        final female = _over(colors.tinted(colors.female), colors.card);
+        expect(_contrast(colors.femaleText, female), greaterThanOrEqualTo(aa));
+      });
+
+      test('initials on every avatar pair', () {
+        for (final pair in colors.avatars) {
+          expect(
+            _contrast(pair.foreground, pair.background),
+            greaterThanOrEqualTo(aa),
           );
         }
       });
 
-      test('snack bar: text and action on the plate, icons at least 3:1', () {
+      test('text and icons on the button faces', () {
+        for (final face in [
+          colors.primaryFill,
+          colors.successFill,
+          colors.errorFill,
+          colors.neutral,
+        ]) {
+          expect(_contrast(colors.onSuccess, face), greaterThanOrEqualTo(aa));
+        }
+        expect(
+          _contrast(colors.onWarning, colors.warningFill),
+          greaterThanOrEqualTo(aa),
+        );
+        expect(
+          _contrast(scheme.onSurface, colors.secondaryFill),
+          greaterThanOrEqualTo(aa),
+        );
+      });
+
+      test('row states: title on every tile face', () {
+        for (final state in TileState.values) {
+          final tile = colors.tile(state);
+          expect(
+            _contrast(tile.text ?? scheme.onSurface, tile.fill),
+            greaterThanOrEqualTo(aa),
+            reason: '$state row',
+          );
+        }
+        expect(
+          _contrast(colors.warningText, colors.attentionFill),
+          greaterThanOrEqualTo(aa),
+        );
+        expect(
+          _contrast(colors.errorText, colors.fieldErrorFill),
+          greaterThanOrEqualTo(aa),
+        );
+      });
+
+      test('status icons and bars on the card at least 3:1', () {
+        for (final icon in [
+          colors.success,
+          colors.warning,
+          scheme.error,
+          colors.neutral,
+        ]) {
+          expect(_contrast(icon, colors.card), greaterThanOrEqualTo(3.0));
+        }
+      });
+
+      test('toast: text and action on the plate, icons at least 3:1', () {
         final plate = scheme.inverseSurface;
         expect(
           _contrast(scheme.onInverseSurface, plate),
@@ -59,7 +107,12 @@ void main() {
           _contrast(scheme.inversePrimary, plate),
           greaterThanOrEqualTo(aa),
         );
-        for (final icon in [colors.snackSuccess, colors.snackError]) {
+        for (final icon in [
+          colors.snackSuccess,
+          colors.snackError,
+          colors.snackWarning,
+          colors.snackInfo,
+        ]) {
           expect(_contrast(icon, plate), greaterThanOrEqualTo(3.0));
         }
       });
@@ -94,6 +147,7 @@ void main() {
             scheme.surface,
             scheme.surfaceContainer,
             colors.muted,
+            colors.track,
           ]) {
             expect(
               _contrast(scheme.onSurfaceVariant, background),
@@ -103,27 +157,13 @@ void main() {
         },
       );
 
-      test('white text on the button fills', () {
-        expect(
-          _contrast(scheme.onPrimary, colors.primaryFill),
-          greaterThanOrEqualTo(aa),
-        );
-        expect(
-          _contrast(Colors.white, colors.errorFill),
-          greaterThanOrEqualTo(aa),
-        );
-      });
-
       test('accent text on the screen and on the soft plate', () {
         expect(
           _contrast(colors.primaryText, scheme.surface),
           greaterThanOrEqualTo(aa),
         );
         expect(
-          _contrast(
-            colors.primaryText,
-            _over(colors.primarySoft, scheme.surfaceContainer),
-          ),
+          _contrast(colors.primaryText, colors.primarySoft),
           greaterThanOrEqualTo(aa),
         );
       });

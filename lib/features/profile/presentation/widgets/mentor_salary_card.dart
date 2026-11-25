@@ -23,8 +23,8 @@ class MentorSalaryCard extends StatelessWidget {
 
   (String, StatusTone) _statusBadge(AppLocalizations l10n, int status) {
     return switch (status) {
-      1 => (l10n.salaryStatusCalculated, StatusTone.info),
-      2 => (l10n.salaryStatusApproved, StatusTone.warning),
+      1 => (l10n.salaryStatusCalculated, StatusTone.neutral),
+      2 => (l10n.salaryStatusApproved, StatusTone.info),
       3 => (l10n.salaryStatusPaid, StatusTone.success),
       _ => (l10n.salaryStatusDraft, StatusTone.neutral),
     };

@@ -224,7 +224,7 @@ class _UpdateProfilePictureSheetState
               const SizedBox(height: AppSpacing.s2),
               AppButton(
                 label: l10n.cancel,
-                variant: AppButtonVariant.tonal,
+                variant: AppButtonVariant.outline,
                 onPressed: _submitting
                     ? null
                     : () => setState(() {

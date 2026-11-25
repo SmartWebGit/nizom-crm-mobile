@@ -861,7 +861,7 @@ void main() {
         await tester.tap(find.text(_l10n.logout));
         await tester.pumpAndSettle();
         expect(find.text(_l10n.logoutConfirm), findsOneWidget);
-        await tester.tap(find.widgetWithText(FilledButton, _l10n.logout));
+        await tester.tap(find.widgetWithText(AppButton, _l10n.logout));
         await tester.pumpAndSettle();
         expect(auth.logouts, 1);
       },
@@ -1025,7 +1025,7 @@ void main() {
         await tester.ensureVisible(find.text(_l10n.logout));
         await tester.tap(find.text(_l10n.logout));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, _l10n.logout));
+        await tester.tap(find.widgetWithText(AppButton, _l10n.logout));
         await tester.pumpAndSettle();
 
         expect(auth.logouts, 1);
@@ -1143,7 +1143,12 @@ void main() {
           300,
           scrollable: scrollable,
         );
-        await tester.ensureVisible(find.text(_l10n.mentorWeeklySchedule));
+        // Bring the row to the middle: at the very top it sits under the fixed profile header.
+        await Scrollable.ensureVisible(
+          tester.element(find.text(_l10n.mentorWeeklySchedule)),
+          alignment: 0.5,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text(_l10n.mentorWeeklySchedule));
         await tester.pumpAndSettle();
 

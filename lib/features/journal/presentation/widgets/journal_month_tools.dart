@@ -37,7 +37,7 @@ class JournalMonthTools extends ConsumerWidget {
         AppButton(
           label: l10n.journalAddLessonButton,
           icon: Icons.add,
-          variant: AppButtonVariant.tonal,
+          variant: AppButtonVariant.outline,
           size: AppButtonSize.small,
           expanded: false,
           onPressed: () =>
@@ -47,7 +47,7 @@ class JournalMonthTools extends ConsumerWidget {
           AppButton(
             label: l10n.journalMarkHeldButton,
             icon: Icons.done_all,
-            variant: AppButtonVariant.tonal,
+            variant: AppButtonVariant.outline,
             size: AppButtonSize.small,
             expanded: false,
             onPressed: () =>

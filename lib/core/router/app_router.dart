@@ -96,6 +96,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(
+            path: AppRoutes.mySalary,
+            pageBuilder: (_, state) =>
+                tabPage(state, const MentorSalaryScreen()),
+          ),
+          GoRoute(
             path: AppRoutes.students,
             pageBuilder: (_, state) => tabPage(
               state,
@@ -119,11 +124,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
-      ),
-      GoRoute(
-        path: AppRoutes.mySalary,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const MentorSalaryScreen(),
       ),
       GoRoute(
         path: '/settings',

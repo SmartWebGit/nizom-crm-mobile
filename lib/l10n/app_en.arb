@@ -356,5 +356,12 @@
   "journalMarkHeldDesc": "Mark the lessons that have already taken place. Teacher pay is counted from these marks.",
   "journalMarkHeldSubmit": "Mark as held ({count})",
   "journalMarkHeldEmpty": "All lessons of the month are already marked or have not taken place yet",
-  "journalHeldBulkDone": "Lessons marked as held: {count}"
+  "journalHeldBulkDone": "Lessons marked as held: {count}",
+	"stepperDecrease": "Less",
+	"stepperIncrease": "More",
+	"navToday": "Today",
+	"navSalary": "Salary",
+	"actionBack": "Back",
+	"actionClose": "Close",
+	"navSwipeHint": "Swipe to switch sections"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/otp_code_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
@@ -167,7 +168,7 @@ void main() {
             .color;
       }
 
-      final error = AppTheme.light.colorScheme.error;
+      final error = AppColors.light.fieldErrorBorder;
       expect(await frameColor(hasError: true), error);
       expect(await frameColor(hasError: false), isNot(error));
     });

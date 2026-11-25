@@ -1,11 +1,49 @@
 import 'package:flutter/material.dart';
 
-/// Durations and curves of all UI motion. Only shared components animate; screens never do.
+/// Durations and curves of all UI motion (DESIGN.md, "Движение и вибро"). Only shared components
+/// animate; screens never do.
 abstract final class AppMotion {
   static const Duration fast = Duration(milliseconds: 100);
   static const Duration base = Duration(milliseconds: 200);
   static const Duration slow = Duration(milliseconds: 300);
   static const Curve curve = Curves.easeOutCubic;
+
+  /// A button goes down onto its edge (3 px) and back.
+  static const Duration press = Duration(milliseconds: 70);
+
+  /// A row or a journal key goes down onto its edge (2 px) and back.
+  static const Duration pressTile = Duration(milliseconds: 60);
+
+  /// Pressing: ease-out, like a key that stops at the bottom.
+  static const Curve pressCurve = Curves.easeOut;
+
+  /// A bottom sheet slides up.
+  static const Duration sheet = Duration(milliseconds: 260);
+  static const Curve sheetCurve = Cubic(0.22, 1, 0.36, 1);
+
+  /// A dialog, popover or menu grows from [popFrom] with a slight overshoot (at most 1.08).
+  static const Duration pop = Duration(milliseconds: 200);
+  static const Curve popCurve = Cubic(0.2, 0.9, 0.3, 1.08);
+  static const double popFrom = 0.92;
+
+  /// A toast rises [toastShift] dp while fading in, stays, then fades out; 2 s in total.
+  static const Duration toastIn = Duration(milliseconds: 220);
+  static const Duration toastOut = Duration(milliseconds: 330);
+  static const Duration toastHold = Duration(milliseconds: 1450);
+  static const double toastShift = 8;
+
+  /// A tap older than this no longer says where the person is looking: the toast goes to the
+  /// bottom instead of above the finger.
+  static const Duration toastTapFresh = Duration(seconds: 4);
+
+  /// The "not accepted" shake: ±[shakeShift] dp.
+  static const Duration shake = Duration(milliseconds: 260);
+  static const double shakeShift = 5;
+
+  /// Switch: the knob moves with a small overshoot, the track changes color.
+  static const Duration knob = Duration(milliseconds: 220);
+  static const Curve knobCurve = Cubic(0.2, 0.9, 0.3, 1.1);
+  static const Duration track = Duration(milliseconds: 180);
 
   /// Switching bottom-bar tabs: a bit longer than [base], so the cross-fade reads as one move.
   static const Duration tab = Duration(milliseconds: 250);
@@ -31,7 +69,7 @@ abstract final class AppMotion {
   /// How far (dp) an entering row travels up while it fades in.
   static const double enterShift = 12;
 
-  /// Scale of a pressed button or tappable tile.
+  /// Scale of a pressed tile that has no edge (a plain tappable area).
   static const double pressedScale = 0.97;
 
   /// The user turned animations off in system settings.

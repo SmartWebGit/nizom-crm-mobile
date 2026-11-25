@@ -356,5 +356,12 @@
 	"journalMarkHeldDesc": "Дарсҳои аллакай гузаштаро қайд кунед. Музди омӯзгор аз рӯи ин қайдҳо ҳисоб мешавад.",
 	"journalMarkHeldSubmit": "Гузаронидашуда қайд кардан ({count})",
 	"journalMarkHeldEmpty": "Ҳамаи дарсҳои моҳ аллакай қайд шудаанд ё ҳанӯз нагузаштаанд",
-	"journalHeldBulkDone": "Дарсҳои қайд шуда: {count}"
+	"journalHeldBulkDone": "Дарсҳои қайд шуда: {count}",
+	"stepperDecrease": "Камтар",
+	"stepperIncrease": "Бештар",
+	"navToday": "Имрӯз",
+	"navSalary": "Музд",
+	"actionBack": "Бозгашт",
+	"actionClose": "Пӯшидан",
+	"navSwipeHint": "Бахшҳоро бо ангушт иваз кардан мумкин аст"
 }

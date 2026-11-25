@@ -603,5 +603,19 @@
 	"journalMarkHeldEmpty": "Все уроки месяца уже отмечены или ещё не прошли",
 	"@journalMarkHeldEmpty": {"description": "New string, not on the web. Tajik needs review."},
 	"journalHeldBulkDone": "Отмечено уроков: {count}",
-	"@journalHeldBulkDone": {"description": "New string, not on the web. Tajik needs review.", "placeholders": {"count": {"type": "int"}}}
+	"@journalHeldBulkDone": {"description": "New string, not on the web. Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
+	"stepperDecrease": "Меньше",
+	"@stepperDecrease": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"stepperIncrease": "Больше",
+	"@stepperIncrease": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"navToday": "Сегодня",
+	"@navToday": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"navSalary": "Зарплата",
+	"@navSalary": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"actionBack": "Назад",
+	"@actionBack": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"actionClose": "Закрыть",
+	"@actionClose": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"navSwipeHint": "Разделы можно листать свайпом",
+	"@navSwipeHint": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."}
 }

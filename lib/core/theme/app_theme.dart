@@ -7,41 +7,41 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'reduced_motion_page_transitions.dart';
 
-/// Light and dark themes of the new design (DESIGN.md). Screens never use raw colors: they read
+/// Light and dark themes of the tactile UI kit (DESIGN.md). Screens never use raw colors: they read
 /// `Theme.of(context).colorScheme` and `context.appColors`.
 ///
-/// Where the design departs from the web palette (and why) is listed in DESIGN.md: the font is
-/// Onest, secondary text is darker in light mode, the dark-mode button fill is `#2563EB`.
+/// Where the design departs from the canvas (and why) is listed in DESIGN.md: the font is Onest
+/// (Manrope has no Tajik letters), the green fill is darker and amber carries dark icons (contrast).
 abstract final class AppTheme {
   static final ThemeData light = _build(_lightScheme, AppColors.light);
   static final ThemeData dark = _build(_darkScheme, AppColors.dark);
 
   static const ColorScheme _lightScheme = ColorScheme(
     brightness: Brightness.light,
-    primary: Color(0xFF2859B1),
+    primary: Color(0xFF2563EB),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFDCE6F9),
-    onPrimaryContainer: Color(0xFF2859B1),
-    secondary: Color(0xFF2859B1),
+    primaryContainer: Color(0xFFEAF1FF),
+    onPrimaryContainer: Color(0xFF1E4BB8),
+    secondary: Color(0xFF2563EB),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFDCE6F9),
-    onSecondaryContainer: Color(0xFF2859B1),
-    error: Color(0xFFEF4444),
+    secondaryContainer: Color(0xFFEAF1FF),
+    onSecondaryContainer: Color(0xFF1E4BB8),
+    error: Color(0xFFDC2626),
     onError: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
+    // The screen is grey-blue, cards are white: a card stands out by its face and border.
+    surface: Color(0xFFF2F5FA),
     onSurface: Color(0xFF0F172A),
-    // Darker than the web's #64748B: that one gives 4.34:1 on the muted background, AA needs 4.5.
-    onSurfaceVariant: Color(0xFF5E6E84),
+    onSurfaceVariant: Color(0xFF5B6B82),
     surfaceContainerLowest: Color(0xFFFFFFFF),
     surfaceContainerLow: Color(0xFFFFFFFF),
     surfaceContainer: Color(0xFFFFFFFF),
-    surfaceContainerHigh: Color(0xFFF1F5F9),
-    surfaceContainerHighest: Color(0xFFF1F5F9),
-    outline: Color(0xFFD1D7DF),
-    outlineVariant: Color(0xFFE2E8F0),
-    // Snack bars and tooltips: a dark slate plate in both themes (DESIGN.md, "Уведомления").
-    inverseSurface: Color(0xFF1E293B),
-    onInverseSurface: Color(0xFFF8FAFC),
+    surfaceContainerHigh: Color(0xFFF2F5FA),
+    surfaceContainerHighest: Color(0xFFE8ECF2),
+    outline: Color(0xFFC9D3E1),
+    outlineVariant: Color(0xFFE1E7F0),
+    // Toasts: a dark slate plate (DESIGN.md, "Компоненты").
+    inverseSurface: Color(0xFF0F172A),
+    onInverseSurface: Color(0xFFFFFFFF),
     inversePrimary: Color(0xFF93C5FD),
     // Dims the screen under a dialog or sheet: slate, not pure black.
     scrim: Color(0x730F172A),
@@ -51,36 +51,42 @@ abstract final class AppTheme {
     brightness: Brightness.dark,
     primary: Color(0xFF3B82F6),
     onPrimary: Color(0xFFFFFFFF),
-    // `primary` at 18% over the card color. The old value (#1E293B) was the card color itself, so
-    // a selected item disappeared in dark mode.
-    primaryContainer: Color(0xFF23395D),
-    onPrimaryContainer: Color(0xFF60A5FA),
+    primaryContainer: Color(0xFF1E2F55),
+    onPrimaryContainer: Color(0xFF93C5FD),
     secondary: Color(0xFF3B82F6),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFF23395D),
-    onSecondaryContainer: Color(0xFF60A5FA),
+    secondaryContainer: Color(0xFF1E2F55),
+    onSecondaryContainer: Color(0xFF93C5FD),
     error: Color(0xFFEF4444),
     onError: Color(0xFFFFFFFF),
-    surface: Color(0xFF0F172A),
-    onSurface: Color(0xFFF8FAFC),
-    onSurfaceVariant: Color(0xFF94A3B8),
-    surfaceContainerLowest: Color(0xFF0F172A),
-    surfaceContainerLow: Color(0xFF1E293B),
-    surfaceContainer: Color(0xFF1E293B),
-    surfaceContainerHigh: Color(0xFF1E293B),
-    surfaceContainerHighest: Color(0xFF1E293B),
-    // Field and chip border; #334155 almost merged with the screen background.
-    outline: Color(0xFF475569),
-    outlineVariant: Color(0xFF334155),
-    // One step lighter than the card, so the snack bar stands out on the dark screen.
+    surface: Color(0xFF0E1626),
+    onSurface: Color(0xFFEEF2F8),
+    onSurfaceVariant: Color(0xFF9AA8BF),
+    surfaceContainerLowest: Color(0xFF0E1626),
+    surfaceContainerLow: Color(0xFF141E31),
+    surfaceContainer: Color(0xFF1A2438),
+    surfaceContainerHigh: Color(0xFF24304A),
+    surfaceContainerHighest: Color(0xFF2A3650),
+    outline: Color(0xFF3A4763),
+    outlineVariant: Color(0xFF2A3650),
+    // One step lighter than the card, so the toast stands out on the dark screen.
     inverseSurface: Color(0xFF334155),
-    onInverseSurface: Color(0xFFF8FAFC),
+    onInverseSurface: Color(0xFFFFFFFF),
     inversePrimary: Color(0xFF93C5FD),
     scrim: Color(0x9E020617),
   );
 
   static ThemeData _build(ColorScheme scheme, AppColors colors) {
-    final labelStyle = AppTypography.textTheme.labelSmall!;
+    final text = AppTypography.textTheme;
+    final labelStyle = text.bodySmall!.copyWith(fontWeight: FontWeight.w700);
+
+    OutlineInputBorder fieldBorder(
+      Color color, {
+      double width = AppSizes.border,
+    }) => OutlineInputBorder(
+      borderRadius: AppRadius.mdBorder,
+      borderSide: BorderSide(color: color, width: width),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -89,6 +95,8 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontFamily,
       textTheme: AppTypography.textTheme,
       scaffoldBackgroundColor: scheme.surface,
+      canvasColor: scheme.surface,
+      cardColor: colors.card,
       extensions: <ThemeExtension<dynamic>>[colors],
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant,
@@ -102,9 +110,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(
-          color: scheme.onSurface,
-        ),
+        titleTextStyle: text.titleMedium?.copyWith(color: scheme.onSurface),
       ),
       // Screens slide in sideways with a fade (Material "shared axis"); iOS keeps its native
       // swipe-back. The package is `animations` (flutter.dev); `fillColor` hides what is behind.
@@ -120,10 +126,10 @@ abstract final class AppTheme {
           TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
         },
       ),
-      // Plain Material bar. The app itself uses `FloatingNavBar`; this keeps a stray
-      // `NavigationBar` consistent with it.
+      // Plain Material bar. The app itself uses `AppNavBar`; this keeps a stray `NavigationBar`
+      // consistent with it.
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: colors.card,
         surfaceTintColor: Colors.transparent,
         indicatorColor: colors.primarySoft,
         labelTextStyle: WidgetStateProperty.resolveWith(
@@ -141,76 +147,142 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      // Do not set colors in `filledButtonTheme`: it also applies to `FilledButton.tonal`. The main
-      // button gets `primaryFill` in `AppButton`.
+      // Do not set colors in `filledButtonTheme`: it also applies to `FilledButton.tonal`. The app's
+      // buttons are `AppButton` (face + edge).
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: colors.primaryText),
+        style: TextButton.styleFrom(
+          foregroundColor: colors.primaryText,
+          textStyle: text.labelMedium,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: scheme.onSurface),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.primaryFill,
-        foregroundColor: scheme.onPrimary,
-        elevation: 3,
-        focusElevation: 3,
-        hoverElevation: 3,
-        highlightElevation: 3,
+        foregroundColor: colors.onSuccess,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.lgBorder),
       ),
+      // Fields: white face, 1.5 px border, blue border on focus (the ring is drawn by
+      // `AppTextField`), a pink face and red border on error (DESIGN.md, "Поле ввода").
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.error)
+              ? colors.fieldErrorFill
+              : colors.field,
+        ),
+        hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        labelStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        errorStyle: labelStyle.copyWith(color: colors.errorText),
+        helperStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+        prefixIconColor: scheme.onSurfaceVariant,
+        suffixIconColor: scheme.onSurfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s3,
+          vertical: AppSpacing.s3,
+        ),
+        border: fieldBorder(colors.inputBorder),
+        enabledBorder: fieldBorder(colors.inputBorder),
+        disabledBorder: fieldBorder(scheme.outlineVariant),
+        focusedBorder: fieldBorder(scheme.primary),
+        errorBorder: fieldBorder(colors.fieldErrorBorder),
+        focusedErrorBorder: fieldBorder(colors.fieldErrorBorder),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.primaryFill,
+        linearTrackColor: colors.track,
+        circularTrackColor: Colors.transparent,
+      ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: scheme.surfaceContainer,
-        modalBackgroundColor: scheme.surfaceContainer,
+        backgroundColor: colors.card,
+        modalBackgroundColor: colors.card,
         modalBarrierColor: scheme.scrim,
         surfaceTintColor: Colors.transparent,
-        dragHandleColor: scheme.outline,
+        dragHandleColor: colors.disabledFill,
+        dragHandleSize: const Size(40, 5),
         shape: const RoundedRectangleBorder(
           borderRadius: AppRadius.sheetBorder,
         ),
       ),
+      // 52 x 32 track, a white 26 knob; off track is the "disabled" grey of the kit.
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? Colors.white
-              : scheme.onSurfaceVariant,
-        ),
+        thumbColor: const WidgetStatePropertyAll(Colors.white),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? colors.primaryFill
-              : colors.muted,
+              : colors.disabledFill,
         ),
-        trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.primaryFill
-              : colors.inputBorder,
-        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        thumbIcon: const WidgetStatePropertyAll(null),
       ),
-      // Dialogs look like the app's cards: the card color (white in light), the big radius, a
-      // section-size title (Material's default is the 28 px metric style) and calm body text.
+      // Dialogs look like the app's cards: the card color, radius 20, an 18/800 title and calm body
+      // text. `showConfirmDialog` adds the icon tile and the two equal buttons.
       dialogTheme: DialogThemeData(
-        backgroundColor: scheme.surfaceContainer,
+        backgroundColor: colors.card,
         surfaceTintColor: Colors.transparent,
         barrierColor: scheme.scrim,
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlBorder),
-        titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(
-          color: scheme.onSurface,
-        ),
-        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+        titleTextStyle: text.titleMedium?.copyWith(color: scheme.onSurface),
+        contentTextStyle: text.bodyMedium?.copyWith(
           color: scheme.onSurfaceVariant,
         ),
         actionsPadding: const EdgeInsets.fromLTRB(
-          AppSpacing.s5,
+          AppSpacing.s4h,
           0,
-          AppSpacing.s5,
-          AppSpacing.s5,
+          AppSpacing.s4h,
+          AppSpacing.s4h,
         ),
       ),
-      // Content and icon come from `AppSnackBar` (success, error, info).
+      // A stray SnackBar looks like the toast: dark plate, radius 12. The app shows `AppToast`.
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: scheme.inverseSurface,
         actionTextColor: scheme.inversePrimary,
         elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
-        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+        contentTextStyle: text.bodyMedium?.copyWith(
           color: scheme.onInverseSurface,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: colors.card,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: colors.shadow,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lgBorder,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        textStyle: text.bodyMedium?.copyWith(color: scheme.onSurface),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: scheme.inverseSurface,
+          borderRadius: AppRadius.smBorder,
+        ),
+        textStyle: text.bodySmall?.copyWith(color: scheme.onInverseSurface),
+      ),
+      listTileTheme: ListTileThemeData(
+        titleTextStyle: text.titleSmall?.copyWith(color: scheme.onSurface),
+        subtitleTextStyle: text.bodySmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+        iconColor: scheme.onSurfaceVariant,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.smBorder),
+        side: BorderSide(color: colors.inputBorder, width: AppSizes.border),
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primaryFill
+              : Colors.transparent,
         ),
       ),
     );
