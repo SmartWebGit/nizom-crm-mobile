@@ -381,5 +381,10 @@
 	"todayAttendanceNotMarked": "Attendance not marked",
 	"todayNoLessons": "No lessons today",
 	"todayDayOver": "Lessons for today are over",
-	"todayOpenSchedule": "Open schedule"
+	"todayOpenSchedule": "Open schedule",
+	"groupWeekOf": "Week {current} of {total}",
+	"salaryPaidForYear": "Paid in {year}",
+	"salaryMonthsLabel": "Months",
+	"salaryAppearsHint": "A month appears here once the branch approves it",
+	"salaryPaidOn": "Paid {date}"
 }

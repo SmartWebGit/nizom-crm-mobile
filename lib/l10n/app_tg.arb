@@ -381,5 +381,10 @@
 	"todayAttendanceNotMarked": "Ҳозиршавӣ қайд нашудааст",
 	"todayNoLessons": "Имрӯз дарс нест",
 	"todayDayOver": "Дарсҳои имрӯз ба охир расиданд",
-	"todayOpenSchedule": "Кушодани ҷадвал"
+	"todayOpenSchedule": "Кушодани ҷадвал",
+	"groupWeekOf": "Ҳафтаи {current} аз {total}",
+	"salaryPaidForYear": "Пардохт дар соли {year}",
+	"salaryMonthsLabel": "Моҳҳо",
+	"salaryAppearsHint": "Моҳ пас аз тасдиқи филиал дар ин ҷо пайдо мешавад",
+	"salaryPaidOn": "Пардохт шуд {date}"
 }

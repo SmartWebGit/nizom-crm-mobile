@@ -653,5 +653,15 @@
 	"todayDayOver": "Уроки на сегодня закончились",
 	"@todayDayOver": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik needs review."},
 	"todayOpenSchedule": "Открыть расписание",
-	"@todayOpenSchedule": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik needs review."}
+	"@todayOpenSchedule": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik needs review."},
+	"groupWeekOf": "Неделя {current} из {total}",
+	"@groupWeekOf": {"description": "Groups list (2026-11-25). Tajik needs review.", "placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+	"salaryPaidForYear": "Выплачено за {year}",
+	"@salaryPaidForYear": {"description": "Mentor salary (2026-11-25). Tajik needs review.", "placeholders": {"year": {"type": "String"}}},
+	"salaryMonthsLabel": "Месяцев",
+	"@salaryMonthsLabel": {"description": "Mentor salary (2026-11-25). Tajik needs review."},
+	"salaryAppearsHint": "Месяц появится здесь, когда филиал его утвердит",
+	"@salaryAppearsHint": {"description": "Mentor salary (2026-11-25). Tajik needs review."},
+	"salaryPaidOn": "Выплачено {date}",
+	"@salaryPaidOn": {"description": "Mentor salary (2026-11-25). Tajik needs review.", "placeholders": {"date": {"type": "String"}}}
 }
