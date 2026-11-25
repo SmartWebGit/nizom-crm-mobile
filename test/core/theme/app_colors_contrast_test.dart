@@ -49,6 +49,30 @@ void main() {
         }
       });
 
+      test('snack bar: text and action on the plate, icons at least 3:1', () {
+        final plate = scheme.inverseSurface;
+        expect(
+          _contrast(scheme.onInverseSurface, plate),
+          greaterThanOrEqualTo(aa),
+        );
+        expect(
+          _contrast(scheme.inversePrimary, plate),
+          greaterThanOrEqualTo(aa),
+        );
+        for (final icon in [colors.snackSuccess, colors.snackError]) {
+          expect(_contrast(icon, plate), greaterThanOrEqualTo(3.0));
+        }
+      });
+
+      test('dialog title and text on the dialog (card color)', () {
+        final dialog = theme.dialogTheme.backgroundColor!;
+        expect(_contrast(scheme.onSurface, dialog), greaterThanOrEqualTo(aa));
+        expect(
+          _contrast(scheme.onSurfaceVariant, dialog),
+          greaterThanOrEqualTo(aa),
+        );
+      });
+
       test('skeleton block contrast at 50% pulse phase is at least 1.2 on surface and card', () {
         for (final background in [scheme.surface, scheme.surfaceContainer]) {
           final blended = _over(

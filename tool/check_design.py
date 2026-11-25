@@ -32,6 +32,12 @@ RULES = [
 FEATURE_RULES = [
     ('feature-motion', re.compile(r'\b(?:Animated[A-Z]\w*|Hero\s*\(|AnimationController\b|TweenAnimationBuilder\b)'),
      'screens/features must not animate directly: use shared widgets and AppMotion'),
+    ('raw-snackbar', re.compile(r'\bSnackBar\('),
+     'plain SnackBar in a feature: use messenger.showSuccess / showError / showInfo (AppSnackBar)'),
+    ('raw-sheet', re.compile(r'\bshow(?:ModalBottomSheet|DatePicker|TimePicker)\b'),
+     'raw sheet or picker in a feature: use showAppSheet, AppDatePickerField or AppTimePickerField'),
+    ('raw-dialog', re.compile(r'\bAlertDialog\('),
+     'AlertDialog in a feature: use showConfirmDialog or a shared dialog in lib/shared/widgets'),
 ]
 
 # Service fields (ID, UUID) are never shown to the user. A one-line check; the wider rule is in

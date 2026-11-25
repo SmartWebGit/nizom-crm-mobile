@@ -39,6 +39,12 @@ abstract final class AppTheme {
     surfaceContainerHighest: Color(0xFFF1F5F9),
     outline: Color(0xFFD1D7DF),
     outlineVariant: Color(0xFFE2E8F0),
+    // Snack bars and tooltips: a dark slate plate in both themes (DESIGN.md, "Уведомления").
+    inverseSurface: Color(0xFF1E293B),
+    onInverseSurface: Color(0xFFF8FAFC),
+    inversePrimary: Color(0xFF93C5FD),
+    // Dims the screen under a dialog or sheet: slate, not pure black.
+    scrim: Color(0x730F172A),
   );
 
   static const ColorScheme _darkScheme = ColorScheme(
@@ -66,6 +72,11 @@ abstract final class AppTheme {
     // Field and chip border; #334155 almost merged with the screen background.
     outline: Color(0xFF475569),
     outlineVariant: Color(0xFF334155),
+    // One step lighter than the card, so the snack bar stands out on the dark screen.
+    inverseSurface: Color(0xFF334155),
+    onInverseSurface: Color(0xFFF8FAFC),
+    inversePrimary: Color(0xFF93C5FD),
+    scrim: Color(0x9E020617),
   );
 
   static ThemeData _build(ColorScheme scheme, AppColors colors) {
@@ -147,6 +158,7 @@ abstract final class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surfaceContainer,
         modalBackgroundColor: scheme.surfaceContainer,
+        modalBarrierColor: scheme.scrim,
         surfaceTintColor: Colors.transparent,
         dragHandleColor: scheme.outline,
         shape: const RoundedRectangleBorder(
@@ -170,9 +182,36 @@ abstract final class AppTheme {
               : colors.inputBorder,
         ),
       ),
+      // Dialogs look like the app's cards: the card color (white in light), the big radius, a
+      // section-size title (Material's default is the 28 px metric style) and calm body text.
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        barrierColor: scheme.scrim,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlBorder),
+        titleTextStyle: AppTypography.textTheme.titleMedium?.copyWith(
+          color: scheme.onSurface,
+        ),
+        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(
+          AppSpacing.s5,
+          0,
+          AppSpacing.s5,
+          AppSpacing.s5,
+        ),
+      ),
+      // Content and icon come from `AppSnackBar` (success, error, info).
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.inverseSurface,
+        actionTextColor: scheme.inversePrimary,
+        elevation: 0,
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdBorder),
+        contentTextStyle: AppTypography.textTheme.bodyMedium?.copyWith(
+          color: scheme.onInverseSurface,
+        ),
       ),
     );
   }

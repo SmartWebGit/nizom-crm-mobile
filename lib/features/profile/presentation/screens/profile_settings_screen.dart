@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_m
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/settings_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 
 /// Separate settings screen opened from the gear icon in the profile header (P1-1):
 /// language, theme, change email, change password, support, about the app, and logout.
@@ -33,9 +34,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
     );
     if (changed) {
       ref.invalidate(userProfileProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(successMessage)));
+      messenger.showSuccess(successMessage);
     }
   }
 
@@ -44,9 +43,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
     final successMessage = context.l10n.changePasswordSuccess;
     final changed = await ChangePasswordSheet.show(context);
     if (changed) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(successMessage)));
+      messenger.showSuccess(successMessage);
     }
   }
 

@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Modal bottom sheet for updating the user's profile picture via
 /// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`).
@@ -38,12 +39,8 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
     String? currentImageUrl,
     String userName = '',
   }) async {
-    final updated = await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
-      useRootNavigator: true,
-      isScrollControlled: true,
+    final updated = await showAppSheet<bool>(
+      context,
       builder: (_) => UpdateProfilePictureSheet(
         picker: picker,
         currentImageUrl: currentImageUrl,

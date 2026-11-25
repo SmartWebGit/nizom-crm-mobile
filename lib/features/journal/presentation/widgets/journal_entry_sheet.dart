@@ -9,12 +9,15 @@ import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 import 'journal_attendance_picker.dart';
 import 'journal_audit_line.dart';
 import 'journal_entry_read_view.dart';
+
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// What the sheet changed. A field is `null` when the person left it alone, so only real changes
 /// are carried (a comment sent again would change its author on the server).
@@ -112,10 +115,8 @@ class JournalEntrySheet extends StatefulWidget {
     CommentCategory? category,
     AuditStamp? audit,
   }) {
-    return showModalBottomSheet<JournalEntryResult>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
+    return showAppSheet<JournalEntryResult>(
+      context,
       builder: (_) => JournalEntrySheet(
         studentName: studentName,
         subtitle: subtitle,
@@ -389,18 +390,15 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
         maxLines: 5,
       ),
       const SizedBox(height: AppSpacing.s3),
-      AppSelect<CommentCategory>(
+      AppChoiceChips<CommentCategory>(
         label: l10n.journalEntryCategory,
-        hint: l10n.notSpecified,
-        labelAbove: true,
+        enabled: !_saving,
         value: _category,
         options: [
           for (final category in CommentCategory.values)
             AppSelectOption(value: category, label: category.label(l10n)),
         ],
-        onChanged: (value) {
-          if (!_saving && value != null) setState(() => _category = value);
-        },
+        onChanged: (value) => setState(() => _category = value),
       ),
       if (_error != null) ...[
         const SizedBox(height: AppSpacing.s3),
