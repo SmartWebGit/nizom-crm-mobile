@@ -15,8 +15,8 @@
 
 ## Технологический стек
 
-- Flutter
-- Dart SDK 3.13+
+- Flutter 3.47 (версия зафиксирована в CI)
+- Dart SDK 3.13.7+
 - Riverpod для state management
 - go_router для навигации
 - Dio для HTTP
@@ -36,7 +36,7 @@
 
 ## Требования
 
-- Flutter SDK 3.13.7+
+- Flutter 3.47.x (как в `.github/workflows/dart.yml`), Dart SDK 3.13.7+
 - Android Studio / Xcode для сборки под платформы
 - Подключённый Android/iOS девайс или эмулятор
 - Доступ к API окружения разработки/продакшна
@@ -161,12 +161,22 @@ dart format .
 - Никаких секретов, токенов, паролей, строк подключения и IP/портов в `nizom-docs`.
 - Не хардкодите абсолютные пути; используйте относительные пути и окружение.
 
+## Работа с Claude Code
+
+Код пишет Claude в Claude Code, владелец ставит задачи, проверяет на телефоне и принимает PR. Основной режим: Claude Code локально в папке репозитория (Flutter установлен, проверки Claude гоняет сам). С телефона можно работать через claude.ai/code: там Flutter нет, `analyze` и `test` проверяет CI.
+
+- Правила для Claude: `CLAUDE.md` (единственный источник), `AGENTS.md` отсылает туда же.
+- Навык сборки экрана: `/build-screen <экран>` (`.claude/skills/build-screen/`).
+- Правила UI-кода: `.claude/rules/design-system.md`.
+- Общие разрешения Claude Code: `.claude/settings.json`; личные: `.claude/settings.local.json` (не в git).
+
 ## Ссылки
 
 - `ARCHITECTURE.md` — архитектура проекта и принципы разработки
 - `DESIGN.md` — дизайн-система и UI-компоненты
 - `ROADMAP.md` — дорожная карта проекта
-- `CLAUDE.md` — проектные правила для разработки в этом репозитории
+- `CLAUDE.md` — правила проекта и процесс работы с Claude Code
+- `AGENTS.md` — указатель на правила для других ИИ-агентов
 
 ## Лицензия
 
