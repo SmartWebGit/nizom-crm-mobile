@@ -316,5 +316,13 @@
   "journalEntrySave": "Save",
   "journalEntryClose": "Close",
   "auditUpdated": "Changed: {who}",
-  "auditSystem": "system"
+  "auditSystem": "system",
+  "pastEditReasonLabel": "Reason for changing the past",
+  "pastEditReasonPlaceholder": "E.g.: the lesson took place on 03.11, it wasn’t entered",
+  "pastEditReasonHint": "The date is before today — this affects the teacher’s salary. The reason goes into the activity log.",
+  "validationMinChars": "Minimum {count} characters",
+  "validationMaxChars": "Maximum {count} characters",
+  "mentorConflictTitle": "The teacher is busy at this time",
+  "mentorConflictDescription": "The teacher teaches another group at this time. If you save, both groups will be paid.",
+  "mentorConflictConfirm": "Save anyway"
 }

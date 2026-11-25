@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
 /// Dushanbe timezone offset is UTC+5 constant (no DST), matching the backend convention.
@@ -169,4 +170,30 @@ String formatDateTime(Object? value) {
   final hour = date.hour.toString().padLeft(2, '0');
   final minute = date.minute.toString().padLeft(2, '0');
   return '${formatDate(date)} $hour:$minute';
+}
+
+/// A time of day from `HH:mm`, `HH:mm:ss` (what the API sends and takes for lesson times) or a
+/// [TimeOfDay]; `null` on empty input or an impossible time (`25:00`).
+/// A lesson time is a wall-clock time of the center, with no zone: it is never shifted.
+TimeOfDay? parseTime(Object? value) {
+  if (value is TimeOfDay) return value;
+  if (value is! String) return null;
+  final match = RegExp(
+    r'^(\d{1,2}):(\d{2})(?::\d{2})?$',
+  ).firstMatch(value.trim());
+  if (match == null) return null;
+  final hour = int.parse(match.group(1)!);
+  final minute = int.parse(match.group(2)!);
+  if (hour > 23 || minute > 59) return null;
+  return TimeOfDay(hour: hour, minute: minute);
+}
+
+/// `HH:mm` (24 hours), or an em dash when the value is empty or not a time. It is also the form
+/// the API takes, so it formats the time that goes into a request body.
+String formatTime(Object? value) {
+  final time = parseTime(value);
+  if (time == null) return '—';
+  final hour = time.hour.toString().padLeft(2, '0');
+  final minute = time.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
 }
