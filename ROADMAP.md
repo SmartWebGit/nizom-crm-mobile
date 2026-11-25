@@ -89,5 +89,6 @@
 - Groups (список, детали): эталонный модуль, `lib/features/groups`. Не сделано: студенты группы, журнал, создание/правка
 - Брендинг (2026-11-08): имя приложения «Nizom CRM» на Android и iOS, иконки из знака «n» (`tool/generate_brand_assets.py`), `BrandMark` на логине и сплэше. `applicationId` и bundle id не менялись.
 - Общие компоненты (2026-11-08): `MetricCard`, `KpiRow`, `SectionHeading`, `FormSection`, `AppSelect`, `FilterSheet`. Нужен прогон `flutter analyze` и `flutter test` на машине с Flutter.
-- Новый дизайн (2026-11-12, ветка `design/new-ui`): токены, шрифт Onest, `AppButton`, `StatusBadge`, `FloatingNavBar`, `AppSegmented`, `AttendanceChip`, `GradeTile`, `LessonCard`, `HeroCard`; кадры в `docs/design/`, правила для ИИ в `.claude/` и `CLAUDE.md`. Код написан без запуска Flutter: нужен прогон `flutter analyze` и `flutter test`.
+- Новый дизайн (2026-11-12, ветка `design/new-ui`): токены, шрифт Onest, `AppButton`, `StatusBadge`, `FloatingNavBar`, `AppSegmented`, `AttendanceChip`, `GradeTile`, `LessonCard`, `HeroCard`; правила для ИИ в `.claude/` и `CLAUDE.md`.
+- «Тактильный» UI-кит (2026-11-25, холст «Nizom Mobile — Ментор»): рёбра у кнопок и строк, нажатие с вибро, тост над пальцем, новое нижнее меню ментора; картинки кадров удалены, вид описан текстом в `DESIGN.md`. План по экранам: `docs/design/mentor/README.md`.
 - Новые модули делает Claude по `CLAUDE.md` («Как мы работаем»), навыку `/build-screen` и эталону `groups` (`ARCHITECTURE.md`); владелец проверяет на телефоне

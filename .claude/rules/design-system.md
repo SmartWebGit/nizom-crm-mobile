@@ -5,81 +5,81 @@ paths:
 
 # Дизайн-система: как писать UI
 
-Полные правила: `DESIGN.md`. Это ориентир, не закон: цель команды (дружелюбно, понятно, удобно) главнее отдельного правила. Правило мешает цели: назови, объясни, предложи правку `DESIGN.md` в том же PR, молча не обходи. Запреты по умолчанию (градиенты, блюр, сильные тени, розовый) остаются, пока их не снимет отдельное решение в `DESIGN.md`. Картинки экранов: `docs/design/`. Здесь только то, как это выражается в коде.
+Полные правила и все числа: `DESIGN.md` (вид описан текстом, картинок кадров в репозитории нет). Живой образец всех компонентов: экран «UI-кит» (`lib/features/ui_kit/`, только debug). Это ориентир, не закон: цель команды (дружелюбно, понятно, удобно) главнее отдельного правила. Правило мешает цели: назови, объясни, предложи правку `DESIGN.md` в том же PR, молча не обходи. Здесь только то, как это выражается в коде.
 
-Картинки показывают вид, а не полный состав экрана: функции веба, которых на кадре нет, всё равно делаются (порядок: `.claude/skills/build-screen/SKILL.md`, шаги 1–3).
+Стиль одной фразой: **у всего, что нажимается, снизу ребро** (кнопка 3 px, строка и клавиша 2 px), нажатие опускает лицо на ребро и даёт вибро-тик. Это делает `EdgePressable` внутри общих виджетов: в экране ребро руками не рисуют.
 
 ## Откуда брать значения
 
 | Нужно | Бери так | Не так |
 |---|---|---|
-| цвет текста, фона, границы | `Theme.of(context).colorScheme` (`onSurface`, `onSurfaceVariant`, `surface`, `surfaceContainer`, `outlineVariant`) | `Color(0xFF...)`, `Colors.grey` |
-| статус, заливка, подложка, предмет, тень | `context.appColors` (`success`/`successText`, `primaryFill`, `primaryText`, `primarySoft`, `errorFill`, `subject(slot)`, `tinted(c)`, `shadow`) | свой `withOpacity` |
+| фон экрана, карточка, рамка, текст | `colorScheme.surface`, `surfaceContainer`, `outlineVariant`, `onSurface`, `onSurfaceVariant` | `Color(0xFF...)`, `Colors.grey` |
+| лицо и ребро кнопки, статус, мягкая подложка, состояние строки, аватар | `context.appColors` (`primaryFill`/`primaryEdge`, `successFill`/`successEdge`, `soft(tone)`, `tile(state)`, `avatar(id)`, `primaryText`, `primarySoft`) | свой `withValues(alpha:)` |
 | текст | `Theme.of(context).textTheme.<роль>` (роли в комментарии к `AppTypography`) | `TextStyle(fontSize: 14)` |
-| отступ | `AppSpacing.s1…s6`, `AppSpacing.screenH` | `EdgeInsets.all(17)` |
+| отступ | `AppSpacing.s1…s6`, `s1h` 6, `s2h` 10, `s4h` 20, `AppSpacing.screenH` (12) | `EdgeInsets.all(17)` |
 | радиус | `AppRadius.*Border` | `BorderRadius.circular(10)` |
-| высота кнопки, поля, строки | `AppSizes.*` | числа в экране |
+| высота кнопки, поля, строки, ребро | `AppSizes.*` | числа в экране |
+| длительность, кривая | `AppMotion.*` (только в `lib/shared/widgets/`) | `Duration(...)`, `Curves.*` в экране |
+| вибро | `AppHaptics.tick()` / `success()` / `error()` (обычно уже внутри виджета) | `HapticFeedback.*` в экране |
 | шрифт | ничего, он задан в теме (Onest) | `fontFamily: ...` |
 
-Акцент текста и иконок на фоне экрана: `appColors.primaryText`. Заливка кнопки, FAB, hero: `appColors.primaryFill` (белый текст сверху). `colorScheme.primary` это акцент для рамки фокуса и индикаторов.
+Белый текст и иконки только на `primaryFill`, `successFill`, `errorFill`, `neutral`. На `warningFill` текст и иконка тёмные (`appColors.onWarning`).
 
 ## Готовые виджеты (сначала ищи здесь)
 
 | Задача | Виджет |
 |---|---|
-| кнопка | `AppButton` (`variant`: primary, tonal, text, danger; `size`: large 52, medium 48, small 40) |
-| статус | `StatusBadge(tone: success/warning/error/info/neutral)`; текст статуса берётся из enum-extension, не из виджета |
-| посещаемость в строке журнала | `AttendanceChip` + `AttendanceStatus.next(...)` по тапу |
-| оценка | `GradeTile(grade, bonus)` |
-| занятие в списке | `LessonCard(subject: appColors.subject(slot))` |
-| главная карточка (ближайшее занятие) | `HeroCard` |
-| переключатель режима (язык, тема, вид) | `AppSegmented` (2–4 пункта) |
-| фильтр-пилюля | `FilterOptionChip` |
-| появление строки списка | `FadeSlideIn` + `ListEntrance` вокруг списка (уже внутри `PagedListView`) |
-| смена состояния блока (скелетон → контент) | `AppStateFade` (уже внутри `PagedListView`, `AsyncValueView`; `AsyncBlock` проявляет контент сам) |
-| новая вкладка нижней панели | `pageBuilder: (_, state) => tabPage(state, ...)` в `app_router.dart` |
-| отклик на нажатие | `PressableScale` (уже внутри `AppButton`) |
-| карточка, показатели | `AppCard`, `MetricCard`, `KpiRow`, `InfoPanel`, `InfoItem` |
+| кнопка | `AppButton` (`variant`: primary, success, danger, outline, dangerOutline, secondary, text; `size`: large 54, medium 46, small 32; `loading`, `locked`) |
+| квадратная кнопка с иконкой (назад, «⋯», закрыть, колокольчик) | `AppIconButton` (`variant`: primary 44, outline 40, secondary 34; `badge`) |
+| строка-карточка (урок, группа, ученик, уведомление, пункт настроек) | `AppTile` (`state`: normal, selected, attention, problem; `onTap` даёт шеврон и нажатие) |
+| своя нажимаемая плашка с ребром | `EdgePressable` (только в `lib/shared/widgets/`) |
+| статус посещаемости в журнале | `StatusKey` + `AttendanceStatus` |
+| статус, метка | `StatusBadge(tone: success / info / warning / error / neutral)`; текст статуса из enum-extension |
+| счётчик на иконке | `CountBadge` |
+| аватар | `InitialsAvatar(id:, name:)` (или `UserAvatar`, если есть фото) |
+| поле | `AppTextField` (подпись над полем, ошибка под полем) |
+| режим просмотра, язык, тема, год | `AppSegmented` (2–4 пункта) |
+| разделы экрана («Активные / Завершённые», «Все / Непрочитанные») | `FolderTabs` |
+| число ± (бонус) | `AppStepper` |
+| заголовок группы строк («Уроки сегодня») | `SectionDivider` |
+| сообщение после действия | `context.showSuccessToast(...)` / `showErrorToast(errorMessage(l10n, e))` / `showInfoToast(...)` / `showWarningToast(...)` (`AppToast`, появляется над пальцем, гаснет через 2 с) |
+| «Вы уверены?» | `showConfirmDialog(..., tone: ConfirmTone.danger)` |
+| форма поверх экрана | `showAppSheet(context, title:, builder:)` |
+| детали без перехода | `showAppPopover(...)` |
+| действия по долгому нажатию | `showAppMenu(...)` |
+| нижнее меню | `AppNavBar` (через `AppShell`) |
+| состояния | `SkeletonTileList`, `SkeletonBox`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
 | список с пагинацией | `PagedListView` + `PagedNotifier` |
-| форма | `FormSection`, `AppTextField`, `AppSelect` (длинный список), `AppChoiceChips` (2–8 коротких вариантов), `AppDatePickerField`, `AppTimePickerField` |
-| нижний лист | `showAppSheet(context, builder: ...)`, заголовок `textTheme.titleMedium` |
-| состояния | `EmptyState`, `ErrorState`, `Skeleton`, `AsyncValueView` |
-| нижняя панель | `FloatingNavBar` (через `AppShell`) |
-| «Вы уверены?» | `showConfirmDialog(..., danger: true)` для опасного |
-| сообщение после действия | `messenger.showSuccess(...)` / `showError(errorMessage(l10n, e))` / `showInfo(...)` (`AppSnackBar`) |
+| форма | `FormSection`, `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
+| появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
+| новая вкладка нижнего меню | `pageBuilder: (_, state) => tabPage(state, ...)` в `app_router.dart` |
 
-Нужного нет: сначала проверь `docs/design/README.md` (там список «ещё нужно»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным PR. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
-
-Ещё не написаны, но описаны в `docs/design/profile-review.md`: `GenderBadge`, `KpiGrid`, `AsyncBlock`, `SkeletonGroup`, токены `skeleton`, `female`, `femaleText`. Не заводи свои аналоги, делай их по ТЗ отдельными PR.
+Нужного нет: сначала проверь `DESIGN.md` («Компоненты»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным коммитом, добавь его на экран «UI-кит» и тест. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
 
 ## Прокрутка и состояния
 
-- Один вертикальный скролл на экран. Блок внутри экрана без своей высоты и без своего скролла. Длинный список: 3 строки + «Все» на отдельный экран (`PagedListView`).
-- Загрузка: скелетон по раскладке экрана (`SkeletonBox`), не `CircularProgressIndicator` на весь экран. В `AsyncValueView` для экрана всегда передавай `loading:`.
-- Ошибка одного блока не гасит экран. Пустой вторичный блок не рисуется. Пустое поле: «Не указано», не «—» и не «null».
-- Нажимается ⇔ есть шеврон. Сырые строки с бэка (enum, `typeKey`, коды) на экран не выводим.
-- Подробно: `DESIGN.md`, «Чтобы экран не выглядел как баг».
+- Один вертикальный скролл на экран. Блок внутри экрана без своей высоты и без своего скролла. Длинный список: 3 строки + «Все».
+- Загрузка: скелетон по форме настоящих строк (`SkeletonTileList`), не `CircularProgressIndicator` на весь экран. В `AsyncValueView` для экрана всегда передавай `loading:`.
+- Ошибка одного блока не гасит экран. Пустой вторичный блок не рисуется. Пустое поле: «Не указано».
+- Нажимается ⇔ есть шеврон или ребро. Сырые строки с бэка на экран не выводим.
+- Подписка приостановлена: `AppButton(locked: true)` и `ReadOnlyBanner`; нажатие объясняет причину тостом.
 
 ## Запрещено
 
-- Градиенты (в том числе блик-shimmer у скелетона), размытие (`BackdropFilter`), свечение, 3D-картинки, декоративные иллюстрации, розовый цвет. Единственное исключение для розового: бейдж «Женский» (`GenderBadge`, токены `female` и `femaleText`).
-- Белый текст на `colorScheme.primary` в тёмной теме (мало контраста): белый только на `primaryFill` и `errorFill`.
-- Статус только цветом: рядом всегда текст или иконка.
-- Сплошная заливка бейджа (бейдж = подложка 10–15% + цвет текста статуса).
-- Шрифт меньше 13, зона касания меньше 40 (основные элементы 48). Шрифт не уменьшают, чтобы что-то влезло.
-- Левая цветная полоса, кроме карточек занятий.
-- Смешивать четыре разных компонента: чипы фильтров (пилюля со стрелкой), сегмент (трек с ползунком), табы (линия снизу), выбор в форме (`AppChoiceChips`, пилюли с галочкой).
-- Новый пакет «чтобы было красивее»: сначала ищи встроенный виджет Flutter (Material или Cupertino). Пакет только когда встроенного нет и с согласия владельца.
-
-- ID, UUID, `*Id`, `typeKey` и прочие служебные поля в тексте экрана (в виджете, подписи, подсказке). Показываем имя, название, дату словами. Правило и порядок: `build-screen/SKILL.md`, «Какие поля показывать». Простые случаи ловит `tool/check_design.py`.
-- `showModalBottomSheet`, `showDatePicker`, `showTimePicker` прямо в экране: только `showAppSheet`, `AppDatePickerField`, `AppTimePickerField`. Лист поверх листа: нет, короткий выбор внутри листа через `AppChoiceChips`.
-- `SnackBar(...)` и `AlertDialog(...)` прямо в экране: только через `AppSnackBar` и `showConfirmDialog` (или общий виджет-диалог в `lib/shared/widgets/`), чтобы все окна и сообщения выглядели одинаково.
-- Своя анимация в экране: `Animated*`, `Hero`, `Duration`, `Curves`. Переходы, вкладки, появление списка, смена состояний и нажатие уже в теме, роутере и общих виджетах (`DESIGN.md`, «Движение»). Нужно новое движение: общий виджет на `AppMotion`, спокойный (100–300 ms, без пружин и повторов) и с учётом «Убрать анимации».
+- Градиенты (в том числе блик у скелетона), размытие (`BackdropFilter`), свечение, декоративные иллюстрации, розовый (кроме бейджа «Женский»).
+- Ребро, рамка или тень, нарисованные руками в экране: только через общие виджеты.
+- Статус только цветом: рядом всегда иконка или текст.
+- Сплошная заливка бейджа (бейдж = мягкая подложка тона + текст тона).
+- Шрифт меньше 11, зона касания меньше 44.
+- `showModalBottomSheet`, `showDatePicker`, `showTimePicker`, `SnackBar(...)`, `AlertDialog(...)`, `showMenu` прямо в экране: только общие `showAppSheet`, `AppDatePickerField`, `AppTimePickerField`, `AppToast`, `showConfirmDialog`, `showAppMenu`.
+- Своя анимация в экране: `Animated*`, `Hero`, `AnimationController`, `Duration` и `Curves` для анимаций (таймеры и debounce можно). Нужно новое движение: общий виджет на `AppMotion` с учётом «Убрать анимации».
+- ID, UUID, `*Id`, `typeKey` и прочие служебные поля в тексте экрана.
+- Новый пакет «чтобы было красивее»: сначала встроенный виджет Flutter. Пакет только с согласия владельца.
 
 ## Темы и языки
 
-Каждый экран проверь в светлой и тёмной теме и на ru / en / tg: таджикские строки длиннее, текст не должен обрезаться без `ellipsis` и не должен ломать строку.
+Каждый экран проверь в светлой и тёмной теме и на ru / en / tg: таджикские строки длиннее, текст не должен обрезаться без `ellipsis` и не должен ломать строку. Масштаб текста 1.3 и ширина 360.
 
 ## Автопроверка
 
-`python tool/check_design.py` перед сдачей: ловит сырые цвета, размеры шрифта, градиенты, размытие, нечётные отступы и русский текст прямо в коде. Одиночное исключение: комментарий `// design-ok: причина` в конце строки.
+`python tool/check_design.py --all` перед сдачей: сырые цвета, размеры шрифта, градиенты, размытие, отступы не по сетке, русский текст в коде, анимации и сырые окна в фичах. Одиночное исключение: комментарий `// design-ok: причина` в конце строки.

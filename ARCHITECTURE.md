@@ -138,7 +138,7 @@ lib/
 
 - Эталон: `lib/features/groups` (список + детали). Новые модули копируют его структуру, свою не придумывать (таблица ниже).
 - Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
-- Нижняя панель: `FloatingNavBar` (стеклянная, плавающая); отступ под неё даёт `context.screenPadding`.
+- Нижнее меню: `AppNavBar` (полоса внизу, активный пункт поднят, пункты листаются свайпом); отступ под него даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
 - Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).
