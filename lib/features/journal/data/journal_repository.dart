@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
@@ -120,6 +121,40 @@ class JournalRepository {
       await _dio.put<Object?>(
         '/Journal/lesson/$lessonId/held',
         data: {'isHeld': isHeld},
+      );
+    });
+  }
+
+  /// `POST /Journal/{groupId}/lesson`: a lesson on a date outside the schedule (`201`). `400` when
+  /// the group already has a lesson that day; a date before today needs a `reason` (Manager and
+  /// SuperAdmin only). A clash with another group comes back as 409 `MENTOR_TIME_CONFLICT`.
+  Future<void> createLesson(int groupId, JournalLessonCreate create) {
+    return guardApi(() async {
+      await _dio.post<Object?>(
+        '/Journal/$groupId/lesson',
+        data: create.toJson(),
+      );
+    });
+  }
+
+  /// `DELETE /Journal/lesson/{lessonId}`: the lesson and all its cells go. A past lesson needs a
+  /// `reason` in the query, and only Manager and SuperAdmin may cancel it.
+  Future<void> cancelLesson(int lessonId, {String? reason}) {
+    return guardApi(() async {
+      await _dio.delete<Object?>(
+        '/Journal/lesson/$lessonId',
+        queryParameters: reason == null ? null : {'reason': reason},
+      );
+    });
+  }
+
+  /// `PUT /Journal/lessons/held` with `{ lessonIds, isHeld: true }`, up to 200 lessons. All or
+  /// nothing: one refused lesson (400, 403) and none is marked.
+  Future<void> setHeldBulk(List<int> lessonIds, {required bool isHeld}) {
+    return guardApi(() async {
+      await _dio.put<Object?>(
+        '/Journal/lessons/held',
+        data: {'lessonIds': lessonIds, 'isHeld': isHeld},
       );
     });
   }

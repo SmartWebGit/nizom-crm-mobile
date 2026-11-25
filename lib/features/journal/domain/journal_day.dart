@@ -70,6 +70,7 @@ class JournalDay {
     this.topic,
     this.homework,
     this.mentorName,
+    this.mentorId,
     this.startTime,
     this.endTime,
   });
@@ -100,6 +101,7 @@ class JournalDay {
       homework: journalText(json['homework']),
       type: LessonType.fromValue(json['lessonType']),
       mentorName: journalText(json['mentorName']),
+      mentorId: (json['mentorId'] as num?)?.toInt(),
       status: LessonStatus.fromValue(json['status']),
       canEdit: json['canEdit'] as bool? ?? false,
       canSetHeld: json['canSetHeld'] as bool? ?? false,
@@ -119,6 +121,9 @@ class JournalDay {
   final String? homework;
   final LessonType type;
   final String? mentorName;
+
+  /// Teacher of this lesson; `null` when the payload has none (an old lesson).
+  final int? mentorId;
   final LessonStatus status;
   final bool canEdit;
   final bool canSetHeld;

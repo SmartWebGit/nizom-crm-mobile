@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
 
 /// "Save · 9 of 12", pinned to the bottom of the screen. Draws nothing for a lesson the person
 /// cannot edit. The button is off until something has changed, and shows a spinner while saving.
@@ -27,8 +28,17 @@ class JournalSaveBar extends ConsumerWidget {
     FocusScope.of(context).unfocus();
 
     try {
-      await ref.read(journalDraftProvider(key).notifier).save();
-      messenger.showSnackBar(SnackBar(content: Text(l10n.journalSaved)));
+      // A new teacher who teaches another group at this time: the user is asked first. If the user
+      // says no, `saved` is null and nothing is shown.
+      final saved = await sendWithMentorConflictCheck<bool>(
+        context,
+        ({required bool confirmMentorConflict}) => ref
+            .read(journalDraftProvider(key).notifier)
+            .save(confirmMentorConflict: confirmMentorConflict),
+      );
+      if (saved == true) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.journalSaved)));
+      }
     } on Object catch (error) {
       messenger.showSnackBar(
         SnackBar(content: Text(errorMessage(l10n, error))),

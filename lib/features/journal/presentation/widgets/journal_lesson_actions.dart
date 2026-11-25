@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_counts.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -11,6 +12,8 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// The row over the students: the lesson status, "All present" and the manual "held" mark.
@@ -54,6 +57,52 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
     }
   }
 
+  /// Cancels the lesson after a confirmation: the lesson and its cells go. A past lesson asks for a
+  /// reason, which goes to the activity log. The strip then opens the default lesson, since this
+  /// one is gone.
+  Future<void> _cancel() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+
+    String? reason;
+    if (isBeforeDushanbeToday(widget.day.date)) {
+      reason = await showPastEditReasonSheet(
+        context,
+        title: l10n.journalCancelPastLessonTitle,
+        description: l10n.journalCancelPastLessonDesc,
+        confirmLabel: l10n.journalCancelLessonButton,
+        danger: true,
+      );
+      if (reason == null) return;
+    } else {
+      final confirmed = await showConfirmDialog(
+        context,
+        title: l10n.journalCancelLessonTitle,
+        message: l10n.journalCancelLessonDesc,
+        confirmLabel: l10n.journalCancelLessonButton,
+        danger: true,
+      );
+      if (!confirmed) return;
+    }
+    if (!mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(journalActionsProvider)
+          .cancelLesson(_key, reason: reason);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.journalLessonCancelled)),
+      );
+    } on Object catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(errorMessage(l10n, error))),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -68,6 +117,7 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
 
     final isHeld = day.status == LessonStatus.held;
     final showHeldToggle = canSetJournalHeld(ref, day);
+    final showCancel = canCancelJournalLesson(ref, day);
 
     final counts = JournalCounts.of(
       day.students.where((s) => s.hasEntry).map(draft.attendanceOf),
@@ -103,6 +153,15 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
             expanded: false,
             loading: _busy,
             onPressed: _toggleHeld,
+          ),
+        if (showCancel)
+          AppButton(
+            label: l10n.journalCancelLessonButton,
+            icon: Icons.delete_outline,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.small,
+            expanded: false,
+            onPressed: _busy ? null : _cancel,
           ),
       ],
     );
