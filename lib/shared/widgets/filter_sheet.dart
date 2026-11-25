@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 import 'app_button.dart';
+import 'app_sheet.dart';
 
 /// Content of the filter bottom sheet: title, the filter fields, and the pair of buttons at the
 /// bottom (tonal "Cancel" + primary "Apply"), as in the reference kit.
@@ -32,12 +33,7 @@ class FilterSheet extends StatelessWidget {
     BuildContext context, {
     required WidgetBuilder builder,
   }) {
-    return showModalBottomSheet<T>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: builder,
-    );
+    return showAppSheet<T>(context, builder: builder);
   }
 
   @override

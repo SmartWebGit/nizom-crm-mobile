@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Bottom sheet behind "Need help?" on the login screen.
 ///
@@ -11,11 +12,7 @@ class LoginHelpSheet extends StatelessWidget {
   const LoginHelpSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => const LoginHelpSheet(),
-    );
+    return showAppSheet<void>(context, builder: (_) => const LoginHelpSheet());
   }
 
   @override

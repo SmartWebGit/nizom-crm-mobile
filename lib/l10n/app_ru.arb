@@ -117,6 +117,8 @@
 	"logout": "Выйти",
 	"confirm": "Подтверждение",
 	"cancel": "Отмена",
+	"done": "Готово",
+	"@done": { "description": "Confirms a choice in a picker sheet (time wheel)." },
 	"settings": "Настройки",
 	"language": "Язык",
 	"theme": "Тема",

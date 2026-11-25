@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Marks several past lessons of the month as held in one go: a checkbox per lesson. Every
 /// lesson that can be marked starts checked (the usual case is "everything that has taken place");
@@ -35,10 +36,8 @@ class JournalHeldSheet extends ConsumerStatefulWidget {
     required int groupId,
     required JournalMonth month,
   }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    return showAppSheet<void>(
+      context,
       builder: (_) => JournalHeldSheet(groupId: groupId, month: month),
     );
   }
@@ -113,7 +112,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.journalMarkHeldTitle, style: theme.textTheme.titleLarge),
+          Text(l10n.journalMarkHeldTitle, style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.s1),
           Text(
             l10n.journalMarkHeldDesc,

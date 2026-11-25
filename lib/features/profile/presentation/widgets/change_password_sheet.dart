@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Bottom sheet for `PUT /api/Account/change-password` (matches the web's `ChangePasswordModal`).
 class ChangePasswordSheet extends ConsumerStatefulWidget {
@@ -18,12 +19,8 @@ class ChangePasswordSheet extends ConsumerStatefulWidget {
   static const int minNewPasswordLength = 8;
 
   static Future<bool> show(BuildContext context) async {
-    final changed = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
-      useRootNavigator: true,
+    final changed = await showAppSheet<bool>(
+      context,
       builder: (_) => const ChangePasswordSheet(),
     );
     return changed ?? false;

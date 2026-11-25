@@ -3,6 +3,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
+import 'app_sheet.dart';
+
 class FilterOption<T> {
   const FilterOption({required this.value, required this.label});
 
@@ -37,10 +39,8 @@ class FilterOptionChip<T> extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context) async {
-    final result = await showModalBottomSheet<_Choice<T>>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
+    final result = await showAppSheet<_Choice<T>>(
+      context,
       builder: (sheetContext) =>
           _OptionSheet<T>(title: title, value: value, options: options),
     );

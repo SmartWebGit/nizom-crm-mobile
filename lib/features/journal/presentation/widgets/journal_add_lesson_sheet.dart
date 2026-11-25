@@ -20,12 +20,14 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_m
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_topic_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// The form of an extra lesson: a lesson on a date outside the schedule, opened from the day screen
 /// as a bottom sheet. Only from today on, unless the person may edit the past (Manager and
@@ -37,10 +39,8 @@ class JournalAddLessonSheet extends ConsumerStatefulWidget {
   final int groupId;
 
   static Future<void> show(BuildContext context, {required int groupId}) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    return showAppSheet<void>(
+      context,
       builder: (_) => JournalAddLessonSheet(groupId: groupId),
     );
   }
@@ -163,7 +163,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
             children: [
               Text(
                 l10n.journalAddLessonTitle,
-                style: theme.textTheme.titleLarge,
+                style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.s1),
               Text(
@@ -214,9 +214,8 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                 ],
               ),
               const SizedBox(height: AppSpacing.s3),
-              AppSelect<LessonType>(
+              AppChoiceChips<LessonType>(
                 label: l10n.journalLessonTypeField,
-                labelAbove: true,
                 value: _type,
                 options: [
                   for (final type in LessonType.values)
@@ -225,9 +224,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                       label: type.label(l10n),
                     ),
                 ],
-                onChanged: (type) {
-                  if (type != null) setState(() => _type = type);
-                },
+                onChanged: (type) => setState(() => _type = type),
               ),
               if (canChangeMentor) ...[
                 const SizedBox(height: AppSpacing.s3),

@@ -6,18 +6,15 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_options_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Bottom sheet for `Role.superAdmin` to switch the active center (`selectedCenterIdProvider`).
 class CenterPickerSheet extends ConsumerWidget {
   const CenterPickerSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
-      useRootNavigator: true,
-      isScrollControlled: true,
+    return showAppSheet<void>(
+      context,
       builder: (_) => const CenterPickerSheet(),
     );
   }

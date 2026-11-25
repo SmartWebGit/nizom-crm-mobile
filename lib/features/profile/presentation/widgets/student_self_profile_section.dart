@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Signed-in student's self-profile blocks on `/profile`, ordered strictly per
 /// `docs/design/profile-review.md`:
@@ -79,12 +80,8 @@ class _StudentSelfProfileSectionState
   ) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
-      useRootNavigator: true,
+    return showAppSheet<void>(
+      context,
       builder: (sheetContext) => SafeArea(
         child: DraggableScrollableSheet(
           expand: false,
@@ -135,12 +132,8 @@ class _StudentSelfProfileSectionState
   ) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      // Root navigator: otherwise the sheet opens inside the shell and the floating nav bar covers it.
-      useRootNavigator: true,
+    return showAppSheet<void>(
+      context,
       builder: (sheetContext) => SafeArea(
         child: DraggableScrollableSheet(
           expand: false,

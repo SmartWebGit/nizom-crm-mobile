@@ -32,21 +32,33 @@ void main() {
     expect(find.text('03.11.2026'), findsOneWidget);
   });
 
-  testWidgets('opens the calendar on tap', (tester) async {
+  testWidgets('opens a calendar sheet; one tap on a day picks it and closes', (
+    tester,
+  ) async {
+    DateTime? picked;
     await tester.pumpWidget(
       _wrap(
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),
-          onChanged: (_) {},
+          minDate: DateTime(2026, 11, 1),
+          maxDate: DateTime(2026, 11, 30),
+          onChanged: (day) => picked = day,
         ),
       ),
     );
 
     await tester.tap(find.text('03.11.2026'));
     await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(CalendarDatePicker), findsOneWidget);
+    expect(find.byType(DatePickerDialog), findsNothing);
 
-    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.text('17'));
+    await tester.pumpAndSettle();
+
+    expect(picked, DateTime(2026, 11, 17));
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('does not open when disabled', (tester) async {
@@ -64,6 +76,6 @@ void main() {
     await tester.tap(find.text('03.11.2026'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(DatePickerDialog), findsNothing);
+    expect(find.byType(CalendarDatePicker), findsNothing);
   });
 }

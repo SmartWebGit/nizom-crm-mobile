@@ -4,6 +4,8 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
 
+import 'app_sheet.dart';
+
 /// Asks for the reason of a change to the past and returns it, trimmed. Returns `null` when the user
 /// closes the sheet without confirming. Use it where the reason is the only thing to type, e.g.
 /// cancelling a past lesson; a form that has other fields puts [PastEditReasonField] in itself.
@@ -14,10 +16,8 @@ Future<String?> showPastEditReasonSheet(
   required String confirmLabel,
   bool danger = false,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return showAppSheet<String>(
+    context,
     builder: (_) => PastEditReasonSheet(
       title: title,
       description: description,

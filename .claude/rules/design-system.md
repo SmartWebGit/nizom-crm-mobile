@@ -41,7 +41,8 @@ paths:
 | отклик на нажатие | `PressableScale` (уже внутри `AppButton`) |
 | карточка, показатели | `AppCard`, `MetricCard`, `KpiRow`, `InfoPanel`, `InfoItem` |
 | список с пагинацией | `PagedListView` + `PagedNotifier` |
-| форма | `FormSection`, `AppTextField`, `AppSelect` |
+| форма | `FormSection`, `AppTextField`, `AppSelect` (длинный список), `AppChoiceChips` (2–8 коротких вариантов), `AppDatePickerField`, `AppTimePickerField` |
+| нижний лист | `showAppSheet(context, builder: ...)`, заголовок `textTheme.titleMedium` |
 | состояния | `EmptyState`, `ErrorState`, `Skeleton`, `AsyncValueView` |
 | нижняя панель | `FloatingNavBar` (через `AppShell`) |
 | «Вы уверены?» | `showConfirmDialog(..., danger: true)` для опасного |
@@ -67,9 +68,11 @@ paths:
 - Сплошная заливка бейджа (бейдж = подложка 10–15% + цвет текста статуса).
 - Шрифт меньше 13, зона касания меньше 40 (основные элементы 48). Шрифт не уменьшают, чтобы что-то влезло.
 - Левая цветная полоса, кроме карточек занятий.
-- Смешивать три разных компонента: чипы фильтров (пилюля), сегмент (трек с ползунком), табы (линия снизу).
+- Смешивать четыре разных компонента: чипы фильтров (пилюля со стрелкой), сегмент (трек с ползунком), табы (линия снизу), выбор в форме (`AppChoiceChips`, пилюли с галочкой).
+- Новый пакет «чтобы было красивее»: сначала ищи встроенный виджет Flutter (Material или Cupertino). Пакет только когда встроенного нет и с согласия владельца.
 
 - ID, UUID, `*Id`, `typeKey` и прочие служебные поля в тексте экрана (в виджете, подписи, подсказке). Показываем имя, название, дату словами. Правило и порядок: `build-screen/SKILL.md`, «Какие поля показывать». Простые случаи ловит `tool/check_design.py`.
+- `showModalBottomSheet`, `showDatePicker`, `showTimePicker` прямо в экране: только `showAppSheet`, `AppDatePickerField`, `AppTimePickerField`. Лист поверх листа: нет, короткий выбор внутри листа через `AppChoiceChips`.
 - `SnackBar(...)` и `AlertDialog(...)` прямо в экране: только через `AppSnackBar` и `showConfirmDialog` (или общий виджет-диалог в `lib/shared/widgets/`), чтобы все окна и сообщения выглядели одинаково.
 - Своя анимация в экране: `Animated*`, `Hero`, `Duration`, `Curves`. Переходы, вкладки, появление списка, смена состояний и нажатие уже в теме, роутере и общих виджетах (`DESIGN.md`, «Движение»). Нужно новое движение: общий виджет на `AppMotion`, спокойный (100–300 ms, без пружин и повторов) и с учётом «Убрать анимации».
 
