@@ -24,7 +24,6 @@ class CountBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: size),
       height: size,
       padding: const EdgeInsets.symmetric(horizontal: 6),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: colors.errorFill,
         borderRadius: BorderRadius.circular(size / 2),
@@ -32,10 +31,13 @@ class CountBadge extends StatelessWidget {
             ? Border.all(color: colors.card, width: AppSizes.border)
             : null,
       ),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: colors.onSuccess, letterSpacing: 0),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: colors.onSuccess, letterSpacing: 0),
+        ),
       ),
     );
   }

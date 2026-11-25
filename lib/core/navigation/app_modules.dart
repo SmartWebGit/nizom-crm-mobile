@@ -21,6 +21,9 @@ abstract final class AppRoutes {
   static const profileSchedule = '/profile/schedule';
   static const mySalary = '/my-salary';
 
+  /// Living UI kit, debug builds only (long press on the version in Settings).
+  static const uiKit = '/ui-kit';
+
   /// Screens a person without a session may open. A new one is added here and in the router.
   static const Set<String> anonymous = {login, forgotPassword};
 }

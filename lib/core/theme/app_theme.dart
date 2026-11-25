@@ -77,7 +77,11 @@ abstract final class AppTheme {
   );
 
   static ThemeData _build(ColorScheme scheme, AppColors colors) {
-    final text = AppTypography.textTheme;
+    // Component themes get the family too: a raw `TextStyle` from the scale has none and would fall
+    // back to the platform font (Roboto) in app bars, dialogs and snack bars.
+    final text = AppTypography.textTheme.apply(
+      fontFamily: AppTypography.fontFamily,
+    );
     final labelStyle = text.bodySmall!.copyWith(fontWeight: FontWeight.w700);
 
     OutlineInputBorder fieldBorder(

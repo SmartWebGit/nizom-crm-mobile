@@ -91,7 +91,6 @@ class AppToastHost extends StatefulWidget {
 
 class _AppToastHostState extends State<AppToastHost>
     with SingleTickerProviderStateMixin {
-
   late final AnimationController _controller = AnimationController(vsync: this);
   Timer? _hold;
   Offset? _lastTap;
