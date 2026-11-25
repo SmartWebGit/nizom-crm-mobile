@@ -7,6 +7,9 @@ abstract final class AppMotion {
   static const Duration slow = Duration(milliseconds: 300);
   static const Curve curve = Curves.easeOutCubic;
 
+  /// Switching bottom-bar tabs: a bit longer than [base], so the cross-fade reads as one move.
+  static const Duration tab = Duration(milliseconds: 250);
+
   /// Leaving: starts slowly and speeds up, the mirror of [curve].
   static const Curve exitCurve = Curves.easeInCubic;
 
@@ -17,6 +20,13 @@ abstract final class AppMotion {
   /// [staggerCount] rows cascade (the rest are already below the fold).
   static const Duration stagger = Duration(milliseconds: 45);
   static const int staggerCount = 6;
+
+  /// How long the whole entrance of a list lasts: the last cascading row starts at
+  /// `stagger * (staggerCount - 1)` and moves for [slow]. Rows built later (scrolled back into
+  /// view, loaded with the next page) appear at once.
+  static const Duration listEntrance = Duration(
+    milliseconds: 300 + 45 * (staggerCount - 1),
+  );
 
   /// How far (dp) an entering row travels up while it fades in.
   static const double enterShift = 12;

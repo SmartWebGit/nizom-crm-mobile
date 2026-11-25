@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
@@ -228,6 +229,44 @@ void main() {
       );
       await tester.tap(find.text('Тоҷикӣ'));
       expect(calls, ['tg']);
+    });
+
+    testWidgets('the thumb slides to the new option instead of jumping', (
+      tester,
+    ) async {
+      Widget segmented(String selected) => _wrap(
+        SizedBox(
+          width: 360,
+          child: AppSegmented<String>(
+            segments: const [
+              AppSegment(value: 'light', label: 'Светлая'),
+              AppSegment(value: 'dark', label: 'Тёмная'),
+              AppSegment(value: 'auto', label: 'Авто'),
+            ],
+            selected: selected,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      double thumbX() {
+        final align = find.byType(AnimatedAlign);
+        final box = tester.renderObject<RenderBox>(
+          find.descendant(of: align, matching: find.byType(DecoratedBox)),
+        );
+        return box.localToGlobal(Offset.zero).dx;
+      }
+
+      await tester.pumpWidget(segmented('light'));
+      final start = thumbX();
+
+      await tester.pumpWidget(segmented('auto'));
+      await tester.pump(AppMotion.base ~/ 2);
+      final middle = thumbX();
+      await tester.pumpAndSettle();
+      final end = thumbX();
+
+      expect(middle, greaterThan(start));
+      expect(middle, lessThan(end));
     });
   });
 }

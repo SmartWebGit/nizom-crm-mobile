@@ -8,9 +8,11 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
 import 'app_button.dart';
+import 'app_state_fade.dart';
 import 'empty_state.dart';
 import 'error_state.dart';
 import 'fade_slide_in.dart';
+import 'list_entrance.dart';
 import 'skeleton.dart';
 
 /// One list for every paginated screen: skeleton on first load, pull-to-refresh, endless scroll
@@ -44,55 +46,65 @@ class PagedListView<T> extends StatelessWidget {
     final data = value.valueOrNull;
 
     if (data == null) {
-      return value.when(
-        loading: () => const SkeletonList(),
-        error: (error, _) => ErrorState(
-          message: errorMessage(context.l10n, error),
-          onRetry: () => onRefresh(),
+      final (state, child) = value.when(
+        loading: () => ('loading', const SkeletonList()),
+        error: (error, _) => (
+          'error',
+          ErrorState(
+            message: errorMessage(context.l10n, error),
+            onRetry: () => onRefresh(),
+          ),
         ),
-        data: (_) => const SizedBox.shrink(),
+        data: (_) => ('loading', const SizedBox.shrink()),
       );
+      return AppStateFade(state: state, child: child);
     }
 
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: data.items.isEmpty
-          ? ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
-                EmptyState(message: emptyMessage),
-              ],
-            )
-          : NotificationListener<ScrollNotification>(
-              onNotification: (notification) {
-                if (notification is ScrollUpdateNotification &&
-                    _nearEnd(notification)) {
-                  onLoadMore();
-                }
-                return false;
-              },
-              child: AnimatedOpacity(
-                opacity: value.isLoading ? 0.5 : 1,
-                duration: AppMotion.resolve(context, AppMotion.base),
-                curve: AppMotion.curve,
-                child: ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: context.screenPadding,
-                  itemCount: data.items.length + 1,
-                  separatorBuilder: (_, _) => SizedBox(height: separatorHeight),
-                  itemBuilder: (context, index) {
-                    if (index < data.items.length) {
-                      return FadeSlideIn(
-                        index: index,
-                        child: itemBuilder(context, data.items[index]),
-                      );
-                    }
-                    return _Footer(data: data, onRetry: onLoadMore);
-                  },
+    return AppStateFade(
+      state: data.items.isEmpty ? 'empty' : 'list',
+      child: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: data.items.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
+                  EmptyState(message: emptyMessage),
+                ],
+              )
+            : NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollUpdateNotification &&
+                      _nearEnd(notification)) {
+                    onLoadMore();
+                  }
+                  return false;
+                },
+                child: AnimatedOpacity(
+                  opacity: value.isLoading ? 0.5 : 1,
+                  duration: AppMotion.resolve(context, AppMotion.base),
+                  curve: AppMotion.curve,
+                  child: ListEntrance(
+                    child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: context.screenPadding,
+                      itemCount: data.items.length + 1,
+                      separatorBuilder: (_, _) =>
+                          SizedBox(height: separatorHeight),
+                      itemBuilder: (context, index) {
+                        if (index < data.items.length) {
+                          return FadeSlideIn(
+                            index: index,
+                            child: itemBuilder(context, data.items[index]),
+                          );
+                        }
+                        return _Footer(data: data, onRetry: onLoadMore);
+                      },
+                    ),
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/router/tab_page.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
@@ -67,10 +68,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, child) =>
             AppShell(location: state.uri.path, child: child),
         routes: [
-          GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
+          GoRoute(
+            path: AppRoutes.home,
+            pageBuilder: (_, state) => tabPage(state, const HomeScreen()),
+          ),
           GoRoute(
             path: AppRoutes.groups,
-            builder: (_, _) => const GroupsScreen(),
+            pageBuilder: (_, state) => tabPage(state, const GroupsScreen()),
             routes: [
               GoRoute(
                 path: ':id',
@@ -93,12 +97,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.students,
-            builder: (_, _) =>
-                const ModulePlaceholderScreen(moduleKey: ModuleKey.students),
+            pageBuilder: (_, state) => tabPage(
+              state,
+              const ModulePlaceholderScreen(moduleKey: ModuleKey.students),
+            ),
           ),
           GoRoute(
             path: AppRoutes.profile,
-            builder: (_, _) => const ProfileScreen(),
+            pageBuilder: (_, state) => tabPage(state, const ProfileScreen()),
             routes: [
               GoRoute(
                 path: 'settings',
