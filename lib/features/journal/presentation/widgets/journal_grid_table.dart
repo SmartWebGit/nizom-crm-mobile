@@ -83,7 +83,9 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          bottom: BorderSide(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
         ),
       ),
       child: SizedBox(height: height, child: child),

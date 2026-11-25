@@ -20,11 +20,26 @@ class JournalSummary extends StatelessWidget {
     final l10n = context.l10n;
 
     final segments = [
-      (counts.present, colors.success, colors.successText, l10n.journalCountPresent),
+      (
+        counts.present,
+        colors.success,
+        colors.successText,
+        l10n.journalCountPresent,
+      ),
       (counts.absent, scheme.error, colors.errorText, l10n.journalCountAbsent),
       (counts.late, colors.warning, colors.warningText, l10n.journalCountLate),
-      (counts.excused, colors.neutral, colors.neutralText, l10n.journalCountExcused),
-      (counts.unmarked, colors.muted, scheme.onSurfaceVariant, l10n.journalCountUnmarked),
+      (
+        counts.excused,
+        colors.neutral,
+        colors.neutralText,
+        l10n.journalCountExcused,
+      ),
+      (
+        counts.unmarked,
+        colors.muted,
+        scheme.onSurfaceVariant,
+        l10n.journalCountUnmarked,
+      ),
     ];
 
     return AppCard(

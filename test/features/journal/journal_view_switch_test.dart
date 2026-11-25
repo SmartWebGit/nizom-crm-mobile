@@ -70,44 +70,50 @@ void main() {
     expect(find.text(_l10n.journalDiscardTitle), findsNothing);
   });
 
-  testWidgets('keeps the lesson that was picked when going to the month and back', (
-    tester,
-  ) async {
-    final container = await _pump(tester);
-    container.read(journalNavProvider(1).notifier).selectLesson(10);
+  testWidgets(
+    'keeps the lesson that was picked when going to the month and back',
+    (tester) async {
+      final container = await _pump(tester);
+      container.read(journalNavProvider(1).notifier).selectLesson(10);
 
-    await tester.tap(find.text(_l10n.journalViewMonth));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(_l10n.journalViewDay));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.journalViewMonth));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.journalViewDay));
+      await tester.pumpAndSettle();
 
-    expect(_view(container), JournalView.day);
-    expect(container.read(journalNavProvider(1)).lessonId, 10);
-  });
+      expect(_view(container), JournalView.day);
+      expect(container.read(journalNavProvider(1)).lessonId, 10);
+    },
+  );
 
-  testWidgets('asks before leaving a day with unsaved changes; "Cancel" stays', (
-    tester,
-  ) async {
-    final container = await _pump(tester);
-    container.read(journalDraftProvider(_lesson).notifier).setTopic('Новая тема');
+  testWidgets(
+    'asks before leaving a day with unsaved changes; "Cancel" stays',
+    (tester) async {
+      final container = await _pump(tester);
+      container
+          .read(journalDraftProvider(_lesson).notifier)
+          .setTopic('Новая тема');
 
-    await tester.tap(find.text(_l10n.journalViewMonth));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.journalViewMonth));
+      await tester.pumpAndSettle();
 
-    expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
+      expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
 
-    await tester.tap(find.text(_l10n.cancel));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.cancel));
+      await tester.pumpAndSettle();
 
-    expect(_view(container), JournalView.day);
-    expect(container.read(journalDraftProvider(_lesson)).isDirty, isTrue);
-  });
+      expect(_view(container), JournalView.day);
+      expect(container.read(journalDraftProvider(_lesson)).isDirty, isTrue);
+    },
+  );
 
   testWidgets('leaves the day when the person agrees to lose the changes', (
     tester,
   ) async {
     final container = await _pump(tester);
-    container.read(journalDraftProvider(_lesson).notifier).setTopic('Новая тема');
+    container
+        .read(journalDraftProvider(_lesson).notifier)
+        .setTopic('Новая тема');
 
     await tester.tap(find.text(_l10n.journalViewMonth));
     await tester.pumpAndSettle();
@@ -121,7 +127,9 @@ void main() {
     tester,
   ) async {
     final container = await _pump(tester);
-    container.read(journalNavProvider(1).notifier).selectView(JournalView.month);
+    container
+        .read(journalNavProvider(1).notifier)
+        .selectView(JournalView.month);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(_l10n.journalViewDay));

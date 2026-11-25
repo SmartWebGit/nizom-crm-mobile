@@ -88,7 +88,9 @@ class JournalDayView extends ConsumerWidget {
   }) {
     if (!student.hasEntry) return null;
     if (!editable) {
-      return student.comment == null ? null : () => _viewEntry(context, student);
+      return student.comment == null
+          ? null
+          : () => _viewEntry(context, student);
     }
     if (draft.attendanceOf(student) == null) return null;
     return () => _editEntry(context, student, draft, notifier);

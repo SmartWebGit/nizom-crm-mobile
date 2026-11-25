@@ -9,7 +9,8 @@ extension AuditStampLabel on AuditStamp {
   /// the stamp knows neither a person nor a date: there is nothing to say.
   String? updatedLabel(AppLocalizations l10n) {
     final who =
-        updatedBy ?? (updatedSource == AuditSource.system ? l10n.auditSystem : null);
+        updatedBy ??
+        (updatedSource == AuditSource.system ? l10n.auditSystem : null);
     final at = updatedAt;
     final parts = [who, if (at != null) formatDateTime(at)].whereType<String>();
     if (parts.isEmpty) return null;

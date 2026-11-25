@@ -71,9 +71,7 @@ class JournalLessonChip extends StatelessWidget {
                     Text(
                       day,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        color: selected
-                            ? colors.primaryText
-                            : scheme.onSurface,
+                        color: selected ? colors.primaryText : scheme.onSurface,
                       ),
                     ),
                   ],

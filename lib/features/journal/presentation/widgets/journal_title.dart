@@ -22,7 +22,10 @@ class JournalTitle extends ConsumerWidget {
     final date = formatDate(day.date);
     final weekday = day.weekday?.shortLabel(context.l10n);
     final time = day.timeRange;
-    return [if (weekday != null) '$weekday, $date' else date, ?time].join(' · ');
+    return [
+      if (weekday != null) '$weekday, $date' else date,
+      ?time,
+    ].join(' · ');
   }
 
   @override

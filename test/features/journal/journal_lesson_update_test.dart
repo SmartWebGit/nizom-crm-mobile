@@ -4,19 +4,22 @@ import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 
 void main() {
   group('JournalLessonUpdate.toJson', () {
-    test('sends the lesson type, the teacher and the conflict flag when set', () {
-      const update = JournalLessonUpdate(
-        lessonType: LessonType.exam,
-        mentorId: 7,
-        confirmMentorConflict: true,
-      );
+    test(
+      'sends the lesson type, the teacher and the conflict flag when set',
+      () {
+        const update = JournalLessonUpdate(
+          lessonType: LessonType.exam,
+          mentorId: 7,
+          confirmMentorConflict: true,
+        );
 
-      expect(update.toJson(), {
-        'lessonType': 1,
-        'mentorId': 7,
-        'confirmMentorConflict': true,
-      });
-    });
+        expect(update.toJson(), {
+          'lessonType': 1,
+          'mentorId': 7,
+          'confirmMentorConflict': true,
+        });
+      },
+    );
 
     test('leaves out what is not changed', () {
       const update = JournalLessonUpdate(topic: 'Виджеты');

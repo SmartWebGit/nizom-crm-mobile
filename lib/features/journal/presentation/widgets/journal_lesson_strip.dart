@@ -24,7 +24,10 @@ class JournalLessonStrip extends ConsumerWidget {
         .valueOrNull;
     if (lessons == null || lessons.isEmpty) return const SizedBox.shrink();
 
-    final selectedId = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull?.id;
+    final selectedId = ref
+        .watch(journalActiveLessonProvider(groupId))
+        .valueOrNull
+        ?.id;
 
     return JournalLessonList(
       key: ValueKey(month),

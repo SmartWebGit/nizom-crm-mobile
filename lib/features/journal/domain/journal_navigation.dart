@@ -6,7 +6,10 @@ import 'journal_month.dart';
 /// The month the journal opens on, chosen the way the backend does it for `GET .../month`:
 /// the current month if it has lessons, else the latest month before it, else the nearest one
 /// after it. `null` when the group has no lessons at all.
-JournalMonth? pickDefaultMonth(List<JournalMonth> months, JournalMonth current) {
+JournalMonth? pickDefaultMonth(
+  List<JournalMonth> months,
+  JournalMonth current,
+) {
   if (months.isEmpty) return null;
   final sorted = [...months]..sort();
   if (sorted.contains(current)) return current;

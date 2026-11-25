@@ -24,8 +24,9 @@ class JournalMonth implements Comparable<JournalMonth> {
   final int month;
 
   @override
-  int compareTo(JournalMonth other) =>
-      year != other.year ? year.compareTo(other.year) : month.compareTo(other.month);
+  int compareTo(JournalMonth other) => year != other.year
+      ? year.compareTo(other.year)
+      : month.compareTo(other.month);
 
   @override
   bool operator ==(Object other) =>

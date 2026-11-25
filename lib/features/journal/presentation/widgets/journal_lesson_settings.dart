@@ -46,7 +46,9 @@ class JournalLessonSettings extends ConsumerWidget {
     if (gradedCount > 0) {
       final confirmed = await showConfirmDialog(
         context,
-        title: exam ? l10n.journalSwitchExamTitle : l10n.journalSwitchLessonTitle,
+        title: exam
+            ? l10n.journalSwitchExamTitle
+            : l10n.journalSwitchLessonTitle,
         message: l10n.journalSwitchScaleDesc(
           gradedCount,
           current.maxGrade.toInt(),

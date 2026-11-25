@@ -14,7 +14,11 @@ final journalLessonsProvider = FutureProvider.autoDispose
     .family<List<JournalLesson>, JournalMonthKey>(
       (ref, key) => ref
           .watch(journalRepositoryProvider)
-          .getLessons(key.groupId, year: key.month.year, month: key.month.month),
+          .getLessons(
+            key.groupId,
+            year: key.month.year,
+            month: key.month.month,
+          ),
     );
 
 /// The lesson on screen: the user's pick, else the default one. `null` data: the group has no

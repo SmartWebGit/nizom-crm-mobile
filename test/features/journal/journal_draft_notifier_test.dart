@@ -95,29 +95,32 @@ void main() {
     expect(draft().homework, 'Читать');
   });
 
-  test('save sends the changes, reloads the lesson and clears the draft', () async {
-    await loadDay();
-    expect(repo.dayLoads, 1);
+  test(
+    'save sends the changes, reloads the lesson and clears the draft',
+    () async {
+      await loadDay();
+      expect(repo.dayLoads, 1);
 
-    notifier()
-      ..setTopic('Состояние')
-      ..cycleAttendance(sharipov)
-      ..setEntryDetails(100, grade: 9);
-    await notifier().save();
+      notifier()
+        ..setTopic('Состояние')
+        ..cycleAttendance(sharipov)
+        ..setEntryDetails(100, grade: 9);
+      await notifier().save();
 
-    expect(repo.saved, hasLength(1));
-    final (lessonId, update) = repo.saved.single;
-    expect(lessonId, 10);
-    expect(update.toJson(), {
-      'topic': 'Состояние',
-      'entries': [
-        {'entryId': 100, 'grade': 9.0, 'attendanceStatus': 0},
-      ],
-    });
-    expect(repo.dayLoads, 2, reason: 'the lesson is reloaded after the save');
-    expect(draft().isDirty, isFalse);
-    expect(draft().saving, isFalse);
-  });
+      expect(repo.saved, hasLength(1));
+      final (lessonId, update) = repo.saved.single;
+      expect(lessonId, 10);
+      expect(update.toJson(), {
+        'topic': 'Состояние',
+        'entries': [
+          {'entryId': 100, 'grade': 9.0, 'attendanceStatus': 0},
+        ],
+      });
+      expect(repo.dayLoads, 2, reason: 'the lesson is reloaded after the save');
+      expect(draft().isDirty, isFalse);
+      expect(draft().saving, isFalse);
+    },
+  );
 
   test('a refused save keeps everything the mentor typed', () async {
     repo.saveError = _forbidden;
@@ -158,25 +161,26 @@ void main() {
 
   test('held by hand reloads the lesson', () async {
     await loadDay();
-    await container
-        .read(journalActionsProvider)
-        .setHeld(_key, isHeld: true);
+    await container.read(journalActionsProvider).setHeld(_key, isHeld: true);
 
     expect(repo.heldCalls, [(10, true)]);
     expect(repo.dayLoads, 2);
   });
 
-  test('a refused "held" is thrown to the screen and nothing reloads', () async {
-    await loadDay();
-    repo.heldError = const ApiException(
-      kind: ApiErrorKind.badRequest,
-      statusCode: 400,
-    );
+  test(
+    'a refused "held" is thrown to the screen and nothing reloads',
+    () async {
+      await loadDay();
+      repo.heldError = const ApiException(
+        kind: ApiErrorKind.badRequest,
+        statusCode: 400,
+      );
 
-    await expectLater(
-      container.read(journalActionsProvider).setHeld(_key, isHeld: true),
-      throwsA(isA<ApiException>()),
-    );
-    expect(repo.dayLoads, 1);
-  });
+      await expectLater(
+        container.read(journalActionsProvider).setHeld(_key, isHeld: true),
+        throwsA(isA<ApiException>()),
+      );
+      expect(repo.dayLoads, 1);
+    },
+  );
 }

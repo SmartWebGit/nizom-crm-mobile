@@ -87,7 +87,11 @@ class JournalGridLegend extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(width: _swatch, height: _swatch, child: Center(child: swatch)),
+        SizedBox(
+          width: _swatch,
+          height: _swatch,
+          child: Center(child: swatch),
+        ),
         const SizedBox(width: AppSpacing.s1 + 2),
         Text(
           label,

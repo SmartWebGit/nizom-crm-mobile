@@ -10,5 +10,9 @@ final journalGridProvider = FutureProvider.autoDispose
     .family<JournalMonthGrid?, JournalMonthKey>(
       (ref, key) => ref
           .watch(journalRepositoryProvider)
-          .getMonthGrid(key.groupId, year: key.month.year, month: key.month.month),
+          .getMonthGrid(
+            key.groupId,
+            year: key.month.year,
+            month: key.month.month,
+          ),
     );

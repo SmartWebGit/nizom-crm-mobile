@@ -88,9 +88,7 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
 
     setState(() => _busy = true);
     try {
-      await ref
-          .read(journalActionsProvider)
-          .cancelLesson(_key, reason: reason);
+      await ref.read(journalActionsProvider).cancelLesson(_key, reason: reason);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.journalLessonCancelled)),
       );

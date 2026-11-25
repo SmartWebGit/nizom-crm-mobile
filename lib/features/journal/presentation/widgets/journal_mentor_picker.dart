@@ -31,9 +31,8 @@ class JournalMentorPicker extends ConsumerWidget {
       ),
       error: (error, _) => Text(
         errorMessage(l10n, error),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).colorScheme.error,
-        ),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: Theme.of(context).colorScheme.error),
       ),
       data: (list) => AppSelect<int>(
         label: l10n.journalLessonMentorLabel,

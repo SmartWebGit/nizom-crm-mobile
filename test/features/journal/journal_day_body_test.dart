@@ -53,9 +53,8 @@ Future<void> _pump(
         supportedLocales: AppLocales.supported,
         localizationsDelegates: AppLocales.delegates,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         // The same side margin as on the real screen, so the row is as narrow as it is there.
@@ -150,23 +149,24 @@ void main() {
     expect(find.text(_l10n.journalNoLessons), findsOneWidget);
   });
 
-  testWidgets('a mentor sees the students and a save bar that waits for a change', (
-    tester,
-  ) async {
-    await _pump(tester, _repo());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'a mentor sees the students and a save bar that waits for a change',
+    (tester) async {
+      await _pump(tester, _repo());
+      await tester.pumpAndSettle();
 
-    expect(find.text('Шарипов Р.'), findsOneWidget);
-    expect(find.text('Каримова М.'), findsOneWidget);
-    expect(find.text('Назаров Ф.'), findsOneWidget);
-    // The student without a cell says so and has no chip.
-    expect(find.text(_l10n.journalNoEntry), findsOneWidget);
+      expect(find.text('Шарипов Р.'), findsOneWidget);
+      expect(find.text('Каримова М.'), findsOneWidget);
+      expect(find.text('Назаров Ф.'), findsOneWidget);
+      // The student without a cell says so and has no chip.
+      expect(find.text(_l10n.journalNoEntry), findsOneWidget);
 
-    // Only Karimova is marked (absent), of the two students who have a cell.
-    final label = _l10n.journalSave(1, 2);
-    expect(_saveButton(label), findsOneWidget);
-    expect(tester.widget<AppButton>(_saveButton(label)).onPressed, isNull);
-  });
+      // Only Karimova is marked (absent), of the two students who have a cell.
+      final label = _l10n.journalSave(1, 2);
+      expect(_saveButton(label), findsOneWidget);
+      expect(tester.widget<AppButton>(_saveButton(label)).onPressed, isNull);
+    },
+  );
 
   testWidgets('a tap on the chip marks the student, "Save" sends it', (
     tester,
@@ -215,9 +215,7 @@ void main() {
     expect(find.text(_l10n.journalSaved), findsNothing);
     // The mark is still there and can be sent again.
     expect(
-      tester
-          .widget<AppButton>(_saveButton(_l10n.journalSave(2, 2)))
-          .onPressed,
+      tester.widget<AppButton>(_saveButton(_l10n.journalSave(2, 2))).onPressed,
       isNotNull,
     );
   });
@@ -261,9 +259,7 @@ void main() {
   testWidgets('the server says "no" (canEdit false): the lesson is read-only', (
     tester,
   ) async {
-    final repo = _repo(
-      day: JournalDay.fromJson(sampleDayJson(canEdit: false)),
-    );
+    final repo = _repo(day: JournalDay.fromJson(sampleDayJson(canEdit: false)));
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
@@ -308,11 +304,7 @@ void main() {
         },
       ],
     );
-    await _pump(
-      tester,
-      _repo(day: JournalDay.fromJson(json)),
-      textScale: 1.3,
-    );
+    await _pump(tester, _repo(day: JournalDay.fromJson(json)), textScale: 1.3);
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -359,31 +351,32 @@ void main() {
     expect(find.text(_l10n.journalEntryClose), findsNothing);
   });
 
-  testWidgets('a grade typed in the cell sheet goes to the draft and is saved with it', (
-    tester,
-  ) async {
-    final repo = _repo(day: _dayWithComment());
-    await _pump(tester, repo);
-    await tester.pumpAndSettle();
+  testWidgets(
+    'a grade typed in the cell sheet goes to the draft and is saved with it',
+    (tester) async {
+      final repo = _repo(day: _dayWithComment());
+      await _pump(tester, repo);
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(GradeTile).first);
-    await tester.pumpAndSettle();
-    // The attendance stays on the chip of the row: the day sheet has no picker of its own.
-    expect(_inSheet(find.text(_l10n.journalEntryAttendance)), findsNothing);
+      await tester.tap(find.byType(GradeTile).first);
+      await tester.pumpAndSettle();
+      // The attendance stays on the chip of the row: the day sheet has no picker of its own.
+      expect(_inSheet(find.text(_l10n.journalEntryAttendance)), findsNothing);
 
-    await tester.enterText(_inSheet(find.byType(TextFormField)).first, '9');
-    await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntryDone));
-    await tester.pumpAndSettle();
+      await tester.enterText(_inSheet(find.byType(TextFormField)).first, '9');
+      await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntryDone));
+      await tester.pumpAndSettle();
 
-    await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
-    await tester.pumpAndSettle();
+      await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+      await tester.pumpAndSettle();
 
-    final (lessonId, update) = repo.saved.single;
-    expect(lessonId, 10);
-    expect(update.toJson(), {
-      'entries': [
-        {'entryId': 100, 'grade': 9.0},
-      ],
-    });
-  });
+      final (lessonId, update) = repo.saved.single;
+      expect(lessonId, 10);
+      expect(update.toJson(), {
+        'entries': [
+          {'entryId': 100, 'grade': 9.0},
+        ],
+      });
+    },
+  );
 }

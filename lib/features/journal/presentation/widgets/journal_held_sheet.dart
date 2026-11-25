@@ -180,9 +180,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
           label: l10n.journalMarkHeldSubmit(checked.length),
           icon: Icons.check,
           loading: _busy,
-          onPressed: checked.isEmpty || _busy
-              ? null
-              : () => _submit(checked),
+          onPressed: checked.isEmpty || _busy ? null : () => _submit(checked),
         ),
       ],
     );

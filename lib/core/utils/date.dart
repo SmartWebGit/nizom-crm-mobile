@@ -181,9 +181,8 @@ String formatDateTime(Object? value) {
 TimeOfDay? parseTime(Object? value) {
   if (value is TimeOfDay) return value;
   if (value is! String) return null;
-  final match = RegExp(
-    r'^(\d{1,2}):(\d{2})(?::\d{2})?$',
-  ).firstMatch(value.trim());
+  final match = RegExp(r'^(\d{1,2}):(\d{2})(?::\d{2})?$')
+      .firstMatch(value.trim());
   if (match == null) return null;
   final hour = int.parse(match.group(1)!);
   final minute = int.parse(match.group(2)!);

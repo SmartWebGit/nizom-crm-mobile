@@ -70,9 +70,8 @@ class GroupJournalScreen extends ConsumerWidget {
         isDay &&
         lesson != null &&
         ref.watch(
-          journalDraftProvider(
-            (groupId: groupId, lessonId: lesson.id),
-          ).select((draft) => draft.isDirty),
+          journalDraftProvider((groupId: groupId, lessonId: lesson.id))
+              .select((draft) => draft.isDirty),
         );
 
     return PopScope(

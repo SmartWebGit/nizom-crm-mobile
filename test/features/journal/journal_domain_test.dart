@@ -119,7 +119,10 @@ void main() {
 
     test('isInFuture compares with today in Dushanbe', () {
       final past = JournalDay.fromJson({..._day(), 'lessonDate': '2000-01-01'});
-      final future = JournalDay.fromJson({..._day(), 'lessonDate': '2999-01-01'});
+      final future = JournalDay.fromJson({
+        ..._day(),
+        'lessonDate': '2999-01-01',
+      });
       expect(past.isInFuture, isFalse);
       expect(future.isInFuture, isTrue);
     });
@@ -145,7 +148,11 @@ void main() {
 
     test('JournalMonth ignores the Tajik monthName and sorts by date', () {
       final months = [
-        JournalMonth.fromJson({'year': 2026, 'month': 2, 'monthName': 'Феврал'}),
+        JournalMonth.fromJson({
+          'year': 2026,
+          'month': 2,
+          'monthName': 'Феврал',
+        }),
         JournalMonth.fromJson({'year': 2025, 'month': 12}),
         JournalMonth.fromJson({'year': 2026, 'month': 1}),
       ]..sort();

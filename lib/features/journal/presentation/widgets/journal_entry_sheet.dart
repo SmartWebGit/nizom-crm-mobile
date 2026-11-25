@@ -340,7 +340,9 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
               hint: '0–$maxGradeText',
               labelAbove: true,
               enabled: _gradeEnabled && !_saving,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               textInputAction: TextInputAction.next,
               inputFormatters: _numberFormatters,
               validator: _validator(widget.maxGrade, widget.grade),
@@ -354,7 +356,9 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
               hint: '0–${JournalEntrySheet.maxBonus.toInt()}',
               labelAbove: true,
               enabled: _gradeEnabled && !_saving,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               textInputAction: TextInputAction.next,
               inputFormatters: _numberFormatters,
               validator: _validator(

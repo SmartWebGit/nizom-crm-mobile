@@ -111,9 +111,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
       if (created != true) return;
 
       await _openNewLesson();
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.journalLessonAdded)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.journalLessonAdded)));
       navigator.pop();
     } on Object catch (error) {
       messenger.showSnackBar(

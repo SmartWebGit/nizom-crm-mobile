@@ -50,7 +50,10 @@ void main() {
   group('AuditStamp.updatedLabel', () {
     test('says who and when', () {
       final stamp = AuditStamp.tryParse(sampleAuditJson())!;
-      expect(stamp.updatedLabel(_l10n), 'Изменено: Али Каримов, 27.10.2026 15:25');
+      expect(
+        stamp.updatedLabel(_l10n),
+        'Изменено: Али Каримов, 27.10.2026 15:25',
+      );
     });
 
     test('says "system" when nobody did it', () {
@@ -59,10 +62,7 @@ void main() {
         'updatedBySource': 'System',
         'updatedAt': '2026-10-27T10:25:00Z',
       })!;
-      expect(
-        stamp.updatedLabel(_l10n),
-        'Изменено: система, 27.10.2026 15:25',
-      );
+      expect(stamp.updatedLabel(_l10n), 'Изменено: система, 27.10.2026 15:25');
     });
 
     test('gives only the date for an old row without an author', () {

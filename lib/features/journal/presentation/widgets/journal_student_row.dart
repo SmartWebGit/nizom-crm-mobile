@@ -110,7 +110,11 @@ class JournalStudentRow extends StatelessWidget {
     );
 
     if (!student.hasEntry) {
-      return Text(l10n.journalNoEntry, textAlign: TextAlign.center, style: muted);
+      return Text(
+        l10n.journalNoEntry,
+        textAlign: TextAlign.center,
+        style: muted,
+      );
     }
     // A mark that cannot be set (read-only lesson) is "Not marked", not an invitation to "Mark".
     if (attendance == null && onAttendanceTap == null) {

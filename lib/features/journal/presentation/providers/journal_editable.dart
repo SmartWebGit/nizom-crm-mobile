@@ -17,7 +17,10 @@ bool isLessonEditable(
 }) {
   final role = ref.watch(currentRoleProvider);
   final readOnly = ref.watch(isReadOnlyProvider);
-  return canEdit && !isInFuture && can(role, AppAction.journalEdit) && !readOnly;
+  return canEdit &&
+      !isInFuture &&
+      can(role, AppAction.journalEdit) &&
+      !readOnly;
 }
 
 /// [isLessonEditable] for the lesson on the day screen.

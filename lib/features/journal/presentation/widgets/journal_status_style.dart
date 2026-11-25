@@ -23,11 +23,12 @@ class JournalStatusStyle {
     final (text, base) = switch (status.tone) {
       StatusTone.success => (colors.successText, colors.success),
       StatusTone.warning => (colors.warningText, colors.warning),
-      StatusTone.error => (colors.errorText, Theme.of(context).colorScheme.error),
-      StatusTone.info || StatusTone.neutral => (
-        colors.neutralText,
-        colors.neutral,
+      StatusTone.error => (
+        colors.errorText,
+        Theme.of(context).colorScheme.error,
       ),
+      StatusTone.info ||
+      StatusTone.neutral => (colors.neutralText, colors.neutral),
     };
     return JournalStatusStyle(
       icon: _icon(status),

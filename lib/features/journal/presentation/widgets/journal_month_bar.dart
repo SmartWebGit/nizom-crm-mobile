@@ -29,7 +29,9 @@ class JournalMonthBar extends ConsumerWidget {
 
     Future<void> go(int target) async {
       if (!await confirmDiscardJournalChanges(context, ref, groupId)) return;
-      ref.read(journalNavProvider(groupId).notifier).selectMonth(sorted[target]);
+      ref
+          .read(journalNavProvider(groupId).notifier)
+          .selectMonth(sorted[target]);
     }
 
     return Row(

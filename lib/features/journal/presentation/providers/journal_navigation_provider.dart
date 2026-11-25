@@ -6,7 +6,11 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 /// month or lesson means "not picked": the screen then opens on the default one (see
 /// `journal_navigation.dart`). The view starts on the day, which is what a mentor needs on a phone.
 class JournalNavState {
-  const JournalNavState({this.view = JournalView.day, this.month, this.lessonId});
+  const JournalNavState({
+    this.view = JournalView.day,
+    this.month,
+    this.lessonId,
+  });
 
   final JournalView view;
   final JournalMonth? month;
@@ -15,7 +19,8 @@ class JournalNavState {
 
 /// View, month and lesson picked by the user, per group. Dies with the screen, so the next visit
 /// starts on the default lesson again.
-class JournalNavNotifier extends AutoDisposeFamilyNotifier<JournalNavState, int> {
+class JournalNavNotifier
+    extends AutoDisposeFamilyNotifier<JournalNavState, int> {
   @override
   JournalNavState build(int groupId) => const JournalNavState();
 
@@ -37,13 +42,9 @@ class JournalNavNotifier extends AutoDisposeFamilyNotifier<JournalNavState, int>
   );
 
   /// A tap on a date of the table: that lesson, as a day.
-  void openLesson(int lessonId) => state = JournalNavState(
-    month: state.month,
-    lessonId: lessonId,
-  );
+  void openLesson(int lessonId) =>
+      state = JournalNavState(month: state.month, lessonId: lessonId);
 }
 
-final journalNavProvider =
-    NotifierProvider.autoDispose.family<JournalNavNotifier, JournalNavState, int>(
-      JournalNavNotifier.new,
-    );
+final journalNavProvider = NotifierProvider.autoDispose
+    .family<JournalNavNotifier, JournalNavState, int>(JournalNavNotifier.new);

@@ -40,7 +40,8 @@ class JournalMonthTools extends ConsumerWidget {
           variant: AppButtonVariant.tonal,
           size: AppButtonSize.small,
           expanded: false,
-          onPressed: () => JournalAddLessonSheet.show(context, groupId: groupId),
+          onPressed: () =>
+              JournalAddLessonSheet.show(context, groupId: groupId),
         ),
         if (month != null)
           AppButton(
@@ -49,11 +50,8 @@ class JournalMonthTools extends ConsumerWidget {
             variant: AppButtonVariant.tonal,
             size: AppButtonSize.small,
             expanded: false,
-            onPressed: () => JournalHeldSheet.show(
-              context,
-              groupId: groupId,
-              month: month,
-            ),
+            onPressed: () =>
+                JournalHeldSheet.show(context, groupId: groupId, month: month),
           ),
       ],
     );

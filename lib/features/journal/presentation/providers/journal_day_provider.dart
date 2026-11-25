@@ -14,8 +14,9 @@ typedef JournalLessonKey = ({int groupId, int lessonId});
 /// A lesson with its students (`GET /api/Journal/{groupId}/lesson`).
 final journalDayProvider = FutureProvider.autoDispose
     .family<JournalDay, JournalLessonKey>(
-      (ref, key) =>
-          ref.watch(journalRepositoryProvider).getDay(key.groupId, key.lessonId),
+      (ref, key) => ref
+          .watch(journalRepositoryProvider)
+          .getDay(key.groupId, key.lessonId),
     );
 
 /// Actions on a lesson that are not part of the draft.
@@ -79,7 +80,10 @@ class JournalActions {
   /// Saves one cell of the month table at once. Throws `ApiException`; the sheet shows it and
   /// stays open. Marking attendance may make the server count the lesson as held, and a loaded day
   /// is now old, so both are reloaded; the table is reloaded first, so it never shows the old value.
-  Future<void> saveEntry(JournalMonthKey month, JournalEntryUpdate update) async {
+  Future<void> saveEntry(
+    JournalMonthKey month,
+    JournalEntryUpdate update,
+  ) async {
     await _ref.read(journalRepositoryProvider).saveEntry(update);
     _ref
       ..invalidate(journalDayProvider)

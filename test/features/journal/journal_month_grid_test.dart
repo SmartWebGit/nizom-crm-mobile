@@ -64,7 +64,10 @@ void main() {
     });
 
     test('a broken payload gives an empty month, not a crash', () {
-      final empty = JournalMonthGrid.fromJson({'lessons': 5, 'progresses': null});
+      final empty = JournalMonthGrid.fromJson({
+        'lessons': 5,
+        'progresses': null,
+      });
       expect(empty.lessons, isEmpty);
       expect(empty.students, isEmpty);
       expect(empty.isEmpty, isTrue);

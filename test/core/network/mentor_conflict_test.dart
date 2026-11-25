@@ -56,17 +56,15 @@ void main() {
         isFalse,
       );
       expect(
-        ApiException.fromDio(
-          _failure(409, {'code': 'PAYROLL_LOCKED'}),
-        ).isMentorTimeConflict,
+        ApiException.fromDio(_failure(409, {'code': 'PAYROLL_LOCKED'}))
+            .isMentorTimeConflict,
         isFalse,
       );
     });
 
     test('reads the clashing lessons from data.mentorConflicts', () {
-      final conflicts = ApiException.fromDio(
-        _failure(409, _conflictBody),
-      ).mentorConflicts;
+      final conflicts = ApiException.fromDio(_failure(409, _conflictBody))
+          .mentorConflicts;
 
       expect(conflicts, hasLength(1));
       expect(conflicts.single.mentorName, 'Рахимова М.');
