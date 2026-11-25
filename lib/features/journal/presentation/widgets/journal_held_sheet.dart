@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 
 /// Marks several past lessons of the month as held in one go: a checkbox per lesson. Every
 /// lesson that can be marked starts checked (the usual case is "everything that has taken place");
@@ -86,14 +87,10 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
     setState(() => _busy = true);
     try {
       await ref.read(journalActionsProvider).markHeldBulk(ids.toList());
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.journalHeldBulkDone(ids.length))),
-      );
+      messenger.showSuccess(l10n.journalHeldBulkDone(ids.length));
       navigator.pop();
     } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorMessage(l10n, error))),
-      );
+      messenger.showError(errorMessage(l10n, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

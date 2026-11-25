@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 
 /// The row over the students: the lesson status, "All present" and the manual "held" mark.
 /// Each control shows only when the person may use it right now.
@@ -49,9 +50,7 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
     try {
       await ref.read(journalActionsProvider).setHeld(_key, isHeld: markHeld);
     } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorMessage(l10n, error))),
-      );
+      messenger.showError(errorMessage(l10n, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -89,13 +88,9 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
     setState(() => _busy = true);
     try {
       await ref.read(journalActionsProvider).cancelLesson(_key, reason: reason);
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.journalLessonCancelled)),
-      );
+      messenger.showSuccess(l10n.journalLessonCancelled);
     } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorMessage(l10n, error))),
-      );
+      messenger.showError(errorMessage(l10n, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

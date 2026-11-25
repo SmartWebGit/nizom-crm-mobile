@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+
+import 'app_button.dart';
 
 /// Asks "are you sure?" and returns whether the user confirmed. [danger] paints the confirm
-/// button red (delete, sign out).
+/// button red (delete, sign out). Look (white card, title size, buttons) comes from the theme's
+/// `dialogTheme` and [AppButton], so every dialog of the app matches.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
@@ -14,24 +16,25 @@ Future<bool> showConfirmDialog(
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
-      final colors = dialogContext.appColors;
       return AlertDialog(
         title: Text(title),
         content: message == null ? null : Text(message),
         actions: [
-          TextButton(
+          AppButton(
+            label: dialogContext.l10n.cancel,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.medium,
+            expanded: false,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(dialogContext.l10n.cancel),
           ),
-          FilledButton(
-            style: danger
-                ? FilledButton.styleFrom(
-                    backgroundColor: colors.errorFill,
-                    foregroundColor: Colors.white,
-                  )
-                : null,
+          AppButton(
+            label: confirmLabel,
+            variant: danger
+                ? AppButtonVariant.danger
+                : AppButtonVariant.primary,
+            size: AppButtonSize.medium,
+            expanded: false,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(confirmLabel),
           ),
         ],
       );

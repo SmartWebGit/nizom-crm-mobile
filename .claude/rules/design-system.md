@@ -44,6 +44,8 @@ paths:
 | форма | `FormSection`, `AppTextField`, `AppSelect` |
 | состояния | `EmptyState`, `ErrorState`, `Skeleton`, `AsyncValueView` |
 | нижняя панель | `FloatingNavBar` (через `AppShell`) |
+| «Вы уверены?» | `showConfirmDialog(..., danger: true)` для опасного |
+| сообщение после действия | `messenger.showSuccess(...)` / `showError(errorMessage(l10n, e))` / `showInfo(...)` (`AppSnackBar`) |
 
 Нужного нет: сначала проверь `docs/design/README.md` (там список «ещё нужно»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным PR. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
 
@@ -68,6 +70,7 @@ paths:
 - Смешивать три разных компонента: чипы фильтров (пилюля), сегмент (трек с ползунком), табы (линия снизу).
 
 - ID, UUID, `*Id`, `typeKey` и прочие служебные поля в тексте экрана (в виджете, подписи, подсказке). Показываем имя, название, дату словами. Правило и порядок: `build-screen/SKILL.md`, «Какие поля показывать». Простые случаи ловит `tool/check_design.py`.
+- `SnackBar(...)` и `AlertDialog(...)` прямо в экране: только через `AppSnackBar` и `showConfirmDialog` (или общий виджет-диалог в `lib/shared/widgets/`), чтобы все окна и сообщения выглядели одинаково.
 - Своя анимация в экране: `Animated*`, `Hero`, `Duration`, `Curves`. Переходы, вкладки, появление списка, смена состояний и нажатие уже в теме, роутере и общих виджетах (`DESIGN.md`, «Движение»). Нужно новое движение: общий виджет на `AppMotion`, спокойный (100–300 ms, без пружин и повторов) и с учётом «Убрать анимации».
 
 ## Темы и языки

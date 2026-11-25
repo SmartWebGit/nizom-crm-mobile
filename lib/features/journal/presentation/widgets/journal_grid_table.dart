@@ -19,6 +19,8 @@ import 'journal_grid_header_cell.dart';
 import 'journal_grid_label_cell.dart';
 import 'journal_grid_metrics.dart';
 
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+
 /// The month as a table: a column of names that stays in place, and next to it the part that
 /// scrolls sideways: the month's total first, then one column per lesson.
 ///
@@ -168,7 +170,7 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
       audit: cell.attendance == null ? null : cell.audit,
     );
     if (saved != null) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.journalSaved)));
+      messenger.showSuccess(l10n.journalSaved);
     }
   }
 

@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 
 /// The form of an extra lesson: a lesson on a date outside the schedule, opened from the day screen
 /// as a bottom sheet. Only from today on, unless the person may edit the past (Manager and
@@ -111,12 +112,10 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
       if (created != true) return;
 
       await _openNewLesson();
-      messenger.showSnackBar(SnackBar(content: Text(l10n.journalLessonAdded)));
+      messenger.showSuccess(l10n.journalLessonAdded);
       navigator.pop();
     } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(errorMessage(l10n, error))),
-      );
+      messenger.showError(errorMessage(l10n, error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

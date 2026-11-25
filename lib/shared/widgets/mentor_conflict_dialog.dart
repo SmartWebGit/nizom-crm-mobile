@@ -4,6 +4,8 @@ import 'package:nizom_crm_mobile/core/network/mentor_conflict.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
+import 'app_button.dart';
+
 /// "The teacher is busy at this time": the teacher already teaches another group in the same slot.
 /// It is a warning, not a ban: on "Save anyway" the same request goes again with the confirmation,
 /// and both lessons are paid. Returns `true` when the user chooses to save anyway.
@@ -32,13 +34,18 @@ Future<bool> showMentorConflictDialog(
           ],
         ),
         actions: [
-          TextButton(
+          AppButton(
+            label: l10n.cancel,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.medium,
+            expanded: false,
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
           ),
-          FilledButton(
+          AppButton(
+            label: l10n.mentorConflictConfirm,
+            size: AppButtonSize.medium,
+            expanded: false,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.mentorConflictConfirm),
           ),
         ],
       );

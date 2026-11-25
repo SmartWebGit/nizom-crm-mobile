@@ -28,6 +28,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -46,9 +47,7 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (updated) {
       ref.invalidate(userProfileProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(successMessage)));
+      messenger.showSuccess(successMessage);
     }
   }
 
@@ -65,9 +64,7 @@ class ProfileScreen extends ConsumerWidget {
     );
     if (changed) {
       ref.invalidate(userProfileProvider);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(successMessage)));
+      messenger.showSuccess(successMessage);
     }
   }
 

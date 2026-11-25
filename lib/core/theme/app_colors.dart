@@ -47,6 +47,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.femaleText,
     required this.tint,
     required this.shadow,
+    required this.snackSuccess,
+    required this.snackError,
     required this.subjects,
   });
 
@@ -95,6 +97,11 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Shadow of floating panels (nav bar, FAB): `0 4 16` at 10% light, `0 6 20` at 45% dark.
   final Color shadow;
 
+  /// Icons of a success / error snack bar, drawn on `ColorScheme.inverseSurface` (a dark slate
+  /// plate in both themes), so the same light shades serve both.
+  final Color snackSuccess;
+  final Color snackError;
+
   /// Four subject colors, in the order of DESIGN.md: 0 blue, 1 violet, 2 teal, 3 slate (other).
   final List<SubjectColor> subjects;
 
@@ -127,6 +134,8 @@ class AppColors extends ThemeExtension<AppColors> {
     femaleText: Color(0xFFBE185D),
     tint: 0.10,
     shadow: Color(0x1A0F172A),
+    snackSuccess: Color(0xFF4ADE80),
+    snackError: Color(0xFFF87171),
     subjects: [
       SubjectColor(color: Color(0xFF4169E1), text: Color(0xFF2859B1)),
       SubjectColor(color: Color(0xFF8B5CF6), text: Color(0xFF6D28D9)),
@@ -156,6 +165,8 @@ class AppColors extends ThemeExtension<AppColors> {
     femaleText: Color(0xFFF9A8D4),
     tint: 0.15,
     shadow: Color(0x73000000),
+    snackSuccess: Color(0xFF4ADE80),
+    snackError: Color(0xFFF87171),
     subjects: [
       SubjectColor(color: Color(0xFF3B82F6), text: Color(0xFF60A5FA)),
       SubjectColor(color: Color(0xFFA78BFA), text: Color(0xFFC4B5FD)),
@@ -186,6 +197,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? femaleText,
     double? tint,
     Color? shadow,
+    Color? snackSuccess,
+    Color? snackError,
     List<SubjectColor>? subjects,
   }) {
     return AppColors(
@@ -209,6 +222,8 @@ class AppColors extends ThemeExtension<AppColors> {
       femaleText: femaleText ?? this.femaleText,
       tint: tint ?? this.tint,
       shadow: shadow ?? this.shadow,
+      snackSuccess: snackSuccess ?? this.snackSuccess,
+      snackError: snackError ?? this.snackError,
       subjects: subjects ?? this.subjects,
     );
   }
@@ -237,6 +252,8 @@ class AppColors extends ThemeExtension<AppColors> {
       femaleText: Color.lerp(femaleText, other.femaleText, t)!,
       tint: lerpDouble(tint, other.tint, t)!,
       shadow: Color.lerp(shadow, other.shadow, t)!,
+      snackSuccess: Color.lerp(snackSuccess, other.snackSuccess, t)!,
+      snackError: Color.lerp(snackError, other.snackError, t)!,
       subjects: [
         for (var i = 0; i < subjects.length; i++)
           SubjectColor.lerp(subjects[i], other.subjects[i], t),

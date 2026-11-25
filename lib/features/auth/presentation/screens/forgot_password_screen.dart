@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_new_p
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_username_step.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_step_switcher.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 
 /// "Forgot password": one screen, three steps (login → SMS code → new password). The step lives in
 /// [PasswordResetController]; back goes one step back, and from the first step closes the screen.
@@ -38,7 +39,7 @@ class ForgotPasswordScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final username = ref.read(passwordResetControllerProvider).username;
     _leave(context, username: username);
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.showSuccess(message);
   }
 
   @override
