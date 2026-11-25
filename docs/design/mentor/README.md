@@ -10,22 +10,22 @@
 |---|---|---|---|
 | UI-кит (токены и все компоненты) | `lib/core/theme/`, `lib/shared/widgets/`, экран `lib/features/ui_kit/` | — | сделано |
 | Нижнее меню ментора (Сегодня, Группы, Зарплата, Профиль) | `app_nav_bar.dart`, `app_modules.dart` | — | сделано |
-| Вход | `features/auth` | `auth.md` | вид из кита |
-| Сегодня (главная ментора) | `features/home` | `mentor-dashboard.md`, `journal.md` | см. ниже |
+| Вход | `features/auth` | `auth.md` | вид из кита (поля, кнопки); язык пока вверху справа, на холсте — тремя кнопками внизу |
+| Сегодня (главная ментора) | `features/home` (`MentorTodayView`) | `mentor-dashboard.md` | сделано по кадру; без колокольчика (нет экрана уведомлений) и без «рейтинга» (`averageRating` всегда `null`) |
 | Уведомления | — | `mentor-notifications.md` | не начато |
-| Журнал · день | `features/journal` | `journal.md` | вид из кита |
+| Журнал · день | `features/journal` | `journal.md` | строка ученика по кадру (4 клавиши статуса); сводка, тема и панель сохранения — вид из кита |
 | Ученик на уроке (0–10 / 0–100) | `journal_entry_sheet.dart` | `journal.md` | вид из кита; шкала 0–10 ждёт решения |
 | Урок: тип, тема, Д/З, учитель, проведён | `journal_lesson_settings.dart`, `journal_held_sheet.dart` | `journal.md`, `clusters.md` §6 | вид из кита |
 | Журнал · месяц | `journal_month_*` | `journal.md` | вид из кита |
-| Мои группы | `groups_screen.dart` | `groups.md`, `mentor-dashboard.md` | вид из кита |
+| Мои группы | `groups_screen.dart` | `groups.md`, `mentor-dashboard.md` | карточка группы по кадру; вкладки «Активные / Завершённые / Кластеры» пока фильтрами веба |
 | Группа | `group_detail_screen.dart` | `groups.md`, `student-groups.md` | вид из кита |
 | Кластер групп | — | `clusters.md` | не начато |
 | Карточка ученика (глазами ментора) | — | `journal.md`, `student-groups.md` | не начато |
-| Моя зарплата | `mentor_salary_screen.dart` | `my-payroll.md` §1 | вид из кита |
+| Моя зарплата | `mentor_salary_screen.dart` | `my-payroll.md` §1 | сделано по кадру (вкладка нижнего меню) |
 | Расчётный листок | — | `my-payroll.md` §2, `payroll-payslip.md` | не начато |
-| Профиль и настройки | `profile_screen.dart`, `profile_settings_screen.dart` | `users-employees.md` | вид из кита |
+| Профиль и настройки | `profile_screen.dart`, `profile_settings_screen.dart` | `users-employees.md` | вид из кита, «Выйти» по кадру |
 
-«Вид из кита» значит: экран уже собран из общих виджетов и получил новый вид через них (рёбра, цвета, шрифт, движение), но раскладка ещё не переложена один-в-один по описанию в `DESIGN.md`. Такие экраны доводим по одному, через `/build-screen`.
+«Вид из кита» значит: экран собран из общих виджетов и получил новый вид через них (рёбра, цвета, шрифт, движение, вибро), но раскладка ещё не переложена один-в-один по описанию в `DESIGN.md`. Такие экраны доводим по одному, через `/build-screen`. Порядок: уведомления (и колокольчик на «Сегодня»), шторки журнала, журнал · месяц, группа и кластер, карточка ученика, расчётный листок, вход.
 
 ## Где отходим от холста
 

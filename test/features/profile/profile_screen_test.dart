@@ -861,7 +861,7 @@ void main() {
         await tester.tap(find.text(_l10n.logout));
         await tester.pumpAndSettle();
         expect(find.text(_l10n.logoutConfirm), findsOneWidget);
-        await tester.tap(find.widgetWithText(AppButton, _l10n.logout));
+        await tester.tap(find.widgetWithText(AppButton, _l10n.logout).last);
         await tester.pumpAndSettle();
         expect(auth.logouts, 1);
       },
@@ -1025,7 +1025,7 @@ void main() {
         await tester.ensureVisible(find.text(_l10n.logout));
         await tester.tap(find.text(_l10n.logout));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(AppButton, _l10n.logout));
+        await tester.tap(find.widgetWithText(AppButton, _l10n.logout).last);
         await tester.pumpAndSettle();
 
         expect(auth.logouts, 1);

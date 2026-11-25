@@ -150,25 +150,25 @@
 
 | Компонент | Вид | Файл |
 |---|---|---|
-| `AppButton` | лицо + ребро 3 px. `variant`: `primary` (синяя), `success` (зелёная), `danger` (красная), `outline` (белая, рамка и ребро `outlineVariant`, текст `primaryText`), `dangerOutline` (белая, рамка и ребро `#F5B5B5`, текст красный), `secondary` (`secondaryFill`, текст основной), `text` (без лица и ребра). `size`: `large` 54/r16/16·800, `medium` 46/r12/15·700, `small` 32/r9/13·700. `loading`: спиннер + подпись. Недоступна: `disabledFill`, ребро `disabledEdge`, по желанию замок | `app_button.dart` |
+| `AppButton` | лицо + ребро 3 px. `variant`: `primary` (синяя), `success` (зелёная), `danger` (красная), `outline` (белая, рамка и ребро `outlineVariant`, текст `primaryText`), `dangerOutline` (белая, рамка и ребро `#F5B5B5`, текст красный), `secondary` (`secondaryFill`, текст основной), `text` (без лица и ребра). `size`: `large` 54/r16/16·800, `medium` 46/r12/15·700, `small` 32/r8/13·700. `loading`: спиннер + подпись. Недоступна: `disabledFill`, ребро `disabledEdge`, по желанию замок | `app_button.dart` |
 | `AppIconButton` | квадрат с ребром: `primary` 44, `outline` 40 (назад, «⋯»), `secondary` 34 (закрыть) | `app_icon_button.dart` |
 | `EdgePressable` | основа всего, что «нажимается»: рисует лицо, рамку и ребро, опускает лицо на высоту ребра за 70 мс, даёт тик | `edge_pressable.dart` |
 | `AppTile` | строка-карточка: r12, рамка 1.5, ребро 2, состояния `normal / selected / attention / problem` (таблица цветов выше), шеврон, если нажимается | `app_tile.dart` |
 | `StatusKey` | статус-клавиша журнала 44×44 r11, ребро 2: выбрана = лицо статуса + иконка; не выбрана = `secondaryFill` + приглушённая иконка | `status_key.dart` |
-| `StatusBadge` | 24 в высоту, r8 (7 на кадре), мягкая подложка тона + текст 12/700. Тоны: success, info, warning, error, neutral | `status_badge.dart` |
+| `StatusBadge` | 24 в высоту, r8 (7 на кадре), мягкая подложка тона + текст 12/700. Тоны: success, info, warning, error, neutral; `dot` для «● Идёт»; `solid` только для «Сейчас» | `status_badge.dart` |
 | `CountBadge` | красный кружок 20, белая цифра 11/700, белая обводка 1.5 на иконке | `count_badge.dart` |
 | `InitialsAvatar` | r10, 34 (строка) / 56 (шапка), пара цветов по `id` | `initials_avatar.dart` |
 | `AppTextField` | подпись 13/700 над полем, поле 46 r12, рамка 1.5, фокус с кольцом, ошибка (фон, рамка, подпись под полем) | `app_text_field.dart` |
 | `AppSegmented` | трек `surfaceContainerHighest` r11, отступ 3, бегунок белый (dark `#2A3650`) r8 с ребром 2, подписи 13/700 | `app_segmented.dart` |
-| `AppSwitch` | 52×32, трек `primaryFill` / `outline`, белый бегунок 26 с тенью; бегунок 220 мс с лёгким перелётом | тема `switchTheme` |
+| `Switch` | 52×32, трек `primaryFill` / `disabledFill`, белый бегунок; вид задан в теме `switchTheme` | тема |
 | `AppStepper` | «−» `secondary` и «+» `primarySoft` 38×38 r11 с ребром 2, число 18/800 между ними | `app_stepper.dart` |
 | `FolderTabs` | вкладки-«папки»: активная белая, сливается с карточкой под ней (рамка без низа), неактивная `surfaceContainerHighest` пониже, текст приглушённый; счётчик внутри вкладки | `folder_tabs.dart` |
 | `SectionDivider` | линия 1.5 — подпись 12/700 приглушённая по центру — линия («Уроки сегодня», «Требует внимания») | `section_divider.dart` |
 | `AppToast` | тёмная плашка 40 r12, иконка или точка статуса, текст 14/700; **появляется там, где нажали** (над пальцем), гаснет сам через 2 с | `app_toast.dart` |
 | `showConfirmDialog` | белое окно r20, плитка-иконка 52 r16 с ребром по типу (`danger`, `warning`, `success`, `info`), заголовок 18/800, текст 14, две кнопки поровну: «Отмена» `secondary` и главное действие цвета типа | `confirm_dialog.dart` |
 | `showAppSheet` | шторка r24 сверху, ручка 40×5, заголовок 17–18/800 + подзаголовок, закрытие «×» `secondary` 34; тянется пальцем вниз | `app_sheet.dart` |
-| `AppPopover` | короткие детали без перехода: белая плашка r14, рамка 1 px, тень, хвостик к строке; пары «подпись — значение» и до двух кнопок | `app_popover.dart` |
-| `showAppMenu` | меню по долгому нажатию на строку: плашка r14, пункты 42, опасный пункт красным под разделителем | `app_menu.dart` |
+| `showAppPopover` | короткие детали без перехода: белая плашка r16 над строкой (или под ней, если сверху нет места), рамка 1 px, мягкая тень; пары «подпись — значение» (`AppPopoverRow`) и до двух кнопок | `app_popover.dart` |
+| `showAppMenu` | меню по долгому нажатию на строку: плашка r16, пункты 42, опасный пункт красным под разделителем | `app_popover.dart` |
 | `AppNavBar` | нижнее меню (ниже) | `app_nav_bar.dart` |
 | `Skeleton*`, `EmptyState`, `ErrorState`, `ReadOnlyBanner` | состояния (ниже) | `skeleton.dart`, `empty_state.dart`, `error_state.dart`, `read_only_banner.dart` |
 
@@ -203,7 +203,7 @@
 | Окно, поповер, меню | появляется из 0.92 и прозрачности за 200 мс, лёгкий перелёт ≤ 1.08 | `pop`, `popCurve` |
 | Тост | въезжает на 8 px вверх с fade за 220 мс, висит, гаснет; всего 2 с | `toastIn`, `toastHold` |
 | Ошибка | тост + тряска кнопки (±5 px, 260 мс) + двойное вибро | `shake` |
-| Переключатель | бегунок 220 мс с перелётом, трек 180 мс | `knob` |
+| Переключатель | стандартное движение Material `Switch` | тема |
 | Сегмент, вкладки | бегунок скользит за 200 мс | `base` |
 | Переход экранов | Android: общая ось (сдвиг + fade) 300 мс; iOS: родной со свайпом назад | тема |
 | Вкладки нижнего меню | затухание насквозь 250 мс | `tab` |
