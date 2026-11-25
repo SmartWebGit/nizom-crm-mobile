@@ -28,6 +28,14 @@ class JournalDraftNotifier
     return const JournalDraft();
   }
 
+  /// A tap on one of the four attendance keys: that status. The API cannot clear a saved mark
+  /// (`null` means "do not change"), so choosing again keeps it.
+  void setAttendance(JournalStudentEntry student, AttendanceStatus status) {
+    final entryId = student.entryId;
+    if (entryId == null) return;
+    state = state.withEntry(entryId, JournalEntryEdit(attendance: status));
+  }
+
   /// Tap on the attendance chip: next status in the cycle (`AttendanceStatus.next`).
   void cycleAttendance(JournalStudentEntry student) {
     final entryId = student.entryId;
