@@ -16,6 +16,7 @@ class StatusBadge extends StatelessWidget {
     this.tone = StatusTone.neutral,
     this.icon,
     this.dot = false,
+    this.solid = false,
   });
 
   final String label;
@@ -27,11 +28,18 @@ class StatusBadge extends StatelessWidget {
   /// A small dot of the tone color before the label ("● Идёт").
   final bool dot;
 
+  /// The one solid badge of the kit: "Сейчас" on the selected (current) row, blue with white text.
+  /// Only the info tone has a solid look; other tones stay soft.
+  final bool solid;
+
   static const double height = 24;
 
   @override
   Widget build(BuildContext context) {
-    final soft = context.appColors.soft(tone);
+    final colors = context.appColors;
+    final soft = solid && tone == AppTone.info
+        ? ToneColors(colors.primaryFill, colors.onSuccess)
+        : colors.soft(tone);
     final style = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: soft.foreground, fontWeight: FontWeight.w700);
 
