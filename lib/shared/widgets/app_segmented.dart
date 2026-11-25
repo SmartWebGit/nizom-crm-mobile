@@ -44,7 +44,8 @@ class AppSegmented<T> extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final thumb = isDark ? scheme.outlineVariant : scheme.surface;
+    final count = segments.length;
+    final selectedIndex = segments.indexWhere((s) => s.value == selected);
 
     return Container(
       padding: const EdgeInsets.all(_padding),
@@ -53,22 +54,76 @@ class AppSegmented<T> extends StatelessWidget {
         borderRadius: AppRadius.mdBorder,
         border: Border.all(color: scheme.outlineVariant),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          for (var i = 0; i < segments.length; i++) ...[
-            if (i > 0) const SizedBox(width: 2),
-            Expanded(
-              child: _SegmentButton(
-                segment: segments[i],
-                selected: segments[i].value == selected,
-                thumbColor: thumb,
-                onTap: () => onChanged(segments[i].value),
+          if (selectedIndex >= 0)
+            Positioned.fill(
+              child: _Thumb(
+                index: selectedIndex,
+                count: count,
+                color: isDark ? scheme.outlineVariant : scheme.surface,
                 radius: _thumbRadius,
-                height: _height,
               ),
             ),
-          ],
+          Row(
+            children: [
+              for (var i = 0; i < count; i++)
+                Expanded(
+                  child: _SegmentButton(
+                    segment: segments[i],
+                    selected: i == selectedIndex,
+                    onTap: () => onChanged(segments[i].value),
+                    radius: _thumbRadius,
+                    height: _height,
+                  ),
+                ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// The raised plate under the selected option. It slides from option to option instead of
+/// jumping, so the eye follows the choice.
+class _Thumb extends StatelessWidget {
+  const _Thumb({
+    required this.index,
+    required this.count,
+    required this.color,
+    required this.radius,
+  });
+
+  final int index;
+  final int count;
+  final Color color;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    // -1 is the left edge, 1 the right edge of the track.
+    final x = count == 1 ? 0.0 : -1 + 2 * index / (count - 1);
+    return AnimatedAlign(
+      alignment: Alignment(x, 0),
+      duration: AppMotion.resolve(context, AppMotion.base),
+      curve: AppMotion.curve,
+      child: FractionallySizedBox(
+        widthFactor: 1 / count,
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.14),
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -78,7 +133,6 @@ class _SegmentButton<T> extends StatelessWidget {
   const _SegmentButton({
     required this.segment,
     required this.selected,
-    required this.thumbColor,
     required this.onTap,
     required this.radius,
     required this.height,
@@ -86,7 +140,6 @@ class _SegmentButton<T> extends StatelessWidget {
 
   final AppSegment<T> segment;
   final bool selected;
-  final Color thumbColor;
   final VoidCallback onTap;
   final double radius;
   final double height;
@@ -95,7 +148,7 @@ class _SegmentButton<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = selected ? scheme.onSurface : scheme.onSurfaceVariant;
+    final target = selected ? scheme.onSurface : scheme.onSurfaceVariant;
 
     return Semantics(
       button: true,
@@ -108,45 +161,40 @@ class _SegmentButton<T> extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(radius),
-          child: AnimatedContainer(
-            duration: AppMotion.resolve(context, AppMotion.base),
-            curve: AppMotion.curve,
+          child: SizedBox(
             height: height,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
-            decoration: BoxDecoration(
-              color: selected ? thumbColor : Colors.transparent,
-              borderRadius: BorderRadius.circular(radius),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.14),
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
+              // The label color follows the thumb instead of switching at once.
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: target),
+                duration: AppMotion.resolve(context, AppMotion.base),
+                curve: AppMotion.curve,
+                builder: (context, color, _) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (segment.icon != null) ...[
+                      Icon(segment.icon, size: 18, color: color),
+                      const SizedBox(width: 6),
+                    ],
+                    if (segment.leading != null) ...[
+                      segment.leading!,
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
+                        segment.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: color,
+                        ),
                       ),
-                    ]
-                  : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (segment.icon != null) ...[
-                  Icon(segment.icon, size: 18, color: color),
-                  const SizedBox(width: 6),
-                ],
-                if (segment.leading != null) ...[
-                  segment.leading!,
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    segment.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(color: color),
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

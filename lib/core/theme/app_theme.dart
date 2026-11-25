@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
+import 'reduced_motion_page_transitions.dart';
 
 /// Light and dark themes of the new design (DESIGN.md). Screens never use raw colors: they read
 /// `Theme.of(context).colorScheme` and `context.appColors`.
@@ -96,11 +97,14 @@ abstract final class AppTheme {
       ),
       // Screens slide in sideways with a fade (Material "shared axis"); iOS keeps its native
       // swipe-back. The package is `animations` (flutter.dev); `fillColor` hides what is behind.
+      // Bottom-bar tabs fade through instead (`tabPage` in core/router).
       pageTransitionsTheme: PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
-          TargetPlatform.android: SharedAxisPageTransitionsBuilder(
-            transitionType: SharedAxisTransitionType.horizontal,
-            fillColor: scheme.surface,
+          TargetPlatform.android: ReducedMotionPageTransitionsBuilder(
+            SharedAxisPageTransitionsBuilder(
+              transitionType: SharedAxisTransitionType.horizontal,
+              fillColor: scheme.surface,
+            ),
           ),
           TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
         },

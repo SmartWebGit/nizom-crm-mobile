@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 
+import 'app_state_fade.dart';
 import 'error_state.dart';
 
 /// Renders the three states of an [AsyncValue] the same way on every screen: [loading] (a
-/// spinner by default), an [ErrorState] with retry, and [data].
+/// spinner by default), an [ErrorState] with retry, and [data]. A change of state cross-fades
+/// ([AppStateFade]), so the content does not pop in after the skeleton.
 class AsyncValueView<T> extends StatelessWidget {
   const AsyncValueView({
     super.key,
@@ -25,14 +27,20 @@ class AsyncValueView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return value.when(
-      data: data,
-      loading: () =>
-          loading ?? const Center(child: CircularProgressIndicator()),
-      error: (error, _) => ErrorState(
-        message: errorMessage(context.l10n, error),
-        onRetry: onRetry,
+    final (state, child) = value.when(
+      data: (resolved) => ('data', data(resolved)),
+      loading: () => (
+        'loading',
+        loading ?? const Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => (
+        'error',
+        ErrorState(
+          message: errorMessage(context.l10n, error),
+          onRetry: onRetry,
+        ),
       ),
     );
+    return AppStateFade(state: state, child: child);
   }
 }
