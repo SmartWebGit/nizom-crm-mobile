@@ -14,18 +14,18 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_strip.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_nav.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_body.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_tools.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_more_button.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_title.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_view_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 
 /// The journal of one group. Two views, switched at the top:
-///  - the day: pick a month and a lesson, mark attendance, put grades, write the topic and the
-///    homework, save once;
+///  - the day: step from lesson to lesson (`‹ ›`, or "Pick a lesson" under "⋯"), mark attendance,
+///    put grades, write the topic and the homework in the lesson sheet, save once;
 ///  - the month: the whole month as a table; a cell is edited in a sheet and saved at once.
 /// Opened above the tab bar (root navigator).
 ///
@@ -90,7 +90,11 @@ class GroupJournalScreen extends ConsumerWidget {
         if (leave && context.mounted) context.pop();
       },
       child: Scaffold(
-        appBar: AppBar(title: JournalTitle(groupId: groupId)),
+        appBar: AppBar(
+          centerTitle: true,
+          title: JournalTitle(groupId: groupId),
+          actions: [JournalMoreButton(groupId: groupId)],
+        ),
         body: RefreshIndicator(
           onRefresh: () => _refresh(ref),
           child: ListView(
@@ -111,16 +115,14 @@ class GroupJournalScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.s2),
               ],
-              JournalViewSwitch(groupId: groupId),
-              const SizedBox(height: AppSpacing.s2),
-              JournalMonthBar(groupId: groupId),
               if (isDay) ...[
-                JournalMonthTools(groupId: groupId),
-                const SizedBox(height: AppSpacing.s2),
-                JournalLessonStrip(groupId: groupId),
+                JournalDayNav(groupId: groupId),
                 const SizedBox(height: AppSpacing.s3),
                 JournalDayBody(groupId: groupId),
               ] else ...[
+                JournalViewSwitch(groupId: groupId),
+                const SizedBox(height: AppSpacing.s2),
+                JournalMonthBar(groupId: groupId),
                 const SizedBox(height: AppSpacing.s2),
                 JournalMonthBody(groupId: groupId),
               ],

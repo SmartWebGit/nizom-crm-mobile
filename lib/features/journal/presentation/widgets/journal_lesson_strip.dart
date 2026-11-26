@@ -8,11 +8,13 @@ import 'journal_discard_guard.dart';
 import 'journal_lesson_list.dart';
 
 /// The days of the chosen month. Draws nothing until they are known; a failed load is shown by
-/// the day below, once.
+/// the day below, once. [onPicked] runs after another lesson was chosen (the "Pick a lesson"
+/// sheet closes then).
 class JournalLessonStrip extends ConsumerWidget {
-  const JournalLessonStrip({super.key, required this.groupId});
+  const JournalLessonStrip({super.key, required this.groupId, this.onPicked});
 
   final int groupId;
+  final VoidCallback? onPicked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,6 +39,7 @@ class JournalLessonStrip extends ConsumerWidget {
         if (lessonId == selectedId) return;
         if (!await confirmDiscardJournalChanges(context, ref, groupId)) return;
         ref.read(journalNavProvider(groupId).notifier).selectLesson(lessonId);
+        onPicked?.call();
       },
     );
   }

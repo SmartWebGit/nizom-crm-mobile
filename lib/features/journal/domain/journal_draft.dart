@@ -77,6 +77,15 @@ class JournalDraft {
       mentorId != null ||
       entries.values.any((edit) => !edit.isEmpty);
 
+  /// How many things wait to be saved: each changed cell counts once, and so does the topic, the
+  /// homework, the lesson type and the teacher. For "4 changes · not saved".
+  int get changeCount =>
+      (topic != null ? 1 : 0) +
+      (homework != null ? 1 : 0) +
+      (lessonType != null ? 1 : 0) +
+      (mentorId != null ? 1 : 0) +
+      entries.values.where((edit) => !edit.isEmpty).length;
+
   JournalDraft copyWith({
     String? topic,
     String? homework,

@@ -2,23 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_counts.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 
 import 'journal_entry_sheet.dart';
-import 'journal_lesson_actions.dart';
-import 'journal_lesson_settings.dart';
 import 'journal_student_row.dart';
+import 'journal_student_sheet.dart';
 import 'journal_summary.dart';
-import 'journal_topic_card.dart';
+import 'journal_topic_tile.dart';
 
-/// One lesson of the journal: topic and homework, the attendance summary, and a row per student.
-/// What the mentor changes goes to the draft (`journalDraftProvider`), not to the server: the
-/// pinned save bar sends it.
+/// One lesson of the journal (DESIGN.md, "Журнал · день"): the topic and homework row (it opens the
+/// lesson sheet), the summary card, and a row per student. What the mentor changes goes to the
+/// draft (`journalDraftProvider`), not to the server: the pinned save bar sends it.
 ///
 /// The rows are a plain column, not a list: a group has dozens of students and the whole screen
 /// scrolls as one (no scroll inside a scroll).
@@ -28,34 +26,15 @@ class JournalDayView extends ConsumerWidget {
   final int groupId;
   final JournalDay day;
 
-  Future<void> _editEntry(
-    BuildContext context,
-    JournalStudentEntry student,
-    JournalDraft draft,
-    JournalDraftNotifier notifier,
-  ) async {
+  /// The student sheet: status, grade, bonus and comment, written to the draft as they change.
+  Future<void> _editEntry(BuildContext context, JournalStudentEntry student) {
     final entryId = student.entryId;
-    if (entryId == null) return;
-
-    final result = await JournalEntrySheet.show(
+    if (entryId == null) return Future.value();
+    return JournalStudentSheet.show(
       context,
-      studentName: student.studentName,
-      maxGrade: day.type.maxGrade,
-      attendance: draft.attendanceOf(student),
-      grade: draft.gradeOf(student),
-      bonusPoints: draft.bonusOf(student),
-      comment: draft.commentOf(student),
-      category: draft.categoryOf(student),
-      audit: student.attendance == null ? null : student.audit,
-    );
-    if (result == null) return;
-
-    notifier.setEntryDetails(
-      entryId,
-      grade: result.grade,
-      bonusPoints: result.bonusPoints,
-      comment: result.comment,
-      category: result.category,
+      groupId: groupId,
+      day: day,
+      entryId: entryId,
     );
   }
 
@@ -75,15 +54,13 @@ class JournalDayView extends ConsumerWidget {
     );
   }
 
-  /// What a tap on the grade tile does. Like on the web, the editable cell opens once the student
-  /// is marked (an absent one can still get a comment). A cell that cannot be changed opens only
-  /// when there is a comment to read.
-  VoidCallback? _gradeTap(
+  /// What a tap on the name or the grade does. An editable cell opens the student sheet (the
+  /// status is there too). A cell that cannot be changed opens only when there is a comment to
+  /// read.
+  VoidCallback? _studentTap(
     BuildContext context, {
     required bool editable,
     required JournalStudentEntry student,
-    required JournalDraft draft,
-    required JournalDraftNotifier notifier,
   }) {
     if (!student.hasEntry) return null;
     if (!editable) {
@@ -91,8 +68,7 @@ class JournalDayView extends ConsumerWidget {
           ? null
           : () => _viewEntry(context, student);
     }
-    if (draft.attendanceOf(student) == null) return null;
-    return () => _editEntry(context, student, draft, notifier);
+    return () => _editEntry(context, student);
   }
 
   @override
@@ -101,31 +77,14 @@ class JournalDayView extends ConsumerWidget {
     final draft = ref.watch(journalDraftProvider(key));
     final notifier = ref.read(journalDraftProvider(key).notifier);
     final editable = isJournalEditable(ref, day);
-
-    // A student without a cell cannot be marked, so he is not counted either.
-    final counts = JournalCounts.of(
-      day.students.where((s) => s.hasEntry).map(draft.attendanceOf),
-    );
+    final mode = ref.watch(journalRowModeProvider(groupId));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        JournalTopicCard(
-          day: day,
-          topic: draft.topic ?? day.topic,
-          homework: draft.homework ?? day.homework,
-          editable: editable,
-          onTopicChanged: notifier.setTopic,
-          onHomeworkChanged: notifier.setHomework,
-        ),
-        const SizedBox(height: AppSpacing.s3),
-        if (editable) ...[
-          JournalLessonSettings(groupId: groupId, day: day),
-          const SizedBox(height: AppSpacing.s3),
-        ],
-        JournalSummary(counts: counts),
-        const SizedBox(height: AppSpacing.s3),
-        JournalLessonActions(groupId: groupId, day: day),
+        JournalTopicTile(groupId: groupId, day: day),
+        const SizedBox(height: AppSpacing.s2),
+        JournalSummary(groupId: groupId, day: day),
         if (day.isInFuture) ...[
           const SizedBox(height: AppSpacing.s2),
           Text(
@@ -154,12 +113,11 @@ class JournalDayView extends ConsumerWidget {
                   ? (status) => notifier.setAttendance(student, status)
                   : null,
               hasComment: draft.commentOf(student) != null,
-              onGradeTap: _gradeTap(
+              mode: mode,
+              onGradeTap: _studentTap(
                 context,
                 editable: editable,
                 student: student,
-                draft: draft,
-                notifier: notifier,
               ),
             ),
           ],

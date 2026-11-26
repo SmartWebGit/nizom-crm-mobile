@@ -358,4 +358,20 @@ void main() {
       });
     });
   });
+
+  test(
+    'JournalDraft.changeCount: a changed cell once, each lesson field once',
+    () {
+      expect(const JournalDraft().changeCount, 0);
+      final draft = const JournalDraft(topic: 'Циклы', homework: '')
+          .withEntry(
+            100,
+            const JournalEntryEdit(attendance: AttendanceStatus.late),
+          )
+          .withEntry(100, const JournalEntryEdit(grade: 8))
+          .withEntry(101, const JournalEntryEdit(comment: 'Молодец'))
+          .withEntry(102, const JournalEntryEdit());
+      expect(draft.changeCount, 4);
+    },
+  );
 }

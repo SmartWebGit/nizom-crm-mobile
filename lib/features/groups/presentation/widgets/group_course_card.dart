@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+
+import 'group_upcoming_lessons.dart';
+
+/// The course card of the group screen (DESIGN.md, "Группа"): "Course progress" as a bar with
+/// "Week 9 of 16 · until 20 Jan", the upcoming lessons, and the journal button ("Journal · lesson
+/// today, 14:00" when there is one today).
+class GroupCourseCard extends ConsumerWidget {
+  const GroupCourseCard({super.key, required this.group});
+
+  final Group group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final caption = theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+
+    final lessons = ref
+        .watch(
+          journalLessonsProvider((
+            groupId: group.id,
+            month: JournalMonth.currentInDushanbe(),
+          )),
+        )
+        .valueOrNull;
+    final hasLessonToday =
+        lessons?.any((lesson) => isDushanbeToday(lesson.date)) ?? false;
+
+    final endDate = group.endDate;
+    final week = endDate == null
+        ? l10n.groupWeekOf(group.currentWeek, group.totalWeeks)
+        : l10n.groupWeekUntil(
+            group.currentWeek,
+            group.totalWeeks,
+            formatDayMonthShort(l10n, endDate),
+          );
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (group.totalWeeks > 0) ...[
+            Text(l10n.groupProgress, style: caption),
+            const SizedBox(height: AppSpacing.s2),
+            ClipRRect(
+              borderRadius: AppRadius.smBorder,
+              child: LinearProgressIndicator(
+                value: group.progress,
+                minHeight: AppSpacing.s2h,
+                color: colors.primaryFill,
+                backgroundColor: colors.track,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s1h),
+            Text(
+              week,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s4),
+          ],
+          Text(l10n.groupUpcomingLessons, style: caption),
+          const SizedBox(height: AppSpacing.s2),
+          GroupUpcomingLessons(group: group),
+          const SizedBox(height: AppSpacing.s4),
+          AppButton(
+            label: hasLessonToday && group.lessonStartTime.isNotEmpty
+                ? l10n.groupJournalToday(group.lessonStartTime)
+                : l10n.journalTitle,
+            icon: Icons.menu_book_rounded,
+            onPressed: () => context.push(AppRoutes.groupJournal(group.id)),
+          ),
+        ],
+      ),
+    );
+  }
+}

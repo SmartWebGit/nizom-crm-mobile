@@ -22,12 +22,15 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_skeleton.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 import 'support/fake_journal_repository.dart';
@@ -111,7 +114,12 @@ JournalDay _dayWithComment() => JournalDay.fromJson(
 Finder _inSheet(Finder finder) =>
     find.descendant(of: find.byType(JournalEntrySheet), matching: finder);
 
-Finder _saveButton(String label) => find.widgetWithText(AppButton, label);
+/// "Save" of the pinned bar (the lesson sheet has one too, but only while it is open).
+Finder _saveButton() => find.widgetWithText(AppButton, _l10n.journalEntrySave);
+
+/// Looks only inside the open student sheet.
+Finder _inStudentSheet(Finder finder) =>
+    find.descendant(of: find.byType(JournalStudentSheet), matching: finder);
 
 /// The "present" key in the row of [name].
 Finder _presentKeyOf(String name) => find.descendant(
@@ -183,9 +191,9 @@ void main() {
       expect(find.text(_l10n.journalNoEntry), findsOneWidget);
 
       // Only Karimova is marked (absent), of the two students who have a cell.
-      final label = _l10n.journalSave(1, 2);
-      expect(_saveButton(label), findsOneWidget);
-      expect(tester.widget<AppButton>(_saveButton(label)).onPressed, isNull);
+      expect(find.text(_l10n.journalMarkedOf(1, 2)), findsOneWidget);
+      expect(_saveButton(), findsOneWidget);
+      expect(tester.widget<AppButton>(_saveButton()).onPressed, isNull);
     },
   );
 
@@ -200,11 +208,11 @@ void main() {
     await tester.tap(_presentKeyOf('Шарипов Р.'));
     await tester.pumpAndSettle();
 
-    final label = _l10n.journalSave(2, 2);
-    expect(_saveButton(label), findsOneWidget);
-    expect(tester.widget<AppButton>(_saveButton(label)).onPressed, isNotNull);
+    // One change waits: "1 change · not saved".
+    expect(find.text(_l10n.journalChanges(1)), findsOneWidget);
+    expect(tester.widget<AppButton>(_saveButton()).onPressed, isNotNull);
 
-    await tester.tap(_saveButton(label));
+    await tester.tap(_saveButton());
     await tester.pumpAndSettle();
 
     expect(repo.saved, hasLength(1));
@@ -240,15 +248,14 @@ void main() {
 
       await tester.tap(_presentKeyOf('Шарипов Р.'));
       await tester.pumpAndSettle();
-      await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+      await tester.tap(_saveButton());
       await tester.pumpAndSettle();
 
-      // Not "saved", but kept: the toast says it will be, the button says it waits.
+      // Not "saved", but kept: the toast says it will be, the bar says it waits.
       expect(find.text(_l10n.journalSaved), findsNothing);
       expect(find.text(_l10n.journalSavedLater), findsOneWidget);
-      final queued = _saveButton(_l10n.journalSaveQueued(2, 2));
-      expect(queued, findsOneWidget);
-      expect(tester.widget<AppButton>(queued).onPressed, isNull);
+      expect(find.text(_l10n.journalSaveQueued(2, 2)), findsOneWidget);
+      expect(tester.widget<AppButton>(_saveButton()).onPressed, isNull);
       expect(JournalOutboxStore(prefs).load(), hasLength(1));
     },
   );
@@ -264,16 +271,13 @@ void main() {
 
     await tester.tap(_presentKeyOf('Шарипов Р.'));
     await tester.pumpAndSettle();
-    await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+    await tester.tap(_saveButton());
     await tester.pumpAndSettle();
 
     expect(repo.saved, isEmpty);
     expect(find.text(_l10n.journalSaved), findsNothing);
     // The mark is still there and can be sent again.
-    expect(
-      tester.widget<AppButton>(_saveButton(_l10n.journalSave(2, 2))).onPressed,
-      isNotNull,
-    );
+    expect(tester.widget<AppButton>(_saveButton()).onPressed, isNotNull);
   });
 
   testWidgets('"all present" marks the rest and keeps Karimova absent', (
@@ -282,12 +286,12 @@ void main() {
     await _pump(tester, _repo());
     await tester.pumpAndSettle();
 
-    // Karimova is already marked, so this is the "rest" variant of the button.
-    await tester.tap(find.text(_l10n.journalMarkRestPresent));
+    // Karimova is already marked, so this is the "rest" variant of the green button.
+    await tester.tap(find.text(_l10n.journalRestPresent));
     await tester.pumpAndSettle();
 
-    expect(_saveButton(_l10n.journalSave(2, 2)), findsOneWidget);
-    expect(find.text(_l10n.journalMarkRestPresent), findsNothing);
+    expect(find.text(_l10n.journalChanges(1)), findsOneWidget);
+    expect(find.text(_l10n.journalRestPresent), findsNothing);
   });
 
   testWidgets('a student only reads: no save bar, no chips, no buttons', (
@@ -309,7 +313,7 @@ void main() {
 
     expect(find.text('Шарипов Р.'), findsOneWidget);
     expect(find.text(_l10n.attendanceUnmarked), findsNothing);
-    expect(_saveButton(_l10n.journalSave(1, 2)), findsNothing);
+    expect(_saveButton(), findsNothing);
   });
 
   testWidgets('the server says "no" (canEdit false): the lesson is read-only', (
@@ -320,7 +324,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n.attendanceUnmarked), findsNothing);
-    expect(_saveButton(_l10n.journalSave(1, 2)), findsNothing);
+    expect(_saveButton(), findsNothing);
   });
 
   testWidgets('a lesson that has not happened is only shown', (tester) async {
@@ -332,8 +336,8 @@ void main() {
 
     expect(find.text(_l10n.journalFutureLesson), findsOneWidget);
     expect(find.text(_l10n.attendanceUnmarked), findsNothing);
-    expect(_saveButton(_l10n.journalSave(1, 2)), findsNothing);
-    expect(find.text(_l10n.journalSetHeld), findsNothing);
+    expect(_saveButton(), findsNothing);
+    expect(find.text(_l10n.journalLessonAhead), findsOneWidget);
   });
 
   testWidgets('"held" by hand is offered and sent', (tester) async {
@@ -341,7 +345,12 @@ void main() {
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(_l10n.journalSetHeld));
+    // The status of the lesson lives in the lesson sheet, opened from the topic row.
+    await tester.tap(find.text('Виджеты'));
+    await tester.pumpAndSettle();
+    expect(find.byType(JournalLessonSheet), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.journalSetHeldByHand));
     await tester.pumpAndSettle();
 
     expect(repo.heldCalls, [(10, true)]);
@@ -408,7 +417,7 @@ void main() {
   });
 
   testWidgets(
-    'a grade typed in the cell sheet goes to the draft and is saved with it',
+    'a grade picked in the student sheet goes to the draft and is saved with it',
     (tester) async {
       final repo = _repo(day: _dayWithComment());
       await _pump(tester, repo);
@@ -416,14 +425,21 @@ void main() {
 
       await tester.tap(find.text('Шарипов Р.'));
       await tester.pumpAndSettle();
-      // The attendance stays on the keys of the row: the day sheet has no picker of its own.
-      expect(_inSheet(find.text(_l10n.journalEntryAttendance)), findsNothing);
+      expect(find.byType(JournalStudentSheet), findsOneWidget);
+      // "1 of 2": only the students with a cell are stepped through.
+      expect(
+        _inStudentSheet(
+          find.textContaining(_l10n.journalStudentPosition(1, 2)),
+        ),
+        findsOneWidget,
+      );
 
-      await tester.enterText(_inSheet(find.byType(TextFormField)).first, '9');
-      await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntryDone));
+      await tester.tap(_inStudentSheet(find.widgetWithText(AppButton, '9')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.journalBackToJournal));
       await tester.pumpAndSettle();
 
-      await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+      await tester.tap(_saveButton());
       await tester.pumpAndSettle();
 
       final (lessonId, update) = repo.saved.single;
@@ -435,4 +451,75 @@ void main() {
       });
     },
   );
+
+  testWidgets('"Next student" steps to the next cell in the sheet', (
+    tester,
+  ) async {
+    await _pump(tester, _repo(day: _dayWithComment()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Шарипов Р.'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      _inStudentSheet(find.widgetWithText(AppButton, _l10n.journalNextStudent)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_inStudentSheet(find.text('Каримова Мадина')), findsOneWidget);
+    // Karimova is absent: no grade to put, only the comment.
+    expect(
+      _inStudentSheet(find.text(_l10n.journalGradeAbsentNote)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the topic and homework are typed in the lesson sheet only', (
+    tester,
+  ) async {
+    final repo = _repo(
+      day: JournalDay.fromJson(sampleDayJson()..['topic'] = null),
+    );
+    await _pump(tester, repo);
+    await tester.pumpAndSettle();
+
+    // No field is open on the day: an "attention" row asks to fill them in.
+    expect(find.byType(TextFormField), findsNothing);
+    await tester.tap(find.text(_l10n.journalTopicMissingTitle));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(JournalLessonSheet);
+    expect(sheet, findsOneWidget);
+    final fields = find.descendant(
+      of: sheet,
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(fields.at(0), 'Циклы');
+    await tester.enterText(fields.at(1), 'Задачи 1–5');
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: sheet,
+        matching: find.widgetWithText(AppButton, _l10n.journalEntrySave),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(JournalLessonSheet), findsNothing);
+    final (_, update) = repo.saved.single;
+    expect(update.toJson(), {'topic': 'Циклы', 'homework': 'Задачи 1–5'});
+  });
+
+  testWidgets('"Grades" on the summary puts the grade tile in the rows', (
+    tester,
+  ) async {
+    await _pump(tester, _repo(day: _dayWithComment()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GradeTile), findsNothing);
+    await tester.tap(find.text(_l10n.journalModeGrades(10)));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GradeTile), findsNWidgets(2));
+    expect(find.byType(StatusKeyRow), findsNothing);
+  });
 }

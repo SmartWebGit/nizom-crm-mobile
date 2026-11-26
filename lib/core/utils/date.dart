@@ -114,6 +114,36 @@ String formatMonthYear(AppLocalizations l10n, int month, int year) {
   return '$name $year';
 }
 
+/// Day and short month, e.g. `25 нояб` or `25 Nov`. For headers and rows where a full date is
+/// too long; the year is left out.
+String formatDayMonthShort(AppLocalizations l10n, DateTime date) =>
+    '${date.day} ${formatMonthShort(l10n, date.month)}';
+
+/// Short month name (1–12), e.g. `нояб` or `Nov`.
+String formatMonthShort(AppLocalizations l10n, int month) {
+  return switch (month) {
+    1 => l10n.monthShortJan,
+    2 => l10n.monthShortFeb,
+    3 => l10n.monthShortMar,
+    4 => l10n.monthShortApr,
+    5 => l10n.monthShortMay,
+    6 => l10n.monthShortJun,
+    7 => l10n.monthShortJul,
+    8 => l10n.monthShortAug,
+    9 => l10n.monthShortSep,
+    10 => l10n.monthShortOct,
+    11 => l10n.monthShortNov,
+    _ => l10n.monthShortDec,
+  };
+}
+
+/// Whether a calendar day is today in Dushanbe; `false` on empty/invalid input.
+bool isDushanbeToday(Object? value) {
+  final date = parseDate(value);
+  if (date == null) return false;
+  return _formatYmd(date) == dushanbeToday();
+}
+
 /// Whether a calendar day is before today in Dushanbe; `false` on empty/invalid input.
 bool isBeforeDushanbeToday(Object? value) {
   final date = parseDate(value);

@@ -10,21 +10,26 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 
-/// App bar title: the group, and under it what is on screen. In the day view: the weekday, date and
-/// time of the lesson ("Mon, 10.11.2026 · 14:00 — 15:30"). In the month view: the month
-/// ("November 2026"). "Journal" until the group's name is known.
+/// App bar title, centred (DESIGN.md, "Журнал · день"): the group in 18/800, and under it what is on
+/// screen. In the day view: the weekday, date and start of the lesson, and "today" when it is
+/// ("Wed, 25 Nov · 14:00 · today"). In the month view: the month ("November 2026"). "Journal"
+/// until the group's name is known.
 class JournalTitle extends ConsumerWidget {
   const JournalTitle({super.key, required this.groupId});
 
   final int groupId;
 
   static String _subtitle(JournalDay day, BuildContext context) {
-    final date = formatDate(day.date);
-    final weekday = day.weekday?.shortLabel(context.l10n);
-    final time = day.timeRange;
+    final l10n = context.l10n;
+    final lessonDate = day.date;
+    final date = lessonDate == null
+        ? l10n.notSpecified
+        : formatDayMonthShort(l10n, lessonDate);
+    final weekday = day.weekday?.shortLabel(l10n);
     return [
       if (weekday != null) '$weekday, $date' else date,
-      ?time,
+      ?day.startTime,
+      if (isDushanbeToday(lessonDate)) l10n.dateToday.toLowerCase(),
     ].join(' · ');
   }
 
@@ -40,20 +45,21 @@ class JournalTitle extends ConsumerWidget {
 
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
         ),
         if (subtitle != null)
           Text(
             subtitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

@@ -17,7 +17,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_mentor_picker.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_topic_card.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
@@ -212,7 +212,9 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                 labelAbove: true,
                 maxLines: 2,
                 inputFormatters: [
-                  LengthLimitingTextInputFormatter(JournalTopicCard.maxLength),
+                  LengthLimitingTextInputFormatter(
+                    JournalLessonSheet.maxTextLength,
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.s3),
