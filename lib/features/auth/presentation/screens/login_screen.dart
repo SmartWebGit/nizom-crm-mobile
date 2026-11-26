@@ -197,7 +197,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: AppButton(
                           label: l10n.authForgotPassword,
                           variant: lockedOut
-                              ? AppButtonVariant.tonal
+                              ? AppButtonVariant.outline
                               : AppButtonVariant.text,
                           size: AppButtonSize.small,
                           expanded: false,

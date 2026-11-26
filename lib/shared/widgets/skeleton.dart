@@ -120,7 +120,8 @@ class _StandalonePulseState extends State<_StandalonePulse>
   }
 }
 
-/// Placeholder rows (avatar + two lines) for a list that is loading.
+/// Placeholder rows for a whole screen that is loading: [SkeletonTileList] in its own
+/// non-scrolling list with the screen padding.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({super.key, this.itemCount = 6});
 
@@ -128,28 +129,88 @@ class SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screenH,
+        vertical: AppSpacing.s4,
+      ),
+      child: SkeletonTileList(itemCount: itemCount),
+    );
+  }
+}
+
+/// Loading rows shaped like real `AppTile` rows (DESIGN.md, "Состояния"): a white card with its
+/// border, an avatar square, two text bars and a badge on the right, 6 apart. The screen does not
+/// jump when the data arrives. Put it where the rows will be (it does not scroll by itself).
+class SkeletonTileList extends StatelessWidget {
+  const SkeletonTileList({super.key, this.itemCount = 3, this.avatar = true});
+
+  final int itemCount;
+
+  /// `false`: rows that start with text (a time tile is drawn as a square anyway).
+  final bool avatar;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
     return SkeletonGroup(
-      child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.s4),
-        itemCount: itemCount,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s4),
-        itemBuilder: (_, _) => const Row(
-          children: [
-            SkeletonBox(width: 40, height: 40, radius: 20),
-            SizedBox(width: AppSpacing.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonBox(height: 14),
-                  SizedBox(height: AppSpacing.s2),
-                  SkeletonBox(width: 120, height: 12),
-                ],
+      child: Column(
+        children: [
+          for (var i = 0; i < itemCount; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.s1h),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card,
+                borderRadius: AppRadius.mdBorder,
+                border: Border.all(
+                  color: colors.border,
+                  width: AppSizes.border,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s3,
+                  vertical: AppSpacing.s2h,
+                ),
+                child: Row(
+                  children: [
+                    if (avatar) ...[
+                      const SkeletonBox(
+                        width: AppSizes.avatar,
+                        height: AppSizes.avatar,
+                        radius: AppRadius.avatar,
+                      ),
+                      const SizedBox(width: AppSpacing.s2h),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FractionallySizedBox(
+                            widthFactor: i.isEven ? 0.7 : 0.55,
+                            child: const SkeletonBox(height: 12, radius: 6),
+                          ),
+                          const SizedBox(height: AppSpacing.s1h),
+                          FractionallySizedBox(
+                            widthFactor: i.isEven ? 0.4 : 0.3,
+                            child: const SkeletonBox(height: 10, radius: 5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.s2),
+                    const SkeletonBox(
+                      width: 40,
+                      height: 24,
+                      radius: AppRadius.sm,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }

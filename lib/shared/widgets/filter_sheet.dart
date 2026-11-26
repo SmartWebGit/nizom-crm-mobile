@@ -61,7 +61,7 @@ class FilterSheet extends StatelessWidget {
                   Expanded(
                     child: AppButton(
                       label: cancelLabel,
-                      variant: AppButtonVariant.tonal,
+                      variant: AppButtonVariant.outline,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),

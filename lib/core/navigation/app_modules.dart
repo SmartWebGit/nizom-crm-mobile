@@ -21,6 +21,12 @@ abstract final class AppRoutes {
   static const profileSchedule = '/profile/schedule';
   static const mySalary = '/my-salary';
 
+  /// The mentor's notifications (the bell on "Today").
+  static const notifications = '/notifications';
+
+  /// Living UI kit, debug builds only (long press on the version in Settings).
+  static const uiKit = '/ui-kit';
+
   /// Screens a person without a session may open. A new one is added here and in the router.
   static const Set<String> anonymous = {login, forgotPassword};
 }
@@ -46,13 +52,23 @@ class AppModule {
 bool _everyone(Role role) => true;
 
 /// Same visibility rules as the web sidebar (`navigation.ts` + `useCan`).
+///
+/// Mentor (DESIGN.md, "Нижнее меню"): Сегодня, Группы, Зарплата, Профиль. The mentor's home is the
+/// same route as everyone's, only named and drawn as "Today".
 final List<AppModule> appModules = [
+  AppModule(
+    path: AppRoutes.home,
+    icon: Icons.today_outlined,
+    selectedIcon: Icons.today,
+    label: (l10n) => l10n.navToday,
+    isVisibleFor: (role) => role == Role.mentor,
+  ),
   AppModule(
     path: AppRoutes.home,
     icon: Icons.home_outlined,
     selectedIcon: Icons.home,
     label: (l10n) => l10n.navHome,
-    isVisibleFor: _everyone,
+    isVisibleFor: (role) => role != Role.mentor,
   ),
   AppModule(
     path: AppRoutes.groups,
@@ -63,6 +79,13 @@ final List<AppModule> appModules = [
         can(role, AppAction.groupsView) ||
         role == Role.mentor ||
         role == Role.student,
+  ),
+  AppModule(
+    path: AppRoutes.mySalary,
+    icon: Icons.account_balance_wallet_outlined,
+    selectedIcon: Icons.account_balance_wallet,
+    label: (l10n) => l10n.navSalary,
+    isVisibleFor: (role) => role == Role.mentor,
   ),
   AppModule(
     path: AppRoutes.students,

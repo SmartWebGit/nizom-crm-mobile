@@ -1,60 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
-/// What a snack bar reports; sets its icon and color.
-enum AppSnackTone { success, error, info }
-
-/// The app's short messages at the bottom of the screen: a dark slate plate with an icon that says
-/// at a glance whether it worked (green check), failed (red mark) or is just news (info). A new
-/// message replaces the one on screen instead of queueing behind it. Success also gives a light
-/// tap of the vibration motor.
-///
-/// Read the messenger before an `await` (`final messenger = ScaffoldMessenger.of(context)`), then:
+/// The older way to show a message, kept so call sites stay short: read the messenger before an
+/// `await` (`final messenger = ScaffoldMessenger.of(context)`), then
 /// `messenger.showSuccess(l10n.journalSaved)` or `messenger.showError(errorMessage(l10n, e))`.
+///
+/// It shows the app's toast ([AppToast]: above the finger, gone after 2 s); the messenger is only
+/// the fallback when no toast host is running (widget tests).
 extension AppSnackBar on ScaffoldMessengerState {
-  void showSuccess(String message) {
-    HapticFeedback.lightImpact();
-    _show(message, AppSnackTone.success);
-  }
+  void showSuccess(String message) =>
+      AppToast.show(message, kind: AppToastKind.success, messenger: this);
 
-  void showError(String message) => _show(message, AppSnackTone.error);
+  void showError(String message) =>
+      AppToast.show(message, kind: AppToastKind.error, messenger: this);
 
-  void showInfo(String message) => _show(message, AppSnackTone.info);
+  void showWarning(String message) =>
+      AppToast.show(message, kind: AppToastKind.warning, messenger: this);
 
-  void _show(String message, AppSnackTone tone) {
-    hideCurrentSnackBar();
-    showSnackBar(
-      SnackBar(
-        content: _SnackContent(message: message, tone: tone),
-      ),
-    );
-  }
-}
-
-class _SnackContent extends StatelessWidget {
-  const _SnackContent({required this.message, required this.tone});
-
-  final String message;
-  final AppSnackTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = context.appColors;
-    final (IconData icon, Color color) = switch (tone) {
-      AppSnackTone.success => (Icons.check_circle_rounded, colors.snackSuccess),
-      AppSnackTone.error => (Icons.error_rounded, colors.snackError),
-      AppSnackTone.info => (Icons.info_rounded, scheme.inversePrimary),
-    };
-
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 22),
-        const SizedBox(width: AppSpacing.s3),
-        Expanded(child: Text(message)),
-      ],
-    );
-  }
+  void showInfo(String message) =>
+      AppToast.show(message, kind: AppToastKind.info, messenger: this);
 }

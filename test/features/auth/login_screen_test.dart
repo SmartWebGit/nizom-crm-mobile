@@ -419,7 +419,7 @@ void main() {
       expect(find.text(_l10n.authErrorAccountLocked), findsOneWidget);
       expect(find.text('RAW BACKEND TEXT'), findsNothing);
       expect(
-        find.widgetWithText(FilledButton, _l10n.authForgotPassword),
+        find.widgetWithText(AppButton, _l10n.authForgotPassword),
         findsOneWidget,
       );
     });

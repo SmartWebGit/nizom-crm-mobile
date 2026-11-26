@@ -45,31 +45,21 @@ void main() {
     'light': AppTheme.light,
     'dark': AppTheme.dark,
   }.entries) {
-    testWidgets('${entry.key}: card-colored dialog with a section-size title', (
+    testWidgets('${entry.key}: card-colored window with an 18/800 title', (
       tester,
     ) async {
       final theme = entry.value;
       await _open(tester, theme: theme);
 
-      final title = tester.widget<RichText>(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byWidgetPredicate(
-            (w) => w is RichText && w.text.toPlainText() == 'Sign out?',
-          ),
-        ),
-      );
-      expect(title.text.style?.fontSize, 20);
+      final title = tester.widget<Text>(find.text('Sign out?'));
+      expect(title.style?.fontSize, 18);
+      expect(title.style?.fontWeight, FontWeight.w800);
 
-      final material = tester.widget<Material>(
-        find
-            .descendant(
-              of: find.byType(AlertDialog),
-              matching: find.byType(Material),
-            )
-            .first,
+      final dialog = tester.widget<Dialog>(find.byType(Dialog));
+      expect(
+        dialog.backgroundColor ?? theme.dialogTheme.backgroundColor,
+        theme.extension<AppColors>()!.card,
       );
-      expect(material.color, theme.colorScheme.surfaceContainer);
     });
   }
 
@@ -83,16 +73,10 @@ void main() {
     );
     expect(confirm.variant, AppButtonVariant.danger);
 
-    final filled = tester.widget<FilledButton>(
-      find.descendant(
-        of: find.widgetWithText(AppButton, 'Sign out'),
-        matching: find.byType(FilledButton),
-      ),
+    final back = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Отмена'),
     );
-    expect(
-      filled.style?.backgroundColor?.resolve({}),
-      AppColors.dark.errorFill,
-    );
+    expect(back.variant, AppButtonVariant.secondary);
   });
 
   testWidgets('returns true on confirm and false on cancel', (tester) async {

@@ -1,20 +1,86 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
-/// Opens [builder] as the app's bottom sheet, the same way everywhere:
-/// - from the root navigator, so the floating bottom bar never covers the sheet;
-/// - with the drag handle on top;
+/// Opens [builder] as the app's bottom sheet, the same way everywhere (DESIGN.md, "showAppSheet"):
+/// - from the root navigator, so the bottom bar never covers the sheet;
+/// - with the 40 x 5 drag handle on top; it follows the finger down;
+/// - slides up in 260 ms on the kit's curve;
 /// - as tall as its content, up to almost the whole screen (long forms scroll inside).
 ///
-/// The look (color, radius, dimmed background) comes from `bottomSheetTheme`.
+/// The look (card color, radius 24, dimmed background) comes from `bottomSheetTheme`. Start the
+/// content with [AppSheetHeader] for the title and the close button.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
+  final reduced = AppMotion.reduced(context);
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     showDragHandle: true,
     isScrollControlled: true,
+    sheetAnimationStyle: reduced
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: AppMotion.sheet,
+            curve: AppMotion.sheetCurve,
+            reverseDuration: AppMotion.base,
+          ),
     builder: builder,
   );
+}
+
+/// Title (18/800), an optional muted subtitle and the grey "×" button of a sheet.
+class AppSheetHeader extends StatelessWidget {
+  const AppSheetHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.showClose = true,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool showClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: textTheme.titleMedium),
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: AppSpacing.s1 / 2),
+                Text(
+                  subtitle!,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (showClose)
+          AppIconButton(
+            icon: Icons.close_rounded,
+            tooltip: context.l10n.actionClose,
+            variant: AppIconButtonVariant.secondary,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+      ],
+    );
+  }
 }

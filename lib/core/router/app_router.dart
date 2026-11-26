@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,10 +14,13 @@ import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
 
 /// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route
@@ -96,6 +100,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(
+            path: AppRoutes.mySalary,
+            pageBuilder: (_, state) =>
+                tabPage(state, const MentorSalaryScreen()),
+            routes: [
+              GoRoute(
+                path: ':id',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (_, state) => PayslipScreen(
+                  recordId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
             path: AppRoutes.students,
             pageBuilder: (_, state) => tabPage(
               state,
@@ -121,10 +139,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
-        path: AppRoutes.mySalary,
+        path: AppRoutes.notifications,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const MentorSalaryScreen(),
+        builder: (_, _) => const NotificationsScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.uiKit,
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (_, _) => const UiKitScreen(),
+        ),
       GoRoute(
         path: '/settings',
         parentNavigatorKey: _rootNavigatorKey,

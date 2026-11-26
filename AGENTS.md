@@ -13,7 +13,7 @@ Nizom CRM Mobile (Flutter, Android и iOS). Код в проекте пишет 
 | Новая строка интерфейса в ru, en, tg | `.claude/skills/add-l10n/SKILL.md` (`/add-l10n`) |
 | Описание PR и чек-лист для телефона | `.claude/skills/pr-report/SKILL.md` (`/pr-report`) |
 | Правила UI-кода (токены, виджеты, движение) | `.claude/rules/design-system.md` |
-| Дизайн-система | `DESIGN.md`, кадры в `docs/design/` |
+| Дизайн-система | `DESIGN.md` (вид текстом, картинок нет), план по экранам `docs/design/mentor/README.md` |
 | Архитектура и эталон модуля (`lib/features/groups`) | `ARCHITECTURE.md` |
 | Порядок работ и чек-лист модуля | `ROADMAP.md` |
 | API | `../nizom-docs/api/<фича>.md` |

@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
@@ -70,12 +73,18 @@ class ProfileMenuCard extends StatelessWidget {
             onTap: onSupport,
           ),
           const Divider(indent: ProfileRowTile.dividerIndent, height: 1),
-          ProfileRowTile(
-            leadingIcon: Icons.info_outline,
-            iconBackground: colors.tinted(aboutSubject.color),
-            iconColor: aboutSubject.text,
-            title: l10n.profileAboutApp,
-            trailingText: appVersion,
+          // Debug builds: a long press on the version opens the living UI kit.
+          GestureDetector(
+            onLongPress: kDebugMode
+                ? () => context.push(AppRoutes.uiKit)
+                : null,
+            child: ProfileRowTile(
+              leadingIcon: Icons.info_outline,
+              iconBackground: colors.tinted(aboutSubject.color),
+              iconColor: aboutSubject.text,
+              title: l10n.profileAboutApp,
+              trailingText: appVersion,
+            ),
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
@@ -20,9 +21,10 @@ class AppSegment<T> {
   final Widget? leading;
 }
 
-/// Segmented control for 2–4 options that switch a *mode* (language, theme, list view): a gray
-/// track with a raised "thumb" under the selected option. Not the same thing as filter chips
-/// (a pill that opens a choice) or tabs (text with an underline that switch parts of a screen).
+/// Segmented control for 2–4 options that switch a *mode* (language, theme, day / month, year): a
+/// grey track (radius 11, inset 3) with a raised thumb under the selected option — white with a
+/// 2 px edge in light, a lighter slate in dark (DESIGN.md, "AppSegmented"). Choosing ticks. Not the
+/// same thing as folder tabs (parts of a screen) or filter chips (a pill that opens a choice).
 class AppSegmented<T> extends StatelessWidget {
   const AppSegmented({
     super.key,
@@ -35,24 +37,21 @@ class AppSegmented<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
-  static const double _height = 42;
   static const double _padding = 3;
-  static const double _thumbRadius = 9;
+  static const double _height = AppSizes.segmented - _padding * 2;
+  static const double _thumbRadius = AppRadius.sm;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = context.appColors;
     final count = segments.length;
     final selectedIndex = segments.indexWhere((s) => s.value == selected);
 
     return Container(
       padding: const EdgeInsets.all(_padding),
       decoration: BoxDecoration(
-        color: context.appColors.muted,
-        borderRadius: AppRadius.mdBorder,
-        border: Border.all(color: scheme.outlineVariant),
+        color: colors.track,
+        borderRadius: AppRadius.keyBorder,
       ),
       child: Stack(
         children: [
@@ -61,7 +60,8 @@ class AppSegmented<T> extends StatelessWidget {
               child: _Thumb(
                 index: selectedIndex,
                 count: count,
-                color: isDark ? scheme.outlineVariant : scheme.surface,
+                color: colors.thumb,
+                edge: colors.thumbEdge,
                 radius: _thumbRadius,
               ),
             ),
@@ -72,7 +72,11 @@ class AppSegmented<T> extends StatelessWidget {
                   child: _SegmentButton(
                     segment: segments[i],
                     selected: i == selectedIndex,
-                    onTap: () => onChanged(segments[i].value),
+                    onTap: () {
+                      if (i == selectedIndex) return;
+                      AppHaptics.tick();
+                      onChanged(segments[i].value);
+                    },
                     radius: _thumbRadius,
                     height: _height,
                   ),
@@ -92,12 +96,14 @@ class _Thumb extends StatelessWidget {
     required this.index,
     required this.count,
     required this.color,
+    required this.edge,
     required this.radius,
   });
 
   final int index;
   final int count;
   final Color color;
+  final Color edge;
   final double radius;
 
   @override
@@ -111,17 +117,19 @@ class _Thumb extends StatelessWidget {
       child: FractionallySizedBox(
         widthFactor: 1 / count,
         heightFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(radius),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-            ],
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSizes.edgeTile),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: [
+                BoxShadow(
+                  color: edge,
+                  offset: const Offset(0, AppSizes.edgeTile),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -161,6 +169,8 @@ class _SegmentButton<T> extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(radius),
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
           child: SizedBox(
             height: height,
             child: Padding(
@@ -175,19 +185,19 @@ class _SegmentButton<T> extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (segment.icon != null) ...[
-                      Icon(segment.icon, size: 18, color: color),
-                      const SizedBox(width: 6),
+                      Icon(segment.icon, size: 16, color: color),
+                      const SizedBox(width: AppSpacing.s1h),
                     ],
                     if (segment.leading != null) ...[
                       segment.leading!,
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.s1h),
                     ],
                     Flexible(
                       child: Text(
                         segment.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelLarge?.copyWith(
+                        style: theme.textTheme.labelMedium?.copyWith(
                           color: color,
                         ),
                       ),

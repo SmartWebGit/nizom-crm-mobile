@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
@@ -9,6 +11,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_strip.dart';
@@ -18,6 +21,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_m
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_title.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_view_switch.dart';
+import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 
 /// The journal of one group. Two views, switched at the top:
 ///  - the day: pick a month and a lesson, mark attendance, put grades, write the topic and the
@@ -70,9 +74,12 @@ class GroupJournalScreen extends ConsumerWidget {
         isDay &&
         lesson != null &&
         ref.watch(
+          // Changes that wait in the offline queue are safe: leaving does not lose them.
           journalDraftProvider((groupId: groupId, lessonId: lesson.id))
-              .select((draft) => draft.isDirty),
+              .select((draft) => draft.isDirty && !draft.queued),
         );
+    final offline = ref.watch(isOnlineProvider).valueOrNull == false;
+    final queued = ref.watch(journalOutboxCountProvider) > 0;
 
     return PopScope(
       // Back with unsaved changes asks first; the dialog's "Leave" pops by hand.
@@ -95,6 +102,15 @@ class GroupJournalScreen extends ConsumerWidget {
               AppSpacing.s5,
             ),
             children: [
+              if (offline || queued) ...[
+                OfflineBanner(
+                  message: offline
+                      ? context.l10n.journalOffline
+                      : context.l10n.journalSavedLater,
+                  hint: isDay ? context.l10n.journalQueueWaiting : null,
+                ),
+                const SizedBox(height: AppSpacing.s2),
+              ],
               JournalViewSwitch(groupId: groupId),
               const SizedBox(height: AppSpacing.s2),
               JournalMonthBar(groupId: groupId),

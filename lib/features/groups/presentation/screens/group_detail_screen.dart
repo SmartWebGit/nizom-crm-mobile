@@ -43,7 +43,7 @@ class GroupDetailScreen extends ConsumerWidget {
               AppButton(
                 label: context.l10n.journalTitle,
                 icon: Icons.menu_book_outlined,
-                variant: AppButtonVariant.tonal,
+                variant: AppButtonVariant.outline,
                 onPressed: () => context.push(AppRoutes.groupJournal(groupId)),
               ),
               const SizedBox(height: AppSpacing.s4),

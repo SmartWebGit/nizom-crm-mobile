@@ -38,6 +38,12 @@ FEATURE_RULES = [
      'raw sheet or picker in a feature: use showAppSheet, AppDatePickerField or AppTimePickerField'),
     ('raw-dialog', re.compile(r'\bAlertDialog\('),
      'AlertDialog in a feature: use showConfirmDialog or a shared dialog in lib/shared/widgets'),
+    ('raw-menu', re.compile(r'\bshowMenu\s*\('),
+     'raw popup menu in a feature: use showAppMenu (DESIGN.md, "Компоненты")'),
+    ('raw-haptics', re.compile(r'\bHapticFeedback\.'),
+     'raw HapticFeedback in a feature: use AppHaptics (usually already inside the shared widget)'),
+    ('raw-shadow', re.compile(r'\bBoxShadow\('),
+     'hand-drawn shadow or edge in a feature: use AppButton, AppTile or EdgePressable'),
 ]
 
 # Service fields (ID, UUID) are never shown to the user. A one-line check; the wider rule is in
