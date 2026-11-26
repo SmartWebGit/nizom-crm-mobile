@@ -33,7 +33,7 @@
 
 1. Шрифт Onest вместо Manrope: в Manrope нет таджикских букв.
 2. Зелёный `#15803D` вместо `#16A34A` и тёмная иконка на янтарном: контраст.
-3. Сделано 2026-11-26: «Скачать PDF» (пакеты `pdf`, `printing`) и журнал без интернета (`connectivity_plus`, очередь в `shared_preferences`). Push ждёт Firebase-проект владельца и эндпоинт бэка: задача `nizom-docs/tasks/2026-11-26-mobile-push-device-token.md`. Плашки «рейтинг» нет: `averageRating` всегда `null`.
+3. Сделано 2026-11-26: «Скачать PDF» (пакеты `pdf`, `printing`) и журнал без интернета (`connectivity_plus`, очередь в `shared_preferences`). Push ждёт Firebase-проект владельца и эндпоинт бэка для токена устройства (задачи бэку пока нет). Плашки «рейтинг» нет: `averageRating` всегда `null`.
 
 ## Решения владельца
 
