@@ -1,31 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/shared/widgets/pressable_scale.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
-enum AppButtonVariant { primary, tonal, text, danger }
+/// The looks of [AppButton] (DESIGN.md, "Компоненты"). Every one except [text] has a face and a
+/// 3 px edge under it.
+enum AppButtonVariant {
+  /// Blue: the one main action of a screen.
+  primary,
 
-/// Height and label size: [large] is the main action of a screen (52), [medium] a secondary one
-/// (48), [small] a button inside a list row or toolbar (40).
-enum AppButtonSize {
-  large(AppSizes.buttonLarge, 16, 20),
-  medium(AppSizes.buttonMedium, 15, 16),
-  small(AppSizes.buttonSmall, 14, 14);
+  /// Green: a positive bulk action ("The rest were present").
+  success,
 
-  const AppButtonSize(this.height, this.fontSize, this.horizontalPadding);
+  /// Red: an irreversible action, usually inside a confirmation dialog.
+  danger,
 
-  final double height;
-  final double fontSize;
-  final double horizontalPadding;
+  /// White with a border, blue label: an ordinary secondary action.
+  outline,
+
+  /// White with a pink border, red label: "Sign out", "Cancel the lesson".
+  dangerOutline,
+
+  /// Grey: the quiet half of a pair ("Back" next to the main action).
+  secondary,
+
+  /// A link without a face ("Forgot password?").
+  text,
 }
 
-/// The app's only button. One primary action per screen; pair it with a [AppButtonVariant.tonal]
-/// secondary one (Filter / Cancel). [AppButtonVariant.danger] is a solid red button for
-/// irreversible actions; "Sign out" is a red *text* button, not this one.
+/// Height, corner and label of a size: [large] 54 is the main action of a screen, [medium] 46 an
+/// ordinary one, [small] 32 a button inside a row (its tap area still grows to 44).
+enum AppButtonSize {
+  large(AppSizes.buttonLarge, AppRadius.lgBorder, AppSpacing.s4h, 20),
+  medium(AppSizes.buttonMedium, AppRadius.mdBorder, AppSpacing.s4, 20),
+  small(AppSizes.buttonSmall, AppRadius.smBorder, AppSpacing.s3, 16);
+
+  const AppButtonSize(
+    this.height,
+    this.borderRadius,
+    this.horizontalPadding,
+    this.iconSize,
+  );
+
+  final double height;
+  final BorderRadius borderRadius;
+  final double horizontalPadding;
+  final double iconSize;
+}
+
+/// The app's only button. A press moves its face down onto the edge and ticks the vibration motor
+/// ([EdgePressable]). One [AppButtonVariant.primary] per screen.
 ///
-/// Motion: shrinks to [AppMotion.pressedScale] while pressed; label and spinner crossfade when
-/// [loading] changes.
+/// - `onPressed == null`: disabled (grey face and edge).
+/// - [loading]: a spinner instead of the label, taps ignored, width kept.
+/// - [locked]: the centre's subscription is paused. Grey with a lock; a tap explains why in a toast
+///   instead of doing nothing.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -34,6 +66,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.size = AppButtonSize.large,
     this.loading = false,
+    this.locked = false,
     this.icon,
     this.expanded = true,
   });
@@ -45,8 +78,11 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonSize size;
 
-  /// Shows a spinner instead of the label and disables the button (disabled look, no taps).
+  /// Shows a spinner instead of the label and ignores taps.
   final bool loading;
+
+  /// Read-only mode of the centre: grey with a lock, a tap shows the reason.
+  final bool locked;
   final IconData? icon;
 
   /// Full width (default) or as wide as its content.
@@ -54,93 +90,224 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    if (variant == AppButtonVariant.text) return _TextLink(button: this);
+
+    final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
+    final disabled = onPressed == null || locked;
 
-    final (Color background, Color foreground) = switch (variant) {
-      AppButtonVariant.primary => (colors.primaryFill, scheme.onPrimary),
-      AppButtonVariant.tonal => (colors.primarySoft, colors.primaryText),
-      AppButtonVariant.text => (Colors.transparent, colors.primaryText),
-      AppButtonVariant.danger => (colors.errorFill, Colors.white),
-    };
+    final (Color face, Color edge, Color? border, Color foreground) = disabled
+        ? (colors.disabledFill, colors.disabledEdge, null, colors.onDisabled)
+        : switch (variant) {
+            AppButtonVariant.primary => (
+              colors.primaryFill,
+              colors.primaryEdge,
+              null,
+              colors.onSuccess,
+            ),
+            AppButtonVariant.success => (
+              colors.successFill,
+              colors.successEdge,
+              null,
+              colors.onSuccess,
+            ),
+            AppButtonVariant.danger => (
+              colors.errorFill,
+              colors.errorEdge,
+              null,
+              colors.onSuccess,
+            ),
+            AppButtonVariant.outline => (
+              colors.card,
+              colors.border,
+              colors.border,
+              colors.primaryText,
+            ),
+            AppButtonVariant.dangerOutline => (
+              colors.card,
+              colors.dangerBorder,
+              colors.dangerBorder,
+              colors.errorText,
+            ),
+            AppButtonVariant.secondary => (
+              colors.secondaryFill,
+              colors.secondaryEdge,
+              null,
+              scheme.onSurface,
+            ),
+            AppButtonVariant.text => (
+              Colors.transparent,
+              Colors.transparent,
+              null,
+              colors.primaryText,
+            ),
+          };
 
-    // The label stays in the tree (invisible) while loading, so the button keeps its width.
-    final fade = AppMotion.resolve(context, AppMotion.base);
-    final content = Stack(
-      alignment: Alignment.center,
-      children: [
-        AnimatedOpacity(
-          opacity: loading ? 0 : 1,
-          duration: fade,
-          curve: AppMotion.curve,
-          alwaysIncludeSemantics: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: size == AppButtonSize.small ? 18 : 20),
-                const SizedBox(width: AppSpacing.s2),
-              ],
-              Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-            ],
-          ),
-        ),
-        AnimatedSwitcher(
-          duration: fade,
-          switchInCurve: AppMotion.curve,
-          switchOutCurve: AppMotion.curve,
-          child: loading
-              ? SizedBox(
-                  key: const ValueKey('loading'),
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: foreground,
-                  ),
-                )
-              : const SizedBox.shrink(key: ValueKey('idle')),
-        ),
-      ],
+    final VoidCallback? onTap = loading
+        ? null
+        : locked
+        ? () =>
+              context.showWarningToast(context.l10n.subscriptionReadOnlyBanner)
+        : onPressed;
+
+    final face0 = _ButtonFace(
+      button: this,
+      foreground: foreground,
+      leadingIcon: locked ? Icons.lock_outline_rounded : icon,
     );
 
-    // While loading the button is disabled for real: Material gives it the disabled colors.
-    final VoidCallback? effectiveOnPressed = loading ? null : onPressed;
+    final pressable = EdgePressable(
+      onTap: onTap,
+      face: face,
+      edge: edge,
+      border: border,
+      borderRadius: size.borderRadius,
+      edgeHeight: AppSizes.edge,
+      child: SizedBox(
+        height: size.height,
+        width: expanded ? double.infinity : null,
+        child: face0,
+      ),
+    );
 
-    // Based on the theme's labelLarge so the font stays Onest: a bare TextStyle(fontSize: ...)
-    // replaces the theme style completely and falls back to the system font.
-    final textStyle = (theme.textTheme.labelLarge ?? const TextStyle())
-        .copyWith(fontSize: size.fontSize, fontWeight: FontWeight.w700);
-    final minimumSize = Size(expanded ? double.infinity : 0, size.height);
-    final padding = EdgeInsets.symmetric(horizontal: size.horizontalPadding);
-    const shape = RoundedRectangleBorder(borderRadius: AppRadius.mdBorder);
+    // A small button keeps its look but gets a tap area of at least 44.
+    final tapHeight = size.height + AppSizes.edge;
+    if (tapHeight >= AppSizes.minTouch) return pressable;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+      child: Center(widthFactor: 1, heightFactor: 1, child: pressable),
+    );
+  }
+}
 
-    final Widget button = variant == AppButtonVariant.text
-        ? TextButton(
-            onPressed: effectiveOnPressed,
-            style: TextButton.styleFrom(
-              minimumSize: minimumSize,
-              padding: padding,
-              shape: shape,
-              foregroundColor: foreground,
-              textStyle: textStyle,
+/// Label (or spinner) and the optional icon, centered in the face.
+class _ButtonFace extends StatelessWidget {
+  const _ButtonFace({
+    required this.button,
+    required this.foreground,
+    required this.leadingIcon,
+  });
+
+  final AppButton button;
+  final Color foreground;
+  final IconData? leadingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final size = button.size;
+    final style = switch (size) {
+      AppButtonSize.large => textTheme.labelLarge,
+      AppButtonSize.medium => textTheme.titleSmall,
+      AppButtonSize.small => textTheme.labelMedium,
+    }?.copyWith(color: foreground);
+
+    final fade = AppMotion.resolve(context, AppMotion.base);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // The label stays in the tree (invisible) while loading, so the button keeps its width.
+          AnimatedOpacity(
+            opacity: button.loading ? 0 : 1,
+            duration: fade,
+            curve: AppMotion.curve,
+            alwaysIncludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (leadingIcon != null) ...[
+                  Icon(leadingIcon, size: size.iconSize, color: foreground),
+                  const SizedBox(width: AppSpacing.s2),
+                ],
+                Flexible(
+                  child: Text(
+                    button.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                ),
+              ],
             ),
-            child: content,
-          )
-        : FilledButton(
-            onPressed: effectiveOnPressed,
-            style: FilledButton.styleFrom(
-              minimumSize: minimumSize,
-              padding: padding,
-              shape: shape,
-              backgroundColor: background,
-              foregroundColor: foreground,
-              textStyle: textStyle,
-            ),
-            child: content,
-          );
+          ),
+          AnimatedSwitcher(
+            duration: fade,
+            switchInCurve: AppMotion.curve,
+            switchOutCurve: AppMotion.curve,
+            child: button.loading
+                ? SizedBox(
+                    key: const ValueKey('loading'),
+                    width: size.iconSize,
+                    height: size.iconSize,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: foreground,
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey('idle')),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-    return PressableScale(enabled: effectiveOnPressed != null, child: button);
+/// [AppButtonVariant.text]: a plain link in the accent color, no face and no edge.
+class _TextLink extends StatelessWidget {
+  const _TextLink({required this.button});
+
+  final AppButton button;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final textTheme = Theme.of(context).textTheme;
+    final size = button.size;
+    final enabled = button.onPressed != null && !button.loading;
+    return TextButton(
+      onPressed: enabled ? button.onPressed : null,
+      style: TextButton.styleFrom(
+        foregroundColor: colors.primaryText,
+        minimumSize: Size(
+          button.expanded ? double.infinity : 0,
+          size.height < AppSizes.minTouch ? AppSizes.minTouch : size.height,
+        ),
+        padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
+        shape: RoundedRectangleBorder(borderRadius: size.borderRadius),
+        textStyle: switch (size) {
+          AppButtonSize.large => textTheme.labelLarge,
+          AppButtonSize.medium => textTheme.titleSmall,
+          AppButtonSize.small => textTheme.labelMedium,
+        },
+      ),
+      child: button.loading
+          ? SizedBox(
+              width: size.iconSize,
+              height: size.iconSize,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: colors.primaryText,
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (button.icon != null) ...[
+                  Icon(button.icon, size: size.iconSize),
+                  const SizedBox(width: AppSpacing.s2),
+                ],
+                Flexible(
+                  child: Text(
+                    button.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+    );
   }
 }

@@ -4,6 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
+import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -17,11 +23,12 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_d
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_skeleton.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 import 'support/fake_journal_repository.dart';
 
@@ -34,6 +41,7 @@ Future<void> _pump(
   Role role = Role.mentor,
   bool readOnly = false,
   double textScale = 1,
+  List<Override> extra = const [],
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -46,6 +54,7 @@ Future<void> _pump(
         journalRepositoryProvider.overrideWithValue(repo),
         currentRoleProvider.overrideWithValue(role),
         isReadOnlyProvider.overrideWithValue(readOnly),
+        ...extra,
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -103,6 +112,18 @@ Finder _inSheet(Finder finder) =>
     find.descendant(of: find.byType(JournalEntrySheet), matching: finder);
 
 Finder _saveButton(String label) => find.widgetWithText(AppButton, label);
+
+/// The "present" key in the row of [name].
+Finder _presentKeyOf(String name) => find.descendant(
+  of: find.ancestor(
+    of: find.text(name),
+    matching: find.byType(JournalStudentRow),
+  ),
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        widget is StatusKey && widget.status == AttendanceStatus.present,
+  ),
+);
 
 void main() {
   testWidgets('shows the skeleton while loading, then the day', (tester) async {
@@ -175,8 +196,8 @@ void main() {
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
-    // One chip is "not marked": Sharipov's.
-    await tester.tap(find.text(_l10n.attendanceUnmarked));
+    // Sharipov is "not marked": his "present" key marks him.
+    await tester.tap(_presentKeyOf('Шарипов Р.'));
     await tester.pumpAndSettle();
 
     final label = _l10n.journalSave(2, 2);
@@ -197,6 +218,41 @@ void main() {
     expect(find.text(_l10n.journalSaved), findsOneWidget);
   });
 
+  testWidgets(
+    'without a connection the save waits in the queue, the button says so',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = _repo()
+        ..saveError = const ApiException(kind: ApiErrorKind.noConnection);
+      await _pump(
+        tester,
+        repo,
+        extra: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          currentUserProvider.overrideWithValue(
+            const AuthUser(id: '7', fullName: 'Ментор', role: Role.mentor),
+          ),
+          isOnlineProvider.overrideWith((ref) => const Stream<bool>.empty()),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(_presentKeyOf('Шарипов Р.'));
+      await tester.pumpAndSettle();
+      await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+      await tester.pumpAndSettle();
+
+      // Not "saved", but kept: the toast says it will be, the button says it waits.
+      expect(find.text(_l10n.journalSaved), findsNothing);
+      expect(find.text(_l10n.journalSavedLater), findsOneWidget);
+      final queued = _saveButton(_l10n.journalSaveQueued(2, 2));
+      expect(queued, findsOneWidget);
+      expect(tester.widget<AppButton>(queued).onPressed, isNull);
+      expect(JournalOutboxStore(prefs).load(), hasLength(1));
+    },
+  );
+
   testWidgets('a refused save says why and keeps the change', (tester) async {
     final repo = _repo()
       ..saveError = const ApiException(
@@ -206,7 +262,7 @@ void main() {
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(_l10n.attendanceUnmarked));
+    await tester.tap(_presentKeyOf('Шарипов Р.'));
     await tester.pumpAndSettle();
     await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
     await tester.pumpAndSettle();
@@ -321,7 +377,7 @@ void main() {
     // A speech bubble after the name says there is something to read.
     expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
 
-    await tester.tap(find.byType(GradeTile).first);
+    await tester.tap(find.text('Шарипов Р.'));
     await tester.pumpAndSettle();
 
     expect(find.text('Молодец'), findsOneWidget);
@@ -345,7 +401,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.chat_bubble_outline), findsNothing);
-    await tester.tap(find.byType(GradeTile).first);
+    await tester.tap(find.text('Шарипов Р.'));
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n.journalEntryClose), findsNothing);
@@ -358,9 +414,9 @@ void main() {
       await _pump(tester, repo);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(GradeTile).first);
+      await tester.tap(find.text('Шарипов Р.'));
       await tester.pumpAndSettle();
-      // The attendance stays on the chip of the row: the day sheet has no picker of its own.
+      // The attendance stays on the keys of the row: the day sheet has no picker of its own.
       expect(_inSheet(find.text(_l10n.journalEntryAttendance)), findsNothing);
 
       await tester.enterText(_inSheet(find.byType(TextFormField)).first, '9');

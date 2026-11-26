@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/providers/mentor_today_provider.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
+import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+
+import 'today_attention_row.dart';
+import 'today_bell.dart';
+import 'today_counters.dart';
+import 'today_header.dart';
+import 'today_hero_card.dart';
+import 'today_lesson_row.dart';
+
+/// The mentor's "Today" (DESIGN.md, "Экраны · Сегодня"): header, three counters, the lesson going
+/// on (or next) as a blue hero card with "Open journal", today's lessons, and what needs
+/// attention. One scroll, pull to refresh; loading is the shape of the rows.
+class MentorTodayView extends ConsumerWidget {
+  const MentorTodayView({super.key, required this.user});
+
+  final AuthUser user;
+
+  void _openJournal(BuildContext context, int groupId) =>
+      context.push(AppRoutes.groupJournal(groupId));
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final today = ref.watch(mentorTodayProvider);
+
+    Future<void> refresh() async {
+      ref
+        ..invalidate(mentorDashboardProvider)
+        ..invalidate(unreadNotificationsCountProvider);
+      await ref.read(mentorTodayProvider.future);
+    }
+
+    final List<Widget> body = today.when(
+      skipLoadingOnRefresh: true,
+      loading: () => const [SkeletonTileList(itemCount: 4, avatar: false)],
+      error: (error, _) => [
+        ErrorState(
+          message: errorMessage(l10n, error),
+          onRetry: () => ref.invalidate(mentorDashboardProvider),
+        ),
+      ],
+      data: (data) => _content(context, data),
+    );
+
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: context.screenPadding,
+        children: [
+          TodayHeader(user: user, trailing: const TodayBell()),
+          const SizedBox(height: AppSpacing.s3),
+          ...body,
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _content(BuildContext context, MentorToday data) {
+    final l10n = context.l10n;
+    final focus = data.focus;
+    final rows = <Widget>[];
+
+    rows
+      ..add(TodayCounters(today: data))
+      ..add(const SizedBox(height: AppSpacing.s3));
+
+    if (focus != null) {
+      rows
+        ..add(
+          TodayHeroCard(
+            lesson: focus,
+            onOpenJournal: () => _openJournal(context, focus.groupId),
+          ),
+        )
+        ..add(const SizedBox(height: AppSpacing.s4));
+    }
+
+    if (data.lessons.isEmpty) {
+      rows.add(
+        EmptyState(
+          message: l10n.todayNoLessons,
+          icon: Icons.calendar_today_outlined,
+          actionLabel: l10n.todayOpenSchedule,
+          onAction: () => context.push(AppRoutes.profileSchedule),
+        ),
+      );
+    } else {
+      rows
+        ..add(SectionDivider(label: l10n.todayLessonsSection))
+        ..add(const SizedBox(height: AppSpacing.s2));
+      for (final (index, lesson) in data.lessons.indexed) {
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
+            child: FadeSlideIn(
+              index: index,
+              child: TodayLessonRow(
+                lesson: lesson,
+                onTap: () => _openJournal(context, lesson.groupId),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    final attention = [
+      for (final lesson in data.lessons)
+        if (lesson.phase == TodayPhase.unmarked)
+          (
+            lesson.groupId,
+            '${lesson.groupName} · ${l10n.dateToday.toLowerCase()}',
+          ),
+      for (final lesson in data.attention)
+        (
+          lesson.groupId,
+          '${lesson.groupName} · ${formatDayGroup(l10n, lesson.date).toLowerCase()}',
+        ),
+    ];
+    if (attention.isNotEmpty) {
+      rows
+        ..add(const SizedBox(height: AppSpacing.s3))
+        ..add(SectionDivider(label: l10n.todayAttentionSection))
+        ..add(const SizedBox(height: AppSpacing.s2));
+      for (final (groupId, title) in attention) {
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
+            child: TodayAttentionRow(
+              title: title,
+              onTap: () => _openJournal(context, groupId),
+            ),
+          ),
+        );
+      }
+    }
+
+    return [
+      ListEntrance(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
+        ),
+      ),
+    ];
+  }
+}

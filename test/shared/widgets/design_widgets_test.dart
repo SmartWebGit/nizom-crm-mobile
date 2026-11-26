@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/attendance_chip.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/hero_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/lesson_card.dart';
@@ -31,17 +32,43 @@ Widget _wrap(Widget child, {ThemeData? theme}) {
 
 void main() {
   group('AppButton', () {
-    testWidgets('has the height of its size', (tester) async {
-      for (final size in AppButtonSize.values) {
-        await tester.pumpWidget(
-          _wrap(AppButton(label: 'Go', onPressed: () {}, size: size)),
-        );
-        // A button shorter than 48 still gets a 48 high tap area (Material's padded tap target).
-        final expected = size.height < AppSizes.minTouch
-            ? AppSizes.minTouch
-            : size.height;
-        expect(tester.getSize(find.byType(FilledButton)).height, expected);
-      }
+    testWidgets(
+      'face height of its size plus the edge; small keeps a 44 tap area',
+      (tester) async {
+        for (final size in AppButtonSize.values) {
+          await tester.pumpWidget(
+            _wrap(AppButton(label: 'Go', onPressed: () {}, size: size)),
+          );
+          final drawn = size.height + AppSizes.edge;
+          final expected = drawn < AppSizes.minTouch
+              ? AppSizes.minTouch
+              : drawn;
+          expect(tester.getSize(find.byType(AppButton)).height, expected);
+          expect(tester.getSize(find.byType(EdgePressable)).height, drawn);
+        }
+      },
+    );
+
+    testWidgets('a press moves the face down onto the edge, then back', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _wrap(AppButton(label: 'Go', onPressed: () => taps++)),
+      );
+      final faceTop = tester.getTopLeft(find.text('Go')).dy;
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Go')),
+      );
+      await tester.pump();
+      await tester.pump(AppMotion.press);
+      expect(tester.getTopLeft(find.text('Go')).dy, faceTop + AppSizes.edge);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Go')).dy, faceTop);
+      expect(taps, 1);
     });
 
     testWidgets('does not call onPressed while loading', (tester) async {
@@ -49,20 +76,16 @@ void main() {
       await tester.pumpWidget(
         _wrap(AppButton(label: 'Save', onPressed: () => taps++, loading: true)),
       );
-      await tester.tap(find.byType(FilledButton));
+      await tester.tap(find.byType(AppButton));
       await tester.pump();
       expect(taps, 0);
     });
 
-    testWidgets('is disabled and shows a spinner while loading', (
+    testWidgets('shows a spinner and hides the label while loading', (
       tester,
     ) async {
       await tester.pumpWidget(
         _wrap(AppButton(label: 'Save', onPressed: () {}, loading: true)),
-      );
-      expect(
-        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-        isNull,
       );
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       final labelOpacity = tester.widget<AnimatedOpacity>(
@@ -72,6 +95,40 @@ void main() {
         ),
       );
       expect(labelOpacity.opacity, 0);
+    });
+
+    testWidgets('locked: grey with a lock, a tap does not run the action', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _wrap(AppButton(label: 'Save', onPressed: () => taps++, locked: true)),
+      );
+      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      final face = tester.widget<EdgePressable>(find.byType(EdgePressable));
+      expect(face.face, AppColors.light.disabledFill);
+      await tester.tap(find.byType(AppButton));
+      await tester.pump();
+      expect(taps, 0);
+    });
+
+    testWidgets('variants use their face and edge colors', (tester) async {
+      const expected = {
+        AppButtonVariant.primary: (Color(0xFF2563EB), Color(0xFF1E4BB8)),
+        AppButtonVariant.success: (Color(0xFF15803D), Color(0xFF0F6A32)),
+        AppButtonVariant.danger: (Color(0xFFDC2626), Color(0xFFA51B1B)),
+      };
+      for (final MapEntry(key: variant, value: (face, edge))
+          in expected.entries) {
+        await tester.pumpWidget(
+          _wrap(AppButton(label: 'Go', onPressed: () {}, variant: variant)),
+        );
+        final pressable = tester.widget<EdgePressable>(
+          find.byType(EdgePressable),
+        );
+        expect(pressable.face, face);
+        expect(pressable.edge, edge);
+      }
     });
   });
 

@@ -310,7 +310,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
       const SizedBox(height: AppSpacing.s4),
       AppButton(
         label: context.l10n.journalEntryClose,
-        variant: AppButtonVariant.tonal,
+        variant: AppButtonVariant.outline,
         onPressed: () => Navigator.of(context).pop(),
       ),
     ];

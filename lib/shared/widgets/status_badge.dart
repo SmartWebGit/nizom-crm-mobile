@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-enum StatusTone { success, warning, error, info, neutral }
+/// Meaning of a badge. Same values as [AppTone]; the name stays for the enum extensions that
+/// already return it.
+typedef StatusTone = AppTone;
 
-/// Small status pill (24 high): the status color at 10% (light) or 15% (dark) as background and
-/// the matching *text* color for the label, so contrast stays AA in both themes (DESIGN.md).
-/// There is no filled variant: white on the warning color is only about 3.2:1.
+/// Small status label (24 high, radius 8): a soft plate of the tone and the tone's text color,
+/// 12/700 (DESIGN.md, "Мягкие подложки бейджей"). There is no solid variant: solid color belongs
+/// to buttons and journal keys, which have an edge.
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,
     required this.label,
     this.tone = StatusTone.neutral,
     this.icon,
+    this.dot = false,
+    this.solid = false,
   });
 
   final String label;
@@ -20,42 +25,55 @@ class StatusBadge extends StatelessWidget {
   /// Optional 14 dp icon before the label (a check for "paid", a clock for "soon").
   final IconData? icon;
 
+  /// A small dot of the tone color before the label ("● Идёт").
+  final bool dot;
+
+  /// The one solid badge of the kit: "Сейчас" on the selected (current) row, blue with white text.
+  /// Only the info tone has a solid look; other tones stay soft.
+  final bool solid;
+
+  static const double height = 24;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final (Color base, Color text) = switch (tone) {
-      StatusTone.success => (colors.success, colors.successText),
-      StatusTone.warning => (colors.warning, colors.warningText),
-      StatusTone.error => (
-        Theme.of(context).colorScheme.error,
-        colors.errorText,
-      ),
-      StatusTone.info => (
-        Theme.of(context).colorScheme.primary,
-        colors.primaryText,
-      ),
-      StatusTone.neutral => (colors.neutral, colors.neutralText),
-    };
+    final soft = solid && tone == AppTone.info
+        ? ToneColors(colors.primaryFill, colors.onSuccess)
+        : colors.soft(tone);
+    final style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: soft.foreground, fontWeight: FontWeight.w700);
 
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: ShapeDecoration(
-        color: colors.tinted(base),
-        shape: const StadiumBorder(),
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
+      decoration: BoxDecoration(
+        color: soft.background,
+        borderRadius: AppRadius.smBorder,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: text),
-            const SizedBox(width: 4),
+          if (dot) ...[
+            Container(
+              width: AppSpacing.s1h,
+              height: AppSpacing.s1h,
+              decoration: BoxDecoration(
+                color: soft.foreground,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s1h),
+          ] else if (icon != null) ...[
+            Icon(icon, size: 14, color: soft.foreground),
+            const SizedBox(width: AppSpacing.s1),
           ],
-          Text(
-            label,
-            maxLines: 1,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: text, fontWeight: FontWeight.w700),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
           ),
         ],
       ),

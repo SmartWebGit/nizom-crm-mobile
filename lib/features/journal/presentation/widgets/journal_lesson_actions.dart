@@ -130,7 +130,7 @@ class _JournalLessonActionsState extends ConsumerState<JournalLessonActions> {
           AppButton(
             label: markLabel,
             icon: Icons.done_all,
-            variant: AppButtonVariant.tonal,
+            variant: AppButtonVariant.outline,
             size: AppButtonSize.small,
             expanded: false,
             onPressed: () => ref

@@ -38,7 +38,12 @@ class JournalSaveBar extends ConsumerWidget {
             .save(confirmMentorConflict: confirmMentorConflict),
       );
       if (saved == true) {
-        messenger.showSuccess(l10n.journalSaved);
+        // Queued (no connection) is not "saved" yet: say so, and that it will be.
+        if (ref.read(journalDraftProvider(key)).queued) {
+          messenger.showWarning(l10n.journalSavedLater);
+        } else {
+          messenger.showSuccess(l10n.journalSaved);
+        }
       }
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
@@ -74,12 +79,25 @@ class JournalSaveBar extends ConsumerWidget {
             horizontal: AppSpacing.screenH,
             vertical: AppSpacing.s3,
           ),
-          child: AppButton(
-            label: context.l10n.journalSave(counts.marked, counts.total),
-            icon: Icons.check,
-            loading: draft.saving,
-            onPressed: draft.isDirty ? () => _save(context, ref, key) : null,
-          ),
+          child: draft.queued
+              // Waiting for a connection: the changes are safe in the phone, the button says so.
+              ? AppButton(
+                  label: context.l10n.journalSaveQueued(
+                    counts.marked,
+                    counts.total,
+                  ),
+                  icon: Icons.schedule_rounded,
+                  variant: AppButtonVariant.outline,
+                  onPressed: null,
+                )
+              : AppButton(
+                  label: context.l10n.journalSave(counts.marked, counts.total),
+                  icon: Icons.check,
+                  loading: draft.saving,
+                  onPressed: draft.isDirty
+                      ? () => _save(context, ref, key)
+                      : null,
+                ),
         ),
       ),
     );

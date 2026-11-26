@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
@@ -20,15 +21,6 @@ class MentorSalaryCard extends StatelessWidget {
 
   final List<MentorSalaryItem> salaries;
   final VoidCallback onShowAll;
-
-  (String, StatusTone) _statusBadge(AppLocalizations l10n, int status) {
-    return switch (status) {
-      1 => (l10n.salaryStatusCalculated, StatusTone.info),
-      2 => (l10n.salaryStatusApproved, StatusTone.warning),
-      3 => (l10n.salaryStatusPaid, StatusTone.success),
-      _ => (l10n.salaryStatusDraft, StatusTone.neutral),
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +73,10 @@ class MentorSalaryCard extends StatelessWidget {
     ColorScheme scheme,
     MentorSalaryItem item,
   ) {
-    final (label, tone) = _statusBadge(l10n, item.status);
+    final (label, tone) = (
+      item.status.payrollLabel(l10n),
+      item.status.payrollTone,
+    );
     final period = formatMonthYear(l10n, item.month, item.year);
     final subParts = [
       period,

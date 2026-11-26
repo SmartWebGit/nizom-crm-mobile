@@ -94,12 +94,13 @@ class JournalRepository {
   /// `PATCH /Journal/lesson/{lessonId}/batch`: topic, homework and several cells in one request.
   /// Marking attendance makes the server count the lesson as held. Errors worth knowing:
   /// 403 (not your lesson), 409 `PAYROLL_LOCKED` (the month is closed in payroll).
-  Future<void> saveLesson(int lessonId, JournalLessonUpdate update) {
+  Future<void> saveLesson(int lessonId, JournalLessonUpdate update) =>
+      saveLessonBody(lessonId, update.toJson());
+
+  /// The same request with a ready body: what the offline queue sends once the connection is back.
+  Future<void> saveLessonBody(int lessonId, Map<String, dynamic> body) {
     return guardApi(() async {
-      await _dio.patch<Object?>(
-        '/Journal/lesson/$lessonId/batch',
-        data: update.toJson(),
-      );
+      await _dio.patch<Object?>('/Journal/lesson/$lessonId/batch', data: body);
     });
   }
 

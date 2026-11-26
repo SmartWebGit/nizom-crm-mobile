@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
+
+/// Looks of [AppIconButton] (DESIGN.md, "Компоненты").
+enum AppIconButtonVariant {
+  /// 44, blue face, white icon, 3 px edge: the main square action ("+").
+  primary,
+
+  /// 40, white with a border and a 2 px edge: back, "more", the bell.
+  outline,
+
+  /// 34, grey, 2 px edge, muted icon: close a sheet.
+  secondary,
+}
+
+/// A square button with one icon and a tactile edge. [tooltip] is required: it is what a screen
+/// reader says. [badge] puts a red counter on the corner (unread notifications).
+class AppIconButton extends StatelessWidget {
+  const AppIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.variant = AppIconButtonVariant.outline,
+    this.badge = 0,
+    this.size,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final AppIconButtonVariant variant;
+  final int badge;
+
+  /// Overrides the side of the face (rarely needed: the bell in a header is 44).
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
+    final enabled = onPressed != null;
+
+    final (
+      double side,
+      Color face,
+      Color edge,
+      Color? border,
+      Color iconColor,
+      double edgeHeight,
+      BorderRadius radius,
+    ) = switch (variant) {
+      AppIconButtonVariant.primary => (
+        AppSizes.iconButton,
+        enabled ? colors.primaryFill : colors.disabledFill,
+        enabled ? colors.primaryEdge : colors.disabledEdge,
+        null,
+        enabled ? colors.onSuccess : colors.onDisabled,
+        AppSizes.edge,
+        AppRadius.mdBorder,
+      ),
+      AppIconButtonVariant.outline => (
+        AppSizes.iconButtonMedium,
+        colors.card,
+        colors.border,
+        colors.border,
+        enabled ? scheme.onSurface : scheme.onSurfaceVariant,
+        AppSizes.edgeTile,
+        AppRadius.mdBorder,
+      ),
+      AppIconButtonVariant.secondary => (
+        AppSizes.iconButtonSmall,
+        colors.secondaryFill,
+        colors.secondaryEdge,
+        null,
+        scheme.onSurfaceVariant,
+        AppSizes.edgeTile,
+        AppRadius.avatarBorder,
+      ),
+    };
+    final dimension = size ?? side;
+
+    final button = Tooltip(
+      message: tooltip,
+      child: EdgePressable(
+        onTap: onPressed,
+        face: face,
+        edge: edge,
+        border: border,
+        borderRadius: radius,
+        edgeHeight: edgeHeight,
+        semanticLabel: tooltip,
+        child: SizedBox.square(
+          dimension: dimension,
+          child: Icon(icon, color: iconColor, size: dimension * 0.5),
+        ),
+      ),
+    );
+
+    final withBadge = badge <= 0
+        ? button
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              button,
+              Positioned(
+                top: -AppSpacing.s1h,
+                right: -AppSpacing.s2,
+                child: CountBadge(count: badge),
+              ),
+            ],
+          );
+
+    // Keep a 44 tap area around the smaller faces.
+    if (dimension + edgeHeight >= AppSizes.minTouch) return withBadge;
+    return SizedBox.square(
+      dimension: AppSizes.minTouch,
+      child: Center(child: withBadge),
+    );
+  }
+}

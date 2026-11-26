@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// Base card. In the light theme card and screen are both white, so the border (not a shadow)
-/// separates them, as on the web.
+/// Base card of the kit: white (dark: `#1A2438`) on the grey screen, a 1.5 px border, radius 16,
+/// no shadow. A tappable row is `AppTile` (it has the pressable edge); [onTap] here is for a whole
+/// card that opens something.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -25,7 +26,7 @@ class AppCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.lgBorder,
-        side: BorderSide(color: scheme.outlineVariant),
+        side: BorderSide(color: scheme.outlineVariant, width: AppSizes.border),
       ),
       child: InkWell(
         onTap: onTap,

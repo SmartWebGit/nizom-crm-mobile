@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
 class NizomApp extends ConsumerWidget {
   const NizomApp({super.key});
@@ -20,6 +21,9 @@ class NizomApp extends ConsumerWidget {
       supportedLocales: AppLocales.supported,
       localizationsDelegates: AppLocales.delegates,
       routerConfig: ref.watch(routerProvider),
+      // Toasts appear where the finger was (DESIGN.md, "AppToast"): the host sees every tap.
+      builder: (context, child) =>
+          AppToastHost(child: child ?? const SizedBox.shrink()),
     );
   }
 }

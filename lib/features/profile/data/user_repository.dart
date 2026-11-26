@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/shared/models/api_response.dart';
@@ -91,6 +92,21 @@ class UserRepository {
           .whereType<Map<String, dynamic>>()
           .map(MentorSalaryItem.fromJson)
           .toList();
+    });
+  }
+
+  /// `GET /api/MyPayroll/records/{id}/payslip`: the payslip of an approved or paid month (other
+  /// months answer 404).
+  Future<Payslip> myPayslip(int recordId) {
+    return guardApi(() async {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/MyPayroll/records/$recordId/payslip',
+      );
+      final data = response.data?['data'];
+      if (data is! Map<String, dynamic>) {
+        throw const ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
+      }
+      return Payslip.fromJson(data);
     });
   }
 

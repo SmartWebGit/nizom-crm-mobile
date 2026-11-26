@@ -6,10 +6,11 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
-/// Outlined text field. By default the label floats onto the border (the reference kit's field);
-/// with [labelAbove] it is printed above the field and [hint] is the placeholder inside. With
-/// [obscure] it gets a show/hide toggle. One line by default; [minLines] / [maxLines] make a
-/// multiline field (a comment, a description) that grows with its text.
+/// Text field of the tactile kit (DESIGN.md, "Поле ввода"): label 13/700 above the field, a 46 high
+/// white face with a 1.5 px border, a blue border and a soft 3 px ring on focus, a pink face and red
+/// border on error (the error text sits under the field). With [labelAbove] `false` the label
+/// floats inside instead. With [obscure] it gets a show/hide toggle. One line by default;
+/// [minLines] / [maxLines] make a multiline field that grows with its text.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -25,7 +26,7 @@ class AppTextField extends StatefulWidget {
     this.prefixIcon,
     this.enabled = true,
     this.hasError = false,
-    this.labelAbove = false,
+    this.labelAbove = true,
     this.onChanged,
     this.autovalidateMode,
     this.focusNode,
@@ -53,7 +54,7 @@ class AppTextField extends StatefulWidget {
   /// that comes from the server, which a `validator` cannot know. Clear it when the user edits.
   final bool hasError;
 
-  /// `true`: the label sits above the field and stays there; [hint] is the placeholder inside.
+  /// `true` (default): the label sits above the field and stays there; [hint] is the placeholder.
   /// `false`: the label is inside and floats onto the border when the field is focused or filled.
   final bool labelAbove;
 
@@ -117,17 +118,10 @@ class AppTextFieldState extends State<AppTextField> {
     }
   }
 
-  OutlineInputBorder _border(Color color, {double width = 1}) {
-    return OutlineInputBorder(
-      borderRadius: AppRadius.mdBorder,
-      borderSide: BorderSide(color: color, width: width),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final inputBorder = context.appColors.inputBorder;
+    final colors = context.appColors;
 
     final hasError = widget.hasError;
     final field = AppShake(
@@ -155,7 +149,7 @@ class AppTextFieldState extends State<AppTextField> {
               : TweenAnimationBuilder<Color?>(
                   tween: ColorTween(
                     end: hasError
-                        ? scheme.error
+                        ? colors.errorText
                         : (_isFocused
                               ? scheme.primary
                               : scheme.onSurfaceVariant),
@@ -192,27 +186,45 @@ class AppTextFieldState extends State<AppTextField> {
                   onPressed: () => setState(() => _hidden = !_hidden),
                 )
               : null,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s4,
-            vertical: AppSpacing.s4,
-          ),
-          border: _border(hasError ? scheme.error : inputBorder),
-          enabledBorder: _border(hasError ? scheme.error : inputBorder),
-          disabledBorder: _border(scheme.outlineVariant),
-          focusedBorder: hasError
-              ? _border(scheme.error, width: 2)
-              : _border(scheme.primary, width: 2),
-          errorBorder: _border(scheme.error),
-          focusedErrorBorder: _border(scheme.error, width: 2),
+          // A server error without text: paint the field as rejected through the theme's borders.
+          fillColor: hasError ? colors.fieldErrorFill : null,
+          enabledBorder: hasError ? _errorBorder(colors) : null,
+          focusedBorder: hasError ? _errorBorder(colors) : null,
         ),
       ),
     );
 
-    if (!widget.labelAbove) return field;
+    // The soft focus ring of the kit: 3 px of the accent at 15% around the field.
+    final ringed = AnimatedContainer(
+      duration: AppMotion.resolve(context, AppMotion.fast),
+      curve: AppMotion.curve,
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.mdBorder,
+        boxShadow: [
+          if (_isFocused && !hasError)
+            BoxShadow(
+              color: scheme.primary.withValues(alpha: 0.15),
+              spreadRadius: 3,
+            ),
+        ],
+      ),
+      child: field,
+    );
+
+    if (!widget.labelAbove) return ringed;
     return AppLabeledField(
       label: widget.label,
       enabled: widget.enabled,
-      child: field,
+      child: ringed,
     );
   }
+
+  static OutlineInputBorder _errorBorder(AppColors colors) =>
+      OutlineInputBorder(
+        borderRadius: AppRadius.mdBorder,
+        borderSide: BorderSide(
+          color: colors.fieldErrorBorder,
+          width: AppSizes.border,
+        ),
+      );
 }

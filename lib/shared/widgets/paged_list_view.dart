@@ -123,7 +123,7 @@ class _Footer extends StatelessWidget {
         child: AppButton(
           label: context.l10n.retry,
           icon: Icons.refresh,
-          variant: AppButtonVariant.tonal,
+          variant: AppButtonVariant.outline,
           expanded: false,
           onPressed: onRetry,
         ),

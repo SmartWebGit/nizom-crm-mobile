@@ -111,10 +111,7 @@ class ProfileScreen extends ConsumerWidget {
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final authRole = ref.watch(currentRoleProvider);
 
-    final bottomPadding =
-        MediaQuery.paddingOf(context).bottom +
-        ScreenInsets.floatingBarHeight +
-        AppSpacing.s4;
+    final bottomPadding = context.screenPadding.bottom;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

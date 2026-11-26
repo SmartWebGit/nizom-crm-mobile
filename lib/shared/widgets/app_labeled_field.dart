@@ -24,7 +24,7 @@ class AppLabeledField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final style = Theme.of(context).textTheme.labelLarge
+    final style = Theme.of(context).textTheme.labelMedium
         ?.copyWith(color: enabled ? scheme.onSurface : scheme.onSurfaceVariant);
 
     return Column(
@@ -32,7 +32,7 @@ class AppLabeledField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(child: Text(label, style: style)),
-        const SizedBox(height: AppSpacing.s2),
+        const SizedBox(height: AppSpacing.s1h),
         Semantics(label: label, child: child),
       ],
     );

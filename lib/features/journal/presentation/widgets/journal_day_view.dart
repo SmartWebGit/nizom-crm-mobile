@@ -9,7 +9,6 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 
-import 'journal_columns_header.dart';
 import 'journal_entry_sheet.dart';
 import 'journal_lesson_actions.dart';
 import 'journal_lesson_settings.dart';
@@ -143,18 +142,16 @@ class JournalDayView extends ConsumerWidget {
             icon: Icons.groups_outlined,
           )
         else ...[
-          const JournalColumnsHeader(),
-          const SizedBox(height: AppSpacing.s1),
-          for (final student in day.students) ...[
-            const Divider(height: 1),
+          for (final (index, student) in day.students.indexed) ...[
+            if (index > 0) const SizedBox(height: AppSpacing.s1h),
             JournalStudentRow(
               key: ValueKey(student.studentId),
               student: student,
               attendance: draft.attendanceOf(student),
               grade: draft.gradeOf(student),
               bonus: draft.bonusOf(student),
-              onAttendanceTap: editable && student.hasEntry
-                  ? () => notifier.cycleAttendance(student)
+              onAttendanceChanged: editable && student.hasEntry
+                  ? (status) => notifier.setAttendance(student, status)
                   : null,
               hasComment: draft.commentOf(student) != null,
               onGradeTap: _gradeTap(
