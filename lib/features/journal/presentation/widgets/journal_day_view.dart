@@ -112,8 +112,9 @@ class JournalDayView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         JournalTopicCard(
-          key: ValueKey(day.lessonId),
           day: day,
+          topic: draft.topic ?? day.topic,
+          homework: draft.homework ?? day.homework,
           editable: editable,
           onTopicChanged: notifier.setTopic,
           onHomeworkChanged: notifier.setHomework,
