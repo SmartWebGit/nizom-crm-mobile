@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 
@@ -21,6 +22,11 @@ final mentorPayrollProvider = FutureProvider.autoDispose
       (ref, year) =>
           ref.watch(userRepositoryProvider).myPayrollRecords(year: year),
     );
+
+/// The mentor's payslip of one month (`GET /api/MyPayroll/records/{id}/payslip`).
+final mentorPayslipProvider = FutureProvider.autoDispose.family<Payslip, int>(
+  (ref, recordId) => ref.watch(userRepositoryProvider).myPayslip(recordId),
+);
 
 /// Student study KPI summary (`GET /api/Student/{id}/summary`).
 final studentStudySummaryProvider = FutureProvider.autoDispose

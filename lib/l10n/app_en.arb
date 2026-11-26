@@ -392,5 +392,18 @@
 	"notificationsTabAll": "All",
 	"notificationsTabUnread": "Unread",
 	"notificationsEmpty": "No notifications yet",
-	"notificationsEmptyUnread": "All caught up"
+	"notificationsEmptyUnread": "All caught up",
+	"payslipTitle": "Payslip",
+	"payslipToPay": "To be paid",
+	"payslipAccrued": "Accrued",
+	"payslipDeducted": "Deducted",
+	"payslipApprovedOn": "Approved {date}",
+	"payslipAwaitingPayment": "awaiting payment",
+	"payslipWorkedDays": "Worked {worked} of {planned} days",
+	"payslipDownloadPdf": "Download PDF",
+	"payslipDraftMark": "Draft · amounts are not final yet",
+	"payslipEmployee": "Employee",
+	"payslipCenter": "Branch",
+	"payslipPeriod": "Period",
+	"payslipTotal": "Total"
 }

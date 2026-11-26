@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
@@ -102,6 +103,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.mySalary,
             pageBuilder: (_, state) =>
                 tabPage(state, const MentorSalaryScreen()),
+            routes: [
+              GoRoute(
+                path: ':id',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (_, state) => PayslipScreen(
+                  recordId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.students,

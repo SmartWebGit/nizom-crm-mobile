@@ -15,12 +15,16 @@ class SalaryMonthRow extends StatelessWidget {
     required this.showCenter,
     required this.label,
     required this.tone,
+    this.onTap,
   });
 
   final MentorSalaryItem item;
   final bool showCenter;
   final String label;
   final StatusTone tone;
+
+  /// Opens the payslip; `null` for months that have none yet (draft, calculated).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,8 @@ class SalaryMonthRow extends StatelessWidget {
     final period = formatMonthYear(l10n, item.month, item.year);
 
     return AppTile(
+      onTap: onTap,
+      showChevron: false,
       title: period,
       subtitle: subtitle.isEmpty ? null : subtitle,
       trailing: Row(

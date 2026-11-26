@@ -392,5 +392,18 @@
 	"notificationsTabAll": "Ҳама",
 	"notificationsTabUnread": "Хонданашуда",
 	"notificationsEmpty": "Ҳоло огоҳинома нест",
-	"notificationsEmptyUnread": "Ҳама хонда шуд"
+	"notificationsEmptyUnread": "Ҳама хонда шуд",
+	"payslipTitle": "Варақаи ҳисоб",
+	"payslipToPay": "Барои пардохт",
+	"payslipAccrued": "Ҳисоб шуд",
+	"payslipDeducted": "Нигоҳ дошта шуд",
+	"payslipApprovedOn": "Тасдиқ шуд {date}",
+	"payslipAwaitingPayment": "интизори пардохт",
+	"payslipWorkedDays": "Кор карда шуд {worked} аз {planned} рӯз",
+	"payslipDownloadPdf": "Боргирии PDF",
+	"payslipDraftMark": "Сиёҳнавис · маблағҳо ҳанӯз ниҳоӣ нестанд",
+	"payslipEmployee": "Корманд",
+	"payslipCenter": "Филиал",
+	"payslipPeriod": "Давра",
+	"payslipTotal": "Ҳамагӣ"
 }
