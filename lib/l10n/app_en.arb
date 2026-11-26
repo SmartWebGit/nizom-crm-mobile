@@ -405,5 +405,11 @@
 	"payslipEmployee": "Employee",
 	"payslipCenter": "Branch",
 	"payslipPeriod": "Period",
-	"payslipTotal": "Total"
+	"payslipTotal": "Total",
+	"journalOffline": "No internet · we will save when you are back online",
+	"journalQueueWaiting": "You can fill in the journal offline: marks wait in the phone and are sent by themselves",
+	"journalSaveQueued": "Queued · {marked} of {total}",
+	"journalSavedLater": "No connection · changes will be saved later",
+	"journalQueueSent": "Sent · changes are saved",
+	"journalQueueRefused": "Changes not sent: {count}"
 }

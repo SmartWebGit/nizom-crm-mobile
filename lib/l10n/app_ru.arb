@@ -701,5 +701,17 @@
 	"payslipPeriod": "Период",
 	"@payslipPeriod": {"description": "Mentor payslip (2026-11-26). Tajik needs review."},
 	"payslipTotal": "Итого",
-	"@payslipTotal": {"description": "Mentor payslip (2026-11-26). Tajik needs review."}
+	"@payslipTotal": {"description": "Mentor payslip (2026-11-26). Tajik needs review."},
+	"journalOffline": "Нет интернета · сохраним, когда связь появится",
+	"@journalOffline": {"description": "Offline journal queue (2026-11-26). Tajik needs review."},
+	"journalQueueWaiting": "Журнал можно заполнять без связи: отметки копятся в телефоне и уходят на сервер сами",
+	"@journalQueueWaiting": {"description": "Offline journal queue (2026-11-26). Tajik needs review."},
+	"journalSaveQueued": "В очереди · {marked} из {total}",
+	"@journalSaveQueued": {"description": "Offline journal queue (2026-11-26). Tajik needs review.", "placeholders": {"marked": {"type": "int"}, "total": {"type": "int"}}},
+	"journalSavedLater": "Нет связи · изменения сохранятся позже",
+	"@journalSavedLater": {"description": "Offline journal queue (2026-11-26). Tajik needs review."},
+	"journalQueueSent": "Отправлено · изменения сохранены",
+	"@journalQueueSent": {"description": "Offline journal queue (2026-11-26). Tajik needs review."},
+	"journalQueueRefused": "Не отправлено изменений: {count}",
+	"@journalQueueRefused": {"description": "Offline journal queue (2026-11-26). Tajik needs review.", "placeholders": {"count": {"type": "int"}}}
 }

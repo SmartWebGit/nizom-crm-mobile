@@ -49,6 +49,7 @@ class JournalDraft {
     this.mentorId,
     this.entries = const {},
     this.saving = false,
+    this.queued = false,
   });
 
   /// `null`: untouched.
@@ -65,6 +66,10 @@ class JournalDraft {
   final Map<int, JournalEntryEdit> entries;
   final bool saving;
 
+  /// The changes could not reach the server and wait in the phone's queue (offline). Any new edit
+  /// makes a draft that is not queued yet, so this is `false` again.
+  final bool queued;
+
   bool get isDirty =>
       topic != null ||
       homework != null ||
@@ -77,6 +82,7 @@ class JournalDraft {
     String? homework,
     Map<int, JournalEntryEdit>? entries,
     bool? saving,
+    bool queued = false,
   }) => JournalDraft(
     topic: topic ?? this.topic,
     homework: homework ?? this.homework,
@@ -84,6 +90,7 @@ class JournalDraft {
     mentorId: mentorId,
     entries: entries ?? this.entries,
     saving: saving ?? this.saving,
+    queued: queued,
   );
 
   /// The draft with the lesson type set to [value]; `null` drops the change.

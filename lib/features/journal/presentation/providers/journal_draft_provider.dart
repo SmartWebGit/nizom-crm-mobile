@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -8,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 
 import 'journal_day_provider.dart';
 import 'journal_lessons_provider.dart';
+import 'journal_outbox_provider.dart';
 
 /// The unsaved changes of one lesson. Lives while the lesson is on screen; leaving it drops the
 /// draft (the screen asks first, see `confirmDiscardJournalChanges`).
@@ -116,13 +118,31 @@ class JournalDraftNotifier
     final draft = state;
     if (draft.saving || !draft.isDirty) return false;
     state = draft.copyWith(saving: true);
+    final update = draft.toUpdate(confirmMentorConflict: confirmMentorConflict);
     try {
       await ref
           .read(journalRepositoryProvider)
-          .saveLesson(
-            arg.lessonId,
-            draft.toUpdate(confirmMentorConflict: confirmMentorConflict),
+          .saveLesson(arg.lessonId, update);
+    } on ApiException catch (error) {
+      if (error.kind != ApiErrorKind.noConnection) {
+        if (!_disposed) state = state.copyWith(saving: false);
+        rethrow;
+      }
+      // No connection: the changes wait in the phone and go to the server by themselves (offline
+      // queue). The draft stays on screen, marked as queued.
+      final kept = await ref
+          .read(journalOutboxProvider.notifier)
+          .enqueue(
+            groupId: arg.groupId,
+            lessonId: arg.lessonId,
+            body: update.toJson(),
           );
+      if (!kept) {
+        if (!_disposed) state = state.copyWith(saving: false);
+        rethrow;
+      }
+      if (!_disposed) state = state.copyWith(saving: false, queued: true);
+      return true;
     } on Object {
       if (!_disposed) state = state.copyWith(saving: false);
       rethrow;

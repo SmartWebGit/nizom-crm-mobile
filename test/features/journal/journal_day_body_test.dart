@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -36,6 +41,7 @@ Future<void> _pump(
   Role role = Role.mentor,
   bool readOnly = false,
   double textScale = 1,
+  List<Override> extra = const [],
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -48,6 +54,7 @@ Future<void> _pump(
         journalRepositoryProvider.overrideWithValue(repo),
         currentRoleProvider.overrideWithValue(role),
         isReadOnlyProvider.overrideWithValue(readOnly),
+        ...extra,
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -210,6 +217,41 @@ void main() {
     });
     expect(find.text(_l10n.journalSaved), findsOneWidget);
   });
+
+  testWidgets(
+    'without a connection the save waits in the queue, the button says so',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = _repo()
+        ..saveError = const ApiException(kind: ApiErrorKind.noConnection);
+      await _pump(
+        tester,
+        repo,
+        extra: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          currentUserProvider.overrideWithValue(
+            const AuthUser(id: '7', fullName: 'Ментор', role: Role.mentor),
+          ),
+          isOnlineProvider.overrideWith((ref) => const Stream<bool>.empty()),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(_presentKeyOf('Шарипов Р.'));
+      await tester.pumpAndSettle();
+      await tester.tap(_saveButton(_l10n.journalSave(2, 2)));
+      await tester.pumpAndSettle();
+
+      // Not "saved", but kept: the toast says it will be, the button says it waits.
+      expect(find.text(_l10n.journalSaved), findsNothing);
+      expect(find.text(_l10n.journalSavedLater), findsOneWidget);
+      final queued = _saveButton(_l10n.journalSaveQueued(2, 2));
+      expect(queued, findsOneWidget);
+      expect(tester.widget<AppButton>(queued).onPressed, isNull);
+      expect(JournalOutboxStore(prefs).load(), hasLength(1));
+    },
+  );
 
   testWidgets('a refused save says why and keeps the change', (tester) async {
     final repo = _repo()

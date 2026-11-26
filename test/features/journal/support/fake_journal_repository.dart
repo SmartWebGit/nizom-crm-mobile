@@ -104,6 +104,16 @@ class FakeJournalRepository implements JournalRepository {
     saved.add((lessonId, update));
   }
 
+  /// Bodies the offline queue sent.
+  final List<(int, Map<String, dynamic>)> savedBodies = [];
+
+  @override
+  Future<void> saveLessonBody(int lessonId, Map<String, dynamic> body) async {
+    final error = saveError;
+    if (error != null) throw error;
+    savedBodies.add((lessonId, body));
+  }
+
   @override
   Future<void> setHeld(int lessonId, {required bool isHeld}) async {
     final error = heldError;

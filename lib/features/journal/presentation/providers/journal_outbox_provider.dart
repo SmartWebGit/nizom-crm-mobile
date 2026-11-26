@@ -1,0 +1,149 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+
+/// The journal saves that wait for a connection (DESIGN.md, "Офлайн"). A save that fails with
+/// `noConnection` is [enqueue]d instead of lost; the queue is sent by [flush] when the phone gets a
+/// network back, when the app starts and when the account signs in. The app shell keeps this
+/// provider alive.
+///
+/// The state is the queue of the *signed-in* user only: entries of another account stay in the
+/// phone untouched and are never sent under this one.
+final journalOutboxProvider =
+    NotifierProvider<JournalOutbox, List<QueuedLesson>>(JournalOutbox.new);
+
+/// How many lessons wait; `0` when nothing does.
+final journalOutboxCountProvider = Provider<int>(
+  (ref) => ref.watch(journalOutboxProvider).length,
+);
+
+class JournalOutbox extends Notifier<List<QueuedLesson>> {
+  bool _flushing = false;
+
+  String? get _userId => ref.read(currentUserProvider)?.id;
+
+  @override
+  List<QueuedLesson> build() {
+    final userId = ref.watch(currentUserProvider)?.id;
+    // The connection came back: send what waits.
+    ref.listen<AsyncValue<bool>>(isOnlineProvider, (_, next) {
+      if (next.valueOrNull == true) flush();
+    });
+    if (userId == null) return const [];
+    final mine = [
+      for (final item in ref.read(journalOutboxStoreProvider).load())
+        if (item.userId == userId) item,
+    ];
+    if (mine.isNotEmpty) Future.microtask(flush);
+    return mine;
+  }
+
+  /// Queues [body] (a `PATCH /Journal/lesson/{id}/batch` body) for [lessonId]. A lesson already
+  /// waiting is merged with it, not replaced. Returns `false` when nothing was kept (nobody is
+  /// signed in): the caller must not tell the person that the changes are safe.
+  Future<bool> enqueue({
+    required int groupId,
+    required int lessonId,
+    required Map<String, dynamic> body,
+  }) async {
+    final userId = _userId;
+    if (userId == null) return false;
+    final entry = QueuedLesson(
+      userId: userId,
+      groupId: groupId,
+      lessonId: lessonId,
+      body: body,
+      queuedAt: DateTime.now(),
+    );
+    final index = state.indexWhere((item) => item.lessonId == lessonId);
+    final next = [...state];
+    if (index >= 0) {
+      next[index] = state[index].mergedWith(entry);
+    } else {
+      next.add(entry);
+    }
+    state = next;
+    await _persist();
+    return true;
+  }
+
+  /// Sends the queue, oldest first. Stops at the first lost connection and keeps the rest. A
+  /// refusal of the server (the lesson is closed, the month is closed in payroll, not your lesson)
+  /// drops that entry: sending it again would never work. Tells the person once how it went.
+  Future<void> flush() async {
+    if (_flushing || state.isEmpty) return;
+    _flushing = true;
+    final repository = ref.read(journalRepositoryProvider);
+    final sent = <QueuedLesson>[];
+    final refused = <(QueuedLesson, Object)>[];
+    try {
+      for (final item in [...state]) {
+        try {
+          await repository.saveLessonBody(item.lessonId, item.body);
+          sent.add(item);
+        } on ApiException catch (error) {
+          if (error.kind == ApiErrorKind.noConnection ||
+              error.kind == ApiErrorKind.unauthorized) {
+            break;
+          }
+          refused.add((item, error));
+        }
+      }
+    } finally {
+      _flushing = false;
+    }
+    if (sent.isEmpty && refused.isEmpty) return;
+
+    final done = {
+      for (final item in sent) item.lessonId,
+      for (final (item, _) in refused) item.lessonId,
+    };
+    state = [
+      for (final item in state)
+        if (!done.contains(item.lessonId)) item,
+    ];
+    await _persist();
+
+    // The server has the marks now: reload the days and drop the drafts that held them.
+    for (final item in sent) {
+      final key = (groupId: item.groupId, lessonId: item.lessonId);
+      ref
+        ..invalidate(journalDayProvider(key))
+        ..invalidate(journalDraftProvider(key));
+    }
+    ref.invalidate(journalLessonsProvider);
+
+    final l10n = lookupAppLocalizations(ref.read(localeProvider));
+    if (refused.isNotEmpty) {
+      AppToast.show(
+        '${l10n.journalQueueRefused(refused.length)}: '
+        '${errorMessage(l10n, refused.first.$2)}',
+        kind: AppToastKind.error,
+      );
+    } else {
+      AppToast.show(l10n.journalQueueSent, kind: AppToastKind.success);
+    }
+  }
+
+  Future<void> _persist() async {
+    final store = ref.read(journalOutboxStoreProvider);
+    final userId = _userId;
+    // Keep other accounts' entries as they are.
+    final others = [
+      for (final item in store.load())
+        if (item.userId != userId) item,
+    ];
+    await store.save([...others, ...state]);
+  }
+}

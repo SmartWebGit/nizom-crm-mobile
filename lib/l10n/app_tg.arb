@@ -405,5 +405,11 @@
 	"payslipEmployee": "Корманд",
 	"payslipCenter": "Филиал",
 	"payslipPeriod": "Давра",
-	"payslipTotal": "Ҳамагӣ"
+	"payslipTotal": "Ҳамагӣ",
+	"journalOffline": "Интернет нест · пас аз пайвастшавӣ сабт мекунем",
+	"journalQueueWaiting": "Журналро бе интернет пур кардан мумкин аст: қайдҳо дар телефон нигоҳ дошта мешаванд ва худ мефиристанд",
+	"journalSaveQueued": "Дар навбат · {marked} аз {total}",
+	"journalSavedLater": "Пайвастшавӣ нест · тағйирот баъдтар сабт мешавад",
+	"journalQueueSent": "Фиристода шуд · тағйирот сабт шуд",
+	"journalQueueRefused": "Тағйирот фиристода нашуд: {count}"
 }
