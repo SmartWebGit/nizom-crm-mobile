@@ -42,7 +42,7 @@ dart format .
 flutter test
 flutter gen-l10n                                # после правок ARB (также делает pub get)
 python tool/sync_permissions.py ../nizom-frontend   # синхронизация прав с вебом
-# build_runner пока не используется: модели пишем вручную
+# dart run build_runner build -d              # кодоген, с PR «кодогенерация» (ARCHITECTURE.md, «Переход на гайд команды»)
 flutter build appbundle --dart-define=API_URL=<prod-url>   # релиз Android
 ```
 
@@ -60,6 +60,15 @@ GitHub-организация `SmartWebGit`:
 | `sultonzoda2011/nizom-crm-mobile` (этот репозиторий) | мобилка, пока в личном аккаунте, не в организации |
 
 `nizom-docs` клонируется рядом с папкой мобилки (`../nizom-docs`). Абсолютные пути не хардкодить.
+
+## Гайд команды
+
+`nizom-docs/mobile/` (`README.md`, `flutter/tokens.dart`, `flutter/motion.dart`) — гайд команды по стеку, виджетам, правилам и значениям токенов. При споре с этим репозиторием прав гайд. Шрифт тоже как в гайде: **Manrope**; таджикских букв `ӣ ӯ қ ғ ҳ ҷ` в нём нет, поэтому запасным (`fontFamilyFallback`) остаётся **Onest**. Исключения по решению владельца (2026-11-28):
+
+- имена темы остаются `App*`, файлы `tokens.dart` и `motion.dart` в проект не копируем (соответствие имён: `DESIGN.md`);
+- переводы остаются на ARB + `gen-l10n`, не `easy_localization`.
+
+Что из гайда ещё не перенесено в код: таблица «Переход на гайд команды» в `ARCHITECTURE.md`. Пока строка не отмечена «готово», пиши по-старому.
 
 ## Документация и задачи с бэком: только в `nizom-docs`
 
@@ -116,7 +125,7 @@ GitHub-организация `SmartWebGit`:
 
 **Списки.** `PagedListView` + `PagedNotifier`; состояния loading, empty, error обязательны.
 
-**Зависимости.** Новый пакет в `pubspec.yaml` только после согласования с владельцем: предложить пакет и причину, ждать ответа. Уже согласовано: `animations` (переходы экранов).
+**Зависимости.** Новый пакет в `pubspec.yaml` только после согласования с владельцем: предложить пакет и причину, ждать ответа. Уже согласовано: `animations` (переходы экранов); по гайду команды `lucide_icons_flutter`, `freezed` (+ `freezed_annotation`), `json_serializable` (+ `json_annotation`), `build_runner`, `riverpod_generator` (+ `riverpod_annotation`), `share_plus`, `open_filex`, `drift` (+ `drift_dev`, `sqlite3_flutter_libs`, `path_provider`), `sentry_flutter`, `skeletonizer`, `infinite_scroll_pagination`.
 
 **Тексты интерфейса.** На «вы», без кодов и ID.
 
@@ -129,6 +138,7 @@ GitHub-организация `SmartWebGit`:
 - Не менять общий виджет в `lib/shared/` ради одной фичи. Если нужно, это отдельная правка с пояснением.
 - Не использовать `setState` для состояния, которое живёт дольше одного экрана.
 - Не генерировать модели «на глаз». Только по `api/*.md`.
+- Не копировать `tokens.dart` и `motion.dart` из `nizom-docs/mobile` в проект: получится вторая тема.
 
 ## Перед сдачей любой задачи
 
