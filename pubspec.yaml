@@ -46,10 +46,15 @@ flutter:
     - assets/brand/
     - assets/flags/
 
-  # Onest: the app font. The web's Manrope has no Tajik letters (ӣ ӯ қ ғ ҳ ҷ), Onest has all of
-  # them. Static weights 400/500/600/700/800 (800 is the variable font instanced at wght 800, same
+  # Manrope: the app font, as in the team guide (variable, weights 200-800). It has no Tajik letters,
+  # so Onest stays as the fallback and for the payslip PDF. SIL Open Font License
+  # (assets/fonts/OFL-Manrope.txt, OFL.txt).
+  # Onest: static weights 400/500/600/700/800 (800 is the variable font instanced at wght 800, same
   # glyph set), SIL Open Font License (assets/fonts/OFL.txt).
   fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf
     - family: Onest
       fonts:
         - asset: assets/fonts/Onest-Regular.ttf

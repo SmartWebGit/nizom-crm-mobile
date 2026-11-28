@@ -19,9 +19,12 @@ import 'package:flutter/material.dart';
 /// 11 is the smallest size the app uses. 800 only for titles, sums and buttons. Figures are tabular
 /// everywhere, so sums and grades line up.
 abstract final class AppTypography {
-  /// Onest: has all Tajik letters (ӣ ӯ қ ғ ҳ ҷ) and tabular figures. Files are in `assets/fonts/`
-  /// and declared in pubspec.yaml. Manrope from the canvas has no Tajik letters.
-  static const String fontFamily = 'Onest';
+  /// Manrope, as in the team guide: a variable font, so `fontWeight` picks the weight. Files are in
+  /// `assets/fonts/` and declared in pubspec.yaml.
+  static const String fontFamily = 'Manrope';
+
+  /// Manrope has no Tajik letters (ӣ ӯ қ ғ ҳ ҷ): they are taken from Onest.
+  static const List<String> fontFamilyFallback = ['Onest'];
 
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 

@@ -10,8 +10,8 @@ import 'reduced_motion_page_transitions.dart';
 /// Light and dark themes of the tactile UI kit (DESIGN.md). Screens never use raw colors: they read
 /// `Theme.of(context).colorScheme` and `context.appColors`.
 ///
-/// Where the design departs from the canvas (and why) is listed in DESIGN.md: the font is Onest
-/// (Manrope has no Tajik letters), the green fill is darker and amber carries dark icons (contrast).
+/// Where the design departs from the canvas (and why) is listed in DESIGN.md: Tajik letters come from
+/// Onest (Manrope has none), the green fill is darker and amber carries dark icons (contrast).
 abstract final class AppTheme {
   static final ThemeData light = _build(_lightScheme, AppColors.light);
   static final ThemeData dark = _build(_darkScheme, AppColors.dark);
@@ -81,6 +81,7 @@ abstract final class AppTheme {
     // back to the platform font (Roboto) in app bars, dialogs and snack bars.
     final text = AppTypography.textTheme.apply(
       fontFamily: AppTypography.fontFamily,
+      fontFamilyFallback: AppTypography.fontFamilyFallback,
     );
     final labelStyle = text.bodySmall!.copyWith(fontWeight: FontWeight.w700);
 
@@ -97,6 +98,7 @@ abstract final class AppTheme {
       brightness: scheme.brightness,
       colorScheme: scheme,
       fontFamily: AppTypography.fontFamily,
+      fontFamilyFallback: AppTypography.fontFamilyFallback,
       textTheme: AppTypography.textTheme,
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,

@@ -20,7 +20,7 @@
 | Отступы, радиусы, высоты, рёбра | `lib/core/theme/app_spacing.dart` | `AppSpacing`, `AppRadius`, `AppSizes` |
 | Длительности, кривые | `lib/core/theme/app_motion.dart` | `AppMotion` |
 | Вибро | `lib/core/theme/app_haptics.dart` | `AppHaptics.tick / success / error` |
-| Шрифт Onest | `assets/fonts/`, `pubspec.yaml` | задан в теме, вручную не указывать |
+| Шрифт Manrope, запасной Onest | `assets/fonts/`, `pubspec.yaml` | задан в теме, вручную не указывать |
 | Проверка контраста | `test/core/theme/app_colors_contrast_test.dart` | меняешь цвет: тест скажет, если AA нарушен |
 | Проверка кода на сырые значения | `tool/check_design.py` | `python tool/check_design.py --all` |
 | Живой UI-кит (все компоненты на одном экране, только debug-сборка) | `lib/features/ui_kit/` | открыть: долгое нажатие на версию внизу профиля |
@@ -60,7 +60,7 @@
 | `NzRib.rowBorder / row / button` | `AppSizes.border / edgeTile / edge` |
 | `NzSpace.*`, `NzText.*`, `NzMotion.*`, `NzHaptics.*` | `AppSpacing`, `textTheme`, `AppMotion`, `AppHaptics` |
 
-Шрифт как в гайде: Manrope с запасным Onest (переход ещё не сделан, см. «Типографика»).
+Шрифт как в гайде: Manrope с запасным Onest (см. «Типографика»).
 
 Осознанные отличия от гайда:
 
@@ -142,9 +142,7 @@
 
 ### Типографика (`app_typography.dart`)
 
-**Решение 2026-11-28:** шрифт будет Manrope, как в гайде команды, а Onest останется запасным (`fontFamilyFallback`) для букв, которых в Manrope нет. Пока это не сделано, в коде и ниже Onest.
-
-**Шрифт: Onest**, веса 400/500/600/700/800, цифры табличные (`tnum`). На кадрах Manrope, но в нём нет ни одной из 12 таджикских букв `ӣ ӯ қ ғ ҳ ҷ Ӣ Ӯ Қ Ғ Ҳ Ҷ` [Точно: проверено по файлам Google Fonts 2026-11-25], в Onest есть все. Вид почти тот же: оба геометрические гротески. Файлы в `assets/fonts/`, офлайн, лицензия OFL.
+**Шрифт: Manrope**, как на кадрах и в гайде команды, веса 400/500/600/700/800, цифры табличные (`tnum`). Файл вариативный: толщину задаёт `fontWeight`. В Manrope нет ни одной из 12 таджикских букв `ӣ ӯ қ ғ ҳ ҷ Ӣ Ӯ Қ Ғ Ҳ Ҷ`, поэтому запасной шрифт (`fontFamilyFallback`) **Onest**: Flutter берёт из него только эти буквы. Новый `TextStyle` вне темы обязан получить оба имени из `AppTypography`. PDF расчётного листка по-прежнему на Onest. Файлы в `assets/fonts/`, офлайн, лицензия OFL.
 
 | Роль Material | Имя в ките | Размер / строка / вес | Где |
 |---|---|---|---|
