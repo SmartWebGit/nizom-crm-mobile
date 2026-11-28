@@ -1,30 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/navigation/tab_direction.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
-/// Page of a bottom-bar tab (Home, Groups, Profile...). Switching tabs slides along the bar: the
-/// new screen comes in from the side of its section ([TabDirection]) while fading in, the old one
-/// moves the other way while fading out, like the plate of the bar under the finger. With "remove
-/// animations" on in the system, the tab switches at once.
-CustomTransitionPage<void> tabPage(GoRouterState state, Widget child) {
-  return CustomTransitionPage<void>(
-    key: state.pageKey,
-    child: child,
-    transitionDuration: AppMotion.tab,
-    reverseTransitionDuration: AppMotion.tab,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      if (AppMotion.reduced(context)) return child;
-      return TabSlideTransition(
-        animation: animation,
-        secondaryAnimation: secondaryAnimation,
-        child: child,
-      );
-    },
-  );
-}
-
-/// The motion of [tabPage]: a short slide along the bar plus a fade.
+/// The motion of a switch between bottom-bar sections (`SectionStack`): the new section comes in from
+/// its side of the bar ([TabDirection]) while fading in, the old one moves the other way while
+/// fading out, like the plate of the bar under the finger.
 class TabSlideTransition extends StatelessWidget {
   const TabSlideTransition({
     super.key,
