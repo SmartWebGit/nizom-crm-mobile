@@ -1,0 +1,29 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+
+/// A section stays alive while the person is elsewhere, so its numbers would go stale (a journal
+/// filled in "Groups" is still "not filled" on "Today"). The bar calls this when it opens a
+/// section: the old data stays on screen while the new one loads, scroll and filters stay.
+///
+/// The list of groups itself is not reloaded: that would drop the loaded pages and the scroll
+/// position. Pull to refresh does it.
+void refreshSection(WidgetRef ref, String path) {
+  switch (path) {
+    case AppRoutes.home:
+      ref
+        ..invalidate(mentorDashboardProvider)
+        ..invalidate(unreadNotificationsCountProvider);
+    case AppRoutes.groups:
+      ref
+        ..invalidate(journalGridProvider)
+        ..invalidate(groupCardStatsProvider);
+    case AppRoutes.mySalary:
+      ref.invalidate(mentorPayrollProvider);
+    case AppRoutes.profile:
+      ref.invalidate(userProfileProvider);
+  }
+}

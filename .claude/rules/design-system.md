@@ -55,7 +55,7 @@ paths:
 | список с пагинацией | `PagedListView` + `PagedNotifier` |
 | форма | `FormSection`, `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
-| новая вкладка нижнего меню | `pageBuilder: (_, state) => tabPage(state, ...)` в `app_router.dart` |
+| новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`section_refresh.dart`) |
 
 Нужного нет: сначала проверь `DESIGN.md` («Компоненты»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным коммитом, добавь его на экран «UI-кит» и тест. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
 

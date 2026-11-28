@@ -1,38 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/navigation/tab_direction.dart';
-import 'package:nizom_crm_mobile/core/router/tab_page.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_stack.dart';
 
-Widget _app({bool disableAnimations = false}) {
-  final router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        pageBuilder: (_, state) => tabPage(state, const Text('home')),
-      ),
-      GoRoute(
-        path: '/profile',
-        pageBuilder: (_, state) => tabPage(state, const Text('profile')),
-      ),
-    ],
-  );
+/// Two sections, "home" with a scrollable list, switched by [index].
+Widget _app(ValueNotifier<int> index, {bool disableAnimations = false}) {
   return MediaQuery(
     data: MediaQueryData(disableAnimations: disableAnimations),
-    child: MaterialApp.router(routerConfig: router),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: ValueListenableBuilder<int>(
+        valueListenable: index,
+        builder: (_, current, _) => SectionStack(
+          currentIndex: current,
+          children: [
+            ListView(
+              children: [
+                for (var i = 0; i < 60; i++)
+                  SizedBox(height: 40, child: Text('home $i')),
+              ],
+            ),
+            const Align(alignment: Alignment.topLeft, child: Text('profile')),
+          ],
+        ),
+      ),
+    ),
   );
 }
 
 /// Switches to "profile" and stops halfway through the motion.
-Future<void> _switchHalfway(WidgetTester tester) async {
-  GoRouter.of(tester.element(find.text('home'))).go('/profile');
+Future<void> _switchHalfway(
+  WidgetTester tester,
+  ValueNotifier<int> index,
+) async {
+  index.value = 1;
   await tester.pump();
   await tester.pump(AppMotion.tab ~/ 2);
 }
 
-double _left(WidgetTester tester, String text) =>
-    tester.getTopLeft(find.text(text)).dx;
+double _left(WidgetTester tester) => tester.getTopLeft(find.text('profile')).dx;
 
 void main() {
   tearDown(() => TabDirection.value = 1);
@@ -40,36 +47,56 @@ void main() {
   testWidgets('a section further along the bar comes in from the right', (
     tester,
   ) async {
+    final index = ValueNotifier(0);
     TabDirection.between(0, 2);
-    await tester.pumpWidget(_app());
-    await _switchHalfway(tester);
+    await tester.pumpWidget(_app(index));
+    await _switchHalfway(tester, index);
 
-    expect(find.byType(TabSlideTransition), findsWidgets);
-    expect(_left(tester, 'profile'), greaterThan(0));
+    expect(_left(tester), greaterThan(0));
 
     await tester.pumpAndSettle();
     expect(find.text('profile'), findsOneWidget);
-    expect(find.text('home'), findsNothing);
-    expect(_left(tester, 'profile'), 0);
+    expect(find.text('home 0'), findsNothing);
+    expect(_left(tester), 0);
   });
 
   testWidgets('a section behind comes in from the left', (tester) async {
+    final index = ValueNotifier(0);
     TabDirection.between(2, 0);
-    await tester.pumpWidget(_app());
-    await _switchHalfway(tester);
+    await tester.pumpWidget(_app(index));
+    await _switchHalfway(tester, index);
 
-    expect(_left(tester, 'profile'), lessThan(0));
+    expect(_left(tester), lessThan(0));
     await tester.pumpAndSettle();
   });
 
-  testWidgets('with "remove animations" the tab switches without sliding', (
+  testWidgets('with "remove animations" the section switches without sliding', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(disableAnimations: true));
-    await _switchHalfway(tester);
+    final index = ValueNotifier(0);
+    await tester.pumpWidget(_app(index, disableAnimations: true));
+    index.value = 1;
+    await tester.pump();
 
-    expect(find.byType(TabSlideTransition), findsNothing);
-    expect(_left(tester, 'profile'), 0);
+    expect(_left(tester), 0);
+    expect(find.text('home 0'), findsNothing);
+  });
+
+  testWidgets('a section keeps its scroll while another one is shown', (
+    tester,
+  ) async {
+    final index = ValueNotifier(0);
+    await tester.pumpWidget(_app(index));
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
     await tester.pumpAndSettle();
+    expect(find.text('home 0'), findsNothing);
+    final before = tester.getTopLeft(find.text('home 25')).dy;
+
+    index.value = 1;
+    await tester.pumpAndSettle();
+    index.value = 0;
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.text('home 25')).dy, before);
   });
 }
