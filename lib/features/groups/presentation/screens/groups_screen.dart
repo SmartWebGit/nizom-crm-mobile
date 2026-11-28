@@ -6,51 +6,122 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_sort_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_card.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_filters_bar.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_header.dart';
+import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
-/// Reference list screen: title, filters, endless list. Copy this shape for the other modules.
+/// "My groups" (DESIGN.md): title and order, search, the folder tabs "Active / Completed /
+/// Inactive" and the cards in the white panel under them. The list loads page by page.
 class GroupsScreen extends ConsumerWidget {
   const GroupsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final groups = ref.watch(groupsListProvider);
+    final status = ref.watch(
+      groupsFilterProvider.select((filter) => filter.status),
+    );
+    final page = ref.watch(groupsListProvider);
     final isMentor = ref.watch(currentRoleProvider) == Role.mentor;
+    final sort = ref.watch(groupsSortProvider);
+    final loaded = page.valueOrNull;
+
+    // A mentor's own list, whole on the phone, can be put in order; a part of a long list cannot.
+    final shown = !isMentor || loaded == null || loaded.hasNextPage
+        ? page
+        : page.whenData(
+            (state) => state.copyWith(
+              items: sortGroups(
+                state.items,
+                sort,
+                clock: toDushanbe(DateTime.now()),
+                attendance: sort != GroupsSort.lowAttendance
+                    ? const {}
+                    : {
+                        for (final group in state.items)
+                          group.id: ?ref
+                              .watch(groupCardStatsProvider(group.id))
+                              .valueOrNull
+                              ?.attendancePercent,
+                      },
+              ),
+            ),
+          );
+
+    String tab(GroupStatus value, String name) {
+      // The count is known for the tab on screen only.
+      final count = value == status && !page.isLoading
+          ? loaded?.totalRecords
+          : null;
+      return count == null ? name : '$name · $count';
+    }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenH,
-            AppSpacing.s4,
-            AppSpacing.screenH,
-            AppSpacing.s3,
-          ),
-          child: Text(
-            l10n.navGroups,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
+        const GroupsHeader(),
         const GroupsFiltersBar(),
         const SizedBox(height: AppSpacing.s3),
         Expanded(
-          child: PagedListView(
-            value: groups,
-            emptyMessage: l10n.groupsEmpty,
-            onRefresh: () => ref.refresh(groupsListProvider.future),
-            onLoadMore: () => ref.read(groupsListProvider.notifier).loadMore(),
-            itemBuilder: (context, group) => GroupCard(
-              group: group,
-              showMentor: !isMentor,
-              onTap: () => context.push('${AppRoutes.groups}/${group.id}'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+            child: FolderTabs<GroupStatus>(
+              expand: true,
+              selected: status ?? GroupStatus.active,
+              onChanged: ref.read(groupsFilterProvider.notifier).setStatus,
+              tabs: [
+                FolderTab(
+                  value: GroupStatus.active,
+                  label: tab(GroupStatus.active, l10n.groupsTabActive),
+                ),
+                FolderTab(
+                  value: GroupStatus.completed,
+                  label: tab(GroupStatus.completed, l10n.groupsTabDone),
+                ),
+                FolderTab(
+                  value: GroupStatus.inactive,
+                  label: tab(GroupStatus.inactive, l10n.groupsTabInactive),
+                ),
+              ],
+              child: PagedListView(
+                value: shown,
+                padding: const EdgeInsets.all(AppSpacing.s2),
+                separatorHeight: AppSpacing.s1h,
+                framedEmpty: false,
+                emptyMessage: l10n.groupsEmpty,
+                onRefresh: () {
+                  ref.invalidate(groupCardStatsProvider);
+                  return ref.refresh(groupsListProvider.future);
+                },
+                onLoadMore: () =>
+                    ref.read(groupsListProvider.notifier).loadMore(),
+                itemBuilder: (context, group) => Consumer(
+                  builder: (context, ref, _) => GroupCard(
+                    group: group,
+                    showMentor: !isMentor,
+                    // Only a mentor's cards ask the journal: staff have long lists.
+                    stats: isMentor && group.status == GroupStatus.active
+                        ? ref
+                              .watch(groupCardStatsProvider(group.id))
+                              .valueOrNull
+                        : null,
+                    onTap: () =>
+                        context.push('${AppRoutes.groups}/${group.id}'),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.s2),
       ],
     );
   }

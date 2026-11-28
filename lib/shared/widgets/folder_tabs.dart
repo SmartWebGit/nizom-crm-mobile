@@ -27,7 +27,11 @@ class FolderTabs<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     required this.child,
+    this.expand = false,
   });
+
+  /// The panel takes all the height left and [child] scrolls inside it (a long list).
+  final bool expand;
 
   final List<FolderTab<T>> tabs;
   final T selected;
@@ -93,33 +97,37 @@ class FolderTabs<T> extends StatelessWidget {
           ),
         ),
         // The active tab overlaps the card's top border by its width, so they read as one sheet.
-        Transform.translate(
-          offset: const Offset(0, -AppSizes.border),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card,
-              border: Border.fromBorderSide(border),
-              borderRadius: const BorderRadius.only(
-                topRight: top,
-                bottomLeft: top,
-                bottomRight: top,
+        _panelSlot(
+          Transform.translate(
+            offset: const Offset(0, -AppSizes.border),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card,
+                border: Border.fromBorderSide(border),
+                borderRadius: const BorderRadius.only(
+                  topRight: top,
+                  bottomLeft: top,
+                  bottomRight: top,
+                ),
               ),
-            ),
-            child: AnimatedSwitcher(
-              duration: AppMotion.resolve(context, AppMotion.base),
-              switchInCurve: AppMotion.curve,
-              switchOutCurve: AppMotion.curve,
-              layoutBuilder: (current, previous) => Stack(
-                alignment: Alignment.topCenter,
-                children: [...previous, ?current],
+              child: AnimatedSwitcher(
+                duration: AppMotion.resolve(context, AppMotion.base),
+                switchInCurve: AppMotion.curve,
+                switchOutCurve: AppMotion.curve,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, ?current],
+                ),
+                child: KeyedSubtree(key: ValueKey(selected), child: child),
               ),
-              child: KeyedSubtree(key: ValueKey(selected), child: child),
             ),
           ),
         ),
       ],
     );
   }
+
+  Widget _panelSlot(Widget panel) => expand ? Expanded(child: panel) : panel;
 }
 
 class _Tab<T> extends StatelessWidget {

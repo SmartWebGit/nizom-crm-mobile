@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// Search box that reports the text only after the user stops typing (so a list does not reload on
 /// every letter). Same job as the web's `useDebounce` on the search input.
@@ -54,32 +52,18 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    // Face and border come from `inputDecorationTheme`, like every field: a white face with a
+    // 1.5 px border stands out on the grey screen.
     return TextField(
       controller: _controller,
       onChanged: _onChanged,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hint,
-        filled: true,
-        fillColor: context.appColors.muted,
         prefixIcon: const Icon(Icons.search),
         suffixIcon: _controller.text.isEmpty
             ? null
             : IconButton(icon: const Icon(Icons.close), onPressed: _clear),
-        contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s3),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
-        ),
       ),
     );
   }

@@ -202,7 +202,9 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
               ),
               child: Row(
                 children: [
+                  // `flex` keeps "Next student" in full on a narrow phone.
                   Expanded(
+                    flex: 2,
                     child: AppButton(
                       label: l10n.journalBackToJournal,
                       variant: AppButtonVariant.outline,
@@ -212,10 +214,16 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
                   ),
                   const SizedBox(width: AppSpacing.s2),
                   Expanded(
+                    // The longer words need the wider half.
+                    flex: 3,
                     child: AppButton(
-                      label: l10n.journalNextStudent,
+                      label: isLast
+                          ? l10n.journalEntryDone
+                          : l10n.journalNextStudent,
                       size: AppButtonSize.medium,
-                      onPressed: isLast ? null : () => _step(1),
+                      onPressed: isLast
+                          ? () => Navigator.of(context).pop()
+                          : () => _step(1),
                     ),
                   ),
                 ],

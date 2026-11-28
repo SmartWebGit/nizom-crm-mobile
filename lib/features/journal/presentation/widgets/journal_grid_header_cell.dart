@@ -8,10 +8,11 @@ import 'package:nizom_crm_mobile/features/journal/domain/lesson_status.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 
 import 'journal_grid_metrics.dart';
+import 'journal_type_badge.dart';
 
-/// The head of a lesson column: the weekday over the date. A check mark says the lesson has been
-/// held, a cap marks an exam (its grades go up to 100, the others to 10), today is tinted and a
-/// lesson that has not begun is dimmed. A tap opens that lesson as a day.
+/// The head of a lesson column: the weekday (or "ЭКЗ" for an exam) over the date. An amber dot says
+/// a past lesson is not marked as held; today is tinted and a lesson that has not begun is dimmed.
+/// A tap opens that lesson as a day.
 class JournalGridHeaderCell extends StatelessWidget {
   const JournalGridHeaderCell({
     super.key,
@@ -22,10 +23,7 @@ class JournalGridHeaderCell extends StatelessWidget {
   final JournalLesson lesson;
   final VoidCallback onTap;
 
-  bool get _isToday =>
-      lesson.date != null &&
-      !isBeforeDushanbeToday(lesson.date) &&
-      !isAfterDushanbeToday(lesson.date);
+  static const double _dot = 7;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +34,12 @@ class JournalGridHeaderCell extends StatelessWidget {
 
     final weekday = lesson.weekday?.shortLabel(l10n) ?? '';
     final day = lesson.date?.day.toString() ?? '';
-    final held = lesson.status == LessonStatus.held;
     final exam = lesson.type == LessonType.exam;
-    final today = _isToday;
+    final today = isDushanbeToday(lesson.date);
     final muted = lesson.isInFuture;
+    final pending =
+        lesson.status != LessonStatus.held &&
+        isBeforeDushanbeToday(lesson.date);
 
     final labelColor = today ? colors.primaryText : scheme.onSurfaceVariant;
     final dayColor = today
@@ -51,7 +51,8 @@ class JournalGridHeaderCell extends StatelessWidget {
       label: [
         '$weekday $day',
         if (exam) l10n.lessonTypeExam,
-        if (held) l10n.journalLessonHeld,
+        if (pending) l10n.journalNotHeld,
+        if (lesson.status == LessonStatus.held) l10n.journalLessonHeld,
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
@@ -60,20 +61,26 @@ class JournalGridHeaderCell extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            width: JournalGridMetrics.cellWidth,
-            height: JournalGridMetrics.headerHeight,
+            width: exam
+                ? JournalGridMetrics.examWidth
+                : JournalGridMetrics.cellWidth,
+            height: double.infinity,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      weekday,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: labelColor,
+                    if (exam)
+                      const JournalTypeBadge(type: LessonType.exam, short: true)
+                    else
+                      Text(
+                        weekday,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: labelColor,
+                          letterSpacing: 0,
+                        ),
                       ),
-                    ),
                     Text(
                       day,
                       style: theme.textTheme.titleSmall?.copyWith(
@@ -82,24 +89,16 @@ class JournalGridHeaderCell extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (exam)
-                  Positioned(
-                    top: AppSpacing.s1,
-                    left: AppSpacing.s1,
-                    child: Icon(
-                      Icons.school_outlined,
-                      size: 14,
-                      color: colors.primaryText,
-                    ),
-                  ),
-                if (held)
+                if (pending)
                   Positioned(
                     top: AppSpacing.s1,
                     right: AppSpacing.s1,
-                    child: Icon(
-                      Icons.check_circle,
-                      size: 14,
-                      color: colors.successText,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.warningFill,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const SizedBox.square(dimension: _dot),
                     ),
                   ),
               ],

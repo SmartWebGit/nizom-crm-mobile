@@ -12,19 +12,23 @@ abstract final class AppRoutes {
   static const home = '/';
   static const groups = '/groups';
 
+  /// One student of a group (opened from the group's tabs).
+  static String groupStudent(int groupId, int studentId) =>
+      '$groups/$groupId/students/$studentId';
+
   /// Journal of one group (opened from the group's screen).
   static String groupJournal(int groupId) => '$groups/$groupId/journal';
 
   static const students = '/students';
   static const profile = '/profile';
-  static const settings = '/profile/settings';
+  static const studentCabinet = '/profile/cabinet';
   static const profileSchedule = '/profile/schedule';
   static const mySalary = '/my-salary';
 
   /// The mentor's notifications (the bell on "Today").
   static const notifications = '/notifications';
 
-  /// Living UI kit, debug builds only (long press on the version in Settings).
+  /// Living UI kit, debug builds only (long press on the version in the profile).
   static const uiKit = '/ui-kit';
 
   /// Screens a person without a session may open. A new one is added here and in the router.

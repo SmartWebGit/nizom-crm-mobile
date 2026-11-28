@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:nizom_crm_mobile/core/enums/weekday.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 
-/// Top of the group screen (DESIGN.md, "Группа"): the name in 26/800, under it "course · room ·
-/// 14 students", and the schedule with the teacher on a second line. The status badge sits in the
-/// app bar.
-class GroupHeader extends StatelessWidget {
+/// Top of the group screen (DESIGN.md, "Группа"): the name in 26/800 and "course · room · 14
+/// students" under it. Anyone but a mentor also sees who teaches (a mentor knows it is them).
+class GroupHeader extends ConsumerWidget {
   const GroupHeader({super.key, required this.group});
 
   final Group group;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(
@@ -28,16 +29,9 @@ class GroupHeader extends StatelessWidget {
       ?group.classroom?.name,
       l10n.studentsCount(group.currentStudentsCount),
     ].join(' · ');
-
-    final days = [
-      for (final day in Weekday.values)
-        if (group.lessonDays.contains(day)) day.shortLabel(l10n),
-    ].join(', ');
-    final schedule = [
-      if (days.isNotEmpty) days,
-      if (group.lessonStartTime.isNotEmpty) group.timeRange,
-      if (group.mentor.fullName.isNotEmpty) group.mentor.fullName,
-    ].join(' · ');
+    final showTeacher =
+        ref.watch(currentRoleProvider) != Role.mentor &&
+        group.mentor.fullName.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,9 +39,9 @@ class GroupHeader extends StatelessWidget {
         Text(group.name, style: theme.textTheme.titleLarge),
         const SizedBox(height: AppSpacing.s1),
         Text(facts, style: muted),
-        if (schedule.isNotEmpty) ...[
+        if (showTeacher) ...[
           const SizedBox(height: AppSpacing.s1 / 2),
-          Text(schedule, style: muted),
+          Text(group.mentor.fullName, style: muted),
         ],
       ],
     );

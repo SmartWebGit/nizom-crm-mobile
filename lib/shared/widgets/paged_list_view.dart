@@ -27,6 +27,8 @@ class PagedListView<T> extends StatelessWidget {
     required this.onLoadMore,
     this.emptyMessage,
     this.separatorHeight = AppSpacing.s3,
+    this.padding,
+    this.framedEmpty = true,
   });
 
   final AsyncValue<PagedState<T>> value;
@@ -35,6 +37,12 @@ class PagedListView<T> extends StatelessWidget {
   final VoidCallback onLoadMore;
   final String? emptyMessage;
   final double separatorHeight;
+
+  /// Around the rows; `null`: the screen padding.
+  final EdgeInsets? padding;
+
+  /// Off when the list already lies on a white panel.
+  final bool framedEmpty;
 
   bool _nearEnd(ScrollNotification notification) {
     final metrics = notification.metrics;
@@ -69,7 +77,15 @@ class PagedListView<T> extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
-                  EmptyState(message: emptyMessage),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screenH,
+                    ),
+                    child: EmptyState(
+                      message: emptyMessage,
+                      framed: framedEmpty,
+                    ),
+                  ),
                 ],
               )
             : NotificationListener<ScrollNotification>(
@@ -87,7 +103,7 @@ class PagedListView<T> extends StatelessWidget {
                   child: ListEntrance(
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: context.screenPadding,
+                      padding: padding ?? context.screenPadding,
                       itemCount: data.items.length + 1,
                       separatorBuilder: (_, _) =>
                           SizedBox(height: separatorHeight),

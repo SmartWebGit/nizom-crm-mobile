@@ -1,93 +1,151 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_month_stats.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
+import 'group_attendance_text.dart';
 import 'group_member_row.dart';
+import 'group_rank_tile.dart';
 import 'group_table_header.dart';
 import 'group_table_skeleton.dart';
 
-/// The "Rating" tab of the group: the students by their points this month (grades and bonus
-/// points, as the journal sums them), the best first. The same numbers as the web's leaderboard.
-class GroupRatingTable extends ConsumerWidget {
+/// The "Rating" tab of the group: a month switch (the last months with lessons) and the students by
+/// their points that month (grades and bonus points, as the journal sums them), the best first.
+/// The same numbers as the web's leaderboard.
+class GroupRatingTable extends ConsumerStatefulWidget {
   const GroupRatingTable({super.key, required this.groupId});
 
   final int groupId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final month = JournalMonth.currentInDushanbe();
-    final key = (groupId: groupId, month: month);
-    final grid = ref.watch(journalGridProvider(key));
+  ConsumerState<GroupRatingTable> createState() => _GroupRatingTableState();
+}
 
-    return grid.when(
-      skipLoadingOnReload: true,
-      loading: () => const GroupTableSkeleton(),
-      error: (error, _) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.s3),
-        child: BlockErrorCard(
-          message: errorMessage(l10n, error),
-          onRetry: () => ref.invalidate(journalGridProvider(key)),
-        ),
+class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
+  /// `AppSegmented` holds up to four.
+  static const int _monthsShown = 4;
+
+  JournalMonth? _picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final current = JournalMonth.currentInDushanbe();
+    final month = _picked ?? current;
+    final key = (groupId: widget.groupId, month: month);
+    final grid = ref.watch(journalGridProvider(key));
+    final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
+    final all =
+        ref.watch(journalMonthsProvider(widget.groupId)).valueOrNull ??
+        const <JournalMonth>[];
+    final past = [
+      for (final item in all)
+        if (item.compareTo(current) <= 0) item,
+    ];
+    final months = past.length > _monthsShown
+        ? past.sublist(past.length - _monthsShown)
+        : past;
+
+    String monthName(JournalMonth item) {
+      final short = formatMonthShort(l10n, item.month);
+      return '${short.substring(0, 1).toUpperCase()}${short.substring(1)}';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.s2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (months.length > 1) ...[
+            AppSegmented<JournalMonth>(
+              segments: [
+                for (final item in months)
+                  AppSegment(value: item, label: monthName(item)),
+              ],
+              selected: month,
+              onChanged: (item) => setState(() => _picked = item),
+            ),
+            const SizedBox(height: AppSpacing.s3),
+          ],
+          grid.when(
+            skipLoadingOnReload: true,
+            loading: () => const GroupTableSkeleton(),
+            error: (error, _) => BlockErrorCard(
+              message: errorMessage(l10n, error),
+              onRetry: () => ref.invalidate(journalGridProvider(key)),
+            ),
+            data: (data) => _ranking(context, data, opens: opens),
+          ),
+        ],
       ),
-      data: (data) {
-        final ranked = [
-          for (final student in data?.students ?? const [])
-            if (student.totalPoints > 0) student,
-        ]..sort((a, b) => b.totalPoints.compareTo(a.totalPoints));
-        if (ranked.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(AppSpacing.s3),
-            child: BlockEmptyCard(
-              message: l10n.groupRatingEmpty,
-              icon: Icons.emoji_events_outlined,
-            ),
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            GroupTableHeader(
-              first: l10n.groupRatingMonth(
-                formatMonthYear(l10n, month.month, month.year),
-              ),
-              columns: [l10n.groupColPoints],
-            ),
-            for (final (index, student) in ranked.indexed) ...[
-              if (index > 0) const Divider(height: 1),
-              GroupMemberRow(
-                id: student.studentId,
-                name: student.name,
-                leading: SizedBox(
-                  width: AppSpacing.s5,
-                  child: Text(
-                    '${index + 1}',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+    );
+  }
+
+  Widget _ranking(
+    BuildContext context,
+    JournalMonthGrid? data, {
+    required bool opens,
+  }) {
+    final l10n = context.l10n;
+    final ranked = [
+      for (final student in data?.students ?? const <JournalGridStudent>[])
+        if (student.totalPoints > 0) student,
+    ]..sort((a, b) => b.totalPoints.compareTo(a.totalPoints));
+    if (data == null || ranked.isEmpty) {
+      return EmptyState(
+        message: l10n.groupRatingEmpty,
+        icon: Icons.emoji_events_outlined,
+        framed: false,
+      );
+    }
+    final stats = GroupStudentMonth.of(data);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GroupTableHeader(
+          first: l10n.groupColPlace,
+          columns: [l10n.groupColAttendance, l10n.groupColPoints],
+        ),
+        for (final (index, student) in ranked.indexed) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.s1h),
+          GroupMemberRow(
+            onTap: !opens
+                ? null
+                : () => context.push(
+                    AppRoutes.groupStudent(widget.groupId, student.studentId),
                   ),
-                ),
-                columns: [
-                  StatusBadge(
-                    label: formatScore(student.totalPoints),
-                    tone: index == 0 ? StatusTone.success : StatusTone.info,
-                  ),
-                ],
+            id: student.studentId,
+            name: student.name,
+            leading: GroupRankTile(index + 1),
+            caption: (stats[student.studentId]?.absences ?? 0) == 0
+                ? l10n.groupNoMisses
+                : l10n.groupMissedCount(stats[student.studentId]!.absences),
+            columns: [
+              GroupAttendanceText(stats[student.studentId]?.attendancePercent),
+              StatusBadge(
+                label: formatScore(student.totalPoints),
+                tone: StatusTone.neutral,
               ),
             ],
-          ],
-        );
-      },
+          ),
+        ],
+      ],
     );
   }
 }

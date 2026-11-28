@@ -27,9 +27,12 @@ class ModulePlaceholderScreen extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: EmptyState(
-            message: l10n.comingSoon,
-            icon: Icons.construction_outlined,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+            child: EmptyState(
+              message: l10n.comingSoon,
+              icon: Icons.construction_outlined,
+            ),
           ),
         ),
       ],

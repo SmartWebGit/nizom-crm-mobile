@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 
 import 'support/fake_journal_repository.dart';
 
@@ -80,15 +81,25 @@ Future<_Outcome> _openForDay(
   ),
 );
 
-Finder _field(int index) => find.byType(TextFormField).at(index);
+/// The comment is the only text field of a regular lesson's cell.
+Finder _comment() => find.byType(TextFormField);
 
 Finder _done() => find.widgetWithText(AppButton, _l10n.journalEntryDone);
 
-bool _isEnabled(WidgetTester tester, int index) => tester
-    .widget<TextField>(
-      find.descendant(of: _field(index), matching: find.byType(TextField)),
-    )
-    .enabled!;
+Finder _save() => find.widgetWithText(AppButton, _l10n.journalEntrySave);
+
+/// The key of a grade 0..10.
+Finder _gradeKey(int grade) => find.widgetWithText(AppButton, '$grade');
+
+bool _keyEnabled(WidgetTester tester, int grade) =>
+    tester.widget<AppButton>(_gradeKey(grade)).onPressed != null;
+
+Future<void> _press(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('shows the student, the lesson and who changed the cell last', (
@@ -132,9 +143,8 @@ void main() {
   testWidgets('returns only the fields that were changed', (tester) async {
     final outcome = await _openForDay(tester, grade: 8, bonus: 2);
 
-    await tester.enterText(_field(0), '9');
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
+    await _press(tester, _gradeKey(9));
+    await _press(tester, _done());
 
     final result = outcome.result!;
     expect(result.grade, 9);
@@ -143,54 +153,74 @@ void main() {
     expect(result.attendance, isNull);
   });
 
-  testWidgets('accepts a comma as the decimal separator', (tester) async {
-    final outcome = await _openForDay(tester);
+  testWidgets('the bonus goes up and down by one', (tester) async {
+    final outcome = await _openForDay(tester, bonus: 2);
 
-    await tester.enterText(_field(0), '7,5');
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
+    await _press(tester, find.bySemanticsLabel(_l10n.stepperIncrease));
+    await _press(tester, _done());
 
-    expect(outcome.result?.grade, 7.5);
+    expect(outcome.result?.bonusPoints, 3);
+  });
+
+  testWidgets('an exam takes a typed score, a comma as the separator', (
+    tester,
+  ) async {
+    final outcome = await _open(
+      tester,
+      (context) => JournalEntrySheet.show(
+        context,
+        studentName: 'Шарипов Рустам',
+        maxGrade: 100,
+        attendance: AttendanceStatus.present,
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField).first, '75,5');
+    await _press(tester, _done());
+
+    expect(outcome.result?.grade, 75.5);
+  });
+
+  testWidgets('an exam score above 100 keeps the sheet open', (tester) async {
+    final outcome = await _open(
+      tester,
+      (context) => JournalEntrySheet.show(
+        context,
+        studentName: 'Шарипов Рустам',
+        maxGrade: 100,
+        attendance: AttendanceStatus.present,
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField).first, '101');
+    await _press(tester, _done());
+
+    expect(find.text(_l10n.journalNumberRange(0, 100)), findsOneWidget);
+    expect(outcome.closed, isFalse);
   });
 
   testWidgets('a comment is trimmed, an empty one is not sent', (tester) async {
     final outcome = await _openForDay(tester);
 
-    await tester.enterText(_field(2), '   ');
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
+    await tester.enterText(_comment(), '   ');
+    await _press(tester, _done());
     expect(outcome.result?.comment, isNull);
 
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.enterText(_field(2), '  Хорошо  ');
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
+    await _press(tester, find.text('open'));
+    await tester.enterText(_comment(), '  Хорошо  ');
+    await _press(tester, _done());
     expect(outcome.result?.comment, 'Хорошо');
   });
 
-  testWidgets('a grade above the scale of the lesson keeps the sheet open', (
+  testWidgets('the category is asked only once there is a comment', (
     tester,
   ) async {
-    final outcome = await _openForDay(tester);
+    await _openForDay(tester);
 
-    await tester.enterText(_field(0), '11');
-    await tester.tap(_done());
+    expect(find.text(_l10n.journalEntryCategory), findsNothing);
+    await tester.enterText(_comment(), 'Опоздал');
     await tester.pumpAndSettle();
-
-    expect(find.text(_l10n.journalNumberRange(0, 10)), findsOneWidget);
-    expect(outcome.closed, isFalse);
-  });
-
-  testWidgets('a bonus above 30 keeps the sheet open', (tester) async {
-    final outcome = await _openForDay(tester);
-
-    await tester.enterText(_field(1), '31');
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
-
-    expect(find.text(_l10n.journalNumberRange(0, 30)), findsOneWidget);
-    expect(outcome.closed, isFalse);
+    expect(find.text(_l10n.journalEntryCategory), findsOneWidget);
   });
 
   testWidgets('an old grade above the scale is left alone, not refused', (
@@ -199,8 +229,7 @@ void main() {
     // The lesson was an exam once (up to 100), now it is a regular one (up to 10).
     final outcome = await _openForDay(tester, grade: 85);
 
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
+    await _press(tester, _done());
 
     expect(outcome.closed, isTrue);
     expect(outcome.result?.grade, isNull);
@@ -211,33 +240,38 @@ void main() {
   ) async {
     await _openForDay(tester, attendance: AttendanceStatus.absent);
 
-    expect(_isEnabled(tester, 0), isFalse);
-    expect(_isEnabled(tester, 1), isFalse);
-    expect(_isEnabled(tester, 2), isTrue);
+    expect(_keyEnabled(tester, 5), isFalse);
+    expect(
+      tester.widget<AppStepper>(find.byType(AppStepper)).onChanged,
+      isNull,
+    );
+    expect(tester.widget<TextFormField>(_comment()).enabled, isTrue);
     expect(find.text(_l10n.journalGradeAbsentNote), findsOneWidget);
   });
 
   testWidgets('no grade for a student who is not marked yet', (tester) async {
     await _openForDay(tester, attendance: null);
 
-    expect(_isEnabled(tester, 0), isFalse);
-    expect(find.text(_l10n.journalGradeAbsentNote), findsOneWidget);
+    expect(_keyEnabled(tester, 5), isFalse);
+    expect(
+      find.textContaining(_l10n.journalGradeNeedsAttendance.substring(1)),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('a field that was emptied is not sent from the day list', (
+  testWidgets('a grade taken away is not sent from the day list', (
     tester,
   ) async {
-    // In the day list a draft value cannot be unset, so "empty" means "unchanged".
+    // A draft value cannot be unset, so "empty" means "unchanged".
     final outcome = await _openForDay(tester, grade: 8);
 
-    await tester.enterText(_field(0), '');
-    await tester.tap(_done());
-    await tester.pumpAndSettle();
+    await _press(tester, _gradeKey(8));
+    await _press(tester, _done());
 
     expect(outcome.result?.grade, isNull);
   });
 
-  testWidgets('a sheet that saves itself sends an emptied grade as 0', (
+  testWidgets('a sheet that saves itself sends a grade taken away as 0', (
     tester,
   ) async {
     JournalEntryResult? sent;
@@ -254,9 +288,10 @@ void main() {
       ),
     );
 
-    await tester.enterText(_field(0), '');
-    await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntrySave));
-    await tester.pumpAndSettle();
+    // Nothing changed: the button says so and is off.
+    expect(find.text(_l10n.journalNoChanges), findsOneWidget);
+    await _press(tester, _gradeKey(8));
+    await _press(tester, _save());
 
     expect(sent?.grade, 0);
   });
@@ -277,9 +312,9 @@ void main() {
       ),
     );
 
-    await tester.enterText(_field(2), 'Опоздал на 5 минут');
-    await tester.tap(find.widgetWithText(AppButton, _l10n.journalEntrySave));
+    await tester.enterText(_comment(), 'Опоздал на 5 минут');
     await tester.pumpAndSettle();
+    await _press(tester, _save());
 
     expect(outcome.closed, isFalse);
     expect(find.text(errorMessage(_l10n, error)), findsOneWidget);

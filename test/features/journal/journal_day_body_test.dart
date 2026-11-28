@@ -25,12 +25,13 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 import 'support/fake_journal_repository.dart';
@@ -134,6 +135,26 @@ Finder _presentKeyOf(String name) => find.descendant(
 );
 
 void main() {
+  testWidgets('the status bar of the summary is drawn, not 0 high', (
+    tester,
+  ) async {
+    await _pump(tester, _repo());
+    await tester.pumpAndSettle();
+
+    final bar = find.descendant(
+      of: find.byType(JournalSummary),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is SizedBox && widget.height == AppSpacing.s2h,
+      ),
+    );
+    final parts = find.descendant(of: bar, matching: find.byType(ColoredBox));
+
+    expect(parts, findsWidgets);
+    for (final part in parts.evaluate()) {
+      expect(part.size!.height, AppSpacing.s2h);
+    }
+  });
+
   testWidgets('shows the skeleton while loading, then the day', (tester) async {
     final gate = Completer<void>();
     final repo = _repo()..monthsGate = gate;
@@ -191,9 +212,9 @@ void main() {
       expect(find.text(_l10n.journalNoEntry), findsOneWidget);
 
       // Only Karimova is marked (absent), of the two students who have a cell.
-      expect(find.text(_l10n.journalMarkedOf(1, 2)), findsOneWidget);
-      expect(_saveButton(), findsOneWidget);
-      expect(tester.widget<AppButton>(_saveButton()).onPressed, isNull);
+      expect(find.text('1/2'), findsOneWidget);
+      // Nothing changed yet: no bar at the bottom.
+      expect(_saveButton(), findsNothing);
     },
   );
 
@@ -209,7 +230,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // One change waits: "1 change · not saved".
-    expect(find.text(_l10n.journalChanges(1)), findsOneWidget);
+    // The bar shows the two halves of the string one under the other.
+    for (final line in _l10n.journalChanges(1).split(' · ')) {
+      expect(find.text(line), findsOneWidget);
+    }
     expect(tester.widget<AppButton>(_saveButton()).onPressed, isNotNull);
 
     await tester.tap(_saveButton());
@@ -254,7 +278,9 @@ void main() {
       // Not "saved", but kept: the toast says it will be, the bar says it waits.
       expect(find.text(_l10n.journalSaved), findsNothing);
       expect(find.text(_l10n.journalSavedLater), findsOneWidget);
-      expect(find.text(_l10n.journalSaveQueued(2, 2)), findsOneWidget);
+      for (final line in _l10n.journalSaveQueued(2, 2).split(' · ')) {
+        expect(find.text(line), findsOneWidget);
+      }
       expect(tester.widget<AppButton>(_saveButton()).onPressed, isNull);
       expect(JournalOutboxStore(prefs).load(), hasLength(1));
     },
@@ -290,7 +316,10 @@ void main() {
     await tester.tap(find.text(_l10n.journalRestPresent));
     await tester.pumpAndSettle();
 
-    expect(find.text(_l10n.journalChanges(1)), findsOneWidget);
+    expect(
+      find.text(_l10n.journalChanges(1).split(' · ').first),
+      findsOneWidget,
+    );
     expect(find.text(_l10n.journalRestPresent), findsNothing);
   });
 
@@ -334,7 +363,7 @@ void main() {
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
-    expect(find.text(_l10n.journalFutureLesson), findsOneWidget);
+    expect(find.text(_l10n.journalFutureTitle), findsOneWidget);
     expect(find.text(_l10n.attendanceUnmarked), findsNothing);
     expect(_saveButton(), findsNothing);
     expect(find.text(_l10n.journalLessonAhead), findsOneWidget);
@@ -509,17 +538,66 @@ void main() {
     expect(update.toJson(), {'topic': 'Циклы', 'homework': 'Задачи 1–5'});
   });
 
-  testWidgets('"Grades" on the summary puts the grade tile in the rows', (
+  testWidgets('"Grades" on the summary puts the grade stepper in the rows', (
     tester,
   ) async {
     await _pump(tester, _repo(day: _dayWithComment()));
     await tester.pumpAndSettle();
 
-    expect(find.byType(GradeTile), findsNothing);
+    expect(find.byType(GradeStepper), findsNothing);
     await tester.tap(find.text(_l10n.journalModeGrades(10)));
     await tester.pumpAndSettle();
 
-    expect(find.byType(GradeTile), findsNWidgets(2));
+    // Sharipov is at the lesson; Karimova is absent, so her row says why there is no grade.
+    expect(find.byType(GradeStepper), findsOneWidget);
+    expect(find.text(_l10n.journalGradeAbsentShort), findsOneWidget);
     expect(find.byType(StatusKeyRow), findsNothing);
+  });
+
+  testWidgets('a grade stepped on the row is saved with the lesson', (
+    tester,
+  ) async {
+    final repo = _repo(day: _dayWithComment());
+    await _pump(tester, repo);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.journalModeGrades(10)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel(_l10n.stepperIncrease));
+    await tester.pumpAndSettle();
+    await tester.tap(_saveButton());
+    await tester.pumpAndSettle();
+
+    final (_, update) = repo.saved.single;
+    expect(update.toJson(), {
+      'entries': [
+        {'entryId': 100, 'grade': 9.0},
+      ],
+    });
+  });
+
+  testWidgets('changing the lesson type always asks first', (tester) async {
+    await _pump(tester, _repo());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Виджеты'));
+    await tester.pumpAndSettle();
+
+    // No grades on the lesson: it still asks, without the word about a reset.
+    final exam = find.textContaining('${_l10n.lessonTypeExam} · 0–100');
+    await tester.tap(exam);
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.journalSwitchExamTitle), findsOneWidget);
+    expect(find.text(_l10n.journalSwitchScaleEmpty(10, 100)), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.journalSwitchExamTitle), findsNothing);
+
+    await tester.tap(exam);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.journalSwitchConfirm));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.journalSwitchExamTitle), findsNothing);
+    expect(find.byType(JournalLessonSheet), findsOneWidget);
   });
 }

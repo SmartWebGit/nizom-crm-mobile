@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
@@ -16,7 +18,6 @@ import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_attendance_picker.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_header_cell.dart';
@@ -28,6 +29,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 import 'support/fake_journal_repository.dart';
 
@@ -100,9 +102,18 @@ bool _isTappable(WidgetTester tester, Finder cell) {
   return tester.widget<InkWell>(ink).onTap != null;
 }
 
-Finder _inPicker(String text) => find.descendant(
-  of: find.byType(JournalAttendancePicker),
-  matching: find.text(text),
+/// An attendance key of the cell sheet.
+Finder _statusKey(AttendanceStatus status) => find.descendant(
+  of: find.byType(JournalEntrySheet),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is StatusKey && widget.status == status,
+  ),
+);
+
+/// The key of a grade 0..10 in the sheet.
+Finder _gradeKey(int grade) => find.descendant(
+  of: find.byType(JournalEntrySheet),
+  matching: find.widgetWithText(AppButton, '$grade'),
 );
 
 void main() {
@@ -116,36 +127,46 @@ void main() {
     await tester.pump();
 
     expect(find.byType(JournalMonthSkeleton), findsOneWidget);
-    expect(find.text('Шарипов Р.'), findsNothing);
+    expect(find.text('Шарипов'), findsNothing);
 
     gate.complete();
     await tester.pumpAndSettle();
 
     expect(find.byType(JournalMonthSkeleton), findsNothing);
-    expect(find.text('Шарипов Р.'), findsOneWidget);
-    expect(find.text('Каримова М.'), findsOneWidget);
-    expect(find.text('Назаров Ф.'), findsOneWidget);
-    expect(find.text(_l10n.journalTotal), findsOneWidget);
+    expect(find.text('Шарипов'), findsOneWidget);
+    expect(find.text('Каримова'), findsOneWidget);
+    expect(find.text('Назаров'), findsOneWidget);
+    expect(find.text(_l10n.journalColAttendance.toUpperCase()), findsOneWidget);
   });
 
-  testWidgets('a student row shows his total and his squares', (tester) async {
+  testWidgets('the last column is the attendance, in "Grades" the points', (
+    tester,
+  ) async {
     await _pump(tester, _repo());
     await tester.pumpAndSettle();
 
-    final totals = tester
+    List<String> totals() => tester
         .widgetList<JournalGridLabelCell>(find.byType(JournalGridLabelCell))
         .where((cell) => cell.kind == JournalGridLabelKind.total)
-        .map((cell) => cell.text);
-    expect(totals, ['10', '0', '0']);
+        .map((cell) => cell.text)
+        .toList();
 
-    // The grade is under the icon, in the square of the lesson it belongs to.
+    expect(totals(), ['100%', '0%', '—']);
+    expect(find.text(_l10n.journalLegendPresent), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.journalGrades));
+    await tester.pumpAndSettle();
+
+    expect(totals(), ['10', '0', '0']);
+    // The grade is on the plate of the lesson it belongs to.
     expect(
       find.descendant(of: _cell(1, 10), matching: find.text('8')),
       findsOneWidget,
     );
-    // A student without cells has no squares, and the legend names the exam of the month.
+    // A student without cells keeps his place; the legend explains the exam of the month.
     expect(_cell(3, 10), findsOneWidget);
-    expect(find.text(_l10n.lessonTypeExam), findsOneWidget);
+    expect(find.text(_l10n.journalLegendNoGrade), findsOneWidget);
+    expect(find.textContaining('0–100'), findsOneWidget);
   });
 
   testWidgets('a failed load shows the error, "Retry" loads again', (
@@ -163,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ErrorState), findsNothing);
-    expect(find.text('Шарипов Р.'), findsOneWidget);
+    expect(find.text('Шарипов'), findsOneWidget);
   });
 
   testWidgets('a month the server has nothing for shows the empty state', (
@@ -190,13 +211,18 @@ void main() {
       // Who it is, which lesson, and who touched the cell last.
       final weekday = Weekday.monday.shortLabel(_l10n);
       expect(find.text('Шарипов Рустам'), findsOneWidget);
-      expect(find.text('$weekday, 10.01.2000'), findsOneWidget);
+      expect(
+        find.text(
+          '$weekday, ${formatDayMonthShort(_l10n, DateTime(2000, 1, 10))}',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Изменено: Али Каримов, 27.10.2026 15:25'),
         findsOneWidget,
       );
 
-      await tester.tap(_inPicker(_l10n.attendanceLate));
+      await tester.tap(_statusKey(AttendanceStatus.late));
       await tester.pumpAndSettle();
       await tester.tap(_saveButton());
       await tester.pumpAndSettle();
@@ -221,7 +247,7 @@ void main() {
 
     await tester.tap(_cell(1, 10));
     await tester.pumpAndSettle();
-    await tester.tap(_inPicker(_l10n.attendanceAbsent));
+    await tester.tap(_statusKey(AttendanceStatus.absent));
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n.journalGradeAbsentNote), findsOneWidget);
@@ -246,11 +272,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // Not marked: no grade yet, only the comment.
-    expect(find.text(_l10n.journalGradeAbsentNote), findsOneWidget);
+    final first = find.textContaining(
+      _l10n.journalGradeNeedsAttendance.substring(1),
+    );
+    expect(first, findsOneWidget);
 
-    await tester.tap(_inPicker(_l10n.attendancePresent));
+    await tester.tap(_statusKey(AttendanceStatus.present));
     await tester.pumpAndSettle();
-    expect(find.text(_l10n.journalGradeAbsentNote), findsNothing);
+    expect(first, findsNothing);
 
     // The first field is the grade; an exam goes up to 100.
     await tester.enterText(find.byType(TextFormField).first, '95');
@@ -264,40 +293,35 @@ void main() {
     });
   });
 
-  testWidgets('a grade above the scale of the lesson is refused', (
-    tester,
-  ) async {
+  testWidgets('a regular lesson offers keys up to 10 only', (tester) async {
+    await _pump(tester, _repo());
+    await tester.pumpAndSettle();
+
+    // Lesson 10 is a regular one.
+    await tester.tap(_cell(1, 10));
+    await tester.pumpAndSettle();
+
+    expect(_gradeKey(10), findsOneWidget);
+    expect(_gradeKey(11), findsNothing);
+  });
+
+  testWidgets('without a change "Save" is off and says so', (tester) async {
     final repo = _repo();
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
-    // Lesson 10 is a regular one: 10 at most.
     await tester.tap(_cell(1, 10));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).first, '11');
-    await tester.tap(_saveButton());
+
+    final button = find.widgetWithText(AppButton, _l10n.journalNoChanges);
+    expect(tester.widget<AppButton>(button).onPressed, isNull);
+
+    await tester.tap(find.widgetWithText(AppButton, _l10n.cancel));
     await tester.pumpAndSettle();
 
-    expect(find.text(_l10n.journalNumberRange(0, 10)), findsOneWidget);
     expect(repo.savedEntries, isEmpty);
+    expect(find.byType(JournalEntrySheet), findsNothing);
   });
-
-  testWidgets(
-    'pressing "Save" without a change closes the sheet and sends nothing',
-    (tester) async {
-      final repo = _repo();
-      await _pump(tester, repo);
-      await tester.pumpAndSettle();
-
-      await tester.tap(_cell(1, 10));
-      await tester.pumpAndSettle();
-      await tester.tap(_saveButton());
-      await tester.pumpAndSettle();
-
-      expect(repo.savedEntries, isEmpty);
-      expect(find.byType(JournalEntrySheet), findsNothing);
-    },
-  );
 
   testWidgets('a refused save says why and keeps the sheet open', (
     tester,
@@ -309,7 +333,7 @@ void main() {
 
     await tester.tap(_cell(1, 10));
     await tester.pumpAndSettle();
-    await tester.tap(_inPicker(_l10n.attendanceLate));
+    await tester.tap(_statusKey(AttendanceStatus.late));
     await tester.pumpAndSettle();
     await tester.tap(_saveButton());
     await tester.pumpAndSettle();
@@ -336,7 +360,7 @@ void main() {
 
     await tester.tap(_cell(1, 10));
     await tester.pumpAndSettle();
-    await tester.tap(_inPicker(_l10n.attendanceLate));
+    await tester.tap(_statusKey(AttendanceStatus.late));
     await tester.pumpAndSettle();
 
     repo.gridGate = Completer<void>();
@@ -468,7 +492,7 @@ void main() {
       expect(find.byType(JournalGridTable), findsOneWidget);
       // Twelve more columns do not fit: the table scrolls sideways, the names stay in place.
       expect(find.byType(JournalGridHeaderCell), findsNWidgets(14));
-      expect(find.text('Абдурахмонов-Шарипов М.'), findsOneWidget);
+      expect(find.text('Абдурахмонов-Шарипов'), findsOneWidget);
     },
   );
 }

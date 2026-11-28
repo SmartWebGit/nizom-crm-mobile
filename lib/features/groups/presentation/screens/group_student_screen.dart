@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_month.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
+
+/// One student of a group (DESIGN.md, "Карточка ученика"): who and since when, the month's numbers
+/// and the history of its lessons. Read only, built from the group's members and the journal's
+/// month table.
+class GroupStudentScreen extends ConsumerWidget {
+  const GroupStudentScreen({
+    super.key,
+    required this.groupId,
+    required this.studentId,
+  });
+
+  final int groupId;
+  final int studentId;
+
+  static const double _avatarRadius = 28;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final allowed = canOpenStudentCard(ref.watch(currentRoleProvider));
+    final group = ref.watch(groupDetailProvider(groupId)).valueOrNull;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        leadingWidth: AppBackButton.width,
+        title: Text(group?.name ?? ''),
+      ),
+      body: !allowed
+          ? Center(child: EmptyState(message: l10n.studentCardNotFound))
+          : ref
+                .watch(groupStudentsProvider(groupId))
+                .when(
+                  skipLoadingOnReload: true,
+                  loading: () => const _Loading(),
+                  error: (error, _) => Padding(
+                    padding: const EdgeInsets.all(AppSpacing.screenH),
+                    child: BlockErrorCard(
+                      message: errorMessage(l10n, error),
+                      onRetry: () =>
+                          ref.invalidate(groupStudentsProvider(groupId)),
+                    ),
+                  ),
+                  data: (students) {
+                    for (final student in students) {
+                      if (student.studentId == studentId) {
+                        return _body(context, student);
+                      }
+                    }
+                    return Center(
+                      child: EmptyState(message: l10n.studentCardNotFound),
+                    );
+                  },
+                ),
+    );
+  }
+
+  Widget _body(BuildContext context, GroupStudent student) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final joined = student.joinDate;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screenH,
+        AppSpacing.s2,
+        AppSpacing.screenH,
+        AppSpacing.s5,
+      ),
+      children: [
+        Row(
+          children: [
+            UserAvatar(
+              name: student.fullName,
+              imageUrl: student.imageUrl,
+              id: student.studentId,
+              radius: _avatarRadius,
+            ),
+            const SizedBox(width: AppSpacing.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(student.fullName, style: theme.textTheme.titleLarge),
+                  if (joined != null)
+                    Text(
+                      l10n.groupInGroupSince(formatDate(joined)),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.s4),
+        StudentCardMonth(groupId: groupId, studentId: student.studentId),
+      ],
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(AppSpacing.screenH),
+      child: SkeletonGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SkeletonBox(height: AppSpacing.s6),
+            SizedBox(height: AppSpacing.s3),
+            SkeletonBox(height: AppSpacing.s6),
+            SizedBox(height: AppSpacing.s3),
+            SkeletonBox(height: AppSpacing.s6),
+          ],
+        ),
+      ),
+    );
+  }
+}

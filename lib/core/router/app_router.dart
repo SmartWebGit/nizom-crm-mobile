@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/router/tab_page.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
@@ -17,7 +18,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_sa
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
@@ -79,17 +80,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.groups,
             pageBuilder: (_, state) => tabPage(state, const GroupsScreen()),
+            // The group and its journal stay inside the shell: the bottom bar is on them too.
             routes: [
               GoRoute(
                 path: ':id',
-                parentNavigatorKey: _rootNavigatorKey,
                 builder: (_, state) => GroupDetailScreen(
                   groupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                 ),
                 routes: [
+                  // Not in `routeRoles` (generated from the web): the screen checks the role.
+                  GoRoute(
+                    path: 'students/:studentId',
+                    builder: (_, state) => GroupStudentScreen(
+                      groupId:
+                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                      studentId:
+                          int.tryParse(
+                            state.pathParameters['studentId'] ?? '',
+                          ) ??
+                          0,
+                    ),
+                  ),
                   GoRoute(
                     path: 'journal',
-                    parentNavigatorKey: _rootNavigatorKey,
                     builder: (_, state) => GroupJournalScreen(
                       groupId:
                           int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
@@ -125,9 +138,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             pageBuilder: (_, state) => tabPage(state, const ProfileScreen()),
             routes: [
               GoRoute(
-                path: 'settings',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (_, _) => const ProfileSettingsScreen(),
+                path: 'cabinet',
+                builder: (_, _) => const StudentCabinetScreen(),
               ),
               GoRoute(
                 path: 'schedule',
@@ -149,11 +161,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           parentNavigatorKey: _rootNavigatorKey,
           builder: (_, _) => const UiKitScreen(),
         ),
-      GoRoute(
-        path: '/settings',
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const ProfileSettingsScreen(),
-      ),
     ],
   );
   ref.onDispose(router.dispose);

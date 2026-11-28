@@ -52,11 +52,29 @@ class GroupCourseCard extends ConsumerWidget {
           );
 
     return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.s3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (group.totalWeeks > 0) ...[
-            Text(l10n.groupProgress, style: caption),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The title takes its own width, the week the rest: two flexible children
+                // would split the line in halves and wrap the week for nothing.
+                Text(l10n.groupProgress, style: caption),
+                const SizedBox(width: AppSpacing.s2),
+                Expanded(
+                  child: Text(
+                    week,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.s2),
             ClipRRect(
               borderRadius: AppRadius.smBorder,
@@ -67,24 +85,18 @@ class GroupCourseCard extends ConsumerWidget {
                 backgroundColor: colors.track,
               ),
             ),
-            const SizedBox(height: AppSpacing.s1h),
-            Text(
-              week,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
+            const SizedBox(height: AppSpacing.s3),
           ],
           Text(l10n.groupUpcomingLessons, style: caption),
           const SizedBox(height: AppSpacing.s2),
           GroupUpcomingLessons(group: group),
-          const SizedBox(height: AppSpacing.s4),
+          const SizedBox(height: AppSpacing.s3),
           AppButton(
             label: hasLessonToday && group.lessonStartTime.isNotEmpty
                 ? l10n.groupJournalToday(group.lessonStartTime)
                 : l10n.journalTitle,
             icon: Icons.menu_book_rounded,
+            size: AppButtonSize.medium,
             onPressed: () => context.push(AppRoutes.groupJournal(group.id)),
           ),
         ],

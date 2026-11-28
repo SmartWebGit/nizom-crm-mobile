@@ -90,6 +90,25 @@ class JournalGridStudent {
 
   /// By lesson id. A lesson the student has no cell in is missing.
   final Map<int, JournalCell> cells;
+
+  /// Present or late out of the marked lessons where the student was expected (an excused absence
+  /// is not counted either way). `null`: nothing marked yet this month.
+  int? get attendancePercent {
+    var came = 0;
+    var absent = 0;
+    for (final cell in cells.values) {
+      switch (cell.attendance) {
+        case AttendanceStatus.present || AttendanceStatus.late:
+          came++;
+        case AttendanceStatus.absent:
+          absent++;
+        case AttendanceStatus.excused || null:
+          break;
+      }
+    }
+    final counted = came + absent;
+    return counted == 0 ? null : (came * 100 / counted).round();
+  }
 }
 
 /// The month as a table (`GET /api/Journal/{groupId}/month`): the lessons are the columns, the

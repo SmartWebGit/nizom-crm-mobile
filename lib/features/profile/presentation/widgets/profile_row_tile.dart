@@ -1,50 +1,57 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// One row inside a profile section card: a 36×36 tinted icon tile on the left, a title, and an
-/// optional value or chevron on the right.
+/// One row of the profile list: an icon on a tinted tile, a title, an optional value at the end,
+/// and a chevron when it opens something. Without [onTap] the row is greyed and has no chevron.
 class ProfileRowTile extends StatelessWidget {
   const ProfileRowTile({
     super.key,
-    required this.leadingIcon,
-    required this.iconBackground,
-    required this.iconColor,
+    required this.icon,
+    required this.tone,
     required this.title,
-    this.titleColor,
     this.trailingText,
-    this.showChevron = false,
     this.onTap,
-    this.enabled = true,
   });
 
   /// Left inset of a divider between two rows: starts under the title text, not at the card edge.
   static const double dividerIndent =
-      AppSpacing.s4 + AppSizes.chip + AppSpacing.s3;
+      AppSpacing.s3 + AppSizes.chip + AppSpacing.s3;
 
-  final IconData leadingIcon;
-  final Color iconBackground;
-  final Color iconColor;
+  final IconData icon;
+
+  /// Color of the icon and (tinted) of its tile.
+  final SubjectColor tone;
   final String title;
-  final Color? titleColor;
+
+  /// The picked value (a center name). Drawn at the end of the row, next to the chevron.
   final String? trailingText;
-  final bool showChevron;
   final VoidCallback? onTap;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final effectiveTitleColor =
-        titleColor ?? (enabled ? scheme.onSurface : scheme.onSurfaceVariant);
+    final colors = context.appColors;
+    final enabled = onTap != null;
+
+    final label = Text(
+      title,
+      // Two lines: Tajik titles are long ("Иваз кардани почтаи электронӣ") and must not be cut.
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.titleSmall?.copyWith(
+        color: enabled ? scheme.onSurface : scheme.onSurfaceVariant,
+      ),
+    );
 
     return InkWell(
-      onTap: enabled ? onTap : null,
+      onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSizes.row),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s4,
+            horizontal: AppSpacing.s3,
             vertical: AppSpacing.s2,
           ),
           child: Row(
@@ -54,37 +61,32 @@ class ProfileRowTile extends StatelessWidget {
                 height: AppSizes.chip,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: iconBackground,
+                  color: colors.tinted(tone.color),
                   borderRadius: AppRadius.mdBorder,
                 ),
-                child: Icon(leadingIcon, size: 20, color: iconColor),
+                child: Icon(icon, size: 20, color: tone.text),
               ),
               const SizedBox(width: AppSpacing.s3),
-              // Two lines: Tajik titles are long ("Иваз кардани почтаи электронӣ") and must not be cut.
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: effectiveTitleColor,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              // Short value (the app version). Not `Flexible`: it would split the free width with
-              // the title and cut the title while there is still room.
-              if (trailingText != null) ...[
+              // With a value the title takes only its own width and the value the rest, so the
+              // value ends at the chevron. Two flexible children would split the row in halves.
+              if (trailingText == null)
+                Expanded(child: label)
+              else ...[
+                label,
                 const SizedBox(width: AppSpacing.s2),
-                Text(
-                  trailingText!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                Expanded(
+                  child: Text(
+                    trailingText!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
                   ),
-                  maxLines: 1,
-                  textAlign: TextAlign.end,
                 ),
               ],
-              if (showChevron) ...[
+              if (enabled) ...[
                 const SizedBox(width: AppSpacing.s2),
                 Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
               ],

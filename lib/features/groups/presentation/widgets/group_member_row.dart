@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 import 'group_table_header.dart';
 
-/// One line of the group's tables (students, rating, left): an avatar (or a rank in front of it),
-/// the name and a caption under it, and columns on the right whose widths match
-/// [GroupTableHeader].
+/// One student of the group's tabs as a row card of the kit: an avatar (or a place in front of
+/// it), the name and a caption under it, and columns on the right whose widths match
+/// [GroupTableHeader]. With [alert] the row is a "problem" row and the caption is red.
 class GroupMemberRow extends StatelessWidget {
   const GroupMemberRow({
     super.key,
     required this.id,
     required this.name,
-    required this.columns,
+    this.columns = const [],
     this.imageUrl,
     this.caption,
     this.leading,
+    this.alert = false,
+    this.onTap,
   });
+
+  /// Opens the student's card; `null`: the row is only read.
+  final VoidCallback? onTap;
 
   /// Picks the avatar colors; never shown.
   final int id;
@@ -30,55 +37,55 @@ class GroupMemberRow extends StatelessWidget {
   /// The right-hand cells, each [GroupTableHeader.columnWidth] wide.
   final List<Widget> columns;
 
+  /// Something is wrong (absences in a row).
+  final bool alert;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final text = caption;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppSizes.rowTall),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.s3,
-          vertical: AppSpacing.s2,
-        ),
-        child: Row(
-          children: [
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: AppSpacing.s2),
-            ],
-            UserAvatar(name: name, imageUrl: imageUrl, id: id),
-            const SizedBox(width: AppSpacing.s2h),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+    return AppTile.custom(
+      onTap: onTap,
+      state: alert ? TileState.problem : TileState.normal,
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: AppSpacing.s2),
+          ],
+          UserAvatar(name: name, imageUrl: imageUrl, id: id),
+          const SizedBox(width: AppSpacing.s2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall,
+                ),
+                if (text != null)
                   Text(
-                    name,
+                    text,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                  if (text != null)
-                    Text(
-                      text,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: alert
+                          ? context.appColors.errorText
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-            for (final column in columns)
-              SizedBox(
-                width: GroupTableHeader.columnWidth,
-                child: Align(alignment: Alignment.centerRight, child: column),
-              ),
-          ],
-        ),
+          ),
+          for (final column in columns)
+            SizedBox(
+              width: GroupTableHeader.columnWidth,
+              child: Center(child: column),
+            ),
+        ],
       ),
     );
   }

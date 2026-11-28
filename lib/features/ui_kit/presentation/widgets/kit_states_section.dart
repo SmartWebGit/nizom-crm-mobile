@@ -23,6 +23,8 @@ class KitStatesSection extends StatelessWidget {
           icon: Icons.calendar_today_outlined,
           actionLabel: 'Open schedule',
           onAction: () {},
+          // The section is already a white card.
+          framed: false,
         ),
         ErrorState(
           title: 'Could not load the journal',

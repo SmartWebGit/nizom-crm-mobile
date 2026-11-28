@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/centers/data/centers_repository.dart';
@@ -27,9 +28,10 @@ import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_settings_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header_skeleton.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row_tile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
@@ -39,6 +41,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -358,7 +361,7 @@ class _FakeUserRepository extends UserRepository {
 
   Future<UserProfile> Function() _onMe;
   final Future<MentorDashboard> Function() _onMentorDashboard;
-  Future<List<MentorSalaryItem>> Function() _onPayroll;
+  final Future<List<MentorSalaryItem>> Function() _onPayroll;
   final Future<StudentProfileDetail> Function() _onStudentDetail;
   final Future<StudentStudySummary> Function() _onStudentSummary;
   final Future<StudentPaymentSummary> Function() _onStudentPayment;
@@ -481,8 +484,8 @@ _pumpProfile(
         builder: (_, _) => const Scaffold(body: ProfileScreen()),
         routes: [
           GoRoute(
-            path: 'settings',
-            builder: (_, _) => const ProfileSettingsScreen(),
+            path: 'cabinet',
+            builder: (_, _) => const StudentCabinetScreen(),
           ),
           GoRoute(
             path: 'schedule',
@@ -557,40 +560,70 @@ _pumpProfile(
 Finder _headerName(String name) =>
     find.descendant(of: find.byType(ProfileHeader), matching: find.text(name));
 
+/// A row of the profile list, brought into view and tapped.
+Future<void> _tapRow(WidgetTester tester, String title) async {
+  await tester.ensureVisible(find.text(title));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(title));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openCabinet(WidgetTester tester) =>
+    _tapRow(tester, _l10n.profileCabinet);
+
+Future<void> _logout(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text(_l10n.logout),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await _tapRow(tester, _l10n.logout);
+  expect(find.text(_l10n.logoutConfirm), findsOneWidget);
+  expect(find.text(_l10n.profileLogoutHint), findsOneWidget);
+  await tester.tap(find.widgetWithText(AppButton, _l10n.logout).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('layout, header and themes', () {
     testWidgets(
-      'shows compact student header, gear icon and keeps settings on separate screen',
+      'one screen: the card, the switches, the rows and Sign out; no gear, no phone in the card',
       (tester) async {
         await _pumpProfile(tester);
 
         expect(find.text(_l10n.navProfile), findsOneWidget);
-        expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
-
-        // Compact header: name, Role · Center (no ID in header), formatted phone.
+        expect(find.byIcon(Icons.settings_outlined), findsNothing);
         expect(_headerName('Бобоев Алишер'), findsOneWidget);
-        expect(find.text('Студент · Nizom Academy'), findsOneWidget);
-        expect(find.text('+992 93 123 45 67'), findsOneWidget);
-        expect(
-          tester.getSize(find.byType(ProfileHeader)).height,
-          lessThan(183),
-        );
+        expect(find.text(_l10n.roleStudent), findsOneWidget);
+        expect(find.text('Nizom Academy'), findsOneWidget);
+        expect(find.text('+992 93 123 45 67'), findsNothing);
 
-        // Settings & logout are not cluttering the root profile screen.
-        expect(find.text(_l10n.language), findsNothing);
-        expect(find.text(_l10n.theme), findsNothing);
-        expect(find.text(_l10n.logout), findsNothing);
+        expect(find.text(_l10n.language.toUpperCase()), findsOneWidget);
+        expect(find.text(_l10n.theme.toUpperCase()), findsOneWidget);
+        expect(find.text(_l10n.profileChangePassword), findsOneWidget);
+        expect(find.text(_l10n.profileSupport), findsOneWidget);
+        expect(find.text(_l10n.logout), findsOneWidget);
+        expect(find.textContaining('1.0.0'), findsOneWidget);
+        // Every switch option and every row carries an icon.
+        for (final icon in const [
+          Icons.light_mode_outlined,
+          Icons.dark_mode_outlined,
+          Icons.computer_outlined,
+          Icons.vpn_key_outlined,
+          Icons.mail_outline,
+          Icons.school_outlined,
+          Icons.headset_mic_outlined,
+          Icons.logout_rounded,
+        ]) {
+          expect(find.byIcon(icon), findsOneWidget, reason: '$icon');
+        }
+        expect(find.byType(LanguageFlag), findsNWidgets(3));
+        // A student's figures and wallet are behind the cabinet row.
+        expect(find.byType(KpiGrid), findsNothing);
+        expect(find.byType(StudentWalletCard), findsNothing);
 
-        // No raw strings on screen.
-        expect(find.textContaining('Withdraw'), findsNothing);
-        expect(find.textContaining('сомони'), findsNothing);
-        expect(find.textContaining('ALIF-9912'), findsNothing);
-        expect(find.textContaining('ACC-0052'), findsNothing);
-        expect(find.textContaining('null'), findsNothing);
-
-        // Camera icon in header opens UpdateProfilePictureSheet.
-        expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.photo_camera_outlined));
+        // The avatar is the photo button.
+        await tester.tap(find.byTooltip(_l10n.profileChangePhoto));
         await tester.pumpAndSettle();
         expect(find.byType(UpdateProfilePictureSheet), findsOneWidget);
         expect(find.text(_l10n.photoSourceCamera), findsOneWidget);
@@ -650,6 +683,11 @@ void main() {
         textScale: 1.3,
       );
       expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.byIcon(Icons.chevron_right).at(2));
+      await tester.tap(find.byIcon(Icons.chevron_right).at(2));
+      await tester.pumpAndSettle();
+      expect(find.byType(StudentCabinetScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -675,7 +713,7 @@ void main() {
       },
     );
 
-    testWidgets('shows ErrorState on /User/me failure and retries', (
+    testWidgets('a failed /User/me leaves the rest usable and retries', (
       tester,
     ) async {
       final repo = _FakeUserRepository(
@@ -684,10 +722,11 @@ void main() {
       );
       await _pumpProfile(tester, repository: repo);
 
+      expect(find.byType(BlockErrorCard), findsOneWidget);
       expect(find.text(_l10n.errorNoConnection), findsOneWidget);
-      expect(find.text(_l10n.retry), findsOneWidget);
-      // Gear button remains available even when profile fails to load.
-      expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+      // Language, theme and Sign out do not depend on the card.
+      expect(find.text(_l10n.profileChangePassword), findsOneWidget);
+      expect(find.text(_l10n.logout), findsOneWidget);
 
       repo._onMe = () async => _sampleStudentUser;
       await tester.tap(find.text(_l10n.retry));
@@ -696,34 +735,6 @@ void main() {
       expect(_headerName('Бобоев Алишер'), findsOneWidget);
       expect(repo.meCalls, 2);
     });
-
-    testWidgets(
-      'one failing block shows BlockErrorCard with retry while remaining blocks stay alive (P0-5)',
-      (tester) async {
-        final repo = _FakeUserRepository(
-          onMe: () async => _sampleMentorProfile,
-          onPayroll: () async =>
-              throw const ApiException(kind: ApiErrorKind.noConnection),
-        );
-        await _pumpProfile(tester, repository: repo);
-
-        // Mentor KPIs and dashboard blocks loaded normally despite payroll failure.
-        expect(find.text(_l10n.mentorTotalStudents), findsOneWidget);
-        expect(find.text('42'), findsOneWidget);
-        expect(find.byType(BlockErrorCard), findsOneWidget);
-        expect(find.text(_l10n.blockLoadError), findsOneWidget);
-
-        // Retry only reloads the failed block and recovers cleanly.
-        repo._onPayroll = () async => _samplePayrollRecords;
-        await tester.tap(find.widgetWithText(TextButton, _l10n.retry));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(BlockErrorCard), findsNothing);
-        expect(find.text(_l10n.blockLoadError), findsNothing);
-        expect(find.textContaining('Октябрь 2026'), findsOneWidget);
-        expect(repo.payrollCalls, 2);
-      },
-    );
 
     testWidgets(
       '403 hides restricted block cleanly without error card, and empty secondary blocks hide',
@@ -738,6 +749,7 @@ void main() {
           onStudentGroups: () async => const [],
         );
         await _pumpProfile(tester, repository: repo);
+        await _openCabinet(tester);
 
         expect(find.text(_l10n.studentWalletAndPayments), findsNothing);
         expect(find.text(_l10n.blockLoadError), findsNothing);
@@ -753,74 +765,40 @@ void main() {
 
       expect(find.byType(SubscriptionReadOnlyBanner), findsOneWidget);
       expect(find.text(_l10n.subscriptionReadOnlyBanner), findsOneWidget);
-
-      // Tapping photo button in read-only mode does not open sheet
-      expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.photo_camera_outlined));
-      await tester.pumpAndSettle();
-      expect(find.byType(UpdateProfilePictureSheet), findsNothing);
-
-      await tester.scrollUntilVisible(
-        find.text('alisher@nizom.tj'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(find.text('alisher@nizom.tj'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('alisher@nizom.tj'));
-      await tester.pumpAndSettle();
+      // No camera on the avatar, and the two mutating rows do nothing.
+      expect(find.byTooltip(_l10n.profileChangePhoto), findsNothing);
+      await _tapRow(tester, _l10n.profileChangeEmail);
       expect(find.text(_l10n.changeEmailNew), findsNothing);
-
-      await tester.tap(find.byIcon(Icons.settings_outlined));
-      await tester.pumpAndSettle();
-      expect(find.byType(SubscriptionReadOnlyBanner), findsOneWidget);
-
-      await tester.tap(find.text(_l10n.profileChangePassword));
-      await tester.pumpAndSettle();
+      await _tapRow(tester, _l10n.profileChangePassword);
       expect(find.text(_l10n.changePasswordOld), findsNothing);
     });
   });
 
-  group('settings screen, language, theme, email, password, logout', () {
+  group('language, theme, email, password, logout', () {
     testWidgets(
-      'opens settings via gear icon, switches language/theme, validates email/password and logs out',
+      'switches language and theme, validates email and password, and logs out',
       (tester) async {
         final (:auth, :repo, :container) = await _pumpProfile(tester);
 
-        await tester.tap(find.byIcon(Icons.settings_outlined));
-        await tester.pumpAndSettle();
-
-        expect(find.text(_l10n.settings), findsOneWidget);
-
-        // Theme switcher shows sun / moon / computer icons next to the labels.
-        expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
-        expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
-        expect(find.byIcon(Icons.computer_outlined), findsOneWidget);
-
-        await tester.tap(find.text('TJ'));
+        await tester.tap(find.text('Тоҷикӣ'));
         await tester.pumpAndSettle();
         expect(container.read(localeProvider).languageCode, 'tg');
 
-        await tester.tap(find.text('RU'));
+        await tester.tap(find.text('Русский'));
         await tester.pumpAndSettle();
 
         await tester.tap(find.text(_l10n.themeDark));
         await tester.pumpAndSettle();
         expect(container.read(themeModeProvider), ThemeMode.dark);
 
-        // About app row has version without chevron.
-        expect(find.text('1.0.0'), findsOneWidget);
-
         // Support sheet opens.
-        await tester.tap(find.text(_l10n.profileSupport));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileSupport);
         expect(find.text(_l10n.authNeedHelp), findsOneWidget);
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
 
         // Change email validation + submission.
-        await tester.tap(find.text(_l10n.profileChangeEmail));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileChangeEmail);
         await tester.enterText(find.byType(TextFormField), 'bad-email');
         await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
@@ -839,8 +817,7 @@ void main() {
         expect(find.text(_l10n.changeEmailSuccess), findsOneWidget);
 
         // Change password validation + submission.
-        await tester.tap(find.text(_l10n.profileChangePassword));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileChangePassword);
         final fields = find.byType(TextFormField);
         await tester.enterText(fields.at(0), 'old-pass');
         await tester.enterText(fields.at(1), 'new-password-8');
@@ -852,17 +829,7 @@ void main() {
         expect(find.text(_l10n.changePasswordSuccess), findsOneWidget);
 
         // Logout asks confirmation.
-        await tester.scrollUntilVisible(
-          find.text(_l10n.logout),
-          300,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.ensureVisible(find.text(_l10n.logout));
-        await tester.tap(find.text(_l10n.logout));
-        await tester.pumpAndSettle();
-        expect(find.text(_l10n.logoutConfirm), findsOneWidget);
-        await tester.tap(find.widgetWithText(AppButton, _l10n.logout).last);
-        await tester.pumpAndSettle();
+        await _logout(tester);
         expect(auth.logouts, 1);
       },
     );
@@ -884,11 +851,7 @@ void main() {
         );
         await _pumpProfile(tester, repository: repo);
 
-        await tester.tap(find.byIcon(Icons.settings_outlined));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.text(_l10n.profileChangeEmail));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileChangeEmail);
         await tester.enterText(find.byType(TextFormField), 'taken@nizom.tj');
         await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
@@ -899,8 +862,7 @@ void main() {
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text(_l10n.profileChangePassword));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileChangePassword);
         final fields = find.byType(TextFormField);
         await tester.enterText(fields.at(0), 'wrong-old');
         await tester.enterText(fields.at(1), 'new-password-8');
@@ -925,10 +887,7 @@ void main() {
         );
         await _pumpProfile(tester, repository: repo);
 
-        await tester.tap(find.byIcon(Icons.settings_outlined));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(_l10n.profileChangeEmail));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileChangeEmail);
 
         VoidCallback? onSave() => tester
             .widget<AppButton>(find.widgetWithText(AppButton, _l10n.forgotSave))
@@ -966,10 +925,7 @@ void main() {
       (tester) async {
         await _pumpProfile(tester);
 
-        await tester.tap(find.byIcon(Icons.settings_outlined));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(_l10n.profileChangePassword));
-        await tester.pumpAndSettle();
+        await _tapRow(tester, _l10n.profileChangePassword);
 
         VoidCallback? onSave() => tester
             .widget<AppButton>(find.widgetWithText(AppButton, _l10n.forgotSave))
@@ -1015,18 +971,20 @@ void main() {
         expect(container.read(selectedCenterIdProvider), 2);
         expect(find.text('Nizom Khujand'), findsWidgets);
 
-        await tester.tap(find.byIcon(Icons.settings_outlined));
-        await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          find.text(_l10n.logout),
-          300,
-          scrollable: find.byType(Scrollable).first,
+        // The picked center ends at the chevron of its row, not in the middle of it.
+        final row = find.ancestor(
+          of: find.text(_l10n.fieldCenter),
+          matching: find.byType(ProfileRowTile),
         );
-        await tester.ensureVisible(find.text(_l10n.logout));
-        await tester.tap(find.text(_l10n.logout));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(AppButton, _l10n.logout).last);
-        await tester.pumpAndSettle();
+        final value = tester.getRect(
+          find.descendant(of: row, matching: find.text('Nizom Khujand')),
+        );
+        final chevron = tester.getRect(
+          find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)),
+        );
+        expect(chevron.left - value.right, lessThanOrEqualTo(AppSpacing.s2));
+
+        await _logout(tester);
 
         expect(auth.logouts, 1);
         expect(container.read(selectedCenterIdProvider), isNull);
@@ -1034,7 +992,7 @@ void main() {
     );
 
     testWidgets(
-      'Admin and User roles show PersonalInfoCard without duplicate header info and use gender-agreed muted placeholders',
+      'Admin and User open Personal details in a sheet, with gender-agreed muted placeholders',
       (tester) async {
         await _pumpProfile(
           tester,
@@ -1043,14 +1001,17 @@ void main() {
           ),
         );
 
-        expect(find.text(_l10n.profilePersonalInfoTitle), findsOneWidget);
-        // Name & phone shown once (only in header, not repeated in personal info card).
+        await _tapRow(tester, _l10n.profilePersonalInfoTitle);
+        // The name is in the card only, the phone in the sheet only.
         expect(find.text('Каримов Фарход'), findsOneWidget);
         expect(find.text('+992 90 555 11 22'), findsOneWidget);
         expect(find.byType(GenderBadge), findsOneWidget);
         expect(find.text(_l10n.genderMale), findsOneWidget);
         // Active status badge hidden when active (only exceptions show badges).
         expect(find.text(_l10n.groupStatusActive), findsNothing);
+
+        await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
 
         // User role without gender hides Gender row and uses gender-agreed placeholders:
         // birthday -> "Не указана"; email & address -> "Не указан".
@@ -1060,6 +1021,7 @@ void main() {
             onMe: () async => _sampleUserRoleProfile,
           ),
         );
+        await _tapRow(tester, _l10n.profilePersonalInfoTitle);
         expect(find.text(_l10n.fieldGender), findsNothing);
         expect(find.byType(GenderBadge), findsNothing);
         expect(find.text(_l10n.notSpecifiedFeminine), findsOneWidget);
@@ -1069,7 +1031,7 @@ void main() {
     );
 
     testWidgets(
-      'Mentor shows KpiGrid, 3 salary months -> /my-salary, groups with plural, past-only lessons, formatted activities, schedule link -> full weekdays, GenderBadge',
+      'Mentor gets no blocks that repeat other tabs, only rows for the schedule and the details',
       (tester) async {
         await _pumpProfile(
           tester,
@@ -1078,254 +1040,23 @@ void main() {
           ),
         );
 
-        expect(find.byType(KpiGrid), findsOneWidget);
-        expect(find.text('42'), findsOneWidget);
+        expect(find.byType(KpiGrid), findsNothing);
+        expect(find.textContaining('Октябрь 2026'), findsNothing);
+        expect(find.text(_l10n.mentorMyGroups), findsNothing);
+        expect(find.text(_l10n.mentorRecentLessons), findsNothing);
+        expect(find.text(_l10n.mentorActivitiesTitle), findsNothing);
+        expect(find.text(_l10n.profileCabinet), findsNothing);
 
-        // Salary preview shows 3 months formatted as "Месяц YYYY", hides 4th month (July).
-        expect(find.textContaining('Октябрь 2026'), findsOneWidget);
-        expect(find.textContaining('Сентябрь 2026'), findsOneWidget);
-        expect(find.textContaining('Август 2026'), findsOneWidget);
-        expect(find.textContaining('Июль 2026'), findsNothing);
-
-        // Open All -> /my-salary while salary card is in view.
-        await tester.tap(find.text(_l10n.showAll).first);
-        await tester.pumpAndSettle();
-
-        expect(find.byType(MentorSalaryScreen), findsOneWidget);
-        expect(find.textContaining('Июль 2026'), findsOneWidget);
-
-        await tester.tap(find.byType(BackButton));
-        await tester.pumpAndSettle();
-
-        // Groups show plural count and badge only on completed group, not active.
-        final scrollable = find.byType(Scrollable).first;
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorMyGroups),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.textContaining('15 студентов'), findsOneWidget);
-        expect(find.textContaining('1 студент'), findsOneWidget);
-        expect(find.text(_l10n.groupStatusActive), findsNothing);
-        expect(find.text(_l10n.groupStatusCompleted), findsOneWidget);
-
-        // Recent lessons filter out future dates (P0-4).
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorRecentLessons),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.text('Riverpod State Management'), findsOneWidget);
-        expect(find.text('Future Lesson Must Not Appear'), findsNothing);
-
-        // Activities group by day ("Сегодня") and sanitize somoni -> TJS and strip IDs (P0-3, P1-3).
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorActivitiesTitle),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.text(_l10n.dateToday), findsOneWidget);
-        expect(find.textContaining('Бонус 500 TJS'), findsOneWidget);
-        expect(find.textContaining('сомони'), findsNothing);
-        expect(find.textContaining('ID: 42'), findsNothing);
-
-        // Female GenderBadge in personal info block.
-        await tester.scrollUntilVisible(
-          find.byType(GenderBadge),
-          300,
-          scrollable: scrollable,
-        );
+        await _tapRow(tester, _l10n.profilePersonalInfoTitle);
+        expect(find.byType(GenderBadge), findsOneWidget);
         expect(find.text(_l10n.genderFemale), findsOneWidget);
-
-        // Navigate to MentorWeeklySchedule and verify full weekday headings ("Понедельник").
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorWeeklySchedule),
-          300,
-          scrollable: scrollable,
-        );
-        // Bring the row to the middle: at the very top it sits under the fixed profile header.
-        await Scrollable.ensureVisible(
-          tester.element(find.text(_l10n.mentorWeeklySchedule)),
-          alignment: 0.5,
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(_l10n.mentorWeeklySchedule));
+        await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
 
+        await _tapRow(tester, _l10n.mentorWeeklySchedule);
         expect(find.byType(MentorScheduleScreen), findsOneWidget);
         expect(find.text(_l10n.dayMonday), findsOneWidget);
         expect(find.text('14:00–16:00 · Кабинет 204'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'Mentor recent lesson without a topic uses the group as its title instead of a cut "no topic" placeholder',
-      (tester) async {
-        final repo = _FakeUserRepository(
-          onMe: () async => _sampleMentorProfile,
-          onMentorDashboard: () async => MentorDashboard(
-            stats: const MentorDashboardStats(
-              totalStudents: 10,
-              activeGroups: 1,
-              completedLessons: 5,
-              averageRating: 4.5,
-            ),
-            recentLessons: [
-              MentorDashboardLesson(
-                lessonId: 1,
-                groupId: 10,
-                groupName: 'Математика 9 класс',
-                lessonDate: DateTime(2026, 10, 14),
-                topic: null,
-                presentCount: 0,
-                absentCount: 0,
-              ),
-            ],
-          ),
-        );
-
-        await _pumpProfile(tester, repository: repo, size: _tallScreen);
-
-        expect(find.text(_l10n.mentorNoTopic), findsNothing);
-        expect(find.text('Математика 9 класс'), findsOneWidget);
-        expect(find.text('14.10.2026'), findsOneWidget);
-        expect(find.text(_l10n.mentorAttendanceNotMarked), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'Mentor hides raw ID=276/service-code and money activities, collapses duplicates, caps at 3, and skips the rating tile when null',
-      (tester) async {
-        final today = parseDate(dushanbeToday())!;
-        final yesterday = today.subtract(const Duration(days: 1));
-        final repo = _FakeUserRepository(
-          onMe: () async => _sampleMentorProfile,
-          onMentorDashboard: () async => MentorDashboard(
-            stats: const MentorDashboardStats(
-              totalStudents: 10,
-              activeGroups: 1,
-              completedLessons: 5,
-              averageRating: null,
-            ),
-            recentActivities: [
-              MentorActivityItem(
-                id: 9,
-                type: 'group_charge_failed_insufficient',
-                title:
-                    'Не удалось списать оплату за группу: недостаточно средств',
-                createdAt: today,
-              ),
-              MentorActivityItem(id: 1, title: 'Урок ID=276', createdAt: today),
-              MentorActivityItem(
-                id: 2,
-                title: 'LessonCreated',
-                createdAt: today,
-              ),
-              MentorActivityItem(
-                id: 3,
-                title: 'status=active',
-                createdAt: today,
-              ),
-              MentorActivityItem(
-                id: 4,
-                title: 'Проведён урок в группе Flutter #1',
-                description: 'Занятия (ID=276)',
-                createdAt: today,
-              ),
-              MentorActivityItem(
-                id: 5,
-                title: 'Проведён урок в группе Flutter #1',
-                description: 'Занятия (ID=276)',
-                createdAt: today,
-              ),
-              MentorActivityItem(
-                id: 6,
-                title: 'Оплата (ID=276) · 500 сомони',
-                createdAt: today,
-              ),
-              MentorActivityItem(
-                id: 7,
-                title: 'Обновлено расписание группы Dart Base',
-                createdAt: yesterday,
-              ),
-              MentorActivityItem(
-                id: 8,
-                title: 'Четвёртая строка не должна показаться',
-                createdAt: yesterday,
-              ),
-            ],
-          ),
-        );
-
-        // Tall window: the whole profile is built, so no row hides below the scroll cache.
-        await _pumpProfile(tester, repository: repo, size: _tallScreen);
-
-        // A missing rating is not drawn at all (no "Not specified" tile).
-        expect(find.text(_l10n.mentorAverageRating), findsNothing);
-        expect(find.text(_l10n.notSpecifiedMasculine), findsNothing);
-
-        final scrollable = find.byType(Scrollable).first;
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorActivitiesTitle),
-          300,
-          scrollable: scrollable,
-        );
-
-        expect(find.textContaining('ID=276'), findsNothing);
-        expect(find.textContaining('недостаточно средств'), findsNothing);
-        expect(find.text('LessonCreated'), findsNothing);
-        expect(find.text('status=active'), findsNothing);
-        expect(find.text('Проведён урок в группе Flutter #1'), findsOneWidget);
-        expect(find.text('Оплата · 500 TJS'), findsOneWidget);
-        expect(find.text(_l10n.dateToday), findsOneWidget);
-        expect(find.text(_l10n.dateYesterday), findsOneWidget);
-        expect(
-          find.text('Обновлено расписание группы Dart Base'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('Четвёртая строка не должна показаться'),
-          findsNothing,
-        );
-      },
-    );
-
-    testWidgets(
-      'Mentor hides activity card completely when all backend activities are raw IDs/codes',
-      (tester) async {
-        final repo = _FakeUserRepository(
-          onMe: () async => _sampleMentorProfile,
-          onMentorDashboard: () async => MentorDashboard(
-            stats: const MentorDashboardStats(
-              totalStudents: 10,
-              activeGroups: 1,
-              completedLessons: 5,
-              averageRating: 4.5,
-            ),
-            recentActivities: [
-              MentorActivityItem(
-                id: 1,
-                title: 'ID=276',
-                createdAt: parseDate(dushanbeToday()),
-              ),
-              MentorActivityItem(
-                id: 2,
-                title: 'LessonCreated',
-                createdAt: parseDate(dushanbeToday()),
-              ),
-            ],
-          ),
-        );
-
-        await _pumpProfile(tester, repository: repo);
-
-        final scrollable = find.byType(Scrollable).first;
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorWeeklySchedule),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.text(_l10n.mentorActivitiesTitle), findsNothing);
       },
     );
 
@@ -1334,7 +1065,6 @@ void main() {
       (tester) async {
         await _pumpProfile(tester, size: _tallScreen);
 
-        expect(find.byType(KpiGrid), findsOneWidget);
         expect(
           find.text(_l10n.studentStudyingSinceDate('01.09.2025')),
           findsOneWidget,
@@ -1347,6 +1077,9 @@ void main() {
           ),
           findsNothing,
         );
+
+        await _openCabinet(tester);
+        expect(find.byType(KpiGrid), findsOneWidget);
 
         // Wallet is its own filled card (not a plain AppCard) with the balance and the debt.
         expect(find.byType(StudentWalletCard), findsOneWidget);
@@ -1404,7 +1137,7 @@ void main() {
         expect(find.text(_l10n.authUsername), findsNothing);
         expect(find.text('alisher_52'), findsNothing);
         expect(find.text(_l10n.studentRegistered), findsNothing);
-        expect(find.text('Бобоев Алишер'), findsOneWidget);
+        expect(find.text('Бобоев Алишер'), findsNothing);
         expect(find.text('+992 93 111 22 33'), findsOneWidget);
         expect(find.byType(GenderBadge), findsOneWidget);
 
@@ -1446,6 +1179,7 @@ void main() {
         );
 
         await _pumpProfile(tester, repository: repo);
+        await _openCabinet(tester);
 
         // KPI tiles without a value (no lessons yet, no grade) are not drawn.
         final kpiGrid = find.byType(KpiGrid);
@@ -1536,6 +1270,7 @@ void main() {
               throw const ApiException(kind: ApiErrorKind.noConnection),
         );
         await _pumpProfile(tester, repository: errorRepo);
+        await _openCabinet(tester);
 
         expect(find.byType(BlockErrorCard), findsOneWidget);
         expect(find.text(_l10n.studentToPay), findsNothing);
@@ -1548,6 +1283,7 @@ void main() {
           ),
         );
         await _pumpProfile(tester, repository: forbiddenRepo);
+        await _openCabinet(tester);
 
         final kpiGrid = find.byType(KpiGrid);
         expect(kpiGrid, findsOneWidget);

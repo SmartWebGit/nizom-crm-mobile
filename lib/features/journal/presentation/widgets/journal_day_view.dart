@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 
 import 'journal_entry_sheet.dart';
+import 'journal_future_card.dart';
 import 'journal_student_row.dart';
 import 'journal_student_sheet.dart';
 import 'journal_summary.dart';
@@ -79,21 +80,18 @@ class JournalDayView extends ConsumerWidget {
     final editable = isJournalEditable(ref, day);
     final mode = ref.watch(journalRowModeProvider(groupId));
 
+    final type = draft.lessonType ?? day.type;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (day.isInFuture) ...[
+          const JournalFutureCard(),
+          const SizedBox(height: AppSpacing.s2),
+        ],
         JournalTopicTile(groupId: groupId, day: day),
         const SizedBox(height: AppSpacing.s2),
         JournalSummary(groupId: groupId, day: day),
-        if (day.isInFuture) ...[
-          const SizedBox(height: AppSpacing.s2),
-          Text(
-            context.l10n.journalFutureLesson,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
         const SizedBox(height: AppSpacing.s3),
         if (day.students.isEmpty)
           BlockEmptyCard(
@@ -114,6 +112,12 @@ class JournalDayView extends ConsumerWidget {
                   : null,
               hasComment: draft.commentOf(student) != null,
               mode: mode,
+              maxGrade: type.maxGrade.toInt(),
+              future: day.isInFuture,
+              onGradeChanged: editable && student.entryId != null
+                  ? (grade) =>
+                        notifier.setEntryDetails(student.entryId!, grade: grade)
+                  : null,
               onGradeTap: _studentTap(
                 context,
                 editable: editable,

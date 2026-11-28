@@ -1,62 +1,121 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 
 /// What a [JournalGridLabelCell] is.
 enum JournalGridLabelKind {
-  /// A student's name, left aligned, up to two lines.
+  /// A student: the avatar, the first word of the name bold and the rest muted under it.
   name,
 
-  /// A number (the month's total of a student), centered.
+  /// A number (the month's total of a student), centered on the tinted total column.
   total,
 
-  /// A column caption above the numbers, centered and muted.
+  /// A column caption in capitals, muted.
   caption,
 }
 
-/// A text cell of the month table: a name, a total or a column caption.
+/// A text cell of the month table: a student, a total or a column caption.
 class JournalGridLabelCell extends StatelessWidget {
   const JournalGridLabelCell({
     super.key,
     required this.text,
     required this.width,
     required this.kind,
+    this.studentId = 0,
+    this.alert = false,
   });
 
   final String text;
   final double width;
   final JournalGridLabelKind kind;
 
+  /// Picks the color of the avatar. Never shown.
+  final int studentId;
+
+  /// The number in red (a low attendance).
+  final bool alert;
+
+  static const double _avatar = 24;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = context.appColors;
 
-    final style = switch (kind) {
-      JournalGridLabelKind.name => theme.textTheme.titleSmall,
-      JournalGridLabelKind.total => theme.textTheme.bodyLarge?.copyWith(
-        fontWeight: FontWeight.w700,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      JournalGridLabelKind.caption => theme.textTheme.labelMedium?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    };
-    final left = kind == JournalGridLabelKind.name;
-
-    return SizedBox(
-      width: width,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1),
-        child: Align(
-          alignment: left ? Alignment.centerLeft : Alignment.center,
-          child: Text(
-            text,
-            maxLines: left ? 2 : 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: left ? TextAlign.start : TextAlign.center,
-            style: style,
+    switch (kind) {
+      case JournalGridLabelKind.name:
+        final words = text.trim().split(RegExp(r'\s+'));
+        final rest = words.skip(1).join(' ');
+        return SizedBox(
+          width: width,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
+            child: Semantics(
+              label: text,
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  InitialsAvatar(name: text, id: studentId, size: _avatar),
+                  const SizedBox(width: AppSpacing.s1h),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          words.first,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (rest.isNotEmpty)
+                          Text(
+                            rest,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
+      case JournalGridLabelKind.total:
+      case JournalGridLabelKind.caption:
+        final total = kind == JournalGridLabelKind.total;
+        return ColoredBox(
+          color: total ? colors.secondaryFill : Colors.transparent,
+          child: SizedBox(
+            width: width,
+            height: double.infinity,
+            child: Center(
+              child: Text(
+                total ? text : text.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: total
+                    ? theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: alert ? colors.errorText : scheme.onSurface,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )
+                    : theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        letterSpacing: 0,
+                      ),
+              ),
+            ),
+          ),
+        );
+    }
   }
 }
