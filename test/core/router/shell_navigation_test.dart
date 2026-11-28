@@ -189,6 +189,29 @@ void main() {
     expect(find.byType(GroupJournalScreen), findsOneWidget);
   });
 
+  testWidgets('a swipe across a section moves to the next one', (tester) async {
+    await _pumpApp(tester);
+
+    await tester.flingFrom(const Offset(300, 500), const Offset(-200, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(_selected(tester), _groups);
+
+    await tester.flingFrom(const Offset(100, 500), const Offset(200, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(_selected(tester), _today);
+  });
+
+  testWidgets('on a group a swipe does not switch sections', (tester) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, '${AppRoutes.groups}/1');
+
+    await tester.flingFrom(const Offset(300, 500), const Offset(-200, 0), 1000);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(_selected(tester), _today);
+  });
+
   testWidgets('notifications still cover the whole screen', (tester) async {
     final container = await _pumpApp(tester);
 

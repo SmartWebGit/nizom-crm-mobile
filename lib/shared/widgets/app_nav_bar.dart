@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -26,16 +27,20 @@ class AppNavItem {
 /// Bottom navigation of the tactile kit (DESIGN.md, "Нижнее меню"): a solid strip with a top
 /// border. Inactive sections are small grey tiles with an inner edge; the active one is wider
 /// (×1.7), sits on a soft-blue plate, its tile is blue, raised by 6 and carries the label. The
-/// arrows beside it say the sections can be swiped: a horizontal swipe on the bar moves to the
-/// next or previous one. Every change ticks. A tap on the active section calls [onReselected]
-/// (back to the start of the section).
-class AppNavBar extends StatelessWidget {
+/// arrows beside it say the sections can be swiped.
+///
+/// One plate glides between sections: on a tap it slides to the new one, and while a finger
+/// swipes the screen ([dragProgress] from `SectionSwipe`) it follows the finger. A horizontal swipe
+/// on the bar itself also moves to the next or previous section. Every change ticks. A tap on the
+/// active section calls [onReselected] (back to the start of the section).
+class AppNavBar extends StatefulWidget {
   const AppNavBar({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
     this.onReselected,
+    this.dragProgress,
   });
 
   final List<AppNavItem> items;
@@ -43,45 +48,93 @@ class AppNavBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final VoidCallback? onReselected;
 
+  /// How far a swipe on the screen has pulled the next (+) or previous (−) section, in sections.
+  final ValueListenable<double>? dragProgress;
+
   /// Height of the bar without the device's bottom inset.
   static const double height = 68;
 
   /// How much wider the active section is than the others.
-  static const double _activeGrow = 0.7;
+  static const double activeGrow = 0.7;
 
-  /// A swipe faster than this (dp/s) switches the section.
-  static const double _swipeVelocity = 250;
+  /// A swipe on the bar faster than this (dp/s) switches the section.
+  static const double swipeVelocity = 250;
+
+  @override
+  State<AppNavBar> createState() => _AppNavBarState();
+}
+
+class _AppNavBarState extends State<AppNavBar>
+    with SingleTickerProviderStateMixin {
+  /// Where the plate stands, in sections (1.5 = halfway between the second and the third).
+  late final AnimationController _position = AnimationController.unbounded(
+    vsync: this,
+    value: widget.selectedIndex.toDouble(),
+  );
+
+  @override
+  void didUpdateWidget(AppNavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      // From wherever the plate is now, so a finished swipe goes on without a jump.
+      _position.animateTo(
+        widget.selectedIndex.toDouble(),
+        duration: AppMotion.resolve(context, AppMotion.tab),
+        curve: AppMotion.curve,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _position.dispose();
+    super.dispose();
+  }
 
   void _select(int index) {
-    if (index == selectedIndex || index < 0 || index >= items.length) return;
+    if (index == widget.selectedIndex ||
+        index < 0 ||
+        index >= widget.items.length) {
+      return;
+    }
     AppHaptics.tick();
-    onSelected(index);
+    widget.onSelected(index);
   }
 
   void _tap(int index) {
-    if (index != selectedIndex) return _select(index);
+    if (index != widget.selectedIndex) return _select(index);
+    final onReselected = widget.onReselected;
     if (onReselected == null) return;
     AppHaptics.tick();
-    onReselected!();
+    onReselected();
+  }
+
+  void _swipe(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity.abs() < AppNavBar.swipeVelocity) return;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final forward = (velocity < 0) != rtl;
+    _select(widget.selectedIndex + (forward ? 1 : -1));
+  }
+
+  double get _visiblePosition {
+    final last = (widget.items.length - 1).toDouble();
+    final drag = widget.dragProgress?.value ?? 0;
+    return (_position.value + drag).clamp(0.0, last < 0 ? 0.0 : last);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final drag = widget.dragProgress;
 
     return Semantics(
       container: true,
       hint: context.l10n.navSwipeHint,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: (details) {
-          final velocity = details.primaryVelocity ?? 0;
-          if (velocity.abs() < _swipeVelocity) return;
-          final rtl = Directionality.of(context) == TextDirection.rtl;
-          final forward = (velocity < 0) != rtl;
-          _select(selectedIndex + (forward ? 1 : -1));
-        },
+        onHorizontalDragEnd: _swipe,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.card,
@@ -97,28 +150,12 @@ class AppNavBar extends StatelessWidget {
               bottomInset > 0 ? bottomInset : AppSpacing.s3,
             ),
             child: SizedBox(
-              height: height,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: selectedIndex.toDouble()),
-                duration: AppMotion.resolve(context, AppMotion.base),
-                curve: AppMotion.curve,
-                builder: (context, position, _) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        // Integer flex values from a smooth weight, so the plate glides.
-                        flex:
-                            (100 * (1 + _activeGrow * _closeness(i, position)))
-                                .round(),
-                        child: _NavSection(
-                          item: items[i],
-                          selected: i == selectedIndex,
-                          activeness: _closeness(i, position),
-                          onTap: () => _tap(i),
-                        ),
-                      ),
-                  ],
+              height: AppNavBar.height,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_position, ?drag]),
+                builder: (context, _) => LayoutBuilder(
+                  builder: (context, constraints) =>
+                      _sections(constraints.maxWidth, _visiblePosition),
                 ),
               ),
             ),
@@ -128,9 +165,77 @@ class AppNavBar extends StatelessWidget {
     );
   }
 
+  /// The sections laid out for the plate at [position]: the closer a section is to it, the wider.
+  Widget _sections(double width, double position) {
+    final items = widget.items;
+    final weights = [
+      for (var i = 0; i < items.length; i++)
+        1 + AppNavBar.activeGrow * _closeness(i, position),
+    ];
+    final total = weights.fold<double>(0, (sum, weight) => sum + weight);
+    final widths = [for (final weight in weights) width * weight / total];
+    final starts = <double>[];
+    var start = 0.0;
+    for (final sectionWidth in widths) {
+      starts.add(start);
+      start += sectionWidth;
+    }
+
+    // The plate spans the section under it, or part of two while it travels between them.
+    final lower = position.floor().clamp(0, items.length - 1);
+    final upper = (lower + 1).clamp(0, items.length - 1);
+    final travel = position - lower;
+    final plateStart = starts[lower] + (starts[upper] - starts[lower]) * travel;
+    final plateWidth = widths[lower] + (widths[upper] - widths[lower]) * travel;
+
+    return Stack(
+      children: [
+        PositionedDirectional(
+          start: plateStart,
+          width: plateWidth,
+          top: 0,
+          bottom: 0,
+          child: const _Plate(),
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              SizedBox(
+                width: widths[i],
+                child: _NavSection(
+                  item: items[i],
+                  selected: i == widget.selectedIndex,
+                  activeness: _closeness(i, position),
+                  onTap: () => _tap(i),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   /// 1 for the section under [position], falling to 0 one section away.
   static double _closeness(int index, double position) =>
       (1 - (index - position).abs()).clamp(0.0, 1.0);
+}
+
+/// The soft plate under the active section.
+class _Plate extends StatelessWidget {
+  const _Plate();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.appColors.primarySoft,
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(AppRadius.lg),
+        ),
+      ),
+    );
+  }
 }
 
 class _NavSection extends StatelessWidget {
@@ -144,7 +249,7 @@ class _NavSection extends StatelessWidget {
   final AppNavItem item;
   final bool selected;
 
-  /// 0 (inactive) … 1 (active), animated between sections.
+  /// 0 (inactive) … 1 (active), following the plate.
   final double activeness;
   final VoidCallback onTap;
 
@@ -153,12 +258,17 @@ class _NavSection extends StatelessWidget {
   static const double _lift = 6;
   static const double _innerEdge = 4;
 
+  /// How far (dp) the label rises into place as the section becomes active.
+  static const double _labelRise = 4;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
     final t = activeness;
-    final side = _tile + (_activeTile - _tile) * t;
+    // Size and lift pass their target a touch and settle, like a key that springs up.
+    final pop = AppMotion.popCurve.transform(t);
+    final side = _tile + (_activeTile - _tile) * pop;
     final face = Color.lerp(colors.track, colors.primaryFill, t)!;
     final edge = Color.lerp(colors.thumbEdge, colors.primaryEdge, t)!;
     final iconColor = Color.lerp(scheme.onSurfaceVariant, colors.onSuccess, t)!;
@@ -193,20 +303,6 @@ class _NavSection extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // The soft plate under the active section.
-            Positioned.fill(
-              child: Opacity(
-                opacity: t,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.primarySoft,
-                    borderRadius: const BorderRadius.vertical(
-                      bottom: Radius.circular(AppRadius.lg),
-                    ),
-                  ),
-                ),
-              ),
-            ),
             if (t > 0.5) ...[
               _Arrow(
                 icon: Icons.chevron_left_rounded,
@@ -227,7 +323,7 @@ class _NavSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Transform.translate(
-                      offset: Offset(0, -_lift * t),
+                      offset: Offset(0, -_lift * pop),
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -243,17 +339,20 @@ class _NavSection extends StatelessWidget {
                     ),
                     if (t > 0) ...[
                       SizedBox(height: 2 * t),
-                      Opacity(
-                        opacity: t,
-                        child: Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: scheme.onSurface,
-                                fontWeight: FontWeight.w700,
-                              ),
+                      Transform.translate(
+                        offset: Offset(0, _labelRise * (1 - t)),
+                        child: Opacity(
+                          opacity: t,
+                          child: Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: scheme.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
                         ),
                       ),
                     ],
