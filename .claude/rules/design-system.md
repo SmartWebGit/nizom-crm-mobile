@@ -25,6 +25,8 @@ paths:
 
 Белый текст и иконки только на `primaryFill`, `successFill`, `errorFill`, `neutral`. На `warningFill` текст и иконка тёмные (`appColors.onWarning`).
 
+Фрагмент из гайда команды (`nizom-docs/mobile`) с `Nz*`: переименуй по таблице `DESIGN.md`, «Гайд команды и наши имена». Что из гайда уже в коде: `ARCHITECTURE.md`, «Переход на гайд команды».
+
 ## Готовые виджеты (сначала ищи здесь)
 
 | Задача | Виджет |

@@ -43,6 +43,30 @@
 - Служебные поля (`id`, `*Id`, `uuid`, `typeKey`, `createdBy`, сырые даты и коды) на экран не выводятся никогда.
 - Один экран, одна главная кнопка. Главное действие под большим пальцем: закреплённая панель внизу или большая кнопка в карточке.
 
+## Гайд команды и наши имена
+
+Значения берём из `nizom-docs/mobile/flutter/tokens.dart`, имена остаются наши (`App*`). Переносишь фрагмент из гайда: замени имя по таблице.
+
+| В гайде | У нас |
+|---|---|
+| `context.nz` | `context.appColors` и `Theme.of(context).colorScheme` |
+| `bg`, `card`, `border`, `text`, `muted` | `colorScheme.surface`, `surfaceContainer`, `outlineVariant`, `onSurface`, `onSurfaceVariant` |
+| `selected`, `selectedBorder` | `primarySoft`, `selectedBorder` |
+| `primary`, `success`, `warning`, `danger` (+ `Edge`) | `primaryFill`, `successFill`, `warningFill`, `errorFill` (+ `Edge`) |
+| `neutral`, `neutralEdge` | `secondaryFill`, `secondaryEdge` |
+| `excused`, `excusedEdge` | `neutral`, `neutralEdge` |
+| `…Soft`, `…SoftFg` (`danger` в гайде) | `…Soft`, `…Text` (у нас `error`) |
+| `NzRadius.chip / key / row / button / sheet` | `AppRadius.sm / key / md / lg / sheet` |
+| `NzRib.rowBorder / row / button` | `AppSizes.border / edgeTile / edge` |
+| `NzSpace.*`, `NzText.*`, `NzMotion.*`, `NzHaptics.*` | `AppSpacing`, `textTheme`, `AppMotion`, `AppHaptics` |
+
+Осознанные отличия от гайда:
+
+- шрифт Onest вместо Manrope («Типографика»);
+- лицо и ребро «успех» `#15803D` / `#0F6A32` вместо `#16A34A` / `#0F7A35`: белый текст на цвете гайда 3.3:1, нужно 4.5.
+
+Ещё расходится, решение не принято (пока оставляем наше): радиус карточки 16 (гайд 14), строка 48 / 64 (гайд 52), тёмная тема: `selectedBorder` `#3B5A9A` (`#3D63B8`), `errorSoft` `#3A1A1F` (`#3B1A20`), `errorText` `#F87171` (`#FCA5A5`), `infoText` `#93C5FD` (`#8DB0FF`); светлая: `errorText` `#B91C1C` (`#A51B1B`).
+
 ## Токены
 
 ### Цвета (`app_colors.dart`, `app_theme.dart`)
