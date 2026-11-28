@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -23,7 +24,11 @@ const _items = [
   ),
 ];
 
-Widget _host({required int selected, required ValueChanged<int> onSelected}) {
+Widget _host({
+  required int selected,
+  required ValueChanged<int> onSelected,
+  ValueListenable<double>? dragProgress,
+}) {
   return MaterialApp(
     theme: AppTheme.light,
     locale: const Locale('ru'),
@@ -34,6 +39,7 @@ Widget _host({required int selected, required ValueChanged<int> onSelected}) {
       bottomNavigationBar: AppNavBar(
         selectedIndex: selected,
         onSelected: onSelected,
+        dragProgress: dragProgress,
         items: _items,
       ),
     ),
@@ -75,5 +81,40 @@ void main() {
     await tester.fling(find.byType(AppNavBar), const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
     expect(selected, 1);
+  });
+
+  testWidgets('the plate follows a swipe on the screen', (tester) async {
+    final drag = ValueNotifier<double>(0);
+    addTearDown(drag.dispose);
+    await tester.pumpWidget(
+      _host(selected: 0, onSelected: (_) {}, dragProgress: drag),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Группы'), findsNothing);
+
+    // Halfway to "Groups": its label is already showing, the current one too.
+    drag.value = 0.5;
+    await tester.pump();
+    expect(find.text('Группы'), findsOneWidget);
+    expect(find.text('Сегодня'), findsOneWidget);
+
+    drag.value = 0;
+    await tester.pump();
+    expect(find.text('Группы'), findsNothing);
+  });
+
+  testWidgets('a new selection glides there instead of jumping', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(selected: 0, onSelected: (_) {}));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(_host(selected: 2, onSelected: (_) {}));
+    await tester.pump(const Duration(milliseconds: 100));
+    // On its way the plate passes "Groups" in the middle.
+    expect(find.text('Группы'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.text('Профиль'), findsOneWidget);
+    expect(find.text('Группы'), findsNothing);
   });
 }
