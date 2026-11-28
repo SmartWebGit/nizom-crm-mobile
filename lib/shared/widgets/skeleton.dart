@@ -65,6 +65,7 @@ class SkeletonBox extends StatelessWidget {
     this.radius = AppRadius.md,
   });
 
+  /// `null`: as wide as the parent allows (nothing where the width is unlimited, as in a `Row`).
   final double? width;
   final double height;
   final double radius;
@@ -76,7 +77,14 @@ class SkeletonBox extends StatelessWidget {
         color: context.appColors.skeleton,
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: SizedBox(width: width, height: height),
+      child: SizedBox(
+        width: width,
+        height: height,
+        // Without it a block in a centred `Column` is 0 wide, so the loading state is blank.
+        child: width == null
+            ? const LimitedBox(maxWidth: 0, child: SizedBox.expand())
+            : null,
+      ),
     );
 
     if (_SkeletonGroupScope.isInside(context)) {

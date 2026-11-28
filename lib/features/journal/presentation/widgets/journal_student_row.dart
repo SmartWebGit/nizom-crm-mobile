@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
@@ -32,6 +34,9 @@ class JournalStudentRow extends StatelessWidget {
     required this.onGradeTap,
     this.hasComment = false,
     this.mode = JournalRowMode.attendance,
+    this.maxGrade = 10,
+    this.onGradeChanged,
+    this.future = false,
   });
 
   final JournalStudentEntry student;
@@ -48,6 +53,17 @@ class JournalStudentRow extends StatelessWidget {
 
   /// What the right side shows: the attendance keys or the grade.
   final JournalRowMode mode;
+
+  /// The top of the scale of this lesson: 10, or 100 at an exam.
+  final int maxGrade;
+
+  /// Typed or stepped in the grades mode; `null`: the grade is only shown.
+  final ValueChanged<double>? onGradeChanged;
+
+  /// A lesson still to come: the keys are dimmed.
+  final bool future;
+
+  static const double _dimmed = 0.4;
 
   static String _number(num value) =>
       value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
@@ -73,9 +89,15 @@ class JournalStudentRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.s2),
           if (student.hasEntry && mode == JournalRowMode.grades)
-            GradeTile(grade: grade, bonus: bonus, onTap: onGradeTap)
+            _GradeSide(row: this)
           else if (student.hasEntry)
-            StatusKeyRow(value: status, onChanged: onAttendanceChanged)
+            Opacity(
+              opacity: future ? _dimmed : 1,
+              child: StatusKeyRow(
+                value: status,
+                onChanged: onAttendanceChanged,
+              ),
+            )
           else
             Text(
               context.l10n.journalNoEntry,
@@ -85,6 +107,77 @@ class JournalStudentRow extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Right part of the row in the grades mode: the stepper for a student who is at the lesson, else
+/// why there is no grade. A reader sees the grade as a tile.
+class _GradeSide extends StatelessWidget {
+  const _GradeSide({required this.row});
+
+  final JournalStudentRow row;
+
+  /// Room for two short lines of the reason.
+  static const double _reasonWidth = 140;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final attendance = row.attendance;
+    final change = row.onGradeChanged;
+
+    final String? reason = row.future
+        ? l10n.journalGradeFutureShort
+        : change == null
+        ? null
+        : switch (attendance) {
+            null => l10n.journalGradeNeedsAttendance,
+            AttendanceStatus.absent => l10n.journalGradeAbsentShort,
+            AttendanceStatus.present ||
+            AttendanceStatus.late ||
+            AttendanceStatus.excused => null,
+          };
+
+    if (reason != null) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: _reasonWidth,
+          minHeight: GradeStepper.height,
+        ),
+        child: Align(
+          alignment: Alignment.centerRight,
+          widthFactor: 1,
+          child: Text(
+            reason,
+            textAlign: TextAlign.end,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (change == null) {
+      return GradeTile(
+        grade: row.grade,
+        bonus: row.bonus,
+        onTap: row.onGradeTap,
+      );
+    }
+
+    return GradeStepper(
+      value: row.grade,
+      max: row.maxGrade,
+      step: row.maxGrade > 10 ? 5 : 1,
+      onChanged: change,
+      onRejected: () =>
+          context.showWarningToast(l10n.journalGradeOutOfRange(row.maxGrade)),
+      semanticLabel: l10n.journalGradeInput(row.student.studentName),
+      decreaseLabel: l10n.stepperDecrease,
+      increaseLabel: l10n.stepperIncrease,
     );
   }
 }
@@ -147,7 +240,7 @@ class _NameAndStatus extends StatelessWidget {
                 status == null ? l10n.journalNotMarked : status.label(l10n),
                 style: theme.textTheme.bodySmall?.copyWith(color: statusColor),
               ),
-              if (grade != null)
+              if (grade != null && row.mode == JournalRowMode.attendance)
                 StatusBadge(
                   label: bonus != null && bonus > 0
                       ? '${JournalStudentRow._number(grade)} +${JournalStudentRow._number(bonus)}'

@@ -10,12 +10,13 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_memb
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_status_badge.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
-/// The group (DESIGN.md, "Группа"): back and the status badge on top; the name with "course · room
-/// · students" and the schedule; the course card (progress, upcoming lessons, the journal button);
-/// the folder tabs "Students / Rating / Left". Opened above the tab bar.
+/// The group (DESIGN.md, "Группа"): the back tile and the status badge on top; the name with
+/// "course · room · students"; the course card (progress, upcoming lessons, the journal button);
+/// the folder tabs "Students / Rating / Left". Opened inside the shell, under the bottom bar.
 class GroupDetailScreen extends ConsumerWidget {
   const GroupDetailScreen({super.key, required this.groupId});
 
@@ -37,6 +38,8 @@ class GroupDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
+        leadingWidth: AppBackButton.width,
         actions: [
           if (status != null)
             Padding(

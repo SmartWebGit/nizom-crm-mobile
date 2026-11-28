@@ -20,8 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
-/// Signed-in student's self-profile blocks on `/profile`, ordered strictly per
-/// `docs/design/profile-review.md`:
+/// Signed-in student's self-profile blocks on `/profile`:
 /// KPI 2x2 -> Wallet & payments summary -> My groups (current + collapsed past) ->
 /// Mentor comments (secondary: 3 + All, hidden when empty) -> Profile & guardians.
 class StudentSelfProfileSection extends ConsumerStatefulWidget {

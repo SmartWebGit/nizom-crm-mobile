@@ -14,6 +14,6 @@ class GroupStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = status;
     if (value == null) return const SizedBox.shrink();
-    return StatusBadge(label: value.label(context.l10n), tone: value.tone);
+    return StatusBadge(label: value.groupLabel(context.l10n), tone: value.tone);
   }
 }

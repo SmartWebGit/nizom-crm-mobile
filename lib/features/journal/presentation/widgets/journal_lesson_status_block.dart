@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/lesson_status.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
@@ -11,6 +12,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+
+import 'journal_icon_square.dart';
 
 /// "Lesson status" in the lesson sheet: "Not held · set by itself when you mark the first student",
 /// "Held", or "Ahead" for a lesson still to come; and "Mark by hand" / "Unmark" when the person may
@@ -57,6 +60,9 @@ class _JournalLessonStatusBlockState
     final day = widget.day;
     final held = day.status == LessonStatus.held;
     final canToggle = canSetJournalHeld(ref, day);
+    final colors = context.appColors;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     final String title;
     final String? subtitle;
@@ -77,26 +83,48 @@ class _JournalLessonStatusBlockState
 
     return AppLabeledField(
       label: l10n.journalLessonStatusTitle,
-      child: AppTile(
-        title: title,
-        subtitle: subtitle,
+      child: AppTile.custom(
         state: state,
-        leading: Icon(
-          held ? Icons.check_circle_rounded : Icons.schedule_rounded,
-          color: held
-              ? context.appColors.successText
-              : Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        trailing: canToggle
-            ? AppButton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                JournalIconSquare(
+                  icon: held ? Icons.check_rounded : Icons.schedule_rounded,
+                  background: held ? colors.successFill : colors.disabledFill,
+                  foreground: held ? colors.onSuccess : scheme.onSurface,
+                ),
+                const SizedBox(width: AppSpacing.s2h),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: textTheme.titleSmall),
+                      if (subtitle != null)
+                        Text(
+                          subtitle,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (canToggle) ...[
+              const SizedBox(height: AppSpacing.s2),
+              AppButton(
                 label: held ? l10n.journalUnsetHeld : l10n.journalSetHeldByHand,
                 variant: AppButtonVariant.outline,
-                size: AppButtonSize.small,
-                expanded: false,
+                size: AppButtonSize.medium,
                 loading: _busy,
                 onPressed: _busy ? null : _toggle,
-              )
-            : null,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

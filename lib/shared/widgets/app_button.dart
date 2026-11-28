@@ -15,6 +15,9 @@ enum AppButtonVariant {
   /// Green: a positive bulk action ("The rest were present").
   success,
 
+  /// Amber with dark text: confirms a change that throws something away (a warning dialog).
+  warning,
+
   /// Red: an irreversible action, usually inside a confirmation dialog.
   danger,
 
@@ -110,6 +113,12 @@ class AppButton extends StatelessWidget {
               colors.successEdge,
               null,
               colors.onSuccess,
+            ),
+            AppButtonVariant.warning => (
+              colors.warningFill,
+              colors.warningEdge,
+              null,
+              colors.onWarning,
             ),
             AppButtonVariant.danger => (
               colors.errorFill,

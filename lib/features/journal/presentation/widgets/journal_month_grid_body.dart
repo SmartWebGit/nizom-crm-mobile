@@ -6,11 +6,13 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 
 import 'journal_grid_legend.dart';
 import 'journal_grid_table.dart';
+import 'journal_month_controls.dart';
 import 'journal_month_skeleton.dart';
 
 /// One month of the journal: loads it and shows loading (skeleton), a failure with "Retry", "no
@@ -54,12 +56,15 @@ class JournalMonthGridBody extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            JournalMonthControls(groupId: groupId),
+            const SizedBox(height: AppSpacing.s2),
             JournalGridLegend(
+              layer: ref.watch(journalMonthLayerProvider(groupId)),
               hasExam: data.lessons.any(
                 (lesson) => lesson.type == LessonType.exam,
               ),
             ),
-            const SizedBox(height: AppSpacing.s3),
+            const SizedBox(height: AppSpacing.s2),
             JournalGridTable(
               key: ValueKey(month),
               groupId: groupId,

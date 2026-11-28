@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
-/// "Выйти" at the bottom of the settings (DESIGN.md, "Профиль"): the white danger-outline button
+/// "Sign out" at the bottom of the profile (DESIGN.md, "Профиль"): the white danger-outline button
 /// of the kit, full width. The caller asks for confirmation.
-class ProfileLogoutCard extends StatelessWidget {
-  const ProfileLogoutCard({super.key, required this.onLogout});
+class ProfileLogoutButton extends StatelessWidget {
+  const ProfileLogoutButton({super.key, required this.onLogout});
 
   final VoidCallback onLogout;
 

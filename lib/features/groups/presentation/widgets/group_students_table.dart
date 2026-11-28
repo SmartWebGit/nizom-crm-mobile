@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -10,16 +14,17 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_st
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
+import 'group_attendance_text.dart';
 import 'group_member_row.dart';
 import 'group_table_header.dart';
 import 'group_table_skeleton.dart';
 
-/// The "Students" tab of the group (DESIGN.md, "Группа"): STUDENT / ATTEND. / GRADE, a row per
-/// student with the avatar, "in the group since …", this month's attendance in percent and the
-/// average grade as a badge. The numbers come from the journal's month table; a student with
-/// nothing marked yet shows a dash.
+/// The "Students" tab of the group (DESIGN.md, "Группа"): a row card per student with "in the
+/// group since …", this month's attendance and the average grade. Three or more absences in a row
+/// turn the row red. The numbers come from the journal's month table.
 class GroupStudentsTable extends ConsumerWidget {
   const GroupStudentsTable({super.key, required this.groupId});
 
@@ -28,15 +33,12 @@ class GroupStudentsTable extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final month = JournalMonth.currentInDushanbe();
     final students = ref.watch(groupStudentsProvider(groupId));
     final grid = ref
-        .watch(
-          journalGridProvider((
-            groupId: groupId,
-            month: JournalMonth.currentInDushanbe(),
-          )),
-        )
+        .watch(journalGridProvider((groupId: groupId, month: month)))
         .valueOrNull;
+    final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
     final stats = grid == null
         ? const <int, GroupStudentMonth>{}
         : GroupStudentMonth.of(grid);
@@ -53,64 +55,73 @@ class GroupStudentsTable extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(AppSpacing.s3),
-            child: BlockEmptyCard(
-              message: l10n.journalNoStudents,
-              icon: Icons.groups_outlined,
-            ),
+          return EmptyState(
+            message: l10n.journalNoStudents,
+            icon: Icons.groups_outlined,
+            framed: false,
           );
         }
         final theme = Theme.of(context);
-        final dash = Text(
-          '—',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            GroupTableHeader(
-              first: l10n.groupColStudent,
-              columns: [l10n.groupColAttendance, l10n.groupColGrade],
-            ),
-            for (final (index, student) in list.indexed) ...[
-              if (index > 0) const Divider(height: 1),
-              Builder(
-                builder: (context) {
-                  final month = stats[student.studentId];
-                  final percent = month?.attendancePercent;
-                  final grade = month?.averageGrade;
-                  final joined = student.joinDate;
-                  return GroupMemberRow(
-                    id: student.studentId,
-                    name: student.fullName,
-                    imageUrl: student.imageUrl,
-                    caption: joined == null
-                        ? null
-                        : l10n.groupInGroupSince(formatDate(joined)),
-                    columns: [
-                      if (percent == null)
-                        dash
-                      else
-                        Text(
-                          '$percent%',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      if (grade == null)
-                        dash
-                      else
-                        StatusBadge(
-                          label: formatScore(grade),
-                          tone: StatusTone.info,
-                        ),
-                    ],
-                  );
-                },
+        final monthName = formatMonthShort(l10n, month.month);
+        return Padding(
+          padding: const EdgeInsets.all(AppSpacing.s2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GroupTableHeader(
+                first: l10n.groupColStudent,
+                columns: [
+                  '${l10n.groupColAttendance}\n$monthName',
+                  '${l10n.groupColGrade}\n$monthName',
+                ],
               ),
+              for (final (index, student) in list.indexed) ...[
+                if (index > 0) const SizedBox(height: AppSpacing.s1h),
+                Builder(
+                  builder: (context) {
+                    final month = stats[student.studentId];
+                    final grade = month?.averageGrade;
+                    final joined = student.joinDate;
+                    final alert = month?.isAbsentTooLong ?? false;
+                    return GroupMemberRow(
+                      onTap: !opens
+                          ? null
+                          : () => context.push(
+                              AppRoutes.groupStudent(
+                                groupId,
+                                student.studentId,
+                              ),
+                            ),
+                      id: student.studentId,
+                      name: student.fullName,
+                      imageUrl: student.imageUrl,
+                      alert: alert,
+                      caption: alert
+                          ? l10n.groupAbsentStreak(month!.absentStreak)
+                          : joined == null
+                          ? null
+                          : l10n.groupInGroupSince(formatDate(joined)),
+                      columns: [
+                        GroupAttendanceText(month?.attendancePercent),
+                        if (grade == null)
+                          Text(
+                            '—',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          )
+                        else
+                          StatusBadge(
+                            label: formatScore(grade),
+                            tone: StatusTone.neutral,
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
             ],
-          ],
+          ),
         );
       },
     );

@@ -58,12 +58,14 @@ class FilterOptionChip<T> extends StatelessWidget {
       selected: active,
       label: title,
       child: Material(
-        color: active ? colors.primarySoft : scheme.surface,
+        // White on the grey screen (like a field), so the pill does not melt into it.
+        color: active ? colors.primarySoft : colors.card,
         shape: StadiumBorder(
           side: BorderSide(
             color: active
                 ? scheme.primary.withValues(alpha: 0.4)
                 : colors.inputBorder,
+            width: AppSizes.border,
           ),
         ),
         child: InkWell(

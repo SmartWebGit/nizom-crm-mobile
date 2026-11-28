@@ -27,13 +27,20 @@ class JournalStudentEntry {
         studentId: (json['studentId'] as num?)?.toInt() ?? 0,
         studentName: json['studentName'] as String? ?? '',
         entryId: (json['entryId'] as num?)?.toInt(),
-        grade: (json['grade'] as num?)?.toDouble(),
-        bonusPoints: (json['bonusPoints'] as num?)?.toDouble(),
+        grade: _points(json['grade']),
+        bonusPoints: _points(json['bonusPoints']),
         attendance: AttendanceStatus.fromValue(json['attendanceStatus']),
         comment: journalText(json['comment']),
         category: CommentCategory.fromValue(json['commentCategory']),
         audit: AuditStamp.tryParse(json['audit']),
       );
+
+  /// `0` and a missing value are both "none": the server sends `0` for a cell nobody graded, as
+  /// in the month table (`JournalCell`).
+  static double? _points(Object? value) {
+    final number = (value as num?)?.toDouble();
+    return number == null || number <= 0 ? null : number;
+  }
 
   /// Used only as a list key, never shown.
   final int studentId;

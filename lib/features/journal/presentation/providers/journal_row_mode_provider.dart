@@ -7,3 +7,7 @@ enum JournalRowMode { attendance, grades }
 /// mentor does in a lesson) and dies with the screen.
 final journalRowModeProvider = StateProvider.autoDispose
     .family<JournalRowMode, int>((ref, groupId) => JournalRowMode.attendance);
+
+/// What the plates of the month table show, per group: the attendance icons or the grades.
+final journalMonthLayerProvider = StateProvider.autoDispose
+    .family<JournalRowMode, int>((ref, groupId) => JournalRowMode.attendance);

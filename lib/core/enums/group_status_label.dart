@@ -10,6 +10,13 @@ extension GroupStatusLabel on GroupStatus {
     GroupStatus.completed => l10n.groupStatusCompleted,
   };
 
+  /// The same words said about a group: in Russian a group is "she".
+  String groupLabel(AppLocalizations l10n) => switch (this) {
+    GroupStatus.active => l10n.groupBadgeActive,
+    GroupStatus.inactive => l10n.groupBadgeInactive,
+    GroupStatus.completed => l10n.groupBadgeCompleted,
+  };
+
   StatusTone get tone => switch (this) {
     GroupStatus.active => StatusTone.success,
     GroupStatus.inactive => StatusTone.error,

@@ -8,16 +8,24 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
-import 'journal_attendance_picker.dart';
 import 'journal_audit_line.dart';
 import 'journal_entry_read_view.dart';
 
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+
+import 'journal_bonus_row.dart';
+import 'journal_grade_header.dart';
+import 'journal_grade_keys.dart';
+import 'journal_type_badge.dart';
 
 /// What the sheet changed. A field is `null` when the person left it alone, so only real changes
 /// are carried (a comment sent again would change its author on the server).
@@ -48,14 +56,15 @@ class JournalEntryResult {
 /// Sends what the sheet changed. Throws `ApiException` to keep the sheet open with the reason.
 typedef JournalEntrySave = Future<void> Function(JournalEntryResult result);
 
-/// Bottom sheet for one student's cell: attendance (when the sheet is allowed to change it), grade,
-/// bonus (0–30), comment with its category, and who touched the cell last.
+/// Bottom sheet for one student's cell (DESIGN.md, "Шторка клетки"): who and which lesson, the
+/// four attendance keys with words, the grade (keys 0–10, or a field and quick buttons 0–100 at an
+/// exam), bonus points in one line, the comment (its category once there is one), "Cancel" and
+/// "Save", and a note that only this cell is saved, at once.
 ///
 /// Two ways to use it:
-///  - the day list passes no [onSave]: the sheet closes with a [JournalEntryResult] and the list
-///    keeps it in its draft. The attendance stays on the chip of the row ([editAttendance] is off);
 ///  - the month table passes [onSave] and [editAttendance]: the sheet sends the change itself,
-///    shows a failure inside and stays open, closes when the server agrees.
+///    shows a failure inside and stays open, closes when the server agrees;
+///  - without [onSave] the sheet closes with a [JournalEntryResult] and the caller keeps it.
 ///
 /// With [readOnly] the cell is shown as text, with no fields.
 ///
@@ -67,6 +76,7 @@ class JournalEntrySheet extends StatefulWidget {
     required this.studentName,
     required this.maxGrade,
     required this.attendance,
+    this.studentId = 0,
     this.subtitle,
     this.editAttendance = false,
     this.readOnly = false,
@@ -79,6 +89,9 @@ class JournalEntrySheet extends StatefulWidget {
   });
 
   final String studentName;
+
+  /// Picks the color of the avatar. Never shown.
+  final int studentId;
 
   /// Under the name: which lesson this is.
   final String? subtitle;
@@ -97,14 +110,13 @@ class JournalEntrySheet extends StatefulWidget {
   final CommentCategory? category;
   final AuditStamp? audit;
 
-  static const double maxBonus = 30;
-
   /// Opens the sheet; `null` when it was dismissed (or, with [onSave], closed after saving).
   static Future<JournalEntryResult?> show(
     BuildContext context, {
     required String studentName,
     required double maxGrade,
     required AttendanceStatus? attendance,
+    int studentId = 0,
     String? subtitle,
     bool editAttendance = false,
     bool readOnly = false,
@@ -119,6 +131,7 @@ class JournalEntrySheet extends StatefulWidget {
       context,
       builder: (_) => JournalEntrySheet(
         studentName: studentName,
+        studentId: studentId,
         subtitle: subtitle,
         maxGrade: maxGrade,
         attendance: attendance,
@@ -140,11 +153,10 @@ class JournalEntrySheet extends StatefulWidget {
 
 class _JournalEntrySheetState extends State<JournalEntrySheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _grade = TextEditingController(
+  late double? _grade = widget.grade;
+  late double? _bonus = widget.bonusPoints;
+  late final TextEditingController _examGrade = TextEditingController(
     text: _format(widget.grade),
-  );
-  late final TextEditingController _bonus = TextEditingController(
-    text: _format(widget.bonusPoints),
   );
   late final TextEditingController _comment = TextEditingController(
     text: widget.comment ?? '',
@@ -154,9 +166,10 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   bool _saving = false;
   String? _error;
 
-  static final List<TextInputFormatter> _numberFormatters = [
-    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-  ];
+  static const List<int> _quickScores = [100, 90, 80];
+
+  LessonType get _type =>
+      widget.maxGrade > 10 ? LessonType.exam : LessonType.regular;
 
   /// A grade needs a mark that is not "absent": the same rule as in the day list.
   bool get _gradeEnabled =>
@@ -164,72 +177,74 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
 
   @override
   void dispose() {
-    _grade.dispose();
-    _bonus.dispose();
+    _examGrade.dispose();
     _comment.dispose();
     super.dispose();
   }
 
-  static String _format(double? value) {
-    if (value == null) return '';
-    return value % 1 == 0 ? value.toInt().toString() : value.toString();
-  }
+  static String _format(double? value) =>
+      value == null || value <= 0 ? '' : formatScore(value);
 
   /// `null` for an empty field. A comma is accepted as the decimal separator.
   static double? _parse(String text) =>
       double.tryParse(text.trim().replaceAll(',', '.'));
 
-  /// A number from 0 to [max]. A value that was already there (an old grade above the current
-  /// scale) is left alone: only what the person typed is checked.
-  String? Function(String?) _validator(double max, double? initial) => (value) {
+  /// A number from 0 to the top of the scale. A value that was already there (an old grade above
+  /// the current scale) is left alone: only what the person typed is checked.
+  String? _checkExam(String? value) {
     if (!_gradeEnabled) return null;
     final text = value?.trim() ?? '';
     if (text.isEmpty) return null;
     final number = _parse(text);
-    if (number != null && number == initial) return null;
-    if (number == null || number < 0 || number > max) {
-      return context.l10n.journalNumberRange(0, max.toInt());
+    if (number != null && number == widget.grade) return null;
+    if (number == null || number < 0 || number > widget.maxGrade) {
+      return context.l10n.journalNumberRange(0, widget.maxGrade.toInt());
     }
     return null;
-  };
+  }
 
-  /// The attendance can be changed in the sheet. An absent student has no grade and no bonus: the
-  /// fields are cleared, like on the web, and an old grade is zeroed on save.
+  /// An absent student has no grade and no bonus: they are cleared, like on the web, and an old
+  /// grade is zeroed on save.
   void _pickAttendance(AttendanceStatus status) {
     setState(() {
       _attendance = status;
       _error = null;
       if (status == AttendanceStatus.absent) {
-        _grade.clear();
-        _bonus.clear();
+        _grade = null;
+        _bonus = null;
+        _examGrade.clear();
       }
     });
   }
 
-  /// A field that is the same as before is not sent. A field the person emptied is "no value":
+  void _setGrade(double? value) => setState(() {
+    _grade = value == null || value <= 0 ? null : value;
+    _error = null;
+  });
+
+  void _setExam(double value) {
+    _examGrade.text = _format(value);
+    _setGrade(value);
+  }
+
+  /// A value that is the same as before is not sent. A value the person took away is "no value":
   /// when the sheet saves on its own that is sent as 0 (the API reads `null` as "do not change",
-  /// and the web clears a cell the same way). In the day list there is no way to unset a draft
-  /// value, so it stays "unchanged" there.
-  double? _changedNumber(
-    TextEditingController controller,
-    double? before, {
-    required bool clearsToZero,
-  }) {
-    final value = _parse(controller.text);
-    if (value != null) return value != before ? value : null;
-    return clearsToZero && (before ?? 0) > 0 ? 0 : null;
+  /// and the web clears a cell the same way). Without [JournalEntrySheet.onSave] there is no way
+  /// to unset a value, so it stays "unchanged" there.
+  double? _changedNumber(double? now, double? before) {
+    if (now != null && now > 0) return now != before ? now : null;
+    return widget.onSave != null && (before ?? 0) > 0 ? 0 : null;
   }
 
   JournalEntryResult _collect() {
-    final saves = widget.onSave != null;
     final absent = _attendance == AttendanceStatus.absent;
     final comment = _comment.text.trim();
 
     double? grade;
     double? bonus;
     if (_gradeEnabled) {
-      grade = _changedNumber(_grade, widget.grade, clearsToZero: saves);
-      bonus = _changedNumber(_bonus, widget.bonusPoints, clearsToZero: saves);
+      grade = _changedNumber(_grade, widget.grade);
+      bonus = _changedNumber(_bonus, widget.bonusPoints);
     } else if (absent && widget.editAttendance) {
       grade = (widget.grade ?? 0) > 0 ? 0 : null;
       bonus = (widget.bonusPoints ?? 0) > 0 ? 0 : null;
@@ -254,10 +269,6 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
       Navigator.of(context).pop(result);
       return;
     }
-    if (result.isEmpty) {
-      Navigator.of(context).pop();
-      return;
-    }
 
     setState(() {
       _saving = true;
@@ -280,19 +291,45 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          widget.studentName,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium,
-        ),
-        if (subtitle != null)
-          Text(
-            subtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        Row(
+          children: [
+            InitialsAvatar(name: widget.studentName, id: widget.studentId),
+            const SizedBox(width: AppSpacing.s2h),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.studentName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Wrap(
+                    spacing: AppSpacing.s1h,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (subtitle != null)
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      JournalTypeBadge(type: _type),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
+            AppIconButton(
+              icon: Icons.close_rounded,
+              tooltip: context.l10n.actionClose,
+              variant: AppIconButtonVariant.secondary,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ],
+        ),
         JournalAuditLine(audit: widget.audit),
       ],
     );
@@ -316,90 +353,103 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     ];
   }
 
+  Widget _gradeInput() {
+    final enabled = _gradeEnabled && !_saving;
+    final max = widget.maxGrade.toInt();
+    if (_type == LessonType.regular) {
+      return JournalGradeKeys(
+        value: _grade,
+        max: max,
+        onChanged: enabled ? (grade) => _setGrade(grade.toDouble()) : null,
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: AppTextField(
+            controller: _examGrade,
+            label: '0–$max',
+            labelAbove: false,
+            enabled: enabled,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+            ],
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: _checkExam,
+            onChanged: (value) => _setGrade(_parse(value)),
+          ),
+        ),
+        for (final score in _quickScores) ...[
+          const SizedBox(width: AppSpacing.s1h),
+          Expanded(
+            child: AppButton(
+              label: '$score',
+              size: AppButtonSize.medium,
+              variant: AppButtonVariant.outline,
+              onPressed: enabled ? () => _setExam(score.toDouble()) : null,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   List<Widget> _formBody(ThemeData theme) {
     final l10n = context.l10n;
-    final maxGradeText = widget.maxGrade.toInt();
+    final changed = !_collect().isEmpty;
+    final saves = widget.onSave != null;
+    final hasComment = _comment.text.trim().isNotEmpty;
 
     return [
       if (widget.editAttendance) ...[
-        AppLabeledField(
-          label: l10n.journalEntryAttendance,
-          child: JournalAttendancePicker(
-            value: _attendance,
-            onChanged: _saving ? (_) {} : _pickAttendance,
-          ),
+        StatusKeyRow(
+          labeled: true,
+          value: _attendance,
+          onChanged: _saving ? null : _pickAttendance,
         ),
         const SizedBox(height: AppSpacing.s3),
       ],
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: AppTextField(
-              controller: _grade,
-              label: l10n.gradeLabel,
-              hint: '0–$maxGradeText',
-              labelAbove: true,
-              enabled: _gradeEnabled && !_saving,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              textInputAction: TextInputAction.next,
-              inputFormatters: _numberFormatters,
-              validator: _validator(widget.maxGrade, widget.grade),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s3),
-          Expanded(
-            child: AppTextField(
-              controller: _bonus,
-              label: l10n.journalEntryBonus,
-              hint: '0–${JournalEntrySheet.maxBonus.toInt()}',
-              labelAbove: true,
-              enabled: _gradeEnabled && !_saving,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              textInputAction: TextInputAction.next,
-              inputFormatters: _numberFormatters,
-              validator: _validator(
-                JournalEntrySheet.maxBonus,
-                widget.bonusPoints,
-              ),
-            ),
-          ),
-        ],
+      JournalGradeHeader(
+        type: _type,
+        attendance: _attendance,
+        grade: _grade,
+        showType: false,
       ),
-      if (!_gradeEnabled) ...[
-        const SizedBox(height: AppSpacing.s2),
-        Text(
-          l10n.journalGradeAbsentNote,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+      const SizedBox(height: AppSpacing.s1h),
+      _gradeInput(),
+      const SizedBox(height: AppSpacing.s3),
+      JournalBonusRow(
+        value: (_bonus ?? 0).round(),
+        onChanged: _gradeEnabled && !_saving
+            ? (value) => setState(() => _bonus = value.toDouble())
+            : null,
+      ),
       const SizedBox(height: AppSpacing.s3),
       AppTextField(
         controller: _comment,
-        label: l10n.journalEntryComment,
-        hint: l10n.journalEntryCommentHint,
-        labelAbove: true,
+        label: l10n.journalCommentStudentHint,
+        labelAbove: false,
         enabled: !_saving,
-        minLines: 2,
+        minLines: 1,
         maxLines: 5,
+        onChanged: (_) => setState(() => _error = null),
       ),
-      const SizedBox(height: AppSpacing.s3),
-      AppChoiceChips<CommentCategory>(
-        label: l10n.journalEntryCategory,
-        enabled: !_saving,
-        value: _category,
-        options: [
-          for (final category in CommentCategory.values)
-            AppSelectOption(value: category, label: category.label(l10n)),
-        ],
-        onChanged: (value) => setState(() => _category = value),
-      ),
+      if (hasComment || _category != null) ...[
+        const SizedBox(height: AppSpacing.s3),
+        AppChoiceChips<CommentCategory>(
+          label: l10n.journalEntryCategory,
+          enabled: !_saving,
+          value: _category,
+          options: [
+            for (final category in CommentCategory.values)
+              AppSelectOption(value: category, label: category.label(l10n)),
+          ],
+          onChanged: (value) => setState(() => _category = value),
+        ),
+      ],
       if (_error != null) ...[
         const SizedBox(height: AppSpacing.s3),
         Text(
@@ -409,15 +459,44 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
           ),
         ),
       ],
-      const SizedBox(height: AppSpacing.s4),
-      AppButton(
-        label: widget.onSave == null
-            ? l10n.journalEntryDone
-            : l10n.journalEntrySave,
-        icon: Icons.check,
-        loading: _saving,
-        onPressed: _saving ? null : _done,
+      const SizedBox(height: AppSpacing.s3),
+      Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: AppButton(
+              label: l10n.cancel,
+              variant: AppButtonVariant.outline,
+              onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s2),
+          Expanded(
+            flex: 3,
+            child: AppButton(
+              label: !saves
+                  ? l10n.journalEntryDone
+                  : _saving
+                  ? l10n.journalSaving
+                  : changed
+                  ? l10n.journalEntrySave
+                  : l10n.journalNoChanges,
+              loading: _saving,
+              onPressed: _saving || (saves && !changed) ? null : _done,
+            ),
+          ),
+        ],
       ),
+      if (saves) ...[
+        const SizedBox(height: AppSpacing.s2),
+        Text(
+          l10n.journalCellSavedNote,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     ];
   }
 
@@ -439,7 +518,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _header(theme),
-              const SizedBox(height: AppSpacing.s4),
+              const SizedBox(height: AppSpacing.s3),
               ...(widget.readOnly ? _readBody() : _formBody(theme)),
             ],
           ),

@@ -58,7 +58,7 @@ lib/
 
 1. Login → получаем JWT → кладём в `flutter_secure_storage`.
 2. `AuthController` хранит пользователя и роль (из JWT и/или `/me`).
-3. Интерцептор dio подставляет токен. Схема: заголовок `Authorization: Bearer <токен>` [Точно, `nizom-docs/overview/architecture.md` и `api/auth.md`]. Для денег (пополнение, возврат, отмена, ручная транзакция, выплата зарплаты) клиент добавляет ещё `Idempotency-Key`: см. `docs/MOBILE_PLAN.md`.
+3. Интерцептор dio подставляет токен. Схема: заголовок `Authorization: Bearer <токен>` [Точно, `nizom-docs/overview/architecture.md` и `api/auth.md`]. Для денег (пополнение, возврат, отмена, ручная транзакция, выплата зарплаты) клиент добавляет ещё `Idempotency-Key`: см. `nizom-docs/api/idempotency.md`.
 4. 401 → очистка токена → редирект на login.
 5. Токен с истёкшим сроком проверять при старте приложения.
 
@@ -85,14 +85,14 @@ lib/
 | mentors, employees | списки и карточки | 4 |
 | candidates | кандидаты, создание | 4 |
 | courses, auditoriums | справочники | 4 |
-| settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе, см. `docs/WEB_ANALYSIS.md`) |
+| settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
 | clusters, cluster-groups | программы с подгруппами, их журнал | 3 (cluster-groups), 5 (clusters) |
 | cash-control, notifications | контроль кассы (Manager), колокольчик (Mentor, Manager) | 4–5 |
 | my-salary | зарплата ментора | 4 |
 | timesheet | табель | 5 |
 | centers, billing, background-jobs | SuperAdmin | 5 |
 
-Приоритеты предварительные и считаются по старой схеме. Актуальный порядок этапов (общее ядро Student+Mentor, затем роли) в `docs/MOBILE_PLAN.md`. Подтвердить с командой, какие экраны реально нужны с телефона.
+Приоритеты предварительные и считаются по старой схеме. Актуальный порядок этапов: сначала общее ядро Student+Mentor (группы, журнал, профиль), затем роли. Подтвердить с командой, какие экраны реально нужны с телефона.
 
 ## Шаблон модуля
 

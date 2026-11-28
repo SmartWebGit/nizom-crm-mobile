@@ -78,6 +78,12 @@ class _KitButtonsSectionState extends State<KitButtonsSection> {
             onPressed: _load,
           ),
         ),
+        AppButton(
+          label: 'Warning',
+          size: AppButtonSize.medium,
+          variant: AppButtonVariant.warning,
+          onPressed: noop,
+        ),
         _pair(
           const AppButton(
             label: 'Disabled',

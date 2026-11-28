@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
@@ -11,10 +12,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Personal details card for non-Student roles (P1-6, P1-8, P1-9, P0-3):
-/// omits name & phone already shown in [ProfileHeader], hides `activeStatus` when active, hides
-/// gender row when absent from `/User/me`, formats empty values as muted grammatical-gender-aware
-/// placeholders, and makes the email row tappable with a chevron (`ChangeEmailSheet`).
+/// Personal details: phone, birthday, email, address, gender. Hides `activeStatus` when active
+/// and the gender row when `/User/me` has none; empty values are muted placeholders. With
+/// [onChangeEmail] the email row is tappable. The title belongs to the sheet around it.
 class ProfilePersonalInfoCard extends StatelessWidget {
   const ProfilePersonalInfoCard({
     super.key,
@@ -44,43 +44,28 @@ class ProfilePersonalInfoCard extends StatelessWidget {
     final birthdayText = _birthdayWithAge(l10n);
     final emailText = profile.email;
     final addressText = profile.address;
-    final hasPhoneInHeader = (profile.phoneNumber ?? '').trim().isNotEmpty;
+    final phoneText = formatPhone(profile.phoneNumber);
     final gender = profile.gender;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.profilePersonalInfoTitle,
-                  style: theme.textTheme.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (showStatusException) ...[
-                const SizedBox(width: AppSpacing.s2),
-                StatusBadge(label: status.label(l10n), tone: status.tone),
-              ],
-            ],
+          if (showStatusException) ...[
+            StatusBadge(label: status.label(l10n), tone: status.tone),
+            const SizedBox(height: AppSpacing.s3),
+          ],
+          ProfileInfoRow(
+            label: l10n.fieldPhone,
+            value: phoneText.isEmpty ? null : phoneText,
+            fieldKind: ProfileFieldKind.phone,
           ),
-          const SizedBox(height: AppSpacing.s3),
+          const Divider(height: AppSpacing.s4),
           ProfileInfoRow(
             label: l10n.fieldBirthday,
             value: birthdayText,
             fieldKind: ProfileFieldKind.birthday,
           ),
-          if (!hasPhoneInHeader) ...[
-            const Divider(height: AppSpacing.s4),
-            ProfileInfoRow(
-              label: l10n.fieldPhone,
-              value: null,
-              fieldKind: ProfileFieldKind.phone,
-            ),
-          ],
           const Divider(height: AppSpacing.s4),
           InkWell(
             borderRadius: AppRadius.smBorder,

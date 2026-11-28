@@ -147,6 +147,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ? l10n.notificationsEmptyUnread
             : l10n.notificationsEmpty,
         icon: Icons.notifications_none_rounded,
+        // Already on the white panel under the folder tabs.
+        framed: false,
       );
     }
     return ListEntrance(

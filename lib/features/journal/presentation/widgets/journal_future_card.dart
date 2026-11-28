@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
+
+import 'journal_icon_square.dart';
+
+/// The dashed card of a lesson still to come: "Upcoming lesson · marks open on the day of the
+/// lesson" (DESIGN.md, "Журнал · день"). It is not pressed: nothing can be done with it.
+class JournalFutureCard extends StatelessWidget {
+  const JournalFutureCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+
+    return DashedBorder(
+      color: colors.disabledFill,
+      radius: AppRadius.md,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.s2h),
+        child: Row(
+          children: [
+            JournalIconSquare(
+              icon: Icons.lock_outline_rounded,
+              background: colors.track,
+              foreground: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: AppSpacing.s2h),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.journalFutureTitle,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    l10n.journalFutureHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

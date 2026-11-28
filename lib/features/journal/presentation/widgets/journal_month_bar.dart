@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
 import 'journal_discard_guard.dart';
 
@@ -36,10 +37,10 @@ class JournalMonthBar extends ConsumerWidget {
 
     return Row(
       children: [
-        IconButton(
+        AppIconButton(
+          icon: Icons.chevron_left_rounded,
           tooltip: l10n.journalPreviousMonth,
           onPressed: index > 0 ? () => go(index - 1) : null,
-          icon: const Icon(Icons.chevron_left),
         ),
         Expanded(
           child: Text(
@@ -48,12 +49,12 @@ class JournalMonthBar extends ConsumerWidget {
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ),
-        IconButton(
+        AppIconButton(
+          icon: Icons.chevron_right_rounded,
           tooltip: l10n.journalNextMonth,
           onPressed: index >= 0 && index < sorted.length - 1
               ? () => go(index + 1)
               : null,
-          icon: const Icon(Icons.chevron_right),
         ),
       ],
     );

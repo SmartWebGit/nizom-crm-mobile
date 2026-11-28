@@ -19,6 +19,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
 import 'journal_lesson_status_block.dart';
@@ -95,8 +97,8 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
   JournalDraftNotifier get _notifier =>
       ref.read(journalDraftProvider(_key).notifier);
 
-  /// Switching between the regular scale and the exam changes the scale of the grades. With grades
-  /// already on the lesson the change needs a confirmation: they are reset.
+  /// Switching between the regular scale and the exam changes the scale of the grades, so it always
+  /// asks first; with grades already on the lesson the question says how many will be reset.
   Future<void> _pickType(JournalDay day, LessonType target) async {
     final l10n = context.l10n;
     final draft = ref.read(journalDraftProvider(_key));
@@ -107,21 +109,22 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
     final gradedCount = day.students
         .where((student) => (draft.gradeOf(student) ?? 0) > 0)
         .length;
-    if (gradedCount > 0) {
-      final confirmed = await showConfirmDialog(
-        context,
-        title: target == LessonType.exam
-            ? l10n.journalSwitchExamTitle
-            : l10n.journalSwitchLessonTitle,
-        message: l10n.journalSwitchScaleDesc(
-          gradedCount,
-          current.maxGrade.toInt(),
-          target.maxGrade.toInt(),
-        ),
-        confirmLabel: l10n.journalSwitchAndReset,
-      );
-      if (!confirmed) return;
-    }
+    final from = current.maxGrade.toInt();
+    final to = target.maxGrade.toInt();
+    final confirmed = await showConfirmDialog(
+      context,
+      title: target == LessonType.exam
+          ? l10n.journalSwitchExamTitle
+          : l10n.journalSwitchLessonTitle,
+      message: gradedCount > 0
+          ? l10n.journalSwitchScaleDesc(gradedCount, from, to)
+          : l10n.journalSwitchScaleEmpty(from, to),
+      confirmLabel: gradedCount > 0
+          ? l10n.journalSwitchAndReset
+          : l10n.journalSwitchConfirm,
+      tone: ConfirmTone.warning,
+    );
+    if (!confirmed || !mounted) return;
     _notifier.setLessonType(target, original: day.type, students: day.students);
   }
 
@@ -130,11 +133,14 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
     if (saved && mounted) Navigator.of(context).pop();
   }
 
+  /// "FL-01 · Wed, 25 Nov · 14:00 — 15:30".
   String _subtitle(JournalDay day) {
     final l10n = context.l10n;
     final date = day.date;
+    final weekday = day.weekday?.shortLabel(l10n);
     return [
-      if (date != null) formatDayMonthShort(l10n, date),
+      if (day.groupName.isNotEmpty) day.groupName,
+      if (date != null) [?weekday, formatDayMonthShort(l10n, date)].join(', '),
       ?day.timeRange,
     ].join(' · ');
   }
@@ -217,41 +223,44 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
         ],
       ] else if (day.mentorName != null) ...[
         const SizedBox(height: AppSpacing.s3),
-        _ReadOnlyText(
+        AppLabeledField(
           label: l10n.journalLessonMentorLabel,
-          value: day.mentorName,
+          child: AppTile(
+            title: day.mentorName!,
+            leading: InitialsAvatar(
+              name: day.mentorName!,
+              id: day.mentorId ?? 0,
+            ),
+          ),
         ),
       ],
       const SizedBox(height: AppSpacing.s4),
       JournalLessonStatusBlock(groupId: widget.groupId, day: day),
       if (canEditJournal || canCancel) ...[
         const SizedBox(height: AppSpacing.s4),
-        Wrap(
-          spacing: AppSpacing.s2,
-          runSpacing: AppSpacing.s2,
-          children: [
-            if (canEditJournal)
-              AppButton(
-                label: '+ ${l10n.journalAddLessonButton}',
-                variant: AppButtonVariant.outline,
-                size: AppButtonSize.medium,
-                expanded: false,
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pop(JournalLessonSheetResult.addLesson),
-              ),
-            if (canCancel)
-              AppButton(
-                label: l10n.journalCancelLessonButton,
-                icon: Icons.delete_outline_rounded,
-                variant: AppButtonVariant.dangerOutline,
-                size: AppButtonSize.medium,
-                expanded: false,
-                onPressed: () =>
-                    Navigator.of(context)
-                        .pop(JournalLessonSheetResult.cancelLesson),
-              ),
-          ],
+        _LessonActions(
+          add: !canEditJournal
+              ? null
+              : AppButton(
+                  label: l10n.journalAddLessonButton,
+                  icon: Icons.add_rounded,
+                  variant: AppButtonVariant.outline,
+                  size: AppButtonSize.medium,
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pop(JournalLessonSheetResult.addLesson),
+                ),
+          cancel: !canCancel
+              ? null
+              : AppButton(
+                  label: l10n.journalCancelLessonButton,
+                  icon: Icons.delete_outline_rounded,
+                  variant: AppButtonVariant.dangerOutline,
+                  size: AppButtonSize.medium,
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pop(JournalLessonSheetResult.cancelLesson),
+                ),
         ),
       ],
     ];
@@ -302,6 +311,28 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "+ Extra lesson" and "Cancel the lesson", one under the other: two long phrases do not fit side
+/// by side on a phone without being cut.
+class _LessonActions extends StatelessWidget {
+  const _LessonActions({required this.add, required this.cancel});
+
+  final Widget? add;
+  final Widget? cancel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?add,
+        if (add != null && cancel != null)
+          const SizedBox(height: AppSpacing.s2),
+        ?cancel,
+      ],
     );
   }
 }

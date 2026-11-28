@@ -5,8 +5,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
 
-/// Language switch: flag (SVG) + short code (`RU`). Saved on the device and applied at once.
-/// The options come from [LanguageOption.all].
+/// Language switch: flag (SVG) + the language's own name (`Русский`). Saved on the device and
+/// applied at once. The options come from [LanguageOption.all].
 class LanguageSelector extends ConsumerWidget {
   const LanguageSelector({super.key});
 
@@ -18,7 +18,7 @@ class LanguageSelector extends ConsumerWidget {
         for (final option in LanguageOption.all)
           AppSegment(
             value: option.code,
-            label: option.shortName,
+            label: option.nativeName,
             leading: LanguageFlag(asset: option.flagAsset),
           ),
       ],

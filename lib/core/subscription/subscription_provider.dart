@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Models the forced suspension payload received from a 402 `SUBSCRIPTION_SUSPENDED` response
-/// or the regular `/Subscription/status` check (TASK-06).
+/// or the regular `/Subscription/status` check.
 class SubscriptionState {
   const SubscriptionState({
     this.isReadOnly = false,

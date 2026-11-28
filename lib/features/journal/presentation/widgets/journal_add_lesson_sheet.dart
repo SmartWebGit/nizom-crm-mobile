@@ -141,7 +141,6 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final role = ref.watch(currentRoleProvider);
     final canPast = can(role, AppAction.scheduleEditPast);
     final canChangeMentor = can(role, AppAction.journalLessonMentor);
@@ -149,9 +148,9 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
+        AppSpacing.s4,
         0,
-        AppSpacing.screenH,
+        AppSpacing.s4,
         AppSpacing.s4 + viewInsets,
       ),
       child: SingleChildScrollView(
@@ -161,16 +160,9 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                l10n.journalAddLessonTitle,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: AppSpacing.s1),
-              Text(
-                l10n.journalAddLessonHint,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+              AppSheetHeader(
+                title: l10n.journalAddLessonTitle,
+                subtitle: l10n.journalAddLessonHint,
               ),
               const SizedBox(height: AppSpacing.s4),
               AppDatePickerField(
@@ -185,7 +177,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                   Expanded(
                     child: AppTimePickerField(
                       label: l10n.journalLessonStart,
-                      hint: l10n.journalPickTime,
+                      hint: '--:--',
                       value: _start,
                       onChanged: (time) => setState(() => _start = time),
                     ),
@@ -194,7 +186,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
                   Expanded(
                     child: AppTimePickerField(
                       label: l10n.journalLessonEnd,
-                      hint: l10n.journalPickTime,
+                      hint: '--:--',
                       value: _end,
                       errorText: _endBeforeStart
                           ? l10n.journalEndBeforeStart

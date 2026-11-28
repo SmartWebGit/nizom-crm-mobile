@@ -1,9 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
 
-/// What the user typed/picked above the groups list. `null` = no filter.
+/// What the user typed/picked above the groups list. `null` = no filter. The status is the folder
+/// tab on screen: active first.
 class GroupsFilter {
-  const GroupsFilter({this.search = '', this.status, this.courseId});
+  const GroupsFilter({
+    this.search = '',
+    this.status = GroupStatus.active,
+    this.courseId,
+  });
 
   final String search;
   final GroupStatus? status;

@@ -90,4 +90,58 @@ void main() {
       expect(stats[4]?.averageGrade, isNull);
     },
   );
+
+  test('absences in a row are counted by lesson date, not by cell order', () {
+    Map<String, Object?> lesson(int id, String date) => {
+      'id': id,
+      'lessonDate': date,
+      'dayOfWeek': 1,
+      'lessonType': 0,
+      'status': 1,
+      'canEdit': false,
+      'canSetHeld': false,
+    };
+    final grid = JournalMonthGrid.fromJson({
+      'groupName': 'FL-01',
+      'year': 2026,
+      'month': 11,
+      'lessons': [
+        // Out of order on purpose.
+        lesson(4, '2026-11-09'),
+        lesson(1, '2026-11-02'),
+        lesson(5, '2026-11-11'),
+        lesson(2, '2026-11-04'),
+        lesson(3, '2026-11-06'),
+      ],
+      'progresses': [
+        {
+          'studentId': 3,
+          'studentName': 'Шарипов Рустам',
+          'monthlyTotalScores': 0,
+          'studentEntries': [
+            _cell(1, 0), // present
+            _cell(2, 1), // absent
+            _cell(3, 3), // excused: neither adds nor breaks
+            _cell(4, 1), // absent
+            _cell(5, 1), // absent
+          ],
+        },
+        {
+          'studentId': 4,
+          'studentName': 'Каримова Мадина',
+          'monthlyTotalScores': 0,
+          'studentEntries': [_cell(2, 1), _cell(4, 1), _cell(5, 0)],
+        },
+      ],
+    });
+
+    final stats = GroupStudentMonth.of(grid);
+
+    expect(stats[3]?.absentStreak, 3);
+    expect(stats[3]?.isAbsentTooLong, isTrue);
+    expect(stats[3]?.absences, 3);
+    // Came to the latest lesson: the run is over, the absences remain.
+    expect(stats[4]?.absentStreak, 0);
+    expect(stats[4]?.absences, 2);
+  });
 }

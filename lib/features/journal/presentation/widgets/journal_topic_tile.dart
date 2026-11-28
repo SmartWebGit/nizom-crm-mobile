@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
 import 'journal_add_lesson_sheet.dart';
 import 'journal_cancel_lesson.dart';
+import 'journal_icon_square.dart';
 import 'journal_lesson_sheet.dart';
 
 /// The topic and homework of the lesson as one row over the summary (DESIGN.md, "Журнал · день").
@@ -49,14 +50,16 @@ class JournalTopicTile extends ConsumerWidget {
     final homework = _text(draft.homework ?? day.homework);
     final empty = topic == null && homework == null;
 
+    final colors = context.appColors;
     if (empty && editable) {
       return AppTile(
         title: l10n.journalTopicMissingTitle,
         subtitle: l10n.journalTopicMissingHint,
         state: TileState.attention,
-        leading: Icon(
-          Icons.edit_note_rounded,
-          color: context.appColors.warningText,
+        leading: JournalIconSquare(
+          icon: Icons.edit_note_rounded,
+          background: colors.warningFill,
+          foreground: colors.onWarning,
         ),
         onTap: () => _open(context, ref),
       );
@@ -68,9 +71,10 @@ class JournalTopicTile extends ConsumerWidget {
           ? l10n.journalNoHomework
           : l10n.journalHomeworkLine(homework),
       titleMaxLines: 2,
-      leading: Icon(
-        Icons.menu_book_rounded,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      leading: JournalIconSquare(
+        icon: Icons.menu_book_rounded,
+        background: colors.primarySoft,
+        foreground: colors.primaryText,
       ),
       onTap: () => _open(context, ref),
     );

@@ -34,20 +34,22 @@ class _GroupMembersTabsState extends ConsumerState<GroupMembersTabs> {
         .watch(groupLeftStudentsProvider(widget.groupId))
         .valueOrNull;
 
+    // A plain number in the label: a red counter would read as "something is waiting".
+    String counted(String label, int count) =>
+        count == 0 ? label : '$label · $count';
+
     return FolderTabs<_MembersTab>(
       selected: _tab,
       onChanged: (tab) => setState(() => _tab = tab),
       tabs: [
         FolderTab(
           value: _MembersTab.students,
-          label: l10n.groupTabStudents,
-          count: students?.length ?? 0,
+          label: counted(l10n.groupTabStudents, students?.length ?? 0),
         ),
         FolderTab(value: _MembersTab.rating, label: l10n.groupTabRating),
         FolderTab(
           value: _MembersTab.left,
-          label: l10n.groupTabLeft,
-          count: left?.length ?? 0,
+          label: counted(l10n.groupTabLeft, left?.length ?? 0),
         ),
       ],
       child: switch (_tab) {

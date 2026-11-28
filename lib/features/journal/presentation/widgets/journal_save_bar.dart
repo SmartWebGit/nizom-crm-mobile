@@ -9,14 +9,13 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 import 'journal_save.dart';
 
 /// The panel pinned to the bottom of the day (DESIGN.md, "Журнал · день"): a dot and "4 changes ·
-/// not saved" on the left, "Save" on the right. With nothing changed it reads "Marked 9 of 12" and
-/// the button is off; while the changes wait for a connection it reads "Queued · 9 of 12".
-/// Draws nothing for a lesson the person cannot edit.
+/// not saved" on the left, "Save" on the right. While the changes wait for a connection it reads
+/// "Queued · 9 of 12" and the button is off. Draws nothing when nothing is changed, and for a
+/// lesson the person cannot edit.
 class JournalSaveBar extends ConsumerWidget {
   const JournalSaveBar({super.key, required this.groupId});
 
@@ -25,7 +24,9 @@ class JournalSaveBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
-    if (lesson == null) return const SizedBox.shrink();
+    if (lesson == null) {
+      return const SizedBox.shrink();
+    }
 
     final key = (groupId: groupId, lessonId: lesson.id);
     final day = ref.watch(journalDayProvider(key)).valueOrNull;
@@ -42,19 +43,17 @@ class JournalSaveBar extends ConsumerWidget {
       day.students.where((s) => s.hasEntry).map(draft.attendanceOf),
     );
     final dirty = draft.isDirty && !draft.queued;
-
-    final String text;
-    final Color dot;
-    if (draft.queued) {
-      text = l10n.journalSaveQueued(counts.marked, counts.total);
-      dot = colors.soft(StatusTone.info).foreground;
-    } else if (dirty) {
-      text = l10n.journalChanges(draft.changeCount);
-      dot = colors.soft(StatusTone.warning).foreground;
-    } else {
-      text = l10n.journalMarkedOf(counts.marked, counts.total);
-      dot = colors.soft(StatusTone.success).foreground;
+    // Nothing changed and nothing waiting: the summary above already says how many are marked.
+    if (!dirty && !draft.queued && !draft.saving) {
+      return const SizedBox.shrink();
     }
+
+    final text = draft.queued
+        ? l10n.journalSaveQueued(counts.marked, counts.total)
+        : l10n.journalChanges(draft.changeCount);
+    final dot = draft.queued
+        ? colors.soft(AppTone.info).foreground
+        : colors.warningFill;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -84,14 +83,24 @@ class JournalSaveBar extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.s2),
+              // "4 changes" over "not saved": the two halves of one string.
               Expanded(
-                child: Text(
-                  text,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: dirty ? scheme.onSurface : scheme.onSurfaceVariant,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (index, line) in text.split(' · ').indexed)
+                      Text(
+                        line,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: index == 0
+                            ? theme.textTheme.titleSmall
+                            : theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpacing.s3),

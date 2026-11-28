@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
@@ -12,6 +13,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
@@ -30,6 +32,17 @@ class JournalHeldSheet extends ConsumerStatefulWidget {
 
   final int groupId;
   final JournalMonth month;
+
+  /// Lessons the person may mark now: the server allows it for this lesson, its day has come,
+  /// and it is not marked yet.
+  static List<JournalLesson> candidatesOf(List<JournalLesson> lessons) => [
+    for (final lesson in lessons)
+      if (lesson.canSetHeld &&
+          lesson.date != null &&
+          !lesson.isInFuture &&
+          lesson.status != LessonStatus.held)
+        lesson,
+  ];
 
   static Future<void> show(
     BuildContext context, {
@@ -52,17 +65,6 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
   bool _busy = false;
 
   JournalMonthKey get _key => (groupId: widget.groupId, month: widget.month);
-
-  /// Lessons the person may mark now: the server allows it for this lesson, its day has come,
-  /// and it is not marked yet.
-  static List<JournalLesson> _candidates(List<JournalLesson> lessons) => [
-    for (final lesson in lessons)
-      if (lesson.canSetHeld &&
-          lesson.date != null &&
-          !lesson.isInFuture &&
-          lesson.status != LessonStatus.held)
-        lesson,
-  ];
 
   /// The checked ids among the candidates. A lesson that left the list is dropped from the set.
   Set<int> _checkedIn(List<JournalLesson> candidates) {
@@ -98,27 +100,22 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final lessons = ref.watch(journalLessonsProvider(_key));
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenH,
+        AppSpacing.s4,
         0,
-        AppSpacing.screenH,
+        AppSpacing.s4,
         AppSpacing.s4,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.journalMarkHeldTitle, style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.s1),
-          Text(
-            l10n.journalMarkHeldDesc,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+          AppSheetHeader(
+            title: l10n.journalUnmarkedTitle,
+            subtitle: l10n.journalUnmarkedNote,
           ),
           const SizedBox(height: AppSpacing.s3),
           lessons.when(
@@ -136,11 +133,13 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
 
   Widget _dataBody(BuildContext context, List<JournalLesson> all) {
     final l10n = context.l10n;
-    final candidates = _candidates(all);
+    final candidates = JournalHeldSheet.candidatesOf(all);
     if (candidates.isEmpty) {
       return EmptyState(
         message: l10n.journalMarkHeldEmpty,
         icon: Icons.event_available_outlined,
+        // Already on the white sheet.
+        framed: false,
       );
     }
 
@@ -153,20 +152,16 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
       children: [
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxListHeight),
-          child: ListView.builder(
+          child: ListView.separated(
             shrinkWrap: true,
             itemCount: candidates.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s1h),
             itemBuilder: (context, index) {
               final lesson = candidates[index];
-              return CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: checked.contains(lesson.id),
-                title: Text(formatDate(lesson.date)),
-                subtitle: lesson.type == LessonType.regular
-                    ? null
-                    : Text(lesson.type.label(l10n)),
-                onChanged: _busy ? null : (_) => _toggle(lesson.id, checked),
+              return _LessonCheck(
+                lesson: lesson,
+                checked: checked.contains(lesson.id),
+                onTap: _busy ? null : () => _toggle(lesson.id, checked),
               );
             },
           ),
@@ -175,10 +170,55 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
         AppButton(
           label: l10n.journalMarkHeldSubmit(checked.length),
           icon: Icons.check,
+          variant: AppButtonVariant.success,
           loading: _busy,
           onPressed: checked.isEmpty || _busy ? null : () => _submit(checked),
         ),
       ],
+    );
+  }
+}
+
+/// "[x] Mon, 16 Nov": one lesson to mark, as a row of the kit. An exam or a test says so.
+class _LessonCheck extends StatelessWidget {
+  const _LessonCheck({
+    required this.lesson,
+    required this.checked,
+    required this.onTap,
+  });
+
+  final JournalLesson lesson;
+  final bool checked;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.appColors;
+    final date = lesson.date;
+    final weekday = lesson.weekday?.shortLabel(l10n);
+
+    return Semantics(
+      checked: checked,
+      child: AppTile(
+        title: [
+          ?weekday,
+          if (date != null) formatDayMonthShort(l10n, date),
+        ].join(', '),
+        subtitle: lesson.type == LessonType.regular
+            ? null
+            : lesson.type.label(l10n),
+        leading: Icon(
+          checked
+              ? Icons.check_box_rounded
+              : Icons.check_box_outline_blank_rounded,
+          color: checked
+              ? colors.primaryFill
+              : Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        trailing: const SizedBox.shrink(),
+        onTap: onTap,
+      ),
     );
   }
 }

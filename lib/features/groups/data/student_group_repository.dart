@@ -9,7 +9,7 @@ final studentGroupRepositoryProvider = Provider<StudentGroupRepository>(
 );
 
 /// Who is in a group (`studentGroupApi` on the web). Only reading for now: adding, removing and
-/// moving students are separate screens (`TASK-11`).
+/// moving students are separate screens.
 class StudentGroupRepository {
   StudentGroupRepository(this._dio);
 

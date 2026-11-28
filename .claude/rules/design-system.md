@@ -29,7 +29,7 @@ paths:
 
 | Задача | Виджет |
 |---|---|
-| кнопка | `AppButton` (`variant`: primary, success, danger, outline, dangerOutline, secondary, text; `size`: large 54, medium 46, small 32; `loading`, `locked`) |
+| кнопка | `AppButton` (`variant`: primary, success, warning, danger, outline, dangerOutline, secondary, text; `size`: large 54, medium 46, small 32; `loading`, `locked`) |
 | квадратная кнопка с иконкой (назад, «⋯», закрыть, колокольчик) | `AppIconButton` (`variant`: primary 44, outline 40, secondary 34; `badge`) |
 | строка-карточка (урок, группа, ученик, уведомление, пункт настроек) | `AppTile` (`state`: normal, selected, attention, problem; `onTap` даёт шеврон и нажатие) |
 | своя нажимаемая плашка с ребром | `EdgePressable` (только в `lib/shared/widgets/`) |
@@ -41,6 +41,7 @@ paths:
 | режим просмотра, язык, тема, год | `AppSegmented` (2–4 пункта) |
 | разделы экрана («Активные / Завершённые», «Все / Непрочитанные») | `FolderTabs` |
 | число ± (бонус) | `AppStepper` |
+| оценка «− 8 +» в строке | `GradeStepper` |
 | заголовок группы строк («Уроки сегодня») | `SectionDivider` |
 | сообщение после действия | `context.showSuccessToast(...)` / `showErrorToast(errorMessage(l10n, e))` / `showInfoToast(...)` / `showWarningToast(...)` (`AppToast`, появляется над пальцем, гаснет через 2 с) |
 | «Вы уверены?» | `showConfirmDialog(..., tone: ConfirmTone.danger)` |

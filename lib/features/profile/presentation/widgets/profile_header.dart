@@ -4,16 +4,13 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// Compact top card of the profile screen (<= 1/5 screen height):
-/// avatar, full name (no duplicate in info block), `Role · Center` (no internal ID), formatted phone,
-/// optional single-line student study status (`StatusBadge` only for the `Not studying` exception),
-/// and the photo button.
+/// The card of the profile (DESIGN.md, "Профиль"): avatar (a tap changes the photo), name, role
+/// and center. A student also gets the study status line.
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
@@ -43,17 +40,9 @@ class ProfileHeader extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final colors = context.appColors;
 
     final role = profile.role;
     final effectiveCenter = (displayCenterName ?? profile.centerName)?.trim();
-    final roleAndCenter = [
-      if (role != null) role.label(l10n),
-      if (effectiveCenter != null && effectiveCenter.isNotEmpty)
-        effectiveCenter,
-    ].join(' · ');
-
-    final phone = formatPhone(profile.phoneNumber);
     final sinceDate = studyingSince;
     final sinceText = sinceDate != null
         ? l10n.studentStudyingSinceShort(formatDate(sinceDate))
@@ -65,11 +54,7 @@ class ProfileHeader extends StatelessWidget {
     return AppCard(
       child: Row(
         children: [
-          UserAvatar(
-            name: profile.fullName,
-            imageUrl: profile.imageUrl,
-            radius: 28,
-          ),
+          _PhotoAvatar(profile: profile, onTap: onChangePhoto),
           const SizedBox(width: AppSpacing.s3),
           Expanded(
             child: Column(
@@ -81,19 +66,14 @@ class ProfileHeader extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (roleAndCenter.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                for (final line in [
+                  if (role != null) role.label(l10n),
+                  if (effectiveCenter != null && effectiveCenter.isNotEmpty)
+                    effectiveCenter,
+                ]) ...[
+                  const SizedBox(height: AppSpacing.s1 / 2),
                   Text(
-                    roleAndCenter,
-                    style: subStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-                if (phone.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    phone,
+                    line,
                     style: subStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -137,29 +117,63 @@ class ProfileHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.s2),
-          Tooltip(
-            message: l10n.profileChangePhoto,
-            child: Material(
-              color: colors.primarySoft,
-              borderRadius: AppRadius.mdBorder,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onChangePhoto,
-                child: SizedBox(
-                  width: AppSizes.buttonMedium,
-                  height: AppSizes.buttonMedium,
-                  child: Icon(
-                    Icons.photo_camera_outlined,
-                    color: onChangePhoto == null
-                        ? scheme.onSurfaceVariant
-                        : colors.primaryText,
+        ],
+      ),
+    );
+  }
+}
+
+/// The avatar with a small camera on it: the photo changes by tapping it.
+class _PhotoAvatar extends StatelessWidget {
+  const _PhotoAvatar({required this.profile, required this.onTap});
+
+  final UserProfile profile;
+
+  /// Null while the subscription is suspended: no camera, no tap.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final avatar = UserAvatar(
+      name: profile.fullName,
+      imageUrl: profile.imageUrl,
+      radius: 28,
+    );
+    if (onTap == null) return avatar;
+
+    return Tooltip(
+      message: context.l10n.profileChangePhoto,
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              avatar,
+              Positioned(
+                right: -AppSpacing.s1,
+                bottom: -AppSpacing.s1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.primarySoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s1),
+                    child: Icon(
+                      Icons.photo_camera_outlined,
+                      size: 14,
+                      color: colors.primaryText,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

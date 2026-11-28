@@ -15,19 +15,21 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_nav.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_more_button.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_title.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_view_switch.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_unmarked_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/leave_guard_scope.dart';
 import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 
 /// The journal of one group. Two views, switched at the top:
 ///  - the day: step from lesson to lesson (`‹ ›`, or "Pick a lesson" under "⋯"), mark attendance,
 ///    put grades, write the topic and the homework in the lesson sheet, save once;
-///  - the month: the whole month as a table; a cell is edited in a sheet and saved at once.
-/// Opened above the tab bar (root navigator).
+///  - the month: the whole month as a table; a cell is edited in a sheet and saved at once. The
+///    month is picked from the title; the calendar button marks past lessons as held.
+/// Opened inside the shell, under the bottom bar.
 ///
 /// The student sees it too, read-only: what may be changed is decided by the lesson itself
 /// (`canEdit`), the role and the center's subscription (see `isJournalEditable`).
@@ -81,55 +83,67 @@ class GroupJournalScreen extends ConsumerWidget {
     final offline = ref.watch(isOnlineProvider).valueOrNull == false;
     final queued = ref.watch(journalOutboxCountProvider) > 0;
 
-    return PopScope(
-      // Back with unsaved changes asks first; the dialog's "Leave" pops by hand.
-      canPop: !hasUnsaved,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        final leave = await confirmDiscardJournalChanges(context, ref, groupId);
-        if (leave && context.mounted) context.pop();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: JournalTitle(groupId: groupId),
-          actions: [JournalMoreButton(groupId: groupId)],
-        ),
-        body: RefreshIndicator(
-          onRefresh: () => _refresh(ref),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.s2,
-              AppSpacing.screenH,
-              AppSpacing.s5,
-            ),
-            children: [
-              if (offline || queued) ...[
-                OfflineBanner(
-                  message: offline
-                      ? context.l10n.journalOffline
-                      : context.l10n.journalSavedLater,
-                  hint: isDay ? context.l10n.journalQueueWaiting : null,
-                ),
-                const SizedBox(height: AppSpacing.s2),
-              ],
-              if (isDay) ...[
-                JournalDayNav(groupId: groupId),
-                const SizedBox(height: AppSpacing.s3),
-                JournalDayBody(groupId: groupId),
-              ] else ...[
-                JournalViewSwitch(groupId: groupId),
-                const SizedBox(height: AppSpacing.s2),
-                JournalMonthBar(groupId: groupId),
-                const SizedBox(height: AppSpacing.s2),
-                JournalMonthBody(groupId: groupId),
-              ],
+    return LeaveGuardScope(
+      // The bottom bar: leaving this way would drop the draft without a word.
+      onLeaveRequested: () async =>
+          !hasUnsaved ||
+          await confirmDiscardJournalChanges(context, ref, groupId),
+      child: PopScope(
+        // Back with unsaved changes asks first; the dialog's "Leave" pops by hand.
+        canPop: !hasUnsaved,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final leave = await confirmDiscardJournalChanges(
+            context,
+            ref,
+            groupId,
+          );
+          if (leave && context.mounted) context.pop();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: const AppBackButton(),
+            leadingWidth: AppBackButton.width,
+            centerTitle: true,
+            title: JournalTitle(groupId: groupId),
+            actions: [
+              if (isDay)
+                JournalMoreButton(groupId: groupId)
+              else
+                JournalUnmarkedButton(groupId: groupId),
             ],
           ),
+          body: RefreshIndicator(
+            onRefresh: () => _refresh(ref),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenH,
+                AppSpacing.s2,
+                AppSpacing.screenH,
+                AppSpacing.s5,
+              ),
+              children: [
+                if (offline || queued) ...[
+                  OfflineBanner(
+                    message: offline
+                        ? context.l10n.journalOffline
+                        : context.l10n.journalSavedLater,
+                    hint: isDay ? context.l10n.journalQueueWaiting : null,
+                  ),
+                  const SizedBox(height: AppSpacing.s2),
+                ],
+                if (isDay) ...[
+                  JournalDayNav(groupId: groupId),
+                  const SizedBox(height: AppSpacing.s3),
+                  JournalDayBody(groupId: groupId),
+                ] else
+                  JournalMonthBody(groupId: groupId),
+              ],
+            ),
+          ),
+          bottomNavigationBar: isDay ? JournalSaveBar(groupId: groupId) : null,
         ),
-        bottomNavigationBar: isDay ? JournalSaveBar(groupId: groupId) : null,
       ),
     );
   }

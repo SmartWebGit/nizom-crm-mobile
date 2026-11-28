@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_sectio
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 /// Canvas sheet "Поля и переключатели": fields, segment, switch, stepper, journal keys.
@@ -21,6 +22,7 @@ class _KitControlsSectionState extends State<KitControlsSection> {
   String _segment = 'day';
   bool _switch = true;
   int _bonus = 2;
+  double? _grade = 8;
   AttendanceStatus? _status = AttendanceStatus.present;
 
   @override
@@ -73,6 +75,23 @@ class _KitControlsSectionState extends State<KitControlsSection> {
               value: _bonus,
               max: 10,
               onChanged: (value) => setState(() => _bonus = value),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Text('Grade stepper', style: textTheme.labelMedium),
+            ),
+            GradeStepper(
+              value: _grade,
+              max: 10,
+              step: 1,
+              onChanged: (value) => setState(() => _grade = value),
+              onRejected: () {},
+              semanticLabel: 'Grade',
+              decreaseLabel: 'Less',
+              increaseLabel: 'More',
             ),
           ],
         ),

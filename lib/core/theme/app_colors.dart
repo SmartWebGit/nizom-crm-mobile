@@ -269,6 +269,10 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Avatar colors of a person: picked by their id, so they never change between screens.
   ToneColors avatar(int id) => avatars[id.abs() % avatars.length];
 
+  /// The violet pair of everything about an exam: the "ЭКЗ · 0–100" badge, the exam column of the
+  /// month table.
+  ToneColors get exam => avatars[1];
+
   /// A status color as a light background.
   Color tinted(Color color) => color.withValues(alpha: tint);
 

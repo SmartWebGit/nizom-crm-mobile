@@ -27,18 +27,21 @@ class AppNavItem {
 /// border. Inactive sections are small grey tiles with an inner edge; the active one is wider
 /// (×1.7), sits on a soft-blue plate, its tile is blue, raised by 6 and carries the label. The
 /// arrows beside it say the sections can be swiped: a horizontal swipe on the bar moves to the
-/// next or previous one. Every change ticks.
+/// next or previous one. Every change ticks. A tap on the active section calls [onReselected]
+/// (back to the start of the section).
 class AppNavBar extends StatelessWidget {
   const AppNavBar({
     super.key,
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
+    this.onReselected,
   });
 
   final List<AppNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final VoidCallback? onReselected;
 
   /// Height of the bar without the device's bottom inset.
   static const double height = 68;
@@ -53,6 +56,13 @@ class AppNavBar extends StatelessWidget {
     if (index == selectedIndex || index < 0 || index >= items.length) return;
     AppHaptics.tick();
     onSelected(index);
+  }
+
+  void _tap(int index) {
+    if (index != selectedIndex) return _select(index);
+    if (onReselected == null) return;
+    AppHaptics.tick();
+    onReselected!();
   }
 
   @override
@@ -105,7 +115,7 @@ class AppNavBar extends StatelessWidget {
                           item: items[i],
                           selected: i == selectedIndex,
                           activeness: _closeness(i, position),
-                          onTap: () => _select(i),
+                          onTap: () => _tap(i),
                         ),
                       ),
                   ],

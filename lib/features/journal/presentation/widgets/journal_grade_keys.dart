@@ -3,8 +3,8 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 /// The grade of a regular lesson as a grid of keys 0..[max] (DESIGN.md, "Шторка «Ученик на
-/// уроке»"): one tap puts the grade, the picked key is blue. A fractional grade from the web picks
-/// no key; tapping one replaces it.
+/// уроке»"): one tap puts the grade, the picked key is blue, a tap on it takes the grade away
+/// (`0`). A fractional grade from the web picks no key; tapping one replaces it.
 class JournalGradeKeys extends StatelessWidget {
   const JournalGradeKeys({
     super.key,
@@ -41,7 +41,9 @@ class JournalGradeKeys extends StatelessWidget {
                   variant: picked == grade
                       ? AppButtonVariant.primary
                       : AppButtonVariant.secondary,
-                  onPressed: onChanged == null ? null : () => onChanged!(grade),
+                  onPressed: onChanged == null
+                      ? null
+                      : () => onChanged!(picked == grade ? 0 : grade),
                 ),
               ),
           ],

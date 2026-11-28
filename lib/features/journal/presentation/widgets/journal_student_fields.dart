@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category_label.dart';
@@ -11,16 +10,17 @@ import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 import 'journal_grade_keys.dart';
+import 'journal_bonus_row.dart';
+import 'journal_grade_header.dart';
+import 'journal_score_pad.dart';
 
-/// The fields of one student in the student sheet: the grade (keys 0–10, or a field 0–100 at an
-/// exam), bonus points 0–30 with a stepper, the comment and its category. Each change goes to the
-/// lesson's draft at once.
+/// The fields of one student in the student sheet (DESIGN.md, "Шторка «Ученик на уроке»"): the
+/// grade (keys 0–10, or the score pad 0–100 at an exam), bonus points 0–30 in one line, the comment,
+/// and its category once there is a comment. Each change goes to the lesson's draft at once.
 ///
 /// The grade and the bonus are off for an absent or not marked student (the web does the same):
 /// only the comment can be written. Give it a key by cell, so another student starts with his own
@@ -37,8 +37,6 @@ class JournalStudentFields extends ConsumerStatefulWidget {
   final JournalDay day;
   final JournalStudentEntry student;
 
-  static const int maxBonus = 30;
-
   @override
   ConsumerState<JournalStudentFields> createState() =>
       _JournalStudentFieldsState();
@@ -49,45 +47,27 @@ class _JournalStudentFieldsState extends ConsumerState<JournalStudentFields> {
     groupId: widget.groupId,
     lessonId: widget.day.lessonId,
   );
-  late final TextEditingController _comment;
-  late final TextEditingController _examGrade;
-
-  @override
-  void initState() {
-    super.initState();
-    final draft = ref.read(journalDraftProvider(_key));
-    _comment = TextEditingController(
-      text: draft.commentOf(widget.student) ?? '',
-    );
-    _examGrade = TextEditingController(
-      text: _format(draft.gradeOf(widget.student)),
-    );
-  }
+  late final TextEditingController _comment = TextEditingController(
+    text: ref.read(journalDraftProvider(_key)).commentOf(widget.student) ?? '',
+  );
 
   @override
   void dispose() {
     _comment.dispose();
-    _examGrade.dispose();
     super.dispose();
   }
-
-  static String _format(double? value) {
-    if (value == null) return '';
-    return value % 1 == 0 ? value.toInt().toString() : value.toString();
-  }
-
-  static double? _parse(String text) =>
-      double.tryParse(text.trim().replaceAll(',', '.'));
 
   int get _entryId => widget.student.entryId!;
 
   JournalDraftNotifier get _notifier =>
       ref.read(journalDraftProvider(_key).notifier);
 
+  void _setGrade(double grade) =>
+      _notifier.setEntryDetails(_entryId, grade: grade);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final draft = ref.watch(journalDraftProvider(_key));
     final student = widget.student;
     final attendance = draft.attendanceOf(student);
@@ -95,85 +75,45 @@ class _JournalStudentFieldsState extends ConsumerState<JournalStudentFields> {
         attendance != null && attendance != AttendanceStatus.absent;
     final type = draft.lessonType ?? widget.day.type;
     final max = type.maxGrade.toInt();
+    final grade = draft.gradeOf(student);
     final bonus = (draft.bonusOf(student) ?? 0).round();
+    final category = draft.categoryOf(student);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        JournalGradeHeader(type: type, attendance: attendance, grade: grade),
+        const SizedBox(height: AppSpacing.s1h),
         if (type == LessonType.exam)
-          AppTextField(
-            controller: _examGrade,
-            label: l10n.gradeLabel,
-            hint: '0–$max',
-            enabled: gradeEnabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-            ],
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: (value) {
-              final text = value?.trim() ?? '';
-              if (text.isEmpty) return null;
-              final number = _parse(text);
-              return number == null || number < 0 || number > max
-                  ? l10n.journalNumberRange(0, max)
-                  : null;
-            },
-            onChanged: (value) {
-              final number = _parse(value);
-              if (number != null && number >= 0 && number <= max) {
-                _notifier.setEntryDetails(_entryId, grade: number);
-              }
-            },
+          JournalScorePad(
+            value: grade,
+            max: max,
+            onChanged: gradeEnabled ? _setGrade : null,
           )
         else
-          AppLabeledField(
-            label: l10n.gradeLabel,
-            enabled: gradeEnabled,
-            child: JournalGradeKeys(
-              value: draft.gradeOf(student),
-              max: max,
-              onChanged: gradeEnabled
-                  ? (grade) => _notifier.setEntryDetails(
-                      _entryId,
-                      grade: grade.toDouble(),
-                    )
-                  : null,
-            ),
+          JournalGradeKeys(
+            value: grade,
+            max: max,
+            onChanged: gradeEnabled
+                ? (picked) => _setGrade(picked.toDouble())
+                : null,
           ),
-        if (!gradeEnabled) ...[
-          const SizedBox(height: AppSpacing.s1h),
-          Text(
-            l10n.journalGradeAbsentNote,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.s4),
-        AppLabeledField(
-          label: l10n.journalEntryBonus,
-          enabled: gradeEnabled,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppStepper(
-              value: bonus,
-              max: JournalStudentFields.maxBonus,
-              onChanged: gradeEnabled
-                  ? (value) => _notifier.setEntryDetails(
-                      _entryId,
-                      bonusPoints: value.toDouble(),
-                    )
-                  : null,
-            ),
-          ),
+        const SizedBox(height: AppSpacing.s3),
+        JournalBonusRow(
+          value: bonus,
+          onChanged: gradeEnabled
+              ? (value) => _notifier.setEntryDetails(
+                  _entryId,
+                  bonusPoints: value.toDouble(),
+                )
+              : null,
         ),
-        const SizedBox(height: AppSpacing.s4),
+        const SizedBox(height: AppSpacing.s3),
         AppTextField(
           controller: _comment,
-          label: l10n.journalEntryComment,
-          hint: l10n.journalEntryCommentHint,
-          minLines: 2,
+          label: l10n.journalCommentStudentHint,
+          labelAbove: false,
+          minLines: 1,
           maxLines: 4,
           keyboardType: TextInputType.multiline,
           // The API cannot clear a comment, so an emptied field changes nothing.
@@ -184,17 +124,20 @@ class _JournalStudentFieldsState extends ConsumerState<JournalStudentFields> {
             }
           },
         ),
-        const SizedBox(height: AppSpacing.s3),
-        AppChoiceChips<CommentCategory>(
-          label: l10n.journalEntryCategory,
-          value: draft.categoryOf(student),
-          options: [
-            for (final category in CommentCategory.values)
-              AppSelectOption(value: category, label: category.label(l10n)),
-          ],
-          onChanged: (category) =>
-              _notifier.setEntryDetails(_entryId, category: category),
-        ),
+        // The category belongs to a comment: without one there is nothing to sort.
+        if (draft.commentOf(student) != null || category != null) ...[
+          const SizedBox(height: AppSpacing.s3),
+          AppChoiceChips<CommentCategory>(
+            label: l10n.journalEntryCategory,
+            value: category,
+            options: [
+              for (final item in CommentCategory.values)
+                AppSelectOption(value: item, label: item.label(l10n)),
+            ],
+            onChanged: (value) =>
+                _notifier.setEntryDetails(_entryId, category: value),
+          ),
+        ],
       ],
     );
   }

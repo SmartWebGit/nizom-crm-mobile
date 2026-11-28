@@ -1,0 +1,199 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/app.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/router/app_router.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../features/journal/support/fake_journal_repository.dart';
+
+final _l10n = AppLocalizationsRu();
+
+// The mentor's sections, in the order of the bar.
+const _today = 0;
+const _groups = 1;
+
+class _SignedInMentor extends AuthController {
+  @override
+  Future<AuthSession?> build() async => const AuthSession(
+    token: 'token',
+    user: AuthUser(id: '1', fullName: 'Test Mentor', role: Role.mentor),
+  );
+}
+
+/// Every request fails at once: the screens show their error states, which is enough here.
+Dio _offlineDio() => Dio()
+  ..interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (options, handler) => handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        ),
+      ),
+    ),
+  );
+
+/// The whole app with its real router, signed in as a mentor and standing on "Today".
+Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(412, 1000);
+  addTearDown(tester.view.reset);
+
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      authControllerProvider.overrideWith(_SignedInMentor.new),
+      dioProvider.overrideWithValue(_offlineDio()),
+      isOnlineProvider.overrideWith((ref) => Stream.value(true)),
+      journalRepositoryProvider.overrideWithValue(
+        FakeJournalRepository(lessons: [sampleLesson()]),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const NizomApp()),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Future<void> _push(
+  WidgetTester tester,
+  ProviderContainer container,
+  String location,
+) async {
+  container.read(routerProvider).push(location);
+  await tester.pumpAndSettle();
+}
+
+int _selected(WidgetTester tester) =>
+    tester.widget<AppNavBar>(find.byType(AppNavBar)).selectedIndex;
+
+Future<void> _tapNav(WidgetTester tester, IconData icon) async {
+  await tester.tap(
+    find.descendant(of: find.byType(AppNavBar), matching: find.byIcon(icon)),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// One unsaved mark: the "present" key of the first student.
+Future<void> _markFirstStudent(WidgetTester tester) async {
+  await tester.tap(
+    find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is StatusKey && widget.status == AttendanceStatus.present,
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('a group opened from Today keeps the bar on Today', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+
+    await _push(tester, container, '${AppRoutes.groups}/1');
+
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(find.byType(AppNavBar), findsOneWidget);
+    expect(_selected(tester), _today);
+  });
+
+  testWidgets('a tap on the active section goes back to its start', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _tapNav(tester, Icons.groups_outlined);
+    await _push(tester, container, '${AppRoutes.groups}/1');
+    expect(_selected(tester), _groups);
+
+    await _tapNav(tester, Icons.groups);
+
+    expect(find.byType(GroupDetailScreen), findsNothing);
+    expect(_selected(tester), _groups);
+  });
+
+  testWidgets('the journal has the bar; back returns to where it came from', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+
+    await _push(tester, container, AppRoutes.groupJournal(1));
+    expect(find.byType(GroupJournalScreen), findsOneWidget);
+    expect(find.byType(AppNavBar), findsOneWidget);
+    expect(_selected(tester), _today);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GroupJournalScreen), findsNothing);
+    expect(_selected(tester), _today);
+  });
+
+  testWidgets('another section asks before dropping unsaved marks', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, AppRoutes.groupJournal(1));
+    await _markFirstStudent(tester);
+
+    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupJournalScreen), findsOneWidget);
+
+    // The active section is a way out too, so it asks as well.
+    await _tapNav(tester, Icons.today);
+    expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.journalDiscardConfirm));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupJournalScreen), findsNothing);
+  });
+
+  testWidgets('back with unsaved marks asks too', (tester) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, AppRoutes.groupJournal(1));
+    await _markFirstStudent(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
+    expect(find.byType(GroupJournalScreen), findsOneWidget);
+  });
+
+  testWidgets('notifications still cover the whole screen', (tester) async {
+    final container = await _pumpApp(tester);
+
+    await _push(tester, container, AppRoutes.notifications);
+
+    expect(find.byType(AppNavBar), findsNothing);
+  });
+}
