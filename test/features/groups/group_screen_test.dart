@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -20,6 +17,7 @@ import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
 
+import '../../support/app_fonts.dart';
 import '../journal/support/fake_journal_repository.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -87,18 +85,8 @@ Future<void> _pump(WidgetTester tester, Role role) async {
   await tester.pumpAndSettle();
 }
 
-/// The app's own font: the test font is much wider and says nothing about line breaks.
-Future<void> _loadAppFont() async {
-  final loader = FontLoader('Onest');
-  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-    final bytes = File('assets/fonts/Onest-$weight.ttf').readAsBytesSync();
-    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
-  }
-  await loader.load();
-}
-
 void main() {
-  setUpAll(_loadAppFont);
+  setUpAll(loadAppFonts);
 
   testWidgets('header, course card, tabs with plain counts', (tester) async {
     await _pump(tester, Role.mentor);

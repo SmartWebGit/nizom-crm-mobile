@@ -21,7 +21,7 @@ paths:
 | высота кнопки, поля, строки, ребро | `AppSizes.*` | числа в экране |
 | длительность, кривая | `AppMotion.*` (только в `lib/shared/widgets/`) | `Duration(...)`, `Curves.*` в экране |
 | вибро | `AppHaptics.tick()` / `success()` / `error()` (обычно уже внутри виджета) | `HapticFeedback.*` в экране |
-| шрифт | ничего, он задан в теме (Onest) | `fontFamily: ...` |
+| шрифт | ничего, он задан в теме (Manrope, таджикские буквы из Onest) | `fontFamily: ...` |
 
 Белый текст и иконки только на `primaryFill`, `successFill`, `errorFill`, `neutral`. На `warningFill` текст и иконка тёмные (`appColors.onWarning`).
 
