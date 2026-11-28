@@ -31,6 +31,7 @@
 | 7 | Списки: `infinite_scroll_pagination` и `skeletonizer` внутри общих виджетов | не начато |
 | 8 | Черновик и офлайн-очередь журнала в `drift` (с переносом из SharedPreferences) | не начато |
 | 9 | Ошибки у пользователей: `sentry_flutter`, DSN через `--dart-define`, без личных данных | не начато |
+| 10 | Шрифт Manrope, как в гайде; Onest запасным для таджикских букв | не начато |
 
 Не берём: `easy_localization` (остаётся `gen-l10n`), имена `Nz*` (остаётся `App*`), `swagger_parser` (пока ответы бэка разной формы), `toastification`, `smooth_sheets`, `flutter_animate` (свои общие виджеты), `very_good_analysis` (не выбран), `firebase_messaging` (ждёт эндпоинт бэка).
 
