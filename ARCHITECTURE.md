@@ -159,6 +159,7 @@ lib/
 - Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
 - Нижнее меню: `AppNavBar` (полоса внизу, активный пункт поднят, пункты листаются свайпом); отступ под него даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
+- С такого экрана (уведомления, расписание) раздел меню открывают только через `closeAndPush` (`lib/core/navigation/close_and_push.dart`): простой `push` роняет приложение.
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
 - Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).
 

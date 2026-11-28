@@ -15,6 +15,10 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
+import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
@@ -49,6 +53,46 @@ Dio _offlineDio() => Dio()
     ),
   );
 
+/// One transfer into group 1, still unread.
+class _OneTransfer implements NotificationsRepository {
+  @override
+  Future<List<MentorNotification>> list({
+    bool unreadOnly = false,
+    int pageSize = 50,
+  }) async => const [
+    MentorNotification(
+      id: 1,
+      type: MentorNotificationType.transferredIn,
+      title: 'New student',
+      message: 'Moved into your group',
+      isRead: false,
+      targetGroupId: 1,
+    ),
+  ];
+
+  @override
+  Future<int> unreadCount() async => 1;
+
+  @override
+  Future<void> markRead(int id) async {}
+
+  @override
+  Future<void> readAll() async {}
+}
+
+/// One lesson of group 1 in the week.
+const _week = MentorDashboard(
+  weeklySchedule: [
+    MentorScheduleItem(
+      dayOfWeek: 1,
+      startTime: '10:00',
+      endTime: '11:00',
+      groupId: 1,
+      groupName: 'English B1',
+    ),
+  ],
+);
+
 /// The whole app with its real router, signed in as a mentor and standing on "Today".
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
   tester.view
@@ -67,6 +111,8 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
       journalRepositoryProvider.overrideWithValue(
         FakeJournalRepository(lessons: [sampleLesson()]),
       ),
+      notificationsRepositoryProvider.overrideWithValue(_OneTransfer()),
+      mentorDashboardProvider.overrideWith((ref) async => _week),
     ],
   );
   addTearDown(container.dispose);
@@ -218,5 +264,43 @@ void main() {
     await _push(tester, container, AppRoutes.notifications);
 
     expect(find.byType(AppNavBar), findsNothing);
+  });
+
+  testWidgets('a transfer opens its group; back returns to the section', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, AppRoutes.notifications);
+
+    await tester.tap(find.text('New student'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(find.byType(AppNavBar), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupDetailScreen), findsNothing);
+    expect(_selected(tester), _today);
+  });
+
+  testWidgets('a lesson of the week opens its group; back returns', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _tapNav(tester, Icons.person_outline);
+    await _push(tester, container, AppRoutes.profileSchedule);
+
+    await tester.tap(find.textContaining('English B1'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupDetailScreen), findsNothing);
+    expect(_selected(tester), 3);
   });
 }
