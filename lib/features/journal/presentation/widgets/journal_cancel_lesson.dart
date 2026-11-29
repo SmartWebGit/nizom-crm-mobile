@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_sheet.dart';
 

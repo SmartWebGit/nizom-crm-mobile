@@ -33,7 +33,8 @@ class JournalScorePad extends StatelessWidget {
     final before = _text.contains('.') || _text.contains(',') ? '' : _text;
     final next = double.parse('$before$digit');
     if (next > max) {
-      context.showWarningToast(context.l10n.journalGradeOutOfRange(max));
+      ScaffoldMessenger.of(context)
+          .showWarning(context.l10n.journalGradeOutOfRange(max));
       return;
     }
     onChanged!(next);

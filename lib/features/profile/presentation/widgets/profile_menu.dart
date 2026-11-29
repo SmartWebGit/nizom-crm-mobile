@@ -8,7 +8,7 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
 
 import 'center_picker_sheet.dart';

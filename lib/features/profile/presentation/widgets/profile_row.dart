@@ -39,9 +39,9 @@ class ProfileRow extends StatelessWidget {
       titleMaxLines: 2,
       leading: ProfileIconTile(icon: icon),
       onTap: locked
-          ? () => context.showWarningToast(
-              context.l10n.subscriptionReadOnlyBanner,
-            )
+          ? () =>
+                ScaffoldMessenger.of(context)
+                    .showWarning(context.l10n.subscriptionReadOnlyBanner)
           : onTap,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

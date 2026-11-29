@@ -258,7 +258,8 @@ void main() {
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: TextButton(
-                  onPressed: () => context.showSuccessToast('Сохранено'),
+                  onPressed: () =>
+                      ScaffoldMessenger.of(context).showSuccess('Сохранено'),
                   child: const Text('save'),
                 ),
               ),
@@ -285,9 +286,9 @@ void main() {
 
     testWidgets('a new toast replaces the old one', (tester) async {
       await tester.pumpWidget(_wrap(const SizedBox.shrink(), host: true));
-      AppToast.show('First', kind: AppToastKind.info);
+      AppToast.show('First', kind: AppTone.info);
       await tester.pump(AppMotion.toastIn);
-      AppToast.show('Second', kind: AppToastKind.error);
+      AppToast.show('Second', kind: AppTone.error);
       await tester.pump(AppMotion.toastIn);
       expect(find.text('First'), findsNothing);
       expect(find.text('Second'), findsOneWidget);

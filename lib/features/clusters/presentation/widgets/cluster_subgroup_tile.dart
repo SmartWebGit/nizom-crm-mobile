@@ -64,7 +64,8 @@ class ClusterSubgroupTile extends StatelessWidget {
           ? TileState.selected
           : TileState.normal,
       onTap: subgroup.notActivated
-          ? () => context.showInfoToast(l10n.clusterNotActivated)
+          ? () =>
+                ScaffoldMessenger.of(context).showInfo(l10n.clusterNotActivated)
           : onOpen,
       child: _Body(
         subgroup: subgroup,

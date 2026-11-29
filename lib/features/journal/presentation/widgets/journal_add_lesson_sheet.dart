@@ -27,7 +27,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// The form of an extra lesson: a lesson on a date outside the schedule, opened from the day screen

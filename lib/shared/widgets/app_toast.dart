@@ -6,15 +6,12 @@ import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// What a toast reports; sets its icon, color and vibration.
-enum AppToastKind { success, error, warning, info }
-
 /// The app's short messages (DESIGN.md, "AppToast"): a dark plate with a status icon that appears
 /// **where the finger just was** (above it), stays about 2 s and fades by itself. A new toast
 /// replaces the one on screen. Success and error vibrate ([AppHaptics]).
 ///
-/// Show one with `context.showSuccessToast(...)` and friends, or through the old
-/// `messenger.showSuccess(...)` helpers (`app_snack_bar.dart`), which forward here.
+/// Show one through the messenger (below): `messenger.showSuccess(...)` and friends. What it
+/// reports is an [AppTone]; it sets the icon, the color and the vibration.
 abstract final class AppToast {
   /// The host of the running app ([AppToastHost] in `MaterialApp.builder`).
   static _AppToastHostState? _host;
@@ -23,15 +20,15 @@ abstract final class AppToast {
   /// plain floating snack bar of [messenger] so the text is still visible.
   static void show(
     String message, {
-    AppToastKind kind = AppToastKind.info,
+    AppTone kind = AppTone.info,
     ScaffoldMessengerState? messenger,
   }) {
     switch (kind) {
-      case AppToastKind.success:
+      case AppTone.success:
         AppHaptics.success();
-      case AppToastKind.error:
+      case AppTone.error:
         AppHaptics.error();
-      case AppToastKind.warning || AppToastKind.info:
+      case AppTone.warning || AppTone.info || AppTone.neutral:
         break;
     }
     final host = _host;
@@ -50,32 +47,25 @@ abstract final class AppToast {
   }
 }
 
-/// `context.showSuccessToast(l10n.journalSaved)` etc. Read nothing from [BuildContext] after an
-/// `await` other than through these helpers: they only use it to find a fallback messenger.
-extension AppToastContext on BuildContext {
-  void showSuccessToast(String message) => AppToast.show(
-    message,
-    kind: AppToastKind.success,
-    messenger: ScaffoldMessenger.maybeOf(this),
-  );
+/// The one way to show a toast. Read the messenger **before** an `await`
+/// (`final messenger = ScaffoldMessenger.of(context);`), then `messenger.showSuccess(l10n.saved)`
+/// or `messenger.showError(errorMessage(l10n, e))`: it stays valid when the screen is gone. In a
+/// plain tap handler `ScaffoldMessenger.of(context).showWarning(...)` is enough.
+///
+/// The toast itself does not need the messenger: it is only the fallback when no [AppToastHost]
+/// runs (a widget test that pumps one screen).
+extension AppToastMessenger on ScaffoldMessengerState {
+  void showSuccess(String message) =>
+      AppToast.show(message, kind: AppTone.success, messenger: this);
 
-  void showErrorToast(String message) => AppToast.show(
-    message,
-    kind: AppToastKind.error,
-    messenger: ScaffoldMessenger.maybeOf(this),
-  );
+  void showError(String message) =>
+      AppToast.show(message, kind: AppTone.error, messenger: this);
 
-  void showWarningToast(String message) => AppToast.show(
-    message,
-    kind: AppToastKind.warning,
-    messenger: ScaffoldMessenger.maybeOf(this),
-  );
+  void showWarning(String message) =>
+      AppToast.show(message, kind: AppTone.warning, messenger: this);
 
-  void showInfoToast(String message) => AppToast.show(
-    message,
-    kind: AppToastKind.info,
-    messenger: ScaffoldMessenger.maybeOf(this),
-  );
+  void showInfo(String message) =>
+      AppToast.show(message, kind: AppTone.info, messenger: this);
 }
 
 /// Wraps the whole app (`MaterialApp.builder`): remembers where the last finger went down and
@@ -118,7 +108,7 @@ class _AppToastHostState extends State<AppToastHost>
     _lastTapAt = DateTime.now();
   }
 
-  void _show(String message, AppToastKind kind) {
+  void _show(String message, AppTone kind) {
     final fresh =
         _lastTapAt != null &&
         DateTime.now().difference(_lastTapAt!) < AppMotion.toastTapFresh;
@@ -203,7 +193,7 @@ class _Toast {
   });
 
   final String message;
-  final AppToastKind kind;
+  final AppTone kind;
 
   /// Where the finger was; `null`: bottom of the screen, above the navigation.
   final Offset? anchor;
@@ -270,16 +260,16 @@ class AppToastContent extends StatelessWidget {
   });
 
   final String message;
-  final AppToastKind kind;
+  final AppTone kind;
 
   /// Inside a SnackBar (fallback): no plate of its own, the snack bar already is one.
   final bool plain;
 
-  static IconData iconOf(AppToastKind kind) => switch (kind) {
-    AppToastKind.success => Icons.check_circle_rounded,
-    AppToastKind.error => Icons.error_rounded,
-    AppToastKind.warning => Icons.warning_rounded,
-    AppToastKind.info => Icons.info_rounded,
+  static IconData iconOf(AppTone kind) => switch (kind) {
+    AppTone.success => Icons.check_circle_rounded,
+    AppTone.error => Icons.error_rounded,
+    AppTone.warning => Icons.warning_rounded,
+    AppTone.info || AppTone.neutral => Icons.info_rounded,
   };
 
   @override
@@ -287,10 +277,10 @@ class AppToastContent extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
     final color = switch (kind) {
-      AppToastKind.success => colors.snackSuccess,
-      AppToastKind.error => colors.snackError,
-      AppToastKind.warning => colors.snackWarning,
-      AppToastKind.info => colors.snackInfo,
+      AppTone.success => colors.snackSuccess,
+      AppTone.error => colors.snackError,
+      AppTone.warning => colors.snackWarning,
+      AppTone.info || AppTone.neutral => colors.snackInfo,
     };
     final row = Row(
       mainAxisSize: plain ? MainAxisSize.max : MainAxisSize.min,

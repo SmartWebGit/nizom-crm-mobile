@@ -26,7 +26,7 @@ import 'journal_grid_label_cell.dart';
 import 'journal_grid_metrics.dart';
 
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
 /// The month as a table (DESIGN.md, "Журнал · месяц"): a white card with a column of students that
 /// stays in place, and next to it the part that scrolls sideways: one column per lesson and the
