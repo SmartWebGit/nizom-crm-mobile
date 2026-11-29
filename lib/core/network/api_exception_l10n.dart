@@ -52,3 +52,23 @@ String errorMessage(AppLocalizations l10n, Object error) {
   if (error is ApiException) return error.message(l10n);
   return l10n.errorUnknown('—');
 }
+
+/// Text for the refusal of a form whose own words ([fallback], e.g. "Could not change the e-mail")
+/// say more than the server's raw message: a problem of the connection, the server or the rights
+/// gets the common text, anything else (a refused value, an unknown error) gets [fallback].
+String formErrorMessage(
+  AppLocalizations l10n,
+  Object error, {
+  required String fallback,
+}) {
+  if (error is! ApiException) return fallback;
+  return switch (error.kind) {
+    ApiErrorKind.noConnection => l10n.errorNoConnection,
+    ApiErrorKind.tooManyRequests => l10n.errorTooManyRequests,
+    ApiErrorKind.server => l10n.errorServer,
+    ApiErrorKind.badGateway => l10n.errorBadGateway,
+    ApiErrorKind.serviceUnavailable => l10n.errorServiceUnavailable,
+    ApiErrorKind.forbidden => l10n.errorForbidden,
+    _ => fallback,
+  };
+}

@@ -49,6 +49,7 @@ paths:
 | сообщение после действия | `context.showSuccessToast(...)` / `showErrorToast(errorMessage(l10n, e))` / `showInfoToast(...)` / `showWarningToast(...)` (`AppToast`, появляется над пальцем, гаснет через 2 с) |
 | «Вы уверены?» | `showConfirmDialog(..., tone: ConfirmTone.danger)` |
 | форма поверх экрана | `showAppSheet(context, builder: (_) => AppSheetFrame(title:, subtitle:, footer:, child:))`: шапка с «×» сверху, тело прокручивается, кнопка снизу над клавиатурой; своя шапка через `header:` |
+| отправка формы в шторке | миксин `SheetSubmit` у `State` шторки: `submitAndClose(() => ref.read(<провайдер действий>).<метод>(...))`, `submitting` для кнопки, `submitError` для плашки, `clearSubmitError()` при правке поля; текст ошибки `formErrorMessage(l10n, e, fallback: <своя фраза>)` |
 | детали без перехода | `showAppPopover(...)` |
 | действия по долгому нажатию | `showAppMenu(...)` |
 | нижнее меню | `AppNavBar` (через `AppShell`, `lib/app/app_shell.dart`) |
