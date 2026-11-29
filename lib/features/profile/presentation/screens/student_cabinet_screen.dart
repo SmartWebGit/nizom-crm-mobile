@@ -56,7 +56,7 @@ class StudentCabinetScreen extends ConsumerWidget {
                 fallbackEmail: user.email,
                 onChangeEmail: isReadOnly
                     ? null
-                    : () => openChangeEmail(context, ref, user.email),
+                    : () => openChangeEmail(context, user.email),
               )
             else if (profile.hasError)
               ErrorState(

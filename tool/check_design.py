@@ -66,6 +66,20 @@ LAYER_RULES = [
      'core/ and shared/ must not import features/: move the type to core/ or shared/, or the code to lib/app/'),
 ]
 LAYER_SCOPES = ('lib/core/', 'lib/shared/')
+
+# Screens and their widgets never talk HTTP: screen -> provider -> repository -> API (CLAUDE.md).
+UI_RULES = [
+    ('dio-in-ui', re.compile(r"^import\s+'package:dio/"),
+     'dio in a screen or widget: send the request from a repository and call it through a provider'),
+]
+UI_SCOPE = re.compile(r'^lib/(?:features/[^/]+/presentation|shared|app)/')
+
+# A screen or widget reaches data through a provider, never through a repository directly.
+VIEW_RULES = [
+    ('repository-in-view', re.compile(r'\b\w+RepositoryProvider\b'),
+     'a repository read in a screen or widget: go through a provider in presentation/providers'),
+]
+VIEW_SCOPE = re.compile(r'^lib/features/[^/]+/presentation/(?:screens|widgets)/')
 LAYER_EXCEPTIONS = ('lib/core/router/app_router.dart',)
 
 SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
@@ -106,6 +120,10 @@ def main():
             rules = RULES + (FEATURE_RULES if rel.startswith('lib/features/') else []) + (SHARED_RULES if rel.startswith('lib/shared/') else [])
             if rel.startswith(LAYER_SCOPES) and rel not in LAYER_EXCEPTIONS:
                 rules = rules + LAYER_RULES
+            if UI_SCOPE.match(rel):
+                rules = rules + UI_RULES
+            if VIEW_SCOPE.match(rel):
+                rules = rules + VIEW_RULES
             for name, regex, message in rules:
                 if regex.search(code):
                     print(f'{rel}:{number}: [{name}] {message}')

@@ -32,11 +32,8 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  Future<void> _changePhoto(
-    BuildContext context,
-    WidgetRef ref,
-    UserProfile user,
-  ) async {
+  /// The profile reloads by itself after the upload (`ProfileAccountActions.updatePhoto`).
+  Future<void> _changePhoto(BuildContext context, UserProfile user) async {
     final messenger = ScaffoldMessenger.of(context);
     final successMessage = context.l10n.updateProfilePictureSuccess;
     final updated = await UpdateProfilePictureSheet.show(
@@ -44,10 +41,7 @@ class ProfileScreen extends ConsumerWidget {
       currentImageUrl: user.imageUrl,
       userName: user.fullName,
     );
-    if (updated) {
-      ref.invalidate(userProfileProvider);
-      messenger.showSuccess(successMessage);
-    }
+    if (updated) messenger.showSuccess(successMessage);
   }
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
@@ -130,7 +124,7 @@ class ProfileScreen extends ConsumerWidget {
                   : ProfilePersonalInfoSheet.show(context, user),
               onChangePhoto: isReadOnly
                   ? null
-                  : () => _changePhoto(context, ref, user),
+                  : () => _changePhoto(context, user),
             )
           else if (profile.hasError)
             BlockErrorCard(

@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
-import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 
 import 'profile_sheet_error.dart';
-
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// Bottom sheet for `PUT /api/Account/change-password` (matches the web's `ChangePasswordModal`).
 class ChangePasswordSheet extends ConsumerStatefulWidget {
@@ -35,13 +35,12 @@ class ChangePasswordSheet extends ConsumerStatefulWidget {
       _ChangePasswordSheetState();
 }
 
-class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
+class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
+    with SheetSubmit<ChangePasswordSheet> {
   final _formKey = GlobalKey<FormState>();
   final _oldPassword = TextEditingController();
   final _newPassword = TextEditingController();
   final _confirmPassword = TextEditingController();
-  bool _submitting = false;
-  Object? _error;
 
   @override
   void dispose() {
@@ -71,9 +70,6 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     return null;
   }
 
-  /// Any edit takes the previous server error off the screen.
-  void _onEdited() => setState(() => _error = null);
-
   /// All three fields are filled in correctly: otherwise the button stays inactive.
   bool _canSave(AppLocalizations l10n) =>
       _validateOldPassword(l10n, _oldPassword.text) == null &&
@@ -83,50 +79,24 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
         _confirmPassword.text,
       );
 
-  String _errorMessage(AppLocalizations l10n, Object error) {
-    if (error is! ApiException) return l10n.changePasswordError;
-    return switch (error.kind) {
-      ApiErrorKind.noConnection => l10n.errorNoConnection,
-      ApiErrorKind.tooManyRequests => l10n.errorTooManyRequests,
-      ApiErrorKind.server => l10n.errorServer,
-      ApiErrorKind.badGateway => l10n.errorBadGateway,
-      ApiErrorKind.serviceUnavailable => l10n.errorServiceUnavailable,
-      ApiErrorKind.forbidden => l10n.errorForbidden,
-      _ => l10n.changePasswordError,
-    };
-  }
-
   Future<void> _submit() async {
-    if (_submitting ||
-        !_canSave(context.l10n) ||
-        !_formKey.currentState!.validate()) {
-      return;
-    }
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(userRepositoryProvider)
+    if (!_canSave(context.l10n) || !_formKey.currentState!.validate()) return;
+    await submitAndClose(
+      () => ref
+          .read(profileAccountActionsProvider)
           .changePassword(
             oldPassword: _oldPassword.text,
             newPassword: _newPassword.text,
             confirmPassword: _confirmPassword.text,
-          );
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _submitting = false);
-    }
+          ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
-    final error = _error;
+    final error = submitError;
     final canSave = _canSave(l10n);
 
     return AppSheetFrame(
@@ -147,10 +117,10 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
               hint: l10n.authPasswordPlaceholder,
               prefixIcon: Icons.lock_outline,
               obscure: true,
-              enabled: !_submitting && !isReadOnly,
+              enabled: !submitting && !isReadOnly,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.password],
-              onChanged: (_) => _onEdited(),
+              onChanged: (_) => clearSubmitError(),
               validator: (value) => _validateOldPassword(l10n, value),
             ),
             const SizedBox(height: AppSpacing.s4),
@@ -161,10 +131,10 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
               hint: l10n.authPasswordPlaceholder,
               prefixIcon: Icons.lock_outline,
               obscure: true,
-              enabled: !_submitting && !isReadOnly,
+              enabled: !submitting && !isReadOnly,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.newPassword],
-              onChanged: (_) => _onEdited(),
+              onChanged: (_) => clearSubmitError(),
               validator: (value) => _validateNewPassword(l10n, value),
             ),
             const SizedBox(height: AppSpacing.s4),
@@ -175,10 +145,10 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
               hint: l10n.authPasswordPlaceholder,
               prefixIcon: Icons.lock_outline,
               obscure: true,
-              enabled: !_submitting && !isReadOnly,
+              enabled: !submitting && !isReadOnly,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.newPassword],
-              onChanged: (_) => _onEdited(),
+              onChanged: (_) => clearSubmitError(),
               onSubmitted: (_) => _submit(),
               validator: AuthValidators.passwordConfirmation(
                 l10n,
@@ -187,12 +157,18 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
             ),
             if (error != null) ...[
               const SizedBox(height: AppSpacing.s3),
-              ProfileSheetError(message: _errorMessage(l10n, error)),
+              ProfileSheetError(
+                message: formErrorMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.changePasswordError,
+                ),
+              ),
             ],
             const SizedBox(height: AppSpacing.s5),
             AppButton(
               label: l10n.forgotSave,
-              loading: _submitting,
+              loading: submitting,
               onPressed: (isReadOnly || !canSave) ? null : _submit,
             ),
           ],

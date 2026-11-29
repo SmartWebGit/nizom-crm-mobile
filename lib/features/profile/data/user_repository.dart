@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -59,11 +61,16 @@ class UserRepository {
   }
 
   /// `PUT /api/User/profile-picture` (`multipart/form-data`, field `profilePicture`).
-  Future<void> updateProfilePicture(MultipartFile image) {
+  Future<void> updateProfilePicture({
+    required Uint8List bytes,
+    required String fileName,
+  }) {
     return guardApi(() async {
       await _dio.put<Object?>(
         '/User/profile-picture',
-        data: FormData.fromMap({'profilePicture': image}),
+        data: FormData.fromMap({
+          'profilePicture': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
       );
     });
   }

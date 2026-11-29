@@ -1,23 +1,21 @@
 import 'dart:typed_data';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
-import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 import 'profile_row.dart';
 import 'profile_sheet_error.dart';
-
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// Modal bottom sheet for updating the user's profile picture via
 /// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`).
@@ -60,7 +58,8 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
 }
 
 class _UpdateProfilePictureSheetState
-    extends ConsumerState<UpdateProfilePictureSheet> {
+    extends ConsumerState<UpdateProfilePictureSheet>
+    with SheetSubmit<UpdateProfilePictureSheet> {
   late final ImagePicker _picker;
 
   /// Side of the photo in the sheet.
@@ -68,8 +67,6 @@ class _UpdateProfilePictureSheetState
 
   Uint8List? _previewBytes;
   String? _fileName;
-  bool _submitting = false;
-  Object? _error;
 
   @override
   void initState() {
@@ -77,22 +74,8 @@ class _UpdateProfilePictureSheetState
     _picker = widget.picker ?? ImagePicker();
   }
 
-  String _errorMessage(AppLocalizations l10n, Object error) {
-    if (error is String) return error;
-    if (error is! ApiException) return l10n.updateProfilePictureError;
-    return switch (error.kind) {
-      ApiErrorKind.noConnection => l10n.errorNoConnection,
-      ApiErrorKind.tooManyRequests => l10n.errorTooManyRequests,
-      ApiErrorKind.server => l10n.errorServer,
-      ApiErrorKind.badGateway => l10n.errorBadGateway,
-      ApiErrorKind.serviceUnavailable => l10n.errorServiceUnavailable,
-      ApiErrorKind.forbidden => l10n.errorForbidden,
-      _ => l10n.updateProfilePictureError,
-    };
-  }
-
   Future<void> _pickImage(ImageSource source) async {
-    setState(() => _error = null);
+    clearSubmitError();
     try {
       final picked = await _picker.pickImage(
         source: source,
@@ -104,11 +87,7 @@ class _UpdateProfilePictureSheetState
 
       final bytes = await picked.readAsBytes();
       if (bytes.length > UpdateProfilePictureSheet.maxFileSizeBytes) {
-        if (mounted) {
-          setState(() {
-            _error = context.l10n.photoFileSizeExceeded;
-          });
-        }
+        if (mounted) showSubmitError(context.l10n.photoFileSizeExceeded);
         return;
       }
 
@@ -124,48 +103,36 @@ class _UpdateProfilePictureSheetState
           _fileName = name.isNotEmpty ? name : 'avatar.jpg';
         });
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = e);
-      }
+    } on Object catch (error) {
+      // The camera or the gallery failed: the plate says the photo could not be changed.
+      if (mounted) showSubmitError(error);
     }
   }
 
   /// Back to the choice of the source.
-  void _dropPreview() => setState(() {
-    _previewBytes = null;
-    _fileName = null;
-    _error = null;
-  });
+  void _dropPreview() {
+    setState(() {
+      _previewBytes = null;
+      _fileName = null;
+    });
+    clearSubmitError();
+  }
 
   Future<void> _upload() async {
     final bytes = _previewBytes;
-    if (bytes == null || _submitting) return;
-
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-
-    try {
-      final multipart = MultipartFile.fromBytes(
-        bytes,
-        filename: _fileName ?? 'avatar.jpg',
-      );
-      await ref.read(userRepositoryProvider).updateProfilePicture(multipart);
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (error) {
-      if (mounted) setState(() => _error = error);
-    } finally {
-      if (mounted) setState(() => _submitting = false);
-    }
+    if (bytes == null) return;
+    await submitAndClose(
+      () => ref
+          .read(profileAccountActionsProvider)
+          .updatePhoto(bytes: bytes, fileName: _fileName ?? 'avatar.jpg'),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
-    final error = _error;
+    final error = submitError;
     final preview = _previewBytes;
 
     return AppSheetFrame(
@@ -189,22 +156,31 @@ class _UpdateProfilePictureSheetState
           ),
           const SizedBox(height: AppSpacing.s4),
           if (error != null) ...[
-            ProfileSheetError(message: _errorMessage(l10n, error)),
+            ProfileSheetError(
+              // A file too big comes as our own text; anything else as a refusal.
+              message: error is String
+                  ? error
+                  : formErrorMessage(
+                      l10n,
+                      error,
+                      fallback: l10n.updateProfilePictureError,
+                    ),
+            ),
             const SizedBox(height: AppSpacing.s3),
           ],
           if (preview != null) ...[
             AppButton(
               label: l10n.photoUpload,
               icon: Icons.check_rounded,
-              loading: _submitting,
+              loading: submitting,
               locked: isReadOnly,
-              onPressed: _submitting ? null : _upload,
+              onPressed: submitting ? null : _upload,
             ),
             const SizedBox(height: AppSpacing.s2),
             AppButton(
               label: l10n.photoPickAnother,
               variant: AppButtonVariant.outline,
-              onPressed: _submitting ? null : _dropPreview,
+              onPressed: submitting ? null : _dropPreview,
             ),
           ] else ...[
             ProfileRow(
