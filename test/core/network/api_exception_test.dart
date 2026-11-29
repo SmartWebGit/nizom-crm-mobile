@@ -66,45 +66,6 @@ void main() {
     });
   });
 
-  group('mapFieldErrors', () {
-    test(
-      'converts PascalCase to camelCase and joins messages with semicolon',
-      () {
-        const exception = ApiException(
-          kind: ApiErrorKind.badRequest,
-          statusCode: 400,
-          errors: {
-            'Amount': ['Must be positive', 'Minimum 10 TJS'],
-            'StartDate': ['Date is required'],
-            'custom_field': ['Invalid value'],
-          },
-        );
-
-        final fieldErrors = mapFieldErrors(exception);
-        expect(fieldErrors['amount'], 'Must be positive; Minimum 10 TJS');
-        expect(fieldErrors['startDate'], 'Date is required');
-        expect(fieldErrors['custom_field'], 'Invalid value');
-      },
-    );
-
-    test(
-      'falls back to fallbackField when no per-field errors are present',
-      () {
-        const exception = ApiException(
-          kind: ApiErrorKind.badRequest,
-          statusCode: 400,
-          serverMessage: 'General error message',
-        );
-
-        final fieldErrors = mapFieldErrors(exception, fallbackField: 'amount');
-        expect(fieldErrors['amount'], 'General error message');
-
-        final emptyErrors = mapFieldErrors(exception);
-        expect(emptyErrors.isEmpty, isTrue);
-      },
-    );
-  });
-
   group('api_exception_l10n mapping priority', () {
     test('specific ERROR_CODE_MESSAGES override raw serverMessage', () {
       const exception = ApiException(

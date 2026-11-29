@@ -162,7 +162,6 @@ lib/
 - Вкладки живут одновременно (`StatefulShellRoute` + `SectionPages`): помнят прокрутку, фильтры и открытые экраны. Движение: `SectionPosition` (одна позиция), `SectionDrag` (палец), `AppNavBar` (плашка). Тап по активной вкладке возвращает в начало раздела. Данные вкладки обновляет `refreshSection` (`lib/core/navigation/section_refresh.dart`): новый раздел с цифрами добавить туда.
 - С такого экрана (уведомления, расписание) раздел меню открывают только через `closeAndPush` (`lib/core/navigation/close_and_push.dart`): простой `push` роняет приложение.
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
-- Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).
 
 ### Где смотреть в эталоне `groups`
 
@@ -174,7 +173,7 @@ lib/
 | Список с пагинацией и фильтрами | `groups_list_provider.dart` (наследник `PagedNotifier`), `groups_filter_provider.dart`, `groups_screen.dart`, `PagedListView` |
 | Карточка списка | `widgets/group_card.dart` |
 | Фильтры (поиск, чипы) | `groups_filters_bar.dart`, `SearchField`, `FilterOptionChip` |
-| Экран деталей | `group_detail_screen.dart`, `InfoPanel` |
+| Экран деталей | `group_detail_screen.dart` |
 | Маршрут и права | `lib/core/router/app_router.dart`, `lib/core/permissions/permissions.dart`, `lib/core/navigation/app_modules.dart` |
 | Тесты | `test/features/groups/`, `test/shared/paged_notifier_test.dart` |
 
