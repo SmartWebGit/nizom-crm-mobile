@@ -53,7 +53,7 @@ paths:
 | нижнее меню | `AppNavBar` (через `AppShell`) |
 | состояния | `SkeletonTileList`, `SkeletonBox`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
 | список с пагинацией | `PagedListView` + `PagedNotifier` |
-| форма | `FormSection`, `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
+| форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
 | новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`section_refresh.dart`) |
 

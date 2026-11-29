@@ -17,9 +17,8 @@ final notificationsProvider = AsyncNotifierProvider.autoDispose
 class NotificationsNotifier
     extends AutoDisposeFamilyAsyncNotifier<List<MentorNotification>, bool> {
   @override
-  Future<List<MentorNotification>> build(bool unreadOnly) => ref
-      .watch(notificationsRepositoryProvider)
-      .list(unreadOnly: unreadOnly);
+  Future<List<MentorNotification>> build(bool unreadOnly) =>
+      ref.watch(notificationsRepositoryProvider).list(unreadOnly: unreadOnly);
 
   /// Marks one as read on the server and on screen: the unread list drops it, the full list
   /// keeps it as read. The other list and the bell's badge reload.
@@ -30,10 +29,7 @@ class NotificationsNotifier
     if (list != null) {
       state = AsyncData([
         for (final item in list)
-          if (item.id != notification.id)
-            item
-          else if (!arg)
-            item.read(),
+          if (item.id != notification.id) item else if (!arg) item.read(),
       ]);
     }
     _refreshOthers();
@@ -43,7 +39,9 @@ class NotificationsNotifier
     await ref.read(notificationsRepositoryProvider).readAll();
     final list = state.valueOrNull;
     if (list != null) {
-      state = AsyncData(arg ? const [] : [for (final item in list) item.read()]);
+      state = AsyncData(
+        arg ? const [] : [for (final item in list) item.read()],
+      );
     }
     _refreshOthers();
   }
