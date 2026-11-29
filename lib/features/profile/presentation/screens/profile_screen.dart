@@ -10,36 +10,29 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_options_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/center_picker_sheet.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/change_password_sheet.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/open_change_email.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_header_skeleton.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_hero_card.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_hero_skeleton.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_logout_button.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_menu_card.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_mentor_stats.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_menu.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_personal_info_sheet.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_section_caption.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_version_label.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
-import 'package:nizom_crm_mobile/shared/widgets/language_selector.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
-import 'package:nizom_crm_mobile/shared/widgets/theme_mode_selector.dart';
 
-/// "Profile" (DESIGN.md, "Профиль"): the person's card, language and theme, the list of actions,
-/// "Sign out" and the app version. Salary and groups have their own tabs. Everything but the card
-/// works even when the card cannot load.
+/// "Profile" (DESIGN.md, "Профиль"): the person's blue card, a mentor's numbers, the rows in groups,
+/// "Sign out" and the app version. Everything but the card works even when the card cannot load.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  Future<void> _openChangePhoto(
+  Future<void> _changePhoto(
     BuildContext context,
     WidgetRef ref,
     UserProfile user,
@@ -55,13 +48,6 @@ class ProfileScreen extends ConsumerWidget {
       ref.invalidate(userProfileProvider);
       messenger.showSuccess(successMessage);
     }
-  }
-
-  Future<void> _openChangePassword(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final successMessage = context.l10n.changePasswordSuccess;
-    final changed = await ChangePasswordSheet.show(context);
-    if (changed) messenger.showSuccess(successMessage);
   }
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
@@ -94,7 +80,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(studentStudySummaryProvider);
+    ref
+      ..invalidate(studentStudySummaryProvider)
+      ..invalidate(mentorDashboardProvider);
     try {
       final _ = await ref.refresh(userProfileProvider.future);
     } on Object {
@@ -109,9 +97,7 @@ class ProfileScreen extends ConsumerWidget {
     final user = profile.valueOrNull;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final role = user?.role ?? ref.watch(currentRoleProvider);
-    final study = user != null && role == Role.student && user.id > 0
-        ? ref.watch(studentStudySummaryProvider(user.id)).valueOrNull
-        : null;
+    final isStudent = role == Role.student;
     final centerLabel = user == null ? null : _centerLabel(context, ref, user);
 
     return RefreshIndicator(
@@ -127,14 +113,24 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.s3),
           ],
           if (user != null)
-            ProfileHeader(
+            ProfileHeroCard(
               profile: user,
-              displayCenterName: centerLabel,
-              isStudying: study != null ? study.activeGroupsCount > 0 : null,
-              studyingSince: study?.studyingSince,
+              centerName: centerLabel,
+              study: isStudent && user.id > 0
+                  ? ref.watch(studentStudySummaryProvider(user.id)).valueOrNull
+                  : null,
+              actionLabel: isStudent
+                  ? l10n.profileCabinet
+                  : l10n.profilePersonalInfoTitle,
+              actionIcon: isStudent
+                  ? Icons.school_outlined
+                  : Icons.badge_outlined,
+              onAction: () => isStudent
+                  ? context.push(AppRoutes.studentCabinet)
+                  : ProfilePersonalInfoSheet.show(context, user),
               onChangePhoto: isReadOnly
                   ? null
-                  : () => _openChangePhoto(context, ref, user),
+                  : () => _changePhoto(context, ref, user),
             )
           else if (profile.hasError)
             BlockErrorCard(
@@ -142,39 +138,10 @@ class ProfileScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(userProfileProvider),
             )
           else
-            const SkeletonGroup(child: ProfileHeaderSkeleton()),
+            const SkeletonGroup(child: ProfileHeroSkeleton()),
+          if (role == Role.mentor) const ProfileMentorStats(),
           const SizedBox(height: AppSpacing.s4),
-          ProfileSectionCaption(l10n.language),
-          const LanguageSelector(),
-          const SizedBox(height: AppSpacing.s4),
-          ProfileSectionCaption(l10n.theme),
-          const ThemeModeSelector(),
-          const SizedBox(height: AppSpacing.s4),
-          ProfileMenuCard(
-            onChangePassword: isReadOnly
-                ? null
-                : () => _openChangePassword(context),
-            onChangeEmail: isReadOnly
-                ? null
-                : () => openChangeEmail(context, ref, user?.email),
-            onPersonalInfo: user != null && role != Role.student
-                ? () => ProfilePersonalInfoSheet.show(context, user)
-                : null,
-            onCabinet: role == Role.student
-                ? () => context.push(AppRoutes.studentCabinet)
-                : null,
-            onSchedule: role == Role.mentor
-                ? () => context.push(AppRoutes.profileSchedule)
-                : null,
-            centerName: role == Role.superAdmin
-                ? centerLabel ?? l10n.allCenters
-                : null,
-            onCenter: role == Role.superAdmin
-                ? () => CenterPickerSheet.show(context)
-                : null,
-            onSupport: () => LoginHelpSheet.show(context),
-          ),
-          const SizedBox(height: AppSpacing.s4),
+          ProfileMenu(role: role, user: user, centerLabel: centerLabel),
           ProfileLogoutButton(onLogout: () => _logout(context, ref)),
           const SizedBox(height: AppSpacing.s3),
           const ProfileVersionLabel(),

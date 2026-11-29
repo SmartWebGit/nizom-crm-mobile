@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+
+import 'profile_icon_tile.dart';
+
+/// One row of the profile: an icon tile, the title, a long value under it ([subtitle]) or a short
+/// one before the chevron ([value]). [locked]: the subscription is paused, a lock stands instead of
+/// the chevron and a tap says why.
+class ProfileRow extends StatelessWidget {
+  const ProfileRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.value,
+    this.locked = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+  final String? subtitle;
+  final String? value;
+  final bool locked;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+
+    return AppTile(
+      title: title,
+      subtitle: subtitle,
+      // Two lines: Tajik titles are long and must not be cut.
+      titleMaxLines: 2,
+      leading: ProfileIconTile(icon: icon),
+      onTap: locked
+          ? () => context.showWarningToast(
+              context.l10n.subscriptionReadOnlyBanner,
+            )
+          : onTap,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value != null) ...[
+            Text(
+              value!,
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+            ),
+            const SizedBox(width: AppSpacing.s1),
+          ],
+          Icon(
+            locked ? Icons.lock_outline_rounded : Icons.chevron_right_rounded,
+            size: locked ? 20 : 22,
+            color: muted,
+          ),
+        ],
+      ),
+    );
+  }
+}
