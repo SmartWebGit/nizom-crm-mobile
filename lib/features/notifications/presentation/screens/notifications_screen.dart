@@ -40,7 +40,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final groupId = notification.groupToOpen;
     final router = groupId == null ? null : GoRouter.of(context);
     try {
-      await ref.read(notificationsProvider.notifier).markRead(notification);
+      await ref.read(notificationsProvider(_unreadOnly).notifier).markRead(notification);
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
       return;
@@ -55,7 +55,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     try {
-      await ref.read(notificationsProvider.notifier).readAll();
+      await ref.read(notificationsProvider(_unreadOnly).notifier).readAll();
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
     }
@@ -65,15 +65,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
-    final async = ref.watch(notificationsProvider);
-    final list = async.valueOrNull ?? const <MentorNotification>[];
-    final unread = list.where((item) => !item.isRead).length;
+    final async = ref.watch(notificationsProvider(_unreadOnly));
+    // From the server: the list holds only the newest page.
+    final unread = ref.watch(unreadNotificationsCountProvider).valueOrNull ?? 0;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          onRefresh: () => ref.refresh(notificationsProvider.future),
+          onRefresh: () {
+            ref.invalidate(unreadNotificationsCountProvider);
+            return ref.refresh(notificationsProvider(_unreadOnly).future);
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: context.screenPadding,
@@ -126,13 +129,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     loading: () => const SkeletonTileList(itemCount: 4),
                     error: (error, _) => ErrorState(
                       message: errorMessage(l10n, error),
-                      onRetry: () => ref.invalidate(notificationsProvider),
+                      onRetry: () =>
+                          ref.invalidate(notificationsProvider(_unreadOnly)),
                     ),
-                    data: (items) => _rows(
-                      _unreadOnly
-                          ? items.where((item) => !item.isRead).toList()
-                          : items,
-                    ),
+                    data: _rows,
                   ),
                 ),
               ),
