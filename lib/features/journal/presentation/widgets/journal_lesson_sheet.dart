@@ -123,7 +123,7 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
       confirmLabel: gradedCount > 0
           ? l10n.journalSwitchAndReset
           : l10n.journalSwitchConfirm,
-      tone: ConfirmTone.warning,
+      tone: AppTone.warning,
     );
     if (!confirmed || !mounted) return;
     _notifier.setLessonType(target, original: day.type, students: day.students);

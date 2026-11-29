@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -20,31 +21,29 @@ class KitFeedbackSection extends StatelessWidget {
     ],
   );
 
-  Widget _toast(BuildContext context, String label, AppToastKind kind) =>
-      AppButton(
-        label: label,
-        size: AppButtonSize.medium,
-        variant: AppButtonVariant.outline,
-        onPressed: () => AppToast.show(
-          '$label · toast',
-          kind: kind,
-          messenger: ScaffoldMessenger.maybeOf(context),
-        ),
-      );
+  Widget _toast(BuildContext context, String label, AppTone kind) => AppButton(
+    label: label,
+    size: AppButtonSize.medium,
+    variant: AppButtonVariant.outline,
+    onPressed: () => AppToast.show(
+      '$label · toast',
+      kind: kind,
+      messenger: ScaffoldMessenger.maybeOf(context),
+    ),
+  );
 
-  Widget _dialog(BuildContext context, String label, ConfirmTone tone) =>
-      AppButton(
-        label: label,
-        size: AppButtonSize.medium,
-        variant: AppButtonVariant.outline,
-        onPressed: () => showConfirmDialog(
-          context,
-          title: 'Cancel the lesson?',
-          message: 'The lesson with its grades and attendance will be removed.',
-          confirmLabel: 'Confirm',
-          tone: tone,
-        ),
-      );
+  Widget _dialog(BuildContext context, String label, AppTone tone) => AppButton(
+    label: label,
+    size: AppButtonSize.medium,
+    variant: AppButtonVariant.outline,
+    onPressed: () => showConfirmDialog(
+      context,
+      title: 'Cancel the lesson?',
+      message: 'The lesson with its grades and attendance will be removed.',
+      confirmLabel: 'Confirm',
+      tone: tone,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -52,20 +51,20 @@ class KitFeedbackSection extends StatelessWidget {
       title: 'Toasts, windows, sheets',
       children: [
         _pair(
-          _toast(context, 'Success', AppToastKind.success),
-          _toast(context, 'Error', AppToastKind.error),
+          _toast(context, 'Success', AppTone.success),
+          _toast(context, 'Error', AppTone.error),
         ),
         _pair(
-          _toast(context, 'Warning', AppToastKind.warning),
-          _toast(context, 'Info', AppToastKind.info),
+          _toast(context, 'Warning', AppTone.warning),
+          _toast(context, 'Info', AppTone.info),
         ),
         _pair(
-          _dialog(context, 'Danger', ConfirmTone.danger),
-          _dialog(context, 'Warning', ConfirmTone.warning),
+          _dialog(context, 'Danger', AppTone.error),
+          _dialog(context, 'Warning', AppTone.warning),
         ),
         _pair(
-          _dialog(context, 'Success', ConfirmTone.success),
-          _dialog(context, 'Info', ConfirmTone.info),
+          _dialog(context, 'Success', AppTone.success),
+          _dialog(context, 'Info', AppTone.info),
         ),
         AppButton(
           label: 'Open a sheet',

@@ -40,6 +40,8 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
 
   Future<void> _sharePdf(Payslip payslip) async {
     final l10n = context.l10n;
+    // Read before the awaits: the toast still shows if the screen is closed meanwhile.
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _sharing = true);
     try {
       final bytes = await PayslipPdf.build(payslip, l10n);
@@ -48,7 +50,7 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
         filename: PayslipPdf.fileName(payslip),
       );
     } on Object catch (error) {
-      if (mounted) context.showErrorToast(errorMessage(l10n, error));
+      messenger.showError(errorMessage(l10n, error));
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

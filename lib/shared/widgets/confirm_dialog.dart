@@ -7,25 +7,22 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// What a confirmation is about: sets the icon tile and the color of the main button.
-enum ConfirmTone { danger, warning, success, info }
-
 /// Asks "are you sure?" and returns whether the user confirmed (DESIGN.md, "showConfirmDialog"):
 /// a white window (radius 20), an icon tile with an edge in the color of [tone], an 18/800 title,
-/// calm text, and two equal buttons — "Cancel" (grey) and the action (red for [ConfirmTone.danger]).
+/// calm text, and two equal buttons — "Cancel" (grey) and the action (red for [AppTone.error]).
 /// It pops in from 0.92 with a slight overshoot; a tap outside answers `false`.
 ///
-/// [danger] is the short form of `tone: ConfirmTone.danger`.
+/// [danger] is the short form of `tone: AppTone.error`. [AppTone.neutral] looks like info.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   String? message,
   required String confirmLabel,
   bool danger = false,
-  ConfirmTone? tone,
+  AppTone? tone,
   String? cancelLabel,
 }) async {
-  final effectiveTone =
-      tone ?? (danger ? ConfirmTone.danger : ConfirmTone.info);
+  final effectiveTone = tone ?? (danger ? AppTone.error : AppTone.info);
   final reduced = AppMotion.reduced(context);
   final result = await showGeneralDialog<bool>(
     context: context,
@@ -127,7 +124,7 @@ class AppConfirmDialog extends StatelessWidget {
   final String? message;
   final String confirmLabel;
   final String cancelLabel;
-  final ConfirmTone tone;
+  final AppTone tone;
   final ValueChanged<bool> onAnswer;
 
   static const double _iconTile = 52;
@@ -145,28 +142,28 @@ class AppConfirmDialog extends StatelessWidget {
       Color iconColor,
       AppButtonVariant variant,
     ) = switch (tone) {
-      ConfirmTone.danger => (
+      AppTone.error => (
         Icons.warning_amber_rounded,
         colors.errorFill,
         colors.errorEdge,
         colors.onSuccess,
         AppButtonVariant.danger,
       ),
-      ConfirmTone.warning => (
+      AppTone.warning => (
         Icons.priority_high_rounded,
         colors.warningFill,
         colors.warningEdge,
         colors.onWarning,
         AppButtonVariant.warning,
       ),
-      ConfirmTone.success => (
+      AppTone.success => (
         Icons.check_rounded,
         colors.successFill,
         colors.successEdge,
         colors.onSuccess,
         AppButtonVariant.success,
       ),
-      ConfirmTone.info => (
+      AppTone.info || AppTone.neutral => (
         Icons.info_outline_rounded,
         colors.primaryFill,
         colors.primaryEdge,

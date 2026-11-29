@@ -12,7 +12,7 @@ import 'package:nizom_crm_mobile/features/notifications/presentation/providers/n
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';

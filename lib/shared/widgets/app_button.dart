@@ -156,7 +156,8 @@ class AppButton extends StatelessWidget {
         ? null
         : locked
         ? () =>
-              context.showWarningToast(context.l10n.subscriptionReadOnlyBanner)
+              ScaffoldMessenger.of(context)
+                  .showWarning(context.l10n.subscriptionReadOnlyBanner)
         : onPressed;
 
     final face0 = _ButtonFace(

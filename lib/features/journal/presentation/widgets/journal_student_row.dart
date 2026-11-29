@@ -174,7 +174,8 @@ class _GradeSide extends StatelessWidget {
       step: row.maxGrade > 10 ? 5 : 1,
       onChanged: change,
       onRejected: () =>
-          context.showWarningToast(l10n.journalGradeOutOfRange(row.maxGrade)),
+          ScaffoldMessenger.of(context)
+              .showWarning(l10n.journalGradeOutOfRange(row.maxGrade)),
       semanticLabel: l10n.journalGradeInput(row.student.studentName),
       decreaseLabel: l10n.stepperDecrease,
       increaseLabel: l10n.stepperIncrease,

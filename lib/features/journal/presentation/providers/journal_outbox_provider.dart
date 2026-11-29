@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
@@ -129,10 +130,10 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
       AppToast.show(
         '${l10n.journalQueueRefused(refused.length)}: '
         '${errorMessage(l10n, refused.first.$2)}',
-        kind: AppToastKind.error,
+        kind: AppTone.error,
       );
     } else {
-      AppToast.show(l10n.journalQueueSent, kind: AppToastKind.success);
+      AppToast.show(l10n.journalQueueSent, kind: AppTone.success);
     }
   }
 
