@@ -13,7 +13,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_popover.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 
 import 'journal_type_badge.dart';
 
