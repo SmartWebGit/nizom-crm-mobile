@@ -293,6 +293,27 @@ void main() {
     expect(find.byType(GroupJournalScreen), findsNothing);
   });
 
+  testWidgets('"do not save" drops the marks, also in a section kept alive', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, AppRoutes.groupJournal(1));
+    await _markFirstStudent(tester);
+    expect(find.text(_l10n.journalEntrySave), findsOneWidget);
+
+    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await tester.tap(find.text(_l10n.journalDiscardConfirm));
+    await tester.pumpAndSettle();
+    await _tapNav(tester, Icons.today_outlined);
+
+    expect(find.byType(GroupJournalScreen), findsOneWidget);
+    expect(find.text(_l10n.journalEntrySave), findsNothing);
+
+    // Nothing is unsaved any more: leaving does not ask again.
+    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    expect(find.text(_l10n.journalDiscardTitle), findsNothing);
+  });
+
   testWidgets('back with unsaved marks asks too', (tester) async {
     final container = await _pumpApp(tester);
     await _push(tester, container, AppRoutes.groupJournal(1));

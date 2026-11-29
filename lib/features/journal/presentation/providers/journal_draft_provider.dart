@@ -11,8 +11,8 @@ import 'journal_day_provider.dart';
 import 'journal_lessons_provider.dart';
 import 'journal_outbox_provider.dart';
 
-/// The unsaved changes of one lesson. Lives while the lesson is on screen; leaving it drops the
-/// draft (the screen asks first, see `confirmDiscardJournalChanges`).
+/// The unsaved changes of one lesson. Lives while the lesson is on screen. Leaving drops the draft
+/// once the person agrees (`confirmDiscardJournalChanges`).
 final journalDraftProvider = NotifierProvider.autoDispose
     .family<JournalDraftNotifier, JournalDraft, JournalLessonKey>(
       JournalDraftNotifier.new,
@@ -29,6 +29,9 @@ class JournalDraftNotifier
     ref.onDispose(() => _disposed = true);
     return const JournalDraft();
   }
+
+  /// The person chose not to save: back to what the server has.
+  void discard() => state = const JournalDraft();
 
   /// A tap on one of the four attendance keys: that status. The API cannot clear a saved mark
   /// (`null` means "do not change"), so choosing again keeps it.
