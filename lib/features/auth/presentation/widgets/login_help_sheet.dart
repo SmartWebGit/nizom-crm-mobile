@@ -31,7 +31,7 @@ class LoginHelpSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.authNeedHelp, style: theme.textTheme.titleMedium),
+            AppSheetHeader(title: l10n.authNeedHelp),
             const SizedBox(height: AppSpacing.s2),
             Text(
               l10n.authHelpBody,

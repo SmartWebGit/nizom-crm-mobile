@@ -11,7 +11,7 @@ import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
 /// and an arrow. A tap opens a menu with every language (flag + its own name); the current one
 /// sits on a soft blue plate with a check mark.
 ///
-/// Saved on the device and applied at once, like `LanguageSelector` (the full-width switch in the
+/// Saved on the device and applied at once, like `LanguageSheet` (the choice in the
 /// profile). Both read [LanguageOption.all].
 class LanguageMenuButton extends ConsumerWidget {
   const LanguageMenuButton({super.key});

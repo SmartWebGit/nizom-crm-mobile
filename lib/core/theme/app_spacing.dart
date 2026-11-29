@@ -79,6 +79,9 @@ abstract final class AppSizes {
   static const double avatar = 34;
   static const double avatarLarge = 56;
 
+  /// The photo on the profile card.
+  static const double avatarHero = 72;
+
   /// Border of cards, rows and fields.
   static const double border = 1.5;
 

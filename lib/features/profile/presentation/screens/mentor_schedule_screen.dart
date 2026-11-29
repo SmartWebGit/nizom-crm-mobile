@@ -1,177 +1,125 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
-import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/mentor_week.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
-import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/schedule_day_section.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
-/// Weekly teaching schedule grouped by full weekday headings (P1-4, P1-7).
+/// The mentor's week (DESIGN.md, "Расписание недели"): today first, then the days up to Sunday, the
+/// passed days at the end. Opened over the whole app, without the bottom bar.
 class MentorScheduleScreen extends ConsumerWidget {
-  const MentorScheduleScreen({super.key});
+  const MentorScheduleScreen({super.key, this.now});
 
-  String _shortTime(String raw) {
-    final trimmed = raw.trim();
-    return trimmed.length >= 5 ? trimmed.substring(0, 5) : trimmed;
+  /// Dushanbe wall clock; tests pass a fixed one.
+  final DateTime? now;
+
+  Future<void> _refresh(WidgetRef ref) async {
+    try {
+      final _ = await ref.refresh(mentorDashboardProvider.future);
+    } on Object {
+      // The screen shows its own error with "Retry"; the pull gesture just ends.
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final dashboard = ref.watch(mentorDashboardProvider);
-    final bottomPadding = MediaQuery.paddingOf(context).bottom + AppSpacing.s4;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.mentorWeeklySchedule)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        leadingWidth: AppBackButton.width,
+      ),
       body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(mentorDashboardProvider);
-          await ref.read(mentorDashboardProvider.future);
-        },
+        onRefresh: () => _refresh(ref),
         child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.screenH,
-            AppSpacing.s4,
-            AppSpacing.screenH,
-            bottomPadding,
-          ),
+          padding: context.screenPadding,
           physics: const AlwaysScrollableScrollPhysics(),
-          children: [
-            AsyncBlock<MentorDashboard>(
-              value: dashboard,
-              onRetry: () => ref.invalidate(mentorDashboardProvider),
-              isEmpty: (data) => data.weeklySchedule.isEmpty,
-              emptyMessage: l10n.mentorNoSchedule,
-              emptyIcon: Icons.calendar_today_outlined,
-              loading: const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SkeletonBox(height: 120, radius: AppRadius.lg),
-                  SizedBox(height: AppSpacing.s4),
-                  SkeletonBox(height: 120, radius: AppRadius.lg),
-                ],
+          children: dashboard.when(
+            skipLoadingOnRefresh: true,
+            loading: () => [
+              const _Title(),
+              const SkeletonTileList(itemCount: 5, avatar: false),
+            ],
+            error: (error, _) => [
+              const _Title(),
+              ErrorState(
+                message: errorMessage(l10n, error),
+                onRetry: () => ref.invalidate(mentorDashboardProvider),
               ),
-              data: (data) {
-                final grouped = <Weekday, List<MentorScheduleItem>>{};
-                for (final item in data.weeklySchedule) {
-                  final day = Weekday.fromNumber(item.dayOfWeek);
-                  if (day == null) continue;
-                  grouped.putIfAbsent(day, () => []).add(item);
-                }
-                final sortedDays = grouped.keys.toList()
-                  ..sort((a, b) => a.number.compareTo(b.number));
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < sortedDays.length; i++) ...[
-                      if (i > 0) const SizedBox(height: AppSpacing.s4),
-                      _buildDayCard(
-                        context,
-                        theme,
-                        l10n,
-                        sortedDays[i],
-                        grouped[sortedDays[i]]!
-                          ..sort((a, b) => a.startTime.compareTo(b.startTime)),
-                      ),
-                    ],
-                  ],
-                );
-              },
+            ],
+            data: (data) => _week(
+              context,
+              MentorWeek.from(
+                data.weeklySchedule,
+                now ?? toDushanbe(DateTime.now()),
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildDayCard(
-    BuildContext context,
-    ThemeData theme,
-    AppLocalizations l10n,
-    Weekday day,
-    List<MentorScheduleItem> items,
-  ) {
-    return AppCard(
+  List<Widget> _week(BuildContext context, MentorWeek week) {
+    final l10n = context.l10n;
+    if (week.lessonsCount == 0) {
+      return [
+        const _Title(),
+        EmptyState(
+          message: l10n.mentorNoSchedule,
+          icon: Icons.calendar_today_outlined,
+        ),
+      ];
+    }
+    return [
+      _Title(subtitle: l10n.scheduleWeekCount(week.lessonsCount)),
+      ScheduleDaySection(day: week.today, today: true),
+      for (final day in week.upcoming) ScheduleDaySection(day: day),
+      if (week.past.isNotEmpty) ...[
+        // A heading: a second divider right over the day's own would melt into it.
+        Text(l10n.schedulePast, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: AppSpacing.s3),
+        for (final day in week.past) ScheduleDaySection(day: day),
+      ],
+    ];
+  }
+}
+
+class _Title extends StatelessWidget {
+  const _Title({this.subtitle});
+
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.s4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(day.fullLabel(l10n), style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.s3),
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(height: AppSpacing.s4),
-            _buildSlotRow(context, theme, l10n, items[i]),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSlotRow(
-    BuildContext context,
-    ThemeData theme,
-    AppLocalizations l10n,
-    MentorScheduleItem item,
-  ) {
-    final timeRange =
-        '${_shortTime(item.startTime)}–${_shortTime(item.endTime)}';
-    final canOpen = item.groupId > 0;
-    final meta = [
-      timeRange,
-      if (item.classroomName != null) item.classroomName!,
-    ].join(' · ');
-
-    return InkWell(
-      borderRadius: AppRadius.smBorder,
-      onTap: canOpen
-          ? () => closeAndPush(
-              GoRouter.of(context),
-              '${AppRoutes.groups}/${item.groupId}',
-            )
-          : null,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.groupName,
-                    style: theme.textTheme.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    meta,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            if (canOpen) ...[
-              const SizedBox(width: AppSpacing.s2),
-              Icon(
-                Icons.chevron_right,
+          Text(
+            context.l10n.mentorWeeklySchedule,
+            style: theme.textTheme.titleLarge,
+          ),
+          if (subtitle != null)
+            Text(
+              subtitle!,
+              style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
-            ],
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

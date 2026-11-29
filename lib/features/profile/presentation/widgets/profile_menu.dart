@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
+
+import 'center_picker_sheet.dart';
+import 'change_password_sheet.dart';
+import 'language_sheet.dart';
+import 'open_change_email.dart';
+import 'profile_row.dart';
+import 'profile_section.dart';
+import 'theme_mode_sheet.dart';
+
+/// The rows of the profile in three groups: "Work" (a mentor's week, a SuperAdmin's center),
+/// "Account" (email, password) and "App" (language, theme, help). They work even when the person's
+/// card does not load.
+class ProfileMenu extends ConsumerWidget {
+  const ProfileMenu({
+    super.key,
+    required this.role,
+    required this.user,
+    required this.centerLabel,
+  });
+
+  final Role? role;
+
+  /// `null` until `GET /User/me` answers.
+  final UserProfile? user;
+
+  /// The center in use; `null` when not known.
+  final String? centerLabel;
+
+  Future<void> _changePassword(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final successMessage = context.l10n.changePasswordSuccess;
+    final changed = await ChangePasswordSheet.show(context);
+    if (changed) messenger.showSuccess(successMessage);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final isReadOnly = ref.watch(isReadOnlyProvider);
+    final profile = user;
+
+    final work = [
+      if (role == Role.mentor)
+        ProfileRow(
+          icon: Icons.date_range_outlined,
+          title: l10n.mentorWeeklySchedule,
+          onTap: () => context.push(AppRoutes.profileSchedule),
+        ),
+      if (role == Role.superAdmin)
+        ProfileRow(
+          icon: Icons.business_outlined,
+          title: l10n.fieldCenter,
+          subtitle: centerLabel ?? l10n.allCenters,
+          onTap: () => CenterPickerSheet.show(context),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (work.isNotEmpty)
+          ProfileSection(label: l10n.profileSectionWork, rows: work),
+        ProfileSection(
+          label: l10n.profileSectionAccount,
+          rows: [
+            ProfileRow(
+              icon: Icons.mail_outline_rounded,
+              title: l10n.fieldEmail,
+              subtitle: profile == null
+                  ? null
+                  : profile.email ?? l10n.notSpecifiedMasculine,
+              locked: isReadOnly,
+              onTap: () => openChangeEmail(context, ref, profile?.email),
+            ),
+            ProfileRow(
+              icon: Icons.vpn_key_outlined,
+              title: l10n.profileChangePassword,
+              locked: isReadOnly,
+              onTap: () => _changePassword(context),
+            ),
+          ],
+        ),
+        ProfileSection(
+          label: l10n.profileSectionApp,
+          rows: [
+            ProfileRow(
+              icon: Icons.language_rounded,
+              title: l10n.language,
+              value: LanguageOption.byCode(
+                ref.watch(localeProvider).languageCode,
+              ).nativeName,
+              onTap: () => LanguageSheet.show(context),
+            ),
+            ProfileRow(
+              icon: ref.watch(themeModeProvider).icon,
+              title: l10n.theme,
+              value: ref.watch(themeModeProvider).label(l10n),
+              onTap: () => ThemeModeSheet.show(context),
+            ),
+            ProfileRow(
+              icon: Icons.headset_mic_outlined,
+              title: l10n.profileSupport,
+              onTap: () => LoginHelpSheet.show(context),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

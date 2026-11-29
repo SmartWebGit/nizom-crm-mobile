@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+
+/// What the server (or the phone) refused, on a soft red plate above the button of a profile sheet.
+class ProfileSheetError extends StatelessWidget {
+  const ProfileSheetError({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = context.appColors.soft(AppTone.error);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.s3),
+        decoration: BoxDecoration(
+          color: soft.background,
+          borderRadius: AppRadius.mdBorder,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 18, color: soft.foreground),
+            const SizedBox(width: AppSpacing.s2),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: soft.foreground),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

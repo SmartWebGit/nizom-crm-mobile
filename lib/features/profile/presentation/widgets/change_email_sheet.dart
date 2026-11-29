@@ -10,6 +10,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
+import 'profile_sheet_error.dart';
+import 'profile_sheet_frame.dart';
+
 /// Bottom sheet for `PUT /api/User/change-email` (matches the web's `ChangeMailModal`).
 class ChangeEmailSheet extends ConsumerStatefulWidget {
   const ChangeEmailSheet({super.key, this.initialEmail});
@@ -108,66 +111,45 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = _error;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenH,
-            0,
-            AppSpacing.screenH,
-            AppSpacing.s4,
-          ),
-          child: Form(
-            key: _formKey,
-            // Messages appear while the user types and go away as soon as the value is fixed.
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.profileChangeEmail,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpacing.s4),
-                AppTextField(
-                  controller: _email,
-                  labelAbove: true,
-                  label: l10n.changeEmailNew,
-                  hint: 'example@gmail.com',
-                  prefixIcon: Icons.mail_outline,
-                  keyboardType: TextInputType.emailAddress,
-                  enabled: !_submitting && !isReadOnly,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.email],
-                  onChanged: (_) => _onEdited(),
-                  onSubmitted: (_) => _submit(),
-                  validator: (value) => _validateEmail(l10n, value),
-                ),
-                if (error != null) ...[
-                  const SizedBox(height: AppSpacing.s3),
-                  Text(
-                    _errorMessage(l10n, error),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.s5),
-                AppButton(
-                  label: l10n.forgotSave,
-                  loading: _submitting,
-                  onPressed: (isReadOnly || !_canSave) ? null : _submit,
-                ),
-              ],
+    return ProfileSheetFrame(
+      title: l10n.profileChangeEmail,
+      subtitle: l10n.changeEmailSubtitle,
+      child: Form(
+        key: _formKey,
+        // Messages appear while the user types and go away as soon as the value is fixed.
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _email,
+              labelAbove: true,
+              label: l10n.changeEmailNew,
+              hint: 'example@gmail.com',
+              prefixIcon: Icons.mail_outline,
+              keyboardType: TextInputType.emailAddress,
+              enabled: !_submitting && !isReadOnly,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.email],
+              onChanged: (_) => _onEdited(),
+              onSubmitted: (_) => _submit(),
+              validator: (value) => _validateEmail(l10n, value),
             ),
-          ),
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.s3),
+              ProfileSheetError(message: _errorMessage(l10n, error)),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.forgotSave,
+              loading: _submitting,
+              onPressed: (isReadOnly || !_canSave) ? null : _submit,
+            ),
+          ],
         ),
       ),
     );

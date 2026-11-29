@@ -2,91 +2,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_options_provider.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+
+import 'profile_options_sheet.dart';
+import 'profile_sheet_frame.dart';
 
 /// Bottom sheet for `Role.superAdmin` to switch the active center (`selectedCenterIdProvider`).
 class CenterPickerSheet extends ConsumerWidget {
   const CenterPickerSheet({super.key});
 
-  static Future<void> show(BuildContext context) {
-    return showAppSheet<void>(
-      context,
-      builder: (_) => const CenterPickerSheet(),
-    );
-  }
-
-  void _select(BuildContext context, WidgetRef ref, int? centerId) {
-    ref.read(selectedCenterIdProvider.notifier).select(centerId);
-    Navigator.of(context).pop();
-  }
+  static Future<void> show(BuildContext context) =>
+      showAppSheet<void>(context, builder: (_) => const CenterPickerSheet());
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final selectedId = ref.watch(selectedCenterIdProvider);
-    final centers = ref.watch(centerOptionsProvider);
+    final center = ref.read(selectedCenterIdProvider.notifier);
 
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              0,
-              AppSpacing.screenH,
-              AppSpacing.s2,
-            ),
-            child: Text(l10n.fieldCenter, style: theme.textTheme.titleMedium),
+    return ref
+        .watch(centerOptionsProvider)
+        .when(
+          loading: () => ProfileSheetFrame(
+            title: l10n.fieldCenter,
+            subtitle: l10n.centerSubtitle,
+            child: const SkeletonTileList(itemCount: 3, avatar: false),
           ),
-          Flexible(
-            child: AsyncValueView(
-              value: centers,
+          error: (error, _) => ProfileSheetFrame(
+            title: l10n.fieldCenter,
+            subtitle: l10n.centerSubtitle,
+            child: BlockErrorCard(
+              message: errorMessage(l10n, error),
               onRetry: () => ref.invalidate(centerOptionsProvider),
-              loading: const Padding(
-                padding: EdgeInsets.all(AppSpacing.screenH),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SkeletonBox(height: 44),
-                    SizedBox(height: AppSpacing.s2),
-                    SkeletonBox(height: 44),
-                  ],
-                ),
-              ),
-              data: (options) => ListView.builder(
-                shrinkWrap: true,
-                itemCount: options.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    final isAll = selectedId == null;
-                    return ListTile(
-                      title: Text(l10n.allCenters),
-                      selected: isAll,
-                      trailing: isAll ? const Icon(Icons.check) : null,
-                      onTap: () => _select(context, ref, null),
-                    );
-                  }
-                  final option = options[index - 1];
-                  final isSelected = option.id == selectedId;
-                  return ListTile(
-                    title: Text(option.name),
-                    selected: isSelected,
-                    trailing: isSelected ? const Icon(Icons.check) : null,
-                    onTap: () => _select(context, ref, option.id),
-                  );
-                },
-              ),
             ),
           ),
-        ],
-      ),
-    );
+          data: (centers) => ProfileOptionsSheet<int?>(
+            title: l10n.fieldCenter,
+            subtitle: l10n.centerSubtitle,
+            selected: ref.watch(selectedCenterIdProvider),
+            onPicked: center.select,
+            options: [
+              ProfileOption(value: null, label: l10n.allCenters),
+              for (final option in centers)
+                ProfileOption(value: option.id, label: option.name),
+            ],
+          ),
+        );
   }
 }

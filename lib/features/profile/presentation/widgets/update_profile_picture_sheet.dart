@@ -7,13 +7,16 @@ import 'package:image_picker/image_picker.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
+
+import 'profile_row.dart';
+import 'profile_sheet_error.dart';
+import 'profile_sheet_frame.dart';
 
 /// Modal bottom sheet for updating the user's profile picture via
 /// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`).
@@ -58,6 +61,9 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
 class _UpdateProfilePictureSheetState
     extends ConsumerState<UpdateProfilePictureSheet> {
   late final ImagePicker _picker;
+
+  /// Side of the photo in the sheet.
+  static const double _photoSize = 112;
 
   Uint8List? _previewBytes;
   String? _fileName;
@@ -124,6 +130,13 @@ class _UpdateProfilePictureSheetState
     }
   }
 
+  /// Back to the choice of the source.
+  void _dropPreview() => setState(() {
+    _previewBytes = null;
+    _fileName = null;
+    _error = null;
+  });
+
   Future<void> _upload() async {
     final bytes = _previewBytes;
     if (bytes == null || _submitting) return;
@@ -150,166 +163,89 @@ class _UpdateProfilePictureSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = context.appColors;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = _error;
-    final hasPreview = _previewBytes != null;
+    final preview = _previewBytes;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenH,
-          0,
-          AppSpacing.screenH,
-          AppSpacing.s4,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.profileChangePhoto, style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.s1),
-            Text(
-              l10n.updateProfilePictureHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            if (error != null) ...[
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.s3),
-                decoration: BoxDecoration(
-                  color: colors.tinted(scheme.error),
-                  borderRadius: AppRadius.mdBorder,
-                ),
-                child: Text(
-                  _errorMessage(l10n, error),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.errorText,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s3),
-            ],
-            if (hasPreview) ...[
-              Center(
-                child: Container(
-                  width: 112,
-                  height: 112,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: scheme.primary, width: 2),
-                  ),
-                  child: ClipOval(
-                    child: Image.memory(
-                      _previewBytes!,
-                      fit: BoxFit.cover,
-                      width: 112,
-                      height: 112,
-                      errorBuilder: (_, _, _) =>
-                          const Icon(Icons.person, size: 64),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s4),
-              AppButton(
-                label: l10n.photoUpload,
-                loading: _submitting,
-                onPressed: (isReadOnly || _submitting) ? null : _upload,
-              ),
-              const SizedBox(height: AppSpacing.s2),
-              AppButton(
-                label: l10n.cancel,
-                variant: AppButtonVariant.outline,
-                onPressed: _submitting
-                    ? null
-                    : () => setState(() {
-                        _previewBytes = null;
-                        _fileName = null;
-                      }),
-              ),
-            ] else ...[
-              // Stretch: a label that wraps to two lines must not make its card taller than the other.
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _SourceCard(
-                        icon: Icons.photo_camera_outlined,
-                        label: l10n.photoSourceCamera,
-                        onTap: isReadOnly
-                            ? null
-                            : () => _pickImage(ImageSource.camera),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s3),
-                    Expanded(
-                      child: _SourceCard(
-                        icon: Icons.photo_library_outlined,
-                        label: l10n.photoSourceGallery,
-                        onTap: isReadOnly
-                            ? null
-                            : () => _pickImage(ImageSource.gallery),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    return ProfileSheetFrame(
+      title: l10n.profileChangePhoto,
+      subtitle: preview == null
+          ? l10n.photoSheetSubtitle
+          : l10n.photoPreviewSubtitle,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The photo as it is now, or the one just picked, in the same place and size.
+          Center(
+            child: preview == null
+                ? UserAvatar(
+                    name: widget.userName,
+                    imageUrl: widget.currentImageUrl,
+                    radius: _photoSize / 2,
+                  )
+                : _PickedPhoto(bytes: preview, size: _photoSize),
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          if (error != null) ...[
+            ProfileSheetError(message: _errorMessage(l10n, error)),
+            const SizedBox(height: AppSpacing.s3),
           ],
-        ),
+          if (preview != null) ...[
+            AppButton(
+              label: l10n.photoUpload,
+              icon: Icons.check_rounded,
+              loading: _submitting,
+              locked: isReadOnly,
+              onPressed: _submitting ? null : _upload,
+            ),
+            const SizedBox(height: AppSpacing.s2),
+            AppButton(
+              label: l10n.photoPickAnother,
+              variant: AppButtonVariant.outline,
+              onPressed: _submitting ? null : _dropPreview,
+            ),
+          ] else ...[
+            ProfileRow(
+              icon: Icons.photo_camera_outlined,
+              title: l10n.photoSourceCamera,
+              subtitle: l10n.photoSourceCameraHint,
+              locked: isReadOnly,
+              onTap: () => _pickImage(ImageSource.camera),
+            ),
+            const SizedBox(height: AppSpacing.s1h),
+            ProfileRow(
+              icon: Icons.photo_library_outlined,
+              title: l10n.photoSourceGallery,
+              subtitle: l10n.photoSourceGalleryHint,
+              locked: isReadOnly,
+              onTap: () => _pickImage(ImageSource.gallery),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-class _SourceCard extends StatelessWidget {
-  const _SourceCard({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+/// The photo just picked, cropped the way the avatar will be.
+class _PickedPhoto extends StatelessWidget {
+  const _PickedPhoto({required this.bytes, required this.size});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
+  final Uint8List bytes;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = context.appColors;
-
-    return AppCard(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: AppSizes.buttonLarge,
-            height: AppSizes.buttonLarge,
-            decoration: BoxDecoration(
-              color: colors.primarySoft,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: colors.primaryText, size: 24),
-          ),
-          const SizedBox(height: AppSpacing.s2),
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: onTap == null ? scheme.onSurfaceVariant : scheme.onSurface,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+    return ClipRRect(
+      borderRadius: AppRadius.lgBorder,
+      child: Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        width: size,
+        height: size,
+        errorBuilder: (_, _, _) =>
+            Icon(Icons.person_outline_rounded, size: size),
       ),
     );
   }
