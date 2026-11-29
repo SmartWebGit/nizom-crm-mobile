@@ -82,7 +82,7 @@ class ProfileMenu extends ConsumerWidget {
                   ? null
                   : profile.email ?? l10n.notSpecifiedMasculine,
               locked: isReadOnly,
-              onTap: () => openChangeEmail(context, ref, profile?.email),
+              onTap: () => openChangeEmail(context, profile?.email),
             ),
             ProfileRow(
               icon: Icons.vpn_key_outlined,

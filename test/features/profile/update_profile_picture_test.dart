@@ -122,7 +122,8 @@ class _TestUserRepository extends UserRepository {
 
   final Object? updateError;
   int updateCalls = 0;
-  MultipartFile? lastFile;
+  String? lastFileName;
+  Uint8List? lastBytes;
 
   @override
   Future<UserProfile> me() async => const UserProfile(
@@ -132,9 +133,13 @@ class _TestUserRepository extends UserRepository {
   );
 
   @override
-  Future<void> updateProfilePicture(MultipartFile image) async {
+  Future<void> updateProfilePicture({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
     updateCalls++;
-    lastFile = image;
+    lastBytes = bytes;
+    lastFileName = fileName;
     final err = updateError;
     if (err != null) throw err;
   }
@@ -246,7 +251,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.updateCalls, 1);
-      expect(repo.lastFile?.filename, 'my_avatar.jpg');
+      expect(repo.lastFileName, 'my_avatar.jpg');
+      expect(repo.lastBytes, isNotEmpty);
       // Modal should be closed upon successful upload.
       expect(find.byType(UpdateProfilePictureSheet), findsNothing);
     },
