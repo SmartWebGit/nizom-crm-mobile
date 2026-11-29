@@ -28,12 +28,7 @@ class ClusterGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final colors = context.appColors;
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
 
     final mine = cluster.subgroupsIn(myGroupIds ?? const {});
     final blockOver = mine.any((subgroup) => subgroup.blockOver);
@@ -46,77 +41,42 @@ class ClusterGroupCard extends StatelessWidget {
       if (dates.isNotEmpty) dates,
     ].join(' · ');
 
-    return AppTile.custom(
+    final subtitle = [
+      if (line.isNotEmpty) line,
+      if (mine.isNotEmpty)
+        l10n.clusterYouTeach(
+          mine.map((subgroup) => subgroup.subject).join(', '),
+        ),
+    ].join('\n');
+
+    return AppTile(
       onTap: onTap,
       state: blockOver ? TileState.attention : TileState.normal,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      leading: AppIconSquare(
+        icon: Icons.layers_outlined,
+        background: colors.primarySoft,
+        foreground: colors.primaryText,
+        size: AppIconSquareSize.card,
+      ),
+      title: cluster.name,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      // The program with dates may take two lines, "You teach" one or two more.
+      subtitleMaxLines: 4,
+      showChevron: true,
+      bottom: Wrap(
+        spacing: AppSpacing.s1h,
+        runSpacing: AppSpacing.s1h,
         children: [
-          Row(
-            children: [
-              AppIconSquare(
-                icon: Icons.layers_outlined,
-                background: colors.primarySoft,
-                foreground: colors.primaryText,
-                size: AppIconSquareSize.card,
-              ),
-              const SizedBox(width: AppSpacing.s2h),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      cluster.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    if (line.isNotEmpty)
-                      Text(
-                        line,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                    if (mine.isNotEmpty)
-                      Text(
-                        l10n.clusterYouTeach(
-                          mine.map((subgroup) => subgroup.subject).join(', '),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-                size: 22,
-              ),
-            ],
+          StatusBadge(
+            label: l10n.studentsCount(cluster.studentCount),
+            tone: AppTone.neutral,
           ),
-          const SizedBox(height: AppSpacing.s2),
-          Wrap(
-            spacing: AppSpacing.s1h,
-            runSpacing: AppSpacing.s1h,
-            children: [
-              StatusBadge(
-                label: l10n.studentsCount(cluster.studentCount),
-                tone: AppTone.neutral,
-              ),
-              StatusBadge(
-                label: l10n.clusterGroupsCount(cluster.subgroupCount),
-                tone: AppTone.neutral,
-              ),
-              if (blockOver)
-                StatusBadge(
-                  label: l10n.clusterBlockOver,
-                  tone: AppTone.warning,
-                ),
-            ],
+          StatusBadge(
+            label: l10n.clusterGroupsCount(cluster.subgroupCount),
+            tone: AppTone.neutral,
           ),
+          if (blockOver)
+            StatusBadge(label: l10n.clusterBlockOver, tone: AppTone.warning),
         ],
       ),
     );

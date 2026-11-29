@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/lesson_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 import 'today_lesson_text.dart';
@@ -19,9 +18,6 @@ class TodayLessonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.appColors;
-    final textTheme = Theme.of(context).textTheme;
-    final now = lesson.phase == TodayPhase.now;
     final details = lesson.details(l10n);
 
     final badge = switch (lesson.phase) {
@@ -47,25 +43,13 @@ class TodayLessonRow extends StatelessWidget {
       ),
     };
 
-    return AppTile(
+    return LessonRow(
+      time: lesson.startText,
       title: lesson.groupName,
       subtitle: details.isEmpty ? null : details,
-      state: now ? TileState.selected : TileState.normal,
+      live: lesson.phase == TodayPhase.now,
+      badge: badge,
       onTap: onTap,
-      leading: SizedBox(
-        width: 48,
-        child: Text(
-          lesson.startText,
-          style: textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: now ? colors.primaryText : null,
-          ),
-        ),
-      ),
-      trailing: Padding(
-        padding: const EdgeInsets.only(left: AppSpacing.s1),
-        child: badge,
-      ),
     );
   }
 }

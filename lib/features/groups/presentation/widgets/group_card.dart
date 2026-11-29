@@ -72,64 +72,37 @@ class GroupCard extends StatelessWidget {
       color: scheme.onSurfaceVariant,
     );
 
-    return AppTile.custom(
+    final subtitle = [
+      if (line.isNotEmpty) line else ?fallback,
+      if (showMentor) group.mentor.fullName,
+    ].join('\n');
+
+    return AppTile(
       onTap: onTap,
       state: missing
           ? TileState.problem
           : live
           ? TileState.selected
           : TileState.normal,
-      child: Column(
+      leading: _TimeTile(
+        caption: done
+            ? l10n.groupsDoneTile
+            : live
+            ? l10n.todayBadgeNow.toLowerCase()
+            : schedule.nextDay?.shortLabel(l10n).toLowerCase(),
+        time: done ? null : formatTime(group.lessonStartTime),
+        live: live,
+        done: done,
+      ),
+      title: group.name,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      // The schedule may take two lines, the mentor one more.
+      subtitleMaxLines: 3,
+      // A card always opens its group.
+      showChevron: true,
+      bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              _TimeTile(
-                caption: done
-                    ? l10n.groupsDoneTile
-                    : live
-                    ? l10n.todayBadgeNow.toLowerCase()
-                    : schedule.nextDay?.shortLabel(l10n).toLowerCase(),
-                time: done ? null : formatTime(group.lessonStartTime),
-                live: live,
-                done: done,
-              ),
-              const SizedBox(width: AppSpacing.s2h),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      group.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    if (line.isNotEmpty || fallback != null)
-                      Text(
-                        line.isNotEmpty ? line : fallback!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                    if (showMentor)
-                      Text(
-                        group.mentor.fullName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: scheme.onSurfaceVariant,
-                size: 22,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s2),
           Wrap(
             spacing: AppSpacing.s1h,
             runSpacing: AppSpacing.s1h,
