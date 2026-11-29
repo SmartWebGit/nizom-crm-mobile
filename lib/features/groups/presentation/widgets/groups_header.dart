@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';

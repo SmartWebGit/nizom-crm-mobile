@@ -50,12 +50,12 @@ paths:
 | форма поверх экрана | `showAppSheet(context, builder: ...)`, вверху содержимого `AppSheetHeader(title:, subtitle:)` (заголовок и «×») |
 | детали без перехода | `showAppPopover(...)` |
 | действия по долгому нажатию | `showAppMenu(...)` |
-| нижнее меню | `AppNavBar` (через `AppShell`) |
+| нижнее меню | `AppNavBar` (через `AppShell`, `lib/app/app_shell.dart`) |
 | состояния | `SkeletonTileList`, `SkeletonBox`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
 | список с пагинацией | `PagedListView` + `PagedNotifier` |
 | форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
-| новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`section_refresh.dart`) |
+| новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`lib/app/section_refresh.dart`) |
 
 Нужного нет: сначала проверь `DESIGN.md` («Компоненты»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным коммитом, добавь его на экран «UI-кит» и тест. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
 
@@ -85,4 +85,4 @@ paths:
 
 ## Автопроверка
 
-`python tool/check_design.py --all` перед сдачей: сырые цвета, размеры шрифта, градиенты, размытие, отступы не по сетке, русский текст в коде, анимации и сырые окна в фичах. Одиночное исключение: комментарий `// design-ok: причина` в конце строки.
+`python tool/check_design.py --all` перед сдачей: сырые цвета, размеры шрифта, градиенты, размытие, отступы не по сетке, русский текст в коде, анимации и сырые окна в фичах, импорт `features/` из `core/` и `shared/`. Одиночное исключение: комментарий `// design-ok: причина` в конце строки.

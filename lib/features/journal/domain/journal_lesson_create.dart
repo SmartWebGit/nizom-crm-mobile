@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
-import 'lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 /// Body of `POST /api/Journal/{groupId}/lesson`: a lesson added on a date outside the schedule.
 class JournalLessonCreate {

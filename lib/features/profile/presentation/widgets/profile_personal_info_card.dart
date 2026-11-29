@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';

@@ -1,4 +1,4 @@
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
 /// Text of a lesson type. A new type is added here and nowhere else.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// Badge for a group status; nothing for a status the app does not know.

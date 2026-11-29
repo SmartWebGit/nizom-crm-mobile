@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
-import 'package:nizom_crm_mobile/features/auth/data/auth_repository.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_repository.dart';
 
 import 'auth_session.dart';
 import 'token_storage.dart';

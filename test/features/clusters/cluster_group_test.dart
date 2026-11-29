@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/features/clusters/data/cluster_groups_repositor
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_subgroup.dart';
 import 'package:nizom_crm_mobile/features/groups/data/groups_repository.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 
 import 'support/cluster_samples.dart';
 

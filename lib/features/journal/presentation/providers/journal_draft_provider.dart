@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 import 'journal_day_provider.dart';
 import 'journal_lessons_provider.dart';

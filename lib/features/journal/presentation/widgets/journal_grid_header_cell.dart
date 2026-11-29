@@ -4,8 +4,8 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_status.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 import 'journal_grid_metrics.dart';
 import 'journal_type_badge.dart';

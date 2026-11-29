@@ -1,4 +1,4 @@
-import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
 /// Text of a comment category. A new category is added here and nowhere else.

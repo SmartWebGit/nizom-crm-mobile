@@ -3,10 +3,12 @@ import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
-import 'comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+
 import 'journal_lesson.dart';
-import 'lesson_status.dart';
-import 'lesson_type.dart';
+
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 /// One student's cell of the lesson (`students[]` of `GET /api/Journal/{groupId}/lesson`).
 class JournalStudentEntry {

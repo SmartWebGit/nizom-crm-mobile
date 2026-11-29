@@ -1,7 +1,7 @@
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 
-import 'comment_category.dart';
-import 'lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 /// Changes to one student's cell: an element of `entries[]` in `PATCH /api/Journal/lesson/{id}/batch`,
 /// or the body of `PATCH /api/Journal/entry/{id}` for a single cell.

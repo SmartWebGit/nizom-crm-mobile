@@ -1,7 +1,8 @@
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
-import 'comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+
 import 'journal_lesson.dart';
 
 /// One student's cell of one lesson (`progresses[].studentEntries[]` of
