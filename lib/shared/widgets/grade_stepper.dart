@@ -62,7 +62,9 @@ class _GradeStepperState extends State<GradeStepper> {
     // The value changed from outside (a key, the other mode, a reload): show it. While the person
     // types, "7." or an empty field must stay as typed.
     final typed = _parse(_text.text) ?? 0;
-    if (typed != (widget.value ?? 0)) _text.text = formatScoreField(widget.value);
+    if (typed != (widget.value ?? 0)) {
+      _text.text = formatScoreField(widget.value);
+    }
   }
 
   @override
