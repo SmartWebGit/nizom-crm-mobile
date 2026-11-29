@@ -138,4 +138,55 @@ void main() {
       },
     );
   });
+
+  group('formErrorMessage', () {
+    final l10n = AppLocalizationsRu();
+    const fallback = 'Не удалось сохранить';
+
+    test('connection, server and rights problems get the common text', () {
+      expect(
+        formErrorMessage(
+          l10n,
+          const ApiException(kind: ApiErrorKind.noConnection),
+          fallback: fallback,
+        ),
+        l10n.errorNoConnection,
+      );
+      expect(
+        formErrorMessage(
+          l10n,
+          const ApiException(kind: ApiErrorKind.server, statusCode: 500),
+          fallback: fallback,
+        ),
+        l10n.errorServer,
+      );
+      expect(
+        formErrorMessage(
+          l10n,
+          const ApiException(kind: ApiErrorKind.forbidden, statusCode: 403),
+          fallback: fallback,
+        ),
+        l10n.errorForbidden,
+      );
+    });
+
+    test('a refused value gets the form\'s own words, not the raw message', () {
+      expect(
+        formErrorMessage(
+          l10n,
+          const ApiException(
+            kind: ApiErrorKind.validation,
+            statusCode: 400,
+            serverMessage: 'Почта аллакай истифода шудааст',
+          ),
+          fallback: fallback,
+        ),
+        fallback,
+      );
+      expect(
+        formErrorMessage(l10n, StateError('x'), fallback: fallback),
+        fallback,
+      );
+    });
+  });
 }
