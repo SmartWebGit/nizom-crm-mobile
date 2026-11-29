@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
+import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_icon_squares.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_popover.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
@@ -10,8 +11,8 @@ import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Canvas sheet "Бейджи, строки, вкладки": badges, avatars, the four row states, the section
-/// divider and folder tabs. A tap on the selected row opens a popover, a long press a menu.
+/// Canvas sheet "Бейджи, строки, вкладки": badges, icon squares, avatars, the four row states, the
+/// section divider and folder tabs. A tap on the selected row opens a popover, a long press a menu.
 class KitRowsSection extends StatefulWidget {
   const KitRowsSection({super.key});
 
@@ -40,6 +41,7 @@ class _KitRowsSectionState extends State<KitRowsSection> {
             CountBadge(count: 7, ring: false),
           ],
         ),
+        const KitIconSquares(),
         Row(
           children: [
             for (var id = 0; id < 5; id++) ...[
