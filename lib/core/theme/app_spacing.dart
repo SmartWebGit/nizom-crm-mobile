@@ -82,6 +82,14 @@ abstract final class AppSizes {
   /// The photo on the profile card.
   static const double avatarHero = 72;
 
+  /// Icon squares (`AppIconSquare`): a counter plate on "Today" / a journal row / an ordinary row
+  /// and a stat plate / a notification / a card that leads with its icon.
+  static const double iconSquareSmall = 26;
+  static const double iconSquareDense = 32;
+  static const double iconSquare = 34;
+  static const double iconSquareLarge = 40;
+  static const double iconSquareCard = 52;
+
   /// Border of cards, rows and fields.
   static const double border = 1.5;
 
