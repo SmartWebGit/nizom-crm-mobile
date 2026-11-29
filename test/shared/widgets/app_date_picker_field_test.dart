@@ -1,27 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_month_calendar.dart';
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.light,
-    locale: AppLocales.ru,
-    supportedLocales: AppLocales.supported,
-    localizationsDelegates: AppLocales.delegates,
-    home: Scaffold(
-      body: Padding(padding: const EdgeInsets.all(16), child: child),
-    ),
-  );
-}
+import '../../support/test_app.dart';
 
 void main() {
   testWidgets('shows the day as DD.MM.YYYY under its label', (tester) async {
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),
@@ -39,7 +28,7 @@ void main() {
   ) async {
     DateTime? picked;
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),
@@ -64,7 +53,7 @@ void main() {
 
   testWidgets('does not open when disabled', (tester) async {
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),
@@ -84,7 +73,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),

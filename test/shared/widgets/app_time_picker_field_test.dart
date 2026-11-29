@@ -1,26 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.light,
-    locale: AppLocales.ru,
-    supportedLocales: AppLocales.supported,
-    localizationsDelegates: AppLocales.delegates,
-    home: Scaffold(
-      body: Padding(padding: const EdgeInsets.all(16), child: child),
-    ),
-  );
-}
+import '../../support/test_app.dart';
 
 void main() {
   testWidgets('shows the time as HH:mm under its label', (tester) async {
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppTimePickerField(
           label: 'Начало',
           value: const TimeOfDay(hour: 14, minute: 30),
@@ -37,7 +25,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppTimePickerField(
           label: 'Начало',
           value: const TimeOfDay(hour: 14, minute: 30),
@@ -57,7 +45,7 @@ void main() {
   testWidgets('"Done" returns the time on the wheels', (tester) async {
     TimeOfDay? picked;
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppTimePickerField(
           label: 'Начало',
           value: const TimeOfDay(hour: 14, minute: 30),
@@ -80,7 +68,7 @@ void main() {
   ) async {
     var calls = 0;
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppTimePickerField(
           label: 'Начало',
           value: const TimeOfDay(hour: 14, minute: 30),
@@ -99,7 +87,7 @@ void main() {
 
   testWidgets('an empty time shows the hint, not an empty box', (tester) async {
     await tester.pumpWidget(
-      _wrap(
+      testApp(
         AppTimePickerField(
           label: 'Начало',
           value: null,

@@ -1,28 +1,11 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency_interceptor.dart';
 
-class _MockAdapter implements HttpClientAdapter {
-  _MockAdapter(this.handler);
-
-  final Future<ResponseBody> Function(RequestOptions options) handler;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) {
-    return handler(options);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../../support/fake_http_adapter.dart';
 
 void main() {
   group('UUIDv4 createIdempotencyKey', () {
@@ -73,7 +56,7 @@ void main() {
         final delays = <Duration>[];
 
         final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-        dio.httpClientAdapter = _MockAdapter((options) async {
+        dio.httpClientAdapter = FakeHttpAdapter((options) async {
           callCount++;
           if (callCount == 1) {
             return ResponseBody.fromString(
@@ -120,7 +103,7 @@ void main() {
       final delays = <Duration>[];
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         return ResponseBody.fromString(
           jsonEncode({'code': 'IDEMPOTENCY_IN_PROGRESS'}),
@@ -154,7 +137,7 @@ void main() {
       var callCount = 0;
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         return ResponseBody.fromString(
           jsonEncode({'code': 'IDEMPOTENCY_IN_PROGRESS'}),
@@ -179,7 +162,7 @@ void main() {
         final delays = <Duration>[];
 
         final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-        dio.httpClientAdapter = _MockAdapter((options) async {
+        dio.httpClientAdapter = FakeHttpAdapter((options) async {
           callCount++;
           if (callCount == 1) {
             return ResponseBody.fromString(
@@ -224,7 +207,7 @@ void main() {
       var callCount = 0;
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         return ResponseBody.fromString(
           jsonEncode({'code': 'IDEMPOTENCY_IN_PROGRESS'}),
@@ -251,7 +234,7 @@ void main() {
       final recordedKeys = <String?>[];
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         recordedKeys.add(options.headers[idempotencyHeader]?.toString());
         if (callCount < 3) {
@@ -299,7 +282,7 @@ void main() {
         final delays = <Duration>[];
 
         final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-        dio.httpClientAdapter = _MockAdapter((options) async {
+        dio.httpClientAdapter = FakeHttpAdapter((options) async {
           callCount++;
           throw DioException(
             requestOptions: options,
@@ -333,7 +316,7 @@ void main() {
       var callCount = 0;
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         throw DioException(
           requestOptions: options,
@@ -353,7 +336,7 @@ void main() {
       var callCount = 0;
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         throw DioException(
           requestOptions: options,
@@ -377,7 +360,7 @@ void main() {
       final delays = <Duration>[];
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         if (callCount == 1) {
           throw DioException(
@@ -426,7 +409,7 @@ void main() {
       var callCount = 0;
 
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
-      dio.httpClientAdapter = _MockAdapter((options) async {
+      dio.httpClientAdapter = FakeHttpAdapter((options) async {
         callCount++;
         return ResponseBody.fromString(
           jsonEncode({'message': 'Bad request'}),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/past_edit.dart';
 
 void main() {
@@ -68,7 +69,8 @@ void main() {
       expect(staffRules.minDateFor('2020-01-01'), isNull);
 
       const restrictedRules = PastEditRules(canEditPast: false);
-      expect(restrictedRules.minDateFor(), isNotNull);
+      // No current date: today in Dushanbe, without a time.
+      expect(restrictedRules.minDateFor(), parseDate(dushanbeToday()));
       // If current date is in the past, keeps the current date
       expect(restrictedRules.minDateFor('2020-01-01')?.year, 2020);
     });

@@ -5,7 +5,6 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
-import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/attendance_chip.dart';
@@ -13,20 +12,12 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-Widget _wrap(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light,
-    locale: const Locale('ru'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Align(alignment: Alignment.topLeft, child: child),
-      ),
-    ),
-  );
-}
+import '../../support/test_app.dart';
+
+Widget _wrap(Widget child, {ThemeData? theme}) => testApp(
+  Align(alignment: Alignment.topLeft, child: child),
+  theme: theme,
+);
 
 void main() {
   group('AppButton', () {
