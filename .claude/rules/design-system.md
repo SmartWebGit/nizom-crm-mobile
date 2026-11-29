@@ -48,7 +48,7 @@ paths:
 | заголовок группы строк («Уроки сегодня») | `SectionDivider` |
 | сообщение после действия | `context.showSuccessToast(...)` / `showErrorToast(errorMessage(l10n, e))` / `showInfoToast(...)` / `showWarningToast(...)` (`AppToast`, появляется над пальцем, гаснет через 2 с) |
 | «Вы уверены?» | `showConfirmDialog(..., tone: ConfirmTone.danger)` |
-| форма поверх экрана | `showAppSheet(context, builder: ...)`, вверху содержимого `AppSheetHeader(title:, subtitle:)` (заголовок и «×») |
+| форма поверх экрана | `showAppSheet(context, builder: (_) => AppSheetFrame(title:, subtitle:, footer:, child:))`: шапка с «×» сверху, тело прокручивается, кнопка снизу над клавиатурой; своя шапка через `header:` |
 | детали без перехода | `showAppPopover(...)` |
 | действия по долгому нажатию | `showAppMenu(...)` |
 | нижнее меню | `AppNavBar` (через `AppShell`, `lib/app/app_shell.dart`) |
