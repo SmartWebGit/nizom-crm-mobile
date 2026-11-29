@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 
-import 'journal_icon_square.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 
 /// The dashed card of a lesson still to come: "Upcoming lesson · marks open on the day of the
 /// lesson" (DESIGN.md, "Журнал · день"). It is not pressed: nothing can be done with it.
@@ -24,7 +24,8 @@ class JournalFutureCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.s2h),
         child: Row(
           children: [
-            JournalIconSquare(
+            AppIconSquare(
+              size: AppIconSquareSize.dense,
               icon: Icons.lock_outline_rounded,
               background: colors.track,
               foreground: theme.colorScheme.onSurfaceVariant,

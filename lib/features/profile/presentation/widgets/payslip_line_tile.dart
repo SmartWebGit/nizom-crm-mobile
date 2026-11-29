@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
 /// One payslip line: a "+" (accrued) or "−" (deducted) tile, the title, how it was counted and
@@ -32,18 +32,10 @@ class PayslipLineTile extends StatelessWidget {
       title: line.title,
       titleMaxLines: 2,
       subtitle: subtitle.isEmpty ? null : subtitle,
-      leading: Container(
-        width: AppSizes.avatar,
-        height: AppSizes.avatar,
-        decoration: BoxDecoration(
-          color: tone.background,
-          borderRadius: AppRadius.avatarBorder,
-        ),
-        child: Icon(
-          takesAway ? Icons.remove_rounded : Icons.add_rounded,
-          size: 18,
-          color: tone.foreground,
-        ),
+      leading: AppIconSquare(
+        icon: takesAway ? Icons.remove_rounded : Icons.add_rounded,
+        background: tone.background,
+        foreground: tone.foreground,
       ),
       trailing: Text(
         sum,
