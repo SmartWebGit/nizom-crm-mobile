@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
@@ -44,7 +45,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       messenger.showError(errorMessage(l10n, error));
       return;
     }
-    if (groupId != null) router?.push('${AppRoutes.groups}/$groupId');
+    // Only while the person is still here: after "back" there is nothing to leave.
+    if (groupId != null && router != null && mounted) {
+      closeAndPush(router, '${AppRoutes.groups}/$groupId');
+    }
   }
 
   Future<void> _readAll() async {

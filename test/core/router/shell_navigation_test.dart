@@ -15,6 +15,10 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
+import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
@@ -36,27 +40,61 @@ class _SignedInMentor extends AuthController {
   );
 }
 
-/// Paths of the requests the app made, newest last.
-final List<String> _requests = [];
-
 /// Every request fails at once: the screens show their error states, which is enough here.
 Dio _offlineDio() => Dio()
   ..interceptors.add(
     InterceptorsWrapper(
-      onRequest: (options, handler) {
-        _requests.add(options.path);
-        handler.reject(
-          DioException(
-            requestOptions: options,
-            type: DioExceptionType.connectionError,
-          ),
-        );
-      },
+      onRequest: (options, handler) => handler.reject(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        ),
+      ),
     ),
   );
 
-int _dashboardRequests() =>
-    _requests.where((path) => path.toLowerCase().contains('dashboard')).length;
+/// How many times the numbers of "Today" were loaded.
+int _dashboardLoads = 0;
+
+/// One transfer into group 1, still unread.
+class _OneTransfer implements NotificationsRepository {
+  @override
+  Future<List<MentorNotification>> list({
+    bool unreadOnly = false,
+    int pageSize = 50,
+  }) async => const [
+    MentorNotification(
+      id: 1,
+      type: MentorNotificationType.transferredIn,
+      title: 'New student',
+      message: 'Moved into your group',
+      isRead: false,
+      targetGroupId: 1,
+    ),
+  ];
+
+  @override
+  Future<int> unreadCount() async => 1;
+
+  @override
+  Future<void> markRead(int id) async {}
+
+  @override
+  Future<void> readAll() async {}
+}
+
+/// One lesson of group 1 in the week.
+const _week = MentorDashboard(
+  weeklySchedule: [
+    MentorScheduleItem(
+      dayOfWeek: 1,
+      startTime: '10:00',
+      endTime: '11:00',
+      groupId: 1,
+      groupName: 'English B1',
+    ),
+  ],
+);
 
 /// The whole app with its real router, signed in as a mentor and standing on "Today".
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
@@ -76,6 +114,11 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
       journalRepositoryProvider.overrideWithValue(
         FakeJournalRepository(lessons: [sampleLesson()]),
       ),
+      notificationsRepositoryProvider.overrideWithValue(_OneTransfer()),
+      mentorDashboardProvider.overrideWith((ref) async {
+        _dashboardLoads++;
+        return _week;
+      }),
     ],
   );
   addTearDown(container.dispose);
@@ -162,15 +205,15 @@ void main() {
   testWidgets('Today loads its numbers again when opened again', (
     tester,
   ) async {
-    _requests.clear();
+    _dashboardLoads = 0;
     await _pumpApp(tester);
     await _tapNav(tester, Icons.groups_outlined);
-    final before = _dashboardRequests();
+    final before = _dashboardLoads;
     expect(before, greaterThan(0));
 
     await _tapNav(tester, Icons.today_outlined);
 
-    expect(_dashboardRequests(), greaterThan(before));
+    expect(_dashboardLoads, greaterThan(before));
   });
 
   testWidgets('a journal left in a hidden section does not ask again', (
@@ -271,5 +314,43 @@ void main() {
     await _push(tester, container, AppRoutes.notifications);
 
     expect(find.byType(AppNavBar), findsNothing);
+  });
+
+  testWidgets('a transfer opens its group; back returns to the section', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, AppRoutes.notifications);
+
+    await tester.tap(find.text('New student'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(find.byType(AppNavBar), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupDetailScreen), findsNothing);
+    expect(_selected(tester), _today);
+  });
+
+  testWidgets('a lesson of the week opens its group; back returns', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _tapNav(tester, Icons.person_outline);
+    await _push(tester, container, AppRoutes.profileSchedule);
+
+    await tester.tap(find.textContaining('English B1'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupDetailScreen), findsNothing);
+    expect(_selected(tester), 3);
   });
 }

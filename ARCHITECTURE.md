@@ -160,6 +160,7 @@ lib/
 - Нижнее меню: `AppNavBar` (полоса внизу, активный пункт поднят, пункты листаются свайпом); отступ под него даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
 - Вкладки живут одновременно (`StatefulShellRoute` + `SectionStack`): помнят прокрутку, фильтры и открытые экраны. Тап по активной вкладке возвращает в начало раздела. Данные вкладки обновляет `refreshSection` (`lib/core/navigation/section_refresh.dart`): новый раздел с цифрами добавить туда.
+- С такого экрана (уведомления, расписание) раздел меню открывают только через `closeAndPush` (`lib/core/navigation/close_and_push.dart`): простой `push` роняет приложение.
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
 - Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).
 

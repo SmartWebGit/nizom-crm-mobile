@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
@@ -131,7 +132,10 @@ class MentorScheduleScreen extends ConsumerWidget {
     return InkWell(
       borderRadius: AppRadius.smBorder,
       onTap: canOpen
-          ? () => context.push('${AppRoutes.groups}/${item.groupId}')
+          ? () => closeAndPush(
+              GoRouter.of(context),
+              '${AppRoutes.groups}/${item.groupId}',
+            )
           : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
