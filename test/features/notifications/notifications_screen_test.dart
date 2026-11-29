@@ -33,20 +33,33 @@ List<MentorNotification> fixtureNotifications() => [
   MentorNotification.fromJson({'id': 7, 'type': 'Something', 'isRead': true}),
 ];
 
+/// Keeps the read marks like the server does and filters `unreadOnly` on its side.
 class _FakeRepo extends NotificationsRepository {
   _FakeRepo() : super(Dio());
 
   final read = <int>[];
+  final unreadOnlyCalls = <bool>[];
   var readAllCalls = 0;
+
+  List<MentorNotification> get _items => [
+    for (final item in fixtureNotifications())
+      read.contains(item.id) || readAllCalls > 0 ? item.read() : item,
+  ];
 
   @override
   Future<List<MentorNotification>> list({
     bool unreadOnly = false,
     int pageSize = 50,
-  }) async => fixtureNotifications();
+  }) async {
+    unreadOnlyCalls.add(unreadOnly);
+    return unreadOnly
+        ? _items.where((item) => !item.isRead).toList()
+        : _items;
+  }
 
   @override
-  Future<int> unreadCount() async => 1;
+  Future<int> unreadCount() async =>
+      _items.where((item) => !item.isRead).length;
 
   @override
   Future<void> markRead(int id) async => read.add(id);
@@ -95,12 +108,26 @@ void main() {
     expect(find.text(_l10n.notificationsReadAll), findsNothing);
   });
 
-  testWidgets('the unread tab lists only unread ones', (tester) async {
-    await _pump(tester);
+  testWidgets('the unread tab asks the server for unread ones only', (
+    tester,
+  ) async {
+    final repo = await _pump(tester);
     await tester.tap(find.text(_l10n.notificationsTabUnread));
     await tester.pumpAndSettle();
+    expect(repo.unreadOnlyCalls, [false, true]);
     expect(find.text('Сабина Юсупова покинула группу'), findsNothing);
     expect(find.text('Нигина Алиева переведена в вашу группу'), findsOneWidget);
+  });
+
+  testWidgets('"Read all" on the unread tab empties it', (tester) async {
+    final repo = await _pump(tester);
+    await tester.tap(find.text(_l10n.notificationsTabUnread));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.notificationsReadAll));
+    await tester.pumpAndSettle();
+    expect(repo.readAllCalls, 1);
+    expect(find.text(_l10n.notificationsEmptyUnread), findsOneWidget);
+    expect(find.text(_l10n.notificationsReadAll), findsNothing);
   });
 
   testWidgets('a tap on a "left" notice marks it read and stays', (
