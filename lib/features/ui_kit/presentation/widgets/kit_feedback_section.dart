@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
@@ -71,29 +72,15 @@ class KitFeedbackSection extends StatelessWidget {
           size: AppButtonSize.medium,
           onPressed: () => showAppSheet<void>(
             context,
-            builder: (sheetContext) => SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  0,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const AppSheetHeader(
-                      title: 'Unplanned lesson',
-                      subtitle: 'A lesson on a date outside the schedule.',
-                    ),
-                    const SizedBox(height: AppSpacing.s4),
-                    AppButton(
-                      label: 'Add',
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                    ),
-                  ],
-                ),
+            builder: (sheetContext) => AppSheetFrame(
+              title: 'Unplanned lesson',
+              subtitle: 'A lesson on a date outside the schedule.',
+              footer: AppButton(
+                label: 'Add',
+                onPressed: () => Navigator.of(sheetContext).pop(),
+              ),
+              child: const Text(
+                'The body scrolls; the button stays on the bottom.',
               ),
             ),
           ),
