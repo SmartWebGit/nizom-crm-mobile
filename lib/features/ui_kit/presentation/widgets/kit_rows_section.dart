@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/lesson_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -94,6 +95,25 @@ class _KitRowsSectionState extends State<KitRowsSection> {
           state: TileState.attention,
         ),
         const AppTile(title: 'Row · problem', state: TileState.problem),
+        LessonRow(
+          time: '14:00',
+          title: 'Lesson row · now',
+          subtitle: 'until 15:30 · Room 204',
+          live: true,
+          badge: const StatusBadge(
+            label: 'Now',
+            tone: AppTone.info,
+            solid: true,
+          ),
+          onTap: () {},
+        ),
+        LessonRow(
+          time: '16:00',
+          title: 'Lesson row · later',
+          subtitle: 'until 17:30 · Room 101',
+          badge: const StatusBadge(label: 'in 1 h', tone: AppTone.neutral),
+          onTap: () {},
+        ),
         const SectionDivider(label: 'Section divider'),
         FolderTabs<String>(
           tabs: const [

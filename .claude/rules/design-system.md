@@ -34,7 +34,8 @@ paths:
 | кнопка | `AppButton` (`variant`: primary, success, warning, danger, outline, dangerOutline, secondary, text; `size`: large 54, medium 46, small 32; `loading`, `locked`) |
 | квадратная кнопка с иконкой (назад, «⋯», закрыть, колокольчик) | `AppIconButton` (`variant`: primary 44, outline 40, secondary 34; `badge`) |
 | плитка-значок в начале строки или на плашке | `AppIconSquare` (`size`: small 26, dense 32, medium 34, large 40, card 52; `edge` — с ребром) |
-| строка-карточка (урок, группа, ученик, уведомление, пункт настроек) | `AppTile` (`state`: normal, selected, attention, problem; `onTap` даёт шеврон и нажатие) |
+| строка-карточка (группа, ученик, уведомление, пункт настроек) | `AppTile` (`state`: normal, selected, attention, problem; `onTap` даёт шеврон и нажатие; `bottom` для бейджей и прогресса, `subtitleMaxLines`) |
+| строка урока (время слева) | `LessonRow(time:, title:, subtitle:, live:, badge:)` |
 | своя нажимаемая плашка с ребром | `EdgePressable` (только в `lib/shared/widgets/`) |
 | статус посещаемости в журнале | `StatusKey` + `AttendanceStatus` |
 | статус, метка | `StatusBadge(tone: success / info / warning / error / neutral)`; текст статуса из enum-extension |

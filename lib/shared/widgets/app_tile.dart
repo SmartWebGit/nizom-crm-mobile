@@ -23,6 +23,7 @@ class AppTile extends StatelessWidget {
     this.state = TileState.normal,
     this.showChevron,
     this.titleMaxLines = 1,
+    this.subtitleMaxLines = 2,
   }) : child = null;
 
   /// A row card with any content inside the standard padding.
@@ -38,7 +39,8 @@ class AppTile extends StatelessWidget {
        trailing = null,
        bottom = null,
        showChevron = false,
-       titleMaxLines = 1;
+       titleMaxLines = 1,
+       subtitleMaxLines = 2;
 
   final String title;
   final String? subtitle;
@@ -52,6 +54,10 @@ class AppTile extends StatelessWidget {
   /// `null`: a chevron when the row opens something and has no [trailing].
   final bool? showChevron;
   final int titleMaxLines;
+
+  /// Lines of [subtitle]; a card with a schedule and a mentor (a group) gives 3. The subtitle
+  /// can hold several lines joined with `\n`.
+  final int subtitleMaxLines;
   final Widget? child;
 
   @override
@@ -92,7 +98,7 @@ class AppTile extends StatelessWidget {
                       const SizedBox(height: AppSpacing.s1 / 2),
                       Text(
                         subtitle!,
-                        maxLines: 2,
+                        maxLines: subtitleMaxLines,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,

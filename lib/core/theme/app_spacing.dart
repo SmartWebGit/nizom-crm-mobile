@@ -82,6 +82,9 @@ abstract final class AppSizes {
   /// The photo on the profile card.
   static const double avatarHero = 72;
 
+  /// The start time on the left of a lesson row (`LessonRow`): room for `14:00` in 14/800.
+  static const double lessonTime = 48;
+
   /// Icon squares (`AppIconSquare`): a counter plate on "Today" / a journal row / an ordinary row
   /// and a stat plate / a notification / a card that leads with its icon.
   static const double iconSquareSmall = 26;
