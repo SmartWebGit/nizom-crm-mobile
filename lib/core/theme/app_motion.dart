@@ -45,8 +45,13 @@ abstract final class AppMotion {
   static const Curve knobCurve = Cubic(0.2, 0.9, 0.3, 1.1);
   static const Duration track = Duration(milliseconds: 180);
 
-  /// Switching bottom-bar tabs: a bit longer than [base], so the cross-fade reads as one move.
-  static const Duration tab = Duration(milliseconds: 250);
+  /// The plate of a bottom bar that is not tied to screens (the UI kit).
+  static const Duration tab = Duration(milliseconds: 220);
+
+  /// Sections of the bottom bar after the finger lets go or a tap: 95 % of the way in about 190 ms,
+  /// without a bounce.
+  static final SpringDescription sectionSpring =
+      SpringDescription.withDampingRatio(mass: 1, stiffness: 625);
 
   /// Leaving: starts slowly and speeds up, the mirror of [curve].
   static const Curve exitCurve = Curves.easeInCubic;

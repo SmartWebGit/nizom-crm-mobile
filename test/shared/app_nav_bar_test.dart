@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -27,7 +26,7 @@ const _items = [
 Widget _host({
   required int selected,
   required ValueChanged<int> onSelected,
-  ValueListenable<double>? dragProgress,
+  Animation<double>? position,
 }) {
   return MaterialApp(
     theme: AppTheme.light,
@@ -39,7 +38,7 @@ Widget _host({
       bottomNavigationBar: AppNavBar(
         selectedIndex: selected,
         onSelected: onSelected,
-        dragProgress: dragProgress,
+        position: position,
         items: _items,
       ),
     ),
@@ -83,22 +82,22 @@ void main() {
     expect(selected, 1);
   });
 
-  testWidgets('the plate follows a swipe on the screen', (tester) async {
-    final drag = ValueNotifier<double>(0);
-    addTearDown(drag.dispose);
+  testWidgets('the plate stands where the screens are', (tester) async {
+    final position = AnimationController.unbounded(vsync: tester, value: 0);
+    addTearDown(position.dispose);
     await tester.pumpWidget(
-      _host(selected: 0, onSelected: (_) {}, dragProgress: drag),
+      _host(selected: 0, onSelected: (_) {}, position: position),
     );
     await tester.pumpAndSettle();
     expect(find.text('Группы'), findsNothing);
 
     // Halfway to "Groups": its label is already showing, the current one too.
-    drag.value = 0.5;
+    position.value = 0.5;
     await tester.pump();
     expect(find.text('Группы'), findsOneWidget);
     expect(find.text('Сегодня'), findsOneWidget);
 
-    drag.value = 0;
+    position.value = 0;
     await tester.pump();
     expect(find.text('Группы'), findsNothing);
   });

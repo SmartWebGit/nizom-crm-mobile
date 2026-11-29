@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
-import 'package:nizom_crm_mobile/shared/widgets/section_stack.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
 
 /// While it is on screen, switching the section of the bottom bar first calls [onLeaveRequested].
 /// Pair it with `PopScope`, which covers the back button.
