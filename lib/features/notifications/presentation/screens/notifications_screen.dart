@@ -40,7 +40,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final groupId = notification.groupToOpen;
     final router = groupId == null ? null : GoRouter.of(context);
     try {
-      await ref.read(notificationsProvider(_unreadOnly).notifier).markRead(notification);
+      await ref
+          .read(notificationsProvider(_unreadOnly).notifier)
+          .markRead(notification);
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
       return;
