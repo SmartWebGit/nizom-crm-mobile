@@ -3,7 +3,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
-import 'profile_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// One choice of [ProfileOptionsSheet].
 class ProfileOption<T> {
@@ -46,7 +46,7 @@ class ProfileOptionsSheet<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ProfileSheetFrame(
+    return AppSheetFrame(
       title: title,
       subtitle: subtitle,
       child: Column(

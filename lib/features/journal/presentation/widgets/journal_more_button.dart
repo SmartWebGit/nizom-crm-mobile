@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_popover.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 import 'journal_add_lesson_sheet.dart';
 import 'journal_held_sheet.dart';
@@ -105,28 +106,19 @@ class _JournalPickLessonSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.s4,
-          0,
-          AppSpacing.s4,
-          AppSpacing.s4,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppSheetHeader(title: context.l10n.journalPickLesson),
-            const SizedBox(height: AppSpacing.s2),
-            JournalMonthBar(groupId: groupId),
-            const SizedBox(height: AppSpacing.s2),
-            JournalLessonStrip(
-              groupId: groupId,
-              onPicked: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
+    return AppSheetFrame(
+      title: context.l10n.journalPickLesson,
+      gap: AppSpacing.s2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          JournalMonthBar(groupId: groupId),
+          const SizedBox(height: AppSpacing.s2),
+          JournalLessonStrip(
+            groupId: groupId,
+            onPicked: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
     );
   }

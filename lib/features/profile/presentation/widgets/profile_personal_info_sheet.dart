@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_personal_info_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
-import 'profile_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// "Personal details" in a sheet: phone, birthday, email, address, gender.
 class ProfilePersonalInfoSheet extends StatelessWidget {
@@ -21,7 +21,7 @@ class ProfilePersonalInfoSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ProfileSheetFrame(
+    return AppSheetFrame(
       title: context.l10n.profilePersonalInfoTitle,
       subtitle: context.l10n.profilePersonalInfoSubtitle,
       child: ProfilePersonalInfoCard(profile: profile),

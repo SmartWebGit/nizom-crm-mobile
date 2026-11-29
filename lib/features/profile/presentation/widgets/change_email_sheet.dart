@@ -11,7 +11,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 import 'profile_sheet_error.dart';
-import 'profile_sheet_frame.dart';
+
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// Bottom sheet for `PUT /api/User/change-email` (matches the web's `ChangeMailModal`).
 class ChangeEmailSheet extends ConsumerStatefulWidget {
@@ -114,7 +115,7 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = _error;
 
-    return ProfileSheetFrame(
+    return AppSheetFrame(
       title: l10n.profileChangeEmail,
       subtitle: l10n.changeEmailSubtitle,
       child: Form(
