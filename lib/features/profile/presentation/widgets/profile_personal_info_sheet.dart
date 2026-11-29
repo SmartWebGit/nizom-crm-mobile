@@ -23,6 +23,7 @@ class ProfilePersonalInfoSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSheetFrame(
       title: context.l10n.profilePersonalInfoTitle,
+      subtitle: context.l10n.profilePersonalInfoSubtitle,
       child: ProfilePersonalInfoCard(profile: profile),
     );
   }

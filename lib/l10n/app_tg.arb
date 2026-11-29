@@ -96,6 +96,7 @@
 	"themeLight": "Равшан",
 	"themeDark": "Торик",
 	"themeSystem": "Система",
+	"profilePersonalInfoSubtitle": "Маълумоти профили шумо. Почта ва рамзро тавассути сатрҳо дар саҳифаи профил иваз кунед",
 	"logoutConfirm": "Аз ҳисоб баромадан мехоҳед?",
 	"errorUnknown": "Хатои номаълум ({status})",
 	"groupsSearchHint": "Ҷустуҷӯ...",

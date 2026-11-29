@@ -170,7 +170,7 @@
 	"@themeDark": {
 		"description": "New string, not on the web. Tajik needs review."
 	},
-	"themeSystem": "Авто",
+	"themeSystem": "Системный",
 	"@themeSystem": {
 		"description": "New string, not on the web. Tajik needs review."
 	},
@@ -998,6 +998,8 @@
 	"@photoSourceGalleryHint": {"description": "Profile sheets (2026-11-29). Tajik needs review."},
 	"photoPickAnother": "Выбрать другое фото",
 	"@photoPickAnother": {"description": "Profile sheets (2026-11-29). Tajik needs review."},
+	"profilePersonalInfoSubtitle": "Данные из вашего профиля. Почту и пароль меняют строками на экране профиля",
+	"@profilePersonalInfoSubtitle": {"description": "Profile sheets (2026-11-29). Tajik needs review."},
 	"studentCardNumbers": "Показатели",
 	"@studentCardNumbers": {"description": "Student card by the Mentor canvas (2026-11-27). Tajik needs review."},
 	"studentCardAverage": "Ср. оценка",

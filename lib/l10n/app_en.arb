@@ -96,6 +96,7 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
+  "profilePersonalInfoSubtitle": "Your profile details. Change email or password with the rows on the profile screen",
   "logoutConfirm": "Sign out?",
   "errorUnknown": "Unknown error ({status})",
   "groupsSearchHint": "Search...",
