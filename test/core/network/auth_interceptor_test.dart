@@ -26,37 +26,49 @@ void main() {
     token = 'abc.def.ghi';
     build();
     await dio.get<Object?>('/Groups');
-    expect(adapter.requests.single.headers['Authorization'], 'Bearer abc.def.ghi');
+    expect(
+      adapter.requests.single.headers['Authorization'],
+      'Bearer abc.def.ghi',
+    );
   });
 
   test('sends no Authorization header without a token', () async {
     token = null;
     build();
     await dio.get<Object?>('/Auth/login');
-    expect(adapter.requests.single.headers.containsKey('Authorization'), isFalse);
+    expect(
+      adapter.requests.single.headers.containsKey('Authorization'),
+      isFalse,
+    );
   });
 
-  test('a 401 signs the user out and the error still reaches the caller', () async {
-    token = 'expired';
-    build(statusCode: 401);
-    await expectLater(
-      dio.get<Object?>('/Groups'),
-      throwsA(
-        isA<DioException>().having(
-          (e) => e.response?.statusCode,
-          'statusCode',
-          401,
+  test(
+    'a 401 signs the user out and the error still reaches the caller',
+    () async {
+      token = 'expired';
+      build(statusCode: 401);
+      await expectLater(
+        dio.get<Object?>('/Groups'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.response?.statusCode,
+            'statusCode',
+            401,
+          ),
         ),
-      ),
-    );
-    expect(signOuts, 1);
-  });
+      );
+      expect(signOuts, 1);
+    },
+  );
 
   test('other errors do not sign the user out', () async {
     for (final status in [400, 403, 404, 500]) {
       token = 'valid';
       build(statusCode: status);
-      await expectLater(dio.get<Object?>('/Groups'), throwsA(isA<DioException>()));
+      await expectLater(
+        dio.get<Object?>('/Groups'),
+        throwsA(isA<DioException>()),
+      );
       expect(signOuts, 0, reason: 'status $status');
     }
   });

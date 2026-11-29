@@ -1,13 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+
+import '../../support/test_app.dart';
 
 final _l10n = AppLocalizationsRu();
 
@@ -52,9 +50,7 @@ class _FakeRepo extends NotificationsRepository {
     int pageSize = 50,
   }) async {
     unreadOnlyCalls.add(unreadOnly);
-    return unreadOnly
-        ? _items.where((item) => !item.isRead).toList()
-        : _items;
+    return unreadOnly ? _items.where((item) => !item.isRead).toList() : _items;
   }
 
   @override
@@ -70,19 +66,12 @@ class _FakeRepo extends NotificationsRepository {
 
 Future<_FakeRepo> _pump(WidgetTester tester) async {
   final repo = _FakeRepo();
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
-      child: MaterialApp(
-        theme: AppTheme.light,
-        locale: const Locale('ru'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const NotificationsScreen(),
-      ),
-    ),
+  await pumpApp(
+    tester,
+    const NotificationsScreen(),
+    overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
+    scaffold: false,
   );
-  await tester.pumpAndSettle();
   return repo;
 }
 

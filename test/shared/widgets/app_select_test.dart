@@ -1,16 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
-Widget _wrap(Widget child) {
-  return MaterialApp(
-    theme: AppTheme.light,
-    home: Scaffold(
-      body: Padding(padding: const EdgeInsets.all(16), child: child),
-    ),
-  );
-}
+import '../../support/test_app.dart';
 
 const _options = [
   AppSelectOption<int>(value: 1, label: 'Active'),
@@ -22,7 +13,7 @@ void main() {
     testWidgets('reports the option tapped in the sheet', (tester) async {
       final calls = <int?>[];
       await tester.pumpWidget(
-        _wrap(
+        testApp(
           AppSelect<int>(
             label: 'Status',
             options: _options,
@@ -42,7 +33,7 @@ void main() {
 
     testWidgets('shows the label of the current value', (tester) async {
       await tester.pumpWidget(
-        _wrap(
+        testApp(
           AppSelect<int>(
             label: 'Status',
             options: _options,
@@ -58,7 +49,7 @@ void main() {
     testWidgets('clear row resets the value to null', (tester) async {
       final calls = <int?>[];
       await tester.pumpWidget(
-        _wrap(
+        testApp(
           AppSelect<int>(
             label: 'Status',
             options: _options,
@@ -81,7 +72,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _wrap(
+        testApp(
           AppSelect<int>(
             label: 'Status',
             hint: 'Pick one',
@@ -106,7 +97,7 @@ void main() {
     ) async {
       final calls = <int?>[];
       await tester.pumpWidget(
-        _wrap(
+        testApp(
           AppSelect<int>(
             label: 'Status',
             labelAbove: true,
@@ -130,7 +121,7 @@ void main() {
 
     testWidgets('does not open when disabled', (tester) async {
       await tester.pumpWidget(
-        _wrap(
+        testApp(
           AppSelect<int>(
             label: 'Status',
             options: _options,

@@ -3,10 +3,11 @@ import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 
 void main() {
   test('reads statusCode, message and data through fromData', () {
-    final response = ApiResponse<String>.fromJson(
-      {'statusCode': 200, 'message': 'ok', 'data': {'name': 'Азиз'}},
-      (data) => (data! as Map)['name'] as String,
-    );
+    final response = ApiResponse<String>.fromJson({
+      'statusCode': 200,
+      'message': 'ok',
+      'data': {'name': 'Азиз'},
+    }, (data) => (data! as Map)['name'] as String);
     expect(response.statusCode, 200);
     expect(response.message, 'ok');
     expect(response.data, 'Азиз');
@@ -24,7 +25,9 @@ void main() {
   });
 
   test('a fractional status code is truncated, not rejected', () {
-    final response = ApiResponse<Object?>.fromJson({'statusCode': 201.0}, (d) => d);
+    final response = ApiResponse<Object?>.fromJson({
+      'statusCode': 201.0,
+    }, (d) => d);
     expect(response.statusCode, 201);
   });
 }

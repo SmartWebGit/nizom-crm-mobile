@@ -4,7 +4,12 @@ import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart
 
 void main() {
   test('staff who teach or manage the group open a student card', () {
-    for (final role in [Role.superAdmin, Role.admin, Role.manager, Role.mentor]) {
+    for (final role in [
+      Role.superAdmin,
+      Role.admin,
+      Role.manager,
+      Role.mentor,
+    ]) {
       expect(canOpenStudentCard(role), isTrue, reason: role.name);
     }
   });
