@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/nav_bar/app_nav_item.dart';
+import 'package:nizom_crm_mobile/shared/widgets/nav_bar/nav_bar_arrow.dart';
+import 'package:nizom_crm_mobile/shared/widgets/nav_bar/nav_bar_label.dart';
+
+class NavBarSection extends StatelessWidget {
+  const NavBarSection({
+    super.key,
+    required this.item,
+    required this.selected,
+    required this.activeness,
+    required this.onTap,
+  });
+
+  final AppNavItem item;
+  final bool selected;
+
+  /// 0 (inactive) … 1 (active), following the plate.
+  final double activeness;
+  final VoidCallback onTap;
+
+  static const double _tile = 36;
+  static const double _activeTile = 44;
+  static const double _lift = 6;
+  static const double _innerEdge = 4;
+
+  /// Between the tile and the label.
+  static const double _gap = 2;
+
+  /// The section looks active (icon, no badge) once the plate is more than halfway over it.
+  bool get _looksActive => activeness >= 0.5;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = activeness;
+    // Size and lift pass their target a touch and settle, like a key that springs up. The tile is
+    // placed from the bottom and may stick out of the bar: nothing here depends on the sum of the
+    // heights, so the overshoot or a large text cannot overflow.
+    final pop = AppMotion.popCurve.transform(t);
+    final labelSpace = NavBarLabel.heightOf(context) + _gap;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (t > 0.5) ...[
+              NavBarArrow(
+                icon: Icons.chevron_left_rounded,
+                alignment: AlignmentDirectional.centerStart,
+                opacity: (t - 0.5) * 2,
+              ),
+              NavBarArrow(
+                icon: Icons.chevron_right_rounded,
+                alignment: AlignmentDirectional.centerEnd,
+                opacity: (t - 0.5) * 2,
+              ),
+            ],
+            if (t > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: AppSpacing.s1h,
+                child: NavBarLabel(text: item.label, activeness: t),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: AppSpacing.s1h + labelSpace * t + _lift * pop,
+              child: Center(
+                heightFactor: 1,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _tileFace(context, pop),
+                    if (!_looksActive && item.badge > 0)
+                      Positioned(
+                        top: -7,
+                        right: -9,
+                        child: CountBadge(count: item.badge),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tileFace(BuildContext context, double pop) {
+    final colors = context.appColors;
+    final scheme = Theme.of(context).colorScheme;
+    final side = _tile + (_activeTile - _tile) * pop;
+    final face = Color.lerp(colors.track, colors.primaryFill, activeness)!;
+    final edge = Color.lerp(colors.thumbEdge, colors.primaryEdge, activeness)!;
+    return Container(
+      width: side,
+      height: side,
+      decoration: BoxDecoration(color: edge, borderRadius: AppRadius.mdBorder),
+      padding: const EdgeInsets.only(bottom: _innerEdge),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: face,
+          borderRadius: AppRadius.mdBorder,
+        ),
+        child: Icon(
+          _looksActive ? item.selectedIcon : item.icon,
+          size: 20,
+          color: Color.lerp(
+            scheme.onSurfaceVariant,
+            colors.onSuccess,
+            activeness,
+          ),
+        ),
+      ),
+    );
+  }
+}

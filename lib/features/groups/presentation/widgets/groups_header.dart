@@ -11,7 +11,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_f
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_sort_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_popover.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 
 /// The title of the groups list: "My groups" (staff: "Groups"), under it for a mentor "38 students
 /// · average attendance 89%", and on the right the order of the list.
