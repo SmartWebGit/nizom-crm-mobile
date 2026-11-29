@@ -59,10 +59,7 @@ class MentorScheduleScreen extends ConsumerWidget {
             ],
             data: (data) => _week(
               context,
-              MentorWeek.from(
-                data.weeklySchedule,
-                now ?? dushanbeNow(),
-              ),
+              MentorWeek.from(data.weeklySchedule, now ?? dushanbeNow()),
             ),
           ),
         ),
