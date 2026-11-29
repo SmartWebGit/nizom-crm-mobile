@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
 /// Dushanbe timezone offset is UTC+5 constant (no DST), matching the backend convention.
@@ -19,6 +20,10 @@ DateTime toDushanbe(DateTime dt) {
     shifted.microsecond,
   );
 }
+
+/// The wall-clock time in Dushanbe right now. Use it, not `DateTime.now()`, for "now" and "today"
+/// on screen: the phone may be set to another zone.
+DateTime dushanbeNow() => toDushanbe(DateTime.now());
 
 /// The backend is migrating DateTime -> DateOnly, so a date may arrive as a [DateTime],
 /// an ISO datetime with/without timezone, `YYYY-MM-DD`, or `DD-MM-YYYY` / `DD.MM.YYYY`.
@@ -119,6 +124,19 @@ String formatMonthYear(AppLocalizations l10n, int month, int year) {
 String formatDayMonthShort(AppLocalizations l10n, DateTime date) =>
     '${date.day} ${formatMonthShort(l10n, date.month)}';
 
+/// Weekday and short date of a lesson, e.g. `Ср, 25 нояб`; `null` without a date. The weekday is
+/// the one the API sent and is left out when there is none.
+String? formatLessonDay(
+  AppLocalizations l10n,
+  DateTime? date,
+  Weekday? weekday,
+) {
+  if (date == null) return null;
+  final day = formatDayMonthShort(l10n, date);
+  final short = weekday?.shortLabel(l10n);
+  return short == null ? day : '$short, $day';
+}
+
 /// Short month name (1–12), e.g. `нояб` or `Nov`.
 String formatMonthShort(AppLocalizations l10n, int month) {
   return switch (month) {
@@ -175,7 +193,7 @@ DateTime? parseBirthday(Object? value) {
 int? ageFromBirthday(Object? birthday) {
   final birthDate = parseDate(birthday);
   if (birthDate == null) return null;
-  final now = toDushanbe(DateTime.now());
+  final now = dushanbeNow();
   var age = now.year - birthDate.year;
   if (now.month < birthDate.month ||
       (now.month == birthDate.month && now.day < birthDate.day)) {

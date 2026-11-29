@@ -42,7 +42,7 @@ class GroupsScreen extends ConsumerWidget {
               items: sortGroups(
                 state.items,
                 sort,
-                clock: toDushanbe(DateTime.now()),
+                clock: dushanbeNow(),
                 attendance: sort != GroupsSort.lowAttendance
                     ? const {}
                     : {

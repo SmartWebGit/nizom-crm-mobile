@@ -61,7 +61,7 @@ class MentorScheduleScreen extends ConsumerWidget {
               context,
               MentorWeek.from(
                 data.weeklySchedule,
-                now ?? toDushanbe(DateTime.now()),
+                now ?? dushanbeNow(),
               ),
             ),
           ),

@@ -124,14 +124,9 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
   }
 
   /// "Mon, 10 Nov": which lesson a sheet is about.
-  String _lessonTitle(BuildContext context, JournalLesson lesson) {
-    final day = lesson.date;
-    final date = day == null
-        ? context.l10n.notSpecified
-        : formatDayMonthShort(context.l10n, day);
-    final weekday = lesson.weekday?.shortLabel(context.l10n);
-    return weekday == null ? date : '$weekday, $date';
-  }
+  String _lessonTitle(BuildContext context, JournalLesson lesson) =>
+      formatLessonDay(context.l10n, lesson.date, lesson.weekday) ??
+      context.l10n.notSpecified;
 
   String _cellLabel(
     BuildContext context,

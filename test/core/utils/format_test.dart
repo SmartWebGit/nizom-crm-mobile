@@ -69,4 +69,11 @@ void main() {
       expect(formatScore(0.5), '0.5');
     });
   });
+
+  test('formatScoreField: blank for no grade and 0, else the score', () {
+    expect(formatScoreField(null), '');
+    expect(formatScoreField(0), '');
+    expect(formatScoreField(8), '8');
+    expect(formatScoreField(7.5), '7.5');
+  });
 }

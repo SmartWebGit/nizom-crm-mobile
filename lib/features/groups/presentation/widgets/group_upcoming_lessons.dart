@@ -69,7 +69,7 @@ class GroupUpcomingLessons extends ConsumerWidget {
       data: (list) {
         final next = upcoming(list).take(_count).toList();
         if (next.isEmpty) return none;
-        final clock = now ?? toDushanbe(DateTime.now());
+        final clock = now ?? dushanbeNow();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

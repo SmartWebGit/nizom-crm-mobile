@@ -156,7 +156,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   late double? _grade = widget.grade;
   late double? _bonus = widget.bonusPoints;
   late final TextEditingController _examGrade = TextEditingController(
-    text: _format(widget.grade),
+    text: formatScoreField(widget.grade),
   );
   late final TextEditingController _comment = TextEditingController(
     text: widget.comment ?? '',
@@ -181,9 +181,6 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     _comment.dispose();
     super.dispose();
   }
-
-  static String _format(double? value) =>
-      value == null || value <= 0 ? '' : formatScore(value);
 
   /// `null` for an empty field. A comma is accepted as the decimal separator.
   static double? _parse(String text) =>
@@ -223,7 +220,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   });
 
   void _setExam(double value) {
-    _examGrade.text = _format(value);
+    _examGrade.text = formatScoreField(value);
     _setGrade(value);
   }
 
