@@ -23,7 +23,7 @@
 | № | Что меняется | Статус |
 |---|---|---|
 | 1 | Навигация: `StatefulShellRoute`, вкладки помнят прокрутку и фильтры | готово |
-| 2 | Иконки: `lucide_icons_flutter`, как на вебе; `tool/check_design.py` запрещает `Icons.` | не начато |
+| 2 | Иконки: `lucide_icons_flutter`, как на вебе; правило `tool/check_design.py` против `Icons.` вводится вместе с переходом | не начато |
 | 3 | Вибро и длительности по `motion.dart` | не начато |
 | 4 | PDF расчётного листка с бэка (`share_plus`, `open_filex`); `pdf` и `printing` уходят | не начато |
 | 5 | Кодогенерация: `freezed`, `json_serializable`, `riverpod_generator`; эталон `groups` | не начато |
@@ -43,10 +43,10 @@ lib/
   app.dart                      # MaterialApp.router, тема, локали
   core/
     config/        env.dart                # API_URL из --dart-define
-    network/       dio_client.dart, interceptors, api_exception.dart
-    auth/          auth_controller.dart, token_storage.dart, jwt_utils.dart
-    permissions/   role.dart, actions.dart, permissions.dart, can.dart
-    router/        app_router.dart, routes.dart
+    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart
+    auth/          auth_controller.dart, auth_session.dart (разбор JWT), token_storage.dart
+    permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
+    router/        app_router.dart
     theme/         app_theme.dart, app_colors.dart, app_typography.dart
     enums/         статусы, пол, методы оплаты (+ extension с лейблами)
     utils/         date.dart, format.dart
@@ -56,7 +56,7 @@ lib/
     models/        PaginatedResponse<T>, ApiResponse<T>
   features/
     <module>/
-      data/          <module>_api.dart, <module>_repository.dart, dto/
+      data/          <module>_repository.dart (dio, JSON → модели)
       domain/        модели (вручную, fromJson)
       presentation/
         providers/   Riverpod-провайдеры
@@ -66,10 +66,9 @@ lib/
 
 ## Слои и поток данных
 
-`Screen → Provider (Riverpod) → Repository → Api (dio) → backend`
+`Screen → Provider (Riverpod) → Repository (dio) → backend`
 
-- Api: только HTTP и JSON, без логики.
-- Repository: превращает JSON в модели, ловит ошибки в `ApiException`.
+- Repository: HTTP через общий dio-клиент, JSON в модели, ошибки в `ApiException` (`guardApi`). Отдельного слоя `*_api.dart` нет.
 - Provider: состояние экрана (`AsyncValue`: loading/data/error).
 - Screen: только отображение и вызовы провайдера.
 
@@ -84,7 +83,7 @@ lib/
 ## Роли и навигация
 
 - Роли: `SuperAdmin, Admin, Manager, Mentor, Student, User`.
-- Источник правды: `permissions.ts` и `actions.ts` в `nizom-frontend`. Скопировать матрицу сюда и в `lib/core/permissions/` (TODO, когда будет доступ к файлам).
+- Источник правды: `permissions.ts` и `actions.ts` в `nizom-frontend`. Зеркало в `lib/core/permissions/` генерируется скриптом, см. «Права».
 - `go_router.redirect`: не авторизован → `/login`; нет доступа к маршруту → `/`.
 - Меню строится из конфига модулей с фильтром по правам, не `if (role == ...)` по экранам.
 
@@ -150,7 +149,7 @@ lib/
 
 - `lib/core/permissions/app_action.dart` генерируется из `nizom-frontend/app/config/actions.ts`: `python tool/sync_permissions.py ../nizom-frontend`. Руками не править.
 - Enum называется `AppAction` (во Flutter уже есть виджет `Action`).
-- Маршруты с ограничением ролей: `routeRoles` в `permissions.dart` (зеркало `ROUTE_PERMISSIONS` веба).
+- Маршруты с ограничением ролей: `routeRoles` в `route_roles.dart` (зеркало `ROUTE_PERMISSIONS` веба). Файл генерирует тот же скрипт, руками не править; `permissions.dart` только читает его.
 - Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles`, если защищён).
 
 ## Эталонный модуль и общие кирпичи
