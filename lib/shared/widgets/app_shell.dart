@@ -6,17 +6,19 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
 import 'package:nizom_crm_mobile/core/navigation/section_refresh.dart';
-import 'package:nizom_crm_mobile/core/navigation/tab_direction.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
-import 'package:nizom_crm_mobile/shared/widgets/section_swipe.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_drag.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_position.dart';
 
 /// Frame of every signed-in screen: the body plus the bottom bar with the modules this role sees.
 /// Inner screens (a group, its journal) are inside it too. Each section keeps its own screens, so
 /// a journal opened from "Today" belongs to "Today" and keeps it lit. A tap on another section
 /// shows it as it was left; a tap on the active one goes back to its start. On the start screen of
-/// a section a horizontal swipe anywhere moves to the neighbouring section ([SectionSwipe]); on
-/// inner screens it does not, there the swipe means "back".
+/// a section a horizontal swipe anywhere drags the neighbouring one in ([SectionDrag]); on inner
+/// screens it does not, there the swipe means "back".
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.location, required this.shell});
 
@@ -29,14 +31,57 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell> {
-  /// How far a swipe on the screen has pulled the neighbouring section; the bar follows it.
-  final _dragProgress = ValueNotifier<double>(0);
+class _AppShellState extends ConsumerState<AppShell>
+    with SingleTickerProviderStateMixin {
+  late final SectionPosition _position;
+
+  /// Branches opened so far: their data is refreshed when they are opened again.
+  final _opened = <int>{};
+
+  /// The section to refresh once the movement ends.
+  String? _toRefresh;
+
+  @override
+  void initState() {
+    super.initState();
+    final role = ref.read(currentRoleProvider);
+    _position = SectionPosition(
+      vsync: this,
+      initial: role == null ? 0 : _selectedIndex(visibleModules(role)),
+      onStill: _refreshOpened,
+    );
+    _opened.add(widget.shell.currentIndex);
+  }
+
+  @override
+  void didUpdateWidget(AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _opened.add(widget.shell.currentIndex);
+    // The section was changed past the bar (a link on the home screen): the screens follow.
+    final role = ref.read(currentRoleProvider);
+    if (role == null ||
+        oldWidget.shell.currentIndex == widget.shell.currentIndex) {
+      return;
+    }
+    // After the frame: moving rebuilds the bar, which is not allowed while building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final selected = _selectedIndex(visibleModules(role));
+      if (selected == _position.target) return;
+      _position.glideTo(selected, instant: AppMotion.reduced(context));
+    });
+  }
 
   @override
   void dispose() {
-    _dragProgress.dispose();
+    _position.dispose();
     super.dispose();
+  }
+
+  void _refreshOpened() {
+    final path = _toRefresh;
+    _toRefresh = null;
+    if (path != null && mounted) refreshSection(ref, path);
   }
 
   /// The start path of the branch at [index] ('/', '/groups'...).
@@ -49,16 +94,28 @@ class _AppShellState extends ConsumerState<AppShell> {
     return index < 0 ? 0 : index;
   }
 
+  int _branchOf(AppModule module) =>
+      Iterable<int>.generate(widget.shell.route.branches.length)
+          .firstWhere((i) => _branchPath(i) == module.path);
+
   /// Opens section [index] (coming from [from]) as it was left, or at its start when it is already
-  /// on screen, unless a screen with unsaved work wants to stay.
-  Future<void> _open(List<AppModule> modules, int from, int index) async {
+  /// on screen, unless a screen with unsaved work wants to stay. [velocity] is that of the finger.
+  Future<void> _open(
+    List<AppModule> modules,
+    int from,
+    int index, {
+    double? velocity,
+  }) async {
     final leave = await ref.read(leaveGuardsProvider).canLeave();
-    if (!leave || !mounted) return;
-    TabDirection.between(from, index);
-    final path = modules[index].path;
-    final branch = Iterable<int>.generate(widget.shell.route.branches.length)
-        .firstWhere((i) => _branchPath(i) == path);
-    refreshSection(ref, path);
+    if (!mounted) return;
+    final instant = AppMotion.reduced(context);
+    if (!leave) return _position.glideTo(from, instant: instant);
+
+    final branch = _branchOf(modules[index]);
+    // The first time a section loads its data by itself. Later it is refreshed once it stands
+    // still: new data must not disturb the movement.
+    _toRefresh = _opened.contains(branch) ? modules[index].path : null;
+    _position.glideTo(index, velocity: velocity, instant: instant);
     widget.shell.goBranch(branch, initialLocation: index == from);
   }
 
@@ -79,18 +136,25 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
 
     return Scaffold(
-      body: SectionSwipe(
+      body: SectionDrag(
+        position: _position,
         enabled: onSectionStart,
-        hasPrevious: selected > 0,
-        hasNext: selected < modules.length - 1,
-        progress: _dragProgress,
-        onPrevious: () => _open(modules, selected, selected - 1),
-        onNext: () => _open(modules, selected, selected + 1),
-        child: SafeArea(bottom: false, child: widget.shell),
+        selected: selected,
+        count: modules.length,
+        onOpen: (index, velocity) =>
+            _open(modules, selected, index, velocity: velocity),
+        child: SafeArea(
+          bottom: false,
+          child: SectionScope(
+            position: _position,
+            order: [for (final module in modules) _branchOf(module)],
+            child: widget.shell,
+          ),
+        ),
       ),
       bottomNavigationBar: AppNavBar(
         selectedIndex: selected,
-        dragProgress: _dragProgress,
+        position: _position.animation,
         onSelected: (index) => _open(modules, selected, index),
         onReselected: () => _open(modules, selected, selected),
         items: [

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -29,10 +28,11 @@ class AppNavItem {
 /// (×1.7), sits on a soft-blue plate, its tile is blue, raised by 6 and carries the label. The
 /// arrows beside it say the sections can be swiped.
 ///
-/// One plate glides between sections: on a tap it slides to the new one, and while a finger
-/// swipes the screen ([dragProgress] from `SectionSwipe`) it follows the finger. A horizontal swipe
-/// on the bar itself also moves to the next or previous section. Every change ticks. A tap on the
-/// active section calls [onReselected] (back to the start of the section).
+/// One plate glides between sections. With [position] it stands exactly where the screens are, so it
+/// moves with the finger that drags them (`SectionPosition`); without it a new [selectedIndex] makes
+/// it slide there by itself. A horizontal swipe on the bar also moves to the next or previous
+/// section. Every change ticks. A tap on the active section calls [onReselected] (back to the start
+/// of the section).
 class AppNavBar extends StatefulWidget {
   const AppNavBar({
     super.key,
@@ -40,7 +40,7 @@ class AppNavBar extends StatefulWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.onReselected,
-    this.dragProgress,
+    this.position,
   });
 
   final List<AppNavItem> items;
@@ -48,11 +48,18 @@ class AppNavBar extends StatefulWidget {
   final ValueChanged<int> onSelected;
   final VoidCallback? onReselected;
 
-  /// How far a swipe on the screen has pulled the next (+) or previous (−) section, in sections.
-  final ValueListenable<double>? dragProgress;
+  /// Where the screens stand, in sections (1.5 = halfway between the second and the third).
+  final Animation<double>? position;
 
-  /// Height of the bar without the device's bottom inset.
+  /// Height of the bar without the device's bottom inset, at the normal text size.
   static const double height = 68;
+
+  /// The label grows with the system text size up to this; beyond it the sections would not fit.
+  static const double maxLabelScale = 1.3;
+
+  /// [height] plus what a larger system text adds to the label.
+  static double heightOf(BuildContext context) =>
+      height + _NavLabel.heightOf(context) - _NavLabel.baseHeight;
 
   /// How much wider the active section is than the others.
   static const double activeGrow = 0.7;
@@ -66,8 +73,8 @@ class AppNavBar extends StatefulWidget {
 
 class _AppNavBarState extends State<AppNavBar>
     with SingleTickerProviderStateMixin {
-  /// Where the plate stands, in sections (1.5 = halfway between the second and the third).
-  late final AnimationController _position = AnimationController.unbounded(
+  /// Where the plate stands when nobody gives [AppNavBar.position].
+  late final AnimationController _own = AnimationController.unbounded(
     vsync: this,
     value: widget.selectedIndex.toDouble(),
   );
@@ -76,8 +83,8 @@ class _AppNavBarState extends State<AppNavBar>
   void didUpdateWidget(AppNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selectedIndex != widget.selectedIndex) {
-      // From wherever the plate is now, so a finished swipe goes on without a jump.
-      _position.animateTo(
+      // From wherever the plate is now.
+      _own.animateTo(
         widget.selectedIndex.toDouble(),
         duration: AppMotion.resolve(context, AppMotion.tab),
         curve: AppMotion.curve,
@@ -87,7 +94,7 @@ class _AppNavBarState extends State<AppNavBar>
 
   @override
   void dispose() {
-    _position.dispose();
+    _own.dispose();
     super.dispose();
   }
 
@@ -117,17 +124,17 @@ class _AppNavBarState extends State<AppNavBar>
     _select(widget.selectedIndex + (forward ? 1 : -1));
   }
 
+  Animation<double> get _position => widget.position ?? _own;
+
   double get _visiblePosition {
     final last = (widget.items.length - 1).toDouble();
-    final drag = widget.dragProgress?.value ?? 0;
-    return (_position.value + drag).clamp(0.0, last < 0 ? 0.0 : last);
+    return _position.value.clamp(0.0, last < 0 ? 0.0 : last);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final drag = widget.dragProgress;
 
     return Semantics(
       container: true,
@@ -150,9 +157,9 @@ class _AppNavBarState extends State<AppNavBar>
               bottomInset > 0 ? bottomInset : AppSpacing.s3,
             ),
             child: SizedBox(
-              height: AppNavBar.height,
+              height: AppNavBar.heightOf(context),
               child: AnimatedBuilder(
-                animation: Listenable.merge([_position, ?drag]),
+                animation: _position,
                 builder: (context, _) => LayoutBuilder(
                   builder: (context, constraints) =>
                       _sections(constraints.maxWidth, _visiblePosition),
@@ -258,38 +265,20 @@ class _NavSection extends StatelessWidget {
   static const double _lift = 6;
   static const double _innerEdge = 4;
 
-  /// How far (dp) the label rises into place as the section becomes active.
-  static const double _labelRise = 4;
+  /// Between the tile and the label.
+  static const double _gap = 2;
+
+  /// The section looks active (icon, no badge) once the plate is more than halfway over it.
+  bool get _looksActive => activeness >= 0.5;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final scheme = Theme.of(context).colorScheme;
     final t = activeness;
-    // Size and lift pass their target a touch and settle, like a key that springs up.
+    // Size and lift pass their target a touch and settle, like a key that springs up. The tile is
+    // placed from the bottom and may stick out of the bar: nothing here depends on the sum of the
+    // heights, so the overshoot or a large text cannot overflow.
     final pop = AppMotion.popCurve.transform(t);
-    final side = _tile + (_activeTile - _tile) * pop;
-    final face = Color.lerp(colors.track, colors.primaryFill, t)!;
-    final edge = Color.lerp(colors.thumbEdge, colors.primaryEdge, t)!;
-    final iconColor = Color.lerp(scheme.onSurfaceVariant, colors.onSuccess, t)!;
-
-    final tile = Container(
-      width: side,
-      height: side,
-      decoration: BoxDecoration(color: edge, borderRadius: AppRadius.mdBorder),
-      padding: const EdgeInsets.only(bottom: _innerEdge),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: face,
-          borderRadius: AppRadius.mdBorder,
-        ),
-        child: Icon(
-          selected ? item.selectedIcon : item.icon,
-          size: 20,
-          color: iconColor,
-        ),
-      ),
-    );
+    final labelSpace = _NavLabel.heightOf(context) + _gap;
 
     return Semantics(
       button: true,
@@ -315,52 +304,109 @@ class _NavSection extends StatelessWidget {
                 opacity: (t - 0.5) * 2,
               ),
             ],
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+            if (t > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: AppSpacing.s1h,
+                child: _NavLabel(text: item.label, activeness: t),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: AppSpacing.s1h + labelSpace * t + _lift * pop,
+              child: Center(
+                heightFactor: 1,
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Transform.translate(
-                      offset: Offset(0, -_lift * pop),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          tile,
-                          if (!selected && item.badge > 0)
-                            Positioned(
-                              top: -7,
-                              right: -9,
-                              child: CountBadge(count: item.badge),
-                            ),
-                        ],
+                    _tileFace(context, pop),
+                    if (!_looksActive && item.badge > 0)
+                      Positioned(
+                        top: -7,
+                        right: -9,
+                        child: CountBadge(count: item.badge),
                       ),
-                    ),
-                    if (t > 0) ...[
-                      SizedBox(height: 2 * t),
-                      Transform.translate(
-                        offset: Offset(0, _labelRise * (1 - t)),
-                        child: Opacity(
-                          opacity: t,
-                          child: Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: scheme.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tileFace(BuildContext context, double pop) {
+    final colors = context.appColors;
+    final scheme = Theme.of(context).colorScheme;
+    final side = _tile + (_activeTile - _tile) * pop;
+    final face = Color.lerp(colors.track, colors.primaryFill, activeness)!;
+    final edge = Color.lerp(colors.thumbEdge, colors.primaryEdge, activeness)!;
+    return Container(
+      width: side,
+      height: side,
+      decoration: BoxDecoration(color: edge, borderRadius: AppRadius.mdBorder),
+      padding: const EdgeInsets.only(bottom: _innerEdge),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: face,
+          borderRadius: AppRadius.mdBorder,
+        ),
+        child: Icon(
+          _looksActive ? item.selectedIcon : item.icon,
+          size: 20,
+          color: Color.lerp(
+            scheme.onSurfaceVariant,
+            colors.onSuccess,
+            activeness,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Name of the active section: rises into place while it fades in. Its line is always
+/// [heightOf] tall, also with the Tajik letters that come from the fallback font.
+class _NavLabel extends StatelessWidget {
+  const _NavLabel({required this.text, required this.activeness});
+
+  final String text;
+  final double activeness;
+
+  /// Line height at the normal text size.
+  static const double baseHeight = 16;
+
+  /// How far (dp) it rises.
+  static const double _rise = 4;
+
+  static TextScaler _scaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: AppNavBar.maxLabelScale);
+
+  static double heightOf(BuildContext context) =>
+      _scaler(context).scale(baseHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall!.copyWith(
+      color: theme.colorScheme.onSurface,
+      fontWeight: FontWeight.w700,
+    );
+    return Transform.translate(
+      offset: Offset(0, _rise * (1 - activeness)),
+      child: Opacity(
+        opacity: activeness,
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          textScaler: _scaler(context),
+          strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
+          style: style,
         ),
       ),
     );

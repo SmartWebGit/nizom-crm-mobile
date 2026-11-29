@@ -22,7 +22,7 @@ import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_scr
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
-import 'package:nizom_crm_mobile/shared/widgets/section_stack.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
 
 /// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route
 /// the role may not open -> home. Screens never navigate after login/logout; this does it.
@@ -75,7 +75,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) =>
             AppShell(location: state.uri.path, shell: shell),
         navigatorContainerBuilder: (context, shell, children) =>
-            SectionStack(currentIndex: shell.currentIndex, children: children),
+            SectionPages(currentIndex: shell.currentIndex, children: children),
         branches: [
           StatefulShellBranch(
             routes: [

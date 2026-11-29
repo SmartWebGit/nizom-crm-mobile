@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/notifications/data/notifications_repos
 import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
@@ -188,6 +189,25 @@ void main() {
     expect(find.byType(GroupDetailScreen), findsNothing);
     expect(_selected(tester), _groups);
   });
+
+  for (final reduced in [false, true]) {
+    testWidgets('a link to another section moves the bar and the screens '
+        '(animations off: $reduced)', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: reduced);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final container = await _pumpApp(tester);
+
+      container.read(routerProvider).go(AppRoutes.mySalary);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(_selected(tester), 2);
+      expect(find.byType(MentorSalaryScreen).hitTestable(), findsOneWidget);
+    });
+  }
 
   testWidgets('a section is shown again as it was left', (tester) async {
     final container = await _pumpApp(tester);

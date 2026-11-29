@@ -120,7 +120,7 @@ abstract final class AppTheme {
       ),
       // Screens slide in sideways with a fade (Material "shared axis"); iOS keeps its native
       // swipe-back. The package is `animations` (flutter.dev); `fillColor` hides what is behind.
-      // Bottom-bar tabs slide along the bar instead (`tabPage` in core/router).
+      // Bottom-bar sections follow the finger instead (`SectionPages`).
       pageTransitionsTheme: PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: ReducedMotionPageTransitionsBuilder(
