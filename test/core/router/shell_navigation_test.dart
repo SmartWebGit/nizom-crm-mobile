@@ -12,6 +12,8 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
@@ -32,6 +34,9 @@ final _l10n = AppLocalizationsRu();
 // The mentor's sections, in the order of the bar.
 const _today = 0;
 const _groups = 1;
+const _clusters = 2;
+const _salary = 3;
+const _profile = 4;
 
 class _SignedInMentor extends AuthController {
   @override
@@ -176,6 +181,24 @@ void main() {
     expect(_selected(tester), _today);
   });
 
+  testWidgets('a group opened from a cluster keeps the bar on Clusters', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _tapNav(tester, Icons.layers_outlined);
+    expect(find.byType(ClusterGroupsScreen).hitTestable(), findsOneWidget);
+    await _push(tester, container, AppRoutes.clusterGroup(4));
+    await _push(tester, container, '${AppRoutes.groups}/1');
+
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(_selected(tester), _clusters);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ClusterGroupScreen), findsOneWidget);
+    expect(_selected(tester), _clusters);
+  });
+
   testWidgets('a tap on the active section goes back to its start', (
     tester,
   ) async {
@@ -204,7 +227,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(_selected(tester), 2);
+      expect(_selected(tester), _salary);
       expect(find.byType(MentorSalaryScreen).hitTestable(), findsOneWidget);
     });
   }
@@ -250,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n.journalDiscardTitle), findsNothing);
-    expect(_selected(tester), 2);
+    expect(_selected(tester), _salary);
   });
 
   testWidgets('the journal has the bar; back returns to where it came from', (
@@ -392,6 +415,6 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(GroupDetailScreen), findsNothing);
-    expect(_selected(tester), 3);
+    expect(_selected(tester), _profile);
   });
 }

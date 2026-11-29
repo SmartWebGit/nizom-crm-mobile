@@ -311,6 +311,12 @@ void main() {
     expect(paths(Role.admin), ['/', '/groups', '/students', '/profile']);
     expect(paths(Role.student), ['/', '/groups', '/profile']);
     expect(paths(Role.user), ['/', '/profile']);
-    expect(paths(Role.mentor), ['/', '/groups', '/my-salary', '/profile']);
+    expect(paths(Role.mentor), [
+      '/',
+      '/groups',
+      '/cluster-groups',
+      '/my-salary',
+      '/profile',
+    ]);
   });
 }

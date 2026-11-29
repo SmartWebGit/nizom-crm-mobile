@@ -19,6 +19,12 @@ abstract final class AppRoutes {
   /// Journal of one group (opened from the group's screen).
   static String groupJournal(int groupId) => '$groups/$groupId/journal';
 
+  /// The mentor's cluster groups; the path of the web.
+  static const clusterGroups = '/cluster-groups';
+
+  /// One cluster group with its subjects.
+  static String clusterGroup(int id) => '$clusterGroups/$id';
+
   static const students = '/students';
   static const profile = '/profile';
   static const studentCabinet = '/profile/cabinet';
@@ -57,8 +63,8 @@ bool _everyone(Role role) => true;
 
 /// Same visibility rules as the web sidebar (`navigation.ts` + `useCan`).
 ///
-/// Mentor (DESIGN.md, "Нижнее меню"): Сегодня, Группы, Зарплата, Профиль. The mentor's home is the
-/// same route as everyone's, only named and drawn as "Today".
+/// Mentor (DESIGN.md, "Нижнее меню"): Сегодня, Группы, Кластеры, Зарплата, Профиль. The mentor's home
+/// is the same route as everyone's, only named and drawn as "Today".
 final List<AppModule> appModules = [
   AppModule(
     path: AppRoutes.home,
@@ -83,6 +89,13 @@ final List<AppModule> appModules = [
         can(role, AppAction.groupsView) ||
         role == Role.mentor ||
         role == Role.student,
+  ),
+  AppModule(
+    path: AppRoutes.clusterGroups,
+    icon: Icons.layers_outlined,
+    selectedIcon: Icons.layers,
+    label: (l10n) => l10n.navClusters,
+    isVisibleFor: (role) => role == Role.mentor,
   ),
   AppModule(
     path: AppRoutes.mySalary,

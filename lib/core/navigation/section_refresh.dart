@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/my_group_ids_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
@@ -9,8 +11,8 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 /// filled in "Groups" is still "not filled" on "Today"). The bar calls this when it opens a
 /// section: the old data stays on screen while the new one loads, scroll and filters stay.
 ///
-/// The list of groups itself is not reloaded: that would drop the loaded pages and the scroll
-/// position. Pull to refresh does it.
+/// The lists of groups and of clusters are not reloaded: that would drop the loaded pages and the
+/// scroll position. Pull to refresh does it.
 void refreshSection(WidgetRef ref, String path) {
   switch (path) {
     case AppRoutes.home:
@@ -21,6 +23,11 @@ void refreshSection(WidgetRef ref, String path) {
       ref
         ..invalidate(journalGridProvider)
         ..invalidate(groupCardStatsProvider);
+    case AppRoutes.clusterGroups:
+      ref
+        ..invalidate(clusterGroupDetailProvider)
+        ..invalidate(myGroupIdsProvider)
+        ..invalidate(journalGridProvider);
     case AppRoutes.mySalary:
       ref.invalidate(mentorPayrollProvider);
     case AppRoutes.profile:
