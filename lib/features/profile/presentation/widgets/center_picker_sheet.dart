@@ -9,7 +9,8 @@ import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 import 'profile_options_sheet.dart';
-import 'profile_sheet_frame.dart';
+
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// Bottom sheet for `Role.superAdmin` to switch the active center (`selectedCenterIdProvider`).
 class CenterPickerSheet extends ConsumerWidget {
@@ -26,12 +27,12 @@ class CenterPickerSheet extends ConsumerWidget {
     return ref
         .watch(centerOptionsProvider)
         .when(
-          loading: () => ProfileSheetFrame(
+          loading: () => AppSheetFrame(
             title: l10n.fieldCenter,
             subtitle: l10n.centerSubtitle,
             child: const SkeletonTileList(itemCount: 3, avatar: false),
           ),
-          error: (error, _) => ProfileSheetFrame(
+          error: (error, _) => AppSheetFrame(
             title: l10n.fieldCenter,
             subtitle: l10n.centerSubtitle,
             child: BlockErrorCard(

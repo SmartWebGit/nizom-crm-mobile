@@ -13,7 +13,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 import 'profile_sheet_error.dart';
-import 'profile_sheet_frame.dart';
+
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// Bottom sheet for `PUT /api/Account/change-password` (matches the web's `ChangePasswordModal`).
 class ChangePasswordSheet extends ConsumerStatefulWidget {
@@ -128,7 +129,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
     final error = _error;
     final canSave = _canSave(l10n);
 
-    return ProfileSheetFrame(
+    return AppSheetFrame(
       title: l10n.profileChangePassword,
       subtitle: l10n.changePasswordSubtitle,
       child: Form(

@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 import 'journal_audit_line.dart';
@@ -501,24 +502,14 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.s4,
-          0,
-          AppSpacing.s4,
-          AppSpacing.s4 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _header(theme),
-              const SizedBox(height: AppSpacing.s3),
-              ...(widget.readOnly ? _readBody() : _formBody(theme)),
-            ],
-          ),
+    return AppSheetFrame(
+      header: _header(theme),
+      gap: AppSpacing.s3,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: widget.readOnly ? _readBody() : _formBody(theme),
         ),
       ),
     );

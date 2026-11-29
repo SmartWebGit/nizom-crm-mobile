@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 import 'journal_audit_line.dart';
@@ -109,82 +110,34 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
     final draft = ref.watch(journalDraftProvider(_key));
     final student = _students[_index];
     final isLast = _index == _students.length - 1;
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-              child: Row(
-                children: [
-                  AppIconButton(
-                    icon: Icons.chevron_left_rounded,
-                    tooltip: l10n.journalPrevStudent,
-                    onPressed: _index > 0 ? () => _step(-1) : null,
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            student.studentName,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        Text(
-                          _subtitle(),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  AppIconButton(
-                    icon: Icons.chevron_right_rounded,
-                    tooltip: l10n.journalNextStudent,
-                    onPressed: isLast ? null : () => _step(1),
-                  ),
-                ],
+    return AppSheetFrame(
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              AppIconButton(
+                icon: Icons.chevron_left_rounded,
+                tooltip: l10n.journalPrevStudent,
+                onPressed: _index > 0 ? () => _step(-1) : null,
               ),
-            ),
-            Center(
-              child: JournalAuditLine(
-                audit: student.attendance == null ? null : student.audit,
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.s4),
+              Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    StatusKeyRow(
-                      labeled: true,
-                      value: draft.attendanceOf(student),
-                      onChanged: (status) => _pickStatus(student, status),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        student.studentName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.s4),
-                    JournalStudentFields(
-                      // Another student starts with his own comment and grade text.
-                      key: ValueKey(student.entryId),
-                      groupId: widget.groupId,
-                      day: widget.day,
-                      student: student,
-                    ),
-                    const SizedBox(height: AppSpacing.s3),
                     Text(
-                      l10n.journalChangesNote,
+                      _subtitle(),
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -192,45 +145,70 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
                   ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s4,
-                0,
-                AppSpacing.s4,
-                AppSpacing.s4,
+              AppIconButton(
+                icon: Icons.chevron_right_rounded,
+                tooltip: l10n.journalNextStudent,
+                onPressed: isLast ? null : () => _step(1),
               ),
-              child: Row(
-                children: [
-                  // `flex` keeps "Next student" in full on a narrow phone.
-                  Expanded(
-                    flex: 2,
-                    child: AppButton(
-                      label: l10n.journalBackToJournal,
-                      variant: AppButtonVariant.outline,
-                      size: AppButtonSize.medium,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s2),
-                  Expanded(
-                    // The longer words need the wider half.
-                    flex: 3,
-                    child: AppButton(
-                      label: isLast
-                          ? l10n.journalEntryDone
-                          : l10n.journalNextStudent,
-                      size: AppButtonSize.medium,
-                      onPressed: isLast
-                          ? () => Navigator.of(context).pop()
-                          : () => _step(1),
-                    ),
-                  ),
-                ],
-              ),
+            ],
+          ),
+          Center(
+            child: JournalAuditLine(
+              audit: student.attendance == null ? null : student.audit,
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+      footer: Row(
+        children: [
+          // `flex` keeps "Next student" in full on a narrow phone.
+          Expanded(
+            flex: 2,
+            child: AppButton(
+              label: l10n.journalBackToJournal,
+              variant: AppButtonVariant.outline,
+              size: AppButtonSize.medium,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.s2),
+          Expanded(
+            // The longer words need the wider half.
+            flex: 3,
+            child: AppButton(
+              label: isLast ? l10n.journalEntryDone : l10n.journalNextStudent,
+              size: AppButtonSize.medium,
+              onPressed: isLast
+                  ? () => Navigator.of(context).pop()
+                  : () => _step(1),
+            ),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StatusKeyRow(
+            labeled: true,
+            value: draft.attendanceOf(student),
+            onChanged: (status) => _pickStatus(student, status),
+          ),
+          const SizedBox(height: AppSpacing.s4),
+          JournalStudentFields(
+            // Another student starts with his own comment and grade text.
+            key: ValueKey(student.entryId),
+            groupId: widget.groupId,
+            day: widget.day,
+            student: student,
+          ),
+          const SizedBox(height: AppSpacing.s3),
+          Text(
+            l10n.journalChangesNote,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

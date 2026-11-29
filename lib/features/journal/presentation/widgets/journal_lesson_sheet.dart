@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
@@ -153,7 +154,6 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
     final canEditJournal =
         can(role, AppAction.journalEdit) && !ref.watch(isReadOnlyProvider);
     final canCancel = canCancelJournalLesson(ref, day);
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
     final fields = <Widget>[
       if (editable) ...[
@@ -262,51 +262,20 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
       ],
     ];
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-              child: AppSheetHeader(
-                title: l10n.journalLessonSheetTitle,
-                subtitle: _subtitle(day),
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: fields,
-                ),
-              ),
-            ),
-            if (editable)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  0,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: AppButton(
-                  label: l10n.journalEntrySave,
-                  icon: Icons.check_rounded,
-                  loading: draft.saving,
-                  onPressed: draft.isDirty && !draft.saving ? _save : null,
-                ),
-              ),
-          ],
-        ),
+    return AppSheetFrame(
+      title: l10n.journalLessonSheetTitle,
+      subtitle: _subtitle(day),
+      footer: editable
+          ? AppButton(
+              label: l10n.journalEntrySave,
+              icon: Icons.check_rounded,
+              loading: draft.saving,
+              onPressed: draft.isDirty && !draft.saving ? _save : null,
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: fields,
       ),
     );
   }

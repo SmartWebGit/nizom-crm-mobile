@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
@@ -102,31 +103,17 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
     final l10n = context.l10n;
     final lessons = ref.watch(journalLessonsProvider(_key));
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.s4,
-        0,
-        AppSpacing.s4,
-        AppSpacing.s4,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSheetHeader(
-            title: l10n.journalUnmarkedTitle,
-            subtitle: l10n.journalUnmarkedNote,
-          ),
-          const SizedBox(height: AppSpacing.s3),
-          lessons.when(
-            loading: () => const _LessonsSkeleton(),
-            error: (error, _) => ErrorState(
-              message: errorMessage(l10n, error),
-              onRetry: () => ref.invalidate(journalLessonsProvider(_key)),
-            ),
-            data: (all) => _dataBody(context, all),
-          ),
-        ],
+    return AppSheetFrame(
+      title: l10n.journalUnmarkedTitle,
+      subtitle: l10n.journalUnmarkedNote,
+      gap: AppSpacing.s3,
+      child: lessons.when(
+        loading: () => const _LessonsSkeleton(),
+        error: (error, _) => ErrorState(
+          message: errorMessage(l10n, error),
+          onRetry: () => ref.invalidate(journalLessonsProvider(_key)),
+        ),
+        data: (all) => _dataBody(context, all),
       ),
     );
   }

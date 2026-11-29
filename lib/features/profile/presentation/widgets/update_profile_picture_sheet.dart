@@ -16,7 +16,8 @@ import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 import 'profile_row.dart';
 import 'profile_sheet_error.dart';
-import 'profile_sheet_frame.dart';
+
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 /// Modal bottom sheet for updating the user's profile picture via
 /// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`).
@@ -167,7 +168,7 @@ class _UpdateProfilePictureSheetState
     final error = _error;
     final preview = _previewBytes;
 
-    return ProfileSheetFrame(
+    return AppSheetFrame(
       title: l10n.profileChangePhoto,
       subtitle: preview == null
           ? l10n.photoSheetSubtitle
