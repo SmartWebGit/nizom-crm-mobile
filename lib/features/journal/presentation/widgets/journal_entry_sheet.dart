@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/comment_category_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
@@ -17,7 +17,7 @@ import 'journal_entry_read_view.dart';
 
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';

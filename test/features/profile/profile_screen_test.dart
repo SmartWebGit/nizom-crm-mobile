@@ -19,7 +19,7 @@ import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/centers/data/centers_repository.dart';
 import 'package:nizom_crm_mobile/features/centers/domain/center_option.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';

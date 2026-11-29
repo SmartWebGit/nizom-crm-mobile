@@ -41,14 +41,15 @@
 lib/
   main.dart
   app.dart                      # MaterialApp.router, тема, локали
+  app/             app_shell.dart (нижнее меню и разделы), section_refresh.dart: сборка приложения, им можно знать фичи
   core/
     config/        env.dart                # API_URL из --dart-define
     network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart
-    auth/          auth_controller.dart, auth_session.dart (разбор JWT), token_storage.dart
+    auth/          auth_controller.dart, auth_repository.dart (вход), auth_session.dart (разбор JWT), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
     router/        app_router.dart
     theme/         app_theme.dart, app_colors.dart, app_typography.dart
-    enums/         статусы, пол, методы оплаты (+ extension с лейблами)
+    enums/         статусы урока, группы, посещаемости, пол, тип урока (+ файл *_label.dart с лейблами)
     utils/         date.dart, format.dart
   l10n/            app_ru.arb, app_en.arb, app_tg.arb
   shared/
@@ -67,6 +68,8 @@ lib/
 ## Слои и поток данных
 
 `Screen → Provider (Riverpod) → Repository (dio) → backend`
+
+Направление зависимостей: `features/` → `shared/` → `core/`. `core/` и `shared/` не импортируют `features/` (исключения: `core/router/app_router.dart` и папка `lib/app/`, которые собирают приложение из фич). Enum, который нужен лейблу из `core/enums/`, живёт в `core/enums/`, а не в фиче.
 
 - Repository: HTTP через общий dio-клиент, JSON в модели, ошибки в `ApiException` (`guardApi`). Отдельного слоя `*_api.dart` нет.
 - Provider: состояние экрана (`AsyncValue`: loading/data/error).
@@ -158,7 +161,7 @@ lib/
 - Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
 - Нижнее меню: `AppNavBar` (полоса внизу, активный пункт поднят, пункты листаются свайпом); отступ под него даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
-- Вкладки живут одновременно (`StatefulShellRoute` + `SectionPages`): помнят прокрутку, фильтры и открытые экраны. Движение: `SectionPosition` (одна позиция), `SectionDrag` (палец), `AppNavBar` (плашка). Тап по активной вкладке возвращает в начало раздела. Данные вкладки обновляет `refreshSection` (`lib/core/navigation/section_refresh.dart`): новый раздел с цифрами добавить туда.
+- Вкладки живут одновременно (`StatefulShellRoute` + `SectionPages`): помнят прокрутку, фильтры и открытые экраны. Движение: `SectionPosition` (одна позиция), `SectionDrag` (палец), `AppNavBar` (плашка). Тап по активной вкладке возвращает в начало раздела. Данные вкладки обновляет `refreshSection` (`lib/app/section_refresh.dart`): новый раздел с цифрами добавить туда.
 - С такого экрана (уведомления, расписание) раздел меню открывают только через `closeAndPush` (`lib/core/navigation/close_and_push.dart`): простой `push` роняет приложение.
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
 

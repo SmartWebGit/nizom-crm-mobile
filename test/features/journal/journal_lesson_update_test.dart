@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 void main() {
   group('JournalLessonUpdate.toJson', () {

@@ -1,4 +1,4 @@
-import 'package:nizom_crm_mobile/features/journal/domain/lesson_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 

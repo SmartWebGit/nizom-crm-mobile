@@ -1,5 +1,5 @@
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 
 class MentorDashboardStats {
   const MentorDashboardStats({
