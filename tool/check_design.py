@@ -59,6 +59,15 @@ SHARED_RULES = [
      'raw Duration in a shared widget: use AppMotion (timers and the skeleton pulse: `// design-ok: reason`)'),
 ]
 
+# Layers: features/ -> shared/ -> core/. Common code must not know a feature, or every change in a
+# feature can break it. The router and lib/app/ assemble the app from features, so they may.
+LAYER_RULES = [
+    ('layer-import', re.compile(r"^import\s+'package:nizom_crm_mobile/features/"),
+     'core/ and shared/ must not import features/: move the type to core/ or shared/, or the code to lib/app/'),
+]
+LAYER_SCOPES = ('lib/core/', 'lib/shared/')
+LAYER_EXCEPTIONS = ('lib/core/router/app_router.dart',)
+
 SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
 SKIP_SUFFIXES = ('.g.dart', '.freezed.dart')
 
@@ -95,6 +104,8 @@ def main():
             # Strip a trailing comment, but leave lines with a URL alone (`//` inside a string).
             code = line if 'http' in line else re.sub(r'//.*$', '', line)
             rules = RULES + (FEATURE_RULES if rel.startswith('lib/features/') else []) + (SHARED_RULES if rel.startswith('lib/shared/') else [])
+            if rel.startswith(LAYER_SCOPES) and rel not in LAYER_EXCEPTIONS:
+                rules = rules + LAYER_RULES
             for name, regex, message in rules:
                 if regex.search(code):
                     print(f'{rel}:{number}: [{name}] {message}')
