@@ -7,6 +7,8 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
@@ -122,6 +124,25 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.clusterGroups,
+                builder: (_, _) => const ClusterGroupsScreen(),
+                // A subject of the cluster is an ordinary group: it opens as `/groups/:id`, pushed
+                // here, so the bar stays on this section.
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) => ClusterGroupScreen(
+                      clusterGroupId:
+                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                    ),
                   ),
                 ],
               ),

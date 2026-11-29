@@ -44,6 +44,20 @@ class GroupsRepository {
     });
   }
 
+  /// `GET /api/Group/my` -> `{ data: Group[] }`: every group of the signed-in mentor or student,
+  /// course groups and cluster subgroups, without pages.
+  Future<List<Group>> getMy() {
+    return guardApi(() async {
+      final response = await _dio.get<Map<String, dynamic>>('/Group/my');
+      final data = response.data?['data'];
+      if (data is! List) throw const ApiException(kind: ApiErrorKind.unknown);
+      return [
+        for (final item in data.whereType<Map<String, dynamic>>())
+          Group.fromJson(item),
+      ];
+    });
+  }
+
   /// `GET /api/Group/{id}` -> `{ data: Group }`
   Future<Group> getById(int id) {
     return guardApi(() async {

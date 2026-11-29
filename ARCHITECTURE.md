@@ -105,7 +105,7 @@ lib/
 | candidates | кандидаты, создание | 4 |
 | courses, auditoriums | справочники | 4 |
 | settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
-| clusters, cluster-groups | программы с подгруппами, их журнал | 3 (cluster-groups), 5 (clusters) |
+| clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
 | cash-control, notifications | контроль кассы (Manager), колокольчик (Mentor, Manager) | 4–5 |
 | my-salary | зарплата ментора | 4 |
 | timesheet | табель | 5 |

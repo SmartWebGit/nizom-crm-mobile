@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -27,6 +28,7 @@ class _Bar extends StatelessWidget {
             for (final label in [
               l10n.navToday,
               l10n.navGroups,
+              l10n.navClusters,
               l10n.navSalary,
               l10n.navProfile,
             ])
@@ -76,7 +78,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'at rest');
 
-        for (final next in [1, 3, 2, 0]) {
+        for (final next in [1, 4, 2, 3, 0]) {
           await _pump(tester, locale, scale, next);
           for (var frame = 0; frame < 40; frame++) {
             await tester.pump(const Duration(milliseconds: 8));
@@ -86,6 +88,27 @@ void main() {
               reason: 'to $next, frame $frame',
             );
           }
+        }
+      });
+
+      testWidgets('$locale ×$scale: no name is cut', (tester) async {
+        tester.view
+          ..devicePixelRatio = 2.75
+          ..physicalSize = const Size(360 * 2.75, 800 * 2.75);
+        addTearDown(tester.view.reset);
+
+        for (var selected = 0; selected < 5; selected++) {
+          await _pump(tester, locale, scale, selected);
+          await tester.pumpAndSettle();
+          final bar = tester.widget<AppNavBar>(find.byType(AppNavBar));
+          final name = bar.items[selected].label;
+          expect(
+            tester
+                .renderObject<RenderParagraph>(find.text(name))
+                .didExceedMaxLines,
+            isFalse,
+            reason: name,
+          );
         }
       });
     }
