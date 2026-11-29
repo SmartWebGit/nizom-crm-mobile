@@ -148,7 +148,11 @@ void main() {
       expect(find.text(_l10n.clustersMineTitle), findsOneWidget);
       expect(find.text('Кластер 5'), findsOneWidget);
       expect(find.textContaining('Медицина · '), findsOneWidget);
-      expect(find.text(_l10n.clusterYouTeach('Физика')), findsOneWidget);
+      // Second line of the card's subtitle, under the program and dates.
+      expect(
+        find.textContaining(_l10n.clusterYouTeach('Физика')),
+        findsOneWidget,
+      );
       expect(find.text(_l10n.studentsCount(24)), findsOneWidget);
       expect(find.text(_l10n.clusterGroupsCount(2)), findsOneWidget);
       expect(find.text('${_l10n.groupsTabActive} · 1'), findsOneWidget);
