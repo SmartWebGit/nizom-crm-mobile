@@ -4,8 +4,8 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// One notification (DESIGN.md, "Уведомления"): a tile by type (came in — green, left — amber,
 /// moved between own groups — blue), the title in two lines, the text, "Сегодня, 09:12 · центр".
@@ -58,16 +58,13 @@ class NotificationRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          EdgePressable(
-            onTap: null,
-            face: tone.background,
+          AppIconSquare(
+            icon: icon,
+            background: tone.background,
+            foreground: tone.foreground,
+            // An edge of the same color: the square keeps the height of a key.
             edge: tone.background,
-            borderRadius: AppRadius.avatarBorder,
-            semanticsButton: false,
-            child: SizedBox.square(
-              dimension: 40,
-              child: Icon(icon, size: 20, color: tone.foreground),
-            ),
+            size: AppIconSquareSize.large,
           ),
           const SizedBox(width: AppSpacing.s2h),
           Expanded(

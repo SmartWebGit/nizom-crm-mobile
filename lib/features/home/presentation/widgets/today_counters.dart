@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// Three small plates under the header: lessons today, unmarked (an "attention" plate when there
@@ -86,16 +87,12 @@ class _Plate extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.s2),
         child: Row(
           children: [
-            EdgePressable(
-              onTap: null,
-              face: iconFace,
+            AppIconSquare(
+              icon: icon,
+              background: iconFace,
+              foreground: iconColor,
               edge: iconEdge,
-              borderRadius: AppRadius.smBorder,
-              semanticsButton: false,
-              child: SizedBox.square(
-                dimension: 26,
-                child: Icon(icon, size: 16, color: iconColor),
-              ),
+              size: AppIconSquareSize.small,
             ),
             const SizedBox(width: AppSpacing.s1h),
             Expanded(

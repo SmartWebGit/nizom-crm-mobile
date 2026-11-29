@@ -13,7 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_snack_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
-import 'journal_icon_square.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 
 /// "Lesson status" in the lesson sheet: "Not held · set by itself when you mark the first student",
 /// "Held", or "Ahead" for a lesson still to come; and "Mark by hand" / "Unmark" when the person may
@@ -90,7 +90,8 @@ class _JournalLessonStatusBlockState
           children: [
             Row(
               children: [
-                JournalIconSquare(
+                AppIconSquare(
+                  size: AppIconSquareSize.dense,
                   icon: held ? Icons.check_rounded : Icons.schedule_rounded,
                   background: held ? colors.successFill : colors.disabledFill,
                   foreground: held ? colors.onSuccess : scheme.onSurface,

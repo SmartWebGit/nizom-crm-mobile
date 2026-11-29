@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// One number of the profile, centered: a colored icon tile with an edge, the number in 26/800 and
 /// its word under it. Three of them stand side by side, so the word always takes two lines and the
@@ -38,16 +38,11 @@ class ProfileStatTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              EdgePressable(
-                onTap: null,
-                face: face,
+              AppIconSquare(
+                icon: icon,
+                background: face,
+                foreground: iconColor,
                 edge: edge,
-                borderRadius: AppRadius.avatarBorder,
-                semanticsButton: false,
-                child: SizedBox.square(
-                  dimension: AppSizes.avatar,
-                  child: Icon(icon, size: 20, color: iconColor),
-                ),
               ),
               const SizedBox(height: AppSpacing.s2),
               FittedBox(

@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -23,8 +24,6 @@ class ClusterGroupCard extends StatelessWidget {
 
   /// The groups the mentor teaches; `null`: not known (yet).
   final Set<int>? myGroupIds;
-
-  static const double _iconTile = 52;
 
   @override
   Widget build(BuildContext context) {
@@ -55,19 +54,11 @@ class ClusterGroupCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.primarySoft,
-                  borderRadius: AppRadius.avatarBorder,
-                ),
-                child: SizedBox.square(
-                  dimension: _iconTile,
-                  child: Icon(
-                    Icons.layers_outlined,
-                    size: 26,
-                    color: colors.primaryText,
-                  ),
-                ),
+              AppIconSquare(
+                icon: Icons.layers_outlined,
+                background: colors.primarySoft,
+                foreground: colors.primaryText,
+                size: AppIconSquareSize.card,
               ),
               const SizedBox(width: AppSpacing.s2h),
               Expanded(
