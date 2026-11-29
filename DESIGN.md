@@ -178,6 +178,7 @@
 |---|---|---|
 | `AppButton` | лицо + ребро 3 px. `variant`: `primary` (синяя), `success` (зелёная), `danger` (красная), `warning` (янтарная с тёмным текстом: подтверждение в окне `warning`), `outline` (белая, рамка и ребро `outlineVariant`, текст `primaryText`), `dangerOutline` (белая, рамка и ребро `#F5B5B5`, текст красный), `secondary` (`secondaryFill`, текст основной), `text` (без лица и ребра). `size`: `large` 54/r16/16·800, `medium` 46/r12/15·700, `small` 32/r8/13·700. `loading`: спиннер + подпись. Недоступна: `disabledFill`, ребро `disabledEdge`, по желанию замок | `app_button.dart` |
 | `AppIconButton` | квадрат с ребром: `primary` 44, `outline` 40 (назад, «⋯»), `secondary` 34 (закрыть) | `app_icon_button.dart` |
+| `AppIconSquare` | плитка-значок в начале строки или на плашке, не нажимается: `small` 26 r8 (плашка-счётчик «Сегодня»), `dense` 32 (строка журнала), `medium` 34 (строка, плашка-число профиля), `large` 40 (уведомление), `card` 52 (карточка кластера); с ребром 2 или плоская; цвета — мягкая подложка тона и его текст | `app_icon_square.dart` |
 | `EdgePressable` | основа всего, что «нажимается»: рисует лицо, рамку и ребро, опускает лицо на высоту ребра за 70 мс, даёт тик | `edge_pressable.dart` |
 | `AppTile` | строка-карточка: r12, рамка 1.5, ребро 2, состояния `normal / selected / attention / problem` (таблица цветов выше), шеврон, если нажимается | `app_tile.dart` |
 | `StatusKey` | статус-клавиша журнала 44×44 r11, ребро 2: выбрана = лицо статуса + иконка; не выбрана = `secondaryFill` + приглушённая иконка | `status_key.dart` |
