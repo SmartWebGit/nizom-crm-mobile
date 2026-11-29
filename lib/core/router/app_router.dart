@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
-import 'package:nizom_crm_mobile/core/router/tab_page.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
@@ -23,6 +22,7 @@ import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_scr
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shell.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_stack.dart';
 
 /// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route
 /// the role may not open -> home. Screens never navigate after login/logout; this does it.
@@ -69,42 +69,75 @@ final routerProvider = Provider<GoRouter>((ref) {
           initialUsername: state.uri.queryParameters['username'] ?? '',
         ),
       ),
-      ShellRoute(
-        builder: (context, state, child) =>
-            AppShell(location: state.uri.path, child: child),
-        routes: [
-          GoRoute(
-            path: AppRoutes.home,
-            pageBuilder: (_, state) => tabPage(state, const HomeScreen()),
-          ),
-          GoRoute(
-            path: AppRoutes.groups,
-            pageBuilder: (_, state) => tabPage(state, const GroupsScreen()),
-            // The group and its journal stay inside the shell: the bottom bar is on them too.
+      // One branch per section of the bar, each with its own navigator: a section keeps its
+      // scroll, filters and open screens while the person is in another one.
+      StatefulShellRoute(
+        builder: (context, state, shell) =>
+            AppShell(location: state.uri.path, shell: shell),
+        navigatorContainerBuilder: (context, shell, children) =>
+            SectionStack(currentIndex: shell.currentIndex, children: children),
+        branches: [
+          StatefulShellBranch(
             routes: [
               GoRoute(
-                path: ':id',
-                builder: (_, state) => GroupDetailScreen(
-                  groupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-                ),
+                path: AppRoutes.home,
+                builder: (_, _) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.groups,
+                builder: (_, _) => const GroupsScreen(),
+                // The group and its journal stay inside the shell: the bottom bar is on them too.
                 routes: [
-                  // Not in `routeRoles` (generated from the web): the screen checks the role.
                   GoRoute(
-                    path: 'students/:studentId',
-                    builder: (_, state) => GroupStudentScreen(
+                    path: ':id',
+                    builder: (_, state) => GroupDetailScreen(
                       groupId:
                           int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-                      studentId:
-                          int.tryParse(
-                            state.pathParameters['studentId'] ?? '',
-                          ) ??
-                          0,
                     ),
+                    routes: [
+                      // Not in `routeRoles` (generated from the web): the screen checks the role.
+                      GoRoute(
+                        path: 'students/:studentId',
+                        builder: (_, state) => GroupStudentScreen(
+                          groupId:
+                              int.tryParse(state.pathParameters['id'] ?? '') ??
+                              0,
+                          studentId:
+                              int.tryParse(
+                                state.pathParameters['studentId'] ?? '',
+                              ) ??
+                              0,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'journal',
+                        builder: (_, state) => GroupJournalScreen(
+                          groupId:
+                              int.tryParse(state.pathParameters['id'] ?? '') ??
+                              0,
+                        ),
+                      ),
+                    ],
                   ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.mySalary,
+                builder: (_, _) => const MentorSalaryScreen(),
+                routes: [
                   GoRoute(
-                    path: 'journal',
-                    builder: (_, state) => GroupJournalScreen(
-                      groupId:
+                    path: ':id',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, state) => PayslipScreen(
+                      recordId:
                           int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                     ),
                   ),
@@ -112,39 +145,32 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          GoRoute(
-            path: AppRoutes.mySalary,
-            pageBuilder: (_, state) =>
-                tabPage(state, const MentorSalaryScreen()),
+          StatefulShellBranch(
             routes: [
               GoRoute(
-                path: ':id',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (_, state) => PayslipScreen(
-                  recordId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                path: AppRoutes.students,
+                builder: (_, _) => const ModulePlaceholderScreen(
+                  moduleKey: ModuleKey.students,
                 ),
               ),
             ],
           ),
-          GoRoute(
-            path: AppRoutes.students,
-            pageBuilder: (_, state) => tabPage(
-              state,
-              const ModulePlaceholderScreen(moduleKey: ModuleKey.students),
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.profile,
-            pageBuilder: (_, state) => tabPage(state, const ProfileScreen()),
+          StatefulShellBranch(
             routes: [
               GoRoute(
-                path: 'cabinet',
-                builder: (_, _) => const StudentCabinetScreen(),
-              ),
-              GoRoute(
-                path: 'schedule',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (_, _) => const MentorScheduleScreen(),
+                path: AppRoutes.profile,
+                builder: (_, _) => const ProfileScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'cabinet',
+                    builder: (_, _) => const StudentCabinetScreen(),
+                  ),
+                  GoRoute(
+                    path: 'schedule',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, _) => const MentorScheduleScreen(),
+                  ),
+                ],
               ),
             ],
           ),

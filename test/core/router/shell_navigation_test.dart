@@ -36,18 +36,27 @@ class _SignedInMentor extends AuthController {
   );
 }
 
+/// Paths of the requests the app made, newest last.
+final List<String> _requests = [];
+
 /// Every request fails at once: the screens show their error states, which is enough here.
 Dio _offlineDio() => Dio()
   ..interceptors.add(
     InterceptorsWrapper(
-      onRequest: (options, handler) => handler.reject(
-        DioException(
-          requestOptions: options,
-          type: DioExceptionType.connectionError,
-        ),
-      ),
+      onRequest: (options, handler) {
+        _requests.add(options.path);
+        handler.reject(
+          DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionError,
+          ),
+        );
+      },
     ),
   );
+
+int _dashboardRequests() =>
+    _requests.where((path) => path.toLowerCase().contains('dashboard')).length;
 
 /// The whole app with its real router, signed in as a mentor and standing on "Today".
 Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
@@ -135,6 +144,50 @@ void main() {
 
     expect(find.byType(GroupDetailScreen), findsNothing);
     expect(_selected(tester), _groups);
+  });
+
+  testWidgets('a section is shown again as it was left', (tester) async {
+    final container = await _pumpApp(tester);
+    await _tapNav(tester, Icons.groups_outlined);
+    await _push(tester, container, '${AppRoutes.groups}/1');
+
+    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    expect(find.byType(GroupDetailScreen), findsNothing);
+    await _tapNav(tester, Icons.groups_outlined);
+
+    expect(find.byType(GroupDetailScreen), findsOneWidget);
+    expect(_selected(tester), _groups);
+  });
+
+  testWidgets('Today loads its numbers again when opened again', (
+    tester,
+  ) async {
+    _requests.clear();
+    await _pumpApp(tester);
+    await _tapNav(tester, Icons.groups_outlined);
+    final before = _dashboardRequests();
+    expect(before, greaterThan(0));
+
+    await _tapNav(tester, Icons.today_outlined);
+
+    expect(_dashboardRequests(), greaterThan(before));
+  });
+
+  testWidgets('a journal left in a hidden section does not ask again', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester);
+    await _push(tester, container, AppRoutes.groupJournal(1));
+    await _tapNav(tester, Icons.groups_outlined);
+    await _push(tester, container, AppRoutes.groupJournal(1));
+    await _markFirstStudent(tester);
+
+    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await tester.tap(find.text(_l10n.journalDiscardConfirm));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.journalDiscardTitle), findsNothing);
+    expect(_selected(tester), 2);
   });
 
   testWidgets('the journal has the bar; back returns to where it came from', (

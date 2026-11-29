@@ -22,7 +22,7 @@
 
 | № | Что меняется | Статус |
 |---|---|---|
-| 1 | Навигация: `StatefulShellRoute`, вкладки помнят прокрутку и фильтры | не начато |
+| 1 | Навигация: `StatefulShellRoute`, вкладки помнят прокрутку и фильтры | готово |
 | 2 | Иконки: `lucide_icons_flutter`, как на вебе; `tool/check_design.py` запрещает `Icons.` | не начато |
 | 3 | Вибро и длительности по `motion.dart` | не начато |
 | 4 | PDF расчётного листка с бэка (`share_plus`, `open_filex`); `pdf` и `printing` уходят | не начато |
@@ -159,6 +159,7 @@ lib/
 - Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
 - Нижнее меню: `AppNavBar` (полоса внизу, активный пункт поднят, пункты листаются свайпом); отступ под него даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
+- Вкладки живут одновременно (`StatefulShellRoute` + `SectionStack`): помнят прокрутку, фильтры и открытые экраны. Тап по активной вкладке возвращает в начало раздела. Данные вкладки обновляет `refreshSection` (`lib/core/navigation/section_refresh.dart`): новый раздел с цифрами добавить туда.
 - Выбор центра SuperAdmin: `centerIdFilterProvider` (`lib/core/center/`), UI выбора центра пока нет.
 - Картинки с сервера: `AppNetworkImage` (пакет `cached_network_image`).
 
