@@ -17,6 +17,10 @@ String formatTjs(num value) {
 String formatScore(num value) =>
     value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
 
+/// The text of a score field: empty for no grade and for 0, so the field stays blank.
+String formatScoreField(num? value) =>
+    value == null || value <= 0 ? '' : formatScore(value);
+
 /// Formats phone numbers consistently (`+992 93 123 45 67`). Masked values (`+99********04`) stay intact.
 String formatPhone(String? raw) {
   if (raw == null) return '';

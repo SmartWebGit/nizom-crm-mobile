@@ -135,12 +135,9 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
 
   /// "FL-01 · Wed, 25 Nov · 14:00 — 15:30".
   String _subtitle(JournalDay day) {
-    final l10n = context.l10n;
-    final date = day.date;
-    final weekday = day.weekday?.shortLabel(l10n);
     return [
       if (day.groupName.isNotEmpty) day.groupName,
-      if (date != null) [?weekday, formatDayMonthShort(l10n, date)].join(', '),
+      ?formatLessonDay(context.l10n, day.date, day.weekday),
       ?day.timeRange,
     ].join(' · ');
   }

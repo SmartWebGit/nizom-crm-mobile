@@ -29,12 +29,8 @@ class JournalTitle extends ConsumerWidget {
   static String _subtitle(JournalDay day, BuildContext context) {
     final l10n = context.l10n;
     final lessonDate = day.date;
-    final date = lessonDate == null
-        ? l10n.notSpecified
-        : formatDayMonthShort(l10n, lessonDate);
-    final weekday = day.weekday?.shortLabel(l10n);
     return [
-      if (weekday != null) '$weekday, $date' else date,
+      formatLessonDay(l10n, lessonDate, day.weekday) ?? l10n.notSpecified,
       ?day.startTime,
       if (isDushanbeToday(lessonDate)) l10n.dateToday.toLowerCase(),
     ].join(' · ');

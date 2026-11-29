@@ -46,7 +46,7 @@ class GroupCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.appColors;
-    final schedule = GroupSchedule(group, now ?? toDushanbe(DateTime.now()));
+    final schedule = GroupSchedule(group, now ?? dushanbeNow());
     final done = group.status == GroupStatus.completed;
     final live = !done && schedule.isNow;
     final missing = !done && (stats?.journalMissing ?? false);

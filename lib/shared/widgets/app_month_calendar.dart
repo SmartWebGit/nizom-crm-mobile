@@ -119,7 +119,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
                           selected:
                               widget.selected != null &&
                               _sameDay(widget.selected!, day),
-                          today: _sameDay(DateTime.now(), day),
+                          today: _sameDay(dushanbeNow(), day),
                           label: material.formatFullDate(day),
                           onTap: () => widget.onPicked(day),
                         ),

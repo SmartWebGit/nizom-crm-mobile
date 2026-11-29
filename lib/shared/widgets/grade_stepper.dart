@@ -49,12 +49,9 @@ class GradeStepper extends StatefulWidget {
 
 class _GradeStepperState extends State<GradeStepper> {
   late final TextEditingController _text = TextEditingController(
-    text: _format(widget.value),
+    text: formatScoreField(widget.value),
   );
   final FocusNode _focus = FocusNode();
-
-  static String _format(double? value) =>
-      value == null || value <= 0 ? '' : formatScore(value);
 
   static double? _parse(String text) =>
       double.tryParse(text.trim().replaceAll(',', '.'));
@@ -65,7 +62,7 @@ class _GradeStepperState extends State<GradeStepper> {
     // The value changed from outside (a key, the other mode, a reload): show it. While the person
     // types, "7." or an empty field must stay as typed.
     final typed = _parse(_text.text) ?? 0;
-    if (typed != (widget.value ?? 0)) _text.text = _format(widget.value);
+    if (typed != (widget.value ?? 0)) _text.text = formatScoreField(widget.value);
   }
 
   @override
@@ -87,7 +84,7 @@ class _GradeStepperState extends State<GradeStepper> {
   void _move(int delta) {
     _focus.unfocus();
     final next = ((widget.value ?? 0) + delta).clamp(0, widget.max).toDouble();
-    _text.text = _format(next);
+    _text.text = formatScoreField(next);
     widget.onChanged(next);
   }
 

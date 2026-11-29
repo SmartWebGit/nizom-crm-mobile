@@ -8,5 +8,5 @@ final mentorTodayProvider = FutureProvider.autoDispose<MentorToday>((
   ref,
 ) async {
   final dashboard = await ref.watch(mentorDashboardProvider.future);
-  return MentorToday.from(dashboard, toDushanbe(DateTime.now()));
+  return MentorToday.from(dashboard, dushanbeNow());
 });

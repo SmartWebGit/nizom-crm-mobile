@@ -26,10 +26,7 @@ class JournalScorePad extends StatelessWidget {
 
   static const List<int> _quick = [100, 90, 80, 70, 60];
 
-  String get _text {
-    final current = value;
-    return current == null || current <= 0 ? '' : formatScore(current);
-  }
+  String get _text => formatScoreField(value);
 
   void _digit(BuildContext context, String digit) {
     // A fraction typed on the web is replaced, not continued.
