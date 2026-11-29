@@ -78,8 +78,9 @@ void main() {
 
   group('ageFromBirthday', () {
     test('calculates full years to today', () {
-      expect(ageFromBirthday('1990-01-01'), isNotNull);
-      expect(ageFromBirthday('1990-01-01')! > 30, isTrue);
+      // Born on 1 January: the birthday of this year has always come already.
+      final year = parseDate(dushanbeToday())!.year;
+      expect(ageFromBirthday('1990-01-01'), year - 1990);
       expect(ageFromBirthday('2099-01-01'), isNull);
       expect(ageFromBirthday(null), isNull);
       expect(ageFromBirthday(''), isNull);

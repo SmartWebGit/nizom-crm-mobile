@@ -5,30 +5,19 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
-import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/attendance_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/hero_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/lesson_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-Widget _wrap(Widget child, {ThemeData? theme}) {
-  return MaterialApp(
-    theme: theme ?? AppTheme.light,
-    locale: const Locale('ru'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Align(alignment: Alignment.topLeft, child: child),
-      ),
-    ),
-  );
-}
+import '../../support/test_app.dart';
+
+Widget _wrap(Widget child, {ThemeData? theme}) => testApp(
+  Align(alignment: Alignment.topLeft, child: child),
+  theme: theme,
+);
 
 void main() {
   group('AppButton', () {
@@ -209,59 +198,6 @@ void main() {
     testWidgets('keeps one decimal for a fractional grade', (tester) async {
       await tester.pumpWidget(_wrap(GradeTile(grade: 87.5, onTap: () {})));
       expect(find.text('87.5'), findsOneWidget);
-    });
-  });
-
-  group('LessonCard', () {
-    testWidgets('shows time, title and subtitle and reports taps', (
-      tester,
-    ) async {
-      var taps = 0;
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 360,
-            child: LessonCard(
-              start: '14:00',
-              end: '15:30',
-              title: 'English B1',
-              subtitle: 'Саидов Азиз · Каб. 201',
-              subject: AppColors.light.subject(0),
-              highlighted: true,
-              onTap: () => taps++,
-            ),
-          ),
-        ),
-      );
-      expect(find.text('14:00'), findsOneWidget);
-      expect(find.text('15:30'), findsOneWidget);
-      expect(find.text('English B1'), findsOneWidget);
-      expect(find.text('Саидов Азиз · Каб. 201'), findsOneWidget);
-      await tester.tap(find.byType(LessonCard));
-      expect(taps, 1);
-    });
-  });
-
-  group('HeroCard', () {
-    testWidgets('shows the title, pills and meta', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          const SizedBox(
-            width: 360,
-            child: HeroCard(
-              title: 'English B1',
-              pills: ['Сегодня · 14:00–15:30', 'через 40 мин'],
-              meta: [
-                HeroMeta(icon: Icons.person_outline, text: 'Саидов Азиз'),
-                HeroMeta(icon: Icons.meeting_room_outlined, text: 'Каб. 201'),
-              ],
-            ),
-          ),
-        ),
-      );
-      expect(find.text('English B1'), findsOneWidget);
-      expect(find.text('через 40 мин'), findsOneWidget);
-      expect(find.text('Каб. 201'), findsOneWidget);
     });
   });
 

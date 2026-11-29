@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_en.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
@@ -20,5 +21,18 @@ void main() {
     expect(isDushanbeToday(dushanbeToday()), isTrue);
     expect(isDushanbeToday('2000-01-01'), isFalse);
     expect(isDushanbeToday(null), isFalse);
+  });
+
+  test('formatLessonDay: weekday from the API, then day and month', () {
+    final l10n = AppLocalizationsRu();
+    final date = DateTime(2026, 11, 25);
+    final weekday = Weekday.wednesday.shortLabel(l10n);
+    expect(formatLessonDay(l10n, date, Weekday.wednesday), '$weekday, 25 нояб');
+    expect(formatLessonDay(l10n, date, null), '25 нояб');
+    expect(formatLessonDay(l10n, null, Weekday.wednesday), isNull);
+  });
+
+  test('dushanbeNow: the same calendar day as dushanbeToday', () {
+    expect(formatApiDate(dushanbeNow()), dushanbeToday());
   });
 }

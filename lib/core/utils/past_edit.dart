@@ -65,9 +65,4 @@ class PastEditRules {
     }
     return null;
   }
-
-  /// Validates a date edit by passing the target date directly.
-  PastEditError? validateDate({required Object? date, String? reason}) {
-    return validate(isPast: isBeforeDushanbeToday(date), reason: reason);
-  }
 }
