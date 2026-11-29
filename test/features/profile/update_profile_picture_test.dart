@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 // Valid 1x1 PNG bytes.
 final _validPngBytes = Uint8List.fromList(<int>[
@@ -195,7 +196,9 @@ void main() {
     expect(find.text(l10n.profileChangePhoto), findsOneWidget);
     expect(find.text(l10n.photoSourceCamera), findsOneWidget);
     expect(find.text(l10n.photoSourceGallery), findsOneWidget);
-    expect(find.text(l10n.updateProfilePictureHint), findsOneWidget);
+    expect(find.text(l10n.photoSheetSubtitle), findsOneWidget);
+    // The person sees the photo being changed.
+    expect(find.byType(UserAvatar), findsOneWidget);
 
     await tester.tap(find.text(l10n.photoSourceCamera));
     await tester.pumpAndSettle();
@@ -225,10 +228,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(picker.lastSource, ImageSource.gallery);
-      // Now preview mode is active with upload and cancel buttons.
+      // The picked photo stands in the place of the old one.
+      expect(find.text(l10n.photoPreviewSubtitle), findsOneWidget);
+      expect(find.byType(UserAvatar), findsNothing);
       expect(find.byType(Image), findsOneWidget);
       expect(find.widgetWithText(AppButton, l10n.photoUpload), findsOneWidget);
-      expect(find.widgetWithText(AppButton, l10n.cancel), findsOneWidget);
+
+      // Another one: back to the choice, and picked again.
+      await tester.tap(find.widgetWithText(AppButton, l10n.photoPickAnother));
+      await tester.pumpAndSettle();
+      expect(find.byType(UserAvatar), findsOneWidget);
+      await tester.tap(find.text(l10n.photoSourceGallery));
+      await tester.pumpAndSettle();
 
       // Tap upload.
       await tester.tap(find.widgetWithText(AppButton, l10n.photoUpload));
@@ -308,9 +319,11 @@ void main() {
     await tester.tap(find.text('Open Sheet'));
     await tester.pumpAndSettle();
 
-    // Camera and Gallery buttons are disabled in read-only mode.
+    // The sources are locked and say why instead of opening.
     await tester.tap(find.text(l10n.photoSourceCamera));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l10n.subscriptionReadOnlyBanner), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 3));
 
     expect(picker.lastSource, isNull);
     expect(repo.updateCalls, 0);

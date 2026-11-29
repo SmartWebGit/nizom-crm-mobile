@@ -7,10 +7,18 @@ import 'profile_sheet_frame.dart';
 
 /// One choice of [ProfileOptionsSheet].
 class ProfileOption<T> {
-  const ProfileOption({required this.value, required this.label, this.leading});
+  const ProfileOption({
+    required this.value,
+    required this.label,
+    this.subtitle,
+    this.leading,
+  });
 
   final T value;
   final String label;
+
+  /// A word of explanation under an unclear label.
+  final String? subtitle;
 
   /// A flag, an icon tile.
   final Widget? leading;
@@ -22,12 +30,16 @@ class ProfileOptionsSheet<T> extends StatelessWidget {
   const ProfileOptionsSheet({
     super.key,
     required this.title,
+    required this.subtitle,
     required this.options,
     required this.selected,
     required this.onPicked,
   });
 
   final String title;
+
+  /// What the choice changes.
+  final String subtitle;
   final List<ProfileOption<T>> options;
   final T selected;
   final ValueChanged<T> onPicked;
@@ -36,6 +48,7 @@ class ProfileOptionsSheet<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSheetFrame(
       title: title,
+      subtitle: subtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -43,6 +56,7 @@ class ProfileOptionsSheet<T> extends StatelessWidget {
             if (index > 0) const SizedBox(height: AppSpacing.s1h),
             AppTile(
               title: option.label,
+              subtitle: option.subtitle,
               titleMaxLines: 2,
               leading: option.leading,
               state: option.value == selected

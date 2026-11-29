@@ -116,6 +116,7 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet> {
 
     return ProfileSheetFrame(
       title: l10n.profileChangeEmail,
+      subtitle: l10n.changeEmailSubtitle,
       child: Form(
         key: _formKey,
         // Messages appear while the user types and go away as soon as the value is fixed.

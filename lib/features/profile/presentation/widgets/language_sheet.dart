@@ -20,6 +20,7 @@ class LanguageSheet extends ConsumerWidget {
     final locale = ref.read(localeProvider.notifier);
     return ProfileOptionsSheet<String>(
       title: context.l10n.language,
+      subtitle: context.l10n.languageSubtitle,
       selected: ref.watch(localeProvider).languageCode,
       onPicked: (code) => locale.setLocale(Locale(code)),
       options: [

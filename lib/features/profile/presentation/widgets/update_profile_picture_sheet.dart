@@ -12,9 +12,9 @@ import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-import 'profile_icon_tile.dart';
+import 'profile_row.dart';
 import 'profile_sheet_error.dart';
 import 'profile_sheet_frame.dart';
 
@@ -62,8 +62,8 @@ class _UpdateProfilePictureSheetState
     extends ConsumerState<UpdateProfilePictureSheet> {
   late final ImagePicker _picker;
 
-  /// Side of the picked photo.
-  static const double _previewSize = 112;
+  /// Side of the photo in the sheet.
+  static const double _photoSize = 112;
 
   Uint8List? _previewBytes;
   String? _fileName;
@@ -130,6 +130,13 @@ class _UpdateProfilePictureSheetState
     }
   }
 
+  /// Back to the choice of the source.
+  void _dropPreview() => setState(() {
+    _previewBytes = null;
+    _fileName = null;
+    _error = null;
+  });
+
   Future<void> _upload() async {
     final bytes = _previewBytes;
     if (bytes == null || _submitting) return;
@@ -158,79 +165,61 @@ class _UpdateProfilePictureSheetState
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = _error;
-    final hasPreview = _previewBytes != null;
+    final preview = _previewBytes;
 
     return ProfileSheetFrame(
       title: l10n.profileChangePhoto,
-      subtitle: l10n.updateProfilePictureHint,
+      subtitle: preview == null
+          ? l10n.photoSheetSubtitle
+          : l10n.photoPreviewSubtitle,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // The photo as it is now, or the one just picked, in the same place and size.
+          Center(
+            child: preview == null
+                ? UserAvatar(
+                    name: widget.userName,
+                    imageUrl: widget.currentImageUrl,
+                    radius: _photoSize / 2,
+                  )
+                : _PickedPhoto(bytes: preview, size: _photoSize),
+          ),
+          const SizedBox(height: AppSpacing.s4),
           if (error != null) ...[
             ProfileSheetError(message: _errorMessage(l10n, error)),
             const SizedBox(height: AppSpacing.s3),
           ],
-          if (hasPreview) ...[
-            Center(
-              child: ClipRRect(
-                borderRadius: AppRadius.lgBorder,
-                child: Image.memory(
-                  _previewBytes!,
-                  fit: BoxFit.cover,
-                  width: _previewSize,
-                  height: _previewSize,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.person_outline_rounded,
-                    size: _previewSize,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
+          if (preview != null) ...[
             AppButton(
               label: l10n.photoUpload,
+              icon: Icons.check_rounded,
               loading: _submitting,
-              onPressed: (isReadOnly || _submitting) ? null : _upload,
+              locked: isReadOnly,
+              onPressed: _submitting ? null : _upload,
             ),
             const SizedBox(height: AppSpacing.s2),
             AppButton(
-              label: l10n.cancel,
+              label: l10n.photoPickAnother,
               variant: AppButtonVariant.outline,
-              onPressed: _submitting
-                  ? null
-                  : () => setState(() {
-                      _previewBytes = null;
-                      _fileName = null;
-                    }),
+              onPressed: _submitting ? null : _dropPreview,
             ),
           ] else ...[
-            // Stretch: a label that wraps to two lines must not make its card taller than the other.
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: _SourceCard(
-                      icon: Icons.photo_camera_outlined,
-                      label: l10n.photoSourceCamera,
-                      onTap: isReadOnly
-                          ? null
-                          : () => _pickImage(ImageSource.camera),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s3),
-                  Expanded(
-                    child: _SourceCard(
-                      icon: Icons.photo_library_outlined,
-                      label: l10n.photoSourceGallery,
-                      onTap: isReadOnly
-                          ? null
-                          : () => _pickImage(ImageSource.gallery),
-                    ),
-                  ),
-                ],
-              ),
+            ProfileRow(
+              icon: Icons.photo_camera_outlined,
+              title: l10n.photoSourceCamera,
+              subtitle: l10n.photoSourceCameraHint,
+              locked: isReadOnly,
+              onTap: () => _pickImage(ImageSource.camera),
+            ),
+            const SizedBox(height: AppSpacing.s1h),
+            ProfileRow(
+              icon: Icons.photo_library_outlined,
+              title: l10n.photoSourceGallery,
+              subtitle: l10n.photoSourceGalleryHint,
+              locked: isReadOnly,
+              onTap: () => _pickImage(ImageSource.gallery),
             ),
           ],
         ],
@@ -239,44 +228,24 @@ class _UpdateProfilePictureSheetState
   }
 }
 
-/// "Take a photo" / "Pick from the gallery": a row-card with an icon over its words.
-class _SourceCard extends StatelessWidget {
-  const _SourceCard({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+/// The photo just picked, cropped the way the avatar will be.
+class _PickedPhoto extends StatelessWidget {
+  const _PickedPhoto({required this.bytes, required this.size});
 
-  final IconData icon;
-  final String label;
-
-  /// `null` while the subscription is paused.
-  final VoidCallback? onTap;
+  final Uint8List bytes;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AppTile.custom(
-      onTap: onTap,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ProfileIconTile(icon: icon),
-            const SizedBox(height: AppSpacing.s2),
-            Text(
-              label,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: onTap == null
-                    ? theme.colorScheme.onSurfaceVariant
-                    : null,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
+    return ClipRRect(
+      borderRadius: AppRadius.lgBorder,
+      child: Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        width: size,
+        height: size,
+        errorBuilder: (_, _, _) =>
+            Icon(Icons.person_outline_rounded, size: size),
       ),
     );
   }

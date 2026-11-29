@@ -801,6 +801,7 @@ void main() {
         final (:auth, :repo, :container) = await _pumpProfile(tester);
 
         await _tapRow(tester, _l10n.language);
+        expect(find.text(_l10n.languageSubtitle), findsOneWidget);
         await tester.tap(find.text('Тоҷикӣ'));
         await tester.pumpAndSettle();
         expect(container.read(localeProvider).languageCode, 'tg');
@@ -812,6 +813,8 @@ void main() {
         expect(container.read(localeProvider).languageCode, 'ru');
 
         await _tapRow(tester, _l10n.theme);
+        expect(find.text(_l10n.themeSubtitle), findsOneWidget);
+        expect(find.text(_l10n.themeSystemHint), findsOneWidget);
         await tester.tap(find.text(_l10n.themeDark));
         await tester.pumpAndSettle();
         expect(container.read(themeModeProvider), ThemeMode.dark);
@@ -825,6 +828,7 @@ void main() {
 
         // Change email validation + submission.
         await _tapRow(tester, _l10n.fieldEmail);
+        expect(find.text(_l10n.changeEmailSubtitle), findsOneWidget);
         await tester.enterText(find.byType(TextFormField), 'bad-email');
         await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
@@ -844,6 +848,7 @@ void main() {
 
         // Change password validation + submission.
         await _tapRow(tester, _l10n.profileChangePassword);
+        expect(find.text(_l10n.changePasswordSubtitle), findsOneWidget);
         final fields = find.byType(TextFormField);
         await tester.enterText(fields.at(0), 'old-pass');
         await tester.enterText(fields.at(1), 'new-password-8');

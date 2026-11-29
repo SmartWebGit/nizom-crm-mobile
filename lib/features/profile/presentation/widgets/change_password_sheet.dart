@@ -130,6 +130,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet> {
 
     return ProfileSheetFrame(
       title: l10n.profileChangePassword,
+      subtitle: l10n.changePasswordSubtitle,
       child: Form(
         key: _formKey,
         // Messages appear while the user types and go away as soon as the value is fixed.

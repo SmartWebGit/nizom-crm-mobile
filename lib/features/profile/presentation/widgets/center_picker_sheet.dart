@@ -28,10 +28,12 @@ class CenterPickerSheet extends ConsumerWidget {
         .when(
           loading: () => ProfileSheetFrame(
             title: l10n.fieldCenter,
+            subtitle: l10n.centerSubtitle,
             child: const SkeletonTileList(itemCount: 3, avatar: false),
           ),
           error: (error, _) => ProfileSheetFrame(
             title: l10n.fieldCenter,
+            subtitle: l10n.centerSubtitle,
             child: BlockErrorCard(
               message: errorMessage(l10n, error),
               onRetry: () => ref.invalidate(centerOptionsProvider),
@@ -39,6 +41,7 @@ class CenterPickerSheet extends ConsumerWidget {
           ),
           data: (centers) => ProfileOptionsSheet<int?>(
             title: l10n.fieldCenter,
+            subtitle: l10n.centerSubtitle,
             selected: ref.watch(selectedCenterIdProvider),
             onPicked: center.select,
             options: [

@@ -37,6 +37,7 @@ class ThemeModeSheet extends ConsumerWidget {
     final l10n = context.l10n;
     return ProfileOptionsSheet<ThemeMode>(
       title: l10n.theme,
+      subtitle: l10n.themeSubtitle,
       selected: ref.watch(themeModeProvider),
       onPicked: ref.read(themeModeProvider.notifier).setThemeMode,
       options: [
@@ -44,6 +45,7 @@ class ThemeModeSheet extends ConsumerWidget {
           ProfileOption(
             value: mode,
             label: mode.label(l10n),
+            subtitle: mode == ThemeMode.system ? l10n.themeSystemHint : null,
             leading: ProfileIconTile(icon: mode.icon),
           ),
       ],
