@@ -42,9 +42,9 @@ description: Adds one or more UI strings to all three ARB files of Nizom CRM Mob
    - `flutter gen-l10n`
    - Одинаковые ли наборы ключей и валидный ли JSON во всех трёх файлах:
      ```
-     python -I -c "import json; d={l:json.load(open(f'lib/l10n/app_{l}.arb',encoding='utf-8')) for l in ('ru','en','tg')}; k={l:{x for x in v if not x.startswith('@')} for l,v in d.items()}; assert k['ru']==k['en']==k['tg'], (k['ru']^k['en'], k['ru']^k['tg']); print('ok', len(k['ru']))"
+     python tool/check_l10n.py
      ```
-     На Linux `python3` вместо `python`. Печатает `ok <число>`: ключи совпадают. Иначе покажет, каких не хватает.
+     На Linux `python3` вместо `python`. Печатает `l10n check: ok (<число> keys …)`: ключи совпадают. Иначе называет каждый недостающий ключ и файл. Тот же скрипт гоняет CI.
    - Используй строку в коде через `context.l10n` (как в соседних экранах, например `context.l10n.appName`), а не через `Text('...')`.
 7. Прогони `/check`.
 

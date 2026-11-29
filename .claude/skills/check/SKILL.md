@@ -21,6 +21,9 @@ description: Runs the four mandatory checks of Nizom CRM Mobile before a commit 
 3. `flutter analyze`: ноль замечаний, включая `info`.
 4. `flutter test`: всё зелёное.
 5. `python tool/check_design.py --all`: ноль замечаний. На Windows команда `python`, на Linux `python3`.
+6. `python tool/check_l10n.py`: ключи в `app_ru`, `app_en`, `app_tg` совпадают.
+
+Те же шаги и в том же виде гоняет CI (`.github/workflows/dart.yml`): `dart format --set-exit-if-changed`, `flutter analyze --fatal-infos`, оба скрипта из `tool/`. Не отформатированный файл тоже делает CI красным.
 
 Не останавливайся на первой красной проверке: прогони остальные, чтобы показать всю картину сразу. Исправь причины и повтори ту проверку, которая упала. Исправление может сломать уже прошедшую, поэтому в конце прогони всё заново, если менял код.
 
@@ -40,6 +43,7 @@ description: Runs the four mandatory checks of Nizom CRM Mobile before a commit 
 | flutter analyze                   | ок / N замечаний |
 | flutter test                      | ок (N тестов) / упало N |
 | python tool/check_design.py --all | ок / N замечаний |
+| python tool/check_l10n.py         | ок / не хватает ключей |
 ```
 
 Если что-то красное и ты не смог починить: покажи первые 5 строк ошибки и скажи, что предлагаешь. «Готово» не говори, пока всё не зелёное и (после пуша) не зелёный CI на PR.

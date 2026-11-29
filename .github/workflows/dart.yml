@@ -6,9 +6,19 @@ on:
   pull_request:
     branches: ["main"]
 
+# Reads the code only; nothing here writes to the repository.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
@@ -26,11 +36,17 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Formatting (run `dart format .` locally if this fails)
+        run: dart format --output=none --set-exit-if-changed .
+
       - name: Design rules (raw colors, sizes, gradients, hardcoded text)
         run: python3 tool/check_design.py --all
 
-      - name: Analyze project source
-        run: flutter analyze
+      - name: Translations (same keys in ru, en, tg)
+        run: python3 tool/check_l10n.py
+
+      - name: Analyze project source (infos count too)
+        run: flutter analyze --fatal-infos
 
       - name: Run tests
         run: flutter test

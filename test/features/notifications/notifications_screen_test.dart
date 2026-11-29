@@ -52,9 +52,7 @@ class _FakeRepo extends NotificationsRepository {
     int pageSize = 50,
   }) async {
     unreadOnlyCalls.add(unreadOnly);
-    return unreadOnly
-        ? _items.where((item) => !item.isRead).toList()
-        : _items;
+    return unreadOnly ? _items.where((item) => !item.isRead).toList() : _items;
   }
 
   @override

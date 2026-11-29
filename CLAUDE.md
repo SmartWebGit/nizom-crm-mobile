@@ -21,8 +21,8 @@ Claude Code работает в одном из двух режимов. Про�
 
 1. **Ветка и PR.** Ветка от свежего `main` (`feat/<модуль>`, `fix/<что>`, `docs/<что>`), один PR на модуль или экран, общие виджеты отдельным PR. В `main` напрямую не коммитить, мёрж только после слова владельца. Коммиты в стиле Conventional Commits: `feat(journal): …`, `fix(profile): …`, `docs: …`.
 2. **Проверка.**
-   - Локально перед каждым коммитом: `dart format .`, `flutter analyze`, `flutter test`, `python tool/check_design.py --all`. Всё должно пройти без замечаний.
-   - В облаке: `python tool/check_design.py --all` сам, `flutter analyze` и `flutter test` гоняет CI (`.github/workflows/dart.yml`) после пуша. Claude читает результат и чинит красное.
+   - Локально перед каждым коммитом: `dart format .`, `flutter analyze`, `flutter test`, `python tool/check_design.py --all`, `python tool/check_l10n.py`. Всё должно пройти без замечаний.
+   - В облаке: оба скрипта из `tool/` сам, `flutter analyze` и `flutter test` гоняет CI (`.github/workflows/dart.yml`) после пуша. CI проверяет и формат (`dart format --set-exit-if-changed`): не отформатированный код делает его красным. Claude читает результат и чинит красное.
    - Все проверки одной командой: навык `/check`. После правки `.dart`-файла хук (`.claude/hooks/format_dart.py`) сам запускает `dart format` для этого файла, но итоговый `dart format .` всё равно за `/check`.
    - «Готово» только когда проверки прошли и CI на PR зелёный.
 3. **Передача на телефон.** В ответе короткий чек-лист «что проверить» (3–6 пунктов) и команда запуска: `git fetch && git switch <ветка> && git pull && flutter pub get && flutter run --dart-define=API_URL=<dev-url>`. В облачном режиме перед запуском ещё `dart format .`; если файлы изменились: `git commit -am "style: dart format" && git push`. Владелец отвечает «ок» или описывает, что не так (скриншот приветствуется).
@@ -143,7 +143,7 @@ GitHub-организация `SmartWebGit`:
 
 ## Перед сдачей любой задачи
 
-1. Проверки из «Как мы работаем», п. 2, прошли: `dart format .`, `flutter analyze`, `flutter test`, `python tool/check_design.py --all`; CI на PR зелёный.
+1. Проверки из «Как мы работаем», п. 2, прошли: `dart format .`, `flutter analyze`, `flutter test`, `python tool/check_design.py --all`, `python tool/check_l10n.py`; CI на PR зелёный.
 2. Перечитать свой diff целиком: каждая строка относится к задаче? Нет случайных правок общих виджетов?
 3. Если правил общий виджет, найти его использования и оценить, что сломается.
 4. Светлая и тёмная тема, три языка, состояния loading / empty / error: сделаны в коде, проверку на телефоне делает владелец по чек-листу из ответа.
