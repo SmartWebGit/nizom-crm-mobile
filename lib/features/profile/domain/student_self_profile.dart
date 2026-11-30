@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
+import 'package:nizom_crm_mobile/core/enums/payment_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
 class StudentGuardian {
@@ -258,7 +259,7 @@ class StudentGroupOverviewItem {
       courseName: json['courseName'] as String? ?? '',
       isActiveMembership: json['isActiveMembership'] as bool? ?? true,
       leaveDate: parseDate(json['leaveDate'] ?? json['leftDate']),
-      paymentStatus: (json['paymentStatus'] as num?)?.toInt(),
+      paymentStatus: PaymentStatus.fromValue(json['paymentStatus']),
       averageScore: (json['averageScore'] as num?) ?? 0,
       attendanceRatePercent: (json['attendanceRatePercent'] as num?) ?? 0,
       isCluster: json['isCluster'] as bool? ?? false,
@@ -273,8 +274,7 @@ class StudentGroupOverviewItem {
   final bool isActiveMembership;
   final DateTime? leaveDate;
 
-  /// `1` = Paid, `2` = Unpaid (`StudentPaymentStatus`).
-  final int? paymentStatus;
+  final PaymentStatus? paymentStatus;
   final num averageScore;
   final num attendanceRatePercent;
   final bool isCluster;
