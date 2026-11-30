@@ -87,7 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .read(authControllerProvider.notifier)
           .login(username: _username.text.trim(), password: _password.text);
       // Success: the router sees the new session and leaves this screen by itself.
-    } catch (error) {
+    } on Object catch (error) {
       if (mounted) {
         setState(() => _error = error);
         _usernameKey.currentState?.shake();
@@ -162,7 +162,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       AppTextField(
                         key: _usernameKey,
                         controller: _username,
-                        labelAbove: true,
                         label: l10n.authUsername,
                         hint: l10n.authUsernamePlaceholder,
                         prefixIcon: Icons.person_outline,
@@ -178,7 +177,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       AppTextField(
                         key: _passwordKey,
                         controller: _password,
-                        labelAbove: true,
                         label: l10n.authPassword,
                         hint: l10n.authPasswordPlaceholder,
                         prefixIcon: Icons.lock_outline,

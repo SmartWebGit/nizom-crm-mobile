@@ -28,11 +28,7 @@ class JournalDaySkeleton extends StatelessWidget {
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              SkeletonBox(
-                width: _actionWidth,
-                height: AppSizes.buttonSmall,
-                radius: AppRadius.md,
-              ),
+              SkeletonBox(width: _actionWidth, height: AppSizes.buttonSmall),
               SkeletonBox(
                 width: _actionWidth,
                 height: _badgeHeight,

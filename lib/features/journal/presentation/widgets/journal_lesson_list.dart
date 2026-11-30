@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 
-import 'journal_lesson_chip.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_chip.dart';
 
 /// The row of lesson days, scrolling sideways. It opens already scrolled so that the chosen day
 /// is on screen. Create it with a new key for a new month, so it opens scrolled again.

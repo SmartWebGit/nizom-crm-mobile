@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 
-import 'edge_pressable.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// "−  [8]  +" on a journal row in the grades mode (DESIGN.md, "Журнал · день"): a grey minus key,
 /// the grade as a field to type into, a soft-blue plus key. `0` and `null` are the same "no grade"

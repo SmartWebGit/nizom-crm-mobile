@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_counts.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';

@@ -59,7 +59,7 @@ void main() {
 
   test('lessons in time order, one without a time goes last', () {
     final week = MentorWeek.from([
-      _item(3, '', '', 1),
+      _item(3, '', ''),
       _item(3, '16:00:00', '17:00:00', 2),
       _item(3, '09:00:00', '10:00:00', 3),
     ], wednesday);
@@ -69,7 +69,7 @@ void main() {
 
   test('only the lesson going on today is live', () {
     final week = MentorWeek.from([
-      _item(3, '14:00:00', '15:30:00', 1),
+      _item(3, '14:00:00', '15:30:00'),
       _item(3, '15:30:00', '17:00:00', 2),
       _item(3, '12:00:00', '14:30:00', 3),
       _item(4, '14:00:00', '15:30:00', 4),

@@ -1,6 +1,5 @@
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
-
-import 'api_exception.dart';
 
 extension ApiExceptionMessage on ApiException {
   /// User-facing text. Like the web client (`app/lib/client.ts`), a specific backend `code`

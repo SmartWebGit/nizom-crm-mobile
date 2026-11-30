@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,7 +143,8 @@ Future<void> _push(
   ProviderContainer container,
   String location,
 ) async {
-  container.read(routerProvider).push(location);
+  // The push completes when the page is popped; the test only waits for it to show.
+  unawaited(container.read(routerProvider).push(location));
   await tester.pumpAndSettle();
 }
 

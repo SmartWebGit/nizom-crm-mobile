@@ -1,5 +1,5 @@
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 
 class MentorDashboardStats {
   const MentorDashboardStats({
@@ -203,8 +203,7 @@ class MentorActivityItem {
   /// Money events (`wallet_topup`, `group_charge_*`, `debt_catchup_charge`, `*_discount_*`,
   /// `zero_payment_completed`, `transaction_reversed`; `nizom-docs/api/activities.md`). They are
   /// about students' wallets, not about a mentor's work, so the mentor feed does not show them.
-  bool get isMoneyEvent =>
-      _moneyTypeMarkers.any((marker) => type.contains(marker));
+  bool get isMoneyEvent => _moneyTypeMarkers.any(type.contains);
 }
 
 const _moneyTypeMarkers = <String>[

@@ -4,9 +4,9 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 
-import 'journal_grid_provider.dart';
-import 'journal_lessons_provider.dart';
-import 'journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 
 /// One lesson of one group.
 typedef JournalLessonKey = ({int groupId, int lessonId});

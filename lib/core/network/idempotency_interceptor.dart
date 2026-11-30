@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-import 'idempotency.dart';
+import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 
 /// Interceptor that handles auto-retries for idempotent requests, network connection drops,
 /// and concurrent wallet updates (matches `retryIdempotentRequest` and `getRetryDelay`
@@ -98,7 +98,8 @@ class IdempotencyInterceptor extends Interceptor {
       handler.resolve(res);
     } on DioException catch (retryErr) {
       handler.next(retryErr);
-    } catch (_) {
+    } on Object {
+      // The retry itself failed in an unexpected way: report the original error.
       handler.next(err);
     }
   }

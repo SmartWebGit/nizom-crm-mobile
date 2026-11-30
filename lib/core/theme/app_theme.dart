@@ -2,10 +2,10 @@ import 'package:animations/animations.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-import 'app_spacing.dart';
-import 'app_typography.dart';
-import 'reduced_motion_page_transitions.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/theme/app_typography.dart';
+import 'package:nizom_crm_mobile/core/theme/reduced_motion_page_transitions.dart';
 
 /// Light and dark themes of the tactile UI kit (DESIGN.md). Screens never use raw colors: they read
 /// `Theme.of(context).colorScheme` and `context.appColors`.

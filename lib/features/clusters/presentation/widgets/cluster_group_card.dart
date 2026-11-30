@@ -67,14 +67,8 @@ class ClusterGroupCard extends StatelessWidget {
         spacing: AppSpacing.s1h,
         runSpacing: AppSpacing.s1h,
         children: [
-          StatusBadge(
-            label: l10n.studentsCount(cluster.studentCount),
-            tone: AppTone.neutral,
-          ),
-          StatusBadge(
-            label: l10n.clusterGroupsCount(cluster.subgroupCount),
-            tone: AppTone.neutral,
-          ),
+          StatusBadge(label: l10n.studentsCount(cluster.studentCount)),
+          StatusBadge(label: l10n.clusterGroupsCount(cluster.subgroupCount)),
           if (blockOver)
             StatusBadge(label: l10n.clusterBlockOver, tone: AppTone.warning),
         ],

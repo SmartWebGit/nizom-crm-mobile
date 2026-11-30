@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 
 /// What a card of the mentor's group list says about the journal of the current month.

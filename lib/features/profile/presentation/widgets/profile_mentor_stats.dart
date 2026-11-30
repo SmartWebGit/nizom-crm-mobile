@@ -4,9 +4,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_stat_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
-
-import 'profile_stat_tile.dart';
 
 /// The mentor's three numbers under the card: active groups, students, lessons passed, in the three
 /// colors of the counters on Today. The server counts students and lessons with the finished groups.
@@ -28,7 +27,7 @@ class ProfileMentorStats extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.s3),
       child: stats == null
-          ? const SkeletonBox(height: _skeletonHeight, radius: AppRadius.md)
+          ? const SkeletonBox(height: _skeletonHeight)
           : IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

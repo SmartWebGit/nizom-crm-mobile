@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/network/mentor_conflict.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
-import 'app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 /// "The teacher is busy at this time": the teacher already teaches another group in the same slot.
 /// It is a warning, not a ban: on "Save anyway" the same request goes again with the confirmation,

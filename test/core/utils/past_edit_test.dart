@@ -25,10 +25,7 @@ void main() {
         rules.validate(isPast: true, reason: '  1234  '),
         PastEditError.reasonTooShort,
       );
-      expect(
-        rules.validate(isPast: true, reason: null),
-        PastEditError.reasonTooShort,
-      );
+      expect(rules.validate(isPast: true), PastEditError.reasonTooShort);
 
       // 5 characters -> passes
       expect(rules.validate(isPast: true, reason: '12345'), isNull);

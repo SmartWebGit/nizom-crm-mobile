@@ -82,7 +82,7 @@ class _MentorSalaryScreenState extends ConsumerState<MentorSalaryScreen> {
                 emptyMessage: l10n.mentorNoSalary,
                 emptyIcon: Icons.payments_outlined,
                 loading: const SkeletonTileList(itemCount: 4, avatar: false),
-                data: (items) => _months(items),
+                data: _months,
               ),
             ],
           ),

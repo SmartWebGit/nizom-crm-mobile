@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 
 Map<String, dynamic> _json({
   Object? status = 0,
@@ -39,7 +39,7 @@ void main() {
       Weekday.friday,
     });
     expect(group.timeRange, '18:00 — 19:30');
-    expect(group.endDate, DateTime(2026, 12, 1));
+    expect(group.endDate, DateTime(2026, 12));
     expect(group.progressPercent, 25);
     expect(group.classroom?.capacity, 12);
   });

@@ -1,8 +1,8 @@
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 
 /// The signed-in user as `GET /api/User/me` returns it. Only the fields the app shows.
 class UserProfile {

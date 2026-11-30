@@ -1,6 +1,6 @@
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 
 /// One subject of a cluster group: an ordinary group ([groupId] opens the group screen and the
 /// journal) that hangs off a cluster instead of a course. Same shape as `ClusterSubgroup` in the

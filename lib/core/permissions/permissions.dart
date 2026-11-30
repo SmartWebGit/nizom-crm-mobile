@@ -1,6 +1,6 @@
-import 'app_action.dart';
-import 'role.dart';
-import 'route_roles.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/permissions/route_roles.dart';
 
 export 'route_roles.dart';
 

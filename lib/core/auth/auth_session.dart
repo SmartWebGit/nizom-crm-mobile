@@ -72,7 +72,8 @@ AuthSession? parseJwt(String token) {
         picturePath: _firstString(claims['picture']),
       ),
     );
-  } catch (_) {
+  } on Object {
+    // A broken or foreign token (bad base64, not JSON, wrong types) is simply no session.
     return null;
   }
 }

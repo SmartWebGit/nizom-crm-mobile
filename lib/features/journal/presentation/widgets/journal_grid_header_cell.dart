@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
-
-import 'journal_grid_metrics.dart';
-import 'journal_type_badge.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 
 /// The head of a lesson column: the weekday (or "ЭКЗ" for an exam) over the date. An amber dot says
 /// a past lesson is not marked as held; today is tinted and a lesson that has not begun is dimmed.

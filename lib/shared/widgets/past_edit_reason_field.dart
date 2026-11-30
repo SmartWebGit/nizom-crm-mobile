@@ -41,7 +41,6 @@ class PastEditReasonField extends StatelessWidget {
           controller: controller,
           label: l10n.pastEditReasonLabel,
           hint: l10n.pastEditReasonPlaceholder,
-          labelAbove: true,
           minLines: 2,
           maxLines: 4,
           keyboardType: TextInputType.multiline,

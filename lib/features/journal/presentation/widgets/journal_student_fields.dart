@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category_label.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_bonus_row.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grade_header.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grade_keys.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_score_pad.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
-
-import 'journal_grade_keys.dart';
-import 'journal_bonus_row.dart';
-import 'journal_grade_header.dart';
-import 'journal_score_pad.dart';
 
 /// The fields of one student in the student sheet (DESIGN.md, "Шторка «Ученик на уроке»"): the
 /// grade (keys 0–10, or the score pad 0–100 at an exam), bonus points 0–30 in one line, the comment,

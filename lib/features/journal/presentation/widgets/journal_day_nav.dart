@@ -8,10 +8,9 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_view_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-
-import 'journal_discard_guard.dart';
-import 'journal_view_switch.dart';
 
 /// The row under the app bar of the day (DESIGN.md, "Журнал · день"): `‹ 23 Nov` — "Day / Month"
 /// — `27 Nov ›`. The side buttons step to the lesson before and after. At the edge of a month they

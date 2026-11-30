@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_options_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
-
-import 'profile_options_sheet.dart';
 
 /// The language of the app: flag and the language's own name. Saved on the phone, applied at once.
 class LanguageSheet extends ConsumerWidget {

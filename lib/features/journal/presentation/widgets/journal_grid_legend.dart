@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_style.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
-
-import 'journal_status_style.dart';
-import 'journal_type_badge.dart';
 
 /// One line that says what the plates of the table mean: the four statuses in the attendance
 /// layer; the scales and "—" in the grades layer. Wraps when the words do not fit.

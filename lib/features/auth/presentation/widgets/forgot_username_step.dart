@@ -79,7 +79,6 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
           AppTextField(
             key: _usernameKey,
             controller: _username,
-            labelAbove: true,
             label: l10n.forgotUsernameLabel,
             hint: l10n.forgotUsernamePlaceholder,
             prefixIcon: Icons.person_outline,

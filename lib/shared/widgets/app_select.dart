@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
-
-import 'app_field_decoration.dart';
-import 'app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// One choice of an [AppSelect].
 class AppSelectOption<T> {

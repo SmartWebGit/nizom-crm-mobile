@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_icon_squares.dart';
+import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_popover.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -38,7 +38,7 @@ class _KitRowsSectionState extends State<KitRowsSection> {
             StatusBadge(label: 'Approved', tone: AppTone.info),
             StatusBadge(label: 'Substitute', tone: AppTone.warning),
             StatusBadge(label: 'Critical', tone: AppTone.error),
-            StatusBadge(label: 'Finished', tone: AppTone.neutral),
+            StatusBadge(label: 'Finished'),
             StatusBadge(label: 'Live', tone: AppTone.success, dot: true),
             CountBadge(count: 7, ring: false),
           ],
@@ -112,7 +112,7 @@ class _KitRowsSectionState extends State<KitRowsSection> {
           time: '16:00',
           title: 'Lesson row · later',
           subtitle: 'until 17:30 · Room 101',
-          badge: const StatusBadge(label: 'in 1 h', tone: AppTone.neutral),
+          badge: const StatusBadge(label: 'in 1 h'),
           onTap: () {},
         ),
         const SectionDivider(label: 'Section divider'),

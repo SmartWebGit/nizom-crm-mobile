@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
 
-final _conflictError = ApiException(
+const _conflictError = ApiException(
   kind: ApiErrorKind.unknown,
   statusCode: 409,
   code: 'MENTOR_TIME_CONFLICT',

@@ -9,15 +9,14 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_add_lesson_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_strip.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
-
-import 'journal_add_lesson_sheet.dart';
-import 'journal_held_sheet.dart';
-import 'journal_lesson_strip.dart';
-import 'journal_month_bar.dart';
 
 enum _JournalAction { pickLesson, addLesson, markHeld }
 

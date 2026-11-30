@@ -286,7 +286,7 @@ void main() {
 
     testWidgets('a new toast replaces the old one', (tester) async {
       await tester.pumpWidget(_wrap(const SizedBox.shrink(), host: true));
-      AppToast.show('First', kind: AppTone.info);
+      AppToast.show('First');
       await tester.pump(AppMotion.toastIn);
       AppToast.show('Second', kind: AppTone.error);
       await tester.pump(AppMotion.toastIn);

@@ -7,14 +7,13 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_sheet_error.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
-
-import 'profile_sheet_error.dart';
 
 /// Bottom sheet for `PUT /api/Account/change-password` (matches the web's `ChangePasswordModal`).
 class ChangePasswordSheet extends ConsumerStatefulWidget {
@@ -112,7 +111,6 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
           children: [
             AppTextField(
               controller: _oldPassword,
-              labelAbove: true,
               label: l10n.changePasswordOld,
               hint: l10n.authPasswordPlaceholder,
               prefixIcon: Icons.lock_outline,
@@ -126,7 +124,6 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
             const SizedBox(height: AppSpacing.s4),
             AppTextField(
               controller: _newPassword,
-              labelAbove: true,
               label: l10n.forgotNewPassword,
               hint: l10n.authPasswordPlaceholder,
               prefixIcon: Icons.lock_outline,
@@ -140,7 +137,6 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
             const SizedBox(height: AppSpacing.s4),
             AppTextField(
               controller: _confirmPassword,
-              labelAbove: true,
               label: l10n.forgotConfirmPassword,
               hint: l10n.authPasswordPlaceholder,
               prefixIcon: Icons.lock_outline,

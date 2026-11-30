@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -11,7 +12,6 @@ import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_
 import 'package:nizom_crm_mobile/features/groups/data/groups_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_schedule.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_card.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';

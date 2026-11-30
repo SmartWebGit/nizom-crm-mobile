@@ -3,9 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
-
-import 'journal_discard_guard.dart';
 
 /// "Day | Month": the two ways to look at the journal. Leaving the day with unsaved changes asks
 /// first, as every other way out of the lesson does; the month table keeps nothing unsaved.

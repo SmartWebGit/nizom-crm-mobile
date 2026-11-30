@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
-import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_counts.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
@@ -9,8 +11,6 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 
 Map<String, dynamic> _student({
   int studentId = 1,
@@ -258,7 +258,7 @@ void main() {
     final day = JournalDay.fromJson(
       _day(
         students: [
-          _student(entryId: 100, attendance: 0, grade: 8),
+          _student(attendance: 0, grade: 8),
           _student(studentId: 2, entryId: 101),
           _student(studentId: 3, entryId: null),
         ],

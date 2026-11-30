@@ -4,10 +4,9 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_picker_field.dart';
-
-import 'app_button.dart';
-import 'app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Field that picks a time of day. Shows it as `HH:mm` (24 hours, however the phone is set up) and
 /// on tap opens a bottom sheet with two scroll wheels (hours, minutes) and a "Done" button: easier

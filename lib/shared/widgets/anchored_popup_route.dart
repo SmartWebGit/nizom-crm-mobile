@@ -98,7 +98,6 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final maxWidth = width ?? (anchor.width - inset * 2);
     return BoxConstraints(
-      minWidth: 0,
       maxWidth: maxWidth.clamp(
         0,
         constraints.maxWidth - AppSpacing.screenH * 2,

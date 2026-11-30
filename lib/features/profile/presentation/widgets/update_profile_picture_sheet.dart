@@ -8,14 +8,13 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_sheet_error.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
-
-import 'profile_row.dart';
-import 'profile_sheet_error.dart';
 
 /// Modal bottom sheet for updating the user's profile picture via
 /// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`).

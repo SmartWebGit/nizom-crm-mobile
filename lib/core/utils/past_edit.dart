@@ -1,4 +1,4 @@
-import 'date.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 
 /// Minimum characters required for past-edit reason.
 const int pastEditReasonMin = 5;

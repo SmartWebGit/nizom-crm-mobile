@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_lesson_text.dart';
 import 'package:nizom_crm_mobile/shared/widgets/lesson_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
-
-import 'today_lesson_text.dart';
 
 /// One lesson of today: the start time on the left, the group and its room, a badge on the right
 /// (marked · 9/10, now, in 1 h 30, not marked). The lesson going on is the "selected" row.
@@ -37,10 +36,7 @@ class TodayLessonRow extends StatelessWidget {
         tone: AppTone.info,
         solid: true,
       ),
-      TodayPhase.upcoming => StatusBadge(
-        label: lesson.startsIn(l10n),
-        tone: AppTone.neutral,
-      ),
+      TodayPhase.upcoming => StatusBadge(label: lesson.startsIn(l10n)),
     };
 
     return LessonRow(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/app/app_shell.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
@@ -15,15 +16,14 @@ import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_scr
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
-import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
-import 'package:nizom_crm_mobile/app/app_shell.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
 
 /// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route

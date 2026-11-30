@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
+import 'package:nizom_crm_mobile/core/network/auth_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/idempotency_interceptor.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
-
-import 'auth_interceptor.dart';
-import 'idempotency_interceptor.dart';
 
 Dio _newDio() {
   return Dio(

@@ -85,7 +85,7 @@ class _DetailSkeleton extends StatelessWidget {
       children: const [
         SkeletonBox(width: 220, height: 30),
         SizedBox(height: AppSpacing.s2),
-        SkeletonBox(width: 260, height: 16),
+        SkeletonBox(width: 260),
         SizedBox(height: AppSpacing.s4),
         SkeletonBox(height: 220, radius: AppRadius.lg),
         SizedBox(height: AppSpacing.s4),

@@ -82,7 +82,7 @@ void main() {
     var calls = 0;
     final container = _container((page) async {
       calls++;
-      return PaginatedResponse(
+      return const PaginatedResponse(
         pageNumber: 1,
         pageSize: 2,
         totalPages: 1,

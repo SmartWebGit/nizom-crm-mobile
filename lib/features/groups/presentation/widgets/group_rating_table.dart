@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
-import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_month_stats.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_attendance_text.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_member_row.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_rank_tile.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_header.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_skeleton.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
@@ -18,12 +23,6 @@ import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
-
-import 'group_attendance_text.dart';
-import 'group_member_row.dart';
-import 'group_rank_tile.dart';
-import 'group_table_header.dart';
-import 'group_table_skeleton.dart';
 
 /// The "Rating" tab of the group: a month switch (the last months with lessons) and the students by
 /// their points that month (grades and bonus points, as the journal sums them), the best first.
@@ -138,10 +137,7 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
                 : l10n.groupMissedCount(stats[student.studentId]!.absences),
             columns: [
               GroupAttendanceText(stats[student.studentId]?.attendancePercent),
-              StatusBadge(
-                label: formatScore(student.totalPoints),
-                tone: StatusTone.neutral,
-              ),
+              StatusBadge(label: formatScore(student.totalPoints)),
             ],
           ),
         ],

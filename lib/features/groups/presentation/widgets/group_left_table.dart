@@ -5,11 +5,10 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_member_row.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
-
-import 'group_member_row.dart';
-import 'group_table_skeleton.dart';
 
 /// The "Left" tab of the group: who left, until when they were in it, and why (the reason only for
 /// those who may see it; the server leaves it out for the rest).

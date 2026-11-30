@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/courses/domain/course_option.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_options_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
@@ -40,7 +41,8 @@ class GroupsFiltersBar extends ConsumerWidget {
               // While courses load (or fail) the chip simply has no options; the list works.
               options: [
                 for (final course
-                    in ref.watch(courseOptionsProvider).valueOrNull ?? const [])
+                    in ref.watch(courseOptionsProvider).valueOrNull ??
+                        const <CourseOption>[])
                   FilterOption<int>(value: course.id, label: course.name),
               ],
               onChanged: controller.setCourse,

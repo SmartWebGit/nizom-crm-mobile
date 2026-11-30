@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -19,7 +20,6 @@ import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/centers/data/centers_repository.dart';
 import 'package:nizom_crm_mobile/features/centers/domain/center_option.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
@@ -74,12 +74,10 @@ final _sampleAdminProfile = UserProfile(
   centerName: 'Nizom Academy',
 );
 
-final _sampleUserRoleProfile = UserProfile(
+const _sampleUserRoleProfile = UserProfile(
   id: 19,
   fullName: 'Зокирова Мадина',
   phoneNumber: '+992912223344',
-  email: null,
-  gender: null,
   activeStatus: GroupStatus.active,
   role: Role.user,
   centerName: 'Nizom Academy',
@@ -118,7 +116,7 @@ final _sampleStudentDetail = StudentProfileDetail(
   gender: Gender.male,
   username: 'alisher_52',
   centerName: 'Nizom Academy',
-  createdAt: DateTime(2025, 9, 1),
+  createdAt: DateTime(2025, 9),
   guardians: const [
     StudentGuardian(id: 1, phoneNumber: '931112233', relation: 'Father'),
   ],
@@ -132,13 +130,11 @@ final _sampleStudySummary = StudentStudySummary(
   averageGrade: 91,
   scoredLessonsCount: 12,
   activeGroupsCount: 2,
-  studyingSince: DateTime(2025, 9, 1),
+  studyingSince: DateTime(2025, 9),
 );
 
 final _samplePaymentSummary = StudentPaymentSummary(
   dueDate: DateTime(2026, 11, 25),
-  isOverdue: false,
-  previousDebt: 0,
   totalDue: 250,
   items: [
     StudentPaymentItem(
@@ -149,7 +145,6 @@ final _samplePaymentSummary = StudentPaymentSummary(
       paidAmount: 250,
       balance: 250,
       dueDate: DateTime(2026, 11, 25),
-      isOverdue: false,
     ),
   ],
 );
@@ -157,7 +152,6 @@ final _samplePaymentSummary = StudentPaymentSummary(
 const _sampleWalletAccount = StudentWalletAccount(
   accountCode: 'ACC-0052',
   balance: 1200,
-  isActive: true,
 );
 
 final _sampleStudentGroups = [
@@ -165,7 +159,6 @@ final _sampleStudentGroups = [
     groupId: 10,
     groupName: 'Flutter Mobile #1',
     courseName: 'Flutter',
-    isActiveMembership: true,
     paymentStatus: 1,
     averageScore: 91,
     attendanceRatePercent: 95,
@@ -174,7 +167,6 @@ final _sampleStudentGroups = [
     groupId: 11,
     groupName: 'Backend .NET #2',
     courseName: 'C#',
-    isActiveMembership: true,
     paymentStatus: 2,
     averageScore: 84,
     attendanceRatePercent: 80,
@@ -238,7 +230,7 @@ final _sampleMentorDashboard = MentorDashboard(
       lessonId: 399,
       groupId: 10,
       groupName: 'Flutter Mobile #1',
-      lessonDate: DateTime(2099, 1, 1),
+      lessonDate: DateTime(2099),
       topic: 'Future Lesson Must Not Appear',
       presentCount: 0,
       absentCount: 0,
@@ -253,7 +245,6 @@ final _sampleMentorDashboard = MentorDashboard(
       absentCount: 1,
     ),
   ],
-  salaryHistory: const [],
   totalPaid: 3500,
   weeklySchedule: const [
     MentorScheduleItem(
@@ -669,7 +660,7 @@ void main() {
       tester,
     ) async {
       final longNameRepo = _FakeUserRepository(
-        onMe: () async => UserProfile(
+        onMe: () async => const UserProfile(
           id: 52,
           fullName: 'Муҳаммадҷонзода Абдураҳмон Иброҳимович',
           phoneNumber: '+992931234567',
@@ -682,7 +673,6 @@ void main() {
             groupId: 10,
             groupName: 'Интенсивный курс мобильной разработки Flutter + Riverpod для продвинутых групп #2026',
             courseName: 'Мобильная разработка Flutter',
-            isActiveMembership: true,
             paymentStatus: 2,
             attendanceRatePercent: 95,
           ),
@@ -1250,21 +1240,13 @@ void main() {
             role: Role.student,
             centerName: 'Nizom Academy',
           ),
-          onStudentSummary: () async => const StudentStudySummary(
-            attendanceRatePercent: 0,
-            presentCount: 0,
-            lateCount: 0,
-            absentCount: 0,
-            averageGrade: null,
-            scoredLessonsCount: 0,
-            activeGroupsCount: 1,
-          ),
+          onStudentSummary: () async =>
+              const StudentStudySummary(activeGroupsCount: 1),
           onStudentWallet: () async => null,
           onStudentDetail: () async => const StudentProfileDetail(
             id: 52,
             fullName: 'Бобоев Алишер',
             phone: '931234567',
-            guardians: [],
           ),
         );
 

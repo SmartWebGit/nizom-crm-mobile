@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 void main() {
   group('toDushanbe & timezone handling', () {
     test('converts UTC time to UTC+5 Dushanbe time', () {
-      final utc = DateTime.utc(2026, 6, 11, 20, 0, 0);
+      final utc = DateTime.utc(2026, 6, 11, 20);
       final dushanbe = toDushanbe(utc);
       expect(dushanbe.year, 2026);
       expect(dushanbe.month, 6);

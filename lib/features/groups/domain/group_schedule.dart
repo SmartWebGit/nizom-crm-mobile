@@ -1,7 +1,7 @@
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
-import 'group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 
 /// When a group meets, seen from [clock] (Dushanbe wall clock): is a lesson going on, which day is
 /// next. Used by the group card and by the "by next lesson" order of the list.

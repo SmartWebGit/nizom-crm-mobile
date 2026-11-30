@@ -7,13 +7,13 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
-import 'app_button.dart';
-import 'app_state_fade.dart';
-import 'empty_state.dart';
-import 'error_state.dart';
-import 'fade_slide_in.dart';
-import 'list_entrance.dart';
-import 'skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
+import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// One list for every paginated screen: skeleton on first load, pull-to-refresh, endless scroll
 /// with a spinner or retry row at the end, an empty state, and an error state with retry. While a
@@ -60,7 +60,7 @@ class PagedListView<T> extends StatelessWidget {
           'error',
           ErrorState(
             message: errorMessage(context.l10n, error),
-            onRetry: () => onRefresh(),
+            onRetry: onRefresh,
           ),
         ),
         data: (_) => ('loading', const SizedBox.shrink()),
