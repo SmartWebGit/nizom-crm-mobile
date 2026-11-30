@@ -43,7 +43,7 @@ dart format .
 flutter test
 flutter gen-l10n                                # после правок ARB (также делает pub get)
 python tool/sync_permissions.py ../nizom-frontend   # синхронизация прав с вебом
-# dart run build_runner build -d              # кодоген, с PR «кодогенерация» (ARCHITECTURE.md, «Переход на гайд команды»)
+dart run build_runner build                     # после правки модели на freezed/json_serializable; сгенерированные файлы коммитятся, CI проверяет их свежесть
 flutter build appbundle --dart-define=API_URL=<prod-url>   # релиз Android
 ```
 
