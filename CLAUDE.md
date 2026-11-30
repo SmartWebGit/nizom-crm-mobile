@@ -112,7 +112,7 @@ GitHub-организация `SmartWebGit`:
 
 **Enum-лейблы.** Не хардкодить в виджетах, брать из extension у enum в `lib/core/enums/`. Лейблы платёжных методов и типов транзакций брать по enum/typeKey, а не из локализованных строк бэка (они не локализованы).
 
-**Ответы API.** Форма ответов непоследовательна: где-то `{ data: T }`, где-то глубже. Перед написанием модели смотреть реальный payload или `api/*.md`. Списки: `PaginatedResponse<T>` (`pageNumber, pageSize, totalPages, totalRecords, data`).
+**Ответы API.** Форма ответов непоследовательна: где-то `{ data: T }`, где-то глубже. Перед написанием модели смотреть реальный payload или `api/*.md`. Списки: `PaginatedResponse<T>` (`pageNumber, pageSize, totalPages, totalRecords, data`). В репозитории конверт разворачивается только через `ApiEnvelope` (`lib/core/network/api_envelope.dart`): `response.dataObject(Model.fromJson)`, `dataList(...)`, `page(...)`; что значит пустой `data` (ошибка, 404, значение по умолчанию), задаётся параметром, а не своим `['data']`.
 
 **Подписка центра.** Если подписка центра приостановлена/истекла (`isReadOnly`), мутирующие кнопки отключаются. Логика одна, в одном месте.
 

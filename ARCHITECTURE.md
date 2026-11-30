@@ -71,7 +71,7 @@ lib/
 
 Направление зависимостей: `features/` → `shared/` → `core/`. `core/` и `shared/` не импортируют `features/` (исключения: `core/router/app_router.dart` и папка `lib/app/`, которые собирают приложение из фич). Enum, который нужен лейблу из `core/enums/`, живёт в `core/enums/`, а не в фиче.
 
-- Repository: HTTP через общий dio-клиент, JSON в модели, ошибки в `ApiException` (`guardApi`). Отдельного слоя `*_api.dart` нет.
+- Repository: HTTP через общий dio-клиент, конверт `{ data }` через `ApiEnvelope` (`dataObject` / `dataList` / `page`), JSON в модели, ошибки в `ApiException` (`guardApi`). Отдельного слоя `*_api.dart` нет.
 - Provider: состояние экрана (`AsyncValue`: loading/data/error).
 - Screen: только отображение и вызовы провайдера.
 

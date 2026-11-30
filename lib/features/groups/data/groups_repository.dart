@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
-import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>(
@@ -27,7 +27,7 @@ class GroupsRepository {
     int? centerId,
   }) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/Group/paginated',
         queryParameters: {
           'pageNumber': pageNumber,
@@ -38,9 +38,7 @@ class GroupsRepository {
           'CenterId': ?centerId,
         },
       );
-      final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return PaginatedResponse<Group>.fromJson(body, Group.fromJson);
+      return response.page(Group.fromJson);
     });
   }
 
@@ -48,26 +46,16 @@ class GroupsRepository {
   /// course groups and cluster subgroups, without pages.
   Future<List<Group>> getMy() {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>('/Group/my');
-      final data = response.data?['data'];
-      if (data is! List) throw const ApiException(kind: ApiErrorKind.unknown);
-      return [
-        for (final item in data.whereType<Map<String, dynamic>>())
-          Group.fromJson(item),
-      ];
+      final response = await _dio.get<JsonObject>('/Group/my');
+      return response.dataList(Group.fromJson, required: true);
     });
   }
 
   /// `GET /api/Group/{id}` -> `{ data: Group }`
   Future<Group> getById(int id) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>('/Group/$id');
-      final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return ApiResponse<Group>.fromJson(
-        body,
-        (data) => Group.fromJson(data as Map<String, dynamic>),
-      ).data;
+      final response = await _dio.get<JsonObject>('/Group/$id');
+      return response.dataObject(Group.fromJson);
     });
   }
 }

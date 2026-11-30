@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -8,7 +9,6 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.d
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
-import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 
 final journalRepositoryProvider = Provider<JournalRepository>(
   (ref) => JournalRepository(ref.watch(dioProvider)),
@@ -25,11 +25,8 @@ class JournalRepository {
   /// group has no lessons.
   Future<List<JournalMonth>> getMonths(int groupId) {
     return guardApi(() async {
-      final body = await _get('/Journal/$groupId/months');
-      return ApiResponse<List<JournalMonth>>.fromJson(
-        body,
-        (data) => _list(data, JournalMonth.fromJson),
-      ).data;
+      final response = await _get('/Journal/$groupId/months');
+      return response.dataList(JournalMonth.fromJson);
     });
   }
 
@@ -41,28 +38,22 @@ class JournalRepository {
     required int month,
   }) {
     return guardApi(() async {
-      final body = await _get(
+      final response = await _get(
         '/Journal/$groupId/lessons',
         query: {'year': year, 'month': month},
       );
-      return ApiResponse<List<JournalLesson>>.fromJson(
-        body,
-        (data) => _list(data, JournalLesson.fromJson),
-      ).data;
+      return response.dataList(JournalLesson.fromJson);
     });
   }
 
   /// `GET /Journal/{groupId}/lesson?lessonId` -> `{ data: lesson with students }`.
   Future<JournalDay> getDay(int groupId, int lessonId) {
     return guardApi(() async {
-      final body = await _get(
+      final response = await _get(
         '/Journal/$groupId/lesson',
         query: {'lessonId': lessonId},
       );
-      return ApiResponse<JournalDay>.fromJson(
-        body,
-        (data) => JournalDay.fromJson(data as Map<String, dynamic>),
-      ).data;
+      return response.dataObject(JournalDay.fromJson);
     });
   }
 
@@ -76,14 +67,11 @@ class JournalRepository {
   }) async {
     try {
       return await guardApi(() async {
-        final body = await _get(
+        final response = await _get(
           '/Journal/$groupId/month',
           query: {'year': year, 'month': month},
         );
-        return ApiResponse<JournalMonthGrid>.fromJson(
-          body,
-          (data) => JournalMonthGrid.fromJson(data as Map<String, dynamic>),
-        ).data;
+        return response.dataObject(JournalMonthGrid.fromJson);
       });
     } on ApiException catch (error) {
       if (error.kind == ApiErrorKind.notFound) return null;
@@ -160,25 +148,6 @@ class JournalRepository {
     });
   }
 
-  Future<Map<String, dynamic>> _get(
-    String path, {
-    Map<String, dynamic>? query,
-  }) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      path,
-      queryParameters: query,
-    );
-    final body = response.data;
-    if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-    return body;
-  }
-
-  static List<T> _list<T>(
-    Object? data,
-    T Function(Map<String, dynamic> json) fromJson,
-  ) => [
-    if (data is List)
-      for (final item in data)
-        if (item is Map<String, dynamic>) fromJson(item),
-  ];
+  Future<Response<JsonObject>> _get(String path, {JsonObject? query}) =>
+      _dio.get<JsonObject>(path, queryParameters: query);
 }

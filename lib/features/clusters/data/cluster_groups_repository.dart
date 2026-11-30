@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
-import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final clusterGroupsRepositoryProvider = Provider<ClusterGroupsRepository>(
@@ -27,7 +27,7 @@ class ClusterGroupsRepository {
     int? centerId,
   }) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/ClusterGroup/filter',
         queryParameters: {
           'pageNumber': pageNumber,
@@ -38,27 +38,15 @@ class ClusterGroupsRepository {
           'CenterId': ?centerId,
         },
       );
-      final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return PaginatedResponse<ClusterGroup>.fromJson(
-        body,
-        ClusterGroup.fromJson,
-      );
+      return response.page(ClusterGroup.fromJson);
     });
   }
 
   /// `GET /api/ClusterGroup/{id}` -> `{ data: ClusterGroup }`
   Future<ClusterGroup> getById(int id) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '/ClusterGroup/$id',
-      );
-      final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return ApiResponse<ClusterGroup>.fromJson(
-        body,
-        (data) => ClusterGroup.fromJson(data as Map<String, dynamic>),
-      ).data;
+      final response = await _dio.get<JsonObject>('/ClusterGroup/$id');
+      return response.dataObject(ClusterGroup.fromJson);
     });
   }
 }
