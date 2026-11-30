@@ -1,4 +1,8 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+
+part 'mentor_conflict.freezed.dart';
+part 'mentor_conflict.g.dart';
 
 /// `code` of the 409 answer "the teacher already teaches another group at this time"
 /// (`nizom-docs/api/clusters.md` §4). It is a warning, not a ban: the same request repeated with
@@ -7,34 +11,26 @@ const String mentorTimeConflictCode = 'MENTOR_TIME_CONFLICT';
 
 /// One clash from `data.mentorConflicts[]`: what the user needs to decide, nothing else. The ids of
 /// the teacher and of the other group come in the answer too, but are never shown.
-class MentorConflict {
-  const MentorConflict({
-    required this.date,
-    required this.mentorName,
-    required this.groupName,
-    this.startTime,
-    this.endTime,
-  });
+@Freezed(toJson: false)
+abstract class MentorConflict with _$MentorConflict {
+  const factory MentorConflict({
+    /// The day of the other lesson as the API sent it (read it with `parseDate` / `formatDate`).
+    required Object? date,
+    @JsonKey(fromJson: _text) required String mentorName,
+    @JsonKey(fromJson: _text) required String groupName,
 
-  factory MentorConflict.fromJson(Map<String, dynamic> json) {
-    return MentorConflict(
-      date: json['date'],
-      mentorName: json['mentorName']?.toString() ?? '',
-      groupName: json['groupName']?.toString() ?? '',
-      startTime: json['startTime']?.toString(),
-      endTime: json['endTime']?.toString(),
-    );
-  }
+    /// `HH:mm:ss` as the API sent it (read it with `formatTime`).
+    @JsonKey(fromJson: _optionalText) String? startTime,
+    @JsonKey(fromJson: _optionalText) String? endTime,
+  }) = _MentorConflict;
 
-  /// The day of the other lesson as the API sent it (read it with `parseDate` / `formatDate`).
-  final Object? date;
-  final String mentorName;
-  final String groupName;
-
-  /// `HH:mm:ss` as the API sent it (read it with `formatTime`).
-  final String? startTime;
-  final String? endTime;
+  factory MentorConflict.fromJson(Map<String, dynamic> json) =>
+      _$MentorConflictFromJson(json);
 }
+
+String _text(Object? value) => value?.toString() ?? '';
+
+String? _optionalText(Object? value) => value?.toString();
 
 extension MentorConflictOnApiException on ApiException {
   bool get isMentorTimeConflict =>

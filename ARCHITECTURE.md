@@ -9,7 +9,7 @@
 | State | `flutter_riverpod` | проще тестировать, меньше шаблонного кода, чем Bloc |
 | Навигация | `go_router` | декларативно, есть `redirect` для гейта по роли |
 | HTTP | `dio` | интерцепторы (JWT, 401), как axios на вебе |
-| Модели | `freezed` + `json_serializable` (эталон `groups`; также `profile`, `clusters`, `notifications`, `centers`), остальное пока вручную (`fromJson`) | `dart run build_runner build`; сгенерированные `*.freezed.dart` / `*.g.dart` коммитятся, CI проверяет свежесть; нестандартный разбор — читатели из `lib/core/utils/json_readers.dart` в `@JsonKey(fromJson: / readValue:)` |
+| Модели | `freezed` + `json_serializable` во всех модулях (эталон `groups`); вручную только `JournalMonth` (значение, не ответ API), `VerifyOtpResult` (свой `toString` прячет токен) и `QueuedLesson` (очередь на телефоне) | `dart run build_runner build`; сгенерированные `*.freezed.dart` / `*.g.dart` коммитятся, CI проверяет свежесть; нестандартный разбор — читатели из `lib/core/utils/json_readers.dart` в `@JsonKey(fromJson: / readValue:)` |
 | Токен | `flutter_secure_storage` | Keychain/Keystore |
 | i18n | `flutter_localizations` + `gen-l10n` (ARB) | ru, en, tg |
 | Даты/форматы | `intl` | |
@@ -27,7 +27,7 @@
 | 3 | Вибро и длительности по `motion.dart` | не начато |
 | 4 | PDF расчётного листка с бэка (`share_plus`, `open_filex`); `pdf` и `printing` уходят | не начато |
 | 5 | Кодогенерация: `freezed`, `json_serializable`, `riverpod_generator`; эталон `groups` | частично: модели `groups` на `freezed` + `json_serializable`; `riverpod_generator` ждёт перехода на Riverpod 3 (генератор 2.6 работает на старом анализаторе, который не понимает синтаксис Dart 3.10+) |
-| 6 | `freezed` в остальных модулях, по одному | частично: `profile`, `clusters`, `notifications`, `centers`; осталось `journal` и `core/network/mentor_conflict.dart` |
+| 6 | `freezed` в остальных модулях, по одному | готово (исключения: `JournalMonth`, `VerifyOtpResult`, `QueuedLesson`, см. «Модели» выше) |
 | 7 | Списки: `infinite_scroll_pagination` и `skeletonizer` внутри общих виджетов | не начато |
 | 8 | Черновик и офлайн-очередь журнала в `drift` (с переносом из SharedPreferences) | не начато |
 | 9 | Ошибки у пользователей: `sentry_flutter`, DSN через `--dart-define`, без личных данных | не начато |
@@ -58,7 +58,7 @@ lib/
   features/
     <module>/
       data/          <module>_repository.dart (dio, JSON → модели)
-      domain/        модели: freezed + json_serializable (как в groups), остальные пока вручную
+      domain/        модели: freezed + json_serializable (как в groups)
       presentation/
         providers/   Riverpod-провайдеры
         screens/     экраны

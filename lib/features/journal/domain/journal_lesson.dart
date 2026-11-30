@@ -1,40 +1,34 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
+part 'journal_lesson.freezed.dart';
+part 'journal_lesson.g.dart';
+
 /// A lesson in the month strip (`GET /api/Journal/{groupId}/lessons`, same fields as `lessons[]` of
 /// the month grid). `canEdit` / `canSetHeld` are computed by the server for the current user.
-class JournalLesson {
-  const JournalLesson({
-    required this.id,
-    required this.date,
-    required this.weekday,
-    required this.type,
-    required this.status,
-    required this.canEdit,
-    required this.canSetHeld,
-  });
+@Freezed(toJson: false)
+abstract class JournalLesson with _$JournalLesson {
+  const factory JournalLesson({
+    @JsonKey(defaultValue: 0) required int id,
 
-  factory JournalLesson.fromJson(Map<String, dynamic> json) => JournalLesson(
-    id: (json['id'] as num?)?.toInt() ?? 0,
-    date: parseDate(json['lessonDate']),
-    weekday: Weekday.fromNumber((json['dayOfWeek'] as num?)?.toInt()),
-    type: LessonType.fromValue(json['lessonType']),
-    status: LessonStatus.fromValue(json['status']),
-    canEdit: json['canEdit'] as bool? ?? false,
-    canSetHeld: json['canSetHeld'] as bool? ?? false,
-  );
+    /// Calendar day of the lesson (Dushanbe). `null` if the payload has no usable date.
+    @JsonKey(name: 'lessonDate', fromJson: parseDate) required DateTime? date,
+    @JsonKey(name: 'dayOfWeek', fromJson: journalWeekday)
+    required Weekday? weekday,
+    @JsonKey(name: 'lessonType', fromJson: LessonType.fromValue)
+    required LessonType type,
+    @JsonKey(fromJson: LessonStatus.fromValue) required LessonStatus status,
+    @JsonKey(defaultValue: false) required bool canEdit,
+    @JsonKey(defaultValue: false) required bool canSetHeld,
+  }) = _JournalLesson;
 
-  final int id;
+  const JournalLesson._();
 
-  /// Calendar day of the lesson (Dushanbe). `null` if the payload has no usable date.
-  final DateTime? date;
-  final Weekday? weekday;
-  final LessonType type;
-  final LessonStatus status;
-  final bool canEdit;
-  final bool canSetHeld;
+  factory JournalLesson.fromJson(Map<String, dynamic> json) =>
+      _$JournalLessonFromJson(json);
 
   /// Whether the lesson day is after today in Dushanbe: such a lesson is only shown.
   bool get isInFuture => isAfterDushanbeToday(date);
@@ -44,4 +38,15 @@ class JournalLesson {
 String? journalText(Object? value) {
   if (value is! String) return null;
   return value.trim().isEmpty ? null : value;
+}
+
+/// `dayOfWeek` (1 Monday … 7 Sunday) of a journal payload.
+Weekday? journalWeekday(Object? value) =>
+    Weekday.fromNumber(value is num ? value.toInt() : null);
+
+/// A grade or bonus of a cell. `0` and a missing value are both "none": the server sends `0` for a
+/// cell nobody graded.
+double? journalPoints(Object? value) {
+  final number = value is num ? value.toDouble() : null;
+  return number == null || number <= 0 ? null : number;
 }

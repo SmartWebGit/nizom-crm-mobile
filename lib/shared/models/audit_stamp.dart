@@ -1,4 +1,9 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+
+part 'audit_stamp.freezed.dart';
+part 'audit_stamp.g.dart';
 
 /// Why a person is missing from an audit stamp (`nizom-docs/api/audit.md`, "Блок audit в списках").
 enum AuditSource {
@@ -28,40 +33,30 @@ enum AuditSource {
 /// The same block comes with the journal, the groups, the students and many other lists.
 ///
 /// Only the names are kept: the ids of the people are of no use on screen.
-class AuditStamp {
-  const AuditStamp({
-    this.createdAt,
-    this.createdBy,
-    this.createdSource = AuditSource.unknown,
-    this.updatedAt,
-    this.updatedBy,
-    this.updatedSource = AuditSource.unknown,
-  });
+@Freezed(toJson: false)
+abstract class AuditStamp with _$AuditStamp {
+  const factory AuditStamp({
+    /// Dushanbe wall-clock time; `null` when unknown.
+    @JsonKey(fromJson: parseDate) DateTime? createdAt,
+    @JsonKey(fromJson: _actorName) String? createdBy,
+    @JsonKey(name: 'createdBySource', fromJson: AuditSource.fromValue)
+    @Default(AuditSource.unknown)
+    AuditSource createdSource,
+    @JsonKey(fromJson: parseDate) DateTime? updatedAt,
+    @JsonKey(fromJson: _actorName) String? updatedBy,
+    @JsonKey(name: 'updatedBySource', fromJson: AuditSource.fromValue)
+    @Default(AuditSource.unknown)
+    AuditSource updatedSource,
+  }) = _AuditStamp;
+
+  factory AuditStamp.fromJson(Map<String, dynamic> json) =>
+      _$AuditStampFromJson(json);
 
   /// `null` when [json] is not a block (the field is missing or `null`).
-  static AuditStamp? tryParse(Object? json) {
-    if (json is! Map<String, dynamic>) return null;
-    return AuditStamp(
-      createdAt: parseDate(json['createdAt']),
-      createdBy: _name(json['createdBy']),
-      createdSource: AuditSource.fromValue(json['createdBySource']),
-      updatedAt: parseDate(json['updatedAt']),
-      updatedBy: _name(json['updatedBy']),
-      updatedSource: AuditSource.fromValue(json['updatedBySource']),
-    );
-  }
-
-  /// Dushanbe wall-clock time; `null` when unknown.
-  final DateTime? createdAt;
-  final String? createdBy;
-  final AuditSource createdSource;
-  final DateTime? updatedAt;
-  final String? updatedBy;
-  final AuditSource updatedSource;
-
-  static String? _name(Object? actor) {
-    if (actor is! Map<String, dynamic>) return null;
-    final name = actor['name'];
-    return name is String && name.trim().isNotEmpty ? name.trim() : null;
-  }
+  static AuditStamp? tryParse(Object? json) =>
+      json is Map<String, dynamic> ? AuditStamp.fromJson(json) : null;
 }
+
+/// `{ id, name }` of a person; only the name is kept.
+String? _actorName(Object? actor) =>
+    nonEmptyString(actor is Map<String, dynamic> ? actor['name'] : null);

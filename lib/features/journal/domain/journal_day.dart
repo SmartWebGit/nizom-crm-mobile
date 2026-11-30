@@ -1,143 +1,83 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
+part 'journal_day.freezed.dart';
+part 'journal_day.g.dart';
+
 /// One student's cell of the lesson (`students[]` of `GET /api/Journal/{groupId}/lesson`).
-class JournalStudentEntry {
-  const JournalStudentEntry({
-    required this.studentId,
-    required this.studentName,
-    this.entryId,
-    this.grade,
-    this.bonusPoints,
-    this.attendance,
-    this.comment,
-    this.category,
-    this.audit,
-  });
+@Freezed(toJson: false)
+abstract class JournalStudentEntry with _$JournalStudentEntry {
+  const factory JournalStudentEntry({
+    /// Used only as a list key, never shown.
+    @JsonKey(defaultValue: 0) required int studentId,
+    @JsonKey(defaultValue: '') required String studentName,
+
+    /// `null`: the student has no cell for this lesson, so there is nothing to edit.
+    int? entryId,
+    @JsonKey(fromJson: journalPoints) double? grade,
+    @JsonKey(fromJson: journalPoints) double? bonusPoints,
+
+    /// `null`: not marked yet.
+    @JsonKey(name: 'attendanceStatus', fromJson: AttendanceStatus.fromValue)
+    AttendanceStatus? attendance,
+    @JsonKey(fromJson: journalText) String? comment,
+    @JsonKey(name: 'commentCategory', fromJson: CommentCategory.fromValue)
+    CommentCategory? category,
+
+    /// Who marked the cell last, and when; `null` for a student without a cell.
+    @JsonKey(fromJson: AuditStamp.tryParse) AuditStamp? audit,
+  }) = _JournalStudentEntry;
+
+  const JournalStudentEntry._();
 
   factory JournalStudentEntry.fromJson(Map<String, dynamic> json) =>
-      JournalStudentEntry(
-        studentId: (json['studentId'] as num?)?.toInt() ?? 0,
-        studentName: json['studentName'] as String? ?? '',
-        entryId: (json['entryId'] as num?)?.toInt(),
-        grade: _points(json['grade']),
-        bonusPoints: _points(json['bonusPoints']),
-        attendance: AttendanceStatus.fromValue(json['attendanceStatus']),
-        comment: journalText(json['comment']),
-        category: CommentCategory.fromValue(json['commentCategory']),
-        audit: AuditStamp.tryParse(json['audit']),
-      );
-
-  /// `0` and a missing value are both "none": the server sends `0` for a cell nobody graded, as
-  /// in the month table (`JournalCell`).
-  static double? _points(Object? value) {
-    final number = (value as num?)?.toDouble();
-    return number == null || number <= 0 ? null : number;
-  }
-
-  /// Used only as a list key, never shown.
-  final int studentId;
-  final String studentName;
-
-  /// `null`: the student has no cell for this lesson, so there is nothing to edit.
-  final int? entryId;
-  final double? grade;
-  final double? bonusPoints;
-
-  /// `null`: not marked yet.
-  final AttendanceStatus? attendance;
-  final String? comment;
-  final CommentCategory? category;
-
-  /// Who marked the cell last, and when; `null` for a student without a cell.
-  final AuditStamp? audit;
+      _$JournalStudentEntryFromJson(json);
 
   bool get hasEntry => entryId != null;
 }
 
 /// One lesson with its students (`GET /api/Journal/{groupId}/lesson`).
-class JournalDay {
-  const JournalDay({
-    required this.lessonId,
-    required this.groupName,
-    required this.date,
-    required this.weekday,
-    required this.type,
-    required this.status,
-    required this.canEdit,
-    required this.canSetHeld,
-    required this.students,
-    this.topic,
-    this.homework,
-    this.mentorName,
-    this.mentorId,
-    this.startTime,
-    this.endTime,
-  });
+@Freezed(toJson: false)
+abstract class JournalDay with _$JournalDay {
+  const factory JournalDay({
+    @JsonKey(defaultValue: 0) required int lessonId,
+    @JsonKey(defaultValue: '') required String groupName,
 
-  factory JournalDay.fromJson(Map<String, dynamic> json) {
-    final rawStudents = json['students'];
-    final students = <JournalStudentEntry>[
-      if (rawStudents is List)
-        for (final item in rawStudents)
-          if (item is Map<String, dynamic>) JournalStudentEntry.fromJson(item),
-    ];
-    // The payload has no lesson-level time: every cell carries the same one.
-    String? start;
-    String? end;
-    if (rawStudents is List) {
-      for (final item in rawStudents) {
-        if (item is! Map<String, dynamic>) continue;
-        start ??= _shortTime(item['startTime']);
-        end ??= _shortTime(item['endTime']);
-      }
-    }
-    return JournalDay(
-      lessonId: (json['lessonId'] as num?)?.toInt() ?? 0,
-      groupName: json['groupName'] as String? ?? '',
-      date: parseDate(json['lessonDate']),
-      weekday: Weekday.fromNumber((json['dayOfWeek'] as num?)?.toInt()),
-      topic: journalText(json['topic']),
-      homework: journalText(json['homework']),
-      type: LessonType.fromValue(json['lessonType']),
-      mentorName: journalText(json['mentorName']),
-      mentorId: (json['mentorId'] as num?)?.toInt(),
-      status: LessonStatus.fromValue(json['status']),
-      canEdit: json['canEdit'] as bool? ?? false,
-      canSetHeld: json['canSetHeld'] as bool? ?? false,
-      students: students,
-      startTime: start,
-      endTime: end,
-    );
-  }
+    /// Calendar day of the lesson (Dushanbe).
+    @JsonKey(name: 'lessonDate', fromJson: parseDate) required DateTime? date,
+    @JsonKey(name: 'dayOfWeek', fromJson: journalWeekday)
+    required Weekday? weekday,
+    @JsonKey(name: 'lessonType', fromJson: LessonType.fromValue)
+    required LessonType type,
+    @JsonKey(fromJson: LessonStatus.fromValue) required LessonStatus status,
+    @JsonKey(defaultValue: false) required bool canEdit,
+    @JsonKey(defaultValue: false) required bool canSetHeld,
+    @JsonKey(readValue: objectList, defaultValue: <JournalStudentEntry>[])
+    required List<JournalStudentEntry> students,
+    @JsonKey(fromJson: journalText) String? topic,
+    @JsonKey(fromJson: journalText) String? homework,
+    @JsonKey(fromJson: journalText) String? mentorName,
 
-  final int lessonId;
-  final String groupName;
+    /// Teacher of this lesson; `null` when the payload has none (an old lesson).
+    int? mentorId,
 
-  /// Calendar day of the lesson (Dushanbe).
-  final DateTime? date;
-  final Weekday? weekday;
-  final String? topic;
-  final String? homework;
-  final LessonType type;
-  final String? mentorName;
+    /// `HH:mm`, or `null` when the lesson has no students (and so no time in the payload).
+    @JsonKey(readValue: _readLessonTime) String? startTime,
+    @JsonKey(readValue: _readLessonTime) String? endTime,
+  }) = _JournalDay;
 
-  /// Teacher of this lesson; `null` when the payload has none (an old lesson).
-  final int? mentorId;
-  final LessonStatus status;
-  final bool canEdit;
-  final bool canSetHeld;
-  final List<JournalStudentEntry> students;
+  const JournalDay._();
 
-  /// `HH:mm`, or `null` when the lesson has no students (and so no time in the payload).
-  final String? startTime;
-  final String? endTime;
+  factory JournalDay.fromJson(Map<String, dynamic> json) =>
+      _$JournalDayFromJson(json);
 
   /// `14:00 — 15:30`, or `null` when the time is unknown.
   String? get timeRange {
@@ -151,8 +91,13 @@ class JournalDay {
   bool get isInFuture => isAfterDushanbeToday(date);
 }
 
-/// `14:00:00` -> `14:00`; `null` for a missing value.
-String? _shortTime(Object? value) {
-  if (value is! String || value.isEmpty) return null;
-  return value.length >= 5 ? value.substring(0, 5) : value;
+/// The payload has no lesson-level time: every cell carries the same one, so the first cell with a
+/// time gives it (`14:00:00` -> `14:00`).
+Object? _readLessonTime(Map<dynamic, dynamic> json, String key) {
+  final cells = objectList(json, 'students') as List<Map<String, dynamic>>?;
+  for (final cell in cells ?? const <Map<String, dynamic>>[]) {
+    final time = shortTime(cell[key]);
+    if (time.isNotEmpty) return time;
+  }
+  return null;
 }

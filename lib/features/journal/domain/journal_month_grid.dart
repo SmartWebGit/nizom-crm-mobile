@@ -1,94 +1,66 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
+part 'journal_month_grid.freezed.dart';
+part 'journal_month_grid.g.dart';
+
 /// One student's cell of one lesson (`progresses[].studentEntries[]` of
 /// `GET /api/Journal/{groupId}/month`).
-class JournalCell {
-  const JournalCell({
-    required this.entryId,
-    required this.lessonId,
-    this.attendance,
-    this.grade,
-    this.bonusPoints,
-    this.comment,
-    this.category,
-    this.audit,
-  });
+@Freezed(toJson: false)
+abstract class JournalCell with _$JournalCell {
+  const factory JournalCell({
+    /// The cell's own id: what `PATCH /api/Journal/entry/{id}` needs. Never shown.
+    @JsonKey(name: 'id', defaultValue: 0) required int entryId,
+    @JsonKey(defaultValue: 0) required int lessonId,
 
-  factory JournalCell.fromJson(Map<String, dynamic> json) => JournalCell(
-    entryId: (json['id'] as num?)?.toInt() ?? 0,
-    lessonId: (json['lessonId'] as num?)?.toInt() ?? 0,
-    attendance: AttendanceStatus.fromValue(json['attendanceStatus']),
-    grade: _points(json['grade']),
-    bonusPoints: _points(json['bonusPoints']),
-    comment: journalText(json['comment']),
-    category: CommentCategory.fromValue(json['commentCategory']),
-    audit: AuditStamp.tryParse(json['audit']),
-  );
+    /// `null`: not marked yet.
+    @JsonKey(name: 'attendanceStatus', fromJson: AttendanceStatus.fromValue)
+    AttendanceStatus? attendance,
 
-  /// The cell's own id: what `PATCH /api/Journal/entry/{id}` needs. Never shown.
-  final int entryId;
-  final int lessonId;
+    /// `null`: no grade. The month payload sends `0` for that, and `0` is not a grade here.
+    @JsonKey(fromJson: journalPoints) double? grade,
+    @JsonKey(fromJson: journalPoints) double? bonusPoints,
+    @JsonKey(fromJson: journalText) String? comment,
+    @JsonKey(name: 'commentCategory', fromJson: CommentCategory.fromValue)
+    CommentCategory? category,
 
-  /// `null`: not marked yet.
-  final AttendanceStatus? attendance;
+    /// Who marked the cell last, and when.
+    @JsonKey(fromJson: AuditStamp.tryParse) AuditStamp? audit,
+  }) = _JournalCell;
 
-  /// `null`: no grade. The month payload sends `0` for that, and `0` is not a grade here.
-  final double? grade;
-  final double? bonusPoints;
-  final String? comment;
-  final CommentCategory? category;
+  const JournalCell._();
 
-  /// Who marked the cell last, and when.
-  final AuditStamp? audit;
+  factory JournalCell.fromJson(Map<String, dynamic> json) =>
+      _$JournalCellFromJson(json);
 
   bool get hasComment => comment != null;
-
-  /// `0` and a missing value are both "none".
-  static double? _points(Object? value) {
-    final number = (value as num?)?.toDouble();
-    return number == null || number <= 0 ? null : number;
-  }
 }
 
 /// A student's row of the month: the cells by lesson and the total of the month.
-class JournalGridStudent {
-  const JournalGridStudent({
-    required this.studentId,
-    required this.name,
-    required this.totalPoints,
-    required this.cells,
-  });
+@Freezed(toJson: false)
+abstract class JournalGridStudent with _$JournalGridStudent {
+  const factory JournalGridStudent({
+    /// Used only as a list key, never shown.
+    @JsonKey(defaultValue: 0) required int studentId,
+    @JsonKey(name: 'studentName', defaultValue: '') required String name,
 
-  factory JournalGridStudent.fromJson(Map<String, dynamic> json) {
-    final raw = json['studentEntries'];
-    final cells = <int, JournalCell>{};
-    if (raw is List) {
-      for (final item in raw) {
-        if (item is! Map<String, dynamic>) continue;
-        final cell = JournalCell.fromJson(item);
-        cells[cell.lessonId] = cell;
-      }
-    }
-    return JournalGridStudent(
-      studentId: (json['studentId'] as num?)?.toInt() ?? 0,
-      name: json['studentName'] as String? ?? '',
-      totalPoints: (json['monthlyTotalScores'] as num?)?.toDouble() ?? 0,
-      cells: cells,
-    );
-  }
+    /// Sum of grades and bonus points of the month, as the server counts it.
+    @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)
+    required double totalPoints,
 
-  /// Used only as a list key, never shown.
-  final int studentId;
-  final String name;
+    /// By lesson id. A lesson the student has no cell in is missing.
+    @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)
+    required Map<int, JournalCell> cells,
+  }) = _JournalGridStudent;
 
-  /// Sum of grades and bonus points of the month, as the server counts it.
-  final double totalPoints;
+  const JournalGridStudent._();
 
-  /// By lesson id. A lesson the student has no cell in is missing.
-  final Map<int, JournalCell> cells;
+  factory JournalGridStudent.fromJson(Map<String, dynamic> json) =>
+      _$JournalGridStudentFromJson(json);
 
   /// Present or late out of the marked lessons where the student was expected (an excused absence
   /// is not counted either way). `null`: nothing marked yet this month.
@@ -112,43 +84,37 @@ class JournalGridStudent {
 
 /// The month as a table (`GET /api/Journal/{groupId}/month`): the lessons are the columns, the
 /// students the rows.
-class JournalMonthGrid {
-  const JournalMonthGrid({
-    required this.groupName,
-    required this.year,
-    required this.month,
-    required this.lessons,
-    required this.students,
-  });
+@Freezed(toJson: false)
+abstract class JournalMonthGrid with _$JournalMonthGrid {
+  const factory JournalMonthGrid({
+    @JsonKey(defaultValue: '') required String groupName,
+    @JsonKey(defaultValue: 0) required int year,
+    @JsonKey(defaultValue: 0) required int month,
 
-  factory JournalMonthGrid.fromJson(Map<String, dynamic> json) {
-    final rawLessons = json['lessons'];
-    final rawStudents = json['progresses'];
-    return JournalMonthGrid(
-      groupName: json['groupName'] as String? ?? '',
-      year: (json['year'] as num?)?.toInt() ?? 0,
-      month: (json['month'] as num?)?.toInt() ?? 0,
-      lessons: [
-        if (rawLessons is List)
-          for (final item in rawLessons)
-            if (item is Map<String, dynamic>) JournalLesson.fromJson(item),
-      ],
-      students: [
-        if (rawStudents is List)
-          for (final item in rawStudents)
-            if (item is Map<String, dynamic>) JournalGridStudent.fromJson(item),
-      ],
-    );
-  }
+    /// In date order, as the API sends them.
+    @JsonKey(readValue: objectList, defaultValue: <JournalLesson>[])
+    required List<JournalLesson> lessons,
+    @JsonKey(
+      name: 'progresses',
+      readValue: objectList,
+      defaultValue: <JournalGridStudent>[],
+    )
+    required List<JournalGridStudent> students,
+  }) = _JournalMonthGrid;
 
-  final String groupName;
-  final int year;
-  final int month;
+  const JournalMonthGrid._();
 
-  /// In date order, as the API sends them.
-  final List<JournalLesson> lessons;
-  final List<JournalGridStudent> students;
+  factory JournalMonthGrid.fromJson(Map<String, dynamic> json) =>
+      _$JournalMonthGridFromJson(json);
 
   /// Nothing to draw: no lessons or no students.
   bool get isEmpty => lessons.isEmpty || students.isEmpty;
 }
+
+Map<int, JournalCell> _cellsByLesson(Object? value) => {
+  if (value is List)
+    for (final cell in value.whereType<Map<String, dynamic>>().map(
+      JournalCell.fromJson,
+    ))
+      cell.lessonId: cell,
+};
