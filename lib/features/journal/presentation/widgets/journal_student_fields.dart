@@ -70,8 +70,7 @@ class _JournalStudentFieldsState extends ConsumerState<JournalStudentFields> {
     final draft = ref.watch(journalDraftProvider(_key));
     final student = widget.student;
     final attendance = draft.attendanceOf(student);
-    final gradeEnabled =
-        attendance != null && attendance != AttendanceStatus.absent;
+    final gradeEnabled = attendance.allowsGrade;
     final type = draft.lessonType ?? widget.day.type;
     final max = type.maxGrade.toInt();
     final grade = draft.gradeOf(student);

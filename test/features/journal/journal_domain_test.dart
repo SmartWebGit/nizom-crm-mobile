@@ -325,6 +325,20 @@ void main() {
       });
     });
 
+    test('gradedCount counts saved and unsaved grades', () {
+      expect(const JournalDraft().gradedCount(day.students), 1);
+      final draft = const JournalDraft()
+          .withEntry(100, const JournalEntryEdit(grade: 0))
+          .withEntry(101, const JournalEntryEdit(grade: 6));
+      expect(draft.gradedCount(day.students), 1);
+      expect(
+        const JournalDraft()
+            .withEntry(101, const JournalEntryEdit(grade: 6))
+            .gradedCount(day.students),
+        2,
+      );
+    });
+
     test('saving is not a change', () {
       expect(const JournalDraft(saving: true).isDirty, isFalse);
     });
