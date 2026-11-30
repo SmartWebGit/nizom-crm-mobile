@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_entry_change.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_audit_line.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_bonus_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
@@ -24,32 +25,6 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
-
-/// What the sheet changed. A field is `null` when the person left it alone, so only real changes
-/// are carried (a comment sent again would change its author on the server).
-class JournalEntryResult {
-  const JournalEntryResult({
-    this.attendance,
-    this.grade,
-    this.bonusPoints,
-    this.comment,
-    this.category,
-  });
-
-  final AttendanceStatus? attendance;
-  final double? grade;
-  final double? bonusPoints;
-  final String? comment;
-  final CommentCategory? category;
-
-  /// The person pressed the button without changing anything.
-  bool get isEmpty =>
-      attendance == null &&
-      grade == null &&
-      bonusPoints == null &&
-      comment == null &&
-      category == null;
-}
 
 /// Sends what the sheet changed. Throws `ApiException` to keep the sheet open with the reason.
 typedef JournalEntrySave = Future<void> Function(JournalEntryResult result);
@@ -169,9 +144,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   LessonType get _type =>
       widget.maxGrade > 10 ? LessonType.exam : LessonType.regular;
 
-  /// A grade needs a mark that is not "absent": the same rule as in the day list.
-  bool get _gradeEnabled =>
-      _attendance != null && _attendance != AttendanceStatus.absent;
+  bool get _gradeEnabled => _attendance.allowsGrade;
 
   @override
   void dispose() {
@@ -222,39 +195,24 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     _setGrade(value);
   }
 
-  /// A value that is the same as before is not sent. A value the person took away is "no value":
-  /// when the sheet saves on its own that is sent as 0 (the API reads `null` as "do not change",
-  /// and the web clears a cell the same way). Without [JournalEntrySheet.onSave] there is no way
-  /// to unset a value, so it stays "unchanged" there.
-  double? _changedNumber(double? now, double? before) {
-    if (now != null && now > 0) return now != before ? now : null;
-    return widget.onSave != null && (before ?? 0) > 0 ? 0 : null;
-  }
-
-  JournalEntryResult _collect() {
-    final absent = _attendance == AttendanceStatus.absent;
-    final comment = _comment.text.trim();
-
-    double? grade;
-    double? bonus;
-    if (_gradeEnabled) {
-      grade = _changedNumber(_grade, widget.grade);
-      bonus = _changedNumber(_bonus, widget.bonusPoints);
-    } else if (absent && widget.editAttendance) {
-      grade = (widget.grade ?? 0) > 0 ? 0 : null;
-      bonus = (widget.bonusPoints ?? 0) > 0 ? 0 : null;
-    }
-
-    return JournalEntryResult(
-      attendance: _attendance != widget.attendance ? _attendance : null,
-      grade: grade,
-      bonusPoints: bonus,
-      comment: comment.isNotEmpty && comment != (widget.comment ?? '')
-          ? comment
-          : null,
-      category: _category != widget.category ? _category : null,
-    );
-  }
+  JournalEntryResult _collect() => JournalEntryResult.between(
+    saved: JournalEntryValues(
+      attendance: widget.attendance,
+      grade: widget.grade,
+      bonusPoints: widget.bonusPoints,
+      comment: widget.comment,
+      category: widget.category,
+    ),
+    edited: JournalEntryValues(
+      attendance: _attendance,
+      grade: _grade,
+      bonusPoints: _bonus,
+      comment: _comment.text,
+      category: _category,
+    ),
+    canClear: widget.onSave != null,
+    editAttendance: widget.editAttendance,
+  );
 
   Future<void> _done() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;

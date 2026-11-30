@@ -30,3 +30,10 @@ enum AttendanceStatus {
     excused => present,
   };
 }
+
+/// Who may get a grade and bonus points at a lesson.
+extension AttendanceGrading on AttendanceStatus? {
+  /// Only a marked student who came (present, late, excused): an absent or not marked one has no
+  /// grade, as on the web.
+  bool get allowsGrade => this != null && this != AttendanceStatus.absent;
+}

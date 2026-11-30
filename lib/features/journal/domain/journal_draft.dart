@@ -153,6 +153,10 @@ class JournalDraft {
   CommentCategory? categoryOf(JournalStudentEntry student) =>
       _editOf(student)?.category ?? student.category;
 
+  /// How many of [students] have a grade, saved or unsaved: a change of scale resets them.
+  int gradedCount(List<JournalStudentEntry> students) =>
+      students.where((student) => (gradeOf(student) ?? 0) > 0).length;
+
   JournalLessonUpdate toUpdate({bool confirmMentorConflict = false}) =>
       JournalLessonUpdate(
         topic: topic,

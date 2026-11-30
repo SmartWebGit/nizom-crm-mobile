@@ -32,7 +32,7 @@ class JournalGradeHeader extends StatelessWidget {
     final status = attendance;
     final value = grade;
 
-    final blocked = status == null || status == AttendanceStatus.absent;
+    final blocked = !status.allowsGrade;
     final String hint;
     if (status == null) {
       final text = l10n.journalGradeNeedsAttendance;

@@ -106,9 +106,7 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
     final isExam = current == LessonType.exam;
     if ((target == LessonType.exam) == isExam) return;
 
-    final gradedCount = day.students
-        .where((student) => (draft.gradeOf(student) ?? 0) > 0)
-        .length;
+    final gradedCount = draft.gradedCount(day.students);
     final from = current.maxGrade.toInt();
     final to = target.maxGrade.toInt();
     final confirmed = await showConfirmDialog(
