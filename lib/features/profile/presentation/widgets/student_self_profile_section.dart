@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/enums/payment_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -388,7 +389,7 @@ class _StudentSelfProfileSectionState
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final isUnpaid = group.paymentStatus == 2;
+    final isUnpaid = group.paymentStatus == PaymentStatus.pending;
     final canOpen = !group.isCluster && group.groupId > 0;
     final courseName = group.courseName.trim();
     final clusterName = group.clusterGroupName?.trim() ?? '';

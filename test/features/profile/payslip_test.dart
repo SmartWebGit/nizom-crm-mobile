@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/data/payslip_pdf.dart';
@@ -59,8 +60,10 @@ void main() {
     expect(payslip.deductionsTotal, 100);
     expect(payslip.netAmount, 3350);
     expect(payslip.paidDate, isNull);
-    expect(Payslip.isAvailableFor(1), isFalse);
-    expect(Payslip.isAvailableFor(2), isTrue);
+    expect(payslip.status, PayrollStatus.approved);
+    expect(PayrollStatus.calculated.hasPayslip, isFalse);
+    expect(PayrollStatus.approved.hasPayslip, isTrue);
+    expect(PayrollStatus.paid.hasPayslip, isTrue);
   });
 
   testWidgets('builds a PDF with Russian and Tajik text', (tester) async {

@@ -10,6 +10,8 @@ import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/payment_status.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -159,7 +161,7 @@ final _sampleStudentGroups = [
     groupId: 10,
     groupName: 'Flutter Mobile #1',
     courseName: 'Flutter',
-    paymentStatus: 1,
+    paymentStatus: PaymentStatus.paid,
     averageScore: 91,
     attendanceRatePercent: 95,
   ),
@@ -167,7 +169,7 @@ final _sampleStudentGroups = [
     groupId: 11,
     groupName: 'Backend .NET #2',
     courseName: 'C#',
-    paymentStatus: 2,
+    paymentStatus: PaymentStatus.pending,
     averageScore: 84,
     attendanceRatePercent: 80,
   ),
@@ -177,7 +179,7 @@ final _sampleStudentGroups = [
     courseName: 'Dart',
     isActiveMembership: false,
     leaveDate: DateTime(2026, 6, 30),
-    paymentStatus: 1,
+    paymentStatus: PaymentStatus.paid,
     averageScore: 98,
     attendanceRatePercent: 100,
   ),
@@ -272,7 +274,7 @@ final _samplePayrollRecords = [
     month: 10,
     year: 2026,
     amount: 3500,
-    status: 3,
+    status: PayrollStatus.paid,
     paidDate: DateTime(2026, 10, 31),
     centerName: 'Nizom Academy',
   ),
@@ -281,7 +283,7 @@ final _samplePayrollRecords = [
     month: 9,
     year: 2026,
     amount: 3200,
-    status: 2,
+    status: PayrollStatus.approved,
     centerName: 'Nizom Academy',
   ),
   const MentorSalaryItem(
@@ -289,7 +291,7 @@ final _samplePayrollRecords = [
     month: 8,
     year: 2026,
     amount: 3100,
-    status: 3,
+    status: PayrollStatus.paid,
     centerName: 'Nizom Academy',
   ),
   const MentorSalaryItem(
@@ -297,7 +299,7 @@ final _samplePayrollRecords = [
     month: 7,
     year: 2026,
     amount: 2900,
-    status: 3,
+    status: PayrollStatus.paid,
     centerName: 'Nizom Academy',
   ),
 ];
@@ -673,7 +675,7 @@ void main() {
             groupId: 10,
             groupName: 'Интенсивный курс мобильной разработки Flutter + Riverpod для продвинутых групп #2026',
             courseName: 'Мобильная разработка Flutter',
-            paymentStatus: 2,
+            paymentStatus: PaymentStatus.pending,
             attendanceRatePercent: 95,
           ),
         ],

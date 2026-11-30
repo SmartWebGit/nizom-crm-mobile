@@ -156,7 +156,7 @@ abstract final class PayslipPdf {
             l10n.payslipPeriod,
             formatMonthYear(l10n, payslip.month, payslip.year),
           ),
-          info(l10n.filterStatus, payslip.status.payrollLabel(l10n)),
+          info(l10n.filterStatus, payslip.status.label(l10n)),
           if (payslip.plannedWorkDays > 0)
             info(
               '',

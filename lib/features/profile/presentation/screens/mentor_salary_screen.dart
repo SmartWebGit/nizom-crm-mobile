@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
-import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/salary_month_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/salary_year_card.dart';
@@ -118,7 +118,7 @@ class _MentorSalaryScreenState extends ConsumerState<MentorSalaryScreen> {
     final year = _year ?? years.first;
     final ofYear = items.where((item) => item.year == year).toList()
       ..sort((a, b) => b.month.compareTo(a.month));
-    final paid = ofYear.where((item) => item.status == 3);
+    final paid = ofYear.where((item) => item.status == PayrollStatus.paid);
     // The center is only worth showing when the salary comes from several centers.
     final showCenter = items.map((item) => item.centerName).toSet().length > 1;
 
@@ -139,9 +139,9 @@ class _MentorSalaryScreenState extends ConsumerState<MentorSalaryScreen> {
               child: SalaryMonthRow(
                 item: item,
                 showCenter: showCenter,
-                label: item.status.payrollLabel(context.l10n),
-                tone: item.status.payrollTone,
-                onTap: Payslip.isAvailableFor(item.status)
+                label: item.status.label(context.l10n),
+                tone: item.status.tone,
+                onTap: item.status.hasPayslip
                     ? () => context.push(
                         '${AppRoutes.mySalary}/${item.payrollRecordId}',
                       )

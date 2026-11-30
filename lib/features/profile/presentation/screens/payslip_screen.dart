@@ -150,8 +150,8 @@ class _Body extends StatelessWidget {
               ),
             ),
             StatusBadge(
-              label: payslip.status.payrollLabel(l10n),
-              tone: payslip.status.payrollTone,
+              label: payslip.status.label(l10n),
+              tone: payslip.status.tone,
             ),
           ],
         ),

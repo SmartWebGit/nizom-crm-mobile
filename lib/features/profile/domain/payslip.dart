@@ -1,3 +1,4 @@
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
 /// One line of a payslip (`payroll-payslip.md` §2.3): what, how it was counted, why, the sum.
@@ -61,7 +62,7 @@ class Payslip {
       centerName: _text(json['centerName']),
       month: (json['month'] as num?)?.toInt() ?? 1,
       year: (json['year'] as num?)?.toInt() ?? 2026,
-      status: (json['status'] as num?)?.toInt() ?? 0,
+      status: PayrollStatus.fromValue(json['status']),
       isFinal: json['isFinal'] == true,
       approvedDate: parseDate(json['approvedDate']),
       paidDate: parseDate(json['paidDate']),
@@ -82,7 +83,7 @@ class Payslip {
   final int year;
 
   /// 2 Approved, 3 Paid (see `PayrollStatusLabel`).
-  final int status;
+  final PayrollStatus status;
 
   /// `false`: the sums are not final yet — the PDF says "Draft".
   final bool isFinal;
@@ -97,9 +98,6 @@ class Payslip {
   final List<PayslipLine> deductions;
   final num deductionsTotal;
   final num netAmount;
-
-  /// Whether the month has a payslip at all: the backend gives one only for approved or paid months.
-  static bool isAvailableFor(int status) => status == 2 || status == 3;
 }
 
 String? _text(Object? value) {

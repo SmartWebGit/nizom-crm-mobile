@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
 class MentorDashboardStats {
@@ -115,7 +116,7 @@ class MentorSalaryItem {
       month: (json['month'] as num?)?.toInt() ?? 1,
       year: (json['year'] as num?)?.toInt() ?? 2026,
       amount: (json['amount'] as num?) ?? (json['netAmount'] as num?) ?? 0,
-      status: (json['status'] as num?)?.toInt() ?? 0,
+      status: PayrollStatus.fromValue(json['status']),
       paidDate: parseDate(json['paidDate']),
       centerName: _nonEmpty(json['centerName']),
       summaryText: _nonEmpty(json['summaryText']),
@@ -127,8 +128,7 @@ class MentorSalaryItem {
   final int year;
   final num amount;
 
-  /// `0` = Draft, `1` = Calculated, `2` = Approved, `3` = Paid.
-  final int status;
+  final PayrollStatus status;
   final DateTime? paidDate;
   final String? centerName;
   final String? summaryText;
