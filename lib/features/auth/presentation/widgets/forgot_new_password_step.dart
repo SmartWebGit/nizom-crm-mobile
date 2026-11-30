@@ -99,7 +99,6 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
           AppTextField(
             key: _passwordKey,
             controller: _password,
-            labelAbove: true,
             label: l10n.forgotNewPassword,
             hint: l10n.authPasswordPlaceholder,
             prefixIcon: Icons.lock_outline,
@@ -115,7 +114,6 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
           AppTextField(
             key: _confirmationKey,
             controller: _confirmation,
-            labelAbove: true,
             label: l10n.forgotConfirmPassword,
             hint: l10n.authPasswordPlaceholder,
             prefixIcon: Icons.lock_outline,

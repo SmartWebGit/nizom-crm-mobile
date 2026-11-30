@@ -5,11 +5,10 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_skeleton.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
-
-import 'journal_day_skeleton.dart';
-import 'journal_day_view.dart';
 
 /// Everything under the lesson strip. Works out which lesson is on screen, then loads it, and
 /// shows loading (skeleton), a failure with "Retry", "no lessons", or the day itself.

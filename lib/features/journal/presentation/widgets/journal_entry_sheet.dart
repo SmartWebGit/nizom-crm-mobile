@@ -1,32 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category_label.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_audit_line.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_bonus_row.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grade_header.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grade_keys.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
-
-import 'journal_audit_line.dart';
-import 'journal_entry_read_view.dart';
-
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
-import 'package:nizom_crm_mobile/core/utils/format.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
-
-import 'journal_bonus_row.dart';
-import 'journal_grade_header.dart';
-import 'journal_grade_keys.dart';
-import 'journal_type_badge.dart';
 
 /// What the sheet changed. A field is `null` when the person left it alone, so only real changes
 /// are carried (a comment sent again would change its author on the server).

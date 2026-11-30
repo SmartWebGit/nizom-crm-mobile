@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
-import 'paged_state.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
 /// Base for every paginated list (groups, students, payments...). A feature subclass only says how
 /// to fetch one page and what the first page depends on:
@@ -59,7 +59,7 @@ abstract class PagedNotifier<T>
           clearLoadMoreError: true,
         ),
       );
-    } catch (error) {
+    } on Object catch (error) {
       if (generation != _generation) return;
       state = AsyncData(
         current.copyWith(isLoadingMore: false, loadMoreError: error),

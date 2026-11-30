@@ -5,14 +5,11 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-
-import 'journal_add_lesson_sheet.dart';
-import 'journal_cancel_lesson.dart';
-
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_add_lesson_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_cancel_lesson.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
-
-import 'journal_lesson_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
 /// The topic and homework of the lesson as one row over the summary (DESIGN.md, "Журнал · день").
 /// Nothing typed yet: the "attention" row "Topic and homework are empty · Tap to fill in". Filled:

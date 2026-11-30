@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_icon_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-
-import 'profile_icon_tile.dart';
 
 /// One row of the profile: an icon tile, the title, a long value under it ([subtitle]) or a short
 /// one before the chevron ([value]). [locked]: the subscription is paused, a lock stands instead of

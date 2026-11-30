@@ -17,13 +17,13 @@ abstract final class AppLocales {
   /// MaterialLocalizations found" in `tg`. Our own texts still come from `app_tg.arb`.
   static final List<LocalizationsDelegate<dynamic>> delegates = [
     AppLocalizations.delegate,
-    _TajikFallbackDelegate<MaterialLocalizations>(
+    const _TajikFallbackDelegate<MaterialLocalizations>(
       GlobalMaterialLocalizations.delegate,
     ),
-    _TajikFallbackDelegate<CupertinoLocalizations>(
+    const _TajikFallbackDelegate<CupertinoLocalizations>(
       GlobalCupertinoLocalizations.delegate,
     ),
-    _TajikFallbackDelegate<WidgetsLocalizations>(
+    const _TajikFallbackDelegate<WidgetsLocalizations>(
       GlobalWidgetsLocalizations.delegate,
     ),
   ];

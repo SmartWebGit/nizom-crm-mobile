@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
@@ -57,7 +57,6 @@ Future<void> _pump(WidgetTester tester, Role role) async {
             GroupStudent(
               studentId: 3,
               fullName: 'Шарипов Рустам',
-              isLeft: false,
               joinDate: DateTime(2026, 9, 4),
             ),
           ],

@@ -13,8 +13,8 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_nav.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_more_button.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';

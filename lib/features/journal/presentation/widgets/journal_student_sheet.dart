@@ -7,14 +7,13 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_audit_line.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_fields.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
-
-import 'journal_audit_line.dart';
-import 'journal_student_fields.dart';
 
 /// The sheet "Student at the lesson" (DESIGN.md): `‹ Name ›` to step through the students,
 /// "7 of 10 · 25 Nov", the four big attendance keys with labels, the grade (keys 0–10, or a field

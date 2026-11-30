@@ -4,8 +4,8 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 
-import 'journal_discard_guard.dart';
-import 'journal_lesson_list.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_list.dart';
 
 /// The days of the chosen month. Draws nothing until they are known; a failed load is shown by
 /// the day below, once. [onPicked] runs after another lesson was chosen (the "Pick a lesson"

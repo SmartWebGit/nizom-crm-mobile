@@ -5,9 +5,9 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-import 'app_button.dart';
-import 'app_card.dart';
-import 'skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// Compact error card rendered inside a multi-block screen so one failed request does not blank
 /// out the rest of the screen.

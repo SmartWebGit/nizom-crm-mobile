@@ -12,13 +12,13 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_u
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 /// Signed-in student's self-profile blocks on `/profile`:
 /// KPI 2x2 -> Wallet & payments summary -> My groups (current + collapsed past) ->
@@ -651,8 +651,8 @@ class _KpiGridSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return KpiGrid(
-      children: const [
+    return const KpiGrid(
+      children: [
         SkeletonBox(height: 84, radius: AppRadius.lg),
         SkeletonBox(height: 84, radius: AppRadius.lg),
         SkeletonBox(height: 84, radius: AppRadius.lg),

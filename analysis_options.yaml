@@ -16,19 +16,26 @@ analyzer:
     - ios/**
 
 linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
+  # On top of flutter_lints. CI runs `flutter analyze --fatal-infos`, so each of these blocks a PR.
+  # Do not silence one with `// ignore:`; fix the code (CLAUDE.md, "/check").
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # Imports: package paths only, in one order (dart fix sorts them).
+    - always_use_package_imports
+    - directives_ordering
+    # Errors: no catch-all without `on`; a Future is awaited or wrapped in unawaited().
+    - avoid_catches_without_on_clauses
+    - unawaited_futures
+    - cancel_subscriptions
+    - avoid_dynamic_calls
+    # Less noise in the code.
+    - prefer_final_locals
+    - prefer_final_in_for_each
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_single_quotes
+    - use_super_parameters
+    - unnecessary_lambdas
+    - avoid_redundant_argument_values
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

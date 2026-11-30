@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 
-import 'app_state_fade.dart';
-import 'error_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 
 /// Renders the three states of an [AsyncValue] the same way on every screen: [loading] (a
 /// spinner by default), an [ErrorState] with retry, and [data]. A change of state cross-fades

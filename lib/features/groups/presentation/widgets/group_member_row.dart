@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_header.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
-
-import 'group_table_header.dart';
 
 /// One student of the group's tabs as a row card of the kit: an avatar (or a place in front of
 /// it), the name and a caption under it, and columns on the right whose widths match

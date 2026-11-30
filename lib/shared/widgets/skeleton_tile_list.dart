@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton_group.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton_group.dart';
 
 /// Loading rows shaped like real `AppTile` rows (DESIGN.md, "Состояния"): a white card with its
 /// border, an avatar square, two text bars and a badge on the right, 6 apart. The screen does not

@@ -8,16 +8,15 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/center_picker_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/change_password_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/language_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/open_change_email.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_section.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/theme_mode_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
-
-import 'center_picker_sheet.dart';
-import 'change_password_sheet.dart';
-import 'language_sheet.dart';
-import 'open_change_email.dart';
-import 'profile_row.dart';
-import 'profile_section.dart';
-import 'theme_mode_sheet.dart';
 
 /// The rows of the profile in three groups: "Work" (a mentor's week, a SuperAdmin's center),
 /// "Account" (email, password) and "App" (language, theme, help). They work even when the person's

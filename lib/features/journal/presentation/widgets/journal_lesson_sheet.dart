@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
@@ -10,10 +11,12 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_status_block.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_mentor_picker.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
@@ -21,12 +24,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
-
-import 'journal_lesson_status_block.dart';
-import 'journal_mentor_picker.dart';
-import 'journal_save.dart';
+import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 
 /// What the lesson sheet asks its caller to do after it closed. A sheet cannot open over a sheet,
 /// so "+ Extra lesson" and "Cancel the lesson" (which may ask for a reason in its own sheet) close

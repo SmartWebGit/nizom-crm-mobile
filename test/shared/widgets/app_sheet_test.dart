@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -28,7 +30,9 @@ void main() {
         ),
       );
 
-      showAppSheet<void>(innerContext, builder: (_) => const Text('sheet'));
+      unawaited(
+        showAppSheet<void>(innerContext, builder: (_) => const Text('sheet')),
+      );
       await tester.pumpAndSettle();
 
       // The sheet lives in the root navigator, so the tab bar is never drawn over it.

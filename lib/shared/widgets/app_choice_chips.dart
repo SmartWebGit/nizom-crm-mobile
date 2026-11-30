@@ -3,8 +3,8 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-import 'app_labeled_field.dart';
-import 'app_select.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
 /// Picks one of a few options (up to about eight short ones) right in the form: every option is a
 /// pill, the picked one is highlighted with a check. One tap, nothing opens on top. For a long or

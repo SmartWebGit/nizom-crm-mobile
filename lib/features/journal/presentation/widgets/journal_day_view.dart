@@ -6,14 +6,13 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_future_card.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_topic_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
-
-import 'journal_entry_sheet.dart';
-import 'journal_future_card.dart';
-import 'journal_student_row.dart';
-import 'journal_student_sheet.dart';
-import 'journal_summary.dart';
-import 'journal_topic_tile.dart';
 
 /// One lesson of the journal (DESIGN.md, "Журнал · день"): the topic and homework row (it opens the
 /// lesson sheet), the summary card, and a row per student. What the mentor changes goes to the

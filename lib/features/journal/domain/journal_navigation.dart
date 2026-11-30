@@ -1,7 +1,7 @@
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
-import 'journal_lesson.dart';
-import 'journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 
 /// The month the journal opens on, chosen the way the backend does it for `GET .../month`:
 /// the current month if it has lessons, else the latest month before it, else the nearest one

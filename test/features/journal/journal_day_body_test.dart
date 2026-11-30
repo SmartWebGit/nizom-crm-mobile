@@ -5,17 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
-import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
-import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
@@ -24,15 +23,16 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_d
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_journal_repository.dart';
 

@@ -3,7 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-import 'app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 
 class FilterOption<T> {
   const FilterOption({required this.value, required this.label});

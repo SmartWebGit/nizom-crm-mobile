@@ -91,7 +91,7 @@ abstract final class PayslipPdf {
                 pw.Expanded(
                   child: pw.Text(
                     l10n.payslipTotal,
-                    style: pw.TextStyle(fontSize: _body, color: muted),
+                    style: const pw.TextStyle(fontSize: _body, color: muted),
                   ),
                 ),
                 pw.Text(
@@ -111,11 +111,11 @@ abstract final class PayslipPdf {
             width: 90,
             child: pw.Text(
               label,
-              style: pw.TextStyle(fontSize: _small, color: muted),
+              style: const pw.TextStyle(fontSize: _small, color: muted),
             ),
           ),
           pw.Expanded(
-            child: pw.Text(value, style: pw.TextStyle(fontSize: _small)),
+            child: pw.Text(value, style: const pw.TextStyle(fontSize: _small)),
           ),
         ],
       ),
@@ -199,7 +199,7 @@ abstract final class PayslipPdf {
               padding: const pw.EdgeInsets.only(top: _gap),
               child: pw.Text(
                 l10n.salaryPaidOn(formatDate(payslip.paidDate)),
-                style: pw.TextStyle(fontSize: _small, color: muted),
+                style: const pw.TextStyle(fontSize: _small, color: muted),
               ),
             )
           else if (payslip.approvedDate != null)
@@ -207,7 +207,7 @@ abstract final class PayslipPdf {
               padding: const pw.EdgeInsets.only(top: _gap),
               child: pw.Text(
                 l10n.payslipApprovedOn(formatDate(payslip.approvedDate)),
-                style: pw.TextStyle(fontSize: _small, color: muted),
+                style: const pw.TextStyle(fontSize: _small, color: muted),
               ),
             ),
         ],

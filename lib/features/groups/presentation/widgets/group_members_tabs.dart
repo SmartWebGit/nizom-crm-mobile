@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_left_table.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_rating_table.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_students_table.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
-
-import 'group_left_table.dart';
-import 'group_rating_table.dart';
-import 'group_students_table.dart';
 
 enum _MembersTab { students, rating, left }
 

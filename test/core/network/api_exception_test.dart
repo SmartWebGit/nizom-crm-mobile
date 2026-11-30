@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
-import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_en.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_tg.dart';
 
 void main() {
@@ -58,7 +58,6 @@ void main() {
     test('no response maps to noConnection kind', () {
       final dioException = DioException(
         requestOptions: RequestOptions(path: '/test'),
-        response: null,
       );
 
       final exception = ApiException.fromDio(dioException);

@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_icon_tile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_options_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
-
-import 'profile_icon_tile.dart';
-import 'profile_options_sheet.dart';
 
 /// Name and icon of a theme: the row of the profile and the sheet say the same.
 extension ThemeModeLook on ThemeMode {

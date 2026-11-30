@@ -4,8 +4,8 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
 
-import 'journal_months_provider.dart';
-import 'journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 
 typedef JournalMonthKey = ({int groupId, JournalMonth month});
 

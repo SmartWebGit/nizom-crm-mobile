@@ -10,9 +10,9 @@ enum Gender {
   /// `null` when missing or unrecognized so unexpected API values never crash the UI.
   static Gender? fromValue(Object? raw) {
     final parsed = switch (raw) {
-      int v => v,
-      num v => v.toInt(),
-      String s => int.tryParse(s.trim()),
+      final int v => v,
+      final num v => v.toInt(),
+      final String s => int.tryParse(s.trim()),
       _ => null,
     };
     if (parsed == null) return null;

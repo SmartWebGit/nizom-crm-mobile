@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-import 'app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// KPI tile: a caption, a big number and an optional icon (the web's `StatCard`).
 ///
@@ -42,7 +42,6 @@ class MetricCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s2),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 // Long sums shrink instead of wrapping or getting cut.

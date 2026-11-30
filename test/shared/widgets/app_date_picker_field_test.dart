@@ -32,7 +32,7 @@ void main() {
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),
-          minDate: DateTime(2026, 11, 1),
+          minDate: DateTime(2026, 11),
           maxDate: DateTime(2026, 11, 30),
           onChanged: (day) => picked = day,
         ),
@@ -77,7 +77,7 @@ void main() {
         AppDatePickerField(
           label: 'Дата урока',
           value: DateTime(2026, 11, 3),
-          minDate: DateTime(2026, 11, 1),
+          minDate: DateTime(2026, 11),
           maxDate: DateTime(2026, 11, 30),
           onChanged: (_) {},
         ),

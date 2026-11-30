@@ -8,9 +8,8 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-
-import 'journal_save.dart';
 
 /// The panel pinned to the bottom of the day (DESIGN.md, "Журнал · день"): a dot and "4 changes ·
 /// not saved" on the left, "Save" on the right. While the changes wait for a connection it reads

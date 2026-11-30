@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -12,19 +13,16 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
-
-import 'journal_entry_sheet.dart';
-import 'journal_grid_cell.dart';
-import 'journal_grid_header_cell.dart';
-import 'journal_grid_label_cell.dart';
-import 'journal_grid_metrics.dart';
-
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_cell.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_header_cell.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_label_cell.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 

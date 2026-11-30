@@ -4,10 +4,9 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_style.dart';
 import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
-
-import 'journal_grid_metrics.dart';
-import 'journal_status_style.dart';
 
 /// One student at one lesson: a soft plate in the color of the attendance. In the attendance layer
 /// it carries the status icon, in the grades layer the grade or "—". Not marked yet is "·", a

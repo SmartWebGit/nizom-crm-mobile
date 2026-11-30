@@ -16,7 +16,7 @@ void main() {
         time: '14:00',
         title: 'English B1',
         subtitle: 'until 15:30 · Room 204',
-        badge: const StatusBadge(label: 'in 1 h', tone: AppTone.neutral),
+        badge: const StatusBadge(label: 'in 1 h'),
         onTap: () => taps++,
       ),
     );

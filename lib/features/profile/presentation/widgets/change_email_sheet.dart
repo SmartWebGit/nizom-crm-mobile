@@ -5,14 +5,13 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_sheet_error.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
-
-import 'profile_sheet_error.dart';
 
 /// Bottom sheet for `PUT /api/User/change-email` (matches the web's `ChangeMailModal`).
 class ChangeEmailSheet extends ConsumerStatefulWidget {
@@ -102,7 +101,6 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet>
           children: [
             AppTextField(
               controller: _email,
-              labelAbove: true,
               label: l10n.changeEmailNew,
               hint: 'example@gmail.com',
               prefixIcon: Icons.mail_outline,

@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
-
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
+import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 
 /// The dashed card of a lesson still to come: "Upcoming lesson · marks open on the day of the
 /// lesson" (DESIGN.md, "Журнал · день"). It is not pressed: nothing can be done with it.

@@ -88,9 +88,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           const SkeletonGroup(
-            child: Column(
-              children: [SkeletonBox(height: 16), SkeletonBox(height: 24)],
-            ),
+            child: Column(children: [SkeletonBox(), SkeletonBox(height: 24)]),
           ),
         ),
       );
@@ -112,10 +110,10 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           _wrap(
-            AsyncBlock<String>(
-              value: const AsyncValue.loading(),
-              loading: const SkeletonBox(height: 40),
-              data: (d) => Text(d),
+            const AsyncBlock<String>(
+              value: AsyncValue.loading(),
+              loading: SkeletonBox(height: 40),
+              data: Text.new,
             ),
           ),
         );
@@ -130,7 +128,7 @@ void main() {
             AsyncBlock<String>(
               value: refreshing,
               loading: const SkeletonBox(height: 40),
-              data: (d) => Text(d),
+              data: Text.new,
             ),
           ),
         );
@@ -145,11 +143,11 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           _wrap(
-            AsyncBlock<String>(
-              key: const ValueKey('animated'),
-              value: const AsyncValue.loading(),
-              loading: const SkeletonBox(height: 40),
-              data: (d) => Text(d),
+            const AsyncBlock<String>(
+              key: ValueKey('animated'),
+              value: AsyncValue.loading(),
+              loading: SkeletonBox(height: 40),
+              data: Text.new,
             ),
           ),
         );
@@ -157,11 +155,11 @@ void main() {
 
         await tester.pumpWidget(
           _wrap(
-            AsyncBlock<String>(
-              key: const ValueKey('animated'),
-              value: const AsyncValue.data('Loaded'),
-              loading: const SkeletonBox(height: 40),
-              data: (d) => Text(d),
+            const AsyncBlock<String>(
+              key: ValueKey('animated'),
+              value: AsyncValue.data('Loaded'),
+              loading: SkeletonBox(height: 40),
+              data: Text.new,
             ),
           ),
         );
@@ -182,22 +180,22 @@ void main() {
 
         await tester.pumpWidget(
           _wrap(
-            AsyncBlock<String>(
-              key: const ValueKey('disabled'),
-              value: const AsyncValue.loading(),
-              loading: const SkeletonBox(height: 40),
-              data: (d) => Text(d),
+            const AsyncBlock<String>(
+              key: ValueKey('disabled'),
+              value: AsyncValue.loading(),
+              loading: SkeletonBox(height: 40),
+              data: Text.new,
             ),
             disableAnimations: true,
           ),
         );
         await tester.pumpWidget(
           _wrap(
-            AsyncBlock<String>(
-              key: const ValueKey('disabled'),
-              value: const AsyncValue.data('Instant'),
-              loading: const SkeletonBox(height: 40),
-              data: (d) => Text(d),
+            const AsyncBlock<String>(
+              key: ValueKey('disabled'),
+              value: AsyncValue.data('Instant'),
+              loading: SkeletonBox(height: 40),
+              data: Text.new,
             ),
             disableAnimations: true,
           ),
@@ -221,13 +219,13 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           AsyncBlock<String>(
-            value: AsyncValue.error(
-              const ApiException(kind: ApiErrorKind.noConnection),
+            value: const AsyncValue.error(
+              ApiException(kind: ApiErrorKind.noConnection),
               StackTrace.empty,
             ),
             loading: const SkeletonBox(height: 40),
             onRetry: () => retried++,
-            data: (d) => Text(d),
+            data: Text.new,
           ),
         ),
       );
@@ -239,13 +237,13 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           AsyncBlock<String>(
-            value: AsyncValue.error(
-              const ApiException(kind: ApiErrorKind.forbidden, statusCode: 403),
+            value: const AsyncValue.error(
+              ApiException(kind: ApiErrorKind.forbidden, statusCode: 403),
               StackTrace.empty,
             ),
             loading: const SkeletonBox(height: 40),
             onRetry: () => retried++,
-            data: (d) => Text(d),
+            data: Text.new,
           ),
         ),
       );
@@ -277,7 +275,6 @@ void main() {
               value: const AsyncValue.data([]),
               loading: const SkeletonBox(height: 40),
               isEmpty: (list) => list.isEmpty,
-              isSecondary: false,
               emptyMessage: 'No items',
               data: (list) => Text('${list.length}'),
             ),

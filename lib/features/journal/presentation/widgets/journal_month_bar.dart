@@ -4,9 +4,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
-
-import 'journal_discard_guard.dart';
 
 /// `‹ November 2026 ›`: moves between the months the group has lessons in. Draws nothing until
 /// the months are known and when there is nothing to choose from; a failed load is shown by the

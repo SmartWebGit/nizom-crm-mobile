@@ -1,7 +1,6 @@
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
-
-import 'cluster_subgroup.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cluster_subgroup.dart';
 
 /// A cluster group: one roster of students who study several subjects, each subject in its own
 /// [ClusterSubgroup]. `GET /api/ClusterGroup/filter` and `GET /api/ClusterGroup/{id}`; same shape

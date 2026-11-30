@@ -8,7 +8,7 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import '../../support/test_app.dart';
 
 void main() {
-  final colors = AppColors.light;
+  const colors = AppColors.light;
 
   testWidgets('flat square: the size and the icon of the chosen size', (
     tester,

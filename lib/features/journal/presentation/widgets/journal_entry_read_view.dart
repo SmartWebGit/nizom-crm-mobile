@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/shared/widgets/attendance_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/info_item.dart';

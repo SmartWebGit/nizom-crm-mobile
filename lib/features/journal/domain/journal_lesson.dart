@@ -1,8 +1,7 @@
-import 'package:nizom_crm_mobile/core/enums/weekday.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
-
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/enums/weekday.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 
 /// A lesson in the month strip (`GET /api/Journal/{groupId}/lessons`, same fields as `lessons[]` of
 /// the month grid). `canEdit` / `canSetHeld` are computed by the server for the current user.

@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_legend.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_table.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_controls.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
-
-import 'journal_grid_legend.dart';
-import 'journal_grid_table.dart';
-import 'journal_month_controls.dart';
-import 'journal_month_skeleton.dart';
 
 /// One month of the journal: loads it and shows loading (skeleton), a failure with "Retry", "no
 /// lessons" (a month the server has none for is not an error), or the legend and the table.

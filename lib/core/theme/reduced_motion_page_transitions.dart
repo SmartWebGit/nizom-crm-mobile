@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
 /// Wraps a page transition so it is skipped when the user turned animations off in the system
 /// settings: the new screen simply appears. Used for Android only; iOS keeps its native transition

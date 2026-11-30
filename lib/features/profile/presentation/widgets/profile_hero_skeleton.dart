@@ -34,7 +34,7 @@ class ProfileHeroSkeleton extends StatelessWidget {
             ],
           ),
           SizedBox(height: AppSpacing.s4),
-          SkeletonBox(height: AppSizes.buttonMedium, radius: AppRadius.md),
+          SkeletonBox(height: AppSizes.buttonMedium),
         ],
       ),
     );

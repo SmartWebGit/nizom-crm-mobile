@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -7,7 +8,6 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_style.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';

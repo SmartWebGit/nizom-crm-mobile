@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
-
-import 'journal_type_badge.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 
 /// "Grade [Regular · 0–10]  ·  Picked: 8" over the grade keys of a sheet: the title and the scale
 /// on the left, what is going on with the grade on the right (why it is off, or what is picked).

@@ -136,8 +136,6 @@ class AppTile extends StatelessWidget {
       face: colors.fill,
       edge: colors.edge,
       border: colors.border,
-      borderRadius: AppRadius.mdBorder,
-      edgeHeight: AppSizes.edgeTile,
       semanticsButton: onTap != null,
       selected: state == TileState.selected ? true : null,
       child: ConstrainedBox(

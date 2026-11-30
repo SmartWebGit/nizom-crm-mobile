@@ -3,9 +3,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_lesson_text.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
-
-import 'today_lesson_text.dart';
 
 /// The lesson going on now (or the next one): a blue card with an edge, "● Идёт · ещё 34 мин",
 /// the time on the right, the group in 22/800, room and students, and a white "Open journal".
@@ -82,7 +81,6 @@ class TodayHeroCard extends StatelessWidget {
               onTap: onOpenJournal,
               face: colors.card,
               edge: colors.secondaryEdge,
-              borderRadius: AppRadius.mdBorder,
               edgeHeight: AppSizes.edge,
               child: SizedBox(
                 height: AppSizes.buttonMedium,

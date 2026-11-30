@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets('the plate stands where the screens are', (tester) async {
-    final position = AnimationController.unbounded(vsync: tester, value: 0);
+    final position = AnimationController.unbounded(vsync: tester);
     addTearDown(position.dispose);
     await tester.pumpWidget(
       _host(selected: 0, onSelected: (_) {}, position: position),

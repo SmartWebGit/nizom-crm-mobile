@@ -6,10 +6,9 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_photo_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
-
-import 'profile_photo_button.dart';
 
 /// The person's card on top of the profile: blue with an edge, like the lesson on Today. The photo
 /// (a tap changes it), name, role and center, and a white button to the details. A student also gets

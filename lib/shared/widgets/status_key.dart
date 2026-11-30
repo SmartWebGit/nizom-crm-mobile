@@ -77,7 +77,6 @@ class StatusKey extends StatelessWidget {
       face: face,
       edge: edge,
       borderRadius: AppRadius.keyBorder,
-      edgeHeight: AppSizes.edgeTile,
       selected: selected,
       semanticLabel: label,
       child: labeled

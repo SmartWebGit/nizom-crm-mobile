@@ -6,10 +6,9 @@ import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_week.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/schedule_lesson_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
-
-import 'schedule_lesson_tile.dart';
 
 /// One day of the week: "Monday · 23 Nov" ("Today · 23 Nov") and its lessons. A lesson opens its
 /// group.

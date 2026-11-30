@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
-import 'list_entrance.dart';
+import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
 
 /// Entrance of a list row: fades in and rises a few dp, each row a little after the previous one.
 /// Only the first [AppMotion.staggerCount] rows move (the rest are below the fold), and only while

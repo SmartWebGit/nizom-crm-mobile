@@ -2,9 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
-
-import 'journal_grid_metrics.dart';
 
 /// Placeholder of the month table while it loads: a legend line, a header and a few rows, in the
 /// same sizes as `JournalGridTable`, so nothing jumps when the data arrives.

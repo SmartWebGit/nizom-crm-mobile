@@ -1,11 +1,8 @@
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
-
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
-
-import 'journal_day.dart';
-import 'journal_lesson_update.dart';
-
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 
 /// What the mentor changed in one student's cell and has not saved yet. A `null` field is
 /// "untouched": it keeps the value from the server.

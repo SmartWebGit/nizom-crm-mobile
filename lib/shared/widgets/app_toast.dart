@@ -65,8 +65,7 @@ extension AppToastMessenger on ScaffoldMessengerState {
   void showWarning(String message) =>
       AppToast.show(message, kind: AppTone.warning, messenger: this);
 
-  void showInfo(String message) =>
-      AppToast.show(message, kind: AppTone.info, messenger: this);
+  void showInfo(String message) => AppToast.show(message, messenger: this);
 }
 
 /// Wraps the whole app (`MaterialApp.builder`): remembers where the last finger went down and
@@ -225,7 +224,7 @@ class _ToastLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final minX = AppSpacing.screenH;
+    const minX = AppSpacing.screenH;
     final maxX = size.width - AppSpacing.screenH - childSize.width;
     final minY = padding.top + AppSpacing.s2;
     final maxY =

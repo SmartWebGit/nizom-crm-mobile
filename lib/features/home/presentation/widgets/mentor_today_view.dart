@@ -10,6 +10,12 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/providers/mentor_today_provider.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_attention_row.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_bell.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_counters.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_header.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_hero_card.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_lesson_row.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -18,13 +24,6 @@ import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
-
-import 'today_attention_row.dart';
-import 'today_bell.dart';
-import 'today_counters.dart';
-import 'today_header.dart';
-import 'today_hero_card.dart';
-import 'today_lesson_row.dart';
 
 /// The mentor's "Today" (DESIGN.md, "Экраны · Сегодня"): header, three counters, the lesson going
 /// on (or next) as a blue hero card with "Open journal", today's lessons, and what needs
