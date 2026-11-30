@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 
 void main() {
@@ -114,6 +115,45 @@ void main() {
       expect(payslip.deductions, isEmpty);
       expect(payslip.isFinal, isFalse);
       expect(payslip.status, PayrollStatus.approved);
+    });
+  });
+
+  group('student profile blocks', () {
+    test('guardians: a numeric relation is kept, a missing one is Other', () {
+      final detail = StudentProfileDetail.fromJson({
+        'id': 3,
+        'fullName': 'Ali',
+        'email': ' ',
+        'guardians': [
+          {'phoneNumber': '900', 'relation': 1},
+          {'phoneNumber': '901'},
+          'junk',
+        ],
+      });
+      expect(detail.email, isNull);
+      expect(detail.guardians.map((g) => g.relation), ['1', 'Other']);
+    });
+
+    test('payment summary reads isOverdue from totals', () {
+      final summary = StudentPaymentSummary.fromJson({
+        'totals': {'isOverdue': true},
+        'items': [
+          {'groupName': 'A1', 'originalAmount': 500, 'discountAmount': 100},
+        ],
+      });
+      expect(summary.isOverdue, isTrue);
+      expect(summary.items.single.netAmount, 400);
+      expect(StudentPaymentSummary.fromJson({}).isOverdue, isFalse);
+    });
+
+    test('a past group reads leftDate when leaveDate is missing', () {
+      final item = StudentGroupOverviewItem.fromJson({
+        'groupId': 5,
+        'leftDate': '2026-05-01',
+        'paymentStatus': 2,
+      });
+      expect(item.leaveDate, DateTime(2026, 5));
+      expect(item.isActiveMembership, isTrue);
     });
   });
 }
