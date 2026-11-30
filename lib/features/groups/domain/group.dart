@@ -1,119 +1,70 @@
-import 'package:nizom_crm_mobile/core/config/env.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
-class GroupMentor {
-  const GroupMentor({required this.id, required this.fullName});
+part 'group.freezed.dart';
+part 'group.g.dart';
 
-  factory GroupMentor.fromJson(Map<String, dynamic> json) => GroupMentor(
-    id: (json['id'] as num?)?.toInt() ?? 0,
-    fullName: json['fullName'] as String? ?? '',
-  );
+@freezed
+abstract class GroupMentor with _$GroupMentor {
+  const factory GroupMentor({
+    @JsonKey(defaultValue: 0) required int id,
+    @JsonKey(defaultValue: '') required String fullName,
+  }) = _GroupMentor;
 
-  final int id;
-  final String fullName;
+  factory GroupMentor.fromJson(Map<String, dynamic> json) =>
+      _$GroupMentorFromJson(json);
+
+  /// A group without a mentor in the answer: nothing to show, nothing to open.
+  static const none = GroupMentor(id: 0, fullName: '');
 }
 
-class GroupClassroom {
-  const GroupClassroom({
-    required this.id,
-    required this.name,
-    required this.capacity,
-  });
+@freezed
+abstract class GroupClassroom with _$GroupClassroom {
+  const factory GroupClassroom({
+    @JsonKey(defaultValue: 0) required int id,
+    @JsonKey(defaultValue: '') required String name,
+    @JsonKey(defaultValue: 0) required int capacity,
+  }) = _GroupClassroom;
 
-  factory GroupClassroom.fromJson(Map<String, dynamic> json) => GroupClassroom(
-    id: (json['id'] as num?)?.toInt() ?? 0,
-    name: json['name'] as String? ?? '',
-    capacity: (json['capacity'] as num?)?.toInt() ?? 0,
-  );
-
-  final int id;
-  final String name;
-  final int capacity;
+  factory GroupClassroom.fromJson(Map<String, dynamic> json) =>
+      _$GroupClassroomFromJson(json);
 }
 
 /// A group as `GET /api/Group/paginated` and `GET /api/Group/{id}` return it (the fields the app
 /// shows; same shape as `Group` in the web's `types/group.ts`).
-class Group {
-  const Group({
-    required this.id,
-    required this.name,
-    required this.mentor,
-    required this.lessonDays,
-    required this.lessonStartTime,
-    required this.lessonEndTime,
-    required this.currentWeek,
-    required this.totalWeeks,
-    required this.currentStudentsCount,
-    required this.isCluster,
-    this.description,
-    this.status,
-    this.startDate,
-    this.endDate,
-    this.courseName,
-    this.clusterGroupName,
-    this.imageUrl,
-    this.classroom,
-  });
+@freezed
+abstract class Group with _$Group {
+  const factory Group({
+    @JsonKey(defaultValue: 0) required int id,
+    @JsonKey(defaultValue: '') required String name,
+    @JsonKey(fromJson: _mentor) required GroupMentor mentor,
+    @JsonKey(fromJson: _lessonDays) required Set<Weekday> lessonDays,
+    @JsonKey(fromJson: shortTime) required String lessonStartTime,
+    @JsonKey(fromJson: shortTime) required String lessonEndTime,
+    @JsonKey(defaultValue: 0) required int currentWeek,
+    @JsonKey(defaultValue: 0) required int totalWeeks,
 
-  factory Group.fromJson(Map<String, dynamic> json) {
-    final course = json['course'];
-    final classroom = json['classroom'];
-    final mentor = json['mentor'];
-    return Group(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      name: json['name'] as String? ?? '',
-      description: _nonEmpty(json['description']),
-      status: GroupStatus.fromValue(json['status']),
-      startDate: parseDate(json['startDate']),
-      endDate: parseDate(json['endDate']),
-      mentor: mentor is Map<String, dynamic>
-          ? GroupMentor.fromJson(mentor)
-          : const GroupMentor(id: 0, fullName: ''),
-      courseName: course is Map<String, dynamic>
-          ? course['courseName'] as String?
-          : null,
-      isCluster: json['isCluster'] as bool? ?? false,
-      clusterGroupName: json['clusterGroupName'] as String?,
-      imageUrl: Env.fileUrl(_nonEmpty(json['imagePath'])),
-      currentWeek: (json['currentWeek'] as num?)?.toInt() ?? 0,
-      totalWeeks: (json['totalWeeks'] as num?)?.toInt() ?? 0,
-      currentStudentsCount:
-          (json['currentStudentsCount'] as num?)?.toInt() ?? 0,
-      classroom: classroom is Map<String, dynamic>
-          ? GroupClassroom.fromJson(classroom)
-          : null,
-      lessonDays: Weekday.parseList(json['lessonDays'] as String?),
-      lessonStartTime: _shortTime(json['lessonStartTime']),
-      lessonEndTime: _shortTime(json['lessonEndTime']),
-    );
-  }
+    /// For a cluster subgroup this is the whole cluster group's roster.
+    @JsonKey(defaultValue: 0) required int currentStudentsCount,
+    @JsonKey(defaultValue: false) required bool isCluster,
+    @JsonKey(fromJson: nonEmptyString) String? description,
+    @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,
+    @JsonKey(fromJson: parseDate) DateTime? startDate,
+    @JsonKey(fromJson: parseDate) DateTime? endDate,
 
-  final int id;
-  final String name;
-  final String? description;
-  final GroupStatus? status;
-  final DateTime? startDate;
-  final DateTime? endDate;
-  final GroupMentor mentor;
+    /// `null` for a cluster subgroup (it hangs off a cluster, not a course).
+    @JsonKey(readValue: _readCourseName) String? courseName,
+    String? clusterGroupName,
+    @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
+    @JsonKey(fromJson: _classroom) GroupClassroom? classroom,
+  }) = _Group;
 
-  /// `null` for a cluster subgroup (it hangs off a cluster, not a course).
-  final String? courseName;
-  final bool isCluster;
-  final String? clusterGroupName;
-  final String? imageUrl;
-  final int currentWeek;
-  final int totalWeeks;
+  const Group._();
 
-  /// For a cluster subgroup this is the whole cluster group's roster.
-  final int currentStudentsCount;
-  final GroupClassroom? classroom;
-  final Set<Weekday> lessonDays;
-
-  /// `HH:mm`.
-  final String lessonStartTime;
-  final String lessonEndTime;
+  factory Group.fromJson(Map<String, dynamic> json) => _$GroupFromJson(json);
 
   String get timeRange => '$lessonStartTime — $lessonEndTime';
 
@@ -124,13 +75,18 @@ class Group {
   int get progressPercent => (progress * 100).round();
 }
 
-String? _nonEmpty(Object? value) {
-  if (value is! String) return null;
-  return value.trim().isEmpty ? null : value;
+GroupMentor _mentor(Object? value) {
+  final json = jsonObject(value);
+  return json == null ? GroupMentor.none : GroupMentor.fromJson(json);
 }
 
-/// `18:00:00` -> `18:00`.
-String _shortTime(Object? value) {
-  if (value is! String) return '';
-  return value.length >= 5 ? value.substring(0, 5) : value;
+GroupClassroom? _classroom(Object? value) {
+  final json = jsonObject(value);
+  return json == null ? null : GroupClassroom.fromJson(json);
 }
+
+Set<Weekday> _lessonDays(Object? value) => Weekday.parseList(value as String?);
+
+/// `course.courseName`: the API nests it.
+Object? _readCourseName(Map<dynamic, dynamic> json, String key) =>
+    jsonObject(json['course'])?['courseName'];

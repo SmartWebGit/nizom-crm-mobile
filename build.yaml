@@ -1,0 +1,12 @@
+# Code generation (freezed, json_serializable, riverpod_generator): `dart run build_runner build -d`.
+# The generated *.freezed.dart / *.g.dart files are committed, so `flutter run` needs no extra step;
+# CI checks they are up to date.
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # The app reads these models from the API; a model that is sent turns it on for itself.
+          create_to_json: false
+          # Same as the hand-written fromJson had: a missing key is null, not an error.
+          disallow_unrecognized_keys: false
