@@ -83,6 +83,23 @@ void main() {
     expect(items[2].type, MentorNotificationType.other);
   });
 
+  test('text is trimmed, a blank center is none, read() keeps the rest', () {
+    final item = MentorNotification.fromJson({
+      'id': 5,
+      'type': 'StudentTransferredIn',
+      'title': ' Новый ученик ',
+      'message': ' Али перешёл ',
+      'centerName': '  ',
+      'targetGroupId': 20,
+    });
+    expect(item.title, 'Новый ученик');
+    expect(item.message, 'Али перешёл');
+    expect(item.centerName, isNull);
+    expect(item.isRead, isFalse);
+    expect(item.read(), item.copyWith(isRead: true));
+    expect(item.read().groupToOpen, 20);
+  });
+
   testWidgets('shows the rows, the unread counter and "Read all"', (
     tester,
   ) async {

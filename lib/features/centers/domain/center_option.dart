@@ -1,14 +1,16 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'center_option.freezed.dart';
+part 'center_option.g.dart';
+
 /// Lightweight center entry for the SuperAdmin center picker (`GET /api/Center/simple-paginated`).
-class CenterOption {
-  const CenterOption({required this.id, required this.name});
+@Freezed(toJson: false)
+abstract class CenterOption with _$CenterOption {
+  const factory CenterOption({
+    @JsonKey(defaultValue: 0) required int id,
+    @JsonKey(defaultValue: '') required String name,
+  }) = _CenterOption;
 
-  factory CenterOption.fromJson(Map<String, dynamic> json) {
-    return CenterOption(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      name: json['name'] as String? ?? '',
-    );
-  }
-
-  final int id;
-  final String name;
+  factory CenterOption.fromJson(Map<String, dynamic> json) =>
+      _$CenterOptionFromJson(json);
 }

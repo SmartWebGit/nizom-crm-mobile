@@ -75,6 +75,32 @@ void main() {
   });
 
   group('ClusterSubgroup', () {
+    test('an older answer has only the main teacher', () {
+      final subgroup = ClusterSubgroup.fromJson({
+        'groupId': 9,
+        'name': 'Био',
+        'mentorId': 4,
+        'mentorName': 'Каримов А.',
+        'mentors': <Object>[],
+      });
+      expect(subgroup.mentors.single.id, 4);
+      expect(subgroup.mentors.single.fullName, 'Каримов А.');
+      expect(ClusterSubgroup.fromJson({'groupId': 9}).mentors, isEmpty);
+    });
+
+    test('without subgroupCount the count comes from the list', () {
+      final cluster = ClusterGroup.fromJson({
+        'id': 1,
+        'subgroups': [
+          {'groupId': 1},
+          'junk',
+          {'groupId': 2},
+        ],
+      });
+      expect(cluster.subgroupCount, 2);
+      expect(cluster.subgroups.length, 2);
+    });
+
     test('picked dates come without days of the week', () {
       final subgroup = ClusterSubgroup.fromJson(
         subgroupJson(121, 'Химия')
