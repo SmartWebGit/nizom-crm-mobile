@@ -59,4 +59,30 @@ void main() {
     expect(Weekday.parseList('7,x,9'), {Weekday.sunday});
     expect(Weekday.parseList(null), isEmpty);
   });
+
+  test('missing or broken nested objects fall back instead of crashing', () {
+    final json = _json()
+      ..['mentor'] = null
+      ..['classroom'] = 'A-1'
+      ..['imagePath'] = '  ';
+    final group = Group.fromJson(json);
+    expect(group.mentor, GroupMentor.none);
+    expect(group.classroom, isNull);
+    expect(group.imageUrl, isNull);
+  });
+
+  test(
+    'two parses of the same answer are equal; copyWith changes one field',
+    () {
+      final a = Group.fromJson(_json());
+      final b = Group.fromJson(_json());
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+
+      final renamed = a.copyWith(name: 'FL-02');
+      expect(renamed.name, 'FL-02');
+      expect(renamed.id, a.id);
+      expect(renamed, isNot(a));
+    },
+  );
 }

@@ -36,6 +36,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # Models on freezed / json_serializable: the generated files are committed, so they must
+      # match the models. Fails when someone changed a model and forgot `dart run build_runner build`.
+      - name: Generated code is up to date
+        run: |
+          dart run build_runner build
+          dart format lib test > /dev/null
+          git status --porcelain -- '*.g.dart' '*.freezed.dart'
+          test -z "$(git status --porcelain -- '*.g.dart' '*.freezed.dart')"
+
       - name: Formatting (run `dart format .` locally if this fails)
         run: dart format --output=none --set-exit-if-changed .
 

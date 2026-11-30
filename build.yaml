@@ -1,4 +1,4 @@
-# Code generation (freezed, json_serializable, riverpod_generator): `dart run build_runner build -d`.
+# Code generation (freezed, json_serializable): `dart run build_runner build`.
 # The generated *.freezed.dart / *.g.dart files are committed, so `flutter run` needs no extra step;
 # CI checks they are up to date.
 targets:

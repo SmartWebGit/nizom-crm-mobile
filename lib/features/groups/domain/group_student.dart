@@ -1,70 +1,60 @@
-import 'package:nizom_crm_mobile/core/config/env.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+
+part 'group_student.freezed.dart';
+part 'group_student.g.dart';
 
 /// A student in the group, from `GET /api/StudentGroup/group/{groupId}` (`data[]` is a
 /// membership: `{ id, groupId, student: { id, fullName, imagePath, joinedDate, ... }, isLeft,
 /// joinDate, ... }`, as `StudentGroup` in the web's `types/studentGroup.ts`). Only the fields the
 /// group screen shows; phone and finances are left out on purpose.
-class GroupStudent {
-  const GroupStudent({
-    required this.studentId,
-    required this.fullName,
-    this.imageUrl,
-    this.joinDate,
-    this.isLeft = false,
-  });
+@Freezed(toJson: false)
+abstract class GroupStudent with _$GroupStudent {
+  const factory GroupStudent({
+    /// Matches `studentId` of the journal; never shown.
+    @JsonKey(readValue: _readStudentField, defaultValue: 0)
+    required int studentId,
+    @JsonKey(readValue: _readStudentField, defaultValue: '')
+    required String fullName,
+    @JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,
 
-  factory GroupStudent.fromJson(Map<String, dynamic> json) {
-    final student = json['student'];
-    final map = student is Map<String, dynamic> ? student : const {};
-    return GroupStudent(
-      studentId: (map['id'] as num?)?.toInt() ?? 0,
-      fullName: map['fullName'] as String? ?? '',
-      imageUrl: Env.fileUrl(_nonEmpty(map['imagePath'])),
-      joinDate: parseDate(json['joinDate'] ?? map['joinedDate']),
-      isLeft: json['isLeft'] as bool? ?? false,
-    );
-  }
+    /// The day the student joined this group.
+    @JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate,
+    @Default(false) bool isLeft,
+  }) = _GroupStudent;
 
-  /// Matches `studentId` of the journal; never shown.
-  final int studentId;
-  final String fullName;
-  final String? imageUrl;
-
-  /// The day the student joined this group.
-  final DateTime? joinDate;
-  final bool isLeft;
+  factory GroupStudent.fromJson(Map<String, dynamic> json) =>
+      _$GroupStudentFromJson(json);
 }
 
 /// A student who left the group, from `GET /api/StudentGroup/group/{groupId}/left-students`
 /// (`data[]`: `{ studentId, fullName, imagePath, leftReason, leftDate, ... }`, `LeftStudent` on
 /// the web). `leftReason` comes only to those who may see it.
-class LeftGroupStudent {
-  const LeftGroupStudent({
-    required this.studentId,
-    required this.fullName,
-    this.imageUrl,
-    this.leftDate,
-    this.leftReason,
-  });
+@Freezed(toJson: false)
+abstract class LeftGroupStudent with _$LeftGroupStudent {
+  const factory LeftGroupStudent({
+    @JsonKey(defaultValue: 0) required int studentId,
+    @JsonKey(defaultValue: '') required String fullName,
+    @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
+    @JsonKey(fromJson: parseDate) DateTime? leftDate,
+    @JsonKey(fromJson: nonEmptyString) String? leftReason,
+  }) = _LeftGroupStudent;
 
   factory LeftGroupStudent.fromJson(Map<String, dynamic> json) =>
-      LeftGroupStudent(
-        studentId: (json['studentId'] as num?)?.toInt() ?? 0,
-        fullName: json['fullName'] as String? ?? '',
-        imageUrl: Env.fileUrl(_nonEmpty(json['imagePath'])),
-        leftDate: parseDate(json['leftDate']),
-        leftReason: _nonEmpty(json['leftReason']),
-      );
-
-  final int studentId;
-  final String fullName;
-  final String? imageUrl;
-  final DateTime? leftDate;
-  final String? leftReason;
+      _$LeftGroupStudentFromJson(json);
 }
 
-String? _nonEmpty(Object? value) {
-  if (value is! String) return null;
-  return value.trim().isEmpty ? null : value;
+/// The membership nests the person: `student.id`, `student.fullName`, `student.imagePath`.
+Object? _readStudentField(Map<dynamic, dynamic> json, String key) {
+  final student = jsonObject(json['student']);
+  return switch (key) {
+    'studentId' => student?['id'],
+    'imageUrl' => student?['imagePath'],
+    _ => student?[key],
+  };
 }
+
+/// The membership's own `joinDate`, else the student's `joinedDate`.
+Object? _readJoinDate(Map<dynamic, dynamic> json, String key) =>
+    json['joinDate'] ?? jsonObject(json['student'])?['joinedDate'];

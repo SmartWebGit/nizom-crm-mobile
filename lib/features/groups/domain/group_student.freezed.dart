@@ -1,0 +1,573 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'group_student.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$GroupStudent {
+
+/// Matches `studentId` of the journal; never shown.
+@JsonKey(readValue: _readStudentField, defaultValue: 0) int get studentId;@JsonKey(readValue: _readStudentField, defaultValue: '') String get fullName;@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? get imageUrl;/// The day the student joined this group.
+@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? get joinDate; bool get isLeft;
+/// Create a copy of GroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GroupStudentCopyWith<GroupStudent> get copyWith => _$GroupStudentCopyWithImpl<GroupStudent>(this as GroupStudent, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GroupStudent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupStudent&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.joinDate, _this.joinDate) || other.joinDate == _this.joinDate)&&(identical(other.isLeft, _this.isLeft) || other.isLeft == _this.isLeft));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GroupStudent;
+  return Object.hash(runtimeType,_this.studentId,_this.fullName,_this.imageUrl,_this.joinDate,_this.isLeft);
+}
+
+@override
+String toString() {
+  final _this = this as GroupStudent;
+  return 'GroupStudent(studentId: ${_this.studentId}, fullName: ${_this.fullName}, imageUrl: ${_this.imageUrl}, joinDate: ${_this.joinDate}, isLeft: ${_this.isLeft})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GroupStudentCopyWith<$Res>  {
+  factory $GroupStudentCopyWith(GroupStudent value, $Res Function(GroupStudent) _then) = _$GroupStudentCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(readValue: _readStudentField, defaultValue: 0) int studentId,@JsonKey(readValue: _readStudentField, defaultValue: '') String fullName,@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate, bool isLeft
+});
+
+
+
+
+}
+/// @nodoc
+class _$GroupStudentCopyWithImpl<$Res>
+    implements $GroupStudentCopyWith<$Res> {
+  _$GroupStudentCopyWithImpl(this._self, this._then);
+
+  final GroupStudent _self;
+  final $Res Function(GroupStudent) _then;
+
+/// Create a copy of GroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? joinDate = freezed,Object? isLeft = null,}) {
+  return _then(GroupStudent(
+studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
+as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,joinDate: freezed == joinDate ? _self.joinDate : joinDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,isLeft: null == isLeft ? _self.isLeft : isLeft // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [GroupStudent].
+extension GroupStudentPatterns on GroupStudent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GroupStudent value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GroupStudent() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GroupStudent value)  $default,){
+final _that = this;
+switch (_that) {
+case _GroupStudent():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GroupStudent value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GroupStudent() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GroupStudent() when $default != null:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft)  $default,) {final _that = this;
+switch (_that) {
+case _GroupStudent():
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft)?  $default,) {final _that = this;
+switch (_that) {
+case _GroupStudent() when $default != null:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable(createToJson: false)
+
+class _GroupStudent implements GroupStudent {
+  const _GroupStudent({@JsonKey(readValue: _readStudentField, defaultValue: 0) required this.studentId, @JsonKey(readValue: _readStudentField, defaultValue: '') required this.fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl) this.imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate) this.joinDate, this.isLeft = false});
+  factory _GroupStudent.fromJson(Map<String, dynamic> json) => _$GroupStudentFromJson(json);
+
+/// Matches `studentId` of the journal; never shown.
+@override@JsonKey(readValue: _readStudentField, defaultValue: 0) final  int studentId;
+@override@JsonKey(readValue: _readStudentField, defaultValue: '') final  String fullName;
+@override@JsonKey(readValue: _readStudentField, fromJson: fileUrl) final  String? imageUrl;
+/// The day the student joined this group.
+@override@JsonKey(readValue: _readJoinDate, fromJson: parseDate) final  DateTime? joinDate;
+@override@JsonKey() final  bool isLeft;
+
+/// Create a copy of GroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GroupStudentCopyWith<_GroupStudent> get copyWith => __$GroupStudentCopyWithImpl<_GroupStudent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupStudent&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.joinDate, joinDate) || other.joinDate == joinDate)&&(identical(other.isLeft, isLeft) || other.isLeft == isLeft));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,studentId,fullName,imageUrl,joinDate,isLeft);
+}
+
+@override
+String toString() {
+    return 'GroupStudent(studentId: $studentId, fullName: $fullName, imageUrl: $imageUrl, joinDate: $joinDate, isLeft: $isLeft)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GroupStudentCopyWith<$Res> implements $GroupStudentCopyWith<$Res> {
+  factory _$GroupStudentCopyWith(_GroupStudent value, $Res Function(_GroupStudent) _then) = __$GroupStudentCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(readValue: _readStudentField, defaultValue: 0) int studentId,@JsonKey(readValue: _readStudentField, defaultValue: '') String fullName,@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate, bool isLeft
+});
+
+
+
+
+}
+/// @nodoc
+class __$GroupStudentCopyWithImpl<$Res>
+    implements _$GroupStudentCopyWith<$Res> {
+  __$GroupStudentCopyWithImpl(this._self, this._then);
+
+  final _GroupStudent _self;
+  final $Res Function(_GroupStudent) _then;
+
+/// Create a copy of GroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? joinDate = freezed,Object? isLeft = null,}) {
+  return _then(_GroupStudent(
+studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
+as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,joinDate: freezed == joinDate ? _self.joinDate : joinDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,isLeft: null == isLeft ? _self.isLeft : isLeft // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$LeftGroupStudent {
+
+@JsonKey(defaultValue: 0) int get studentId;@JsonKey(defaultValue: '') String get fullName;@JsonKey(name: 'imagePath', fromJson: fileUrl) String? get imageUrl;@JsonKey(fromJson: parseDate) DateTime? get leftDate;@JsonKey(fromJson: nonEmptyString) String? get leftReason;
+/// Create a copy of LeftGroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LeftGroupStudentCopyWith<LeftGroupStudent> get copyWith => _$LeftGroupStudentCopyWithImpl<LeftGroupStudent>(this as LeftGroupStudent, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as LeftGroupStudent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LeftGroupStudent&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.leftDate, _this.leftDate) || other.leftDate == _this.leftDate)&&(identical(other.leftReason, _this.leftReason) || other.leftReason == _this.leftReason));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as LeftGroupStudent;
+  return Object.hash(runtimeType,_this.studentId,_this.fullName,_this.imageUrl,_this.leftDate,_this.leftReason);
+}
+
+@override
+String toString() {
+  final _this = this as LeftGroupStudent;
+  return 'LeftGroupStudent(studentId: ${_this.studentId}, fullName: ${_this.fullName}, imageUrl: ${_this.imageUrl}, leftDate: ${_this.leftDate}, leftReason: ${_this.leftReason})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $LeftGroupStudentCopyWith<$Res>  {
+  factory $LeftGroupStudentCopyWith(LeftGroupStudent value, $Res Function(LeftGroupStudent) _then) = _$LeftGroupStudentCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(defaultValue: 0) int studentId,@JsonKey(defaultValue: '') String fullName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: parseDate) DateTime? leftDate,@JsonKey(fromJson: nonEmptyString) String? leftReason
+});
+
+
+
+
+}
+/// @nodoc
+class _$LeftGroupStudentCopyWithImpl<$Res>
+    implements $LeftGroupStudentCopyWith<$Res> {
+  _$LeftGroupStudentCopyWithImpl(this._self, this._then);
+
+  final LeftGroupStudent _self;
+  final $Res Function(LeftGroupStudent) _then;
+
+/// Create a copy of LeftGroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? leftDate = freezed,Object? leftReason = freezed,}) {
+  return _then(LeftGroupStudent(
+studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
+as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,leftDate: freezed == leftDate ? _self.leftDate : leftDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,leftReason: freezed == leftReason ? _self.leftReason : leftReason // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [LeftGroupStudent].
+extension LeftGroupStudentPatterns on LeftGroupStudent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _LeftGroupStudent value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _LeftGroupStudent() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _LeftGroupStudent value)  $default,){
+final _that = this;
+switch (_that) {
+case _LeftGroupStudent():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _LeftGroupStudent value)?  $default,){
+final _that = this;
+switch (_that) {
+case _LeftGroupStudent() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: parseDate)  DateTime? leftDate, @JsonKey(fromJson: nonEmptyString)  String? leftReason)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _LeftGroupStudent() when $default != null:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.leftDate,_that.leftReason);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: parseDate)  DateTime? leftDate, @JsonKey(fromJson: nonEmptyString)  String? leftReason)  $default,) {final _that = this;
+switch (_that) {
+case _LeftGroupStudent():
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.leftDate,_that.leftReason);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: parseDate)  DateTime? leftDate, @JsonKey(fromJson: nonEmptyString)  String? leftReason)?  $default,) {final _that = this;
+switch (_that) {
+case _LeftGroupStudent() when $default != null:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.leftDate,_that.leftReason);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable(createToJson: false)
+
+class _LeftGroupStudent implements LeftGroupStudent {
+  const _LeftGroupStudent({@JsonKey(defaultValue: 0) required this.studentId, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl) this.imageUrl, @JsonKey(fromJson: parseDate) this.leftDate, @JsonKey(fromJson: nonEmptyString) this.leftReason});
+  factory _LeftGroupStudent.fromJson(Map<String, dynamic> json) => _$LeftGroupStudentFromJson(json);
+
+@override@JsonKey(defaultValue: 0) final  int studentId;
+@override@JsonKey(defaultValue: '') final  String fullName;
+@override@JsonKey(name: 'imagePath', fromJson: fileUrl) final  String? imageUrl;
+@override@JsonKey(fromJson: parseDate) final  DateTime? leftDate;
+@override@JsonKey(fromJson: nonEmptyString) final  String? leftReason;
+
+/// Create a copy of LeftGroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$LeftGroupStudentCopyWith<_LeftGroupStudent> get copyWith => __$LeftGroupStudentCopyWithImpl<_LeftGroupStudent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LeftGroupStudent&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.leftDate, leftDate) || other.leftDate == leftDate)&&(identical(other.leftReason, leftReason) || other.leftReason == leftReason));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,studentId,fullName,imageUrl,leftDate,leftReason);
+}
+
+@override
+String toString() {
+    return 'LeftGroupStudent(studentId: $studentId, fullName: $fullName, imageUrl: $imageUrl, leftDate: $leftDate, leftReason: $leftReason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$LeftGroupStudentCopyWith<$Res> implements $LeftGroupStudentCopyWith<$Res> {
+  factory _$LeftGroupStudentCopyWith(_LeftGroupStudent value, $Res Function(_LeftGroupStudent) _then) = __$LeftGroupStudentCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(defaultValue: 0) int studentId,@JsonKey(defaultValue: '') String fullName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: parseDate) DateTime? leftDate,@JsonKey(fromJson: nonEmptyString) String? leftReason
+});
+
+
+
+
+}
+/// @nodoc
+class __$LeftGroupStudentCopyWithImpl<$Res>
+    implements _$LeftGroupStudentCopyWith<$Res> {
+  __$LeftGroupStudentCopyWithImpl(this._self, this._then);
+
+  final _LeftGroupStudent _self;
+  final $Res Function(_LeftGroupStudent) _then;
+
+/// Create a copy of LeftGroupStudent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? leftDate = freezed,Object? leftReason = freezed,}) {
+  return _then(_LeftGroupStudent(
+studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
+as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,leftDate: freezed == leftDate ? _self.leftDate : leftDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,leftReason: freezed == leftReason ? _self.leftReason : leftReason // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on
