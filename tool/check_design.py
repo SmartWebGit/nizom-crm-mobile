@@ -80,6 +80,14 @@ VIEW_RULES = [
      'a repository read in a screen or widget: go through a provider in presentation/providers'),
 ]
 VIEW_SCOPE = re.compile(r'^lib/features/[^/]+/presentation/(?:screens|widgets)/')
+
+# The `{ data }` envelope is read in one place (ApiEnvelope), so "what if data is missing" is a
+# visible choice at each call, not a copy of `?['data']` with its own fallback.
+DATA_RULES = [
+    ('raw-envelope', re.compile(r"\[\s*'data'\s*\]"),
+     "manual ['data'] in a repository: use response.dataObject / dataList / page (ApiEnvelope)"),
+]
+DATA_SCOPE = re.compile(r'^lib/features/[^/]+/data/')
 LAYER_EXCEPTIONS = ('lib/core/router/app_router.dart',)
 
 SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
@@ -124,6 +132,8 @@ def main():
                 rules = rules + UI_RULES
             if VIEW_SCOPE.match(rel):
                 rules = rules + VIEW_RULES
+            if DATA_SCOPE.match(rel):
+                rules = rules + DATA_RULES
             for name, regex, message in rules:
                 if regex.search(code):
                     print(f'{rel}:{number}: [{name}] {message}')

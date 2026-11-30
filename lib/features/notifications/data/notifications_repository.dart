@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
-import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>(
   (ref) => NotificationsRepository(ref.watch(dioProvider)),
@@ -22,7 +22,7 @@ class NotificationsRepository {
     int pageSize = 50,
   }) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/MyNotifications',
         queryParameters: {
           'unreadOnly': unreadOnly,
@@ -30,24 +30,25 @@ class NotificationsRepository {
           'pageSize': pageSize,
         },
       );
-      final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
       // A notice without any text would be an empty row: it is not shown.
-      return PaginatedResponse<MentorNotification>.fromJson(
-        body,
-        MentorNotification.fromJson,
-      ).data.where((n) => n.title.isNotEmpty || n.message.isNotEmpty).toList();
+      return response
+          .page(MentorNotification.fromJson)
+          .data
+          .where((n) => n.title.isNotEmpty || n.message.isNotEmpty)
+          .toList();
     });
   }
 
   /// For the badge on the bell.
   Future<int> unreadCount() {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/MyNotifications/unread-count',
       );
-      final data = response.data?['data'];
-      return data is Map ? (data['count'] as num?)?.toInt() ?? 0 : 0;
+      return response.dataObject(
+        (json) => (json['count'] as num?)?.toInt() ?? 0,
+        orElse: () => 0,
+      );
     });
   }
 

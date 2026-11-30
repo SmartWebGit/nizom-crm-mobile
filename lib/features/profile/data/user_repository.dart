@@ -2,13 +2,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
-import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 
 final userRepositoryProvider = Provider<UserRepository>(
   (ref) => UserRepository(ref.watch(dioProvider)),
@@ -22,13 +22,8 @@ class UserRepository {
   /// `GET /api/User/me`
   Future<UserProfile> me() {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>('/User/me');
-      final body = response.data;
-      if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return ApiResponse<UserProfile>.fromJson(
-        body,
-        (data) => UserProfile.fromJson(data as Map<String, dynamic>),
-      ).data;
+      final response = await _dio.get<JsonObject>('/User/me');
+      return response.dataObject(UserProfile.fromJson);
     });
   }
 
@@ -78,27 +73,19 @@ class UserRepository {
   /// `GET /api/Mentor/dashboard`
   Future<MentorDashboard> mentorDashboard() {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '/Mentor/dashboard',
-      );
-      final data = response.data?['data'] as Map<String, dynamic>?;
-      if (data == null) throw const ApiException(kind: ApiErrorKind.unknown);
-      return MentorDashboard.fromJson(data);
+      final response = await _dio.get<JsonObject>('/Mentor/dashboard');
+      return response.dataObject(MentorDashboard.fromJson);
     });
   }
 
   /// `GET /api/MyPayroll/records`
   Future<List<MentorSalaryItem>> myPayrollRecords({int? year}) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/MyPayroll/records',
         queryParameters: year != null ? {'year': year} : null,
       );
-      final items = response.data?['data'] as List<dynamic>? ?? const [];
-      return items
-          .whereType<Map<String, dynamic>>()
-          .map(MentorSalaryItem.fromJson)
-          .toList();
+      return response.dataList(MentorSalaryItem.fromJson);
     });
   }
 
@@ -106,79 +93,70 @@ class UserRepository {
   /// months answer 404).
   Future<Payslip> myPayslip(int recordId) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/MyPayroll/records/$recordId/payslip',
       );
-      final data = response.data?['data'];
-      if (data is! Map<String, dynamic>) {
-        throw const ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
-      }
-      return Payslip.fromJson(data);
+      return response.dataObject(Payslip.fromJson, missing: _notFound);
     });
   }
 
   /// `GET /api/Student/{id}`
   Future<StudentProfileDetail> studentDetail(int studentId) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '/Student/$studentId',
+      final response = await _dio.get<JsonObject>('/Student/$studentId');
+      return response.dataObject(
+        StudentProfileDetail.fromJson,
+        missing: _notFound,
       );
-      final data = response.data?['data'];
-      if (data is! Map<String, dynamic>) {
-        throw const ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
-      }
-      return StudentProfileDetail.fromJson(data);
     });
   }
 
   /// `GET /api/Student/{id}/summary`
   Future<StudentStudySummary> studentStudySummary(int studentId) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/Student/$studentId/summary',
       );
-      final data = response.data?['data'];
-      if (data is! Map<String, dynamic>) return const StudentStudySummary();
-      return StudentStudySummary.fromJson(data);
+      return response.dataObject(
+        StudentStudySummary.fromJson,
+        orElse: StudentStudySummary.new,
+      );
     });
   }
 
   /// `GET /api/Student/{id}/payment-summary`
   Future<StudentPaymentSummary> studentPaymentSummary(int studentId) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/Student/$studentId/payment-summary',
       );
-      final data = response.data?['data'];
-      if (data is! Map<String, dynamic>) return const StudentPaymentSummary();
-      return StudentPaymentSummary.fromJson(data);
+      return response.dataObject(
+        StudentPaymentSummary.fromJson,
+        orElse: StudentPaymentSummary.new,
+      );
     });
   }
 
   /// `GET /api/Student/{id}/groups-overview`
   Future<List<StudentGroupOverviewItem>> studentGroupsOverview(int studentId) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/Student/$studentId/groups-overview',
       );
-      final data = response.data?['data'];
-      if (data is! List) return const [];
-      return data
-          .whereType<Map<String, dynamic>>()
-          .map(StudentGroupOverviewItem.fromJson)
-          .toList();
+      return response.dataList(StudentGroupOverviewItem.fromJson);
     });
   }
 
   /// `GET /api/StudentAccounts/student/{id}`
   Future<StudentWalletAccount?> studentWalletAccount(int studentId) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/StudentAccounts/student/$studentId',
       );
-      final data = response.data?['data'];
-      if (data is! Map<String, dynamic>) return null;
-      return StudentWalletAccount.fromJson(data);
+      return response.dataObject<StudentWalletAccount?>(
+        StudentWalletAccount.fromJson,
+        orElse: () => null,
+      );
     });
   }
 
@@ -189,16 +167,17 @@ class UserRepository {
     int pageSize = 20,
   }) {
     return guardApi(() async {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await _dio.get<JsonObject>(
         '/Journal/student/$studentId/comments',
         queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
       );
-      final data = response.data?['data'];
-      if (data is! List) return const [];
-      return data
-          .whereType<Map<String, dynamic>>()
-          .map(StudentJournalComment.fromJson)
-          .toList();
+      return response.dataList(StudentJournalComment.fromJson);
     });
   }
+
+  /// A payslip or a student the API did not send: as the 404 it answers for other months.
+  static const _notFound = ApiException(
+    kind: ApiErrorKind.notFound,
+    statusCode: 404,
+  );
 }
