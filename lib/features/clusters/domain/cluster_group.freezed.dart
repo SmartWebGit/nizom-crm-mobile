@@ -1,0 +1,314 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'cluster_group.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$ClusterGroup {
+
+@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get name;/// The program the group studies by.
+@JsonKey(defaultValue: '') String get clusterName;@JsonKey(defaultValue: 0) int get studentCount;/// Known even when the list comes without [subgroups].
+@JsonKey(readValue: _readSubgroupCount, defaultValue: 0) int get subgroupCount;@JsonKey(readValue: objectList) List<ClusterSubgroup> get subgroups;@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? get status;@JsonKey(fromJson: parseDate) DateTime? get startDate;@JsonKey(fromJson: parseDate) DateTime? get endDate;
+/// Create a copy of ClusterGroup
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ClusterGroupCopyWith<ClusterGroup> get copyWith => _$ClusterGroupCopyWithImpl<ClusterGroup>(this as ClusterGroup, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ClusterGroup;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClusterGroup&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.clusterName, _this.clusterName) || other.clusterName == _this.clusterName)&&(identical(other.studentCount, _this.studentCount) || other.studentCount == _this.studentCount)&&(identical(other.subgroupCount, _this.subgroupCount) || other.subgroupCount == _this.subgroupCount)&&const DeepCollectionEquality().equals(other.subgroups, _this.subgroups)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ClusterGroup;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.clusterName,_this.studentCount,_this.subgroupCount,const DeepCollectionEquality().hash(_this.subgroups),_this.status,_this.startDate,_this.endDate);
+}
+
+@override
+String toString() {
+  final _this = this as ClusterGroup;
+  return 'ClusterGroup(id: ${_this.id}, name: ${_this.name}, clusterName: ${_this.clusterName}, studentCount: ${_this.studentCount}, subgroupCount: ${_this.subgroupCount}, subgroups: ${_this.subgroups}, status: ${_this.status}, startDate: ${_this.startDate}, endDate: ${_this.endDate})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ClusterGroupCopyWith<$Res>  {
+  factory $ClusterGroupCopyWith(ClusterGroup value, $Res Function(ClusterGroup) _then) = _$ClusterGroupCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(defaultValue: '') String clusterName,@JsonKey(defaultValue: 0) int studentCount,@JsonKey(readValue: _readSubgroupCount, defaultValue: 0) int subgroupCount,@JsonKey(readValue: objectList) List<ClusterSubgroup> subgroups,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(fromJson: parseDate) DateTime? startDate,@JsonKey(fromJson: parseDate) DateTime? endDate
+});
+
+
+
+
+}
+/// @nodoc
+class _$ClusterGroupCopyWithImpl<$Res>
+    implements $ClusterGroupCopyWith<$Res> {
+  _$ClusterGroupCopyWithImpl(this._self, this._then);
+
+  final ClusterGroup _self;
+  final $Res Function(ClusterGroup) _then;
+
+/// Create a copy of ClusterGroup
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? clusterName = null,Object? studentCount = null,Object? subgroupCount = null,Object? subgroups = null,Object? status = freezed,Object? startDate = freezed,Object? endDate = freezed,}) {
+  return _then(ClusterGroup(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,clusterName: null == clusterName ? _self.clusterName : clusterName // ignore: cast_nullable_to_non_nullable
+as String,studentCount: null == studentCount ? _self.studentCount : studentCount // ignore: cast_nullable_to_non_nullable
+as int,subgroupCount: null == subgroupCount ? _self.subgroupCount : subgroupCount // ignore: cast_nullable_to_non_nullable
+as int,subgroups: null == subgroups ? _self.subgroups : subgroups // ignore: cast_nullable_to_non_nullable
+as List<ClusterSubgroup>,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as GroupStatus?,startDate: freezed == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,endDate: freezed == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ClusterGroup].
+extension ClusterGroupPatterns on ClusterGroup {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ClusterGroup value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ClusterGroup() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ClusterGroup value)  $default,){
+final _that = this;
+switch (_that) {
+case _ClusterGroup():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ClusterGroup value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ClusterGroup() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(defaultValue: '')  String clusterName, @JsonKey(defaultValue: 0)  int studentCount, @JsonKey(readValue: _readSubgroupCount, defaultValue: 0)  int subgroupCount, @JsonKey(readValue: objectList)  List<ClusterSubgroup> subgroups, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ClusterGroup() when $default != null:
+return $default(_that.id,_that.name,_that.clusterName,_that.studentCount,_that.subgroupCount,_that.subgroups,_that.status,_that.startDate,_that.endDate);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(defaultValue: '')  String clusterName, @JsonKey(defaultValue: 0)  int studentCount, @JsonKey(readValue: _readSubgroupCount, defaultValue: 0)  int subgroupCount, @JsonKey(readValue: objectList)  List<ClusterSubgroup> subgroups, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate)  $default,) {final _that = this;
+switch (_that) {
+case _ClusterGroup():
+return $default(_that.id,_that.name,_that.clusterName,_that.studentCount,_that.subgroupCount,_that.subgroups,_that.status,_that.startDate,_that.endDate);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(defaultValue: '')  String clusterName, @JsonKey(defaultValue: 0)  int studentCount, @JsonKey(readValue: _readSubgroupCount, defaultValue: 0)  int subgroupCount, @JsonKey(readValue: objectList)  List<ClusterSubgroup> subgroups, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate)?  $default,) {final _that = this;
+switch (_that) {
+case _ClusterGroup() when $default != null:
+return $default(_that.id,_that.name,_that.clusterName,_that.studentCount,_that.subgroupCount,_that.subgroups,_that.status,_that.startDate,_that.endDate);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable(createToJson: false)
+
+class _ClusterGroup extends ClusterGroup {
+  const _ClusterGroup({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.name, @JsonKey(defaultValue: '') required this.clusterName, @JsonKey(defaultValue: 0) required this.studentCount, @JsonKey(readValue: _readSubgroupCount, defaultValue: 0) required this.subgroupCount, @JsonKey(readValue: objectList)  List<ClusterSubgroup> subgroups = const [], @JsonKey(fromJson: GroupStatus.fromValue) this.status, @JsonKey(fromJson: parseDate) this.startDate, @JsonKey(fromJson: parseDate) this.endDate}): _subgroups = subgroups,super._();
+  factory _ClusterGroup.fromJson(Map<String, dynamic> json) => _$ClusterGroupFromJson(json);
+
+@override@JsonKey(defaultValue: 0) final  int id;
+@override@JsonKey(defaultValue: '') final  String name;
+/// The program the group studies by.
+@override@JsonKey(defaultValue: '') final  String clusterName;
+@override@JsonKey(defaultValue: 0) final  int studentCount;
+/// Known even when the list comes without [subgroups].
+@override@JsonKey(readValue: _readSubgroupCount, defaultValue: 0) final  int subgroupCount;
+ final  List<ClusterSubgroup> _subgroups;
+@override@JsonKey(readValue: objectList) List<ClusterSubgroup> get subgroups {
+  if (_subgroups is EqualUnmodifiableListView) return _subgroups;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_subgroups);
+}
+
+@override@JsonKey(fromJson: GroupStatus.fromValue) final  GroupStatus? status;
+@override@JsonKey(fromJson: parseDate) final  DateTime? startDate;
+@override@JsonKey(fromJson: parseDate) final  DateTime? endDate;
+
+/// Create a copy of ClusterGroup
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ClusterGroupCopyWith<_ClusterGroup> get copyWith => __$ClusterGroupCopyWithImpl<_ClusterGroup>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClusterGroup&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.clusterName, clusterName) || other.clusterName == clusterName)&&(identical(other.studentCount, studentCount) || other.studentCount == studentCount)&&(identical(other.subgroupCount, subgroupCount) || other.subgroupCount == subgroupCount)&&const DeepCollectionEquality().equals(other.subgroups, _subgroups)&&(identical(other.status, status) || other.status == status)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,clusterName,studentCount,subgroupCount,const DeepCollectionEquality().hash(_subgroups),status,startDate,endDate);
+}
+
+@override
+String toString() {
+    return 'ClusterGroup(id: $id, name: $name, clusterName: $clusterName, studentCount: $studentCount, subgroupCount: $subgroupCount, subgroups: $subgroups, status: $status, startDate: $startDate, endDate: $endDate)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ClusterGroupCopyWith<$Res> implements $ClusterGroupCopyWith<$Res> {
+  factory _$ClusterGroupCopyWith(_ClusterGroup value, $Res Function(_ClusterGroup) _then) = __$ClusterGroupCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(defaultValue: '') String clusterName,@JsonKey(defaultValue: 0) int studentCount,@JsonKey(readValue: _readSubgroupCount, defaultValue: 0) int subgroupCount,@JsonKey(readValue: objectList) List<ClusterSubgroup> subgroups,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(fromJson: parseDate) DateTime? startDate,@JsonKey(fromJson: parseDate) DateTime? endDate
+});
+
+
+
+
+}
+/// @nodoc
+class __$ClusterGroupCopyWithImpl<$Res>
+    implements _$ClusterGroupCopyWith<$Res> {
+  __$ClusterGroupCopyWithImpl(this._self, this._then);
+
+  final _ClusterGroup _self;
+  final $Res Function(_ClusterGroup) _then;
+
+/// Create a copy of ClusterGroup
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? clusterName = null,Object? studentCount = null,Object? subgroupCount = null,Object? subgroups = null,Object? status = freezed,Object? startDate = freezed,Object? endDate = freezed,}) {
+  return _then(_ClusterGroup(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,clusterName: null == clusterName ? _self.clusterName : clusterName // ignore: cast_nullable_to_non_nullable
+as String,studentCount: null == studentCount ? _self.studentCount : studentCount // ignore: cast_nullable_to_non_nullable
+as int,subgroupCount: null == subgroupCount ? _self.subgroupCount : subgroupCount // ignore: cast_nullable_to_non_nullable
+as int,subgroups: null == subgroups ? _self._subgroups : subgroups // ignore: cast_nullable_to_non_nullable
+as List<ClusterSubgroup>,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as GroupStatus?,startDate: freezed == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,endDate: freezed == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+// dart format on

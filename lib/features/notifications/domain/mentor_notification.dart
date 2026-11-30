@@ -1,4 +1,9 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+
+part 'mentor_notification.freezed.dart';
+part 'mentor_notification.g.dart';
 
 /// Why the mentor got a notification (`mentor-notifications.md`, "Значения `type`"). Unknown types
 /// draw as a plain notice, never as a raw string.
@@ -22,41 +27,26 @@ enum MentorNotificationType {
 
 /// One notification of `GET /api/MyNotifications`. The ids stay in the model for actions (mark
 /// read, open the group) and are never shown.
-class MentorNotification {
-  const MentorNotification({
-    required this.id,
-    required this.type,
-    required this.title,
-    required this.message,
-    required this.isRead,
-    this.centerName,
-    this.targetGroupId,
-    this.createdAt,
-  });
+@Freezed(toJson: false)
+abstract class MentorNotification with _$MentorNotification {
+  const factory MentorNotification({
+    @JsonKey(defaultValue: 0) required int id,
+    @JsonKey(fromJson: MentorNotificationType.parse)
+    required MentorNotificationType type,
+    @JsonKey(fromJson: trimmedString) required String title,
+    @JsonKey(fromJson: trimmedString) required String message,
+    @JsonKey(defaultValue: false) required bool isRead,
+    @JsonKey(fromJson: nonEmptyString) String? centerName,
+    int? targetGroupId,
 
-  factory MentorNotification.fromJson(Map<String, dynamic> json) {
-    return MentorNotification(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      type: MentorNotificationType.parse(json['type']),
-      title: (json['title'] as String?)?.trim() ?? '',
-      message: (json['message'] as String?)?.trim() ?? '',
-      isRead: json['isRead'] == true,
-      centerName: (json['centerName'] as String?)?.trim(),
-      targetGroupId: (json['targetGroupId'] as num?)?.toInt(),
-      createdAt: parseDate(json['createdAt']),
-    );
-  }
+    /// Dushanbe wall clock.
+    @JsonKey(fromJson: parseDate) DateTime? createdAt,
+  }) = _MentorNotification;
 
-  final int id;
-  final MentorNotificationType type;
-  final String title;
-  final String message;
-  final bool isRead;
-  final String? centerName;
-  final int? targetGroupId;
+  const MentorNotification._();
 
-  /// Dushanbe wall clock.
-  final DateTime? createdAt;
+  factory MentorNotification.fromJson(Map<String, dynamic> json) =>
+      _$MentorNotificationFromJson(json);
 
   /// Only "came in" and "moved between your groups" lead somewhere: the target group.
   int? get groupToOpen => switch (type) {
@@ -65,14 +55,5 @@ class MentorNotification {
     _ => null,
   };
 
-  MentorNotification read() => MentorNotification(
-    id: id,
-    type: type,
-    title: title,
-    message: message,
-    isRead: true,
-    centerName: centerName,
-    targetGroupId: targetGroupId,
-    createdAt: createdAt,
-  );
+  MentorNotification read() => copyWith(isRead: true);
 }
