@@ -1,107 +1,61 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+
+part 'payslip.freezed.dart';
+part 'payslip.g.dart';
 
 /// One line of a payslip (`payroll-payslip.md` §2.3): what, how it was counted, why, the sum.
-class PayslipLine {
-  const PayslipLine({
-    required this.title,
-    required this.amount,
-    this.details,
-    this.note,
-  });
+@Freezed(toJson: false)
+abstract class PayslipLine with _$PayslipLine {
+  const factory PayslipLine({
+    @JsonKey(fromJson: trimmedString) required String title,
+    @JsonKey(defaultValue: 0) required num amount,
 
-  factory PayslipLine.fromJson(Map<String, dynamic> json) => PayslipLine(
-    title: (json['title'] as String?)?.trim() ?? '',
-    amount: (json['amount'] as num?) ?? 0,
-    details: _text(json['details']),
-    note: _text(json['note']),
-  );
+    /// "20% от 2000".
+    @JsonKey(fromJson: nonEmptyString) String? details,
 
-  final String title;
-  final num amount;
+    /// The reason or a correction ("исправлено (посчитано 400): …").
+    @JsonKey(fromJson: nonEmptyString) String? note,
+  }) = _PayslipLine;
 
-  /// "20% от 2000".
-  final String? details;
-
-  /// The reason or a correction ("исправлено (посчитано 400): …").
-  final String? note;
+  factory PayslipLine.fromJson(Map<String, dynamic> json) =>
+      _$PayslipLineFromJson(json);
 }
 
 /// The mentor's payslip for one month (`GET /api/MyPayroll/records/{id}/payslip`; only approved or
 /// paid months, others are 404). `statusDisplay` and `paymentMethodDisplay` from the backend are
 /// not localised, so the app shows the status by [status] only.
-class Payslip {
-  const Payslip({
-    required this.recordId,
-    required this.month,
-    required this.year,
-    required this.status,
-    required this.isFinal,
-    required this.accruals,
-    required this.accrualsTotal,
-    required this.deductions,
-    required this.deductionsTotal,
-    required this.netAmount,
-    this.fullName,
-    this.centerName,
-    this.approvedDate,
-    this.paidDate,
-    this.plannedWorkDays = 0,
-    this.workedDays = 0,
-  });
+@Freezed(toJson: false)
+abstract class Payslip with _$Payslip {
+  const factory Payslip({
+    @JsonKey(defaultValue: 0) required int recordId,
+    @JsonKey(defaultValue: 1) required int month,
+    @JsonKey(defaultValue: 2026) required int year,
 
-  factory Payslip.fromJson(Map<String, dynamic> json) {
-    List<PayslipLine> lines(Object? value) => [
-      if (value is List)
-        for (final item in value.whereType<Map<String, dynamic>>())
-          PayslipLine.fromJson(item),
-    ];
-    return Payslip(
-      recordId: (json['recordId'] as num?)?.toInt() ?? 0,
-      fullName: _text(json['fullName']),
-      centerName: _text(json['centerName']),
-      month: (json['month'] as num?)?.toInt() ?? 1,
-      year: (json['year'] as num?)?.toInt() ?? 2026,
-      status: PayrollStatus.fromValue(json['status']),
-      isFinal: json['isFinal'] == true,
-      approvedDate: parseDate(json['approvedDate']),
-      paidDate: parseDate(json['paidDate']),
-      plannedWorkDays: (json['plannedWorkDays'] as num?)?.toInt() ?? 0,
-      workedDays: (json['workedDays'] as num?)?.toInt() ?? 0,
-      accruals: lines(json['accruals']),
-      accrualsTotal: (json['accrualsTotal'] as num?) ?? 0,
-      deductions: lines(json['deductions']),
-      deductionsTotal: (json['deductionsTotal'] as num?) ?? 0,
-      netAmount: (json['netAmount'] as num?) ?? 0,
-    );
-  }
+    /// Only approved or paid months have a payslip (see `PayrollStatusLabel`).
+    @JsonKey(fromJson: PayrollStatus.fromValue) required PayrollStatus status,
 
-  final int recordId;
-  final String? fullName;
-  final String? centerName;
-  final int month;
-  final int year;
+    /// `false`: the sums are not final yet — the PDF says "Draft".
+    @JsonKey(defaultValue: false) required bool isFinal,
+    @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])
+    required List<PayslipLine> accruals,
+    @JsonKey(defaultValue: 0) required num accrualsTotal,
+    @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])
+    required List<PayslipLine> deductions,
+    @JsonKey(defaultValue: 0) required num deductionsTotal,
+    @JsonKey(defaultValue: 0) required num netAmount,
+    @JsonKey(fromJson: nonEmptyString) String? fullName,
+    @JsonKey(fromJson: nonEmptyString) String? centerName,
+    @JsonKey(fromJson: parseDate) DateTime? approvedDate,
+    @JsonKey(fromJson: parseDate) DateTime? paidDate,
 
-  /// 2 Approved, 3 Paid (see `PayrollStatusLabel`).
-  final PayrollStatus status;
+    /// 0: no work schedule, the timesheet line is not shown.
+    @Default(0) int plannedWorkDays,
+    @Default(0) int workedDays,
+  }) = _Payslip;
 
-  /// `false`: the sums are not final yet — the PDF says "Draft".
-  final bool isFinal;
-  final DateTime? approvedDate;
-  final DateTime? paidDate;
-
-  /// 0: no work schedule, the timesheet line is not shown.
-  final int plannedWorkDays;
-  final int workedDays;
-  final List<PayslipLine> accruals;
-  final num accrualsTotal;
-  final List<PayslipLine> deductions;
-  final num deductionsTotal;
-  final num netAmount;
-}
-
-String? _text(Object? value) {
-  if (value is! String) return null;
-  final trimmed = value.trim();
-  return trimmed.isEmpty ? null : trimmed;
+  factory Payslip.fromJson(Map<String, dynamic> json) =>
+      _$PayslipFromJson(json);
 }

@@ -1,204 +1,113 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
-class MentorDashboardStats {
-  const MentorDashboardStats({
-    required this.totalStudents,
-    required this.activeGroups,
-    required this.completedLessons,
-    this.averageRating,
-  });
+part 'mentor_dashboard.freezed.dart';
+part 'mentor_dashboard.g.dart';
 
-  factory MentorDashboardStats.fromJson(Map<String, dynamic> json) {
-    return MentorDashboardStats(
-      totalStudents: (json['totalStudents'] as num?)?.toInt() ?? 0,
-      activeGroups: (json['activeGroups'] as num?)?.toInt() ?? 0,
-      completedLessons: (json['completedLessons'] as num?)?.toInt() ?? 0,
-      averageRating: (json['averageRating'] as num?)?.toDouble(),
-    );
-  }
+@Freezed(toJson: false)
+abstract class MentorDashboardStats with _$MentorDashboardStats {
+  const factory MentorDashboardStats({
+    @Default(0) int totalStudents,
+    @Default(0) int activeGroups,
+    @Default(0) int completedLessons,
+    double? averageRating,
+  }) = _MentorDashboardStats;
 
-  final int totalStudents;
-  final int activeGroups;
-  final int completedLessons;
-  final double? averageRating;
+  factory MentorDashboardStats.fromJson(Map<String, dynamic> json) =>
+      _$MentorDashboardStatsFromJson(json);
 }
 
-class MentorDashboardGroup {
-  const MentorDashboardGroup({
-    required this.groupId,
-    required this.groupName,
-    required this.courseName,
-    required this.lessonDays,
-    required this.startTime,
-    required this.endTime,
-    required this.studentCount,
-    this.status,
-    this.classroomName,
-  });
+@Freezed(toJson: false)
+abstract class MentorDashboardGroup with _$MentorDashboardGroup {
+  const factory MentorDashboardGroup({
+    @JsonKey(defaultValue: 0) required int groupId,
+    @JsonKey(defaultValue: '') required String groupName,
+    @JsonKey(defaultValue: '') required String courseName,
+    @JsonKey(defaultValue: '') required String lessonDays,
+    @JsonKey(defaultValue: '') required String startTime,
+    @JsonKey(defaultValue: '') required String endTime,
+    @JsonKey(defaultValue: 0) required int studentCount,
+    @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,
+    @JsonKey(fromJson: nonEmptyString) String? classroomName,
+  }) = _MentorDashboardGroup;
 
-  factory MentorDashboardGroup.fromJson(Map<String, dynamic> json) {
-    return MentorDashboardGroup(
-      groupId: (json['groupId'] as num?)?.toInt() ?? 0,
-      groupName: json['groupName'] as String? ?? '',
-      courseName: json['courseName'] as String? ?? '',
-      lessonDays: json['lessonDays'] as String? ?? '',
-      startTime: json['startTime'] as String? ?? '',
-      endTime: json['endTime'] as String? ?? '',
-      studentCount: (json['studentCount'] as num?)?.toInt() ?? 0,
-      status: GroupStatus.fromValue(json['status']),
-      classroomName: _nonEmpty(json['classroomName']),
-    );
-  }
-
-  final int groupId;
-  final String groupName;
-  final String courseName;
-  final String lessonDays;
-  final String startTime;
-  final String endTime;
-  final int studentCount;
-  final GroupStatus? status;
-  final String? classroomName;
+  factory MentorDashboardGroup.fromJson(Map<String, dynamic> json) =>
+      _$MentorDashboardGroupFromJson(json);
 }
 
-class MentorDashboardLesson {
-  const MentorDashboardLesson({
-    required this.lessonId,
-    required this.groupId,
-    required this.groupName,
-    required this.presentCount,
-    required this.absentCount,
-    this.topic,
-    this.lessonDate,
-  });
+@Freezed(toJson: false)
+abstract class MentorDashboardLesson with _$MentorDashboardLesson {
+  const factory MentorDashboardLesson({
+    @JsonKey(defaultValue: 0) required int lessonId,
+    @JsonKey(defaultValue: 0) required int groupId,
+    @JsonKey(defaultValue: '') required String groupName,
+    @JsonKey(defaultValue: 0) required int presentCount,
+    @JsonKey(defaultValue: 0) required int absentCount,
+    @JsonKey(fromJson: nonEmptyString) String? topic,
+    @JsonKey(fromJson: parseDate) DateTime? lessonDate,
+  }) = _MentorDashboardLesson;
 
-  factory MentorDashboardLesson.fromJson(Map<String, dynamic> json) {
-    return MentorDashboardLesson(
-      lessonId: (json['lessonId'] as num?)?.toInt() ?? 0,
-      topic: _nonEmpty(json['topic']),
-      groupId: (json['groupId'] as num?)?.toInt() ?? 0,
-      groupName: json['groupName'] as String? ?? '',
-      lessonDate: parseDate(json['lessonDate']),
-      presentCount: (json['presentCount'] as num?)?.toInt() ?? 0,
-      absentCount: (json['absentCount'] as num?)?.toInt() ?? 0,
-    );
-  }
-
-  final int lessonId;
-  final String? topic;
-  final int groupId;
-  final String groupName;
-  final DateTime? lessonDate;
-  final int presentCount;
-  final int absentCount;
+  factory MentorDashboardLesson.fromJson(Map<String, dynamic> json) =>
+      _$MentorDashboardLessonFromJson(json);
 }
 
-class MentorSalaryItem {
-  const MentorSalaryItem({
-    required this.payrollRecordId,
-    required this.month,
-    required this.year,
-    required this.amount,
-    required this.status,
-    this.paidDate,
-    this.centerName,
-    this.summaryText,
-  });
+@Freezed(toJson: false)
+abstract class MentorSalaryItem with _$MentorSalaryItem {
+  const factory MentorSalaryItem({
+    /// `payrollRecordId`, or `id` in older responses.
+    @JsonKey(readValue: _readRecordId, defaultValue: 0)
+    required int payrollRecordId,
+    @JsonKey(defaultValue: 1) required int month,
+    @JsonKey(defaultValue: 2026) required int year,
 
-  factory MentorSalaryItem.fromJson(Map<String, dynamic> json) {
-    return MentorSalaryItem(
-      payrollRecordId:
-          (json['payrollRecordId'] as num?)?.toInt() ??
-          (json['id'] as num?)?.toInt() ??
-          0,
-      month: (json['month'] as num?)?.toInt() ?? 1,
-      year: (json['year'] as num?)?.toInt() ?? 2026,
-      amount: (json['amount'] as num?) ?? (json['netAmount'] as num?) ?? 0,
-      status: PayrollStatus.fromValue(json['status']),
-      paidDate: parseDate(json['paidDate']),
-      centerName: _nonEmpty(json['centerName']),
-      summaryText: _nonEmpty(json['summaryText']),
-    );
-  }
+    /// `amount`, or `netAmount` in older responses.
+    @JsonKey(readValue: _readAmount, defaultValue: 0) required num amount,
+    @JsonKey(fromJson: PayrollStatus.fromValue) required PayrollStatus status,
+    @JsonKey(fromJson: parseDate) DateTime? paidDate,
+    @JsonKey(fromJson: nonEmptyString) String? centerName,
+    @JsonKey(fromJson: nonEmptyString) String? summaryText,
+  }) = _MentorSalaryItem;
 
-  final int payrollRecordId;
-  final int month;
-  final int year;
-  final num amount;
-
-  final PayrollStatus status;
-  final DateTime? paidDate;
-  final String? centerName;
-  final String? summaryText;
+  factory MentorSalaryItem.fromJson(Map<String, dynamic> json) =>
+      _$MentorSalaryItemFromJson(json);
 }
 
-class MentorScheduleItem {
-  const MentorScheduleItem({
-    required this.dayOfWeek,
-    required this.startTime,
-    required this.endTime,
-    required this.groupId,
-    required this.groupName,
-    this.classroomName,
-  });
+@Freezed(toJson: false)
+abstract class MentorScheduleItem with _$MentorScheduleItem {
+  const factory MentorScheduleItem({
+    @JsonKey(defaultValue: 1) required int dayOfWeek,
+    @JsonKey(defaultValue: '') required String startTime,
+    @JsonKey(defaultValue: '') required String endTime,
+    @JsonKey(defaultValue: 0) required int groupId,
+    @JsonKey(defaultValue: '') required String groupName,
+    @JsonKey(fromJson: nonEmptyString) String? classroomName,
+  }) = _MentorScheduleItem;
 
-  factory MentorScheduleItem.fromJson(Map<String, dynamic> json) {
-    return MentorScheduleItem(
-      dayOfWeek: (json['dayOfWeek'] as num?)?.toInt() ?? 1,
-      startTime: json['startTime'] as String? ?? '',
-      endTime: json['endTime'] as String? ?? '',
-      groupId: (json['groupId'] as num?)?.toInt() ?? 0,
-      groupName: json['groupName'] as String? ?? '',
-      classroomName: _nonEmpty(json['classroomName']),
-    );
-  }
-
-  final int dayOfWeek;
-  final String startTime;
-  final String endTime;
-  final int groupId;
-  final String groupName;
-  final String? classroomName;
+  factory MentorScheduleItem.fromJson(Map<String, dynamic> json) =>
+      _$MentorScheduleItemFromJson(json);
 }
 
-class MentorActivityItem {
-  const MentorActivityItem({
-    required this.id,
-    required this.title,
-    this.type = '',
-    this.description,
-    this.createdAt,
-    this.subjectType,
-    this.subjectId,
-    this.relatedEntityType,
-    this.relatedEntityId,
-  });
+@Freezed(toJson: false)
+abstract class MentorActivityItem with _$MentorActivityItem {
+  const factory MentorActivityItem({
+    @JsonKey(defaultValue: 0) required int id,
+    @JsonKey(defaultValue: '') required String title,
+    @Default('') String type,
+    @JsonKey(fromJson: nonEmptyString) String? description,
+    @JsonKey(fromJson: parseDate) DateTime? createdAt,
+    @JsonKey(fromJson: nonEmptyString) String? subjectType,
+    int? subjectId,
+    @JsonKey(fromJson: nonEmptyString) String? relatedEntityType,
+    int? relatedEntityId,
+  }) = _MentorActivityItem;
 
-  factory MentorActivityItem.fromJson(Map<String, dynamic> json) {
-    return MentorActivityItem(
-      id: (json['id'] as num?)?.toInt() ?? 0,
-      type: json['type'] as String? ?? '',
-      title: json['title'] as String? ?? '',
-      description: _nonEmpty(json['description']),
-      createdAt: parseDate(json['createdAt']),
-      subjectType: _nonEmpty(json['subjectType']),
-      subjectId: (json['subjectId'] as num?)?.toInt(),
-      relatedEntityType: _nonEmpty(json['relatedEntityType']),
-      relatedEntityId: (json['relatedEntityId'] as num?)?.toInt(),
-    );
-  }
+  const MentorActivityItem._();
 
-  final int id;
-  final String type;
-  final String title;
-  final String? description;
-  final DateTime? createdAt;
-  final String? subjectType;
-  final int? subjectId;
-  final String? relatedEntityType;
-  final int? relatedEntityId;
+  factory MentorActivityItem.fromJson(Map<String, dynamic> json) =>
+      _$MentorActivityItemFromJson(json);
 
   /// Money events (`wallet_topup`, `group_charge_*`, `debt_catchup_charge`, `*_discount_*`,
   /// `zero_payment_completed`, `transaction_reversed`; `nizom-docs/api/activities.md`). They are
@@ -216,64 +125,40 @@ const _moneyTypeMarkers = <String>[
 ];
 
 /// `GET /api/Mentor/dashboard`
-class MentorDashboard {
-  const MentorDashboard({
-    this.stats = const MentorDashboardStats(
-      totalStudents: 0,
-      activeGroups: 0,
-      completedLessons: 0,
-    ),
-    this.groups = const [],
-    this.recentLessons = const [],
-    this.salaryHistory = const [],
-    this.totalPaid = 0,
-    this.weeklySchedule = const [],
-    this.recentActivities = const [],
-  });
+@Freezed(toJson: false)
+abstract class MentorDashboard with _$MentorDashboard {
+  const factory MentorDashboard({
+    @JsonKey(readValue: _readObject)
+    @Default(MentorDashboardStats())
+    MentorDashboardStats stats,
+    @JsonKey(readValue: objectList)
+    @Default([])
+    List<MentorDashboardGroup> groups,
+    @JsonKey(readValue: objectList)
+    @Default([])
+    List<MentorDashboardLesson> recentLessons,
+    @JsonKey(readValue: objectList)
+    @Default([])
+    List<MentorSalaryItem> salaryHistory,
+    @Default(0) num totalPaid,
+    @JsonKey(readValue: objectList)
+    @Default([])
+    List<MentorScheduleItem> weeklySchedule,
+    @JsonKey(readValue: objectList)
+    @Default([])
+    List<MentorActivityItem> recentActivities,
+  }) = _MentorDashboard;
 
-  factory MentorDashboard.fromJson(Map<String, dynamic> json) {
-    final statsJson = json['stats'] as Map<String, dynamic>? ?? const {};
-    return MentorDashboard(
-      stats: MentorDashboardStats.fromJson(statsJson),
-      groups: _parseList(json['groups'], MentorDashboardGroup.fromJson),
-      recentLessons: _parseList(
-        json['recentLessons'],
-        MentorDashboardLesson.fromJson,
-      ),
-      salaryHistory: _parseList(
-        json['salaryHistory'],
-        MentorSalaryItem.fromJson,
-      ),
-      totalPaid: (json['totalPaid'] as num?) ?? 0,
-      weeklySchedule: _parseList(
-        json['weeklySchedule'],
-        MentorScheduleItem.fromJson,
-      ),
-      recentActivities: _parseList(
-        json['recentActivities'],
-        MentorActivityItem.fromJson,
-      ),
-    );
-  }
-
-  final MentorDashboardStats stats;
-  final List<MentorDashboardGroup> groups;
-  final List<MentorDashboardLesson> recentLessons;
-  final List<MentorSalaryItem> salaryHistory;
-  final num totalPaid;
-  final List<MentorScheduleItem> weeklySchedule;
-  final List<MentorActivityItem> recentActivities;
+  factory MentorDashboard.fromJson(Map<String, dynamic> json) =>
+      _$MentorDashboardFromJson(json);
 }
 
-List<T> _parseList<T>(
-  Object? raw,
-  T Function(Map<String, dynamic> json) parser,
-) {
-  if (raw is! List) return const [];
-  return raw.whereType<Map<String, dynamic>>().map(parser).toList();
-}
+Object? _readRecordId(Map<dynamic, dynamic> json, String key) =>
+    json['payrollRecordId'] ?? json['id'];
 
-String? _nonEmpty(Object? value) {
-  if (value is! String) return null;
-  return value.trim().isEmpty ? null : value.trim();
-}
+Object? _readAmount(Map<dynamic, dynamic> json, String key) =>
+    json['amount'] ?? json['netAmount'];
+
+/// The object at `json[key]`; `null` (the default) when it is missing or not an object.
+Object? _readObject(Map<dynamic, dynamic> json, String key) =>
+    jsonObject(json[key]);

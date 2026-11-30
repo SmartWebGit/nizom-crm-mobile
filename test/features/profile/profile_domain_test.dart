@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 
 void main() {
@@ -63,6 +65,55 @@ void main() {
       ]) {
         expect(isMoney(type), isFalse, reason: type);
       }
+    });
+  });
+
+  group('MentorDashboard.fromJson', () {
+    test('missing or broken parts fall back to empty values', () {
+      final dashboard = MentorDashboard.fromJson({
+        'stats': 'oops',
+        'groups': [
+          'junk',
+          {'groupId': 7, 'groupName': 'A1', 'classroomName': '  '},
+        ],
+        'salaryHistory': null,
+      });
+      expect(dashboard.stats, const MentorDashboardStats());
+      expect(dashboard.groups.single.groupId, 7);
+      expect(dashboard.groups.single.classroomName, isNull);
+      expect(dashboard.salaryHistory, isEmpty);
+      expect(dashboard.totalPaid, 0);
+    });
+
+    test('a salary row reads the older id and netAmount keys too', () {
+      final item = MentorSalaryItem.fromJson({
+        'id': 12,
+        'netAmount': 1500,
+        'month': 3,
+        'year': 2026,
+        'status': 3,
+      });
+      expect(item.payrollRecordId, 12);
+      expect(item.amount, 1500);
+      expect(item.status, PayrollStatus.paid);
+    });
+  });
+
+  group('Payslip.fromJson', () {
+    test('lines are trimmed, blank notes are dropped, junk lines skipped', () {
+      final payslip = Payslip.fromJson({
+        'recordId': 4,
+        'status': 2,
+        'accruals': [
+          {'title': ' Ставка ', 'amount': 2000, 'note': ' '},
+          42,
+        ],
+      });
+      expect(payslip.accruals.single.title, 'Ставка');
+      expect(payslip.accruals.single.note, isNull);
+      expect(payslip.deductions, isEmpty);
+      expect(payslip.isFinal, isFalse);
+      expect(payslip.status, PayrollStatus.approved);
     });
   });
 }
