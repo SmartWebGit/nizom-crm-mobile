@@ -176,7 +176,7 @@ lib/
 | Карточка списка | `widgets/group_card.dart` |
 | Фильтры (поиск, чипы) | `groups_filters_bar.dart`, `SearchField`, `FilterOptionChip` |
 | Экран деталей | `group_detail_screen.dart` |
-| Маршрут и права | `lib/core/router/app_router.dart`, `lib/core/permissions/permissions.dart`, `lib/core/navigation/app_modules.dart` |
+| Маршрут и права | `lib/core/router/app_router.dart`, `lib/core/permissions/permissions.dart`, `lib/core/permissions/route_roles.dart` (генерируется), `lib/core/navigation/app_modules.dart`; тест `test/core/router/route_roles_coverage_test.dart` требует решение по каждому маршруту |
 | Тесты | `test/features/groups/`, `test/shared/paged_notifier_test.dart` |
 
 ### Структура нового модуля
