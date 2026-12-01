@@ -65,7 +65,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
       groupId: groupId,
       lessonId: lessonId,
       body: body,
-      queuedAt: DateTime.now(),
+      queuedAt: DateTime.now(), // design-ok: метка записи в очереди, на экране не показывается
     );
     final index = state.indexWhere((item) => item.lessonId == lessonId);
     final next = [...state];

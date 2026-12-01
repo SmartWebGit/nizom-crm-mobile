@@ -105,13 +105,14 @@ class _AppToastHostState extends State<AppToastHost>
 
   void _onPointerDown(PointerDownEvent event) {
     _lastTap = event.position;
-    _lastTapAt = DateTime.now();
+    _lastTapAt = DateTime.now(); // design-ok: таймер двойного нажатия, не дата
   }
 
   void _show(String message, AppTone kind) {
+    final now = DateTime.now(); // design-ok: таймер двойного нажатия, не дата
     final fresh =
         _lastTapAt != null &&
-        DateTime.now().difference(_lastTapAt!) < AppMotion.toastTapFresh;
+        now.difference(_lastTapAt!) < AppMotion.toastTapFresh;
     _hold?.cancel();
     setState(() {
       _toast = _Toast(
