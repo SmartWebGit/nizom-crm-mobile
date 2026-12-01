@@ -6,7 +6,6 @@ alpha-in-feature lib/features/profile/presentation/widgets/payslip_hero_card.dar
 alpha-in-feature lib/features/profile/presentation/widgets/profile_hero_card.dart 2
 alpha-in-feature lib/features/profile/presentation/widgets/student_wallet_card.dart 3
 date-tryparse lib/features/journal/domain/queued_lesson.dart 1
-file-length lib/features/journal/presentation/widgets/journal_entry_sheet.dart 1
 file-length lib/features/journal/presentation/widgets/journal_lesson_sheet.dart 1
 file-length lib/features/profile/presentation/widgets/student_self_profile_section.dart 1
 file-length lib/shared/widgets/app_button.dart 1
