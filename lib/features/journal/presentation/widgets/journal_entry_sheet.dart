@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
-import 'package:nizom_crm_mobile/core/enums/comment_category_label.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_entry_change.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_audit_line.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_bonus_row.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_actions.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_comment.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_grade.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_header.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grade_header.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grade_keys.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
-import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 /// Sends what the sheet changed. Throws `ApiException` to keep the sheet open with the reason.
@@ -139,8 +131,6 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   bool _saving = false;
   String? _error;
 
-  static const List<int> _quickScores = [100, 90, 80];
-
   LessonType get _type =>
       widget.maxGrade > 10 ? LessonType.exam : LessonType.regular;
 
@@ -151,24 +141,6 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     _examGrade.dispose();
     _comment.dispose();
     super.dispose();
-  }
-
-  /// `null` for an empty field. A comma is accepted as the decimal separator.
-  static double? _parse(String text) =>
-      double.tryParse(text.trim().replaceAll(',', '.'));
-
-  /// A number from 0 to the top of the scale. A value that was already there (an old grade above
-  /// the current scale) is left alone: only what the person typed is checked.
-  String? _checkExam(String? value) {
-    if (!_gradeEnabled) return null;
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return null;
-    final number = _parse(text);
-    if (number != null && number == widget.grade) return null;
-    if (number == null || number < 0 || number > widget.maxGrade) {
-      return context.l10n.journalNumberRange(0, widget.maxGrade.toInt());
-    }
-    return null;
   }
 
   /// An absent student has no grade and no bonus: they are cleared, like on the web, and an old
@@ -239,123 +211,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     }
   }
 
-  Widget _header(ThemeData theme) {
-    final subtitle = widget.subtitle;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            InitialsAvatar(name: widget.studentName, id: widget.studentId),
-            const SizedBox(width: AppSpacing.s2h),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.studentName,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  Wrap(
-                    spacing: AppSpacing.s1h,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (subtitle != null)
-                        Text(
-                          subtitle,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      JournalTypeBadge(type: _type),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            AppIconButton(
-              icon: Icons.close_rounded,
-              tooltip: context.l10n.actionClose,
-              variant: AppIconButtonVariant.secondary,
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ],
-        ),
-        JournalAuditLine(audit: widget.audit),
-      ],
-    );
-  }
-
-  List<Widget> _readBody() {
-    return [
-      JournalEntryReadView(
-        attendance: widget.attendance,
-        grade: widget.grade,
-        bonusPoints: widget.bonusPoints,
-        comment: widget.comment,
-        category: widget.category,
-      ),
-      const SizedBox(height: AppSpacing.s4),
-      AppButton(
-        label: context.l10n.journalEntryClose,
-        variant: AppButtonVariant.outline,
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-    ];
-  }
-
-  Widget _gradeInput() {
-    final enabled = _gradeEnabled && !_saving;
-    final max = widget.maxGrade.toInt();
-    if (_type == LessonType.regular) {
-      return JournalGradeKeys(
-        value: _grade,
-        max: max,
-        onChanged: enabled ? (grade) => _setGrade(grade.toDouble()) : null,
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          flex: 2,
-          child: AppTextField(
-            controller: _examGrade,
-            label: '0–$max',
-            labelAbove: false,
-            enabled: enabled,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-            ],
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: _checkExam,
-            onChanged: (value) => _setGrade(_parse(value)),
-          ),
-        ),
-        for (final score in _quickScores) ...[
-          const SizedBox(width: AppSpacing.s1h),
-          Expanded(
-            child: AppButton(
-              label: '$score',
-              size: AppButtonSize.medium,
-              variant: AppButtonVariant.outline,
-              onPressed: enabled ? () => _setExam(score.toDouble()) : null,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  List<Widget> _formBody(ThemeData theme) {
-    final l10n = context.l10n;
-    final changed = !_collect().isEmpty;
-    final saves = widget.onSave != null;
-    final hasComment = _comment.text.trim().isNotEmpty;
-
+  List<Widget> _formBody() {
     return [
       if (widget.editAttendance) ...[
         StatusKeyRow(
@@ -365,14 +221,17 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
         ),
         const SizedBox(height: AppSpacing.s3),
       ],
-      JournalGradeHeader(
+      JournalEntryGrade(
         type: _type,
         attendance: _attendance,
         grade: _grade,
-        showType: false,
+        maxGrade: widget.maxGrade,
+        examController: _examGrade,
+        savedGrade: widget.grade,
+        enabled: _gradeEnabled && !_saving,
+        onChanged: _setGrade,
+        onPick: _setExam,
       ),
-      const SizedBox(height: AppSpacing.s1h),
-      _gradeInput(),
       const SizedBox(height: AppSpacing.s3),
       JournalBonusRow(
         value: (_bonus ?? 0).round(),
@@ -381,90 +240,50 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
             : null,
       ),
       const SizedBox(height: AppSpacing.s3),
-      AppTextField(
+      JournalEntryComment(
         controller: _comment,
-        label: l10n.journalCommentStudentHint,
-        labelAbove: false,
         enabled: !_saving,
-        minLines: 1,
-        maxLines: 5,
-        onChanged: (_) => setState(() => _error = null),
+        category: _category,
+        onTextChanged: (_) => setState(() => _error = null),
+        onCategoryChanged: (value) => setState(() => _category = value),
       ),
-      if (hasComment || _category != null) ...[
-        const SizedBox(height: AppSpacing.s3),
-        AppChoiceChips<CommentCategory>(
-          label: l10n.journalEntryCategory,
-          enabled: !_saving,
-          value: _category,
-          options: [
-            for (final category in CommentCategory.values)
-              AppSelectOption(value: category, label: category.label(l10n)),
-          ],
-          onChanged: (value) => setState(() => _category = value),
-        ),
-      ],
-      if (_error != null) ...[
-        const SizedBox(height: AppSpacing.s3),
-        Text(
-          _error!,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.error,
-          ),
-        ),
-      ],
       const SizedBox(height: AppSpacing.s3),
-      Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: AppButton(
-              label: l10n.cancel,
-              variant: AppButtonVariant.outline,
-              onPressed: _saving ? null : () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s2),
-          Expanded(
-            flex: 3,
-            child: AppButton(
-              label: !saves
-                  ? l10n.journalEntryDone
-                  : _saving
-                  ? l10n.journalSaving
-                  : changed
-                  ? l10n.journalEntrySave
-                  : l10n.journalNoChanges,
-              loading: _saving,
-              onPressed: _saving || (saves && !changed) ? null : _done,
-            ),
-          ),
-        ],
+      JournalEntryActions(
+        saves: widget.onSave != null,
+        saving: _saving,
+        changed: !_collect().isEmpty,
+        onDone: _done,
+        error: _error,
       ),
-      if (saves) ...[
-        const SizedBox(height: AppSpacing.s2),
-        Text(
-          l10n.journalCellSavedNote,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return AppSheetFrame(
-      header: _header(theme),
+      header: JournalEntryHeader(
+        studentName: widget.studentName,
+        studentId: widget.studentId,
+        type: _type,
+        subtitle: widget.subtitle,
+        audit: widget.audit,
+      ),
       gap: AppSpacing.s3,
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: widget.readOnly ? _readBody() : _formBody(theme),
+          children: widget.readOnly
+              ? [
+                  JournalEntryReadView(
+                    attendance: widget.attendance,
+                    grade: widget.grade,
+                    bonusPoints: widget.bonusPoints,
+                    comment: widget.comment,
+                    category: widget.category,
+                  ),
+                ]
+              : _formBody(),
         ),
       ),
     );
