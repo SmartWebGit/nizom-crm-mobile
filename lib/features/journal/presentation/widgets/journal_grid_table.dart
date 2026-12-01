@@ -19,10 +19,10 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_cell.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_header_cell.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_label_cell.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_columns.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_names.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_swipe_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
@@ -57,9 +57,6 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
 
   /// Whether there are columns to the right of what is on screen: shows "swipe ›".
   final ValueNotifier<bool> _more = ValueNotifier(false);
-
-  /// Attendance under this share is shown in red.
-  static const int _lowAttendance = 75;
 
   @override
   void initState() {
@@ -106,19 +103,6 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
       position.maxScrollExtent,
     );
     _scroll.jumpTo(target);
-  }
-
-  Widget _row(BuildContext context, double height, Widget child) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
-      ),
-      child: SizedBox(height: height, child: child),
-    );
   }
 
   /// "Mon, 10 Nov": which lesson a sheet is about.
@@ -202,13 +186,11 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = context.appColors;
     final grid = widget.grid;
     final nav = ref.read(journalNavProvider(widget.groupId).notifier);
     final layer = ref.watch(journalMonthLayerProvider(widget.groupId));
-    final grades = layer == JournalRowMode.grades;
     // A bigger system text makes the rows taller instead of cutting the words.
     final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
     final headerHeight = JournalGridMetrics.headerHeight * scale;
@@ -231,87 +213,6 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
         ? colors.tinted(colors.exam.foreground)
         : null;
 
-    final names = Column(
-      children: [
-        _row(
-          context,
-          headerHeight,
-          JournalGridLabelCell(
-            text: l10n.journalColStudent,
-            width: JournalGridMetrics.nameWidth,
-            kind: JournalGridLabelKind.caption,
-          ),
-        ),
-        for (final student in grid.students)
-          _row(
-            context,
-            rowHeight,
-            JournalGridLabelCell(
-              text: student.name,
-              studentId: student.studentId,
-              width: JournalGridMetrics.nameWidth,
-              kind: JournalGridLabelKind.name,
-            ),
-          ),
-      ],
-    );
-
-    final columns = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _row(
-          context,
-          headerHeight,
-          Row(
-            children: [
-              for (final lesson in grid.lessons)
-                JournalGridHeaderCell(
-                  key: ValueKey(lesson.id),
-                  lesson: lesson,
-                  onTap: () => nav.openLesson(lesson.id),
-                ),
-              JournalGridLabelCell(
-                text: grades ? l10n.journalColSum : l10n.journalColAttendance,
-                width: JournalGridMetrics.totalWidth,
-                kind: JournalGridLabelKind.caption,
-              ),
-            ],
-          ),
-        ),
-        for (final student in grid.students)
-          _row(
-            context,
-            rowHeight,
-            Row(
-              children: [
-                for (final lesson in grid.lessons)
-                  JournalGridCell(
-                    key: ValueKey((student.studentId, lesson.id)),
-                    cell: student.cells[lesson.id],
-                    layer: layer,
-                    future: lesson.isInFuture,
-                    wide: lesson.type == LessonType.exam,
-                    tint: tintOf(lesson),
-                    semanticLabel: _cellLabel(
-                      context,
-                      student,
-                      lesson,
-                      student.cells[lesson.id],
-                    ),
-                    onTap: _tapOf(
-                      student,
-                      lesson,
-                      student.cells[lesson.id],
-                      editable: editable[lesson.id] ?? false,
-                    ),
-                  ),
-                _total(student, grades: grades),
-              ],
-            ),
-          ),
-      ],
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -330,49 +231,39 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
                     ),
                   ),
                 ),
-                child: names,
+                child: JournalGridNames(
+                  students: grid.students,
+                  headerHeight: headerHeight,
+                  rowHeight: rowHeight,
+                ),
               ),
               Expanded(
                 child: SingleChildScrollView(
                   controller: _scroll,
                   scrollDirection: Axis.horizontal,
-                  child: columns,
+                  child: JournalGridColumns(
+                    grid: grid,
+                    layer: layer,
+                    headerHeight: headerHeight,
+                    rowHeight: rowHeight,
+                    tintOf: tintOf,
+                    labelOf: (student, lesson, cell) =>
+                        _cellLabel(context, student, lesson, cell),
+                    tapOf: (student, lesson, cell) => _tapOf(
+                      student,
+                      lesson,
+                      cell,
+                      editable: editable[lesson.id] ?? false,
+                    ),
+                    onOpenLesson: nav.openLesson,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: _more,
-          builder: (context, more, _) => !more
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.s1),
-                  child: Text(
-                    '${l10n.journalSwipeHint} ›',
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-        ),
+        JournalGridSwipeHint(more: _more),
       ],
-    );
-  }
-
-  /// The last column: the points of the month, or the attendance (red under 75 %).
-  Widget _total(JournalGridStudent student, {required bool grades}) {
-    final percent = student.attendancePercent;
-    return JournalGridLabelCell(
-      text: grades
-          ? formatScore(student.totalPoints)
-          : percent == null
-          ? '—'
-          : '$percent%',
-      width: JournalGridMetrics.totalWidth,
-      kind: JournalGridLabelKind.total,
-      alert: !grades && percent != null && percent < _lowAttendance,
     );
   }
 }
