@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/permissions/mobile_route_roles.dart';
 import 'package:nizom_crm_mobile/core/permissions/route_roles.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 
@@ -37,52 +38,63 @@ const openOnPurpose = <String, String>{
   '/ui-kit': 'registered in debug builds only',
 };
 
-/// Known gaps: open to every signed-in role, but they should not be. The screen does not check the role
-/// and the rule is not in routeRoles yet (routeRoles is generated from the web, so the rule has to be added
-/// to the web first). This list may only shrink: a fixed route must leave it.
-const knownUngated = <String, String>{
-  '/profile/cabinet':
-      'the student cabinet: no role check in StudentCabinetScreen',
-  '/profile/schedule':
-      'the mentor schedule: no role check in MentorScheduleScreen',
-};
-
 void main() {
-  test('every registered route is gated in routeRoles or open on purpose; the known gaps only shrink', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final paths = _registeredPaths(
-      container.read(routerProvider).configuration.routes,
-    );
+  final container = ProviderContainer();
+  tearDownAll(container.dispose);
+  final paths = _registeredPaths(
+    container.read(routerProvider).configuration.routes,
+  );
+
+  bool gated(String path) =>
+      routeRoles.containsKey(path) || mobileRouteRoles.containsKey(path);
+
+  test('the walk finds the routes', () {
     expect(
       paths,
       isNotEmpty,
       reason: 'the walk found no routes: the test itself is broken',
     );
+  });
 
-    final decided = {...openOnPurpose.keys, ...knownUngated.keys};
+  test('every registered route is gated or open on purpose', () {
     final undecided =
         paths
-            .where(
-              (path) =>
-                  !routeRoles.containsKey(path) && !decided.contains(path),
-            )
+            .where((path) => !gated(path) && !openOnPurpose.containsKey(path))
             .toList()
           ..sort();
     expect(
       undecided,
       isEmpty,
-      reason: 'a new route: add it to routeRoles (sync_permissions.py from the web) or to openOnPurpose here',
+      reason:
+          'a new route: add it to routeRoles (from the web), mobileRouteRoles (mobile only) '
+          'or openOnPurpose here',
     );
+  });
 
+  test('the open list holds only open, registered routes', () {
     final stale = [
-      for (final path in decided)
-        if (routeRoles.containsKey(path) || !paths.contains(path)) path,
+      for (final path in openOnPurpose.keys)
+        if (gated(path) || !paths.contains(path)) path,
     ]..sort();
     expect(
       stale,
       isEmpty,
-      reason: 'these are gated now or no longer registered: remove them from openOnPurpose / knownUngated',
+      reason: 'gated now or gone from the router: remove from openOnPurpose',
     );
   });
+
+  test(
+    'a mobile-only rule is for a registered route the web has no rule for',
+    () {
+      final wrong = [
+        for (final path in mobileRouteRoles.keys)
+          if (routeRoles.containsKey(path) || !paths.contains(path)) path,
+      ]..sort();
+      expect(
+        wrong,
+        isEmpty,
+        reason: 'the web has a rule now, or the route is gone: remove it from mobileRouteRoles',
+      );
+    },
+  );
 }

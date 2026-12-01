@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/mobile_route_roles.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/permissions/route_roles.dart';
 
@@ -121,6 +122,9 @@ bool _matchesPattern(List<String> patternSegments, List<String> pathSegments) {
 int _literalSegmentCount(List<String> patternSegments) =>
     patternSegments.where((s) => !s.startsWith(':')).length;
 
+/// The rules of every route: the web's (generated) win over the mobile-only ones for the same path.
+final Map<String, Set<Role>> _routeRules = {...mobileRouteRoles, ...routeRoles};
+
 /// Whether [role] may open [path]. Matches segment-by-segment with `:param` support;
 /// the most specific matching route pattern wins, like `canAccess` on the web.
 bool canAccessPath(Role role, String path) {
@@ -128,7 +132,7 @@ bool canAccessPath(Role role, String path) {
   String? bestPattern;
   var bestLiteralCount = -1;
 
-  for (final pattern in routeRoles.keys) {
+  for (final pattern in _routeRules.keys) {
     final patternSegments = _splitPath(pattern);
     if (!_matchesPattern(patternSegments, pathSegments)) continue;
 
@@ -145,5 +149,5 @@ bool canAccessPath(Role role, String path) {
   }
 
   if (bestPattern == null) return true;
-  return routeRoles[bestPattern]!.contains(role);
+  return _routeRules[bestPattern]!.contains(role);
 }

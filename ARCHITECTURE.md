@@ -153,7 +153,8 @@ lib/
 - `lib/core/permissions/app_action.dart` генерируется из `nizom-frontend/app/config/actions.ts`: `python tool/sync_permissions.py ../nizom-frontend`. Руками не править.
 - Enum называется `AppAction` (во Flutter уже есть виджет `Action`).
 - Маршруты с ограничением ролей: `routeRoles` в `route_roles.dart` (зеркало `ROUTE_PERMISSIONS` веба). Файл генерирует тот же скрипт, руками не править; `permissions.dart` только читает его.
-- Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles`, если защищён).
+- Маршруты, которых нет на вебе (расписание ментора, кабинет студента): `mobileRouteRoles` в `mobile_route_roles.dart`, пишется руками. Если веб получил правило для того же пути, его правило важнее, а строку отсюда убирают (это проверяет `test/core/router/route_roles_coverage_test.dart`).
+- Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles` или `mobileRouteRoles`, если защищён).
 
 ## Эталонный модуль и общие кирпичи
 
