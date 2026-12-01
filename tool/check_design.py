@@ -6,6 +6,10 @@
 
 Exit code 1 when something is found. Allowed places for raw values: lib/core/theme/, tests, the
 generated l10n files. Add `// design-ok: <reason>` at the end of a line to allow one exception.
+
+Counted rules (COUNT_RULES) may already have hits. They are listed in tool/check_design_baseline.txt
+with their current number per file. That list only shrinks: more hits than listed fail, and fewer
+hits than listed fail too, so the list is lowered in the same change that fixes a hit.
 """
 import re
 import subprocess
@@ -94,6 +98,99 @@ SKIP_DIRS = ('lib/core/theme/', 'lib/l10n/')
 SKIP_SUFFIXES = ('.g.dart', '.freezed.dart')
 
 
+# Counted rules: a rule may have hits that are not fixed yet. The number per file may not grow, and
+# the baseline file records it. Hits are checked line by line (comments and `design-ok` lines are
+# skipped) or per file (length, several widgets).
+BASELINE = ROOT / 'tool' / 'check_design_baseline.txt'
+MAX_FILE_LINES = 300
+WIDGET_CLASS = re.compile(r'^class\s+\w+\s+extends\s+\w*Widget\b')
+DATE_SOURCE = 'lib/core/utils/date.dart'
+
+
+def code_lines(lines):
+    """(number, code) for every line that is checked: comments are cut, `design-ok` lines are left out."""
+    for number, line in enumerate(lines, 1):
+        if 'design-ok' in line:
+            continue
+        yield number, (line if 'http' in line else re.sub(r'//.*$', '', line))
+
+
+def regex_hits(regex):
+    def find(_rel, lines):
+        return [(n, code.strip()) for n, code in code_lines(lines) if regex.search(code)]
+    return find
+
+
+def file_too_long(_rel, lines):
+    if len(lines) <= MAX_FILE_LINES:
+        return []
+    return [(1, f'{len(lines)} строк')]
+
+
+def extra_widgets(_rel, lines):
+    """Every widget class after the first one in the file."""
+    widgets = [(n, code.strip()) for n, code in code_lines(lines) if WIDGET_CLASS.match(code)]
+    return widgets[1:]
+
+
+def in_features_or_shared(rel):
+    return rel.startswith(('lib/features/', 'lib/shared/'))
+
+
+# (name, applies to rel path, find(rel, lines) -> [(line, text)], message)
+COUNT_RULES = [
+    ('date-now', in_features_or_shared, regex_hits(re.compile(r'\bDateTime\.now\(\)')),
+     'DateTime.now() on a screen or in a shared widget: dates are Dushanbe time, use dushanbeNow() '
+     '(a timer or a stored timestamp: `// design-ok: reason`)'),
+    ('date-tryparse', lambda rel: rel != DATE_SOURCE, regex_hits(re.compile(r'\bDateTime\.tryParse\(')),
+     'DateTime.tryParse: use parseDate from core/utils/date.dart (the backend sends several formats)'),
+    ('alpha-in-feature', lambda rel: rel.startswith('lib/features/'),
+     regex_hits(re.compile(r'\.withValues\(\s*alpha:')),
+     'withValues(alpha:) in a feature: take a colour from context.appColors (soft(tone), tile(state))'),
+    ('file-length', lambda rel: True, file_too_long,
+     f'the file is longer than {MAX_FILE_LINES} lines: split it by responsibility'),
+    ('one-widget-per-file', in_features_or_shared, extra_widgets,
+     'a second widget in the file: move it to its own file (presentation/widgets/)'),
+]
+
+
+def load_baseline():
+    """{(rule, rel path): allowed count}. Lines: `rule path count`; `#` starts a comment."""
+    allowed = {}
+    if not BASELINE.exists():
+        return allowed
+    for raw in BASELINE.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#'):
+            continue
+        rule, rel, count = line.split()
+        allowed[(rule, rel)] = int(count)
+    return allowed
+
+
+def compare_counts(counts, allowed, scanned, exists):
+    """Messages for the counted rules. `counts` maps (rule, rel) to (hits, message), `scanned` is the
+    set of rel paths checked in this run, `exists(rel)` tells whether a file is still there."""
+    messages = []
+    for key in sorted(set(counts) | set(allowed)):
+        name, rel = key
+        hits, message = counts.get(key, ([], None))
+        limit = allowed.get(key, 0)
+        if key not in counts:
+            if limit and (rel in scanned or not exists(rel)):
+                reason = 'the rule no longer applies' if exists(rel) else 'the file is gone'
+                messages.append(f'{rel}: [{name}] {reason}, remove its line from the baseline')
+            continue
+        elif len(hits) > limit:
+            for number, text in hits:
+                messages.append(f'{rel}:{number}: [{name}] {message}')
+            messages.append(f'{rel}: [{name}] {len(hits)} found, {limit} in the baseline: fix the new ones')
+        elif len(hits) < limit:
+            messages.append(f'{rel}: [{name}] {len(hits)} found, {limit} in the baseline: '
+                            f'lower the number in tool/check_design_baseline.txt to {len(hits)}')
+    return messages
+
+
 def changed_files():
     try:
         base = subprocess.run(['git', 'merge-base', 'HEAD', 'origin/main'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
@@ -118,9 +215,18 @@ def targets(use_all):
 
 def main():
     problems = 0
-    for f in targets('--all' in sys.argv):
+    use_all = '--all' in sys.argv
+    counts = {}
+    scanned = set()
+    for f in targets(use_all):
         rel = f.relative_to(ROOT).as_posix()
-        for number, line in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+        scanned.add(rel)
+        text = f.read_text(encoding='utf-8')
+        lines = text.splitlines()
+        for name, applies, find, message in COUNT_RULES:
+            if applies(rel):
+                counts[(name, rel)] = (find(rel, lines), message)
+        for number, line in enumerate(lines, 1):
             if 'design-ok' in line:
                 continue
             # Strip a trailing comment, but leave lines with a URL alone (`//` inside a string).
@@ -138,6 +244,10 @@ def main():
                 if regex.search(code):
                     print(f'{rel}:{number}: [{name}] {message}')
                     problems += 1
+    messages = compare_counts(counts, load_baseline(), scanned, lambda rel: (ROOT / rel).exists())
+    for message in messages:
+        print(message)
+    problems += len(messages)
     if problems:
         print(f'\n{problems} design problem(s). Rules: DESIGN.md. One-off exception: `// design-ok: reason`.')
         return 1

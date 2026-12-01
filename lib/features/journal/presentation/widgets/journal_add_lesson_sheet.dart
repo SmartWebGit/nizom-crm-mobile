@@ -56,7 +56,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
   final _topic = TextEditingController();
   final _reason = TextEditingController();
 
-  DateTime _date = parseDate(dushanbeToday()) ?? DateTime.now();
+  DateTime _date = parseDate(dushanbeToday()) ?? dushanbeNow();
   TimeOfDay? _start;
   TimeOfDay? _end;
   LessonType _type = LessonType.regular;
