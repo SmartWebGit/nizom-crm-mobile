@@ -73,6 +73,18 @@ void main() {
   });
 
   group('canAccessPath() route permissions per role', () {
+    test('mobile-only routes: schedule for mentors, cabinet for students', () {
+      expect(canAccessPath(Role.mentor, '/profile/schedule'), isTrue);
+      expect(canAccessPath(Role.student, '/profile/schedule'), isFalse);
+      expect(canAccessPath(Role.admin, '/profile/schedule'), isFalse);
+      expect(canAccessPath(Role.student, '/profile/cabinet'), isTrue);
+      expect(canAccessPath(Role.mentor, '/profile/cabinet'), isFalse);
+      expect(canAccessPath(Role.superAdmin, '/profile/cabinet'), isFalse);
+      // the profile itself stays open to every role
+      expect(canAccessPath(Role.student, '/profile'), isTrue);
+      expect(canAccessPath(Role.mentor, '/profile'), isTrue);
+    });
+
     test(
       'SuperAdmin accesses platform and center routes, except Mentor my-salary',
       () {
