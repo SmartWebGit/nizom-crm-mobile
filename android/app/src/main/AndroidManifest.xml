@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Without this the release build has no network at all: every request fails and the app
+         shows "no connection". debug/profile have it only for hot reload, so it must be here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Nizom CRM"
         android:name="${applicationName}"

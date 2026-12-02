@@ -62,3 +62,39 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+  # The release build reads only the main AndroidManifest.xml (debug and profile add INTERNET for
+  # hot reload), so a missing permission or a broken Gradle setup shows up only here.
+  android-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java (Android Gradle Plugin needs 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # Same Flutter as the build job above.
+          channel: stable
+          flutter-version: 3.47.x
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Release APK builds
+        run: flutter build apk --release
+
+      - name: The release APK asks for the network
+        run: |
+          aapt="$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)"
+          "$aapt" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee permissions.txt
+          grep -q "android.permission.INTERNET" permissions.txt
