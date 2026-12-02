@@ -69,7 +69,7 @@ void main() {
       // No current date: today in Dushanbe, without a time.
       expect(restrictedRules.minDateFor(), parseDate(dushanbeToday()));
       // If current date is in the past, keeps the current date
-      expect(restrictedRules.minDateFor('2020-01-01')?.year, 2020);
+      expect(restrictedRules.minDateFor('2020-01-01'), parseDate('2020-01-01'));
     });
   });
 }
