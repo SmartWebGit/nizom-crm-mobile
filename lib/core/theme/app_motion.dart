@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Durations and curves of all UI motion (DESIGN.md, "Движение и вибро"). Only shared components
-/// animate; screens never do.
+/// Durations and curves of all UI motion (DESIGN.md, "Движение и вибро"). Values follow the team
+/// guide (`nizom-docs/mobile/flutter/motion.dart`, `NzMotion`). Only shared components animate;
+/// screens never do.
 abstract final class AppMotion {
   static const Duration fast = Duration(milliseconds: 100);
   static const Duration base = Duration(milliseconds: 200);
@@ -11,8 +12,8 @@ abstract final class AppMotion {
   /// A button goes down onto its edge (3 px) and back.
   static const Duration press = Duration(milliseconds: 70);
 
-  /// A row or a journal key goes down onto its edge (2 px) and back.
-  static const Duration pressTile = Duration(milliseconds: 60);
+  /// A row or a journal key goes down onto its edge (2 px) and back: as fast as a button.
+  static const Duration pressTile = Duration(milliseconds: 70);
 
   /// Pressing: ease-out, like a key that stops at the bottom.
   static const Curve pressCurve = Curves.easeOut;
@@ -26,19 +27,20 @@ abstract final class AppMotion {
   static const Curve popCurve = Cubic(0.2, 0.9, 0.3, 1.08);
   static const double popFrom = 0.92;
 
-  /// A toast rises [toastShift] dp while fading in, stays, then fades out; 2 s in total.
-  static const Duration toastIn = Duration(milliseconds: 220);
-  static const Duration toastOut = Duration(milliseconds: 330);
-  static const Duration toastHold = Duration(milliseconds: 1450);
+  /// A toast rises [toastShift] dp while fading in, stays fully visible for [toastHold], then
+  /// fades out.
+  static const Duration toastIn = Duration(milliseconds: 200);
+  static const Duration toastOut = Duration(milliseconds: 250);
+  static const Duration toastHold = Duration(milliseconds: 2000);
   static const double toastShift = 8;
 
   /// A tap older than this no longer says where the person is looking: the toast goes to the
   /// bottom instead of above the finger.
   static const Duration toastTapFresh = Duration(seconds: 4);
 
-  /// The "not accepted" shake: ±[shakeShift] dp.
+  /// The "not accepted" shake: through [shakeOffsets] (dp) in [shake].
   static const Duration shake = Duration(milliseconds: 260);
-  static const double shakeShift = 5;
+  static const List<double> shakeOffsets = [0, -5, 5, -3, 3, 0];
 
   /// Switch: the knob moves with a small overshoot, the track changes color.
   static const Duration knob = Duration(milliseconds: 220);
@@ -59,16 +61,20 @@ abstract final class AppMotion {
   /// Back-and-forth movement that returns to where it began (the "not accepted" shake).
   static const Curve shakeCurve = Curves.easeInOut;
 
+  /// One entering list row fades in and rises for [fade].
+  static const Duration fade = Duration(milliseconds: 220);
+  static const Curve fadeCurve = Curves.easeOut;
+
   /// Entrance of a list: row `i` starts [stagger] later than row `i - 1`; only the first
   /// [staggerCount] rows cascade (the rest are already below the fold).
   static const Duration stagger = Duration(milliseconds: 45);
   static const int staggerCount = 6;
 
   /// How long the whole entrance of a list lasts: the last cascading row starts at
-  /// `stagger * (staggerCount - 1)` and moves for [slow]. Rows built later (scrolled back into
+  /// `stagger * (staggerCount - 1)` and moves for [fade]. Rows built later (scrolled back into
   /// view, loaded with the next page) appear at once.
   static const Duration listEntrance = Duration(
-    milliseconds: 300 + 45 * (staggerCount - 1),
+    milliseconds: 220 + 45 * (staggerCount - 1),
   );
 
   /// How far (dp) an entering row travels up while it fades in.

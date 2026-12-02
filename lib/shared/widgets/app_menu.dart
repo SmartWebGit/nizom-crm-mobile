@@ -36,6 +36,7 @@ Future<T?> showAppMenu<T>(
     box.localToGlobal(Offset.zero, ancestor: overlayBox),
     box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlayBox),
   );
+  AppHaptics.press();
   return navigator.push<T>(
     AnchoredPopupRoute<T>(
       anchor: anchor,

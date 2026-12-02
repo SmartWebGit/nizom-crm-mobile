@@ -24,7 +24,7 @@
 |---|---|---|
 | 1 | Навигация: `StatefulShellRoute`, вкладки помнят прокрутку и фильтры | готово |
 | 2 | Иконки: `lucide_icons_flutter`, как на вебе; правило `tool/check_design.py` против `Icons.` вводится вместе с переходом | не начато |
-| 3 | Вибро и длительности по `motion.dart` | не начато |
+| 3 | Вибро и длительности по `motion.dart` | готово (`AppMotion`, `AppHaptics`; анимаций, которых в приложении нет — плашка «Сохранить», вспышка клетки, подъём вкладки, — не добавляли) |
 | 4 | PDF расчётного листка с бэка (`share_plus`, `open_filex`); `pdf` и `printing` уходят | не начато |
 | 5 | Кодогенерация: `freezed`, `json_serializable`, `riverpod_generator`; эталон `groups` | частично: модели `groups` на `freezed` + `json_serializable`; `riverpod_generator` ждёт перехода на Riverpod 3 (генератор 2.6 работает на старом анализаторе, который не понимает синтаксис Dart 3.10+) |
 | 6 | `freezed` в остальных модулях, по одному | готово (исключения: `JournalMonth`, `VerifyOtpResult`, `QueuedLesson`, см. «Модели» выше) |

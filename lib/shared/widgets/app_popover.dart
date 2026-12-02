@@ -23,7 +23,7 @@ Future<T?> showAppPopover<T>(
     box.localToGlobal(Offset.zero, ancestor: overlayBox),
     box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlayBox),
   );
-  AppHaptics.tick();
+  AppHaptics.press();
   return navigator.push<T>(
     AnchoredPopupRoute<T>(
       anchor: anchor,
