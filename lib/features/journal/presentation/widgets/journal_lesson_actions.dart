@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -26,7 +27,7 @@ class JournalLessonActions extends StatelessWidget {
         if (onAddLesson != null)
           AppButton(
             label: l10n.journalAddLessonButton,
-            icon: Icons.add_rounded,
+            icon: LucideIcons.plus,
             variant: AppButtonVariant.outline,
             size: AppButtonSize.medium,
             onPressed: onAddLesson,
@@ -36,7 +37,7 @@ class JournalLessonActions extends StatelessWidget {
         if (onCancelLesson != null)
           AppButton(
             label: l10n.journalCancelLessonButton,
-            icon: Icons.delete_outline_rounded,
+            icon: LucideIcons.trash2,
             variant: AppButtonVariant.dangerOutline,
             size: AppButtonSize.medium,
             onPressed: onCancelLesson,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
@@ -34,7 +35,7 @@ class LanguageButtonFace extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.s1),
             Icon(
-              Icons.keyboard_arrow_down_rounded,
+              LucideIcons.chevronDown,
               size: 20,
               color: scheme.onSurfaceVariant,
             ),

@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 
 const _items = [
   AppNavItem(
-    icon: Icons.today_outlined,
-    selectedIcon: Icons.today,
+    icon: LucideIcons.calendarDays,
+    selectedIcon: LucideIcons.calendarDays,
     label: 'Сегодня',
   ),
   AppNavItem(
-    icon: Icons.groups_outlined,
-    selectedIcon: Icons.groups,
+    icon: LucideIcons.users,
+    selectedIcon: LucideIcons.users,
     label: 'Группы',
     badge: 2,
   ),
   AppNavItem(
-    icon: Icons.person_outline,
-    selectedIcon: Icons.person,
+    icon: LucideIcons.user,
+    selectedIcon: LucideIcons.user,
     label: 'Профиль',
   ),
 ];

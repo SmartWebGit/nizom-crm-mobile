@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_buttons_section.dart';
@@ -44,24 +46,24 @@ class _UiKitScreenState extends State<UiKitScreen> {
         onSelected: (index) => setState(() => _nav = index),
         items: const [
           AppNavItem(
-            icon: Icons.today_outlined,
-            selectedIcon: Icons.today,
+            icon: LucideIcons.calendarDays,
+            selectedIcon: LucideIcons600.calendarDays,
             label: 'Today',
             badge: 1,
           ),
           AppNavItem(
-            icon: Icons.groups_outlined,
-            selectedIcon: Icons.groups,
+            icon: LucideIcons.users,
+            selectedIcon: LucideIcons600.users,
             label: 'Groups',
           ),
           AppNavItem(
-            icon: Icons.account_balance_wallet_outlined,
-            selectedIcon: Icons.account_balance_wallet,
+            icon: LucideIcons.wallet,
+            selectedIcon: LucideIcons600.wallet,
             label: 'Salary',
           ),
           AppNavItem(
-            icon: Icons.person_outline,
-            selectedIcon: Icons.person,
+            icon: LucideIcons.user,
+            selectedIcon: LucideIcons600.user,
             label: 'Profile',
           ),
         ],

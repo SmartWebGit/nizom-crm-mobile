@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -57,7 +58,7 @@ class JournalTopicTile extends ConsumerWidget {
         state: TileState.attention,
         leading: AppIconSquare(
           size: AppIconSquareSize.dense,
-          icon: Icons.edit_note_rounded,
+          icon: LucideIcons.notebookPen,
           background: colors.warningFill,
           foreground: colors.onWarning,
         ),
@@ -73,7 +74,7 @@ class JournalTopicTile extends ConsumerWidget {
       titleMaxLines: 2,
       leading: AppIconSquare(
         size: AppIconSquareSize.dense,
-        icon: Icons.menu_book_rounded,
+        icon: LucideIcons.bookOpen,
         background: colors.primarySoft,
         foreground: colors.primaryText,
       ),

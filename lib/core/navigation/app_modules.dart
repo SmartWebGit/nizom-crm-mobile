@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -68,22 +70,22 @@ bool _everyone(Role role) => true;
 final List<AppModule> appModules = [
   AppModule(
     path: AppRoutes.home,
-    icon: Icons.today_outlined,
-    selectedIcon: Icons.today,
+    icon: LucideIcons.calendarDays,
+    selectedIcon: LucideIcons600.calendarDays,
     label: (l10n) => l10n.navToday,
     isVisibleFor: (role) => role == Role.mentor,
   ),
   AppModule(
     path: AppRoutes.home,
-    icon: Icons.home_outlined,
-    selectedIcon: Icons.home,
+    icon: LucideIcons.house,
+    selectedIcon: LucideIcons600.house,
     label: (l10n) => l10n.navHome,
     isVisibleFor: (role) => role != Role.mentor,
   ),
   AppModule(
     path: AppRoutes.groups,
-    icon: Icons.groups_outlined,
-    selectedIcon: Icons.groups,
+    icon: LucideIcons.users,
+    selectedIcon: LucideIcons600.users,
     label: (l10n) => l10n.navGroups,
     isVisibleFor: (role) =>
         can(role, AppAction.groupsView) ||
@@ -92,29 +94,29 @@ final List<AppModule> appModules = [
   ),
   AppModule(
     path: AppRoutes.clusterGroups,
-    icon: Icons.layers_outlined,
-    selectedIcon: Icons.layers,
+    icon: LucideIcons.layers,
+    selectedIcon: LucideIcons600.layers,
     label: (l10n) => l10n.navClusters,
     isVisibleFor: (role) => role == Role.mentor,
   ),
   AppModule(
     path: AppRoutes.mySalary,
-    icon: Icons.account_balance_wallet_outlined,
-    selectedIcon: Icons.account_balance_wallet,
+    icon: LucideIcons.wallet,
+    selectedIcon: LucideIcons600.wallet,
     label: (l10n) => l10n.navSalary,
     isVisibleFor: (role) => role == Role.mentor,
   ),
   AppModule(
     path: AppRoutes.students,
-    icon: Icons.school_outlined,
-    selectedIcon: Icons.school,
+    icon: LucideIcons.graduationCap,
+    selectedIcon: LucideIcons600.graduationCap,
     label: (l10n) => l10n.navStudents,
     isVisibleFor: (role) => can(role, AppAction.studentsViewSensitive),
   ),
   AppModule(
     path: AppRoutes.profile,
-    icon: Icons.person_outline,
-    selectedIcon: Icons.person,
+    icon: LucideIcons.user,
+    selectedIcon: LucideIcons600.user,
     label: (l10n) => l10n.navProfile,
     isVisibleFor: _everyone,
   ),

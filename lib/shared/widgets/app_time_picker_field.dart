@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -47,7 +48,7 @@ class AppTimePickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppPickerField(
       label: label,
-      icon: Icons.schedule_outlined,
+      icon: LucideIcons.clock,
       text: value == null ? null : formatTime(value),
       hint: hint,
       errorText: errorText,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
@@ -18,10 +19,10 @@ class AppToastContent extends StatelessWidget {
   final bool plain;
 
   static IconData iconOf(AppTone kind) => switch (kind) {
-    AppTone.success => Icons.check_circle_rounded,
-    AppTone.error => Icons.error_rounded,
-    AppTone.warning => Icons.warning_rounded,
-    AppTone.info || AppTone.neutral => Icons.info_rounded,
+    AppTone.success => LucideIcons.circleCheck,
+    AppTone.error => LucideIcons.circleAlert,
+    AppTone.warning => LucideIcons.triangleAlert,
+    AppTone.info || AppTone.neutral => LucideIcons.info,
   };
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -32,7 +33,7 @@ class PayslipBody extends StatelessWidget {
         Row(
           children: [
             AppIconButton(
-              icon: Icons.chevron_left_rounded,
+              icon: LucideIcons.chevronLeft,
               tooltip: l10n.actionBack,
               onPressed: () => Navigator.of(context).maybePop(),
             ),

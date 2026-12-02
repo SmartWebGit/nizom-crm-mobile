@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
@@ -37,7 +38,7 @@ class JournalMonthBar extends ConsumerWidget {
     return Row(
       children: [
         AppIconButton(
-          icon: Icons.chevron_left_rounded,
+          icon: LucideIcons.chevronLeft,
           tooltip: l10n.journalPreviousMonth,
           onPressed: index > 0 ? () => go(index - 1) : null,
         ),
@@ -49,7 +50,7 @@ class JournalMonthBar extends ConsumerWidget {
           ),
         ),
         AppIconButton(
-          icon: Icons.chevron_right_rounded,
+          icon: LucideIcons.chevronRight,
           tooltip: l10n.journalNextMonth,
           onPressed: index >= 0 && index < sorted.length - 1
               ? () => go(index + 1)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -144,7 +145,7 @@ class _GradeStepperState extends State<GradeStepper> {
       mainAxisSize: MainAxisSize.min,
       children: [
         key(
-          icon: Icons.remove_rounded,
+          icon: LucideIcons.minus,
           label: widget.decreaseLabel,
           face: colors.secondaryFill,
           edge: colors.secondaryEdge,
@@ -186,7 +187,7 @@ class _GradeStepperState extends State<GradeStepper> {
         ),
         const SizedBox(width: AppSpacing.s1),
         key(
-          icon: Icons.add_rounded,
+          icon: LucideIcons.plus,
           label: widget.increaseLabel,
           face: colors.primarySoft,
           edge: colors.selectedBorder,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -29,11 +30,11 @@ class AttendanceChip extends StatelessWidget {
   static const double height = 40;
 
   IconData get _icon => switch (status) {
-    null => Icons.add,
-    AttendanceStatus.present => Icons.check,
-    AttendanceStatus.absent => Icons.close,
-    AttendanceStatus.late => Icons.schedule,
-    AttendanceStatus.excused => Icons.assignment_turned_in_outlined,
+    null => LucideIcons.plus,
+    AttendanceStatus.present => LucideIcons.check,
+    AttendanceStatus.absent => LucideIcons.x,
+    AttendanceStatus.late => LucideIcons.clock,
+    AttendanceStatus.excused => LucideIcons.clipboardCheck,
   };
 
   @override

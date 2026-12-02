@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -117,8 +118,8 @@ class ProfileScreen extends ConsumerWidget {
                   ? l10n.profileCabinet
                   : l10n.profilePersonalInfoTitle,
               actionIcon: isStudent
-                  ? Icons.school_outlined
-                  : Icons.badge_outlined,
+                  ? LucideIcons.graduationCap
+                  : LucideIcons.idCard,
               onAction: () => isStudent
                   ? context.push(AppRoutes.studentCabinet)
                   : ProfilePersonalInfoSheet.show(context, user),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -53,13 +54,13 @@ class ProfileMenu extends ConsumerWidget {
     final work = [
       if (role == Role.mentor)
         ProfileRow(
-          icon: Icons.date_range_outlined,
+          icon: LucideIcons.calendarRange,
           title: l10n.mentorWeeklySchedule,
           onTap: () => context.push(AppRoutes.profileSchedule),
         ),
       if (role == Role.superAdmin)
         ProfileRow(
-          icon: Icons.business_outlined,
+          icon: LucideIcons.building2,
           title: l10n.fieldCenter,
           subtitle: centerLabel ?? l10n.allCenters,
           onTap: () => CenterPickerSheet.show(context),
@@ -75,7 +76,7 @@ class ProfileMenu extends ConsumerWidget {
           label: l10n.profileSectionAccount,
           rows: [
             ProfileRow(
-              icon: Icons.mail_outline_rounded,
+              icon: LucideIcons.mail,
               title: l10n.fieldEmail,
               subtitle: profile == null
                   ? null
@@ -84,7 +85,7 @@ class ProfileMenu extends ConsumerWidget {
               onTap: () => openChangeEmail(context, profile?.email),
             ),
             ProfileRow(
-              icon: Icons.vpn_key_outlined,
+              icon: LucideIcons.keyRound,
               title: l10n.profileChangePassword,
               locked: isReadOnly,
               onTap: () => _changePassword(context),
@@ -95,7 +96,7 @@ class ProfileMenu extends ConsumerWidget {
           label: l10n.profileSectionApp,
           rows: [
             ProfileRow(
-              icon: Icons.language_rounded,
+              icon: LucideIcons.globe,
               title: l10n.language,
               value: LanguageOption.byCode(
                 ref.watch(localeProvider).languageCode,
@@ -109,7 +110,7 @@ class ProfileMenu extends ConsumerWidget {
               onTap: () => ThemeModeSheet.show(context),
             ),
             ProfileRow(
-              icon: Icons.headset_mic_outlined,
+              icon: LucideIcons.headset,
               title: l10n.profileSupport,
               onTap: () => LoginHelpSheet.show(context),
             ),

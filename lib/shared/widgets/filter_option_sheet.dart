@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
@@ -25,7 +26,9 @@ class FilterOptionSheet<T> extends StatelessWidget {
       final selected = optionValue == value;
       return ListTile(
         title: Text(label),
-        trailing: selected ? Icon(Icons.check, color: scheme.primary) : null,
+        trailing: selected
+            ? Icon(LucideIcons.check, color: scheme.primary)
+            : null,
         onTap: () => Navigator.of(context).pop(SheetChoice<T>(optionValue)),
       );
     }

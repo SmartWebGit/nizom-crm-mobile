@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -80,7 +81,7 @@ class _MentorSalaryScreenState extends ConsumerState<MentorSalaryScreen> {
                 onRetry: () => ref.invalidate(mentorPayrollProvider(null)),
                 isEmpty: (list) => list.isEmpty,
                 emptyMessage: l10n.mentorNoSalary,
-                emptyIcon: Icons.payments_outlined,
+                emptyIcon: LucideIcons.banknote,
                 loading: const SkeletonTileList(itemCount: 4, avatar: false),
                 data: _months,
               ),

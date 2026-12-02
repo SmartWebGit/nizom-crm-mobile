@@ -18,6 +18,17 @@ def rule_hits(name, rel, text):
     return find(rel, text.splitlines())
 
 
+class LineRules(unittest.TestCase):
+    def _hits(self, name, line):
+        regex = next(r for n, r, _m in cd.RULES if n == name)
+        return bool(regex.search(line))
+
+    def test_material_icons_are_refused_lucide_passes(self):
+        self.assertTrue(self._hits('material-icon', 'Icon(Icons.check_rounded)'))
+        self.assertFalse(self._hits('material-icon', 'Icon(LucideIcons.check)'))
+        self.assertFalse(self._hits('material-icon', 'class MyIcons {}'))
+
+
 class CodeLines(unittest.TestCase):
     def test_comment_and_design_ok_lines_are_skipped(self):
         text = "final a = DateTime.now(); // timer\nfinal b = DateTime.now(); // design-ok: таймер\n"

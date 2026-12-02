@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -231,7 +232,7 @@ void main() {
       );
       expect(find.text(_l10n.clusterMine), findsOneWidget);
       expect(find.byType(DashedBorder), findsOneWidget);
-      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
       expect(find.text(_l10n.clusterLockedNote), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Химия')).dy,
@@ -255,7 +256,7 @@ void main() {
         location: AppRoutes.clusterGroup(4),
         cluster: _cluster(),
       );
-      expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
+      expect(find.byIcon(LucideIcons.lock), findsNothing);
       expect(find.text(_l10n.clusterMine), findsNothing);
       expect(find.text(_l10n.clusterLockedNote), findsNothing);
 

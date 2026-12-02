@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
@@ -101,7 +102,7 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
             controller: _password,
             label: l10n.forgotNewPassword,
             hint: l10n.authPasswordPlaceholder,
-            prefixIcon: Icons.lock_outline,
+            prefixIcon: LucideIcons.lock,
             obscure: true,
             enabled: !state.submitting,
             textInputAction: TextInputAction.next,
@@ -116,7 +117,7 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
             controller: _confirmation,
             label: l10n.forgotConfirmPassword,
             hint: l10n.authPasswordPlaceholder,
-            prefixIcon: Icons.lock_outline,
+            prefixIcon: LucideIcons.lock,
             obscure: true,
             enabled: !state.submitting,
             textInputAction: TextInputAction.done,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
@@ -33,8 +34,8 @@ class _Bar extends StatelessWidget {
               l10n.navProfile,
             ])
               AppNavItem(
-                icon: Icons.today_outlined,
-                selectedIcon: Icons.today,
+                icon: LucideIcons.calendarDays,
+                selectedIcon: LucideIcons.calendarDays,
                 label: label,
                 badge: 2,
               ),

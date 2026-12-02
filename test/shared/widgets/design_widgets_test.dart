@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
@@ -93,7 +94,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(AppButton(label: 'Save', onPressed: () => taps++, locked: true)),
       );
-      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.lock), findsOneWidget);
       final face = tester.widget<EdgePressable>(find.byType(EdgePressable));
       expect(face.face, AppColors.light.disabledFill);
       await tester.tap(find.byType(AppButton));

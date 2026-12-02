@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
@@ -177,7 +178,7 @@ class AppButton extends StatelessWidget {
     final face0 = AppButtonFace(
       button: this,
       foreground: foreground,
-      leadingIcon: locked ? Icons.lock_outline_rounded : icon,
+      leadingIcon: locked ? LucideIcons.lock : icon,
     );
 
     final pressable = EdgePressable(
