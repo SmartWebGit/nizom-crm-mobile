@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -94,4 +96,14 @@ class JournalActions {
       // The cell is saved; a failed reload is shown by the table, with a retry.
     }
   }
+
+  /// The journal of [groupId] from [from] to [to] as an Excel file (`POST /Export/journal`).
+  /// Throws `ApiException`; a period without lessons is `notFound`.
+  Future<Uint8List> exportJournal(
+    int groupId, {
+    required DateTime from,
+    required DateTime to,
+  }) => _ref
+      .read(journalRepositoryProvider)
+      .exportJournal(groupId, from: from, to: to);
 }

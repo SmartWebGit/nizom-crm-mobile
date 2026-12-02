@@ -15,4 +15,8 @@ _JournalLesson _$JournalLessonFromJson(Map<String, dynamic> json) =>
       status: LessonStatus.fromValue(json['status']),
       canEdit: json['canEdit'] as bool? ?? false,
       canSetHeld: json['canSetHeld'] as bool? ?? false,
+      mentorId: (json['mentorId'] as num?)?.toInt(),
+      scheduledMentorId: (json['scheduledMentorId'] as num?)?.toInt(),
+      scheduledMentorName: journalText(json['scheduledMentorName']),
+      isUnplanned: json['isUnplanned'] as bool? ?? false,
     );
