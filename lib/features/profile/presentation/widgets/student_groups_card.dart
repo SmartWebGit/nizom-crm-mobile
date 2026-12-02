@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_card_header.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_list_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_group_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+
+/// "My groups" of the student: up to three current groups (all of them in a sheet), and the past
+/// ones folded under "Past groups (N)".
+class StudentGroupsCard extends StatefulWidget {
+  const StudentGroupsCard({super.key, required this.groups});
+
+  /// Current and past together; the card splits them.
+  final List<StudentGroupOverviewItem> groups;
+
+  @override
+  State<StudentGroupsCard> createState() => _StudentGroupsCardState();
+}
+
+class _StudentGroupsCardState extends State<StudentGroupsCard> {
+  bool _showPast = false;
+
+  static const int _previewCount = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final current = widget.groups
+        .where((g) => g.isActiveMembership)
+        .toList(growable: false);
+    final past = widget.groups
+        .where((g) => !g.isActiveMembership)
+        .toList(growable: false);
+    final preview = current.take(_previewCount).toList(growable: false);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfileCardHeader(
+            title: l10n.mentorMyGroups,
+            onShowAll: current.length > _previewCount
+                ? () => showProfileListSheet(
+                    context,
+                    title: l10n.mentorMyGroups,
+                    items: current,
+                    itemBuilder: (_, group) => StudentGroupRow(group: group),
+                  )
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.s3),
+          if (preview.isEmpty)
+            Text(
+              l10n.studentNoActiveGroups,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            )
+          else
+            for (var i = 0; i < preview.length; i++) ...[
+              if (i > 0) const Divider(height: AppSpacing.s4),
+              StudentGroupRow(group: preview[i]),
+            ],
+          if (past.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.s3),
+            InkWell(
+              borderRadius: AppRadius.smBorder,
+              onTap: () => setState(() => _showPast = !_showPast),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _showPast ? Icons.expand_less : Icons.expand_more,
+                      size: 18,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.s1),
+                    Flexible(
+                      child: Text(
+                        l10n.studentPastGroups(past.length),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_showPast) ...[
+              const SizedBox(height: AppSpacing.s2),
+              for (var i = 0; i < past.length; i++) ...[
+                if (i > 0) const Divider(height: AppSpacing.s4),
+                StudentGroupRow(group: past[i]),
+              ],
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
