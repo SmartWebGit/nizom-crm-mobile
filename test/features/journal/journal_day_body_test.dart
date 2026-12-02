@@ -32,6 +32,7 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_journal_repository.dart';

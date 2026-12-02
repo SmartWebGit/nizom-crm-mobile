@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
 Widget _wrap(Widget child, {ThemeData? theme, bool host = false}) {
   final app = MaterialApp(

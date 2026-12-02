@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
-import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
 /// Canvas sheet "Поля и переключатели": fields, segment, switch, stepper, journal keys.
 class KitControlsSection extends StatefulWidget {

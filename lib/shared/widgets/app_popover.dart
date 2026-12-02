@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/anchored_popup_route.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_popover_plate.dart';
 
 /// Short details without leaving the screen (DESIGN.md, "AppPopover"): a white plate (radius 14,
 /// 1 px border, soft shadow) with a little tail pointing at the widget of [anchorContext]. It sits
@@ -30,7 +30,7 @@ Future<T?> showAppPopover<T>(
       reduced: AppMotion.reduced(anchorContext),
       barrierLabel: MaterialLocalizations.of(anchorContext)
           .modalBarrierDismissLabel,
-      builder: (context) => _PopoverPlate(child: builder(context)),
+      builder: (context) => AppPopoverPlate(child: builder(context)),
       inset: AppSpacing.s2h,
     ),
   );
@@ -77,36 +77,6 @@ class AppPopoverRow extends StatelessWidget {
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PopoverPlate extends StatelessWidget {
-  const _PopoverPlate({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.card,
-      elevation: 12,
-      shadowColor: colors.shadow,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.lgBorder,
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.s3,
-          AppSpacing.s1h,
-          AppSpacing.s3,
-          AppSpacing.s3,
-        ),
-        child: child,
       ),
     );
   }

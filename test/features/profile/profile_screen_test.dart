@@ -41,7 +41,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';

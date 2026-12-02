@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekday_label.dart';
 
 /// Month calendar for picking one day. Sundays are red, the picked day is a filled circle, today
 /// has a ring. Days outside [first]..[last] are shown faded and cannot be tapped.
@@ -94,7 +94,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
           children: [
             for (var column = 0; column < 7; column++)
               Expanded(
-                child: _WeekdayLabel(
+                child: AppCalendarWeekdayLabel(
                   // narrowWeekdays starts on Sunday; the first column is the locale's first day.
                   text:
                       material.narrowWeekdays[(material.firstDayOfWeekIndex +
@@ -113,7 +113,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
                 Expanded(
                   child: day == null
                       ? const SizedBox(height: _cellHeight)
-                      : _DayCell(
+                      : AppCalendarDayCell(
                           day: day,
                           enabled: _isEnabled(day),
                           selected:
@@ -147,103 +147,4 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
-}
-
-class _WeekdayLabel extends StatelessWidget {
-  const _WeekdayLabel({required this.text, required this.isSunday});
-
-  final String text;
-  final bool isSunday;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ExcludeSemantics(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: isSunday
-              ? context.appColors.errorText
-              : theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
-class _DayCell extends StatelessWidget {
-  const _DayCell({
-    required this.day,
-    required this.enabled,
-    required this.selected,
-    required this.today,
-    required this.label,
-    required this.onTap,
-  });
-
-  final DateTime day;
-  final bool enabled;
-  final bool selected;
-  final bool today;
-  final String label;
-  final VoidCallback onTap;
-
-  static const double _circle = 40;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = context.appColors;
-    final isSunday = day.weekday == DateTime.sunday;
-
-    final Color foreground;
-    if (selected) {
-      foreground = scheme.onPrimary;
-    } else if (!enabled) {
-      foreground = scheme.onSurfaceVariant.withValues(alpha: 0.4);
-    } else if (isSunday) {
-      foreground = colors.errorText;
-    } else {
-      foreground = scheme.onSurface;
-    }
-
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        customBorder: const CircleBorder(),
-        child: Center(
-          child: AnimatedContainer(
-            duration: AppMotion.resolve(context, AppMotion.fast),
-            curve: AppMotion.curve,
-            width: _circle,
-            height: _circle,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? colors.primaryFill : Colors.transparent,
-              border: today && !selected
-                  ? Border.all(color: colors.primaryText)
-                  : null,
-            ),
-            child: Text(
-              '${day.day}',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: foreground,
-                fontWeight: selected || today
-                    ? FontWeight.w700
-                    : FontWeight.w400,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -12,7 +12,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_s
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_topic_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 
 /// One lesson of the journal (DESIGN.md, "Журнал · день"): the topic and homework row (it opens the
 /// lesson sheet), the summary card, and a row per student. What the mentor changes goes to the

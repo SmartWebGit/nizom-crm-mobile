@@ -8,7 +8,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_grade_side.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_name_status.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
 /// One student of the lesson as a row card of the kit (DESIGN.md, "Журнал · день"): the short name
 /// (`Шарипов Р.`) with the status under it in the status color and the grade as a small badge, and

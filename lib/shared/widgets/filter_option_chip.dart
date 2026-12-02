@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_option_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
 class FilterOption<T> {
   const FilterOption({required this.value, required this.label});
@@ -39,10 +40,10 @@ class FilterOptionChip<T> extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context) async {
-    final result = await showAppSheet<_Choice<T>>(
+    final result = await showAppSheet<SheetChoice<T>>(
       context,
       builder: (sheetContext) =>
-          _OptionSheet<T>(title: title, value: value, options: options),
+          FilterOptionSheet<T>(title: title, value: value, options: options),
     );
     if (result != null) onChanged(result.value);
   }
@@ -101,74 +102,6 @@ class FilterOptionChip<T> extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Wrapper so "All" (null) can be told apart from "sheet dismissed" (also null).
-class _Choice<T> {
-  const _Choice(this.value);
-  final T? value;
-}
-
-class _OptionSheet<T> extends StatelessWidget {
-  const _OptionSheet({
-    required this.title,
-    required this.value,
-    required this.options,
-  });
-
-  final String title;
-  final T? value;
-  final List<FilterOption<T>> options;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    Widget row(String label, T? optionValue) {
-      final selected = optionValue == value;
-      return ListTile(
-        title: Text(label),
-        trailing: selected ? Icon(Icons.check, color: scheme.primary) : null,
-        onTap: () => Navigator.of(context).pop(_Choice<T>(optionValue)),
-      );
-    }
-
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s4,
-                0,
-                AppSpacing.s4,
-                AppSpacing.s2,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  row(context.l10n.filterAll, null),
-                  for (final option in options) row(option.label, option.value),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
