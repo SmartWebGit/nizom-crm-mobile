@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_lesson_text.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_live_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// The lesson going on now (or the next one): a blue card with an edge, "● Идёт · ещё 34 мин",
@@ -44,7 +45,7 @@ class TodayHeroCard extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: _LiveBadge(
+                    child: TodayLiveBadge(
                       text: live
                           ? l10n.todayLiveLeft(lesson.minutesToEnd)
                           : '${l10n.todayNextLesson} · ${lesson.startsIn(l10n)}',
@@ -105,54 +106,6 @@ class TodayHeroCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// "● Идёт · ещё 34 мин" on a translucent white plate.
-class _LiveBadge extends StatelessWidget {
-  const _LiveBadge({required this.text, required this.live});
-
-  final String text;
-  final bool live;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
-      decoration: BoxDecoration(
-        color: colors.onSuccess.withValues(alpha: 0.18),
-        borderRadius: AppRadius.smBorder,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (live) ...[
-            Container(
-              width: AppSpacing.s1h,
-              height: AppSpacing.s1h,
-              decoration: BoxDecoration(
-                color: colors.snackSuccess,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s1h),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSuccess,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -6,10 +6,10 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_month_stats.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_number.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_lesson_history.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -96,17 +96,17 @@ class _StudentCardMonthState extends ConsumerState<StudentCardMonth> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Number(
+                      StudentCardNumber(
                         label: l10n.journalEntryAttendance,
                         value: percent == null ? '—' : '$percent%',
                       ),
                       const SizedBox(width: AppSpacing.s1h),
-                      _Number(
+                      StudentCardNumber(
                         label: l10n.studentCardAverage,
                         value: grade == null ? '—' : formatScore(grade),
                       ),
                       const SizedBox(width: AppSpacing.s1h),
-                      _Number(
+                      StudentCardNumber(
                         label: l10n.studentCardAbsences,
                         value: stats == null ? '—' : '${stats.absences}',
                       ),
@@ -126,41 +126,6 @@ class _StudentCardMonthState extends ConsumerState<StudentCardMonth> {
           },
         ),
       ],
-    );
-  }
-}
-
-/// A caption over a big number.
-class _Number extends StatelessWidget {
-  const _Number({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.s2h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                letterSpacing: 0,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s1),
-            Text(value, style: theme.textTheme.titleLarge),
-          ],
-        ),
-      ),
     );
   }
 }

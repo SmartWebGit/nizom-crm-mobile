@@ -3,8 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
-import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_counter_plate.dart';
 
 /// Three small plates under the header: lessons today, unmarked (an "attention" plate when there
 /// are any), active groups. The canvas has a rating here; the API has none (`averageRating` is
@@ -21,7 +20,7 @@ class TodayCounters extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _Plate(
+          child: TodayCounterPlate(
             icon: Icons.event_note_rounded,
             iconFace: colors.primaryFill,
             iconEdge: colors.primaryEdge,
@@ -31,7 +30,7 @@ class TodayCounters extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.s1h),
         Expanded(
-          child: _Plate(
+          child: TodayCounterPlate(
             icon: Icons.priority_high_rounded,
             iconFace: colors.warningFill,
             iconEdge: colors.warningEdge,
@@ -44,7 +43,7 @@ class TodayCounters extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.s1h),
         Expanded(
-          child: _Plate(
+          child: TodayCounterPlate(
             icon: Icons.groups_rounded,
             iconFace: colors.successFill,
             iconEdge: colors.successEdge,
@@ -53,60 +52,6 @@ class TodayCounters extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Plate extends StatelessWidget {
-  const _Plate({
-    required this.icon,
-    required this.iconFace,
-    required this.iconEdge,
-    required this.iconColor,
-    required this.label,
-    this.state = TileState.normal,
-  });
-
-  final IconData icon;
-  final Color iconFace;
-  final Color iconEdge;
-  final Color iconColor;
-  final String label;
-  final TileState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final tile = context.appColors.tile(state);
-    return EdgePressable(
-      onTap: null,
-      face: tile.fill,
-      edge: tile.edge,
-      border: tile.border,
-      semanticsButton: false,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.s2),
-        child: Row(
-          children: [
-            AppIconSquare(
-              icon: icon,
-              background: iconFace,
-              foreground: iconColor,
-              edge: iconEdge,
-              size: AppIconSquareSize.small,
-            ),
-            const SizedBox(width: AppSpacing.s1h),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
