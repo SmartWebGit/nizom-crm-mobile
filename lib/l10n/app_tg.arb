@@ -562,5 +562,16 @@
 	"studentCardAverage": "Баҳои миёна",
 	"studentCardAbsences": "Ғайбатҳо",
 	"studentCardHistory": "Таърихи дарсҳо · {month}",
-	"studentCardNotFound": "Хонанда дар ин гурӯҳ нест"
+	"studentCardNotFound": "Хонанда дар ин гурӯҳ нест",
+	"journalLessonSubstitution": "Ивазкунӣ — аз рӯи ҷадвал: {name}",
+	"@journalLessonSubstitution": {"placeholders": {"name": {"type": "String"}}},
+	"journalLessonUnplanned": "Дарси ғайринақшавӣ",
+	"journalExportTitle": "Содироти журнал",
+	"journalExportHint": "Файли Excel-и журнал барои давраи интихобшуда: барои ҳар дарс сутуни алоҳида, хол — барои давра.",
+	"journalExportFrom": "Аз",
+	"journalExportTo": "То",
+	"journalExportButton": "Содир кардан",
+	"journalExportFromAfterTo": "Санаи «аз» аз санаи «то» дертар аст",
+	"journalExportTooLong": "Давра на зиёда аз як сол",
+	"journalExportEmpty": "Дар ин давра дарс нест"
 }

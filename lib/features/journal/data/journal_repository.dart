@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
@@ -145,6 +148,35 @@ class JournalRepository {
         '/Journal/lessons/held',
         data: {'lessonIds': lessonIds, 'isHeld': isHeld},
       );
+    });
+  }
+
+  /// `POST /Export/journal` (`nizom-docs/api/export.md`, "Журнал группы"): the journal of [groupId]
+  /// (a cluster subgroup too) from [from] to [to], both included, as an `.xlsx` file. The server
+  /// allows at most a year; a period without lessons is 404. An error comes as JSON, so its kind is
+  /// known by the status; the file comes only with 200.
+  Future<Uint8List> exportJournal(
+    int groupId, {
+    required DateTime from,
+    required DateTime to,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.post<List<int>>(
+        '/Export/journal',
+        data: {
+          'filter': {
+            'groupId': groupId,
+            'from': formatApiDate(from),
+            'to': formatApiDate(to),
+          },
+        },
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      return Uint8List.fromList(bytes);
     });
   }
 

@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_future_card.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_plan_note.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
@@ -89,6 +90,7 @@ class JournalDayView extends ConsumerWidget {
           const JournalFutureCard(),
           const SizedBox(height: AppSpacing.s2),
         ],
+        JournalLessonPlanNote(groupId: groupId),
         JournalTopicTile(groupId: groupId, day: day),
         const SizedBox(height: AppSpacing.s2),
         JournalSummary(groupId: groupId, day: day),

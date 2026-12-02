@@ -11,12 +11,13 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_add_lesson_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_export_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_pick_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 
-enum _JournalAction { pickLesson, addLesson, markHeld }
+enum _JournalAction { pickLesson, addLesson, markHeld, export }
 
 /// "⋯" on the right of the journal's app bar: the actions that are not about one lesson. Pick a
 /// lesson of any month (day view), add an extra lesson, mark several past lessons as held. The last
@@ -33,6 +34,9 @@ class JournalMoreButton extends ConsumerWidget {
         can(ref.read(currentRoleProvider), AppAction.journalEdit) &&
         !ref.read(isReadOnlyProvider);
     final month = ref.read(journalActiveMonthProvider(groupId)).valueOrNull;
+    // Export is reading, not changing: the same people who see the journal (not a student), also
+    // while the subscription is paused. The roles are those of journalEdit (export.md).
+    final canExport = can(ref.read(currentRoleProvider), AppAction.journalEdit);
 
     final action = await showAppMenu<_JournalAction>(
       context,
@@ -55,6 +59,12 @@ class JournalMoreButton extends ConsumerWidget {
             label: l10n.journalMarkHeldButton,
             icon: LucideIcons.checkCheck,
           ),
+        if (canExport && month != null)
+          AppMenuItem(
+            value: _JournalAction.export,
+            label: l10n.journalExportTitle,
+            icon: LucideIcons.download,
+          ),
       ],
     );
     if (action == null || !context.mounted) return;
@@ -67,6 +77,14 @@ class JournalMoreButton extends ConsumerWidget {
       case _JournalAction.markHeld:
         if (month != null) {
           await JournalHeldSheet.show(context, groupId: groupId, month: month);
+        }
+      case _JournalAction.export:
+        if (month != null) {
+          await JournalExportSheet.show(
+            context,
+            groupId: groupId,
+            month: month,
+          );
         }
     }
   }

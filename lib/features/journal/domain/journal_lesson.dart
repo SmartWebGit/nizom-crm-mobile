@@ -23,6 +23,16 @@ abstract class JournalLesson with _$JournalLesson {
     @JsonKey(fromJson: LessonStatus.fromValue) required LessonStatus status,
     @JsonKey(defaultValue: false) required bool canEdit,
     @JsonKey(defaultValue: false) required bool canSetHeld,
+
+    /// Who teaches the lesson (is paid for it).
+    int? mentorId,
+
+    /// The teacher by the schedule (since 2026-11-26). Another than [mentorId]: a substitution.
+    int? scheduledMentorId,
+    @JsonKey(fromJson: journalText) String? scheduledMentorName,
+
+    /// An extra lesson outside the schedule (journal.md §11).
+    @Default(false) bool isUnplanned,
   }) = _JournalLesson;
 
   const JournalLesson._();
@@ -32,6 +42,13 @@ abstract class JournalLesson with _$JournalLesson {
 
   /// Whether the lesson day is after today in Dushanbe: such a lesson is only shown.
   bool get isInFuture => isAfterDushanbeToday(date);
+
+  /// Another teacher than the scheduled one gives this lesson. Lessons from before 2026-11-26 have
+  /// the same teacher in both fields, so they are never shown as substituted.
+  bool get isSubstituted =>
+      mentorId != null &&
+      scheduledMentorId != null &&
+      mentorId != scheduledMentorId;
 }
 
 /// The text of a payload field, or `null` when it is missing or blank.

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -138,6 +139,22 @@ class FakeJournalRepository implements JournalRepository {
     final error = heldError;
     if (error != null) throw error;
     heldBulkCalls.add((List.of(lessonIds), isHeld));
+  }
+
+  /// What `exportJournal` was asked: group, from, to.
+  final List<(int, DateTime, DateTime)> exportCalls = [];
+  Object? exportError;
+
+  @override
+  Future<Uint8List> exportJournal(
+    int groupId, {
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    exportCalls.add((groupId, from, to));
+    final error = exportError;
+    if (error != null) throw error;
+    return Uint8List.fromList([0x50, 0x4B, 0x03, 0x04]);
   }
 }
 

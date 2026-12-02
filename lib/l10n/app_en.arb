@@ -565,5 +565,16 @@
 	"studentCardAverage": "Avg. grade",
 	"studentCardAbsences": "Absences",
 	"studentCardHistory": "Lessons · {month}",
-	"studentCardNotFound": "This student is not in the group"
+	"studentCardNotFound": "This student is not in the group",
+	"journalLessonSubstitution": "Substitution — scheduled teacher: {name}",
+	"@journalLessonSubstitution": {"placeholders": {"name": {"type": "String"}}},
+	"journalLessonUnplanned": "Unplanned lesson",
+	"journalExportTitle": "Export journal",
+	"journalExportHint": "An Excel file of the journal for the chosen period: a column per lesson, points for the period.",
+	"journalExportFrom": "From",
+	"journalExportTo": "To",
+	"journalExportButton": "Export",
+	"journalExportFromAfterTo": "The “from” date is after the “to” date",
+	"journalExportTooLong": "The period is at most a year",
+	"journalExportEmpty": "There are no lessons in this period"
 }
