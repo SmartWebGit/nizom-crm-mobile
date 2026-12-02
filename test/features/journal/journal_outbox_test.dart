@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/database/app_database.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
@@ -18,6 +19,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/memory_database.dart';
 import 'support/fake_journal_repository.dart';
 
 const _noConnection = ApiException(kind: ApiErrorKind.noConnection);
@@ -80,16 +82,23 @@ void main() {
     late StreamController<bool> online;
     late ProviderContainer container;
 
-    Future<void> start({List<QueuedLesson> seed = const []}) async {
+    /// [offline]: the first, automatic send after reading the queue finds no connection.
+    Future<void> start({
+      List<QueuedLesson> seed = const [],
+      bool offline = false,
+    }) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      store = JournalOutboxStore(prefs);
+      final database = memoryDatabase();
+      store = JournalOutboxStore(database, prefs);
       await store.save(seed);
       repo = FakeJournalRepository();
+      if (offline) repo.saveError = _noConnection;
       online = StreamController<bool>.broadcast();
       container = ProviderContainer(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(database),
           currentUserProvider.overrideWithValue(_mentor),
           journalRepositoryProvider.overrideWithValue(repo),
           isOnlineProvider.overrideWith((ref) => online.stream),
@@ -102,6 +111,9 @@ void main() {
       // Keep the queue alive, like the app shell does.
       container.listen(journalOutboxProvider, (_, _) {});
       container.listen(isOnlineProvider, (_, _) {});
+      await container.read(journalOutboxProvider.notifier).ready;
+      // Let the automatic send after reading finish.
+      await pumpEventQueue();
     }
 
     test(
@@ -115,7 +127,7 @@ void main() {
         await outbox.enqueue(groupId: 1, lessonId: 11, body: {'topic': 'C'});
 
         expect(container.read(journalOutboxCountProvider), 2);
-        final saved = store.load();
+        final saved = await store.load();
         expect(saved, hasLength(2));
         expect(saved.first.body, {'topic': 'A', 'homework': 'B'});
       },
@@ -126,8 +138,10 @@ void main() {
         seed: [
           _queued(body: {'topic': 'A'}),
         ],
+        offline: true,
       );
       expect(container.read(journalOutboxCountProvider), 1);
+      repo.saveError = null;
 
       online
         ..add(false)
@@ -138,7 +152,7 @@ void main() {
       expect(repo.savedBodies.single.$1, 10);
       expect(repo.savedBodies.single.$2, {'topic': 'A'});
       expect(container.read(journalOutboxCountProvider), 0);
-      expect(store.load(), isEmpty);
+      expect(await store.load(), isEmpty);
     });
 
     test('the queue of another account is never sent under this one', () async {
@@ -152,27 +166,26 @@ void main() {
 
       expect(repo.savedBodies.map((sent) => sent.$1), [10]);
       // The other account's entry is still in the phone.
-      expect(store.load().single.userId, '8');
+      expect((await store.load()).single.userId, '8');
     });
 
     test('a lost connection keeps everything for later', () async {
-      await start(seed: [_queued(), _queued(lessonId: 11)]);
-      repo.saveError = _noConnection;
+      await start(seed: [_queued(), _queued(lessonId: 11)], offline: true);
       await container.read(journalOutboxProvider.notifier).flush();
 
       expect(container.read(journalOutboxCountProvider), 2);
-      expect(store.load(), hasLength(2));
+      expect(await store.load(), hasLength(2));
     });
 
     test(
       'a refusal of the server drops that entry: it would never work',
       () async {
-        await start(seed: [_queued()]);
+        await start(seed: [_queued()], offline: true);
         repo.saveError = _forbidden;
         await container.read(journalOutboxProvider.notifier).flush();
 
         expect(container.read(journalOutboxCountProvider), 0);
-        expect(store.load(), isEmpty);
+        expect(await store.load(), isEmpty);
       },
     );
   });
@@ -182,10 +195,12 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      final database = memoryDatabase();
       final repo = FakeJournalRepository()..saveError = _noConnection;
       final container = ProviderContainer(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(database),
           currentUserProvider.overrideWithValue(_mentor),
           journalRepositoryProvider.overrideWithValue(repo),
           isOnlineProvider.overrideWith((ref) => const Stream<bool>.empty()),
@@ -208,9 +223,15 @@ void main() {
       expect(draft.queued, isTrue);
       expect(draft.saving, isFalse);
       expect(container.read(journalOutboxCountProvider), 1);
-      expect(JournalOutboxStore(prefs).load().single.body['entries'], [
-        {'entryId': student.entryId, 'attendanceStatus': 0},
-      ]);
+      expect(
+        (await JournalOutboxStore(
+          database,
+          prefs,
+        ).load()).single.body['entries'],
+        [
+          {'entryId': student.entryId, 'attendanceStatus': 0},
+        ],
+      );
 
       // A new edit is a draft that is not queued yet.
       container
