@@ -11,12 +11,9 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_add_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_sheet.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_strip.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_bar.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_pick_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
 enum _JournalAction { pickLesson, addLesson, markHeld }
 
@@ -63,7 +60,7 @@ class JournalMoreButton extends ConsumerWidget {
 
     switch (action) {
       case _JournalAction.pickLesson:
-        await _JournalPickLessonSheet.show(context, groupId: groupId);
+        await JournalPickLessonSheet.show(context, groupId: groupId);
       case _JournalAction.addLesson:
         await JournalAddLessonSheet.show(context, groupId: groupId);
       case _JournalAction.markHeld:
@@ -84,40 +81,6 @@ class JournalMoreButton extends ConsumerWidget {
           tooltip: context.l10n.journalMoreActions,
           onPressed: () => _open(buttonContext, ref),
         ),
-      ),
-    );
-  }
-}
-
-/// The month bar and the strip of its lesson days, in a sheet: the way to any lesson that the
-/// `‹ ›` steps would take long to reach.
-class _JournalPickLessonSheet extends StatelessWidget {
-  const _JournalPickLessonSheet({required this.groupId});
-
-  final int groupId;
-
-  static Future<void> show(BuildContext context, {required int groupId}) {
-    return showAppSheet<void>(
-      context,
-      builder: (_) => _JournalPickLessonSheet(groupId: groupId),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AppSheetFrame(
-      title: context.l10n.journalPickLesson,
-      gap: AppSpacing.s2,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          JournalMonthBar(groupId: groupId),
-          const SizedBox(height: AppSpacing.s2),
-          JournalLessonStrip(
-            groupId: groupId,
-            onPicked: () => Navigator.of(context).pop(),
-          ),
-        ],
       ),
     );
   }

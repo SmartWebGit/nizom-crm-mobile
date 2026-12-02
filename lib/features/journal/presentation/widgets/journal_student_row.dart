@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
-import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_grade_side.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_name_status.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
-import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
 /// One student of the lesson as a row card of the kit (DESIGN.md, "Журнал · день"): the short name
@@ -65,9 +61,6 @@ class JournalStudentRow extends StatelessWidget {
 
   static const double _dimmed = 0.4;
 
-  static String _number(num value) =>
-      value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
-
   @override
   Widget build(BuildContext context) {
     final status = attendance;
@@ -83,13 +76,29 @@ class JournalStudentRow extends StatelessWidget {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onGradeTap,
-                child: _NameAndStatus(row: this),
+                child: JournalStudentNameStatus(
+                  student: student,
+                  attendance: attendance,
+                  grade: grade,
+                  bonus: bonus,
+                  hasComment: hasComment,
+                  mode: mode,
+                ),
               ),
             ),
           ),
           const SizedBox(width: AppSpacing.s2),
           if (student.hasEntry && mode == JournalRowMode.grades)
-            _GradeSide(row: this)
+            JournalStudentGradeSide(
+              student: student,
+              attendance: attendance,
+              grade: grade,
+              bonus: bonus,
+              maxGrade: maxGrade,
+              onGradeChanged: onGradeChanged,
+              onGradeTap: onGradeTap,
+              future: future,
+            )
           else if (student.hasEntry)
             Opacity(
               opacity: future ? _dimmed : 1,
@@ -107,151 +116,6 @@ class JournalStudentRow extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Right part of the row in the grades mode: the stepper for a student who is at the lesson, else
-/// why there is no grade. A reader sees the grade as a tile.
-class _GradeSide extends StatelessWidget {
-  const _GradeSide({required this.row});
-
-  final JournalStudentRow row;
-
-  /// Room for two short lines of the reason.
-  static const double _reasonWidth = 140;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final attendance = row.attendance;
-    final change = row.onGradeChanged;
-
-    final String? reason = row.future
-        ? l10n.journalGradeFutureShort
-        : change == null
-        ? null
-        : switch (attendance) {
-            null => l10n.journalGradeNeedsAttendance,
-            AttendanceStatus.absent => l10n.journalGradeAbsentShort,
-            AttendanceStatus.present ||
-            AttendanceStatus.late ||
-            AttendanceStatus.excused => null,
-          };
-
-    if (reason != null) {
-      return ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: _reasonWidth,
-          minHeight: GradeStepper.height,
-        ),
-        child: Align(
-          alignment: Alignment.centerRight,
-          widthFactor: 1,
-          child: Text(
-            reason,
-            textAlign: TextAlign.end,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (change == null) {
-      return GradeTile(
-        grade: row.grade,
-        bonus: row.bonus,
-        onTap: row.onGradeTap,
-      );
-    }
-
-    return GradeStepper(
-      value: row.grade,
-      max: row.maxGrade,
-      step: row.maxGrade > 10 ? 5 : 1,
-      onChanged: change,
-      onRejected: () =>
-          ScaffoldMessenger.of(context)
-              .showWarning(l10n.journalGradeOutOfRange(row.maxGrade)),
-      semanticLabel: l10n.journalGradeInput(row.student.studentName),
-      decreaseLabel: l10n.stepperDecrease,
-      increaseLabel: l10n.stepperIncrease,
-    );
-  }
-}
-
-/// Left part of the row: name (with the comment bubble) and, under it, the status and the grade.
-class _NameAndStatus extends StatelessWidget {
-  const _NameAndStatus({required this.row});
-
-  final JournalStudentRow row;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = context.appColors;
-    final status = row.attendance;
-    final problem = status == AttendanceStatus.absent;
-
-    final statusColor = status == null
-        ? scheme.onSurfaceVariant
-        : colors.soft(status.tone).foreground;
-    final grade = row.grade;
-    final bonus = row.bonus;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                formatShortName(row.student.studentName),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: problem ? colors.errorText : scheme.onSurface,
-                ),
-              ),
-            ),
-            if (row.hasComment) ...[
-              const SizedBox(width: AppSpacing.s1),
-              Icon(
-                Icons.chat_bubble_outline,
-                size: 14,
-                color: scheme.onSurfaceVariant,
-                semanticLabel: l10n.journalEntryComment,
-              ),
-            ],
-          ],
-        ),
-        if (row.student.hasEntry) ...[
-          const SizedBox(height: AppSpacing.s1 / 2),
-          Wrap(
-            spacing: AppSpacing.s1h,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                status == null ? l10n.journalNotMarked : status.label(l10n),
-                style: theme.textTheme.bodySmall?.copyWith(color: statusColor),
-              ),
-              if (grade != null && row.mode == JournalRowMode.attendance)
-                StatusBadge(
-                  label: bonus != null && bonus > 0
-                      ? '${JournalStudentRow._number(grade)} +${JournalStudentRow._number(bonus)}'
-                      : JournalStudentRow._number(grade),
-                  tone: AppTone.info,
-                ),
-            ],
-          ),
-        ],
-      ],
     );
   }
 }

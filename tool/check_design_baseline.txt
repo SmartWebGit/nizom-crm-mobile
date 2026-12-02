@@ -17,11 +17,6 @@ one-widget-per-file lib/features/groups/presentation/widgets/student_card_month.
 one-widget-per-file lib/features/groups/presentation/widgets/student_lesson_history.dart 1
 one-widget-per-file lib/features/home/presentation/widgets/today_counters.dart 1
 one-widget-per-file lib/features/home/presentation/widgets/today_hero_card.dart 1
-one-widget-per-file lib/features/journal/presentation/widgets/journal_day_nav.dart 1
-one-widget-per-file lib/features/journal/presentation/widgets/journal_held_sheet.dart 2
-one-widget-per-file lib/features/journal/presentation/widgets/journal_more_button.dart 1
-one-widget-per-file lib/features/journal/presentation/widgets/journal_student_row.dart 2
-one-widget-per-file lib/features/journal/presentation/widgets/journal_summary.dart 3
 one-widget-per-file lib/features/profile/presentation/screens/mentor_schedule_screen.dart 1
 one-widget-per-file lib/features/profile/presentation/screens/payslip_screen.dart 1
 one-widget-per-file lib/features/profile/presentation/widgets/profile_hero_card.dart 1

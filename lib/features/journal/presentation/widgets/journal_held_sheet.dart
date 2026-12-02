@@ -1,25 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
-import 'package:nizom_crm_mobile/core/enums/lesson_type_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_lesson_check.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_lessons_skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// Marks several past lessons of the month as held in one go: a checkbox per lesson. Every
 /// lesson that can be marked starts checked (the usual case is "everything that has taken place");
@@ -108,7 +104,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
       subtitle: l10n.journalUnmarkedNote,
       gap: AppSpacing.s3,
       child: lessons.when(
-        loading: () => const _LessonsSkeleton(),
+        loading: () => const JournalHeldLessonsSkeleton(),
         error: (error, _) => ErrorState(
           message: errorMessage(l10n, error),
           onRetry: () => ref.invalidate(journalLessonsProvider(_key)),
@@ -145,7 +141,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.s1h),
             itemBuilder: (context, index) {
               final lesson = candidates[index];
-              return _LessonCheck(
+              return JournalHeldLessonCheck(
                 lesson: lesson,
                 checked: checked.contains(lesson.id),
                 onTap: _busy ? null : () => _toggle(lesson.id, checked),
@@ -161,69 +157,6 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
           loading: _busy,
           onPressed: checked.isEmpty || _busy ? null : () => _submit(checked),
         ),
-      ],
-    );
-  }
-}
-
-/// "[x] Mon, 16 Nov": one lesson to mark, as a row of the kit. An exam or a test says so.
-class _LessonCheck extends StatelessWidget {
-  const _LessonCheck({
-    required this.lesson,
-    required this.checked,
-    required this.onTap,
-  });
-
-  final JournalLesson lesson;
-  final bool checked;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.appColors;
-    final date = lesson.date;
-    final weekday = lesson.weekday?.shortLabel(l10n);
-
-    return Semantics(
-      checked: checked,
-      child: AppTile(
-        title: [
-          ?weekday,
-          if (date != null) formatDayMonthShort(l10n, date),
-        ].join(', '),
-        subtitle: lesson.type == LessonType.regular
-            ? null
-            : lesson.type.label(l10n),
-        leading: Icon(
-          checked
-              ? Icons.check_box_rounded
-              : Icons.check_box_outline_blank_rounded,
-          color: checked
-              ? colors.primaryFill
-              : Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        trailing: const SizedBox.shrink(),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-/// Three grey rows while the month's lessons load.
-class _LessonsSkeleton extends StatelessWidget {
-  const _LessonsSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SkeletonBox(height: AppSpacing.s5),
-        SizedBox(height: AppSpacing.s3),
-        SkeletonBox(height: AppSpacing.s5),
-        SizedBox(height: AppSpacing.s3),
-        SkeletonBox(height: AppSpacing.s5),
       ],
     );
   }
