@@ -80,6 +80,9 @@ abstract final class AppMotion {
   /// How far (dp) an entering row travels up while it fades in.
   static const double enterShift = 12;
 
+  /// One beat of the skeleton pulse (dim -> full -> dim takes twice this).
+  static const Duration skeletonPulse = Duration(milliseconds: 1000);
+
   /// Scale of a pressed tile that has no edge (a plain tappable area).
   static const double pressedScale = 0.97;
 

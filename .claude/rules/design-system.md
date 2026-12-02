@@ -54,8 +54,8 @@ paths:
 | детали без перехода | `showAppPopover(...)` |
 | действия по долгому нажатию | `showAppMenu(...)` |
 | нижнее меню | `AppNavBar` (через `AppShell`, `lib/app/app_shell.dart`) |
-| состояния | `SkeletonTileList`, `SkeletonBox`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
-| список с пагинацией | `PagedListView` + `PagedNotifier` |
+| состояния | `SkeletonTileList`, `SkeletonBox`, `AppSkeletonizer`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
+| список с пагинацией | `PagedListView` + `PagedNotifier`; `placeholder:` (выдуманный элемент) — первая загрузка рисует настоящую строку скелетоном |
 | форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
 | новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`lib/app/section_refresh.dart`) |
