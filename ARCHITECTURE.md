@@ -30,7 +30,7 @@
 | 6 | `freezed` в остальных модулях, по одному | готово (исключения: `JournalMonth`, `VerifyOtpResult`, `QueuedLesson`, см. «Модели» выше) |
 | 7 | Списки: `infinite_scroll_pagination` и `skeletonizer` внутри общих виджетов | готово: `PagedListView` на `infinite_scroll_pagination` (страницы по-прежнему в `PagedNotifier`), первая загрузка списка с `placeholder:` рисует настоящую строку скелетоном (`AppSkeletonizer`); остальные экраны пока на `SkeletonTileList` |
 | 8 | Черновик и офлайн-очередь журнала в `drift` (с переносом из SharedPreferences) | готово для очереди: `lib/core/database/app_database.dart` (таблица `queued_lessons`, ключ пользователь + урок), старая очередь из SharedPreferences переносится при первом чтении и только потом стирается. Черновик урока остаётся в памяти: по `DESIGN.md` он живёт, пока урок открыт, и сбрасывается с вопросом при уходе. `sqlite3_flutter_libs` не нужен: `sqlite3` 3.x собирает SQLite сам |
-| 9 | Ошибки у пользователей: `sentry_flutter`, DSN через `--dart-define`, без личных данных | не начато |
+| 9 | Ошибки у пользователей: `sentry_flutter`, DSN через `--dart-define`, без личных данных | готово: `lib/core/monitoring/error_reporting.dart`; без `SENTRY_DSN` выключен; ни пользователя, ни запросов, ни скриншотов, ни нажатий, ни трассировки; ключ проекта даёт владелец |
 | 10 | Шрифт Manrope, как в гайде; Onest запасным для таджикских букв | готово |
 
 Не берём: `easy_localization` (остаётся `gen-l10n`), имена `Nz*` (остаётся `App*`), `swagger_parser` (пока ответы бэка разной формы), `toastification`, `smooth_sheets`, `flutter_animate` (свои общие виджеты), `very_good_analysis` (не выбран), `firebase_messaging` (ждёт эндпоинт бэка).
