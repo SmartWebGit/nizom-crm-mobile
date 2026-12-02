@@ -1,24 +1,22 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/features/profile/data/payslip_pdf.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/payslip_pdf_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/payslip_body.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
-import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 
 /// The mentor's payslip of one month (DESIGN.md, "Расчётный листок"): back, the month, "Payslip ·
 /// center", the status; a blue card with what is to be paid; accrued and deducted lines; and
-/// "Download PDF" pinned at the bottom (the PDF is built in the phone and shared).
+/// "Download PDF" pinned at the bottom (the server builds the PDF; the phone shares it).
 class PayslipScreen extends ConsumerStatefulWidget {
   const PayslipScreen({super.key, required this.recordId});
 
@@ -37,10 +35,12 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _sharing = true);
     try {
-      final bytes = await PayslipPdf.build(payslip, l10n);
-      await Printing.sharePdf(
-        bytes: Uint8List.fromList(bytes),
-        filename: PayslipPdf.fileName(payslip),
+      final bytes = await ref.read(payslipPdfLoaderProvider)(payslip.recordId);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
+          fileNameOverrides: [payslip.pdfFileName],
+        ),
       );
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));

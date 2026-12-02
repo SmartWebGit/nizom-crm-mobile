@@ -59,3 +59,10 @@ abstract class Payslip with _$Payslip {
   factory Payslip.fromJson(Map<String, dynamic> json) =>
       _$PayslipFromJson(json);
 }
+
+/// The name the shared PDF gets: `payslip-2026-08.pdf`. Ours, not the server's
+/// `Content-Disposition` one, so a full name never ends up in a file name on the phone.
+extension PayslipFileName on Payslip {
+  String get pdfFileName =>
+      'payslip-$year-${month.toString().padLeft(2, '0')}.pdf';
+}

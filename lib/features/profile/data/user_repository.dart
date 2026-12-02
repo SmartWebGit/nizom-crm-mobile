@@ -100,6 +100,22 @@ class UserRepository {
     });
   }
 
+  /// `GET /api/MyPayroll/records/{id}/payslip/pdf`: the same payslip as a PDF file built by the
+  /// server (with the QR code of the online receipt once paid). An empty answer is an error.
+  Future<Uint8List> myPayslipPdf(int recordId) {
+    return guardApi(() async {
+      final response = await _dio.get<List<int>>(
+        '/MyPayroll/records/$recordId/payslip/pdf',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      return Uint8List.fromList(bytes);
+    });
+  }
+
   /// `GET /api/Student/{id}`
   Future<StudentProfileDetail> studentDetail(int studentId) {
     return guardApi(() async {
