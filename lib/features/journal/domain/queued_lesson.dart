@@ -1,3 +1,5 @@
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+
 /// A journal save that could not reach the server and waits in the phone for a connection
 /// (DESIGN.md, "Офлайн"). The [body] is exactly what `PATCH /Journal/lesson/{id}/batch` takes, so
 /// nothing is rebuilt from models when it is sent later.
@@ -16,8 +18,7 @@ class QueuedLesson {
     lessonId: (json['lessonId'] as num?)?.toInt() ?? 0,
     body: Map<String, dynamic>.from(json['body'] as Map? ?? const {}),
     queuedAt:
-        DateTime.tryParse(json['queuedAt'] as String? ?? '') ??
-        DateTime.fromMillisecondsSinceEpoch(0),
+        parseDate(json['queuedAt']) ?? DateTime.fromMillisecondsSinceEpoch(0),
   );
 
   /// Whose changes: a queue is never sent under another account.

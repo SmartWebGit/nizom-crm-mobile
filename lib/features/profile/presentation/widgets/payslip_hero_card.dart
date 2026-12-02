@@ -56,7 +56,7 @@ class PayslipHeroCard extends StatelessWidget {
               Text(
                 when,
                 style: textTheme.bodySmall?.copyWith(
-                  color: onFace.withValues(alpha: 0.85),
+                  color: colors.onFillMuted(onFace),
                 ),
               ),
           ],

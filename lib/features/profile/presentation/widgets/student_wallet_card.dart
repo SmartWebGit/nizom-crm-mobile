@@ -27,7 +27,7 @@ class StudentWalletCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final onFill = theme.colorScheme.onPrimary;
-    final softOnFill = onFill.withValues(alpha: 0.8);
+    final softOnFill = context.appColors.onFillMuted(onFill);
     final hasDebt = payment.totalDue > 0;
     final toPayText = hasDebt
         ? formatTjs(payment.totalDue)
@@ -50,7 +50,7 @@ class StudentWalletCard extends StatelessWidget {
                 height: AppSizes.chip,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: onFill.withValues(alpha: 0.16),
+                  color: context.appColors.onFillPlate(onFill),
                   borderRadius: AppRadius.mdBorder,
                 ),
                 child: Icon(
@@ -108,7 +108,7 @@ class StudentWalletCard extends StatelessWidget {
               vertical: AppSpacing.s2,
             ),
             decoration: BoxDecoration(
-              color: onFill.withValues(alpha: 0.12),
+              color: context.appColors.onFillInset(onFill),
               borderRadius: AppRadius.mdBorder,
             ),
             child: Row(
