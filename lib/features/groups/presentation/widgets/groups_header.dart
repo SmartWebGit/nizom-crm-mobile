@@ -9,9 +9,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_sort_provider.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_sort_button.dart';
 
 /// The title of the groups list: "My groups" (staff: "Groups"), under it for a mentor "38 students
 /// · average attendance 89%", and on the right the order of the list.
@@ -56,7 +54,7 @@ class GroupsHeader extends ConsumerWidget {
           ),
           if (mentor) ...[
             const SizedBox(width: AppSpacing.s2),
-            const _SortButton(),
+            const GroupsSortButton(),
           ],
         ],
       ),
@@ -101,56 +99,5 @@ class GroupsHeader extends ConsumerWidget {
           (percents.reduce((a, b) => a + b) / percents.length).round(),
         ),
     ].join(' · ');
-  }
-}
-
-/// "Next ▾": the three orders of the list in a menu hung from the button.
-class _SortButton extends ConsumerWidget {
-  const _SortButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final sort = ref.watch(groupsSortProvider);
-
-    String label(GroupsSort value) => switch (value) {
-      GroupsSort.nextLesson => l10n.groupsSortNext,
-      GroupsSort.name => l10n.groupsSortName,
-      GroupsSort.lowAttendance => l10n.groupsSortAttendance,
-    };
-
-    return Semantics(
-      label: l10n.groupsSortTitle,
-      child: Builder(
-        // The menu hangs from the button itself, so it needs the button's own context.
-        builder: (anchor) => AppButton(
-          label: switch (sort) {
-            GroupsSort.nextLesson => l10n.groupsSortNextShort,
-            GroupsSort.name => l10n.groupsSortNameShort,
-            GroupsSort.lowAttendance => l10n.groupsSortAttendanceShort,
-          },
-          icon: Icons.sort_rounded,
-          variant: AppButtonVariant.outline,
-          size: AppButtonSize.small,
-          expanded: false,
-          onPressed: () async {
-            final picked = await showAppMenu<GroupsSort>(
-              anchor,
-              items: [
-                for (final value in GroupsSort.values)
-                  AppMenuItem(
-                    value: value,
-                    label: label(value),
-                    icon: value == sort ? Icons.check_rounded : null,
-                  ),
-              ],
-            );
-            if (picked != null) {
-              ref.read(groupsSortProvider.notifier).state = picked;
-            }
-          },
-        ),
-      ),
-    );
   }
 }

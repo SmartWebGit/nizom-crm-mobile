@@ -9,11 +9,11 @@ import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_skeleton.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// One student of a group (DESIGN.md, "Карточка ученика"): who and since when, the month's numbers
@@ -49,7 +49,7 @@ class GroupStudentScreen extends ConsumerWidget {
                 .watch(groupStudentsProvider(groupId))
                 .when(
                   skipLoadingOnReload: true,
-                  loading: () => const _Loading(),
+                  loading: () => const GroupStudentSkeleton(),
                   error: (error, _) => Padding(
                     padding: const EdgeInsets.all(AppSpacing.screenH),
                     child: BlockErrorCard(
@@ -114,29 +114,6 @@ class GroupStudentScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.s4),
         StudentCardMonth(groupId: groupId, studentId: student.studentId),
       ],
-    );
-  }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.all(AppSpacing.screenH),
-      child: SkeletonGroup(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SkeletonBox(height: AppSpacing.s6),
-            SizedBox(height: AppSpacing.s3),
-            SkeletonBox(height: AppSpacing.s6),
-            SizedBox(height: AppSpacing.s3),
-            SkeletonBox(height: AppSpacing.s6),
-          ],
-        ),
-      ),
     );
   }
 }

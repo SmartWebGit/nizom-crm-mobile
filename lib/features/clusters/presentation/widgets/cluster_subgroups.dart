@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_subgroup.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_owner.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_subgroup_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';

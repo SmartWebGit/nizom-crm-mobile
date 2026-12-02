@@ -5,12 +5,12 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/my_group_ids_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_facts_card.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_group_skeleton.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_header.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_subgroups.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// The cluster (DESIGN.md, "Кластер"): the back tile and the status badge on top; the name with
 /// "groups · students · program"; the card of three facts; the groups of the cluster. Opened inside
@@ -53,7 +53,7 @@ class ClusterGroupScreen extends ConsumerWidget {
           value: cluster,
           onRetry: () =>
               ref.invalidate(clusterGroupDetailProvider(clusterGroupId)),
-          loading: const _ClusterSkeleton(),
+          loading: const ClusterGroupSkeleton(),
           data: (data) => ListView(
             padding: context.screenPadding,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -70,30 +70,6 @@ class ClusterGroupScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The shape of the screen while the cluster loads: the title lines, the facts, the rows.
-class _ClusterSkeleton extends StatelessWidget {
-  const _ClusterSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: context.screenPadding,
-      children: const [
-        SkeletonBox(width: 220, height: 30),
-        SizedBox(height: AppSpacing.s2),
-        SkeletonBox(width: 260),
-        SizedBox(height: AppSpacing.s4),
-        SkeletonBox(height: 72, radius: AppRadius.lg),
-        SizedBox(height: AppSpacing.s4),
-        SkeletonBox(height: 96),
-        SizedBox(height: AppSpacing.s1h),
-        SkeletonBox(height: 96),
-      ],
     );
   }
 }
