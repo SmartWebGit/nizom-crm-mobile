@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_week.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_schedule_title.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/schedule_day_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -47,11 +48,11 @@ class MentorScheduleScreen extends ConsumerWidget {
           children: dashboard.when(
             skipLoadingOnRefresh: true,
             loading: () => [
-              const _Title(),
+              const MentorScheduleTitle(),
               const SkeletonTileList(itemCount: 5, avatar: false),
             ],
             error: (error, _) => [
-              const _Title(),
+              const MentorScheduleTitle(),
               ErrorState(
                 message: errorMessage(l10n, error),
                 onRetry: () => ref.invalidate(mentorDashboardProvider),
@@ -71,7 +72,7 @@ class MentorScheduleScreen extends ConsumerWidget {
     final l10n = context.l10n;
     if (week.lessonsCount == 0) {
       return [
-        const _Title(),
+        const MentorScheduleTitle(),
         EmptyState(
           message: l10n.mentorNoSchedule,
           icon: Icons.calendar_today_outlined,
@@ -79,7 +80,7 @@ class MentorScheduleScreen extends ConsumerWidget {
       ];
     }
     return [
-      _Title(subtitle: l10n.scheduleWeekCount(week.lessonsCount)),
+      MentorScheduleTitle(subtitle: l10n.scheduleWeekCount(week.lessonsCount)),
       ScheduleDaySection(day: week.today, today: true),
       for (final day in week.upcoming) ScheduleDaySection(day: day),
       if (week.past.isNotEmpty) ...[
@@ -89,35 +90,5 @@ class MentorScheduleScreen extends ConsumerWidget {
         for (final day in week.past) ScheduleDaySection(day: day),
       ],
     ];
-  }
-}
-
-class _Title extends StatelessWidget {
-  const _Title({this.subtitle});
-
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.s4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.l10n.mentorWeeklySchedule,
-            style: theme.textTheme.titleLarge,
-          ),
-          if (subtitle != null)
-            Text(
-              subtitle!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }

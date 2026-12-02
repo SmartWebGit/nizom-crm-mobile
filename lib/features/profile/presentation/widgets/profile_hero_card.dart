@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_hero_badge.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_photo_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
@@ -97,7 +98,7 @@ class ProfileHeroCard extends StatelessWidget {
                       ],
                       if (summary != null && !studying) ...[
                         const SizedBox(height: AppSpacing.s1h),
-                        _HeroBadge(text: l10n.studentNotStudying),
+                        ProfileHeroBadge(text: l10n.studentNotStudying),
                       ],
                     ],
                   ),
@@ -113,35 +114,6 @@ class ProfileHeroCard extends StatelessWidget {
               onPressed: onAction,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A word on a translucent white plate.
-class _HeroBadge extends StatelessWidget {
-  const _HeroBadge({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final onFace = context.appColors.onSuccess;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: onFace.withValues(alpha: 0.18),
-        borderRadius: AppRadius.smBorder,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.s2,
-          vertical: AppSpacing.s1,
-        ),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: onFace, fontWeight: FontWeight.w700),
         ),
       ),
     );
