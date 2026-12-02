@@ -26,11 +26,10 @@ dependencies:
   # Screen transitions (SharedAxis, see DESIGN.md "Движение"). Stay on 2.x until the project moves to
   # material_ui: 3.0.0 is built on it and needs Flutter 3.44+ imports of material_ui.
   animations: ^2.2.0
-  pdf: ^3.13.1
-  printing: ^5.15.1
   connectivity_plus: ^7.3.2
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
+  share_plus: ^12.0.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -49,7 +48,7 @@ flutter:
     - assets/flags/
 
   # Manrope: the app font, as in the team guide (variable, weights 200-800). It has no Tajik letters,
-  # so Onest stays as the fallback and for the payslip PDF. SIL Open Font License
+  # so Onest stays as the fallback for them. SIL Open Font License
   # (assets/fonts/OFL-Manrope.txt, OFL.txt).
   # Onest: static weights 400/500/600/700/800 (800 is the variable font instanced at wght 800, same
   # glyph set), SIL Open Font License (assets/fonts/OFL.txt).

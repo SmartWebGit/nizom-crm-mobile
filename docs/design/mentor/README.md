@@ -22,7 +22,7 @@
 | Кластер групп и список «Мои кластеры» | `features/clusters` | `clusters.md`, `groups.md` (`Group/my`) | сделано (2026-11-29): список не с холста; три показателя выбраны нами; поля ответов `ClusterGroup/filter` и `/{id}` взяты из типов веба, в доке их нет |
 | Карточка ученика (глазами ментора) | `group_student_screen.dart` | `journal.md`, `student-groups.md` | сделано частично (2026-11-27): показатели и история; без «Групп» и комментариев |
 | Моя зарплата | `mentor_salary_screen.dart` | `my-payroll.md` §1 | сделано по кадру (вкладка нижнего меню) |
-| Расчётный листок | `payslip_screen.dart`, `payslip_pdf.dart` | `my-payroll.md` §2, `payroll-payslip.md` | сделано по кадру; «Скачать PDF» собирается в телефоне; без «Даты занятий» (в API листка их нет) |
+| Расчётный листок | `payslip_screen.dart` | `my-payroll.md` §2, `payroll-payslip.md` | сделано по кадру; «Скачать PDF» берёт файл с бэка (`payslip/pdf`, 2026-12-02); без «Даты занятий» (в API листка их нет) |
 | Профиль и его шторки | `profile_screen.dart`, `profile_menu.dart` | `users-employees.md`, `mentor-dashboard.md` | сделан заново **не по кадру** (2026-11-29, решение владельца): стиль приложения; без push-переключателя |
 | Расписание недели (на холсте нет) | `mentor_schedule_screen.dart`, `mentor_week.dart` | `mentor-dashboard.md` | сделано (2026-11-29) |
 
