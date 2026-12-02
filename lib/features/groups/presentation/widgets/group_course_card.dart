@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -94,7 +95,7 @@ class GroupCourseCard extends ConsumerWidget {
             label: hasLessonToday && group.lessonStartTime.isNotEmpty
                 ? l10n.groupJournalToday(group.lessonStartTime)
                 : l10n.journalTitle,
-            icon: Icons.menu_book_rounded,
+            icon: LucideIcons.bookOpen,
             size: AppButtonSize.medium,
             onPressed: () => context.push(AppRoutes.groupJournal(group.id)),
           ),

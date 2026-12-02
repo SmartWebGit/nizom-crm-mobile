@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
@@ -77,7 +78,7 @@ class AppSheetHeader extends StatelessWidget {
         ),
         if (showClose)
           AppIconButton(
-            icon: Icons.close_rounded,
+            icon: LucideIcons.x,
             tooltip: context.l10n.actionClose,
             variant: AppIconButtonVariant.secondary,
             onPressed: () => Navigator.of(context).maybePop(),

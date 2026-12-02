@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -29,10 +30,10 @@ class StatusKey extends StatelessWidget {
   final bool labeled;
 
   static IconData iconOf(AttendanceStatus status) => switch (status) {
-    AttendanceStatus.present => Icons.check_rounded,
-    AttendanceStatus.late => Icons.schedule_rounded,
-    AttendanceStatus.absent => Icons.close_rounded,
-    AttendanceStatus.excused => Icons.assignment_turned_in_outlined,
+    AttendanceStatus.present => LucideIcons.check,
+    AttendanceStatus.late => LucideIcons.clock,
+    AttendanceStatus.absent => LucideIcons.x,
+    AttendanceStatus.excused => LucideIcons.clipboardCheck,
   };
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -61,7 +62,7 @@ class AppStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         key(
-          icon: Icons.remove_rounded,
+          icon: LucideIcons.minus,
           label: l10n.stepperDecrease,
           face: colors.secondaryFill,
           edge: colors.secondaryEdge,
@@ -77,7 +78,7 @@ class AppStepper extends StatelessWidget {
           ),
         ),
         key(
-          icon: Icons.add_rounded,
+          icon: LucideIcons.plus,
           label: l10n.stepperIncrease,
           face: colors.primarySoft,
           edge: colors.selectedBorder,

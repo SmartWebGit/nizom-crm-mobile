@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -54,7 +55,7 @@ class AppChoicePill extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (selected) ...[
-                  Icon(Icons.check, size: 18, color: foreground),
+                  Icon(LucideIcons.check, size: 18, color: foreground),
                   const SizedBox(width: AppSpacing.s1),
                 ],
                 // A long label on a narrow screen is shortened, it never pushes out of the pill.

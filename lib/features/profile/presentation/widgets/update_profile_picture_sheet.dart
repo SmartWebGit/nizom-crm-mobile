@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
@@ -171,7 +172,7 @@ class _UpdateProfilePictureSheetState
           if (preview != null) ...[
             AppButton(
               label: l10n.photoUpload,
-              icon: Icons.check_rounded,
+              icon: LucideIcons.check,
               loading: submitting,
               locked: isReadOnly,
               onPressed: submitting ? null : _upload,
@@ -184,7 +185,7 @@ class _UpdateProfilePictureSheetState
             ),
           ] else ...[
             ProfileRow(
-              icon: Icons.photo_camera_outlined,
+              icon: LucideIcons.camera,
               title: l10n.photoSourceCamera,
               subtitle: l10n.photoSourceCameraHint,
               locked: isReadOnly,
@@ -192,7 +193,7 @@ class _UpdateProfilePictureSheetState
             ),
             const SizedBox(height: AppSpacing.s1h),
             ProfileRow(
-              icon: Icons.photo_library_outlined,
+              icon: LucideIcons.images,
               title: l10n.photoSourceGallery,
               subtitle: l10n.photoSourceGalleryHint,
               locked: isReadOnly,

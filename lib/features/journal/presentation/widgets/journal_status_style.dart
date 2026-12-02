@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -38,9 +39,9 @@ class JournalStatusStyle {
   }
 
   static IconData _icon(AttendanceStatus status) => switch (status) {
-    AttendanceStatus.present => Icons.check,
-    AttendanceStatus.absent => Icons.close,
-    AttendanceStatus.late => Icons.schedule,
-    AttendanceStatus.excused => Icons.assignment_turned_in_outlined,
+    AttendanceStatus.present => LucideIcons.check,
+    AttendanceStatus.absent => LucideIcons.x,
+    AttendanceStatus.late => LucideIcons.clock,
+    AttendanceStatus.excused => LucideIcons.clipboardCheck,
   };
 }

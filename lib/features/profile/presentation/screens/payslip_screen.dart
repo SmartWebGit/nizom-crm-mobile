@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -88,7 +89,7 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
                 ),
                 child: AppButton(
                   label: l10n.payslipDownloadPdf,
-                  icon: Icons.download_rounded,
+                  icon: LucideIcons.download,
                   variant: AppButtonVariant.outline,
                   loading: _sharing,
                   onPressed: () => _sharePdf(payslip),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
@@ -48,7 +49,9 @@ class AppSelectSheet<T> extends StatelessWidget {
                   return ListTile(
                     title: Text(clearLabel!),
                     selected: value == null,
-                    trailing: value == null ? const Icon(Icons.check) : null,
+                    trailing: value == null
+                        ? const Icon(LucideIcons.check)
+                        : null,
                     onTap: () =>
                         Navigator.of(context).pop(SheetChoice<T>(null)),
                   );
@@ -58,7 +61,7 @@ class AppSelectSheet<T> extends StatelessWidget {
                 return ListTile(
                   title: Text(option.label),
                   selected: isSelected,
-                  trailing: isSelected ? const Icon(Icons.check) : null,
+                  trailing: isSelected ? const Icon(LucideIcons.check) : null,
                   onTap: () =>
                       Navigator.of(context).pop(SheetChoice<T>(option.value)),
                 );

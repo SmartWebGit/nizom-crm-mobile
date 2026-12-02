@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/enums/gender_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -27,11 +28,11 @@ class GenderBadge extends StatelessWidget {
 
     final colors = context.appColors;
     final (Color base, Color text, IconData icon) = switch (value) {
-      Gender.female => (colors.female, colors.femaleText, Icons.female),
+      Gender.female => (colors.female, colors.femaleText, LucideIcons.venus),
       Gender.male => (
         theme.colorScheme.primary,
         colors.primaryText,
-        Icons.male,
+        LucideIcons.mars,
       ),
     };
 

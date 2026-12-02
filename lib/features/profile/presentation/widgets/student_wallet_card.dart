@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -54,11 +55,7 @@ class StudentWalletCard extends StatelessWidget {
                   ),
                   borderRadius: AppRadius.mdBorder,
                 ),
-                child: Icon(
-                  Icons.account_balance_wallet_outlined,
-                  size: 20,
-                  color: onFill,
-                ),
+                child: Icon(LucideIcons.wallet, size: 20, color: onFill),
               ),
               const SizedBox(width: AppSpacing.s3),
               Expanded(
@@ -115,9 +112,7 @@ class StudentWalletCard extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  hasDebt
-                      ? Icons.schedule_outlined
-                      : Icons.check_circle_outline,
+                  hasDebt ? LucideIcons.clock : LucideIcons.circleCheck,
                   size: 18,
                   color: onFill,
                 ),

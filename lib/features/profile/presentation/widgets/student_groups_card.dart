@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
@@ -76,7 +77,9 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      _showPast ? Icons.expand_less : Icons.expand_more,
+                      _showPast
+                          ? LucideIcons.chevronUp
+                          : LucideIcons.chevronDown,
                       size: 18,
                       color: scheme.onSurfaceVariant,
                     ),

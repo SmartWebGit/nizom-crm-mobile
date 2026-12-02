@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -117,7 +118,7 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
           Row(
             children: [
               AppIconButton(
-                icon: Icons.chevron_left_rounded,
+                icon: LucideIcons.chevronLeft,
                 tooltip: l10n.journalPrevStudent,
                 onPressed: _index > 0 ? () => _step(-1) : null,
               ),
@@ -145,7 +146,7 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
                 ),
               ),
               AppIconButton(
-                icon: Icons.chevron_right_rounded,
+                icon: LucideIcons.chevronRight,
                 tooltip: l10n.journalNextStudent,
                 onPressed: isLast ? null : () => _step(1),
               ),

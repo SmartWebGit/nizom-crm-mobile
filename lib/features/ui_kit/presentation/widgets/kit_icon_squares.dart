@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
@@ -19,38 +20,38 @@ class KitIconSquares extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.end,
       children: [
         AppIconSquare(
-          icon: Icons.groups_rounded,
+          icon: LucideIcons.users,
           background: colors.primarySoft,
           foreground: colors.primaryText,
           edge: colors.selectedBorder,
           size: AppIconSquareSize.small,
         ),
         AppIconSquare(
-          icon: Icons.notes_rounded,
+          icon: LucideIcons.notebookText,
           background: error.background,
           foreground: error.foreground,
           size: AppIconSquareSize.dense,
         ),
         AppIconSquare(
-          icon: Icons.person_outline_rounded,
+          icon: LucideIcons.user,
           background: colors.primarySoft,
           foreground: colors.primaryText,
           edge: colors.selectedBorder,
         ),
         AppIconSquare(
-          icon: Icons.menu_book_rounded,
+          icon: LucideIcons.bookOpen,
           background: colors.warningSoft,
           foreground: colors.warningText,
           edge: colors.attentionBorder,
         ),
         AppIconSquare(
-          icon: Icons.login_rounded,
+          icon: LucideIcons.logIn,
           background: success.background,
           foreground: success.foreground,
           size: AppIconSquareSize.large,
         ),
         AppIconSquare(
-          icon: Icons.layers_outlined,
+          icon: LucideIcons.layers,
           background: colors.primarySoft,
           foreground: colors.primaryText,
           size: AppIconSquareSize.card,

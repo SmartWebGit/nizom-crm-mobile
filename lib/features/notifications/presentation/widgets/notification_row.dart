@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -28,19 +29,19 @@ class NotificationRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final (IconData icon, ToneColors tone) = switch (notification.type) {
       MentorNotificationType.transferredIn => (
-        Icons.person_add_alt_1_rounded,
+        LucideIcons.userPlus,
         colors.soft(AppTone.success),
       ),
       MentorNotificationType.transferredOut => (
-        Icons.person_remove_alt_1_rounded,
+        LucideIcons.userMinus,
         colors.soft(AppTone.warning),
       ),
       MentorNotificationType.betweenOwnGroups => (
-        Icons.swap_horiz_rounded,
+        LucideIcons.arrowLeftRight,
         colors.soft(AppTone.info),
       ),
       MentorNotificationType.other => (
-        Icons.notifications_none_rounded,
+        LucideIcons.bell,
         colors.soft(AppTone.neutral),
       ),
     };

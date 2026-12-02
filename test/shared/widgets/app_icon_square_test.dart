@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
@@ -16,7 +17,7 @@ void main() {
     await pumpApp(
       tester,
       AppIconSquare(
-        icon: Icons.add_rounded,
+        icon: LucideIcons.plus,
         background: colors.successSoft,
         foreground: colors.successText,
         size: AppIconSquareSize.dense,
@@ -26,7 +27,7 @@ void main() {
       tester.getSize(find.byType(AppIconSquare)),
       const Size.square(AppSizes.iconSquareDense),
     );
-    final icon = tester.widget<Icon>(find.byIcon(Icons.add_rounded));
+    final icon = tester.widget<Icon>(find.byIcon(LucideIcons.plus));
     expect(icon.size, AppIconSquareSize.dense.iconSize);
     expect(icon.color, colors.successText);
     expect(find.byType(EdgePressable), findsNothing);
@@ -38,7 +39,7 @@ void main() {
     await pumpApp(
       tester,
       AppIconSquare(
-        icon: Icons.menu_book_rounded,
+        icon: LucideIcons.bookOpen,
         background: colors.warningSoft,
         foreground: colors.warningText,
         edge: colors.attentionBorder,

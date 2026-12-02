@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_picker_field.dart';
@@ -76,7 +77,7 @@ class AppDatePickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppPickerField(
       label: label,
-      icon: Icons.calendar_today_outlined,
+      icon: LucideIcons.calendar,
       text: value == null ? null : formatDate(value),
       hint: hint,
       errorText: errorText,

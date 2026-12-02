@@ -33,6 +33,7 @@ dependencies:
   infinite_scroll_pagination: ^6.0.0
   skeletonizer: ^3.0.0
   sentry_flutter: ^10.7.0
+  lucide_icons_flutter: ^4.0.5
 dev_dependencies:
   flutter_test:
     sdk: flutter

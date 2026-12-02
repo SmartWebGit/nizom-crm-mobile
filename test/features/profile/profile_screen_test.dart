@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
@@ -575,7 +576,7 @@ Future<void> _tapRow(
 
 /// The "×" of the sheet on screen.
 Future<void> _closeSheet(WidgetTester tester) async {
-  await tester.tap(find.byIcon(Icons.close_rounded));
+  await tester.tap(find.byIcon(LucideIcons.x));
   await tester.pumpAndSettle();
 }
 
@@ -689,8 +690,8 @@ void main() {
         textScale: 1.3,
       );
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.byIcon(Icons.school_outlined));
-      await tester.tap(find.byIcon(Icons.school_outlined));
+      await tester.ensureVisible(find.byIcon(LucideIcons.graduationCap));
+      await tester.tap(find.byIcon(LucideIcons.graduationCap));
       await tester.pumpAndSettle();
       expect(find.byType(StudentCabinetScreen), findsOneWidget);
       expect(tester.takeException(), isNull);

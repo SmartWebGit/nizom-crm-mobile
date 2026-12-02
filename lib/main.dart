@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/app.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/monitoring/error_reporting.dart';
@@ -8,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Lets the release build subset every Lucide font, not only the regular one (does nothing at run time).
+  LucideIcons.forceCompileTimeTreeShaking();
 
   if (!Env.isConfigured) {
     // Developer-only message (no l10n yet: the app cannot start without the server address).

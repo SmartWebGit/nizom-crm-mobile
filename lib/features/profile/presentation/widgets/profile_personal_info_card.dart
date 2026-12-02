@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -41,7 +42,7 @@ class ProfilePersonalInfoCard extends StatelessWidget {
 
     final rows = <(IconData, Widget)>[
       (
-        Icons.phone_outlined,
+        LucideIcons.phone,
         ProfileInfoRow(
           label: l10n.fieldPhone,
           value: phone.isEmpty ? null : phone,
@@ -49,7 +50,7 @@ class ProfilePersonalInfoCard extends StatelessWidget {
         ),
       ),
       (
-        Icons.cake_outlined,
+        LucideIcons.cake,
         ProfileInfoRow(
           label: l10n.fieldBirthday,
           value: _birthdayWithAge(l10n),
@@ -57,7 +58,7 @@ class ProfilePersonalInfoCard extends StatelessWidget {
         ),
       ),
       (
-        Icons.mail_outline_rounded,
+        LucideIcons.mail,
         ProfileInfoRow(
           label: l10n.fieldEmail,
           value: profile.email,
@@ -65,7 +66,7 @@ class ProfilePersonalInfoCard extends StatelessWidget {
         ),
       ),
       (
-        Icons.location_on_outlined,
+        LucideIcons.mapPin,
         ProfileInfoRow(
           label: l10n.fieldAddress,
           value: profile.address,
@@ -74,7 +75,7 @@ class ProfilePersonalInfoCard extends StatelessWidget {
       ),
       if (gender != null)
         (
-          Icons.person_outline_rounded,
+          LucideIcons.user,
           Row(
             children: [
               Expanded(

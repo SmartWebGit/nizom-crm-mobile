@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -207,7 +208,7 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
       footer: editable
           ? AppButton(
               label: l10n.journalEntrySave,
-              icon: Icons.check_rounded,
+              icon: LucideIcons.check,
               loading: draft.saving,
               onPressed: draft.isDirty && !draft.saving ? _save : null,
             )

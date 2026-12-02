@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -63,7 +64,7 @@ class StudentLessonHistoryRow extends StatelessWidget {
               borderRadius: AppRadius.smBorder,
             ),
             child: Icon(
-              style?.icon ?? Icons.remove_rounded,
+              style?.icon ?? LucideIcons.minus,
               size: 16,
               color: style?.text ?? muted,
             ),

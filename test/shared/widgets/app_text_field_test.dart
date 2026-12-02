@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/otp_code_field.dart';
@@ -101,14 +102,14 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.visibility_off_outlined), findsNothing);
+      expect(find.byIcon(LucideIcons.eye), findsOneWidget);
+      expect(find.byIcon(LucideIcons.eyeOff), findsNothing);
 
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.tap(find.byIcon(LucideIcons.eye));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.visibility_outlined), findsNothing);
-      expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+      expect(find.byIcon(LucideIcons.eye), findsNothing);
+      expect(find.byIcon(LucideIcons.eyeOff), findsOneWidget);
     });
 
     testWidgets('shake() triggers shake animation without throwing', (
@@ -126,7 +127,7 @@ void main() {
               key: fieldKey,
               controller: controller,
               label: 'Username',
-              prefixIcon: Icons.person_outline,
+              prefixIcon: LucideIcons.user,
             ),
           ),
         ),
@@ -187,13 +188,13 @@ void main() {
               controller: controller,
               focusNode: focusNode,
               label: 'Username',
-              prefixIcon: Icons.person_outline,
+              prefixIcon: LucideIcons.user,
             ),
           ),
         ),
       );
 
-      expect(find.byIcon(Icons.person_outline), findsOneWidget);
+      expect(find.byIcon(LucideIcons.user), findsOneWidget);
       focusNode.requestFocus();
       await tester.pumpAndSettle();
       expect(focusNode.hasFocus, isTrue);

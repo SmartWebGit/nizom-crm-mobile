@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -103,24 +104,24 @@ class _KitButtonsSectionState extends State<KitButtonsSection> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             AppIconButton(
-              icon: Icons.add_rounded,
+              icon: LucideIcons.plus,
               tooltip: 'Add',
               variant: AppIconButtonVariant.primary,
               onPressed: noop,
             ),
             AppIconButton(
-              icon: Icons.chevron_left_rounded,
+              icon: LucideIcons.chevronLeft,
               tooltip: 'Back',
               onPressed: noop,
             ),
             AppIconButton(
-              icon: Icons.close_rounded,
+              icon: LucideIcons.x,
               tooltip: 'Close',
               variant: AppIconButtonVariant.secondary,
               onPressed: noop,
             ),
             AppIconButton(
-              icon: Icons.notifications_none_rounded,
+              icon: LucideIcons.bell,
               tooltip: 'Bell',
               badge: 2,
               onPressed: noop,

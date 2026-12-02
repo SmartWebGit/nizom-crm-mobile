@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_sort_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -30,7 +31,7 @@ class GroupsSortButton extends ConsumerWidget {
             GroupsSort.name => l10n.groupsSortNameShort,
             GroupsSort.lowAttendance => l10n.groupsSortAttendanceShort,
           },
-          icon: Icons.sort_rounded,
+          icon: LucideIcons.arrowUpDown,
           variant: AppButtonVariant.outline,
           size: AppButtonSize.small,
           expanded: false,
@@ -42,7 +43,7 @@ class GroupsSortButton extends ConsumerWidget {
                   AppMenuItem(
                     value: value,
                     label: label(value),
-                    icon: value == sort ? Icons.check_rounded : null,
+                    icon: value == sort ? LucideIcons.check : null,
                   ),
               ],
             );

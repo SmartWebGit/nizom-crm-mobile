@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
@@ -22,7 +23,7 @@ class ProfileSheetError extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.error_outline_rounded, size: 18, color: soft.foreground),
+            Icon(LucideIcons.circleAlert, size: 18, color: soft.foreground),
             const SizedBox(width: AppSpacing.s2),
             Expanded(
               child: Text(
