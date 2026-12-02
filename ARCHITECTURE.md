@@ -28,7 +28,7 @@
 | 4 | PDF расчётного листка с бэка (`share_plus`, `open_filex`); `pdf` и `printing` уходят | готово (`share_plus`; `open_filex` не понадобился: файл уходит в «Поделиться», откуда его и открывают, и сохраняют) |
 | 5 | Кодогенерация: `freezed`, `json_serializable`, `riverpod_generator`; эталон `groups` | частично: модели `groups` на `freezed` + `json_serializable`; `riverpod_generator` ждёт перехода на Riverpod 3 (генератор 2.6 работает на старом анализаторе, который не понимает синтаксис Dart 3.10+) |
 | 6 | `freezed` в остальных модулях, по одному | готово (исключения: `JournalMonth`, `VerifyOtpResult`, `QueuedLesson`, см. «Модели» выше) |
-| 7 | Списки: `infinite_scroll_pagination` и `skeletonizer` внутри общих виджетов | не начато |
+| 7 | Списки: `infinite_scroll_pagination` и `skeletonizer` внутри общих виджетов | готово: `PagedListView` на `infinite_scroll_pagination` (страницы по-прежнему в `PagedNotifier`), первая загрузка списка с `placeholder:` рисует настоящую строку скелетоном (`AppSkeletonizer`); остальные экраны пока на `SkeletonTileList` |
 | 8 | Черновик и офлайн-очередь журнала в `drift` (с переносом из SharedPreferences) | не начато |
 | 9 | Ошибки у пользователей: `sentry_flutter`, DSN через `--dart-define`, без личных данных | не начато |
 | 10 | Шрифт Manrope, как в гайде; Onest запасным для таджикских букв | готово |

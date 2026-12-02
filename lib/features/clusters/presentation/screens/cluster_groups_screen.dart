@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/my_group_ids_provider.dart';
@@ -15,6 +16,15 @@ import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
 /// "My clusters", a section of the mentor's bottom bar: title, search, the folder tabs "Active /
 /// Completed / Inactive" and the cards in the white panel under them. Laid out as "My groups".
+/// A made-up card for the first-load skeleton: only the shape of its texts is drawn.
+final _skeletonCluster = ClusterGroup.fromJson({
+  'name': 'Cluster group name',
+  'clusterName': 'Program name',
+  'studentCount': 24,
+  'subgroupCount': 2,
+  'status': 0,
+});
+
 class ClusterGroupsScreen extends ConsumerWidget {
   const ClusterGroupsScreen({super.key});
 
@@ -80,6 +90,7 @@ class ClusterGroupsScreen extends ConsumerWidget {
                 separatorHeight: AppSpacing.s1h,
                 framedEmpty: false,
                 emptyMessage: l10n.clustersEmpty,
+                placeholder: _skeletonCluster,
                 onRefresh: () {
                   ref.invalidate(myGroupIdsProvider);
                   return ref.refresh(clusterGroupsListProvider.future);

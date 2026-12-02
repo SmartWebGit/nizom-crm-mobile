@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
 class _SkeletonGroupScope extends InheritedWidget {
   const _SkeletonGroupScope({required super.child});
@@ -31,9 +32,7 @@ class _SkeletonGroupState extends State<SkeletonGroup>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(
-      milliseconds: 1000,
-    ), // design-ok: пульс скелетона, исключение по длительности
+    duration: AppMotion.skeletonPulse,
   )..repeat(reverse: true);
 
   @override

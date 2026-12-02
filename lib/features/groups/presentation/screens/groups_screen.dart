@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
@@ -20,6 +21,18 @@ import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 /// "My groups" (DESIGN.md): title and order, search, the folder tabs "Active / Completed /
 /// Inactive" and the cards in the white panel under them. The list loads page by page.
+/// A made-up card for the first-load skeleton: only the shape of its texts is drawn.
+final _skeletonGroup = Group.fromJson({
+  'name': 'English Intermediate B1',
+  'mentor': {'fullName': 'Mentor Full Name'},
+  'courseName': 'English language',
+  'lessonDays': '1,3,5',
+  'lessonStartTime': '14:00:00',
+  'lessonEndTime': '15:30:00',
+  'currentStudentsCount': 12,
+  'status': 0,
+});
+
 class GroupsScreen extends ConsumerWidget {
   const GroupsScreen({super.key});
 
@@ -97,6 +110,7 @@ class GroupsScreen extends ConsumerWidget {
                 separatorHeight: AppSpacing.s1h,
                 framedEmpty: false,
                 emptyMessage: l10n.groupsEmpty,
+                placeholder: _skeletonGroup,
                 onRefresh: () {
                   ref.invalidate(groupCardStatsProvider);
                   return ref.refresh(groupsListProvider.future);
@@ -108,7 +122,11 @@ class GroupsScreen extends ConsumerWidget {
                     group: group,
                     showMentor: !isMentor,
                     // Only a mentor's cards ask the journal: staff have long lists.
-                    stats: isMentor && group.status == GroupStatus.active
+                    // The skeleton card asks nothing from the server.
+                    stats:
+                        isMentor &&
+                            group.status == GroupStatus.active &&
+                            !identical(group, _skeletonGroup)
                         ? ref
                               .watch(groupCardStatsProvider(group.id))
                               .valueOrNull
