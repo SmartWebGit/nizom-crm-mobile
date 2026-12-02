@@ -53,12 +53,7 @@ class PayslipHeroCard extends StatelessWidget {
               ),
             ),
             if (when != null)
-              Text(
-                when,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colors.onFillMuted(onFace),
-                ),
-              ),
+              Text(when, style: textTheme.bodySmall?.copyWith(color: onFace)),
           ],
         ),
       ),

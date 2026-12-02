@@ -67,6 +67,20 @@ void main() {
         );
       });
 
+      test('hero card: text on the face, on a plate and on an inset', () {
+        final face = colors.primaryFill;
+        final onFace = colors.onSuccess;
+        expect(_contrast(onFace, face), greaterThanOrEqualTo(aa));
+        expect(
+          _contrast(onFace, colors.heroPlate(face)),
+          greaterThanOrEqualTo(aa),
+        );
+        expect(
+          _contrast(onFace, colors.heroInset(face)),
+          greaterThanOrEqualTo(aa),
+        );
+      });
+
       test('row states: title on every tile face', () {
         for (final state in TileState.values) {
           final tile = colors.tile(state);
