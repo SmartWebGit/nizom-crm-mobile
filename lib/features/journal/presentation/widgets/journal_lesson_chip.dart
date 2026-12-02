@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -81,7 +82,7 @@ class JournalLessonChip extends StatelessWidget {
                     top: AppSpacing.s1,
                     right: AppSpacing.s1,
                     child: Icon(
-                      Icons.check_circle,
+                      LucideIcons.circleCheck,
                       size: 14,
                       color: colors.successText,
                     ),

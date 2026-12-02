@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
@@ -25,7 +26,7 @@ class TodayAttentionRow extends StatelessWidget {
       state: TileState.attention,
       onTap: onTap,
       leading: AppIconSquare(
-        icon: Icons.menu_book_rounded,
+        icon: LucideIcons.bookOpen,
         background: colors.warningSoft,
         foreground: colors.warningText,
         edge: colors.attentionBorder,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
@@ -51,7 +52,7 @@ void main() {
         expect(pressable.face, AppColors.light.card);
         expect(pressable.border, AppColors.light.border);
         expect(pressable.edgeHeight, AppSizes.edgeTile);
-        expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
+        expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
 
         await tester.tap(find.text('Английский B1'));
         await tester.pumpAndSettle();
@@ -70,7 +71,7 @@ void main() {
         expect(pressable.face, AppColors.light.tile(state).fill);
       }
       // A row without an action has no chevron.
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(find.byIcon(LucideIcons.chevronRight), findsNothing);
     });
   });
 
@@ -111,7 +112,7 @@ void main() {
           ),
         ),
       );
-      final icon = tester.widget<Icon>(find.byIcon(Icons.schedule_rounded));
+      final icon = tester.widget<Icon>(find.byIcon(LucideIcons.clock));
       expect(icon.color, AppColors.light.onWarning);
     });
   });
@@ -212,7 +213,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           AppIconButton(
-            icon: Icons.notifications_none_rounded,
+            icon: LucideIcons.bell,
             tooltip: 'Уведомления',
             badge: 2,
             onPressed: () => taps++,
@@ -274,7 +275,7 @@ void main() {
       await tester.pump(AppMotion.toastIn);
 
       expect(find.text('Сохранено'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.circleCheck), findsOneWidget);
       expect(
         tester.getBottomLeft(find.text('Сохранено')).dy,
         lessThan(finger.dy),

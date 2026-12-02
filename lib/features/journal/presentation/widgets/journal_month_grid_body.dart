@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
@@ -49,7 +50,7 @@ class JournalMonthGridBody extends ConsumerWidget {
         if (data == null || data.isEmpty) {
           return EmptyState(
             message: l10n.journalNoLessons,
-            icon: Icons.event_busy_outlined,
+            icon: LucideIcons.calendarX,
           );
         }
         return Column(

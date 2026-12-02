@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -40,9 +41,7 @@ class JournalHeldLessonCheck extends StatelessWidget {
             ? null
             : lesson.type.label(l10n),
         leading: Icon(
-          checked
-              ? Icons.check_box_rounded
-              : Icons.check_box_outline_blank_rounded,
+          checked ? LucideIcons.squareCheck : LucideIcons.square,
           color: checked
               ? colors.primaryFill
               : Theme.of(context).colorScheme.onSurfaceVariant,

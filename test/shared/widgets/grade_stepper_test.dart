@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 
@@ -47,14 +48,14 @@ void main() {
     final probe = await _pump(tester, max: 100, step: 5);
 
     // Nothing to take away from "no grade".
-    await _tap(tester, Icons.remove_rounded);
+    await _tap(tester, LucideIcons.minus);
     expect(probe.value, isNull);
 
-    await _tap(tester, Icons.add_rounded);
+    await _tap(tester, LucideIcons.plus);
     expect(probe.value, 5);
     expect(find.text('5'), findsOneWidget);
 
-    await _tap(tester, Icons.remove_rounded);
+    await _tap(tester, LucideIcons.minus);
     expect(probe.value, 0);
     // 0 is "no grade": the field shows its dash again.
     expect(find.text('0'), findsNothing);

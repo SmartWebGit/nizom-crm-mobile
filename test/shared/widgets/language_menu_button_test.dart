@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -61,7 +62,7 @@ void main() {
 
       expect(find.text('RU'), findsOneWidget);
       expect(find.byType(LanguageFlag), findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.chevronDown), findsOneWidget);
       // The other languages are in the menu, not on the button.
       expect(find.text('TJ'), findsNothing);
       expect(find.text('EN'), findsNothing);
@@ -115,11 +116,11 @@ void main() {
 
       await _openMenu(tester);
 
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.check), findsOneWidget);
       expect(
         find.descendant(
           of: find.widgetWithText(PopupMenuItem<String>, 'Русский'),
-          matching: find.byIcon(Icons.check_rounded),
+          matching: find.byIcon(LucideIcons.check),
         ),
         findsOneWidget,
       );

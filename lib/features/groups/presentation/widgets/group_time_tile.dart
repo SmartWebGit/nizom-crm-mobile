@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
@@ -59,7 +60,7 @@ class GroupTimeTile extends StatelessWidget {
               ),
             ),
           if (time == null)
-            Icon(Icons.flag_outlined, size: 18, color: foreground)
+            Icon(LucideIcons.flag, size: 18, color: foreground)
           else
             Text(
               time,

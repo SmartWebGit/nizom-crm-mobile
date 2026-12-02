@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
@@ -53,7 +54,7 @@ class JournalSummaryModeRow extends StatelessWidget {
     Widget button({required bool alone}) => AppButton(
       label: label,
       // Next to the switch there is no room for the icon.
-      icon: alone ? Icons.done_all_rounded : null,
+      icon: alone ? LucideIcons.checkCheck : null,
       variant: AppButtonVariant.success,
       size: AppButtonSize.small,
       expanded: alone,

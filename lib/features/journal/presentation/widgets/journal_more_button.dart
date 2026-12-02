@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
@@ -40,19 +41,19 @@ class JournalMoreButton extends ConsumerWidget {
           AppMenuItem(
             value: _JournalAction.pickLesson,
             label: l10n.journalPickLesson,
-            icon: Icons.calendar_month_outlined,
+            icon: LucideIcons.calendarDays,
           ),
         if (canEdit)
           AppMenuItem(
             value: _JournalAction.addLesson,
             label: l10n.journalAddLessonButton,
-            icon: Icons.add_rounded,
+            icon: LucideIcons.plus,
           ),
         if (canEdit && month != null)
           AppMenuItem(
             value: _JournalAction.markHeld,
             label: l10n.journalMarkHeldButton,
-            icon: Icons.done_all_rounded,
+            icon: LucideIcons.checkCheck,
           ),
       ],
     );
@@ -77,7 +78,7 @@ class JournalMoreButton extends ConsumerWidget {
       child: Builder(
         // The menu hangs from the button itself, so it needs the button's own context.
         builder: (buttonContext) => AppIconButton(
-          icon: Icons.more_horiz_rounded,
+          icon: LucideIcons.ellipsis,
           tooltip: context.l10n.journalMoreActions,
           onPressed: () => _open(buttonContext, ref),
         ),

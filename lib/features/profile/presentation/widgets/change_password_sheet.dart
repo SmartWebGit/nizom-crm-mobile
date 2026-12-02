@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
@@ -113,7 +114,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
               controller: _oldPassword,
               label: l10n.changePasswordOld,
               hint: l10n.authPasswordPlaceholder,
-              prefixIcon: Icons.lock_outline,
+              prefixIcon: LucideIcons.lock,
               obscure: true,
               enabled: !submitting && !isReadOnly,
               textInputAction: TextInputAction.next,
@@ -126,7 +127,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
               controller: _newPassword,
               label: l10n.forgotNewPassword,
               hint: l10n.authPasswordPlaceholder,
-              prefixIcon: Icons.lock_outline,
+              prefixIcon: LucideIcons.lock,
               obscure: true,
               enabled: !submitting && !isReadOnly,
               textInputAction: TextInputAction.next,
@@ -139,7 +140,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
               controller: _confirmPassword,
               label: l10n.forgotConfirmPassword,
               hint: l10n.authPasswordPlaceholder,
-              prefixIcon: Icons.lock_outline,
+              prefixIcon: LucideIcons.lock,
               obscure: true,
               enabled: !submitting && !isReadOnly,
               textInputAction: TextInputAction.done,

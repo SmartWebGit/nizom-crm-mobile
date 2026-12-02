@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
@@ -92,7 +93,7 @@ class FilterOptionChip<T> extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.s1),
                   Icon(
-                    Icons.keyboard_arrow_down,
+                    LucideIcons.chevronDown,
                     size: 18,
                     color: active
                         ? colors.primaryText

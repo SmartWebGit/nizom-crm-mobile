@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
@@ -26,18 +27,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Saved'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.circleCheck), findsOneWidget);
   });
 
   testWidgets('error and info have their own icons', (tester) async {
     await tester.pumpWidget(_host(theme: AppTheme.dark));
     _messenger.showError('No internet');
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.circleAlert), findsOneWidget);
 
     _messenger.showInfo('Code sent');
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.info_rounded), findsOneWidget);
+    expect(find.byIcon(LucideIcons.info), findsOneWidget);
   });
 
   testWidgets('a new message replaces the one on screen', (tester) async {

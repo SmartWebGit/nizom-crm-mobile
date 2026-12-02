@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// The photo just picked, cropped the way the avatar will be.
@@ -23,8 +24,7 @@ class ProfilePickedPhoto extends StatelessWidget {
         fit: BoxFit.cover,
         width: size,
         height: size,
-        errorBuilder: (_, _, _) =>
-            Icon(Icons.person_outline_rounded, size: size),
+        errorBuilder: (_, _, _) => Icon(LucideIcons.user, size: size),
       ),
     );
   }

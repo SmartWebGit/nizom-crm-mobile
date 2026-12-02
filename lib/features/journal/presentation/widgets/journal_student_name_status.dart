@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -64,7 +65,7 @@ class JournalStudentNameStatus extends StatelessWidget {
             if (hasComment) ...[
               const SizedBox(width: AppSpacing.s1),
               Icon(
-                Icons.chat_bubble_outline,
+                LucideIcons.messageCircle,
                 size: 14,
                 color: scheme.onSurfaceVariant,
                 semanticLabel: l10n.journalEntryComment,

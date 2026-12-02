@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_icon_tile.dart';
@@ -53,7 +54,7 @@ class ProfileRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.s1),
           ],
           Icon(
-            locked ? Icons.lock_outline_rounded : Icons.chevron_right_rounded,
+            locked ? LucideIcons.lock : LucideIcons.chevronRight,
             size: locked ? 20 : 22,
             color: muted,
           ),

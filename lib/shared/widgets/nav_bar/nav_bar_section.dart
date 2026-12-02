@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -57,12 +58,12 @@ class NavBarSection extends StatelessWidget {
           children: [
             if (t > 0.5) ...[
               NavBarArrow(
-                icon: Icons.chevron_left_rounded,
+                icon: LucideIcons.chevronLeft,
                 alignment: AlignmentDirectional.centerStart,
                 opacity: (t - 0.5) * 2,
               ),
               NavBarArrow(
-                icon: Icons.chevron_right_rounded,
+                icon: LucideIcons.chevronRight,
                 alignment: AlignmentDirectional.centerEnd,
                 opacity: (t - 0.5) * 2,
               ),

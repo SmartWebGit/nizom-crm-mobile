@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -31,7 +32,7 @@ class ModulePlaceholderScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
             child: EmptyState(
               message: l10n.comingSoon,
-              icon: Icons.construction_outlined,
+              icon: LucideIcons.construction,
             ),
           ),
         ),

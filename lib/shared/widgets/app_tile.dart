@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
@@ -115,7 +116,7 @@ class AppTile extends StatelessWidget {
               if (chevron) ...[
                 const SizedBox(width: AppSpacing.s1),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  LucideIcons.chevronRight,
                   color: scheme.onSurfaceVariant,
                   size: 22,
                 ),

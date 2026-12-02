@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
@@ -36,12 +37,12 @@ class JournalViewSwitch extends ConsumerWidget {
         AppSegment(
           value: JournalView.day,
           label: l10n.journalViewDay,
-          icon: Icons.today_outlined,
+          icon: LucideIcons.calendarDays,
         ),
         AppSegment(
           value: JournalView.month,
           label: l10n.journalViewMonth,
-          icon: Icons.calendar_view_month_outlined,
+          icon: LucideIcons.calendarDays,
         ),
       ],
     );

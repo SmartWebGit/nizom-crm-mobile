@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
@@ -89,7 +90,7 @@ class AppSelect<T> extends StatelessWidget {
           hint: hint,
           errorText: errorText,
           enabled: enabled,
-          suffixIcon: const Icon(Icons.arrow_drop_down),
+          suffixIcon: const Icon(LucideIcons.chevronDown),
         ),
         child: Text(
           selected ?? '',

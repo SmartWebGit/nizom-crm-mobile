@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
@@ -73,7 +74,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
           children: [
             IconButton(
               tooltip: material.previousMonthTooltip,
-              icon: const Icon(Icons.chevron_left),
+              icon: const Icon(LucideIcons.chevronLeft),
               onPressed: canPrev ? () => _shift(-1) : null,
             ),
             Expanded(
@@ -85,7 +86,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
             ),
             IconButton(
               tooltip: material.nextMonthTooltip,
-              icon: const Icon(Icons.chevron_right),
+              icon: const Icon(LucideIcons.chevronRight),
               onPressed: canNext ? () => _shift(1) : null,
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -36,7 +37,7 @@ class GroupLeftTable extends ConsumerWidget {
         if (list.isEmpty) {
           return EmptyState(
             message: l10n.groupNoLeftStudents,
-            icon: Icons.person_off_outlined,
+            icon: LucideIcons.userX,
             framed: false,
           );
         }

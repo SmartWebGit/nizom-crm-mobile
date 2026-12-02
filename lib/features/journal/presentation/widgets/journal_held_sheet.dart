@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
@@ -120,7 +121,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
     if (candidates.isEmpty) {
       return EmptyState(
         message: l10n.journalMarkHeldEmpty,
-        icon: Icons.event_available_outlined,
+        icon: LucideIcons.calendarCheck,
         // Already on the white sheet.
         framed: false,
       );
@@ -152,7 +153,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
         const SizedBox(height: AppSpacing.s3),
         AppButton(
           label: l10n.journalMarkHeldSubmit(checked.length),
-          icon: Icons.check,
+          icon: LucideIcons.check,
           variant: AppButtonVariant.success,
           loading: _busy,
           onPressed: checked.isEmpty || _busy ? null : () => _submit(checked),

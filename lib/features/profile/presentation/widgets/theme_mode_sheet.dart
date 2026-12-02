@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_icon_tile.dart';
@@ -16,9 +17,9 @@ extension ThemeModeLook on ThemeMode {
   };
 
   IconData get icon => switch (this) {
-    ThemeMode.light => Icons.light_mode_outlined,
-    ThemeMode.dark => Icons.dark_mode_outlined,
-    ThemeMode.system => Icons.phone_android_outlined,
+    ThemeMode.light => LucideIcons.sun,
+    ThemeMode.dark => LucideIcons.moon,
+    ThemeMode.system => LucideIcons.smartphone,
   };
 }
 
