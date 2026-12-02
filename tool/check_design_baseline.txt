@@ -13,7 +13,6 @@ one-widget-per-file lib/features/clusters/presentation/widgets/cluster_facts_car
 one-widget-per-file lib/features/clusters/presentation/widgets/cluster_subgroup_tile.dart 1
 one-widget-per-file lib/features/groups/presentation/screens/group_detail_screen.dart 1
 one-widget-per-file lib/features/groups/presentation/screens/group_student_screen.dart 1
-one-widget-per-file lib/features/groups/presentation/widgets/group_card.dart 1
 one-widget-per-file lib/features/groups/presentation/widgets/groups_header.dart 1
 one-widget-per-file lib/features/groups/presentation/widgets/student_card_month.dart 1
 one-widget-per-file lib/features/groups/presentation/widgets/student_lesson_history.dart 1

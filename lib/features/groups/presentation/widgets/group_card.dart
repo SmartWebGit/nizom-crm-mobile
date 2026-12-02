@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_schedule.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_card_stats.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_time_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -37,20 +36,20 @@ class GroupCard extends StatelessWidget {
   /// Dushanbe wall clock; tests pass a fixed one.
   final DateTime? now;
 
-  /// Attendance under this share is amber.
-  static const int _lowAttendance = 85;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.appColors;
-    final schedule = GroupSchedule(group, now ?? dushanbeNow());
-    final done = group.status == GroupStatus.completed;
-    final live = !done && schedule.isNow;
-    final missing = !done && (stats?.journalMissing ?? false);
-    final percent = stats?.attendancePercent;
+    final status = GroupCardStatus.of(
+      group,
+      now: now ?? dushanbeNow(),
+      stats: stats,
+    );
+    final done = status.done;
+    final live = status.live;
+    final percent = status.attendancePercent;
 
     final days =
         (group.lessonDays.toList()
@@ -79,17 +78,17 @@ class GroupCard extends StatelessWidget {
 
     return AppTile(
       onTap: onTap,
-      state: missing
+      state: status.journalMissing
           ? TileState.problem
           : live
           ? TileState.selected
           : TileState.normal,
-      leading: _TimeTile(
+      leading: GroupTimeTile(
         caption: done
             ? l10n.groupsDoneTile
             : live
             ? l10n.todayBadgeNow.toLowerCase()
-            : schedule.nextDay?.shortLabel(l10n).toLowerCase(),
+            : status.nextDay?.shortLabel(l10n).toLowerCase(),
         time: done ? null : formatTime(group.lessonStartTime),
         live: live,
         done: done,
@@ -113,11 +112,11 @@ class GroupCard extends StatelessWidget {
               if (percent != null)
                 StatusBadge(
                   label: l10n.groupsAttendanceChip(percent),
-                  tone: percent < _lowAttendance
+                  tone: status.lowAttendance
                       ? AppTone.warning
                       : AppTone.success,
                 ),
-              if (missing)
+              if (status.journalMissing)
                 StatusBadge(
                   label: l10n.groupsJournalMissing,
                   tone: AppTone.error,
@@ -152,75 +151,6 @@ class GroupCard extends StatelessWidget {
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// 52 x 52 tile: the day (or "now") over the start time; blue with white text while it goes on,
-/// grey with a flag for a finished course.
-class _TimeTile extends StatelessWidget {
-  const _TimeTile({
-    required this.caption,
-    required this.time,
-    required this.live,
-    required this.done,
-  });
-
-  final String? caption;
-
-  /// `null`: a finished course, a flag stands instead.
-  final String? time;
-  final bool live;
-  final bool done;
-
-  static const double _size = 52;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final theme = Theme.of(context);
-    final foreground = live
-        ? colors.onSuccess
-        : done
-        ? theme.colorScheme.onSurfaceVariant
-        : colors.primaryText;
-    return Container(
-      // At least a square; a bigger system text makes it grow instead of cutting the words.
-      constraints: const BoxConstraints(minWidth: _size, minHeight: _size),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1),
-      decoration: BoxDecoration(
-        color: live
-            ? colors.primaryFill
-            : done
-            ? colors.secondaryFill
-            : colors.primarySoft,
-        borderRadius: AppRadius.avatarBorder,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (caption != null)
-            Text(
-              caption!,
-              maxLines: 1,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: foreground,
-                letterSpacing: 0,
-              ),
-            ),
-          if (time == null)
-            Icon(Icons.flag_outlined, size: 18, color: foreground)
-          else
-            Text(
-              time!,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
         ],
       ),
     );
