@@ -91,9 +91,7 @@ class ProfileHeroCard extends StatelessWidget {
                           line,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.onFillMuted(onFace),
-                          ),
+                          style: textTheme.bodySmall?.copyWith(color: onFace),
                         ),
                       ],
                       if (summary != null && !studying) ...[

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// "● Идёт · ещё 34 мин" on a translucent white plate.
+/// "● Идёт · ещё 34 мин" on a plate a shade darker than the hero card.
 class TodayLiveBadge extends StatelessWidget {
   const TodayLiveBadge({super.key, required this.text, required this.live});
 
@@ -16,7 +16,7 @@ class TodayLiveBadge extends StatelessWidget {
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
       decoration: BoxDecoration(
-        color: colors.onFillPlate(colors.onSuccess),
+        color: colors.heroPlate(colors.primaryFill),
         borderRadius: AppRadius.smBorder,
       ),
       child: Row(

@@ -27,7 +27,6 @@ class StudentWalletCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final onFill = theme.colorScheme.onPrimary;
-    final softOnFill = context.appColors.onFillMuted(onFill);
     final hasDebt = payment.totalDue > 0;
     final toPayText = hasDebt
         ? formatTjs(payment.totalDue)
@@ -50,7 +49,9 @@ class StudentWalletCard extends StatelessWidget {
                 height: AppSizes.chip,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: context.appColors.onFillPlate(onFill),
+                  color: context.appColors.heroPlate(
+                    context.appColors.primaryFill,
+                  ),
                   borderRadius: AppRadius.mdBorder,
                 ),
                 child: Icon(
@@ -73,7 +74,7 @@ class StudentWalletCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.s4),
           Text(
             l10n.studentWalletBalance,
-            style: theme.textTheme.bodySmall?.copyWith(color: softOnFill),
+            style: theme.textTheme.bodySmall?.copyWith(color: onFill),
           ),
           const SizedBox(height: AppSpacing.s1),
           if (account != null)
@@ -90,7 +91,7 @@ class StudentWalletCard extends StatelessWidget {
             Text(
               profileUnspecifiedLabel(l10n, ProfileFieldKind.walletBalance),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: softOnFill,
+                color: onFill,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -98,7 +99,7 @@ class StudentWalletCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s1),
             Text(
               l10n.studentWalletInactive,
-              style: theme.textTheme.bodySmall?.copyWith(color: softOnFill),
+              style: theme.textTheme.bodySmall?.copyWith(color: onFill),
             ),
           ],
           const SizedBox(height: AppSpacing.s4),
@@ -108,7 +109,7 @@ class StudentWalletCard extends StatelessWidget {
               vertical: AppSpacing.s2,
             ),
             decoration: BoxDecoration(
-              color: context.appColors.onFillInset(onFill),
+              color: context.appColors.heroInset(context.appColors.primaryFill),
               borderRadius: AppRadius.mdBorder,
             ),
             child: Row(
