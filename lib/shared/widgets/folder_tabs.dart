@@ -3,7 +3,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/folder_tab_button.dart';
 
 /// One tab of [FolderTabs].
 class FolderTab<T> {
@@ -62,7 +62,7 @@ class FolderTabs<T> extends StatelessWidget {
             children: [
               for (var i = 0; i < tabs.length; i++) ...[
                 if (i > 0) const SizedBox(width: AppSpacing.s1),
-                _Tab(
+                FolderTabButton(
                   tab: tabs[i],
                   active: tabs[i].value == selected,
                   onTap: () {
@@ -128,53 +128,4 @@ class FolderTabs<T> extends StatelessWidget {
   }
 
   Widget _panelSlot(Widget panel) => expand ? Expanded(child: panel) : panel;
-}
-
-class _Tab<T> extends StatelessWidget {
-  const _Tab({
-    required this.tab,
-    required this.active,
-    required this.onTap,
-    required this.activeHeight,
-    required this.height,
-    required this.decoration,
-    required this.style,
-  });
-
-  final FolderTab<T> tab;
-  final bool active;
-  final VoidCallback onTap;
-  final double activeHeight;
-  final double height;
-  final BoxDecoration decoration;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: active,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.resolve(context, AppMotion.fast),
-          curve: AppMotion.curve,
-          height: active ? activeHeight : height,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: decoration,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(tab.label, style: style, maxLines: 1),
-              if (tab.count > 0) ...[
-                const SizedBox(width: AppSpacing.s1h),
-                CountBadge(count: tab.count, ring: false),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button_face.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_text_link.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
@@ -93,7 +94,7 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (variant == AppButtonVariant.text) return _TextLink(button: this);
+    if (variant == AppButtonVariant.text) return AppTextLink(button: this);
 
     final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
@@ -160,7 +161,7 @@ class AppButton extends StatelessWidget {
                   .showWarning(context.l10n.subscriptionReadOnlyBanner)
         : onPressed;
 
-    final face0 = _ButtonFace(
+    final face0 = AppButtonFace(
       button: this,
       foreground: foreground,
       leadingIcon: locked ? Icons.lock_outline_rounded : icon,
@@ -186,138 +187,6 @@ class AppButton extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
       child: Center(widthFactor: 1, heightFactor: 1, child: pressable),
-    );
-  }
-}
-
-/// Label (or spinner) and the optional icon, centered in the face.
-class _ButtonFace extends StatelessWidget {
-  const _ButtonFace({
-    required this.button,
-    required this.foreground,
-    required this.leadingIcon,
-  });
-
-  final AppButton button;
-  final Color foreground;
-  final IconData? leadingIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final size = button.size;
-    final style = switch (size) {
-      AppButtonSize.large => textTheme.labelLarge,
-      AppButtonSize.medium => textTheme.titleSmall,
-      AppButtonSize.small => textTheme.labelMedium,
-    }?.copyWith(color: foreground);
-
-    final fade = AppMotion.resolve(context, AppMotion.base);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // The label stays in the tree (invisible) while loading, so the button keeps its width.
-          AnimatedOpacity(
-            opacity: button.loading ? 0 : 1,
-            duration: fade,
-            curve: AppMotion.curve,
-            alwaysIncludeSemantics: true,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (leadingIcon != null) ...[
-                  Icon(leadingIcon, size: size.iconSize, color: foreground),
-                  const SizedBox(width: AppSpacing.s2),
-                ],
-                Flexible(
-                  child: Text(
-                    button.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: style,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          AnimatedSwitcher(
-            duration: fade,
-            switchInCurve: AppMotion.curve,
-            switchOutCurve: AppMotion.curve,
-            child: button.loading
-                ? SizedBox(
-                    key: const ValueKey('loading'),
-                    width: size.iconSize,
-                    height: size.iconSize,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: foreground,
-                    ),
-                  )
-                : const SizedBox.shrink(key: ValueKey('idle')),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// [AppButtonVariant.text]: a plain link in the accent color, no face and no edge.
-class _TextLink extends StatelessWidget {
-  const _TextLink({required this.button});
-
-  final AppButton button;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final textTheme = Theme.of(context).textTheme;
-    final size = button.size;
-    final enabled = button.onPressed != null && !button.loading;
-    return TextButton(
-      onPressed: enabled ? button.onPressed : null,
-      style: TextButton.styleFrom(
-        foregroundColor: colors.primaryText,
-        minimumSize: Size(
-          button.expanded ? double.infinity : 0,
-          size.height < AppSizes.minTouch ? AppSizes.minTouch : size.height,
-        ),
-        padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-        shape: RoundedRectangleBorder(borderRadius: size.borderRadius),
-        textStyle: switch (size) {
-          AppButtonSize.large => textTheme.labelLarge,
-          AppButtonSize.medium => textTheme.titleSmall,
-          AppButtonSize.small => textTheme.labelMedium,
-        },
-      ),
-      child: button.loading
-          ? SizedBox(
-              width: size.iconSize,
-              height: size.iconSize,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                color: colors.primaryText,
-              ),
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (button.icon != null) ...[
-                  Icon(button.icon, size: size.iconSize),
-                  const SizedBox(width: AppSpacing.s2),
-                ],
-                Flexible(
-                  child: Text(
-                    button.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }

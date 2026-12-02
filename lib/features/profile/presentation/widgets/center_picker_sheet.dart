@@ -7,7 +7,7 @@ import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_options_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// Bottom sheet for `Role.superAdmin` to switch the active center (`selectedCenterIdProvider`).

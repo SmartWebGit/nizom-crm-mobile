@@ -66,6 +66,24 @@ class FileRules(unittest.TestCase):
         self.assertEqual([number for number, _ in hits], [2, 3])
 
 
+class WidgetClasses(unittest.TestCase):
+    def test_a_generic_widget_counts(self):
+        text = (
+            "class AppSelect<T> extends StatelessWidget {}\n"
+            "class _Sheet<T extends Object> extends StatelessWidget {}\n"
+        )
+        hits = cd.extra_widgets('lib/shared/widgets/a.dart', text.splitlines())
+        self.assertEqual([number for number, _ in hits], [2])
+
+    def test_an_inherited_widget_does_not_count(self):
+        text = (
+            "class SkeletonGroup extends StatefulWidget {}\n"
+            "class _SkeletonGroupScope extends InheritedWidget {}\n"
+            "class _Model extends InheritedModel<int> {}\n"
+        )
+        self.assertEqual(cd.extra_widgets('lib/shared/widgets/a.dart', text.splitlines()), [])
+
+
 class Baseline(unittest.TestCase):
     def test_parses_lines_and_skips_comments(self):
         import tempfile

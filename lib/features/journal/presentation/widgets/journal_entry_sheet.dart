@@ -16,7 +16,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
-import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
 /// Sends what the sheet changed. Throws `ApiException` to keep the sheet open with the reason.
 typedef JournalEntrySave = Future<void> Function(JournalEntryResult result);

@@ -17,7 +17,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_tabl
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_skeleton.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 

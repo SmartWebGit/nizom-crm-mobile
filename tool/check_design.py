@@ -103,7 +103,10 @@ SKIP_SUFFIXES = ('.g.dart', '.freezed.dart')
 # skipped) or per file (length, several widgets).
 BASELINE = ROOT / 'tool' / 'check_design_baseline.txt'
 MAX_FILE_LINES = 300
-WIDGET_CLASS = re.compile(r'^class\s+\w+\s+extends\s+\w*Widget\b')
+# A visual widget, generic ones too (`class AsyncBlock<T> extends ...`). An InheritedWidget is not
+# counted: it is the private channel of the widget next to it (`of(context)`), not a piece of UI,
+# and moving it to a file of its own would only make that channel public.
+WIDGET_CLASS = re.compile(r'^class\s+\w+(?:<[^{]*?>)?\s+extends\s+(?!Inherited)\w*Widget\b')
 DATE_SOURCE = 'lib/core/utils/date.dart'
 
 

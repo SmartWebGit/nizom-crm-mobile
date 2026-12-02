@@ -13,7 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
-import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
 /// The sheet "Student at the lesson" (DESIGN.md): `‹ Name ›` to step through the students,
 /// "7 of 10 · 25 Nov", the four big attendance keys with labels, the grade (keys 0–10, or a field

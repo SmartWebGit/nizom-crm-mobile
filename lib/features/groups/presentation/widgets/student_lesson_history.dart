@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_le
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 
 /// The lessons of the month that have taken place, the newest first: the date, the attendance as an
 /// icon and a word, the comment of the cell and the grade.

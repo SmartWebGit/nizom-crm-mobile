@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_select_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
 /// One choice of an [AppSelect].
 class AppSelectOption<T> {
@@ -10,14 +12,6 @@ class AppSelectOption<T> {
 
   final T value;
   final String label;
-}
-
-/// Wraps the picked value so "nothing picked" (clear) can be told apart from a dismissed sheet,
-/// which returns `null`.
-class _Picked<T> {
-  const _Picked(this.value);
-
-  final T? value;
 }
 
 /// Field that looks like [AppTextField] and picks one option from a bottom sheet (easier to hit
@@ -64,9 +58,9 @@ class AppSelect<T> extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context) async {
-    final picked = await showAppSheet<_Picked<T>>(
+    final picked = await showAppSheet<SheetChoice<T>>(
       context,
-      builder: (_) => _OptionsSheet<T>(
+      builder: (_) => AppSelectSheet<T>(
         title: label,
         options: options,
         value: value,
@@ -108,69 +102,5 @@ class AppSelect<T> extends StatelessWidget {
 
     if (!labelAbove) return field;
     return AppLabeledField(label: label, enabled: enabled, child: field);
-  }
-}
-
-class _OptionsSheet<T> extends StatelessWidget {
-  const _OptionsSheet({
-    required this.title,
-    required this.options,
-    required this.value,
-    required this.clearLabel,
-  });
-
-  final String title;
-  final List<AppSelectOption<T>> options;
-  final T? value;
-  final String? clearLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final hasClear = clearLabel != null;
-    final itemCount = options.length + (hasClear ? 1 : 0);
-
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              0,
-              AppSpacing.screenH,
-              AppSpacing.s2,
-            ),
-            child: Text(title, style: theme.textTheme.titleMedium),
-          ),
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: itemCount,
-              itemBuilder: (context, index) {
-                if (hasClear && index == 0) {
-                  return ListTile(
-                    title: Text(clearLabel!),
-                    selected: value == null,
-                    trailing: value == null ? const Icon(Icons.check) : null,
-                    onTap: () => Navigator.of(context).pop(_Picked<T>(null)),
-                  );
-                }
-                final option = options[hasClear ? index - 1 : index];
-                final isSelected = option.value == value;
-                return ListTile(
-                  title: Text(option.label),
-                  selected: isSelected,
-                  trailing: isSelected ? const Icon(Icons.check) : null,
-                  onTap: () =>
-                      Navigator.of(context).pop(_Picked<T>(option.value)),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

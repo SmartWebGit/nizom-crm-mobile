@@ -12,7 +12,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_st
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_skeleton.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
