@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -17,6 +18,7 @@ Future<T?> showAppSheet<T>(
   required WidgetBuilder builder,
 }) {
   final reduced = AppMotion.reduced(context);
+  AppHaptics.press();
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,

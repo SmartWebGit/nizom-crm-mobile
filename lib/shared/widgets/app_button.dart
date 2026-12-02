@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button_face.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_link.dart';
@@ -92,6 +93,18 @@ class AppButton extends StatelessWidget {
   /// Full width (default) or as wide as its content.
   final bool expanded;
 
+  /// A filled button is a main action: its tap gives the light press, the others a tick.
+  bool get _filled => switch (variant) {
+    AppButtonVariant.primary ||
+    AppButtonVariant.success ||
+    AppButtonVariant.warning ||
+    AppButtonVariant.danger => true,
+    AppButtonVariant.outline ||
+    AppButtonVariant.dangerOutline ||
+    AppButtonVariant.secondary ||
+    AppButtonVariant.text => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     if (variant == AppButtonVariant.text) return AppTextLink(button: this);
@@ -174,6 +187,7 @@ class AppButton extends StatelessWidget {
       border: border,
       borderRadius: size.borderRadius,
       edgeHeight: AppSizes.edge,
+      hapticOnTap: _filled ? AppHaptics.press : AppHaptics.tick,
       child: SizedBox(
         height: size.height,
         width: expanded ? double.infinity : null,

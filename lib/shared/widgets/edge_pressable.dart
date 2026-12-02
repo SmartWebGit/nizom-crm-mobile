@@ -22,6 +22,7 @@ class EdgePressable extends StatefulWidget {
     this.borderRadius = AppRadius.mdBorder,
     this.edgeHeight = AppSizes.edgeTile,
     this.haptic = true,
+    this.hapticOnTap = AppHaptics.tick,
     this.semanticsButton = true,
     this.selected,
     this.semanticLabel,
@@ -44,6 +45,9 @@ class EdgePressable extends StatefulWidget {
 
   /// `false` for controls that give their own feedback (a stepper that ticks on value change).
   final bool haptic;
+
+  /// Which vibration a tap gives: [AppHaptics.tick], or [AppHaptics.press] for a main button.
+  final Future<void> Function() hapticOnTap;
 
   /// Announce as a button (rows that only open details are buttons too).
   final bool semanticsButton;
@@ -109,7 +113,7 @@ class _EdgePressableState extends State<EdgePressable>
   }
 
   void _onTap() {
-    if (widget.haptic) AppHaptics.tick();
+    if (widget.haptic) widget.hapticOnTap();
     widget.onTap?.call();
   }
 

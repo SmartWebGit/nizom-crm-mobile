@@ -1,17 +1,29 @@
 import 'package:flutter/services.dart';
 
-/// The three vibrations of the app (DESIGN.md, "Движение и вибро"). Shared widgets call them;
-/// screens use the widgets (a button already ticks) or, for a result, the toast helpers.
-///
-/// No timers inside (a delayed second pulse would outlive a test and the widget that asked for it),
-/// so each kind is one platform pattern that already feels different from the others.
+/// The four vibrations of the app, as in the team guide (`nizom-docs/mobile/flutter/motion.dart`,
+/// `NzHaptics`; DESIGN.md, "Движение и вибро"). Shared widgets call them; screens use the widgets
+/// (a button already gives its feedback) or, for a result, the toast helpers.
 abstract final class AppHaptics {
-  /// A short tick: a button press, choosing a status, a tab, a chip, "pulled far enough".
+  /// A short tick: choosing a status, a tab, a chip, a key, a stepper, "pulled far enough".
   static Future<void> tick() => HapticFeedback.selectionClick();
 
-  /// Saved, the lesson is held: a firm, clear pulse.
-  static Future<void> success() => HapticFeedback.mediumImpact();
+  /// A light press: the main (filled) button, opening a sheet, a menu or a popover.
+  static Future<void> press() => HapticFeedback.lightImpact();
 
-  /// Cannot save: the long buzz (with the shake of the button).
-  static Future<void> error() => HapticFeedback.vibrate();
+  /// Saved, the lesson is held: a firm pulse and a light one after it.
+  static Future<void> success() async {
+    await HapticFeedback.mediumImpact();
+    await Future<void>.delayed(_successGap);
+    await HapticFeedback.lightImpact();
+  }
+
+  /// Cannot save, no rights: two heavy pulses (always with the shake and a toast).
+  static Future<void> error() async {
+    await HapticFeedback.heavyImpact();
+    await Future<void>.delayed(_errorGap);
+    await HapticFeedback.heavyImpact();
+  }
+
+  static const _successGap = Duration(milliseconds: 60);
+  static const _errorGap = Duration(milliseconds: 80);
 }

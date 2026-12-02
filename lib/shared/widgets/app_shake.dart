@@ -16,16 +16,18 @@ class AppShakeState extends State<AppShake>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppMotion.slow,
+    duration: AppMotion.shake,
   );
 
   late final Animation<double> _offset = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: -8.0, end: 8.0), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: 8.0, end: -6.0), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: -6.0, end: 6.0), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: 6.0, end: -2.0), weight: 2),
-    TweenSequenceItem(tween: Tween(begin: -2.0, end: 0.0), weight: 1),
+    for (var i = 1; i < AppMotion.shakeOffsets.length; i++)
+      TweenSequenceItem(
+        tween: Tween(
+          begin: AppMotion.shakeOffsets[i - 1],
+          end: AppMotion.shakeOffsets[i],
+        ),
+        weight: 1,
+      ),
   ]).animate(CurvedAnimation(parent: _controller, curve: AppMotion.shakeCurve));
 
   void shake() {

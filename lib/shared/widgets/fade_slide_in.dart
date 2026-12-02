@@ -40,8 +40,8 @@ class _FadeSlideInState extends State<FadeSlideIn> {
     const total = AppMotion.listEntrance;
     final curve = Interval(
       delay.inMicroseconds / total.inMicroseconds,
-      (delay + AppMotion.slow).inMicroseconds / total.inMicroseconds,
-      curve: AppMotion.curve,
+      (delay + AppMotion.fade).inMicroseconds / total.inMicroseconds,
+      curve: AppMotion.fadeCurve,
     );
 
     return TweenAnimationBuilder<double>(
