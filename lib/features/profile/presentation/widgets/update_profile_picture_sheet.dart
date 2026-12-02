@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_picked_photo.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_sheet_error.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -151,7 +152,7 @@ class _UpdateProfilePictureSheetState
                     imageUrl: widget.currentImageUrl,
                     radius: _photoSize / 2,
                   )
-                : _PickedPhoto(bytes: preview, size: _photoSize),
+                : ProfilePickedPhoto(bytes: preview, size: _photoSize),
           ),
           const SizedBox(height: AppSpacing.s4),
           if (error != null) ...[
@@ -199,29 +200,6 @@ class _UpdateProfilePictureSheetState
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// The photo just picked, cropped the way the avatar will be.
-class _PickedPhoto extends StatelessWidget {
-  const _PickedPhoto({required this.bytes, required this.size});
-
-  final Uint8List bytes;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: AppRadius.lgBorder,
-      child: Image.memory(
-        bytes,
-        fit: BoxFit.cover,
-        width: size,
-        height: size,
-        errorBuilder: (_, _, _) =>
-            Icon(Icons.person_outline_rounded, size: size),
       ),
     );
   }
