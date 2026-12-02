@@ -8,6 +8,16 @@ abstract final class Env {
 
   static bool get isConfigured => apiUrl.isNotEmpty;
 
+  /// Sentry project key (`--dart-define=SENTRY_DSN=...`). Empty: error reporting is off. The key
+  /// only lets the app send events; it still stays out of git, like the server address.
+  static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
+  /// `dev` or `prod` in Sentry (`--dart-define=SENTRY_ENV=prod`); `dev` when not given.
+  static const String sentryEnvironment = String.fromEnvironment(
+    'SENTRY_ENV',
+    defaultValue: 'dev',
+  );
+
   /// Base URL of every API request.
   static String get apiBaseUrl => '$apiUrl/api';
 
