@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -31,23 +34,41 @@ final journalOutboxCountProvider = Provider<int>(
 
 class JournalOutbox extends Notifier<List<QueuedLesson>> {
   bool _flushing = false;
+  bool _disposed = false;
+
+  /// Completes when the signed-in user's queue has been read from the phone. [enqueue] and [flush]
+  /// wait for it, so nothing is written over a queue that is still being read.
+  Future<void> _ready = Future.value();
 
   String? get _userId => ref.read(currentUserProvider)?.id;
 
+  /// For tests: completes once the queue has been read from the phone.
+  @visibleForTesting
+  Future<void> get ready => _ready;
+
   @override
   List<QueuedLesson> build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     final userId = ref.watch(currentUserProvider)?.id;
     // The connection came back: send what waits.
     ref.listen<AsyncValue<bool>>(isOnlineProvider, (_, next) {
       if (next.valueOrNull == true) flush();
     });
-    if (userId == null) return const [];
-    final mine = [
-      for (final item in ref.read(journalOutboxStoreProvider).load())
+    _ready = userId == null ? Future.value() : _load(userId);
+    return const [];
+  }
+
+  /// Reads [userId]'s part of the queue (the database is read asynchronously) and sends it.
+  Future<void> _load(String userId) async {
+    final all = await ref.read(journalOutboxStoreProvider).load();
+    // Signed out or switched accounts meanwhile: that build reads its own queue.
+    if (_disposed || _userId != userId) return;
+    state = [
+      for (final item in all)
         if (item.userId == userId) item,
     ];
-    if (mine.isNotEmpty) Future.microtask(flush);
-    return mine;
+    if (state.isNotEmpty) unawaited(Future.microtask(flush));
   }
 
   /// Queues [body] (a `PATCH /Journal/lesson/{id}/batch` body) for [lessonId]. A lesson already
@@ -58,6 +79,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     required int lessonId,
     required Map<String, dynamic> body,
   }) async {
+    await _ready;
     final userId = _userId;
     if (userId == null) return false;
     final entry = QueuedLesson(
@@ -83,6 +105,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
   /// refusal of the server (the lesson is closed, the month is closed in payroll, not your lesson)
   /// drops that entry: sending it again would never work. Tells the person once how it went.
   Future<void> flush() async {
+    await _ready;
     if (_flushing || state.isEmpty) return;
     _flushing = true;
     final repository = ref.read(journalRepositoryProvider);
@@ -142,7 +165,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     final userId = _userId;
     // Keep other accounts' entries as they are.
     final others = [
-      for (final item in store.load())
+      for (final item in await store.load())
         if (item.userId != userId) item,
     ];
     await store.save([...others, ...state]);

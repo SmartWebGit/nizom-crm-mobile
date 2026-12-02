@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/database/app_database.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -36,6 +37,7 @@ import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/memory_database.dart';
 import 'support/fake_journal_repository.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -257,6 +259,7 @@ void main() {
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
+      final database = memoryDatabase();
       final repo = _repo()
         ..saveError = const ApiException(kind: ApiErrorKind.noConnection);
       await _pump(
@@ -264,6 +267,7 @@ void main() {
         repo,
         extra: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          appDatabaseProvider.overrideWithValue(database),
           currentUserProvider.overrideWithValue(
             const AuthUser(id: '7', fullName: 'Ментор', role: Role.mentor),
           ),
@@ -284,7 +288,10 @@ void main() {
         expect(find.text(line), findsOneWidget);
       }
       expect(tester.widget<AppButton>(_saveButton()).onPressed, isNull);
-      expect(JournalOutboxStore(prefs).load(), hasLength(1));
+      expect(
+        await tester.runAsync(() => JournalOutboxStore(database, prefs).load()),
+        hasLength(1),
+      );
     },
   );
 
