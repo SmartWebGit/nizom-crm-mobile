@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
@@ -164,7 +165,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         controller: _username,
                         label: l10n.authUsername,
                         hint: l10n.authUsernamePlaceholder,
-                        prefixIcon: Icons.person_outline,
+                        prefixIcon: LucideIcons.user,
                         enabled: !_submitting,
                         hasError: rejected,
                         textInputAction: TextInputAction.next,
@@ -179,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         controller: _password,
                         label: l10n.authPassword,
                         hint: l10n.authPasswordPlaceholder,
-                        prefixIcon: Icons.lock_outline,
+                        prefixIcon: LucideIcons.lock,
                         obscure: true,
                         enabled: !_submitting,
                         hasError: rejected,

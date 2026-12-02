@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
@@ -109,7 +110,7 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
     if (data == null || ranked.isEmpty) {
       return EmptyState(
         message: l10n.groupRatingEmpty,
-        icon: Icons.emoji_events_outlined,
+        icon: LucideIcons.trophy,
         framed: false,
       );
     }

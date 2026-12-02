@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -95,7 +96,7 @@ class JournalDayView extends ConsumerWidget {
         if (day.students.isEmpty)
           BlockEmptyCard(
             message: context.l10n.journalNoStudents,
-            icon: Icons.groups_outlined,
+            icon: LucideIcons.users,
           )
         else ...[
           for (final (index, student) in day.students.indexed) ...[

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
@@ -36,7 +37,7 @@ class JournalUnmarkedButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenH),
       child: AppIconButton(
-        icon: Icons.event_available_outlined,
+        icon: LucideIcons.calendarCheck,
         tooltip: context.l10n.journalUnmarkedTitle,
         badge: JournalHeldSheet.candidatesOf(lessons).length,
         onPressed: () =>

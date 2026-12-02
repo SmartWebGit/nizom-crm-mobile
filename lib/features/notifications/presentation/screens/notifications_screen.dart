@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
@@ -86,7 +87,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               Row(
                 children: [
                   AppIconButton(
-                    icon: Icons.chevron_left_rounded,
+                    icon: LucideIcons.chevronLeft,
                     tooltip: l10n.actionBack,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -152,7 +153,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         message: _unreadOnly
             ? l10n.notificationsEmptyUnread
             : l10n.notificationsEmpty,
-        icon: Icons.notifications_none_rounded,
+        icon: LucideIcons.bell,
         // Already on the white panel under the folder tabs.
         framed: false,
       );

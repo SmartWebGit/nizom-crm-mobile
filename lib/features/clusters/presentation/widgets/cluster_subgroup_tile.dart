@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -42,7 +43,7 @@ class ClusterSubgroupTile extends StatelessWidget {
             subgroup: subgroup,
             owner: owner,
             trailing: Icon(
-              Icons.lock_outline_rounded,
+              LucideIcons.lock,
               size: 20,
               color: scheme.onSurfaceVariant,
               semanticLabel: l10n.clusterLocked,
@@ -66,7 +67,7 @@ class ClusterSubgroupTile extends StatelessWidget {
         trailing: subgroup.notActivated
             ? null
             : Icon(
-                Icons.chevron_right_rounded,
+                LucideIcons.chevronRight,
                 color: scheme.onSurfaceVariant,
                 size: 22,
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -84,11 +85,7 @@ class JournalGridCell extends StatelessWidget {
       body = DashedBorder(
         color: colors.inputBorder,
         radius: AppRadius.sm,
-        child: Icon(
-          Icons.lock_outline_rounded,
-          size: 14,
-          color: scheme.onSurfaceVariant,
-        ),
+        child: Icon(LucideIcons.lock, size: 14, color: scheme.onSurfaceVariant),
       );
     } else if (status == null) {
       body = _filled(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -14,7 +15,7 @@ class LoginHelpButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppButton(
       label: context.l10n.authNeedHelp,
-      icon: Icons.headset_mic_outlined,
+      icon: LucideIcons.headset,
       variant: AppButtonVariant.text,
       size: AppButtonSize.medium,
       onPressed: enabled ? () => LoginHelpSheet.show(context) : null,

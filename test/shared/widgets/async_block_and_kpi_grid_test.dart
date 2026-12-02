@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -45,9 +46,9 @@ void main() {
       );
 
       expect(find.text(_l10n.genderMale), findsOneWidget);
-      expect(find.byIcon(Icons.male), findsOneWidget);
+      expect(find.byIcon(LucideIcons.mars), findsOneWidget);
       expect(find.text(_l10n.genderFemale), findsOneWidget);
-      expect(find.byIcon(Icons.female), findsOneWidget);
+      expect(find.byIcon(LucideIcons.venus), findsOneWidget);
       expect(find.text(_l10n.notSpecified), findsOneWidget);
     });
   });

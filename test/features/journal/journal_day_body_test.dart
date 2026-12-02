@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/database/app_database.dart';
@@ -421,7 +422,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // A speech bubble after the name says there is something to read.
-    expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
+    expect(find.byIcon(LucideIcons.messageCircle), findsOneWidget);
 
     await tester.tap(find.text('Шарипов Р.'));
     await tester.pumpAndSettle();
@@ -446,7 +447,7 @@ void main() {
     await _pump(tester, _repo(), role: Role.student);
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.chat_bubble_outline), findsNothing);
+    expect(find.byIcon(LucideIcons.messageCircle), findsNothing);
     await tester.tap(find.text('Шарипов Р.'));
     await tester.pumpAndSettle();
 

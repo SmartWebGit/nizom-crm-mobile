@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/app.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
@@ -151,9 +152,15 @@ Future<void> _push(
 int _selected(WidgetTester tester) =>
     tester.widget<AppNavBar>(find.byType(AppNavBar)).selectedIndex;
 
+/// Taps the menu item with [icon] in any stroke weight: the active item draws the heavier one.
 Future<void> _tapNav(WidgetTester tester, IconData icon) async {
   await tester.tap(
-    find.descendant(of: find.byType(AppNavBar), matching: find.byIcon(icon)),
+    find.descendant(
+      of: find.byType(AppNavBar),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Icon && widget.icon?.codePoint == icon.codePoint,
+      ),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -188,7 +195,7 @@ void main() {
     tester,
   ) async {
     final container = await _pumpApp(tester);
-    await _tapNav(tester, Icons.layers_outlined);
+    await _tapNav(tester, LucideIcons.layers);
     expect(find.byType(ClusterGroupsScreen).hitTestable(), findsOneWidget);
     await _push(tester, container, AppRoutes.clusterGroup(4));
     await _push(tester, container, '${AppRoutes.groups}/1');
@@ -206,11 +213,11 @@ void main() {
     tester,
   ) async {
     final container = await _pumpApp(tester);
-    await _tapNav(tester, Icons.groups_outlined);
+    await _tapNav(tester, LucideIcons.users);
     await _push(tester, container, '${AppRoutes.groups}/1');
     expect(_selected(tester), _groups);
 
-    await _tapNav(tester, Icons.groups);
+    await _tapNav(tester, LucideIcons.users);
 
     expect(find.byType(GroupDetailScreen), findsNothing);
     expect(_selected(tester), _groups);
@@ -237,12 +244,12 @@ void main() {
 
   testWidgets('a section is shown again as it was left', (tester) async {
     final container = await _pumpApp(tester);
-    await _tapNav(tester, Icons.groups_outlined);
+    await _tapNav(tester, LucideIcons.users);
     await _push(tester, container, '${AppRoutes.groups}/1');
 
-    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await _tapNav(tester, LucideIcons.wallet);
     expect(find.byType(GroupDetailScreen), findsNothing);
-    await _tapNav(tester, Icons.groups_outlined);
+    await _tapNav(tester, LucideIcons.users);
 
     expect(find.byType(GroupDetailScreen), findsOneWidget);
     expect(_selected(tester), _groups);
@@ -253,11 +260,11 @@ void main() {
   ) async {
     _dashboardLoads = 0;
     await _pumpApp(tester);
-    await _tapNav(tester, Icons.groups_outlined);
+    await _tapNav(tester, LucideIcons.users);
     final before = _dashboardLoads;
     expect(before, greaterThan(0));
 
-    await _tapNav(tester, Icons.today_outlined);
+    await _tapNav(tester, LucideIcons.calendarDays);
 
     expect(_dashboardLoads, greaterThan(before));
   });
@@ -267,11 +274,11 @@ void main() {
   ) async {
     final container = await _pumpApp(tester);
     await _push(tester, container, AppRoutes.groupJournal(1));
-    await _tapNav(tester, Icons.groups_outlined);
+    await _tapNav(tester, LucideIcons.users);
     await _push(tester, container, AppRoutes.groupJournal(1));
     await _markFirstStudent(tester);
 
-    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await _tapNav(tester, LucideIcons.wallet);
     await tester.tap(find.text(_l10n.journalDiscardConfirm));
     await tester.pumpAndSettle();
 
@@ -303,7 +310,7 @@ void main() {
     await _push(tester, container, AppRoutes.groupJournal(1));
     await _markFirstStudent(tester);
 
-    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await _tapNav(tester, LucideIcons.wallet);
     expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
 
     await tester.tap(find.text(_l10n.cancel));
@@ -311,7 +318,7 @@ void main() {
     expect(find.byType(GroupJournalScreen), findsOneWidget);
 
     // The active section is a way out too, so it asks as well.
-    await _tapNav(tester, Icons.today);
+    await _tapNav(tester, LucideIcons.calendarDays);
     expect(find.text(_l10n.journalDiscardTitle), findsOneWidget);
 
     await tester.tap(find.text(_l10n.journalDiscardConfirm));
@@ -327,16 +334,16 @@ void main() {
     await _markFirstStudent(tester);
     expect(find.text(_l10n.journalEntrySave), findsOneWidget);
 
-    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await _tapNav(tester, LucideIcons.wallet);
     await tester.tap(find.text(_l10n.journalDiscardConfirm));
     await tester.pumpAndSettle();
-    await _tapNav(tester, Icons.today_outlined);
+    await _tapNav(tester, LucideIcons.calendarDays);
 
     expect(find.byType(GroupJournalScreen), findsOneWidget);
     expect(find.text(_l10n.journalEntrySave), findsNothing);
 
     // Nothing is unsaved any more: leaving does not ask again.
-    await _tapNav(tester, Icons.account_balance_wallet_outlined);
+    await _tapNav(tester, LucideIcons.wallet);
     expect(find.text(_l10n.journalDiscardTitle), findsNothing);
   });
 
@@ -406,7 +413,7 @@ void main() {
     tester,
   ) async {
     final container = await _pumpApp(tester);
-    await _tapNav(tester, Icons.person_outline);
+    await _tapNav(tester, LucideIcons.user);
     await _push(tester, container, AppRoutes.profileSchedule);
 
     await tester.tap(find.textContaining('English B1'));

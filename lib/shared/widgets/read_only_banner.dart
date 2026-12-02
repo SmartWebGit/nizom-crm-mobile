@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -25,7 +26,7 @@ class ReadOnlyBanner extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.lock_outline_rounded, size: 18, color: soft.foreground),
+            Icon(LucideIcons.lock, size: 18, color: soft.foreground),
             const SizedBox(width: AppSpacing.s2),
             Expanded(
               child: Text(

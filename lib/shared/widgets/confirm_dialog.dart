@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
@@ -91,28 +92,28 @@ class AppConfirmDialog extends StatelessWidget {
       AppButtonVariant variant,
     ) = switch (tone) {
       AppTone.error => (
-        Icons.warning_amber_rounded,
+        LucideIcons.triangleAlert,
         colors.errorFill,
         colors.errorEdge,
         colors.onSuccess,
         AppButtonVariant.danger,
       ),
       AppTone.warning => (
-        Icons.priority_high_rounded,
+        LucideIcons.circleAlert,
         colors.warningFill,
         colors.warningEdge,
         colors.onWarning,
         AppButtonVariant.warning,
       ),
       AppTone.success => (
-        Icons.check_rounded,
+        LucideIcons.check,
         colors.successFill,
         colors.successEdge,
         colors.onSuccess,
         AppButtonVariant.success,
       ),
       AppTone.info || AppTone.neutral => (
-        Icons.info_outline_rounded,
+        LucideIcons.info,
         colors.primaryFill,
         colors.primaryEdge,
         colors.onSuccess,

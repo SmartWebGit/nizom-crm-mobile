@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_lesson_history_row.dart';
@@ -39,7 +40,7 @@ class StudentLessonHistory extends StatelessWidget {
     if (lessons.isEmpty) {
       return BlockEmptyCard(
         message: l10n.journalNoLessons,
-        icon: Icons.event_busy_outlined,
+        icon: LucideIcons.calendarX,
       );
     }
 

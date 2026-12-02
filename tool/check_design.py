@@ -31,6 +31,8 @@ RULES = [
      'odd spacing value: use AppSpacing (4 dp grid)'),
     ('hardcoded-text', re.compile(r"""\b(?:Text|SnackBar|Tooltip)\(\s*(?:const\s+)?['"][^'"$]*[А-Яа-яЁёҒғӢӣҚқҲҳҶҷӮӯ][^'"]*['"]"""),
      'visible Cyrillic string in code: add a key to the three ARB files (lib/l10n)'),
+    ('material-icon', re.compile(r'\bIcons\.[a-z]'),
+     'Material Icons.*: use LucideIcons (lucide_icons_flutter, the same icons as the web)'),
 ]
 
 FEATURE_RULES = [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -21,7 +22,7 @@ class TodayCounters extends StatelessWidget {
       children: [
         Expanded(
           child: TodayCounterPlate(
-            icon: Icons.event_note_rounded,
+            icon: LucideIcons.calendarRange,
             iconFace: colors.primaryFill,
             iconEdge: colors.primaryEdge,
             iconColor: colors.onSuccess,
@@ -31,7 +32,7 @@ class TodayCounters extends StatelessWidget {
         const SizedBox(width: AppSpacing.s1h),
         Expanded(
           child: TodayCounterPlate(
-            icon: Icons.priority_high_rounded,
+            icon: LucideIcons.circleAlert,
             iconFace: colors.warningFill,
             iconEdge: colors.warningEdge,
             iconColor: colors.onWarning,
@@ -44,7 +45,7 @@ class TodayCounters extends StatelessWidget {
         const SizedBox(width: AppSpacing.s1h),
         Expanded(
           child: TodayCounterPlate(
-            icon: Icons.groups_rounded,
+            icon: LucideIcons.users,
             iconFace: colors.successFill,
             iconEdge: colors.successEdge,
             iconColor: colors.onSuccess,

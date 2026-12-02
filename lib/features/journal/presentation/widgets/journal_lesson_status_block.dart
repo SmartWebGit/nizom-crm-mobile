@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
@@ -91,7 +92,7 @@ class _JournalLessonStatusBlockState
               children: [
                 AppIconSquare(
                   size: AppIconSquareSize.dense,
-                  icon: held ? Icons.check_rounded : Icons.schedule_rounded,
+                  icon: held ? LucideIcons.check : LucideIcons.clock,
                   background: held ? colors.successFill : colors.disabledFill,
                   foreground: held ? colors.onSuccess : scheme.onSurface,
                 ),

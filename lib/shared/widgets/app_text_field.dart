@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -177,9 +178,7 @@ class AppTextFieldState extends State<AppTextField> {
                       );
                     },
                     child: Icon(
-                      _hidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+                      _hidden ? LucideIcons.eye : LucideIcons.eyeOff,
                       key: ValueKey<bool>(_hidden),
                     ),
                   ),

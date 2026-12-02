@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -33,7 +34,7 @@ class ProfileMentorStats extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ProfileStatTile(
-                    icon: Icons.groups_rounded,
+                    icon: LucideIcons.users,
                     face: colors.primaryFill,
                     edge: colors.primaryEdge,
                     iconColor: colors.onSuccess,
@@ -42,7 +43,7 @@ class ProfileMentorStats extends ConsumerWidget {
                   ),
                   const SizedBox(width: AppSpacing.s2),
                   ProfileStatTile(
-                    icon: Icons.school_rounded,
+                    icon: LucideIcons.graduationCap,
                     face: colors.successFill,
                     edge: colors.successEdge,
                     iconColor: colors.onSuccess,
@@ -51,7 +52,7 @@ class ProfileMentorStats extends ConsumerWidget {
                   ),
                   const SizedBox(width: AppSpacing.s2),
                   ProfileStatTile(
-                    icon: Icons.event_available_rounded,
+                    icon: LucideIcons.calendarCheck,
                     face: colors.warningFill,
                     edge: colors.warningEdge,
                     iconColor: colors.onWarning,

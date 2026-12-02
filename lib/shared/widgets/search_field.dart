@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Search box that reports the text only after the user stops typing (so a list does not reload on
 /// every letter). Same job as the web's `useDebounce` on the search input.
@@ -60,10 +61,10 @@ class _SearchFieldState extends State<SearchField> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hint,
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: const Icon(LucideIcons.search),
         suffixIcon: _controller.text.isEmpty
             ? null
-            : IconButton(icon: const Icon(Icons.close), onPressed: _clear),
+            : IconButton(icon: const Icon(LucideIcons.x), onPressed: _clear),
       ),
     );
   }

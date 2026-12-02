@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -143,7 +144,7 @@ class JournalScorePad extends StatelessWidget {
             '',
             _erase,
             semantics: l10n.journalScoreErase,
-            icon: Icons.backspace_outlined,
+            icon: LucideIcons.delete,
           ),
         ]),
       ],

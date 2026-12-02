@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
@@ -33,7 +34,7 @@ class PayslipLineTile extends StatelessWidget {
       titleMaxLines: 2,
       subtitle: subtitle.isEmpty ? null : subtitle,
       leading: AppIconSquare(
-        icon: takesAway ? Icons.remove_rounded : Icons.add_rounded,
+        icon: takesAway ? LucideIcons.minus : LucideIcons.plus,
         background: tone.background,
         foreground: tone.foreground,
       ),

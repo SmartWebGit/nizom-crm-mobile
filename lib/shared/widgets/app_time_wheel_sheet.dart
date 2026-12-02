@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -81,7 +82,7 @@ class _TimeWheelSheetState extends State<AppTimeWheelSheet> {
             const SizedBox(height: AppSpacing.s4),
             AppButton(
               label: context.l10n.done,
-              icon: Icons.check,
+              icon: LucideIcons.check,
               onPressed: () => Navigator.of(context).pop(_time),
             ),
           ],

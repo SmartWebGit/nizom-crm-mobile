@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -29,7 +30,7 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const StateIconTile(icon: Icons.error_outline_rounded, error: true),
+            const StateIconTile(icon: LucideIcons.circleAlert, error: true),
             const SizedBox(height: AppSpacing.s3),
             if (title != null) ...[
               Text(

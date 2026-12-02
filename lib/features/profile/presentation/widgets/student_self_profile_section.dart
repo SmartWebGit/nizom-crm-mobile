@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
@@ -58,19 +59,19 @@ class StudentSelfProfileSection extends ConsumerWidget {
                 MetricCard(
                   label: l10n.studentActiveGroups,
                   value: summary.activeGroupsCount.toString(),
-                  icon: Icons.groups_outlined,
+                  icon: LucideIcons.users,
                 ),
                 if (attendanceValue != null)
                   MetricCard(
                     label: l10n.studentAttendance,
                     value: attendanceValue,
-                    icon: Icons.fact_check_outlined,
+                    icon: LucideIcons.listChecks,
                   ),
                 if (gradeValue != null)
                   MetricCard(
                     label: l10n.studentAverageGrade,
                     value: gradeValue,
-                    icon: Icons.grade_outlined,
+                    icon: LucideIcons.star,
                   ),
               ],
             );
@@ -96,7 +97,7 @@ class StudentSelfProfileSection extends ConsumerWidget {
           onRetry: () => ref.invalidate(studentGroupsOverviewProvider(id)),
           isEmpty: (groups) => groups.isEmpty,
           emptyMessage: l10n.studentNoActiveGroups,
-          emptyIcon: Icons.groups_outlined,
+          emptyIcon: LucideIcons.users,
           loading: const ProfileBlockSkeleton(lines: 3),
           data: (groups) => StudentGroupsCard(groups: groups),
         ),

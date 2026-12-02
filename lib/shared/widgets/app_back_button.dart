@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
@@ -20,7 +21,7 @@ class AppBackButton extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: AppSpacing.screenH),
       child: Center(
         child: AppIconButton(
-          icon: Icons.chevron_left_rounded,
+          icon: LucideIcons.chevronLeft,
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: () => Navigator.maybePop(context),
         ),
