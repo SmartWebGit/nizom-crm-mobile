@@ -74,7 +74,7 @@ class TodayHeroCard extends StatelessWidget {
               Text(
                 details,
                 style: textTheme.bodySmall?.copyWith(
-                  color: onFace.withValues(alpha: 0.85),
+                  color: colors.onFillMuted(onFace),
                 ),
               ),
             const SizedBox(height: AppSpacing.s3),

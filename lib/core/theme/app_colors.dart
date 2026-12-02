@@ -214,6 +214,15 @@ class AppColors extends ThemeExtension<AppColors> {
   /// A status color as a light background.
   Color tinted(Color color) => color.withValues(alpha: tint);
 
+  /// Secondary text and icons on a filled hero face ([onFill] is its text color, e.g. `onSuccess`).
+  Color onFillMuted(Color onFill) => onFill.withValues(alpha: 0.85);
+
+  /// A small plate on a filled hero face: the icon square, a badge.
+  Color onFillPlate(Color onFill) => onFill.withValues(alpha: 0.16);
+
+  /// A wide inset block on a filled hero face, quieter than [onFillPlate].
+  Color onFillInset(Color onFill) => onFill.withValues(alpha: 0.12);
+
   /// Soft plate and text of a badge tone.
   ToneColors soft(AppTone tone) => switch (tone) {
     AppTone.success => ToneColors(successSoft, successText),

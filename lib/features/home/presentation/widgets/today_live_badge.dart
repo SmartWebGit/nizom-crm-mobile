@@ -16,7 +16,7 @@ class TodayLiveBadge extends StatelessWidget {
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
       decoration: BoxDecoration(
-        color: colors.onSuccess.withValues(alpha: 0.18),
+        color: colors.onFillPlate(colors.onSuccess),
         borderRadius: AppRadius.smBorder,
       ),
       child: Row(

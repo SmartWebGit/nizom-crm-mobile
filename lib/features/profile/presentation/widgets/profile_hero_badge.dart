@@ -13,7 +13,7 @@ class ProfileHeroBadge extends StatelessWidget {
     final onFace = context.appColors.onSuccess;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: onFace.withValues(alpha: 0.18),
+        color: context.appColors.onFillPlate(onFace),
         borderRadius: AppRadius.smBorder,
       ),
       child: Padding(
