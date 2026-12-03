@@ -11,6 +11,7 @@ Nizom CRM Mobile (Flutter, Android и iOS). Код в проекте пишет 
 | Все проверки перед коммитом | `.claude/skills/check/SKILL.md` (`/check`) |
 | Сверка доки бэка с кодом фичи | `.claude/skills/api-sync/SKILL.md` (`/api-sync <фича>`) |
 | Новая строка интерфейса в ru, en, tg | `.claude/skills/add-l10n/SKILL.md` (`/add-l10n`) |
+| Проверка таджикских текстов с владельцем | `.claude/skills/tg-review/SKILL.md` (`/tg-review`) |
 | Описание PR и чек-лист для телефона | `.claude/skills/pr-report/SKILL.md` (`/pr-report`) |
 | Правила UI-кода (токены, виджеты, движение) | `.claude/rules/design-system.md` |
 | Дизайн-система | `DESIGN.md` (вид текстом, картинок нет), план по экранам `docs/design/mentor/README.md` |
