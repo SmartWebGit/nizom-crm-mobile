@@ -11,58 +11,58 @@
 	"validationPasswordRequired": "Введите пароль",
 	"authUsernameHint": "Логин, email или телефон без «+» и пробелов",
 	"@authUsernameHint": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authPasswordHint": "Пароль приходит в SMS при регистрации",
 	"@authPasswordHint": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authUsernamePlaceholder": "Введите логин",
 	"authPasswordPlaceholder": "••••••••",
 	"authForgotPassword": "Забыли пароль?",
 	"authNeedHelp": "Нужна помощь?",
 	"@authNeedHelp": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authHelpBody": "Обратитесь к администратору вашего центра.",
 	"@authHelpBody": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorAccountLocked": "Аккаунт заблокирован на 15 минут из-за неверных паролей. Подождите или сбросьте пароль.",
 	"@authErrorAccountLocked": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorAccountInactive": "Аккаунт отключён. Обратитесь к администратору центра.",
 	"@authErrorAccountInactive": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorTooManyRequests": "Слишком много попыток. Попробуйте через несколько минут.",
 	"@authErrorTooManyRequests": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorUserNotFound": "Пользователь не найден. Проверьте логин, email или телефон.",
 	"@authErrorUserNotFound": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorSendCodeTooOften": "Код уже отправлен или превышен лимит. Подождите и попробуйте позже.",
 	"@authErrorSendCodeTooOften": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorCodeInvalid": "Неверный или просроченный код",
 	"@authErrorCodeInvalid": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorCodeTooManyAttempts": "Слишком много попыток. Запросите новый код или подождите.",
 	"@authErrorCodeTooManyAttempts": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorResetSessionExpired": "Время на смену пароля истекло. Начните заново.",
 	"@authErrorResetSessionExpired": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"authErrorPasswordRejected": "Пароль не принят. Выберите другой и попробуйте снова.",
 	"@authErrorPasswordRejected": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"validationUsernameTooLong": "Логин — не длиннее 100 символов",
 	"validationPasswordTooLong": "Пароль — не длиннее 128 символов",
@@ -75,7 +75,7 @@
 	"forgotUsernamePlaceholder": "Введите логин, email или телефон",
 	"forgotSendCode": "Отправить код",
 	"@forgotSendCode": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"forgotCodeSentTo": "Код отправлен по SMS на телефон из профиля «{username}».",
 	"@forgotCodeSentTo": {
@@ -87,14 +87,14 @@
 	},
 	"forgotOtpDescription": "Введите 6-значный код из SMS. Код действует 3 минуты.",
 	"@forgotOtpDescription": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"forgotCodeLabel": "Код из SMS",
 	"forgotCodePlaceholder": "••••••",
 	"forgotConfirmCode": "Подтвердить",
 	"forgotNoSmsHint": "Если SMS не пришла — обратитесь к администратору центра.",
 	"@forgotNoSmsHint": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"forgotResend": "Отправить ещё раз",
 	"forgotResendIn": "Отправить ещё раз ({time})",
@@ -156,7 +156,7 @@
 	"errorPastEditReasonRequired": "Это изменение прошедшей даты — укажите причину и сохраните ещё раз.",
 	"navHome": "Главная",
 	"@navHome": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"retry": "Повторить",
 	"@retry": {
@@ -164,11 +164,11 @@
 	},
 	"themeLight": "Светлая",
 	"@themeLight": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"themeDark": "Тёмная",
 	"@themeDark": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"themeSystem": "Системный",
 	"@themeSystem": {
@@ -176,7 +176,7 @@
 	},
 	"logoutConfirm": "Выйти из аккаунта?",
 	"@logoutConfirm": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"errorUnknown": "Неизвестная ошибка ({status})",
 	"@errorUnknown": {
