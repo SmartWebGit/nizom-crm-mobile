@@ -170,7 +170,7 @@ def cmd_next(args) -> int:
         print(f"{number}. {key}")
         print(f"   ru: {ru.get(key)}")
         print(f"   tg: {tg.get(key)}")
-        suggestions = sorted(web.get(str(ru.get(key)).strip(), ()) - {tg.get(key)})
+        suggestions = sorted(web.get(str(ru.get(key)).strip(), set()) - {tg.get(key)})
         if suggestions:
             print(f"   web: {' | '.join(suggestions)}")
     print(f"\n{len(batch)} of {len(keys)} shown")
