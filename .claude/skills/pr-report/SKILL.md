@@ -39,7 +39,7 @@ description: Writes the pull request description and the short phone checklist f
 <задачи в nizom-docs/tasks/ со ссылкой; или «ничего»>
 
 ## Проверки
-<format, analyze, test, check_design; CI>
+<format, analyze, test, check_design; ревьюер `flutter-reviewer`: что нашёл и что исправлено, с чем не согласен и почему; CI>
 ```
 
 Разделы «Функции» и «Поля API» нужны для экранов и модулей. Для правки документации или инфраструктуры их убери, лишние пустые таблицы не оставляй.
