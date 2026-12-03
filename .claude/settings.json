@@ -13,7 +13,20 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
-      "Bash(git branch --show-current)"
+      "Bash(git branch --show-current)",
+      "Bash(dart fix:*)",
+      "Bash(dart run build_runner build:*)",
+      "Bash(flutter --version)",
+      "Bash(flutter pub outdated:*)",
+      "Bash(python tool/check_l10n.py)",
+      "Bash(python3 tool/check_l10n.py)",
+      "Bash(python tool/test_check_design.py)",
+      "Bash(python3 tool/test_check_design.py)",
+      "Bash(git fetch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git switch:*)",
+      "Bash(git pull --ff-only:*)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -21,17 +34,40 @@
       "Bash(flutter pub add:*)",
       "Bash(flutter pub remove:*)",
       "Bash(flutter pub upgrade:*)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(git restore:*)",
+      "Bash(git checkout:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git add -f:*)",
+      "Bash(git add --force:*)",
+      "Bash(git switch -f:*)",
+      "Bash(git switch --force:*)",
+      "Bash(git switch --discard-changes:*)"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./android/key.properties)",
       "Read(./**/*.jks)",
-      "Read(./**/*.keystore)"
+      "Read(./**/*.keystore)",
+      "Read(./env/**)"
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_secrets.py\"; rc=$?; if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_secrets.py\"; rc=$?; fi; exit $rc",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
@@ -40,6 +76,17 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_dart.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_dart.py\"",
             "timeout": 40
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop_checks.py\"; rc=$?; if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then python \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop_checks.py\"; rc=$?; fi; exit $rc",
+            "timeout": 150
           }
         ]
       }

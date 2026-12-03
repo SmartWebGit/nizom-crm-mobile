@@ -60,7 +60,7 @@ description: Writes the pull request description and the short phone checklist f
 git fetch && git switch <ветка> && git pull && flutter pub get && flutter run --dart-define=API_URL=<dev-url>
 ```
 
-В облачном режиме перед запуском добавь шаг `dart format .`, а если файлы изменились: `git commit -am "style: dart format" && git push`. `<dev-url>` оставь как есть, настоящий адрес в репозиторий и в чат не пиши.
+Без Flutter (режим без SDK, `flutter --version` не работает) перед запуском добавь шаг `dart format .`, а если файлы изменились: `git commit -am "style: dart format" && git push`. `<dev-url>` оставь как есть, настоящий адрес в репозиторий и в чат не пиши.
 
 ## Не делай
 

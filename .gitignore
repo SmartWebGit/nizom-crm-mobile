@@ -51,6 +51,9 @@ app.*.map.json
 # Секреты и подпись релиза
 .env
 .env.*
+# Build keys for --dart-define-from-file (API_URL, SENTRY_DSN): real files stay on the laptop.
+/env/*
+!/env/example.json
 *.jks
 *.keystore
 android/key.properties
