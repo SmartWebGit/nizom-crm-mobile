@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp_label.dart';

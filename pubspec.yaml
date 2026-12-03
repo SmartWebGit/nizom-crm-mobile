@@ -16,7 +16,7 @@ dependencies:
 
   # State, navigation, network (see ARCHITECTURE.md). Pub takes the newest release inside each major.
   flutter_riverpod: ^2.6.1
-  go_router: ^14.6.2
+  go_router: 18.1.5
   dio: ^5.7.0
   flutter_secure_storage: ^9.2.2
   shared_preferences: ^2.3.3
@@ -25,7 +25,7 @@ dependencies:
   image_picker: ^1.1.2
   # Screen transitions (SharedAxis, see DESIGN.md "Движение"). Stay on 2.x until the project moves to
   # material_ui: 3.0.0 is built on it and needs Flutter 3.44+ imports of material_ui.
-  animations: ^2.2.0
+  animations: 3.0.0
   connectivity_plus: ^7.3.2
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
@@ -36,6 +36,8 @@ dependencies:
   path_provider: ^2.1.6
   sentry_flutter: ^10.7.0
   lucide_icons_flutter: ^4.0.5
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter

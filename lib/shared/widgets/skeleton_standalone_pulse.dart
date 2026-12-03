@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The pulse of a [SkeletonBox] that stands outside a [SkeletonGroup]: it breathes on its own.
 class SkeletonStandalonePulse extends StatefulWidget {

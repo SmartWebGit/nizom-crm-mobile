@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
@@ -32,7 +33,7 @@ Widget _host({
   return MaterialApp(
     theme: AppTheme.light,
     locale: const Locale('ru'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: AppLocales.delegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: const Center(child: Text('Body')),

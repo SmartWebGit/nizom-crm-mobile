@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Draws a dashed rounded outline over [child]. Used for "empty" slots (an attendance chip that is
 /// not marked yet, an empty grade tile): Flutter has no dashed `BorderSide`.

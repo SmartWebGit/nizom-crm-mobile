@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small flag from `assets/flags/` (SVG), cropped to one size whatever the flag's own
 /// proportions (Tajikistan is 2:1, the UK 5:3). A hairline border keeps white stripes (Russia)

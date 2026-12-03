@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
 
 /// Notice at the top of profile and settings when the center's subscription is suspended

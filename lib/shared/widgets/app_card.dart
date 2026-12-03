@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// Base card of the kit: white (dark: `#1A2438`) on the grey screen, a 1.5 px border, radius 16,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// THE COLUMN HEADERS of a group tab in 11/700 (DESIGN.md, "Группа"): the first one over the

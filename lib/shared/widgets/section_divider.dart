@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// Line — caption — line (DESIGN.md, "SectionDivider"): names a group of rows ("Уроки сегодня",
