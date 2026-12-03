@@ -3,7 +3,7 @@
 
 Claude Code passes the tool call as JSON on stdin. The hook must never block the work, so every
 problem (no dart, bad JSON, a file outside the project, a timeout) ends in a silent exit 0.
-In the cloud mode there is no Flutter, so the hook simply does nothing there (see CLAUDE.md).
+Where there is no Flutter (a cloud session whose image has no SDK) the hook simply does nothing (see CLAUDE.md).
 """
 import json
 import shutil
