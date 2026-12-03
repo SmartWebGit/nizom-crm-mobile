@@ -246,12 +246,12 @@
 	"profileChangePassword": "Сменить пароль",
 	"profileSupport": "Помощь и поддержка",
 	"profileCabinet": "Мой кабинет",
-	"@profileCabinet": {"description": "Profile by the canvas (2026-11-27). Tajik needs review."},
+	"@profileCabinet": {"description": "Profile by the canvas (2026-11-27). Tajik reviewed (2026-12-03)."},
 	"profileLogoutHint": "Чтобы снова войти, понадобятся логин и пароль.",
-	"@profileLogoutHint": {"description": "Profile by the canvas (2026-11-27). Tajik needs review."},
+	"@profileLogoutHint": {"description": "Profile by the canvas (2026-11-27). Tajik reviewed (2026-12-03)."},
 	"profileAboutApp": "О приложении",
 	"@profileAboutApp": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"changePasswordOld": "Текущий пароль",
 	"validationOldPasswordRequired": "Введите текущий пароль",
@@ -312,7 +312,7 @@
 	},
 	"studentStudyingSinceDate": "Учится с {date}",
 	"@studentStudyingSinceDate": {
-		"description": "New string, not on the web. Tajik needs review.",
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03).",
 		"placeholders": {
 			"date": {
 				"type": "String"
@@ -409,7 +409,7 @@
 	"notSpecified": "Не указано",
 	"notSpecifiedMasculine": "Не указан",
 	"@notSpecifiedMasculine": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"notSpecifiedFeminine": "Не указана",
 	"loadingLabel": "Загрузка",
@@ -429,14 +429,14 @@
 	"journalNextMonth": "Следующий месяц",
 	"journalTopic": "Тема урока",
 	"@journalTopic": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalTopicHint": "Введите тему урока",
 	"journalHomework": "Домашнее задание",
 	"journalHomeworkHint": "Введите домашнее задание",
 	"journalTeacher": "Учитель: {name}",
 	"@journalTeacher": {
-		"description": "New string, not on the web. Tajik needs review.",
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03).",
 		"placeholders": {
 			"name": {
 				"type": "String"
@@ -445,13 +445,13 @@
 	},
 	"journalMarkAllPresent": "Все были",
 	"@journalMarkAllPresent": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalMarkRestPresent": "Остальные — «Был»",
 	"journalLessonHeld": "Проведён",
 	"journalLessonScheduled": "Запланировано",
 	"@journalLessonScheduled": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalSetHeld": "Отметить проведённым",
 	"journalUnsetHeld": "Снять отметку",
@@ -464,11 +464,11 @@
 	"journalNotMarked": "Не отмечен",
 	"journalNoEntry": "Нет в журнале",
 	"@journalNoEntry": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalSave": "Сохранить · {marked} из {total}",
 	"@journalSave": {
-		"description": "New string, not on the web. Tajik needs review.",
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03).",
 		"placeholders": {
 			"marked": {
 				"type": "int"
@@ -482,19 +482,19 @@
 	"journalDiscardTitle": "Несохранённые изменения",
 	"journalDiscardMessage": "Изменения в журнале не сохранены. Если продолжить, они будут потеряны.",
 	"@journalDiscardMessage": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalDiscardConfirm": "Не сохранять",
 	"@journalDiscardConfirm": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalNoLessons": "В журнале пока нет уроков",
 	"@journalNoLessons": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalNoStudents": "В группе нет студентов",
 	"@journalNoStudents": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalGradeAbsentNote": "При отсутствии оценка не ставится",
 	"journalEntryBonus": "Бонус",
@@ -502,12 +502,12 @@
 	"journalEntryCommentHint": "Добавить комментарий...",
 	"journalEntryCategory": "Категория комментария",
 	"@journalEntryCategory": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
 	"journalEntryDone": "Готово",
 	"journalNumberRange": "Число от {min} до {max}",
 	"@journalNumberRange": {
-		"description": "New string, not on the web. Tajik needs review.",
+		"description": "New string, not on the web. Tajik reviewed (2026-12-03).",
 		"placeholders": {
 			"min": {
 				"type": "int"
@@ -575,7 +575,7 @@
 	"journalLessonStart": "Начало",
 	"journalLessonEnd": "Конец",
 	"journalEndBeforeStart": "Конец должен быть позже начала",
-	"@journalEndBeforeStart": {"description": "New string, not on the web. Tajik needs review."},
+	"@journalEndBeforeStart": {"description": "New string, not on the web. Tajik reviewed (2026-12-03)."},
 	"journalLessonTypeField": "Тип урока",
 	"@journalLessonTypeField": {"description": "New string, not on the web. Tajik as on the web (2026-12-03)."},
 	"journalLessonMentorLabel": "Учитель урока",
@@ -597,13 +597,13 @@
 	"journalMarkHeldSubmit": "Отметить проведёнными ({count})",
 	"@journalMarkHeldSubmit": {"placeholders": {"count": {"type": "int"}}},
 	"journalMarkHeldEmpty": "Все уроки месяца уже отмечены или ещё не прошли",
-	"@journalMarkHeldEmpty": {"description": "New string, not on the web. Tajik needs review."},
+	"@journalMarkHeldEmpty": {"description": "New string, not on the web. Tajik reviewed (2026-12-03)."},
 	"journalHeldBulkDone": "Отмечено уроков: {count}",
-	"@journalHeldBulkDone": {"description": "New string, not on the web. Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
+	"@journalHeldBulkDone": {"description": "New string, not on the web. Tajik reviewed (2026-12-03).", "placeholders": {"count": {"type": "int"}}},
 	"stepperDecrease": "Меньше",
-	"@stepperDecrease": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"@stepperDecrease": {"description": "Tactile UI kit (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"stepperIncrease": "Больше",
-	"@stepperIncrease": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"@stepperIncrease": {"description": "Tactile UI kit (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"navToday": "Сегодня",
 	"@navToday": {"description": "Tactile UI kit (2026-11-25). Tajik as on the web (2026-12-03)."},
 	"navSalary": "Зарплата",
@@ -613,11 +613,11 @@
 	"actionClose": "Закрыть",
 	"@actionClose": {"description": "Tactile UI kit (2026-11-25). Tajik as on the web (2026-12-03)."},
 	"navSwipeHint": "Разделы можно листать свайпом",
-	"@navSwipeHint": {"description": "Tactile UI kit (2026-11-25). Tajik needs review."},
+	"@navSwipeHint": {"description": "Tactile UI kit (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"todayLessonsCount": "{count, plural, one{{count} урок} few{{count} урока} many{{count} уроков} other{{count} урока}}",
-	"@todayLessonsCount": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
+	"@todayLessonsCount": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03).", "placeholders": {"count": {"type": "int"}}},
 	"todayUnmarkedCount": "{count} не отмеч.",
-	"@todayUnmarkedCount": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
+	"@todayUnmarkedCount": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03).", "placeholders": {"count": {"type": "int"}}},
 	"todayGroupsCount": "{count, plural, one{{count} группа} few{{count} группы} many{{count} групп} other{{count} группы}}",
 	"@todayGroupsCount": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
 	"todayLiveLeft": "Идёт · ещё {minutes} мин",
