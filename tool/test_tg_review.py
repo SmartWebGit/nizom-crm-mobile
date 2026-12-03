@@ -126,6 +126,10 @@ class Web(WithArb):
         self.assertIn('Tajik as on the web (', self.ru()['@retry']['description'])
         self.assertEqual(tr.flagged_keys(self.ru()), ['hello', 'close'])
 
+    def test_next_lists_strings_with_and_without_a_web_text(self):
+        # "hello" and "close" are not on the web: the batch still prints them.
+        self.assertEqual(tr.main(['next', '--size', '5', '--web', str(self.web)]), 0)
+
     def test_a_different_web_text_stays_for_the_owner(self):
         self.assertEqual(tr.main(['sync-web', '--web', str(self.web)]), 0)
         self.assertEqual(tr.flagged_keys(self.ru()), ['retry', 'hello', 'close'])
