@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';

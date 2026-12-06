@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Decoration of the app's form fields. The look (white face, 1.5 px border, blue on focus, pink on
 /// error) comes from `inputDecorationTheme` in `AppTheme`; this only adds the label (or none, when

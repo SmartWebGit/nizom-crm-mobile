@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// The photo just picked, cropped the way the avatar will be.

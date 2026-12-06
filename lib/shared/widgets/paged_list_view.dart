@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart'
-    hide PagedListView;
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart'
     as pagination
     show PagedListView;
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart'
+    hide PagedListView;
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';

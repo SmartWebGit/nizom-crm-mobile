@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 
 /// Attendance in percent in a row of the group: red when it is low, a dash when nothing is marked.

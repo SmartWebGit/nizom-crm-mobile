@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Accent color of one subject: [color] for dots, tiles and the lesson-card stripe, [text] for
 /// initials and captions drawn on a [color] tint (contrast-checked, AA).

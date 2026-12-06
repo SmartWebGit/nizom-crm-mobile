@@ -1,4 +1,6 @@
 arb-dir: lib/l10n
 template-arb-file: app_ru.arb
 output-localization-file: app_localizations.dart
-synthetic-package: false
+# gen-l10n still writes the old Material/Cupertino delegates from flutter_localizations into the
+# generated list. The app does not use that list (see core/l10n/app_locales.dart).
+header: '// ignore_for_file: deprecated_member_use'

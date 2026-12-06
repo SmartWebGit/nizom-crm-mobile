@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Durations and curves of all UI motion (DESIGN.md, "Движение и вибро"). Values follow the team
 /// guide (`nizom-docs/mobile/flutter/motion.dart`, `NzMotion`). Only shared components animate;

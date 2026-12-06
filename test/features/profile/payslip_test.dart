@@ -1,8 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -142,7 +143,7 @@ void main() {
           child: MaterialApp(
             theme: AppTheme.light,
             locale: const Locale('ru'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: AppLocales.delegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const PayslipScreen(recordId: 1),
           ),
@@ -180,7 +181,7 @@ void main() {
           child: MaterialApp(
             theme: AppTheme.light,
             locale: const Locale('ru'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: AppLocales.delegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const PayslipScreen(recordId: 1),
           ),

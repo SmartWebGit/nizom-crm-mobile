@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 
 /// The light theme's colors ([AppColors.light]). Values: DESIGN.md, "Цвета"; contrast is checked by

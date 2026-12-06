@@ -15,7 +15,7 @@
 
 ## Технологический стек
 
-- Flutter 3.47 (версия зафиксирована в CI)
+- Flutter 3.50 (версия зафиксирована в CI)
 - Dart SDK 3.13.7+
 - Riverpod для state management
 - go_router для навигации
@@ -36,7 +36,7 @@
 
 ## Требования
 
-- Flutter 3.47.x (как в `.github/workflows/dart.yml`), Dart SDK 3.13.7+
+- Flutter 3.50.x (как в `.github/workflows/dart.yml`), Dart SDK 3.14.2+
 - Android Studio / Xcode для сборки под платформы
 - Подключённый Android/iOS девайс или эмулятор
 - Доступ к API окружения разработки/продакшна

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The error line of an auth form. A live region, so a screen reader reads it out when it appears.
 class AuthErrorText extends StatelessWidget {
