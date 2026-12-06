@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The explaining line at the top of a "forgot password" step.
 class ForgotStepHeader extends StatelessWidget {

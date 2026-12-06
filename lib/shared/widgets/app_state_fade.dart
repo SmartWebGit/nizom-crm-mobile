@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
 /// Cross-fades between the states of a block (loading skeleton, content, empty, error) so the

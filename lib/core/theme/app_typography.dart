@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Type scale of the tactile kit (DESIGN.md, "Типографика"). Material role → kit name:
 ///

@@ -1,6 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/theme/dark_palette.dart';
 import 'package:nizom_crm_mobile/core/theme/light_palette.dart';

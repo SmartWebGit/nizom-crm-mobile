@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 
 /// Name of the active section: rises into place while it fades in. Its line is always

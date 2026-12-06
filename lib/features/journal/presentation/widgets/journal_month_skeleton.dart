@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';

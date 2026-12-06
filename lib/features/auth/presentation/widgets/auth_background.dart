@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Provides the plain themed surface behind authentication screens.
 class AuthBackground extends StatelessWidget {
