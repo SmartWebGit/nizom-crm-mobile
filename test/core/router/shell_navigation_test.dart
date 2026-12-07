@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
+import 'package:nizom_crm_mobile/core/router/splash_done.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
@@ -47,6 +48,12 @@ class _SignedInMentor extends AuthController {
     token: 'token',
     user: AuthUser(id: '1', fullName: 'Test Mentor', role: Role.mentor),
   );
+}
+
+/// The splash logo has already played: these tests start right in the app.
+class _SplashPlayed extends SplashDone {
+  @override
+  bool build() => true;
 }
 
 /// Every request fails at once: the screens show their error states, which is enough here.
@@ -118,6 +125,7 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       authControllerProvider.overrideWith(_SignedInMentor.new),
+      splashDoneProvider.overrideWith(_SplashPlayed.new),
       dioProvider.overrideWithValue(_offlineDio()),
       isOnlineProvider.overrideWith((ref) => Stream.value(true)),
       journalRepositoryProvider.overrideWithValue(
