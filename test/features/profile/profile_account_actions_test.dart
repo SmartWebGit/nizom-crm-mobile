@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_tokens.dart';
 import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
@@ -50,18 +51,32 @@ class _Repo extends UserRepository {
   }) async => calls.add('photo $fileName ${bytes.length}');
 }
 
+/// Counts the push registrations; the real one needs Firebase and a signed-in app.
+class _Push implements PushController {
+  var syncs = 0;
+
+  @override
+  Future<void> sync() async => syncs++;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late _Repo repo;
   late FakeTokenStorage tokens;
   late ProviderContainer container;
+  late _Push push;
 
   setUp(() async {
     repo = _Repo();
     tokens = FakeTokenStorage(tokenPair('old'));
+    push = _Push();
     container = ProviderContainer(
       overrides: [
         userRepositoryProvider.overrideWithValue(repo),
         tokenStorageProvider.overrideWithValue(tokens),
+        pushControllerProvider.overrideWithValue(push),
       ],
     );
     addTearDown(container.dispose);
@@ -101,6 +116,8 @@ void main() {
     expect(repo.calls, ['password']);
     expect(repo.meCalls, 1);
     expect(tokens.tokens?.refreshToken, 'refresh-new');
+    // The server forgot this phone with the old sign-in: it registers again.
+    expect(push.syncs, 1);
   });
 
   test('sign out on all devices ends the session here too', () async {

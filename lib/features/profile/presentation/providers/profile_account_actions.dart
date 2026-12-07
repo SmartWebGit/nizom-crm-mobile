@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_token_manager.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 
@@ -26,7 +28,8 @@ class ProfileAccountActions {
   }
 
   /// The answer's token pair is saved: the old refresh token no longer works. Nothing on the
-  /// profile shows the password, so nothing reloads.
+  /// profile shows the password, so nothing reloads. The server forgot every phone of the person
+  /// with the old sign-in: this one registers again for push.
   Future<void> changePassword({
     required String oldPassword,
     required String newPassword,
@@ -38,6 +41,7 @@ class ProfileAccountActions {
       confirmPassword: confirmPassword,
     );
     await _ref.read(authTokenManagerProvider).save(tokens);
+    unawaited(_ref.read(pushControllerProvider).sync());
   }
 
   /// Signs out every device, this phone included: the login screen follows.

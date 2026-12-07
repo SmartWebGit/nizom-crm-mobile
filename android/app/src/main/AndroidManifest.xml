@@ -2,6 +2,8 @@
     <!-- Without this the release build has no network at all: every request fails and the app
          shows "no connection". debug/profile have it only for hot reload, so it must be here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+: push is shown only after the person allows it (asked after sign-in). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Nizom CRM"
         android:name="${applicationName}"
@@ -28,6 +30,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Push shown by Android itself (app closed or in the background): our icon and color, and
+             the "system" channel when a message names none (nizom-docs/api/push.md). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/nz_primary" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="system" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

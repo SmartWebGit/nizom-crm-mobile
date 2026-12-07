@@ -16,6 +16,10 @@ class AuthInterceptor extends Interceptor {
   /// Set on the repeated request, so its own 401 is not refreshed again.
   static const retriedExtraKey = 'authRetriedAfterRefresh';
 
+  /// Backend `code` of a 401 that names a dead sign-in (`POST /api/devices` with a revoked refresh
+  /// token): a refresh cannot help, the session is over (`nizom-docs/api/push.md`, "Ошибки").
+  static const refreshTokenInvalidCode = 'REFRESH_TOKEN_INVALID';
+
   /// The session a request was sent in (`AuthTokenManager.generation`). A 401 that comes back
   /// after a sign-out or a sign-in as someone else is not repeated with the new person's token.
   static const generationExtraKey = 'authGeneration';
@@ -59,7 +63,8 @@ class AuthInterceptor extends Interceptor {
     if (options.extra[generationExtraKey] != _tokens.generation) {
       return handler.next(err);
     }
-    if (options.extra[retriedExtraKey] == true) {
+    if (options.extra[retriedExtraKey] == true ||
+        _code(err.response?.data) == refreshTokenInvalidCode) {
       _onSessionExpired();
       return handler.next(err);
     }
@@ -90,6 +95,8 @@ class AuthInterceptor extends Interceptor {
       handler.reject(retryError);
     }
   }
+
+  static Object? _code(Object? body) => body is Map ? body['code'] : null;
 
   static String? _bearer(RequestOptions options) {
     final header = options.headers['Authorization']?.toString();

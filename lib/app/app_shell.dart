@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/push_permission_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_drag.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
@@ -51,6 +52,10 @@ class _AppShellState extends ConsumerState<AppShell>
       onStill: _refreshOpened,
     );
     _opened.add(widget.shell.currentIndex);
+    // Signed in: once per sign-in, explain why the app wants to send notifications.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) PushPermissionSheet.showIfNeeded(context, ref);
+    });
   }
 
   @override
