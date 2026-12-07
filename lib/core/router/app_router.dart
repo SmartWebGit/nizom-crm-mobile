@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/app/app_shell.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/router/splash_done.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
@@ -34,6 +35,7 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.listen(splashDoneProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -42,9 +44,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
+      final splashDone = ref.read(splashDoneProvider);
       final location = state.uri.path;
 
-      if (auth.isLoading && !auth.hasValue) {
+      // The splash stays until the session is known and the logo has played.
+      if (!splashDone || (auth.isLoading && !auth.hasValue)) {
         return location == AppRoutes.splash ? null : AppRoutes.splash;
       }
 

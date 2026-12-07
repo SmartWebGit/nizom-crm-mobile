@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launch screen background: the app's surface in the light theme (AppTheme.light), so the
+         first Flutter frame (the splash on the same color) follows without a change of color.
+         test/core/theme/native_splash_colors_test.dart keeps the two in step. -->
+    <color name="splash_background">#F2F5FA</color>
+</resources>

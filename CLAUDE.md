@@ -129,7 +129,7 @@ GitHub-организация `SmartWebGit`:
 
 **Списки.** `PagedListView` + `PagedNotifier`; состояния loading, empty, error обязательны.
 
-**Зависимости.** Новый пакет в `pubspec.yaml` только после согласования с владельцем: предложить пакет и причину, ждать ответа. Уже согласовано: `animations` (переходы экранов); по гайду команды `lucide_icons_flutter`, `freezed` (+ `freezed_annotation`), `json_serializable` (+ `json_annotation`), `build_runner`, `riverpod_generator` (+ `riverpod_annotation`), `share_plus`, `open_filex`, `drift` (+ `drift_dev`, `path_provider`; `sqlite3_flutter_libs` устарел и не нужен с `sqlite3` 3.x), `sentry_flutter`, `skeletonizer`, `infinite_scroll_pagination`.
+**Зависимости.** Новый пакет в `pubspec.yaml` только после согласования с владельцем: предложить пакет и причину, ждать ответа. Уже согласовано: `animations` (переходы экранов), `lottie` (только заставка, `DESIGN.md` «Заставка»); по гайду команды `lucide_icons_flutter`, `freezed` (+ `freezed_annotation`), `json_serializable` (+ `json_annotation`), `build_runner`, `riverpod_generator` (+ `riverpod_annotation`), `share_plus`, `open_filex`, `drift` (+ `drift_dev`, `path_provider`; `sqlite3_flutter_libs` устарел и не нужен с `sqlite3` 3.x), `sentry_flutter`, `skeletonizer`, `infinite_scroll_pagination`.
 
 **Тексты интерфейса.** На «вы», без кодов и ID.
 

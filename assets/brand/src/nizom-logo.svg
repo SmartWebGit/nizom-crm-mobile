@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="310 368 890 246" width="890" height="246">
+  <title>nizom</title>
+  <!-- Source of the wordmark. tool/build_splash_lottie.py reads the parts by their ids to build
+       the splash animation (assets/brand/splash.json): keep the ids when the logo changes. -->
+  <defs>
+    <linearGradient id="gn" gradientUnits="userSpaceOnUse" x1="350" y1="446" x2="514" y2="605"><stop offset="0" stop-color="#00B4FF"/><stop offset="1" stop-color="#0170E5"/></linearGradient>
+    <linearGradient id="gi" gradientUnits="userSpaceOnUse" x1="0" y1="390" x2="0" y2="605"><stop offset="0" stop-color="#00B2FF"/><stop offset="1" stop-color="#014ABC"/></linearGradient>
+    <linearGradient id="gz" gradientUnits="userSpaceOnUse" x1="0" y1="448" x2="0" y2="605"><stop offset="0" stop-color="#0098FE"/><stop offset="1" stop-color="#01279B"/></linearGradient>
+    <linearGradient id="go" gradientUnits="userSpaceOnUse" x1="835" y1="448" x2="892" y2="608"><stop offset="0" stop-color="#00B3FF"/><stop offset="1" stop-color="#001D8E"/></linearGradient>
+    <linearGradient id="gm" gradientUnits="userSpaceOnUse" x1="0" y1="446" x2="0" y2="605"><stop offset="0" stop-color="#00249F"/><stop offset="1" stop-color="#00107A"/></linearGradient>
+    <linearGradient id="gband" gradientUnits="userSpaceOnUse" x1="353" y1="0" x2="448" y2="0"><stop offset="0" stop-color="#0035A8"/><stop offset="1" stop-color="#0645B8"/></linearGradient>
+    <linearGradient id="gbook" gradientUnits="userSpaceOnUse" x1="0" y1="516" x2="0" y2="568"><stop offset="0" stop-color="#0148BE"/><stop offset="1" stop-color="#012A9E"/></linearGradient>
+    <linearGradient id="gleaf" gradientUnits="userSpaceOnUse" x1="0" y1="505" x2="0" y2="522"><stop offset="0" stop-color="#00AEFF"/><stop offset="1" stop-color="#0A8EF5"/></linearGradient>
+    <mask id="capgap" maskUnits="userSpaceOnUse" x="300" y="360" width="250" height="260">
+      <rect x="300" y="360" width="250" height="260" fill="#fff"/>
+      <path id="cap-gap" d="M353.5 433Q395 405 442.5 423.5L447.5 438.5Q400 425 353 465Z" fill="#000" stroke="#000" stroke-width="17" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <!-- graduation cap -->
+  <path id="cap-board" d="M400 375L483 410.5L457 420Q410 400 345 427.5L317 415Z" fill="#001C90"/>
+  <path id="cap-band" d="M353.5 433Q395 405 442.5 423.5L447.5 438.5Q400 425 353 465Z" fill="url(#gband)"/>
+  <path id="cap-cord" d="M327.8 414h2.4v41h-2.4z" fill="#0A2A9E"/>
+  <path id="cap-tassel" d="M329 452C331 462 335.5 471 335.5 478.5A6.5 6.5 0 0 1 322.5 478.5C322.5 471 327 462 329 452Z" fill="#0134AB"/>
+  <!-- n -->
+  <path id="n" d="M347 605.5V514C347 466.4 372.1 446 430.5 446C488.9 446 514 466.4 514 514V605.5H478V516C478 489.4 463.8 478 430.5 478C397.2 478 383 489.4 383 516V605.5Z" fill="url(#gn)" mask="url(#capgap)"/>
+  <!-- i -->
+  <circle id="i-dot" cx="566.5" cy="412.5" r="22.5" fill="#00B0FF"/>
+  <path id="i-stem" d="M548 448h36v157h-36z" fill="url(#gi)"/>
+  <!-- z -->
+  <path id="z" d="M618 448H767V477L676 573H768V605H619V578L713.5 481H618Z" fill="url(#gz)"/>
+  <!-- o with book -->
+  <path id="o" fill-rule="evenodd" fill="url(#go)" d="M863.5 447.5a82.5 80.8 0 1 0 0.01 0ZM863 480.5a51.5 51.5 0 1 1-0.01 0Z"/>
+  <g fill="url(#gbook)">
+    <path id="book-left" d="M819.5 516Q841 520 855 527Q860.5 530 860.5 536V568Q850 558 840 556Q834 556 827.5 559Z"/>
+    <path id="book-right" d="M907.5 516Q886 520 872 527Q866.5 530 866.5 536V568Q877 558 887 556Q893 556 899.5 559Z"/>
+  </g>
+  <g id="leaves" fill="none" stroke="url(#gleaf)" stroke-width="5.5" stroke-linecap="round">
+    <path d="M831 507Q846 511 857 519"/>
+    <path d="M896 507Q881 511 870 519"/>
+  </g>
+  <!-- m -->
+  <g id="m" fill="url(#gm)"><path d="M963 605.5V500C963 469.8 992 446 1029 446C1066 446 1095 469.8 1095 500V605.5H1060V512C1060 494.6 1046.6 481 1029.5 481C1012.4 481 999 494.6 999 512V605.5Z"/><path d="M1060 605.5V500C1060 469.8 1088.4 446 1124.5 446C1160.6 446 1189 469.8 1189 500V605.5H1154V512C1154 494.6 1141 481 1124.5 481C1108 481 1095 494.6 1095 512V605.5Z"/></g>
+</svg>
