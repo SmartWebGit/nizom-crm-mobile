@@ -22,7 +22,8 @@ import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_deta
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
-import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
@@ -75,22 +76,34 @@ int _dashboardLoads = 0;
 /// One transfer into group 1, still unread.
 class _OneTransfer implements NotificationsRepository {
   @override
-  Future<List<MentorNotification>> list({
+  Future<List<AppNotification>> list({
     bool unreadOnly = false,
     int pageSize = 50,
-  }) async => const [
-    MentorNotification(
-      id: 1,
-      type: MentorNotificationType.transferredIn,
-      title: 'New student',
-      message: 'Moved into your group',
-      isRead: false,
-      targetGroupId: 1,
-    ),
+  }) async => [
+    AppNotification.fromJson({
+      'id': 1,
+      'type': NotificationTypes.transferredIn,
+      'category': 'Academic',
+      'title': 'New student',
+      'body': 'Moved into your group',
+      'isRead': false,
+      'data': {
+        'entityType': 'Student',
+        'entityId': 5,
+        'extra': {'sourceGroupId': '2', 'targetGroupId': '1'},
+      },
+    }),
   ];
 
   @override
-  Future<int> unreadCount() async => 1;
+  Future<AppNotification> byId(int id) async => (await list()).single;
+
+  @override
+  Future<UnreadNotifications> unreadCount() async =>
+      const UnreadNotifications(total: 1, unseen: 1);
+
+  @override
+  Future<void> markSeen() async {}
 
   @override
   Future<void> markRead(int id) async {}

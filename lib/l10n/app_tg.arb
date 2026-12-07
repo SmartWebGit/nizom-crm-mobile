@@ -577,5 +577,16 @@
 	"journalExportButton": "Содир кардан",
 	"journalExportFromAfterTo": "Санаи «аз» аз санаи «то» дертар аст",
 	"journalExportTooLong": "Давра на зиёда аз як сол",
-	"journalExportEmpty": "Дар ин давра дарс нест"
+	"journalExportEmpty": "Дар ин давра дарс нест",
+	"pushChannelTasks": "Вазифаҳо",
+	"pushChannelAcademic": "Таҳсил",
+	"pushChannelPayments": "Пардохтҳо",
+	"pushChannelCashControl": "Назорати касса",
+	"pushChannelPayroll": "Маош",
+	"pushChannelCrm": "CRM",
+	"pushChannelSystem": "Система",
+	"pushPermissionTitle": "Огоҳиҳоро фаъол кунед?",
+	"pushPermissionText": "Ҳамин тавр шумо дар бораи бекор шудани дарсҳо, ивазкуниҳо ва маош фавран огоҳ мешавед, ҳатто вақте ки барнома баста аст.",
+	"pushPermissionAllow": "Фаъол кардан",
+	"pushPermissionLater": "Ҳоло не"
 }

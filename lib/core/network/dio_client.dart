@@ -5,10 +5,12 @@ import 'package:nizom_crm_mobile/core/auth/auth_token_manager.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/network/auth_interceptor.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/language_interceptor.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 
-Dio _newDio() {
-  return Dio(
+Dio _newDio(Ref ref) {
+  final dio = Dio(
     BaseOptions(
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 15),
@@ -16,12 +18,16 @@ Dio _newDio() {
       headers: {'Content-Type': 'application/json'},
     ),
   );
+  return dio
+    ..interceptors.add(
+      LanguageInterceptor(() => ref.read(localeProvider).languageCode),
+    );
 }
 
 /// The only way to reach the server for signed-in requests. Screens never use it directly:
 /// screen -> provider -> repository -> this client.
 final dioProvider = Provider<Dio>((ref) {
-  final dio = _newDio();
+  final dio = _newDio(ref);
   dio.interceptors.add(
     AuthInterceptor(
       tokens: ref.read(authTokenManagerProvider),
@@ -46,4 +52,4 @@ final dioProvider = Provider<Dio>((ref) {
 
 /// For anonymous endpoints (login, token refresh): no token, and a 401 here means "wrong
 /// credentials" or "dead refresh token", not "refresh and repeat", so there is no auth interceptor.
-final publicDioProvider = Provider<Dio>((ref) => _newDio());
+final publicDioProvider = Provider<Dio>(_newDio);

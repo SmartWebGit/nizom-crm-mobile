@@ -73,6 +73,25 @@ void main() {
     );
   });
 
+  test(
+    'a 401 REFRESH_TOKEN_INVALID ends the session without a refresh',
+    () async {
+      build();
+      adapter = FakeHttpAdapter(
+        (_) async => jsonBody({
+          'statusCode': 401,
+          'code': AuthInterceptor.refreshTokenInvalidCode,
+        }, statusCode: 401),
+      );
+      dio.httpClientAdapter = adapter;
+
+      await expectLater(dio.post<Object?>('/devices'), dioStatus(401));
+      expect(refreshes, isEmpty);
+      expect(sessionEnds, 1);
+      expect(adapter.requests, hasLength(1));
+    },
+  );
+
   test('a 401 refreshes the pair and repeats the request once', () async {
     build();
     final response = await dio.get<Map<String, dynamic>>('/Groups');

@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
 class NizomApp extends ConsumerWidget {
@@ -11,6 +12,8 @@ class NizomApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Push lives as long as the app: registration, channels, taps (it never changes the value).
+    ref.watch(pushControllerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,

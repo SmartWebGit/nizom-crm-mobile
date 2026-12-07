@@ -580,5 +580,16 @@
 	"journalExportButton": "Export",
 	"journalExportFromAfterTo": "The “from” date is after the “to” date",
 	"journalExportTooLong": "The period is at most a year",
-	"journalExportEmpty": "There are no lessons in this period"
+	"journalExportEmpty": "There are no lessons in this period",
+	"pushChannelTasks": "Tasks",
+	"pushChannelAcademic": "Academic",
+	"pushChannelPayments": "Payments",
+	"pushChannelCashControl": "Cash control",
+	"pushChannelPayroll": "Payroll",
+	"pushChannelCrm": "CRM",
+	"pushChannelSystem": "System",
+	"pushPermissionTitle": "Turn on notifications?",
+	"pushPermissionText": "You will hear at once about cancelled lessons, substitutions and payroll, even when the app is closed.",
+	"pushPermissionAllow": "Turn on",
+	"pushPermissionLater": "Not now"
 }

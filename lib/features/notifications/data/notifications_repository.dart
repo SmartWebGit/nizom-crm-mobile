@@ -3,27 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
-import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>(
   (ref) => NotificationsRepository(ref.watch(dioProvider)),
 );
 
-/// The mentor's notifications (`/api/MyNotifications`, mentor only; other roles get 403).
+/// The bell (`nizom-docs/api/notifications.md`, `/api/notifications`): every role, only their own
+/// notifications, texts in the language of the request.
 class NotificationsRepository {
   NotificationsRepository(this._dio);
 
   final Dio _dio;
 
-  /// Newest first. One page of [pageSize] is enough for the screen: the list only grows with
-  /// transfers of the mentor's own students.
-  Future<List<MentorNotification>> list({
+  /// Newest first, one page of [pageSize] (the server allows up to 100). Archived ones never come.
+  Future<List<AppNotification>> list({
     bool unreadOnly = false,
     int pageSize = 50,
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
-        '/MyNotifications',
+        '/notifications',
         queryParameters: {
           'unreadOnly': unreadOnly,
           'pageNumber': 1,
@@ -32,30 +33,46 @@ class NotificationsRepository {
       );
       // A notice without any text would be an empty row: it is not shown.
       return response
-          .page(MentorNotification.fromJson)
+          .page(AppNotification.fromJson)
           .data
-          .where((n) => n.title.isNotEmpty || n.message.isNotEmpty)
+          .where((n) => n.title.isNotEmpty || n.body.isNotEmpty)
           .toList();
     });
   }
 
-  /// For the badge on the bell.
-  Future<int> unreadCount() {
+  /// One own notification (a tap on a push). Someone else's or a missing one is a `404`
+  /// [ApiException].
+  Future<AppNotification> byId(int id) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>('/notifications/$id');
+      return response.dataObject(AppNotification.fromJson);
+    });
+  }
+
+  /// For the badge on the bell and the "Непрочитанные" tab.
+  Future<UnreadNotifications> unreadCount() {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
-        '/MyNotifications/unread-count',
+        '/notifications/unread-count',
       );
       return response.dataObject(
-        (json) => (json['count'] as num?)?.toInt() ?? 0,
-        orElse: () => 0,
+        (json) => UnreadNotifications(
+          total: (json['total'] as num?)?.toInt() ?? 0,
+          unseen: (json['unseen'] as num?)?.toInt() ?? 0,
+        ),
+        orElse: () => UnreadNotifications.none,
       );
     });
   }
 
   /// A repeated call is not an error.
   Future<void> markRead(int id) =>
-      guardApi(() => _dio.post<Object?>('/MyNotifications/$id/read'));
+      guardApi(() => _dio.post<Object?>('/notifications/$id/read'));
 
   Future<void> readAll() =>
-      guardApi(() => _dio.post<Object?>('/MyNotifications/read-all'));
+      guardApi(() => _dio.post<Object?>('/notifications/read-all'));
+
+  /// The list was opened: the badge goes out, the rows stay unread until tapped.
+  Future<void> markSeen() =>
+      guardApi(() => _dio.post<Object?>('/notifications/seen'));
 }

@@ -3,12 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/notification_destination.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -21,9 +21,9 @@ import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
-/// The mentor's notifications (DESIGN.md, "Уведомления"): back, title, "Прочитать все"; folder tabs
-/// "Все / Непрочитанные N"; the rows. A tap marks the row read and, for a student who came in,
-/// opens the group.
+/// The bell's list (DESIGN.md, "Уведомления"): back, title, "Прочитать все"; folder tabs
+/// "Все / Непрочитанные N"; the rows. Opening it clears the bell's badge; a tap marks the row read
+/// and opens its screen (`notificationLocation`), when it has one.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -35,11 +35,20 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   bool _unreadOnly = false;
 
-  Future<void> _open(MentorNotification notification) async {
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame: a provider may not change while the tree is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(notificationsProvider(false).notifier).markSeen();
+    });
+  }
+
+  Future<void> _open(AppNotification notification) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final groupId = notification.groupToOpen;
-    final router = groupId == null ? null : GoRouter.of(context);
+    final location = notificationLocation(notification);
+    final router = location == null ? null : GoRouter.of(context);
     try {
       await ref
           .read(notificationsProvider(_unreadOnly).notifier)
@@ -49,8 +58,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return;
     }
     // Only while the person is still here: after "back" there is nothing to leave.
-    if (groupId != null && router != null && mounted) {
-      closeAndPush(router, '${AppRoutes.groups}/$groupId');
+    if (location != null && router != null && mounted) {
+      closeAndPush(router, location);
     }
   }
 
@@ -70,7 +79,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final textTheme = Theme.of(context).textTheme;
     final async = ref.watch(notificationsProvider(_unreadOnly));
     // From the server: the list holds only the newest page.
-    final unread = ref.watch(unreadNotificationsCountProvider).value ?? 0;
+    final unread =
+        ref.watch(unreadNotificationsCountProvider).value?.total ?? 0;
 
     return Scaffold(
       body: SafeArea(
@@ -146,7 +156,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _rows(List<MentorNotification> items) {
+  Widget _rows(List<AppNotification> items) {
     final l10n = context.l10n;
     if (items.isEmpty) {
       return EmptyState(

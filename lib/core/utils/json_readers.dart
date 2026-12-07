@@ -36,3 +36,11 @@ Object? objectList(Map<dynamic, dynamic> json, String key) {
       ? value.whereType<Map<String, dynamic>>().toList()
       : null;
 }
+
+/// An id that may come as a number or as a string (`"9031"`, as in push `data` and `extra`);
+/// `null` for anything else.
+int? looseInt(Object? value) => switch (value) {
+  num() => value.toInt(),
+  String() => int.tryParse(value.trim()),
+  _ => null,
+};

@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/monitoring/error_reporting.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
+import 'package:nizom_crm_mobile/features/notifications/data/firebase_push_messaging.dart';
+import 'package:nizom_crm_mobile/features/notifications/data/push_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
@@ -33,12 +35,17 @@ Future<void> main() async {
   }
 
   final prefs = await SharedPreferences.getInstance();
+  // Push (Firebase): without it (no Google services, a failed start) the app works, only silent.
+  final push = await FirebasePushMessaging.start();
   // Crashes go to Sentry when the build has SENTRY_DSN; without it the app just runs.
   await runWithErrorReporting(
     () async => runApp(
       ProviderScope(
         retry: noProviderRetry,
-        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          if (push != null) pushMessagingProvider.overrideWithValue(push),
+        ],
         child: const NizomApp(),
       ),
     ),

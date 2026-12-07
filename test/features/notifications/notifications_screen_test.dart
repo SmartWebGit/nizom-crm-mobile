@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
-import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/notification_category.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/notification_destination.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 
@@ -9,26 +12,38 @@ import '../../support/test_app.dart';
 
 final _l10n = AppLocalizationsRu();
 
-List<MentorNotification> fixtureNotifications() => [
-  MentorNotification.fromJson({
+List<AppNotification> fixtureNotifications() => [
+  AppNotification.fromJson({
     'id': 42,
     'type': 'StudentTransferredIn',
+    'category': 'Academic',
+    'priority': 'Normal',
     'title': 'Нигина Алиева переведена в вашу группу',
-    'message': 'Из группы «Английский A2» с 25 ноября',
-    'targetGroupId': 20,
+    'body': 'Из группы «Английский A2» с 25 ноября',
+    'data': {
+      'entityType': 'Student',
+      'entityId': 9,
+      'extra': {'sourceGroupId': '11', 'targetGroupId': '20'},
+    },
     'isRead': false,
     'centerName': 'Сино',
     'createdAt': '2026-11-25T04:12:00Z',
   }),
-  MentorNotification.fromJson({
+  AppNotification.fromJson({
     'id': 40,
     'type': 'StudentTransferredOut',
+    'category': 'Academic',
     'title': 'Сабина Юсупова покинула группу',
-    'message': 'Причина: переезд',
+    'body': 'Причина: переезд',
+    'data': {
+      'entityType': 'Student',
+      'entityId': 8,
+      'extra': {'sourceGroupId': '20', 'targetGroupId': '31'},
+    },
     'isRead': true,
     'createdAt': '2026-11-22T06:02:44Z',
   }),
-  MentorNotification.fromJson({'id': 7, 'type': 'Something', 'isRead': true}),
+  AppNotification.fromJson({'id': 7, 'type': 'Something', 'isRead': true}),
 ];
 
 /// Keeps the read marks like the server does and filters `unreadOnly` on its side.
@@ -38,14 +53,15 @@ class _FakeRepo extends NotificationsRepository {
   final read = <int>[];
   final unreadOnlyCalls = <bool>[];
   var readAllCalls = 0;
+  var seenCalls = 0;
 
-  List<MentorNotification> get _items => [
+  List<AppNotification> get _items => [
     for (final item in fixtureNotifications())
       read.contains(item.id) || readAllCalls > 0 ? item.read() : item,
   ];
 
   @override
-  Future<List<MentorNotification>> list({
+  Future<List<AppNotification>> list({
     bool unreadOnly = false,
     int pageSize = 50,
   }) async {
@@ -54,8 +70,13 @@ class _FakeRepo extends NotificationsRepository {
   }
 
   @override
-  Future<int> unreadCount() async =>
-      _items.where((item) => !item.isRead).length;
+  Future<UnreadNotifications> unreadCount() async {
+    final total = _items.where((item) => !item.isRead).length;
+    return UnreadNotifications(total: total, unseen: seenCalls > 0 ? 0 : total);
+  }
+
+  @override
+  Future<void> markSeen() async => seenCalls++;
 
   @override
   Future<void> markRead(int id) async => read.add(id);
@@ -76,28 +97,49 @@ Future<_FakeRepo> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  test('unknown type is a plain notice, only "came in" opens a group', () {
-    final items = fixtureNotifications();
-    expect(items[0].groupToOpen, 20);
-    expect(items[1].groupToOpen, isNull);
-    expect(items[2].type, MentorNotificationType.other);
-  });
+  test(
+    'unknown type and category are a plain notice; only "came in" leads on',
+    () {
+      final items = fixtureNotifications();
+      expect(notificationLocation(items[0]), '/groups/20');
+      expect(notificationLocation(items[1]), isNull);
+      expect(notificationLocation(items[2]), isNull);
+      expect(items[2].category, NotificationCategory.system);
+      expect(items[0].category, NotificationCategory.academic);
+    },
+  );
 
   test('text is trimmed, a blank center is none, read() keeps the rest', () {
-    final item = MentorNotification.fromJson({
+    final item = AppNotification.fromJson({
       'id': 5,
       'type': 'StudentTransferredIn',
+      'priority': 'High',
       'title': ' Новый ученик ',
-      'message': ' Али перешёл ',
+      'body': ' Али перешёл ',
       'centerName': '  ',
-      'targetGroupId': 20,
+      'data': {
+        'entityType': 'Student',
+        'entityId': '9',
+        'extra': {'targetGroupId': 20},
+      },
     });
     expect(item.title, 'Новый ученик');
-    expect(item.message, 'Али перешёл');
+    expect(item.body, 'Али перешёл');
     expect(item.centerName, isNull);
+    expect(item.isHigh, isTrue);
     expect(item.isRead, isFalse);
+    expect(item.link?.entityId, 9);
+    expect(item.link?.extra, {'targetGroupId': '20'});
     expect(item.read(), item.copyWith(isRead: true));
-    expect(item.read().groupToOpen, 20);
+    expect(notificationLocation(item.read()), '/groups/20');
+  });
+
+  testWidgets('opening the list clears the badge, the rows stay unread', (
+    tester,
+  ) async {
+    final repo = await _pump(tester);
+    expect(repo.seenCalls, 1);
+    expect(repo.read, isEmpty);
   });
 
   testWidgets('shows the rows, the unread counter and "Read all"', (

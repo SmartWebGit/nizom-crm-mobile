@@ -305,7 +305,7 @@
 - Оценка: **экзамен 0–100, любой другой урок 0–10** (как на вебе: `maxGrade = isExam ? 100 : 10` в `nizom-frontend` `CellEditForm.tsx`; в мобилке `LessonType.maxGrade`). API принимает `grade` 0–100 у любого урока, ограничение 0–10 держит клиент. `bonusPoints` 0–30. Тип урока `lessonType`: Regular, Exam, Test, Practice.
 - Посещаемость: Present, Absent, Late, Excused, `null` не отмечено.
 - Урок: «проведён» ставится сам при первой отметке, вручную тоже можно (`journal.md`). «Идёт» и «Скоро» считаются на клиенте по времени.
-- Уведомления `/api/MyNotifications`: только Mentor, один повод — перевод ученика.
+- Уведомления `/api/notifications` (`notifications.md`): список, «прочитать», «прочитать все», счётчик `unread-count` (`total` на вкладке «Непрочитанные», `unseen` на колокольчике; открытие списка шлёт `seen`). Тексты приходят на языке из заголовка `Accept-Language`. Push (Android, Firebase) ведёт туда же, куда строка списка.
 - Дашборд ментора: `averageRating` всегда `null` — плашку «рейтинг» не рисуем.
 - Неделя курса: `currentWeek`, `totalWeeks` (`groups.md`).
 - Зарплата ментора: `GET /MyPayroll/records`, лист `GET /MyPayroll/records/{id}/payslip` (JSON, только «Утверждено» / «Выплачено»), его PDF `GET /MyPayroll/records/{id}/payslip/pdf`.
