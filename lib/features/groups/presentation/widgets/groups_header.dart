@@ -65,7 +65,7 @@ class GroupsHeader extends ConsumerWidget {
   /// would give a wrong number. A cluster roster is shared by its subgroups, so it counts once.
   String? _summary(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(groupsFilterProvider);
-    final page = ref.watch(groupsListProvider).valueOrNull;
+    final page = ref.watch(groupsListProvider).value;
     if (page == null ||
         page.hasNextPage ||
         page.items.isEmpty ||
@@ -87,10 +87,7 @@ class GroupsHeader extends ConsumerWidget {
 
     final percents = [
       for (final group in page.items)
-        ?ref
-            .watch(groupCardStatsProvider(group.id))
-            .valueOrNull
-            ?.attendancePercent,
+        ?ref.watch(groupCardStatsProvider(group.id)).value?.attendancePercent,
     ];
     return [
       context.l10n.studentsCount(students),

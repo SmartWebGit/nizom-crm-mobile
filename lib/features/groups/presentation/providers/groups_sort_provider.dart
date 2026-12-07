@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_schedule.dart';
 

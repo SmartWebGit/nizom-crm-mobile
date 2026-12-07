@@ -18,8 +18,8 @@ class JournalMonthBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final months = ref.watch(journalMonthsProvider(groupId)).valueOrNull;
-    final active = ref.watch(journalActiveMonthProvider(groupId)).valueOrNull;
+    final months = ref.watch(journalMonthsProvider(groupId)).value;
+    final active = ref.watch(journalActiveMonthProvider(groupId)).value;
     if (months == null || months.isEmpty || active == null) {
       return const SizedBox.shrink();
     }

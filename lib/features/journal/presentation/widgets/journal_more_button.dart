@@ -33,7 +33,7 @@ class JournalMoreButton extends ConsumerWidget {
     final canEdit =
         can(ref.read(currentRoleProvider), AppAction.journalEdit) &&
         !ref.read(isReadOnlyProvider);
-    final month = ref.read(journalActiveMonthProvider(groupId)).valueOrNull;
+    final month = ref.read(journalActiveMonthProvider(groupId)).value;
     // Export is reading, not changing: the same people who see the journal (not a student), also
     // while the subscription is paused. The roles are those of journalEdit (export.md).
     final canExport = can(ref.read(currentRoleProvider), AppAction.journalEdit);

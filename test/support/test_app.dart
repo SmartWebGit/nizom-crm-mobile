@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
 
 /// The app's frame around a widget under test: provider scope with [overrides], the light theme
 /// (or [theme]), the three languages with [locale] (Russian by default). With [scaffold] the child
@@ -16,6 +18,7 @@ Widget testApp(
   bool scaffold = true,
 }) {
   return ProviderScope(
+    retry: noProviderRetry,
     overrides: overrides,
     child: MaterialApp(
       theme: theme ?? AppTheme.light,

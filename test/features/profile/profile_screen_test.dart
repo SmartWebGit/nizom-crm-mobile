@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
 import 'package:nizom_crm_mobile/features/centers/data/centers_repository.dart';
 import 'package:nizom_crm_mobile/features/centers/domain/center_option.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
@@ -514,6 +515,7 @@ _pumpProfile(
 
   await tester.pumpWidget(
     ProviderScope(
+      retry: noProviderRetry,
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authControllerProvider.overrideWith(() => auth),

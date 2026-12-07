@@ -70,7 +70,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final textTheme = Theme.of(context).textTheme;
     final async = ref.watch(notificationsProvider(_unreadOnly));
     // From the server: the list holds only the newest page.
-    final unread = ref.watch(unreadNotificationsCountProvider).valueOrNull ?? 0;
+    final unread = ref.watch(unreadNotificationsCountProvider).value ?? 0;
 
     return Scaffold(
       body: SafeArea(

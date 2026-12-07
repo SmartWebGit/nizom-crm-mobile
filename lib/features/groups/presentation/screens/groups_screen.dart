@@ -45,7 +45,7 @@ class GroupsScreen extends ConsumerWidget {
     final page = ref.watch(groupsListProvider);
     final isMentor = ref.watch(currentRoleProvider) == Role.mentor;
     final sort = ref.watch(groupsSortProvider);
-    final loaded = page.valueOrNull;
+    final loaded = page.value;
 
     // A mentor's own list, whole on the phone, can be put in order; a part of a long list cannot.
     final shown = !isMentor || loaded == null || loaded.hasNextPage
@@ -62,7 +62,7 @@ class GroupsScreen extends ConsumerWidget {
                         for (final group in state.items)
                           group.id: ?ref
                               .watch(groupCardStatsProvider(group.id))
-                              .valueOrNull
+                              .value
                               ?.attendancePercent,
                       },
               ),
@@ -127,9 +127,7 @@ class GroupsScreen extends ConsumerWidget {
                         isMentor &&
                             group.status == GroupStatus.active &&
                             !identical(group, _skeletonGroup)
-                        ? ref
-                              .watch(groupCardStatsProvider(group.id))
-                              .valueOrNull
+                        ? ref.watch(groupCardStatsProvider(group.id)).value
                         : null,
                     onTap: () =>
                         context.push('${AppRoutes.groups}/${group.id}'),

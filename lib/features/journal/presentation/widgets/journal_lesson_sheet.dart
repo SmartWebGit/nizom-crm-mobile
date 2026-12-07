@@ -140,7 +140,7 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     // The lesson as the server has it now: "held" may change while the sheet is open.
-    final day = ref.watch(journalDayProvider(_key)).valueOrNull ?? widget.day;
+    final day = ref.watch(journalDayProvider(_key)).value ?? widget.day;
     final draft = ref.watch(journalDraftProvider(_key));
     final editable = isJournalEditable(ref, day);
     final role = ref.watch(currentRoleProvider);

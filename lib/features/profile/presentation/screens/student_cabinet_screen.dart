@@ -35,7 +35,7 @@ class StudentCabinetScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final profile = ref.watch(userProfileProvider);
-    final user = profile.valueOrNull;
+    final user = profile.value;
     final isReadOnly = ref.watch(isReadOnlyProvider);
 
     return Scaffold(

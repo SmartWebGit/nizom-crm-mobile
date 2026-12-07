@@ -42,8 +42,8 @@ class GroupJournalScreen extends ConsumerWidget {
   /// lesson of the day). Unsaved changes are not touched, they live in the draft.
   Future<void> _refresh(WidgetRef ref) async {
     final view = ref.read(journalNavProvider(groupId)).view;
-    final month = ref.read(journalActiveMonthProvider(groupId)).valueOrNull;
-    final lesson = ref.read(journalActiveLessonProvider(groupId)).valueOrNull;
+    final month = ref.read(journalActiveMonthProvider(groupId)).value;
+    final lesson = ref.read(journalActiveLessonProvider(groupId)).value;
     ref.invalidate(journalMonthsProvider(groupId));
     ref.invalidate(journalLessonsProvider);
 
@@ -70,7 +70,7 @@ class GroupJournalScreen extends ConsumerWidget {
       journalNavProvider(groupId).select((state) => state.view),
     );
     final isDay = view == JournalView.day;
-    final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+    final lesson = ref.watch(journalActiveLessonProvider(groupId)).value;
     // Only the day keeps unsaved changes; the month table saves a cell at once.
     final hasUnsaved =
         isDay &&
@@ -80,7 +80,7 @@ class GroupJournalScreen extends ConsumerWidget {
           journalDraftProvider((groupId: groupId, lessonId: lesson.id))
               .select((draft) => draft.isDirty && !draft.queued),
         );
-    final offline = ref.watch(isOnlineProvider).valueOrNull == false;
+    final offline = ref.watch(isOnlineProvider).value == false;
     final queued = ref.watch(journalOutboxCountProvider) > 0;
 
     return LeaveGuardScope(

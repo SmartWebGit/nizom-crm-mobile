@@ -14,7 +14,7 @@ class TodayBell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(unreadNotificationsCountProvider).valueOrNull ?? 0;
+    final unread = ref.watch(unreadNotificationsCountProvider).value ?? 0;
     return AppIconButton(
       icon: LucideIcons.bell,
       tooltip: context.l10n.notificationsTitle,

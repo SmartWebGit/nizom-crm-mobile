@@ -36,12 +36,12 @@ class ClusterGroupsScreen extends ConsumerWidget {
     );
     final filter = ref.read(clusterGroupsFilterProvider.notifier);
     final page = ref.watch(clusterGroupsListProvider);
-    final myGroupIds = ref.watch(myGroupIdsProvider).valueOrNull;
+    final myGroupIds = ref.watch(myGroupIdsProvider).value;
 
     FolderTab<GroupStatus> tab(GroupStatus value, String name) {
       // The count is known for the tab on screen only.
       final count = value == status && !page.isLoading
-          ? page.valueOrNull?.totalRecords
+          ? page.value?.totalRecords
           : null;
       return FolderTab(
         value: value,

@@ -18,14 +18,14 @@ class JournalDayNav extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(journalActiveMonthProvider(groupId)).valueOrNull;
-    final months = ref.watch(journalMonthsProvider(groupId)).valueOrNull;
+    final month = ref.watch(journalActiveMonthProvider(groupId)).value;
+    final months = ref.watch(journalMonthsProvider(groupId)).value;
     final lessons = month == null
         ? null
         : ref
               .watch(journalLessonsProvider((groupId: groupId, month: month)))
-              .valueOrNull;
-    final active = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+              .value;
+    final active = ref.watch(journalActiveLessonProvider(groupId)).value;
 
     final switcher = JournalViewSwitch(groupId: groupId);
     if (month == null || months == null || lessons == null || active == null) {

@@ -18,8 +18,7 @@ import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 ///   Future<PaginatedResponse<Group>> fetchPage(int pageNumber, int pageSize) => ...;
 /// }
 /// ```
-abstract class PagedNotifier<T>
-    extends AutoDisposeAsyncNotifier<PagedState<T>> {
+abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   static const int defaultPageSize = 12;
 
   /// Bumped on every reload, so a slow "load more" for old filters is dropped instead of being
@@ -37,7 +36,7 @@ abstract class PagedNotifier<T>
   /// Appends the next page. Safe to call on every scroll event: does nothing while a page is
   /// loading or when there is no next page.
   Future<void> loadMore() async {
-    final current = state.valueOrNull;
+    final current = state.value;
     if (current == null || current.isLoadingMore || !current.hasNextPage) {
       return;
     }

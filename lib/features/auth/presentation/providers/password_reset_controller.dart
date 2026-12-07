@@ -72,7 +72,7 @@ final passwordResetControllerProvider =
 /// Drives "forgot password": send the code, check it, set the new password. Every action returns
 /// whether it worked, so the screen can react (clear a field, show a snackbar, leave) without the
 /// state having to carry one-off events.
-class PasswordResetController extends AutoDisposeNotifier<PasswordResetState> {
+class PasswordResetController extends Notifier<PasswordResetState> {
   Timer? _cooldown;
   bool _disposed = false;
 

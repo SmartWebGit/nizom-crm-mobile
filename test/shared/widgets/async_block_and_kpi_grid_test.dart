@@ -121,6 +121,7 @@ void main() {
 
         expect(find.byType(SkeletonGroup), findsOneWidget);
 
+        // ignore: invalid_use_of_internal_member
         final refreshing = const AsyncLoading<String>().copyWithPrevious(
           const AsyncData('Existing content'),
         );

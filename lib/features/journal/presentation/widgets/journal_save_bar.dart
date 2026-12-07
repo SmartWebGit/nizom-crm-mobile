@@ -23,13 +23,13 @@ class JournalSaveBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+    final lesson = ref.watch(journalActiveLessonProvider(groupId)).value;
     if (lesson == null) {
       return const SizedBox.shrink();
     }
 
     final key = (groupId: groupId, lessonId: lesson.id);
-    final day = ref.watch(journalDayProvider(key)).valueOrNull;
+    final day = ref.watch(journalDayProvider(key)).value;
     if (day == null || !isJournalEditable(ref, day)) {
       return const SizedBox.shrink();
     }

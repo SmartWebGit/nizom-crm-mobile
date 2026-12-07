@@ -15,7 +15,7 @@ class JournalLessonPlanNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+    final lesson = ref.watch(journalActiveLessonProvider(groupId)).value;
     if (lesson == null || (!lesson.isSubstituted && !lesson.isUnplanned)) {
       return const SizedBox.shrink();
     }

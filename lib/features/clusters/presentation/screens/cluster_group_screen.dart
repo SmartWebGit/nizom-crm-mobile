@@ -30,8 +30,8 @@ class ClusterGroupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cluster = ref.watch(clusterGroupDetailProvider(clusterGroupId));
-    final myGroupIds = ref.watch(myGroupIdsProvider).valueOrNull;
-    final status = cluster.valueOrNull?.status;
+    final myGroupIds = ref.watch(myGroupIdsProvider).value;
+    final status = cluster.value?.status;
 
     return Scaffold(
       appBar: AppBar(
