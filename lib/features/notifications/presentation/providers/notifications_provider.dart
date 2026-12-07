@@ -1,32 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
-import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 
-/// Unread notifications, for the badge on the bell of "Today" and the "Непрочитанные" tab.
-final unreadNotificationsCountProvider = FutureProvider.autoDispose<int>(
-  (ref) => ref.watch(notificationsRepositoryProvider).unreadCount(),
-);
+/// Unread and unseen notifications: the badge on the bell of "Today" (unseen) and the
+/// "Непрочитанные" tab (unread).
+final unreadNotificationsCountProvider =
+    FutureProvider.autoDispose<UnreadNotifications>(
+      (ref) => ref.watch(notificationsRepositoryProvider).unreadCount(),
+    );
 
-/// The mentor's notifications, newest first: all of them (`false`) or only unread ones (`true`).
+/// The person's notifications, newest first: all of them (`false`) or only unread ones (`true`).
 /// The server filters, so the unread tab is not limited to the newest page of "all".
 final notificationsProvider = AsyncNotifierProvider.autoDispose
-    .family<NotificationsNotifier, List<MentorNotification>, bool>(
+    .family<NotificationsNotifier, List<AppNotification>, bool>(
       NotificationsNotifier.new,
     );
 
-class NotificationsNotifier extends AsyncNotifier<List<MentorNotification>> {
+class NotificationsNotifier extends AsyncNotifier<List<AppNotification>> {
   NotificationsNotifier(this.arg);
 
   /// `true`: only unread ones.
   final bool arg;
 
   @override
-  Future<List<MentorNotification>> build() =>
+  Future<List<AppNotification>> build() =>
       ref.watch(notificationsRepositoryProvider).list(unreadOnly: arg);
 
   /// Marks one as read on the server and on screen: the unread list drops it, the full list
   /// keeps it as read. The other list and the bell's badge reload.
-  Future<void> markRead(MentorNotification notification) async {
+  Future<void> markRead(AppNotification notification) async {
     if (notification.isRead) return;
     await ref.read(notificationsRepositoryProvider).markRead(notification.id);
     final list = state.value;
@@ -48,6 +51,17 @@ class NotificationsNotifier extends AsyncNotifier<List<MentorNotification>> {
       );
     }
     _refreshOthers();
+  }
+
+  /// The list is on screen: the bell's badge goes out (`POST /seen`), the rows stay unread. A
+  /// failure only leaves the badge on: nothing to tell the person.
+  Future<void> markSeen() async {
+    try {
+      await ref.read(notificationsRepositoryProvider).markSeen();
+    } on Object {
+      return;
+    }
+    if (ref.mounted) ref.invalidate(unreadNotificationsCountProvider);
   }
 
   void _refreshOthers() {

@@ -7,19 +7,20 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
-/// The bell in the header of "Today" with the number of unread notifications. A failed count just
+/// The bell in the header of "Today" with the number of notifications not seen yet. A failed count just
 /// shows no badge: the bell still opens the list.
 class TodayBell extends ConsumerWidget {
   const TodayBell({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(unreadNotificationsCountProvider).value ?? 0;
+    final unseen =
+        ref.watch(unreadNotificationsCountProvider).value?.unseen ?? 0;
     return AppIconButton(
       icon: LucideIcons.bell,
       tooltip: context.l10n.notificationsTitle,
       size: 44,
-      badge: unread,
+      badge: unseen,
       onPressed: () async {
         await context.push(AppRoutes.notifications);
         ref.invalidate(unreadNotificationsCountProvider);

@@ -4,13 +4,14 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/features/notifications/domain/mentor_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/notification_category.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
-/// One notification (DESIGN.md, "Уведомления"): a tile by type (came in — green, left — amber,
-/// moved between own groups — blue), the title in two lines, the text, "Сегодня, 09:12 · центр".
-/// Unread: the "selected" row with a blue dot.
+/// One notification (DESIGN.md, "Уведомления"): a tile by kind (came in — green, left — amber,
+/// a cancelled lesson — red, …; others by section), the title in two lines, the text,
+/// "Сегодня, 09:12 · центр". Unread: the "selected" row with a blue dot.
 class NotificationRow extends StatelessWidget {
   const NotificationRow({
     super.key,
@@ -18,7 +19,7 @@ class NotificationRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final MentorNotification notification;
+  final AppNotification notification;
   final VoidCallback onTap;
 
   @override
@@ -27,24 +28,8 @@ class NotificationRow extends StatelessWidget {
     final colors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final (IconData icon, ToneColors tone) = switch (notification.type) {
-      MentorNotificationType.transferredIn => (
-        LucideIcons.userPlus,
-        colors.soft(AppTone.success),
-      ),
-      MentorNotificationType.transferredOut => (
-        LucideIcons.userMinus,
-        colors.soft(AppTone.warning),
-      ),
-      MentorNotificationType.betweenOwnGroups => (
-        LucideIcons.arrowLeftRight,
-        colors.soft(AppTone.info),
-      ),
-      MentorNotificationType.other => (
-        LucideIcons.bell,
-        colors.soft(AppTone.neutral),
-      ),
-    };
+    final (IconData icon, AppTone tone) = _look(notification);
+    final toneColors = colors.soft(tone);
     final when = notification.createdAt;
     final meta = [
       if (when != null)
@@ -61,10 +46,10 @@ class NotificationRow extends StatelessWidget {
         children: [
           AppIconSquare(
             icon: icon,
-            background: tone.background,
-            foreground: tone.foreground,
+            background: toneColors.background,
+            foreground: toneColors.foreground,
             // An edge of the same color: the square keeps the height of a key.
-            edge: tone.background,
+            edge: toneColors.background,
             size: AppIconSquareSize.large,
           ),
           const SizedBox(width: AppSpacing.s2h),
@@ -78,10 +63,10 @@ class NotificationRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall,
                 ),
-                if (notification.message.isNotEmpty) ...[
+                if (notification.body.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.s1 / 2),
                   Text(
-                    notification.message,
+                    notification.body,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(
@@ -120,4 +105,53 @@ class NotificationRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The tile of a notification: by its kind where the kind says more, else by its section.
+(IconData, AppTone) _look(AppNotification notification) {
+  return switch (notification.type) {
+    NotificationTypes.transferredIn ||
+    NotificationTypes.studentsAdded => (LucideIcons.userPlus, AppTone.success),
+    NotificationTypes.transferredOut ||
+    NotificationTypes.studentLeft => (LucideIcons.userMinus, AppTone.warning),
+    NotificationTypes.betweenOwnGroups => (
+      LucideIcons.arrowLeftRight,
+      AppTone.info,
+    ),
+    NotificationTypes.lessonCancelled => (LucideIcons.calendarX, AppTone.error),
+    NotificationTypes.substitutionAssigned ||
+    NotificationTypes.adHocLessonAdded => (
+      LucideIcons.calendarPlus,
+      AppTone.info,
+    ),
+    NotificationTypes.substitutionRemoved => (
+      LucideIcons.calendarMinus,
+      AppTone.warning,
+    ),
+    NotificationTypes.scheduleChanged => (
+      LucideIcons.calendarClock,
+      AppTone.info,
+    ),
+    NotificationTypes.unmarkedReminder => (
+      LucideIcons.clipboardCheck,
+      AppTone.warning,
+    ),
+    _ => switch (notification.category) {
+      NotificationCategory.tasks => (LucideIcons.listTodo, AppTone.info),
+      NotificationCategory.academic => (
+        LucideIcons.graduationCap,
+        AppTone.info,
+      ),
+      NotificationCategory.payroll => (LucideIcons.wallet, AppTone.success),
+      NotificationCategory.payments || NotificationCategory.cashControl => (
+        LucideIcons.banknote,
+        notification.isHigh ? AppTone.error : AppTone.warning,
+      ),
+      NotificationCategory.crm => (LucideIcons.userRoundPlus, AppTone.info),
+      NotificationCategory.system => (
+        LucideIcons.bell,
+        notification.isHigh ? AppTone.error : AppTone.neutral,
+      ),
+    },
+  };
 }

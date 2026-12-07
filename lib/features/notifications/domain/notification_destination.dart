@@ -1,0 +1,34 @@
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+
+/// The screen a notification opens, or `null` when it leads nowhere in the app (yet). One rule for
+/// both a tap in the bell and a tap on a push (`nizom-docs/api/notifications.md`, `data`).
+/// The router still checks the role: a screen the person may not open sends them home.
+String? notificationLocation(AppNotification notification) {
+  final link = notification.link;
+  if (link == null) return null;
+  final id = link.entityId;
+  return switch (link.entityType) {
+    // A subject of a cluster is an ordinary group: its journal is the group's journal.
+    'Lesson' => _groupJournal(link.extraId('groupId')),
+    'Group' => _group(id),
+    'ClusterGroup' => id == null ? null : AppRoutes.clusterGroup(id),
+    'Student' => _transferTarget(notification.type, link),
+    'PayrollRecord' => id == null ? null : '${AppRoutes.mySalary}/$id',
+    _ => null,
+  };
+}
+
+/// "Came in" and "moved between your groups" open the group the student is in now; "left your
+/// group" has nowhere to go.
+String? _transferTarget(String type, NotificationLink link) {
+  if (type == NotificationTypes.transferredOut) return null;
+  final cluster = link.extraId('targetClusterGroupId');
+  if (cluster != null) return AppRoutes.clusterGroup(cluster);
+  return _group(link.extraId('targetGroupId'));
+}
+
+String? _group(int? id) => id == null ? null : '${AppRoutes.groups}/$id';
+
+String? _groupJournal(int? id) =>
+    id == null ? null : AppRoutes.groupJournal(id);
