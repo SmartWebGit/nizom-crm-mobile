@@ -39,20 +39,30 @@ class _FakeMessaging implements PushMessaging {
   final refreshed = StreamController<void>.broadcast();
   int? launch;
   bool undecided = true;
+
+  /// The plugin fails as on a phone without Google services.
+  bool broken = false;
   var permissionRequests = 0;
 
   @override
-  Future<void> createChannels(List<PushChannel> channels) async =>
-      channelNames.add([for (final c in channels) c.name]);
+  Future<void> createChannels(List<PushChannel> channels) async {
+    if (broken) throw StateError('no Google services');
+    channelNames.add([for (final c in channels) c.name]);
+  }
+
+  String fcm = 'fcm-1';
 
   @override
-  Future<String?> token() async => 'fcm-1';
+  Future<String?> token() async => fcm;
 
   @override
   Stream<void> get tokenRefreshed => refreshed.stream;
 
   @override
-  Future<bool> needsPermission() async => undecided;
+  Future<bool> needsPermission() async {
+    if (broken) throw StateError('no Google services');
+    return undecided;
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -68,6 +78,7 @@ class _FakeMessaging implements PushMessaging {
 
   @override
   Future<int?> takeLaunchNotification() async {
+    if (broken) throw StateError('no Google services');
     final id = launch;
     launch = null;
     return id;
@@ -229,10 +240,13 @@ void main() {
 
   test('a new FCM address registers again', () async {
     await start();
-    final before = devices.calls.length;
-    messaging.refreshed.add(null);
+    expect(devices.calls, hasLength(1));
+    messaging
+      ..fcm = 'fcm-2'
+      ..refreshed.add(null);
     await pumpEventQueue();
-    expect(devices.calls.length, before + 1);
+    expect(devices.calls, hasLength(2));
+    expect(devices.calls.last['fcm'], 'fcm-2');
   });
 
   testWidgets('a tapped push opens the journal of its lesson and reads it', (
@@ -258,6 +272,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(notifications.read, isEmpty);
     expect(_path(router), '/notifications');
+  });
+
+  testWidgets('the push that started the app opens once signed in', (
+    tester,
+  ) async {
+    messaging.launch = 1542;
+    await tester.runAsync(start);
+    await _pumpRouter(tester, container, router);
+    await tester.runAsync(pumpEventQueue);
+    await tester.pump();
+    await tester.runAsync(pumpEventQueue);
+    expect(notifications.read, [1542]);
+    expect(_path(router), '/groups/12/journal');
+  });
+
+  test('a failing plugin costs its own step, not the registration', () async {
+    messaging.broken = true;
+    await start();
+    expect(messaging.channelNames, isEmpty);
+    expect(devices.calls, hasLength(1));
+    final push = container.read(pushControllerProvider);
+    expect(await push.shouldAskPermission(), isFalse);
   });
 
   test('a push while the app is open pops up in its channel', () async {

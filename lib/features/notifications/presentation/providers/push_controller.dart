@@ -54,6 +54,10 @@ class PushController {
   Future<void>? _syncing;
   bool _syncAgain = false;
 
+  /// What this run of the app last registered (address, sign-in, language): the same again is
+  /// not sent twice (a start and the sign-in read at start-up both ask).
+  String? _registered;
+
   PushMessaging get _messaging => _ref.read(pushMessagingProvider);
 
   bool get _signedIn => _ref.read(authControllerProvider).value != null;
@@ -61,16 +65,32 @@ class PushController {
   AppLocalizations get _l10n =>
       lookupAppLocalizations(_ref.read(localeProvider));
 
+  /// Every step on its own: a phone without Google services or a failing plugin loses that step,
+  /// not the rest (and never the app's start).
   Future<void> _start() async {
     _subscriptions
       ..add(_messaging.tokenRefreshed.listen((_) => sync()))
       ..add(_messaging.foregroundMessages.listen(_showForeground))
       ..add(_messaging.openedNotifications.listen(open));
-    await _messaging.createChannels(pushChannels(_l10n));
-    final launch = await _messaging.takeLaunchNotification();
-    if (launch != null) await open(launch);
+    await _createChannels();
     // Started with a saved sign-in: the auth state may have settled before this point.
-    if (_signedIn) await sync();
+    if (_disposed) return;
+    if (_signedIn) unawaited(sync());
+    final launch = await _guard(_messaging.takeLaunchNotification);
+    if (launch != null && !_disposed) await open(launch);
+  }
+
+  Future<void> _createChannels() =>
+      _guard(() => _messaging.createChannels(pushChannels(_l10n)));
+
+  /// Runs a step of the phone's side of push; a failure is reported and gives `null`.
+  static Future<T?> _guard<T>(Future<T> Function() step) async {
+    try {
+      return await step();
+    } on Object catch (error, stackTrace) {
+      unawaited(Sentry.captureException(error, stackTrace: stackTrace));
+      return null;
+    }
   }
 
   void _dispose() {
@@ -112,7 +132,7 @@ class PushController {
         false) {
       return false;
     }
-    return _messaging.needsPermission();
+    return await _guard(_messaging.needsPermission) ?? false;
   }
 
   /// The person answered the explanation: with [allow] the system question follows. Either way it
@@ -122,11 +142,11 @@ class PushController {
     await _ref
         .read(sharedPreferencesProvider)
         .setBool(_permissionAskedKey, true);
-    if (allow) await _messaging.requestPermission();
+    if (allow) await _guard(_messaging.requestPermission);
   }
 
   void _onLanguageChanged() {
-    unawaited(_messaging.createChannels(pushChannels(_l10n)));
+    unawaited(_createChannels());
     // Push texts come in the language of the registration.
     unawaited(sync());
   }
@@ -149,44 +169,64 @@ class PushController {
   }
 
   Future<void> _register() async {
-    if (!_signedIn) return;
-    final refreshToken =
-        (await _ref.read(authTokenManagerProvider).read())?.refreshToken;
-    if (refreshToken == null) return;
-    final fcmToken = await _messaging.token();
-    if (fcmToken == null || _disposed) return;
     try {
-      final appVersion = await _ref.read(appVersionProvider.future);
+      if (!_signedIn) return;
+      final refreshToken =
+          (await _ref.read(authTokenManagerProvider).read())?.refreshToken;
+      if (refreshToken == null || _disposed) return;
+      final fcmToken = await _messaging.token();
+      if (fcmToken == null || _disposed) return;
+      final language = _ref.read(localeProvider).languageCode;
+      final registration = '$fcmToken|$refreshToken|$language';
+      if (registration == _registered) return;
+      final appVersion = await _appVersion();
       await _ref
           .read(devicesRepositoryProvider)
           .register(
             fcmToken: fcmToken,
             refreshToken: refreshToken,
-            language: _ref.read(localeProvider).languageCode,
+            language: language,
             appVersion: appVersion,
           );
+      _registered = registration;
     } on ApiException catch (error, stackTrace) {
       // A 400 is a bug of the app; a dead sign-in (401) already went to the login screen through
       // the HTTP client; no network waits for the next start.
       if (error.statusCode == 400) {
         unawaited(Sentry.captureException(error, stackTrace: stackTrace));
       }
+    } on Object catch (error, stackTrace) {
+      // A plugin or the keystore failed: the next start tries again.
+      unawaited(Sentry.captureException(error, stackTrace: stackTrace));
+    }
+  }
+
+  /// The installed version; a failed read is not kept (it would stick for the whole session).
+  Future<String> _appVersion() async {
+    try {
+      return await _ref.read(appVersionProvider.future);
+    } on Object {
+      _ref.invalidate(appVersionProvider);
+      rethrow;
     }
   }
 
   void _showForeground(PushMessage message) {
     _refreshBell();
     if (message.title == null && message.body == null) return;
-    unawaited(
-      _messaging.show(message, pushChannelFor(_l10n, message.channelId)),
-    );
+    final channel = pushChannelFor(_l10n, message.channelId);
+    unawaited(_guard(() => _messaging.show(message, channel)));
   }
 
   /// Opens the screen of the bell notification [notificationId] (a tapped push) and marks it
   /// read. Unknown, someone else's or unreachable: the list of notifications.
   Future<void> open(int notificationId) async {
     if (!_signedIn) {
-      _pendingOpen = notificationId;
+      // Kept only while the saved sign-in is being read at start-up; a push tapped on the login
+      // screen may be someone else's.
+      if (_ref.read(authControllerProvider).isLoading) {
+        _pendingOpen = notificationId;
+      }
       return;
     }
     final repository = _ref.read(notificationsRepositoryProvider);
@@ -195,8 +235,8 @@ class PushController {
       final notification = await repository.byId(notificationId);
       location = notificationLocation(notification) ?? location;
       await repository.markRead(notificationId);
-    } on ApiException {
-      // Shown as the list: there it can be read again.
+    } on Object {
+      // Unknown, someone else's, no network: shown as the list, there it can be read again.
     }
     if (_disposed) return;
     _refreshBell();
@@ -206,8 +246,8 @@ class PushController {
     final router = _ref.read(routerProvider);
     if (location == AppRoutes.notifications) {
       // Over the current screen: "back" returns to it.
-      final top = router.routerDelegate.currentConfiguration.last;
-      if (top.matchedLocation != location) unawaited(router.push(location));
+      final top = router.routerDelegate.currentConfiguration.matches.lastOrNull;
+      if (top?.matchedLocation != location) unawaited(router.push(location));
     } else {
       // Its section with the screens above it: "back" goes up through them.
       router.go(location);

@@ -94,6 +94,8 @@ class FirebasePushMessaging implements PushMessaging {
   // ignore: deprecated_member_use
   Stream<void> get tokenRefreshed => _fcm.onTokenRefresh;
 
+  // The methods below may throw on a phone without Google services: `PushController` guards
+  // every call.
   @override
   Future<bool> needsPermission() async {
     final settings = await _fcm.getNotificationSettings();

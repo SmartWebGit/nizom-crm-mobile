@@ -33,7 +33,7 @@
 | 9 | Ошибки у пользователей: `sentry_flutter`, DSN через `--dart-define`, без личных данных | готово: `lib/core/monitoring/error_reporting.dart`; без `SENTRY_DSN` выключен; ни пользователя, ни запросов, ни скриншотов, ни нажатий, ни трассировки; ключ проекта даёт владелец |
 | 10 | Шрифт Manrope, как в гайде; Onest запасным для таджикских букв | готово |
 
-Не берём: `easy_localization` (остаётся `gen-l10n`), имена `Nz*` (остаётся `App*`), `swagger_parser` (пока ответы бэка разной формы), `toastification`, `smooth_sheets`, `flutter_animate` (свои общие виджеты), `very_good_analysis` (не выбран), `firebase_messaging` (ждёт эндпоинт бэка).
+Не берём: `easy_localization` (остаётся `gen-l10n`), имена `Nz*` (остаётся `App*`), `swagger_parser` (пока ответы бэка разной формы), `toastification`, `smooth_sheets`, `flutter_animate` (свои общие виджеты), `very_good_analysis` (не выбран). `firebase_messaging` взят для push (Android; iOS позже).
 
 ## Структура
 
@@ -137,7 +137,8 @@ lib/
 - Android: `applicationId` и подпись (keystore) не хранить в git. Сборка `flutter build appbundle`. Нужен аккаунт Google Play Console (разовый платёж, сумму проверить).
 - **iOS: нужен Mac с Xcode и платный Apple Developer Program** [Точно, суммы проверить]. У команды Mac с Xcode есть, первая версия уже выкладывалась в App Store. Твоя машина на Windows, поэтому iOS-сборку и TestFlight делает коллега на Mac; договориться заранее, как он забирает код (git) и как передаёт сборки на проверку.
 - Окружения (`dev`/`prod`) переключаются через `--dart-define=API_URL=...`.
-- Push, оффлайн, биометрия: пока не решено. Уточнить у команды, если нужны.
+- Push: Firebase (`firebase_core`, `firebase_messaging`, `flutter_local_notifications`), Android готов (`lib/features/notifications/data/firebase_push_messaging.dart`, `presentation/providers/push_controller.dart`), устройство регистрируется в `POST /api/devices` (`nizom-docs/api/push.md`). `google-services.json` и `lib/firebase_options.dart` не секрет, лежат в git; серверного ключа в приложении нет. iOS (APNs) не сделан.
+- Оффлайн и биометрия: пока не решено. Уточнить у команды, если нужны.
 
 ## Проверки риска (сделать рано)
 
