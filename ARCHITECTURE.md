@@ -8,7 +8,7 @@
 |---|---|---|
 | State | `flutter_riverpod` | проще тестировать, меньше шаблонного кода, чем Bloc |
 | Навигация | `go_router` | декларативно, есть `redirect` для гейта по роли |
-| HTTP | `dio` | интерцепторы (JWT, 401), как axios на вебе |
+| HTTP | `dio` | интерцепторы (свежий access-токен, 401 → refresh и повтор), как axios на вебе |
 | Модели | `freezed` + `json_serializable` во всех модулях (эталон `groups`); вручную только `JournalMonth` (значение, не ответ API), `VerifyOtpResult` (свой `toString` прячет токен) и `QueuedLesson` (очередь на телефоне) | `dart run build_runner build`; сгенерированные `*.freezed.dart` / `*.g.dart` коммитятся, CI проверяет свежесть; нестандартный разбор — читатели из `lib/core/utils/json_readers.dart` в `@JsonKey(fromJson: / readValue:)` |
 | Токен | `flutter_secure_storage` | Keychain/Keystore |
 | i18n | `flutter_localizations` + `gen-l10n` (ARB) | ru, en, tg |
@@ -45,7 +45,7 @@ lib/
   core/
     config/        env.dart                # API_URL из --dart-define
     network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart
-    auth/          auth_controller.dart, auth_repository.dart (вход), auth_session.dart (разбор JWT), token_storage.dart
+    auth/          auth_controller.dart, auth_repository.dart (вход, refresh, выход), auth_session.dart (разбор JWT), auth_tokens.dart (пара токенов), auth_token_manager.dart (обновление токена), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
     router/        app_router.dart
     theme/         app_theme.dart, app_colors.dart, app_typography.dart
@@ -77,10 +77,11 @@ lib/
 
 ## Auth
 
-1. Login → получаем JWT → кладём в `flutter_secure_storage`.
-2. `AuthController` хранит пользователя и роль (из JWT и/или `/me`).
-3. Интерцептор dio подставляет токен. Схема: заголовок `Authorization: Bearer <токен>` [Точно, `nizom-docs/overview/architecture.md` и `api/auth.md`]. Для денег (пополнение, возврат, отмена, ручная транзакция, выплата зарплаты) клиент добавляет ещё `Idempotency-Key`: см. `nizom-docs/api/idempotency.md`.
-4. 401 → очистка токена → редирект на login.
+1. Login → пара токенов (access 30 мин + refresh 30 дней, скользящий) → обе в `flutter_secure_storage` одной записью (`TokenStorage`). С 2026-12-07, `nizom-docs/api/auth.md`.
+2. `AuthController` хранит пользователя и роль (из access-JWT). При запуске без сети: есть живой refresh — сразу в приложение, экран входа только когда обновить нечем.
+3. Интерцептор dio подставляет access-токен, а если до конца меньше минуты — сначала обновляет пару (`AuthTokenManager`). Схема: заголовок `Authorization: Bearer <токен>` [Точно, `nizom-docs/overview/architecture.md` и `api/auth.md`]. Для денег (пополнение, возврат, отмена, ручная транзакция, выплата зарплаты) клиент добавляет ещё `Idempotency-Key`: см. `nizom-docs/api/idempotency.md`.
+4. 401 → `POST /Account/refresh` (одно обновление на все параллельные запросы) → повтор запроса один раз. На экран входа только при мёртвом refresh (401/400 на refresh, 409 без новой пары за ~30 с) или 401 со свежим токеном; нет сети или 429 — падает только этот запрос.
+5. Выход → `POST /Account/logout` в фоне, токены стираются сразу. «Выйти на всех устройствах» → `POST /Account/logout-all`. Смена пароля сохраняет новую пару из ответа.
 5. Токен с истёкшим сроком проверять при старте приложения.
 
 ## Роли и навигация
@@ -141,7 +142,7 @@ lib/
 ## Проверки риска (сделать рано)
 
 - [x] Material/Cupertino локали для `tg` в `flutter_localizations` нет: сделано через запасной делегат `_TajikFallbackDelegate` в `lib/core/l10n/app_locales.dart` (системные тексты берутся из русской локали, свои тексты из `app_tg.arb`).
-- [x] Схема авторизации API для мобилки: Bearer JWT (проверено 2026-11-08 по `nizom-docs`).
+- [x] Схема авторизации API для мобилки: Bearer JWT (проверено 2026-11-08 по `nizom-docs`); пара access + refresh с 2026-12-07.
 - [x] Mac/Xcode для iOS-сборки у команды есть.
 - [x] Первая версия (со слов команды): сделана с нуля, получилась слабой, была только для роли Student. Исходники не нужны, пишем заново. Детальных причин провала нет, ориентир один: «главное, чтобы было удобно».
 - [ ] Какие экраны из веба нужны с телефона по каждой роли.
