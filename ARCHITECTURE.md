@@ -47,7 +47,7 @@ lib/
     network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart
     auth/          auth_controller.dart, auth_repository.dart (вход, refresh, выход), auth_session.dart (разбор JWT), auth_tokens.dart (пара токенов), auth_token_manager.dart (обновление токена), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
-    router/        app_router.dart
+    router/        app_router.dart, splash_done.dart (заставка доиграла: до этого роутер держит её)
     theme/         app_theme.dart, app_colors.dart, app_typography.dart
     enums/         статусы урока, группы, посещаемости, пол, тип урока (+ файл *_label.dart с лейблами)
     utils/         date.dart, format.dart
