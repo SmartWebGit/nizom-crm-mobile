@@ -12,6 +12,7 @@ description: Runs the mandatory checks of Nizom CRM Mobile before a commit (dart
 Выполни `flutter --version`.
 
 - Команда работает (на ПК владельца и обычно в облаке): **режим с Flutter**, гоняем все проверки сами.
+  Сверь версию с `flutter-version` в `.github/workflows/dart.yml`. Отстаёт (в облачном образе так бывает): `bash tool/install_flutter.sh`, потом `export PATH="$HOME/flutter-ci/flutter/bin:$PATH" CI=true`. Без этого проверки врут.
 - Команды нет (облачное окружение без SDK): **режим без Flutter**, гоняем только оба скрипта из `tool/` (`check_design.py --all`, `check_l10n.py`). `flutter analyze` и `flutter test` проверит CI после пуша, `dart format .` сделает владелец. Скажи об этом в итоге прямо.
 
 ## Порядок (локально, из корня репозитория)
