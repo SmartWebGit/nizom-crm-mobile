@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_token_manager.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 
@@ -22,16 +25,27 @@ class ProfileAccountActions {
     _ref.invalidate(userProfileProvider);
   }
 
-  /// Nothing on the profile shows the password, so nothing reloads.
+  /// The answer's token pair is saved: the old refresh token no longer works. Nothing on the
+  /// profile shows the password, so nothing reloads.
   Future<void> changePassword({
     required String oldPassword,
     required String newPassword,
     required String confirmPassword,
-  }) => _repository.changePassword(
-    oldPassword: oldPassword,
-    newPassword: newPassword,
-    confirmPassword: confirmPassword,
-  );
+  }) async {
+    final tokens = await _repository.changePassword(
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+      confirmPassword: confirmPassword,
+    );
+    await _ref.read(authTokenManagerProvider).save(tokens);
+  }
+
+  /// Signs out every device, this phone included: the login screen follows.
+  Future<void> logoutAll() async {
+    await _repository.logoutAll();
+    _ref.read(selectedCenterIdProvider.notifier).select(null);
+    await _ref.read(authControllerProvider.notifier).forgetSession();
+  }
 
   Future<void> updatePhoto({
     required Uint8List bytes,

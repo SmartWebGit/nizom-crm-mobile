@@ -1,40 +1,57 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_tokens.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
-import 'package:nizom_crm_mobile/shared/models/api_response.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(ref.watch(publicDioProvider)),
 );
 
-/// `POST /api/Account/login` (see the web's `app/api/auth.ts`).
+/// The anonymous `api/Account` endpoints that hand out and take back tokens
+/// (`nizom-docs/api/auth.md`). They go through the public client: a 401 here is an answer about
+/// the credentials or the refresh token, not "the session ran out, refresh it".
 class AuthRepository {
   AuthRepository(this._publicDio);
 
   final Dio _publicDio;
 
-  /// Returns the JWT. A wrong password or a locked account (`429`, code `ACCOUNT_LOCKED_OUT`) comes
-  /// back as an [ApiException] carrying the backend's message.
-  Future<String> login({required String username, required String password}) {
+  /// `POST /api/Account/login`. A wrong password or a locked account (`429`, code
+  /// `ACCOUNT_LOCKED_OUT`) comes back as an [ApiException] carrying the backend's message.
+  Future<AuthTokens> login({
+    required String username,
+    required String password,
+  }) {
     return guardApi(() async {
-      final response = await _publicDio.post<Map<String, dynamic>>(
+      final response = await _publicDio.post<JsonObject>(
         '/Account/login',
         data: {'username': username, 'password': password},
       );
-      final body = response.data;
-      if (body == null) {
-        throw const ApiException(kind: ApiErrorKind.unknown);
-      }
+      return response.dataObject(AuthTokens.fromJson);
+    });
+  }
 
-      final token = ApiResponse<String?>.fromJson(
-        body,
-        (data) => data as String?,
-      ).data;
-      if (token == null || token.isEmpty) {
-        throw const ApiException(kind: ApiErrorKind.unknown);
-      }
-      return token;
+  /// `POST /api/Account/refresh`: a new pair; [refreshToken] stops working. Errors are told
+  /// apart in `AuthTokenManager`.
+  Future<AuthTokens> refresh(String refreshToken) {
+    return guardApi(() async {
+      final response = await _publicDio.post<JsonObject>(
+        '/Account/refresh',
+        data: {'refreshToken': refreshToken},
+      );
+      return response.dataObject(AuthTokens.fromJson);
+    });
+  }
+
+  /// `POST /api/Account/logout`: this phone's sign-in ends on the server too. An unknown token
+  /// is also a 200.
+  Future<void> logout(String refreshToken) {
+    return guardApi(() async {
+      await _publicDio.post<Object?>(
+        '/Account/logout',
+        data: {'refreshToken': refreshToken},
+      );
     });
   }
 }

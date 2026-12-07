@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_tokens.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
@@ -27,21 +28,31 @@ class UserRepository {
     });
   }
 
-  /// `PUT /api/Account/change-password` (the backend DTO names the new password field `password`).
-  Future<void> changePassword({
+  /// `PUT /api/Account/change-password` (form-data, not JSON; the backend names the new password
+  /// field `password`). Answers with a new token pair for this phone: every other device is
+  /// signed out, this one too unless the pair is saved.
+  Future<AuthTokens> changePassword({
     required String oldPassword,
     required String newPassword,
     required String confirmPassword,
   }) {
     return guardApi(() async {
-      await _dio.put<Object?>(
+      final response = await _dio.put<JsonObject>(
         '/Account/change-password',
-        data: {
+        data: FormData.fromMap({
           'oldPassword': oldPassword,
           'password': newPassword,
           'confirmPassword': confirmPassword,
-        },
+        }),
       );
+      return response.dataObject(AuthTokens.fromJson);
+    });
+  }
+
+  /// `POST /api/Account/logout-all`: every device of this person is signed out, this one too.
+  Future<void> logoutAll() {
+    return guardApi(() async {
+      await _dio.post<Object?>('/Account/logout-all');
     });
   }
 

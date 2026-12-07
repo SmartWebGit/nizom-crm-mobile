@@ -4,11 +4,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/center_picker_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/change_password_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/language_sheet.dart';
@@ -17,10 +19,11 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_r
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_section.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/theme_mode_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
 
 /// The rows of the profile in three groups: "Work" (a mentor's week, a SuperAdmin's center),
-/// "Account" (email, password) and "App" (language, theme, help). They work even when the person's
+/// "Account" (email, password, sign out everywhere) and "App" (language, theme, help). They work even when the person's
 /// card does not load.
 class ProfileMenu extends ConsumerWidget {
   const ProfileMenu({
@@ -43,6 +46,26 @@ class ProfileMenu extends ConsumerWidget {
     final successMessage = context.l10n.changePasswordSuccess;
     final changed = await ChangePasswordSheet.show(context);
     if (changed) messenger.showSuccess(successMessage);
+  }
+
+  /// "Sign out on all devices": this phone goes to the login screen at once, the others within
+  /// 30 minutes (when their access token runs out).
+  Future<void> _logoutAll(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.logoutAllConfirmTitle,
+      message: l10n.logoutAllConfirmMessage,
+      confirmLabel: l10n.logoutAllConfirm,
+      danger: true,
+    );
+    if (!confirmed) return;
+    try {
+      await ref.read(profileAccountActionsProvider).logoutAll();
+    } on Object catch (error) {
+      messenger.showError(errorMessage(l10n, error));
+    }
   }
 
   @override
@@ -87,8 +110,13 @@ class ProfileMenu extends ConsumerWidget {
             ProfileRow(
               icon: LucideIcons.keyRound,
               title: l10n.profileChangePassword,
-              locked: isReadOnly,
+              // Works in a read-only center too: it changes only the person's own sign-in.
               onTap: () => _changePassword(context),
+            ),
+            ProfileRow(
+              icon: LucideIcons.monitorSmartphone,
+              title: l10n.logoutAll,
+              onTap: () => _logoutAll(context, ref),
             ),
           ],
         ),

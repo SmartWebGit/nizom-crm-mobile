@@ -249,6 +249,14 @@
 	"@profileCabinet": {"description": "Profile by the canvas (2026-11-27). Tajik reviewed (2026-12-03)."},
 	"profileLogoutHint": "Чтобы снова войти, понадобятся логин и пароль.",
 	"@profileLogoutHint": {"description": "Profile by the canvas (2026-11-27). Tajik reviewed (2026-12-03)."},
+	"logoutAll": "Выйти на всех устройствах",
+	"@logoutAll": {"description": "Sign-out on all devices (refresh tokens, 2026-12-07). Tajik from the web (logoutAll)."},
+	"logoutAllConfirmTitle": "Выйти на всех устройствах?",
+	"@logoutAllConfirmTitle": {"description": "Sign-out on all devices (refresh tokens, 2026-12-07). Tajik from the web (logoutAll)."},
+	"logoutAllConfirmMessage": "Вы выйдете и здесь, и на всех других устройствах. На других устройствах сессия закончится в течение 30 минут.",
+	"@logoutAllConfirmMessage": {"description": "Sign-out on all devices (refresh tokens, 2026-12-07). Tajik from the web (logoutAll)."},
+	"logoutAllConfirm": "Выйти везде",
+	"@logoutAllConfirm": {"description": "Sign-out on all devices (refresh tokens, 2026-12-07). Tajik from the web (logoutAll)."},
 	"profileAboutApp": "О приложении",
 	"@profileAboutApp": {
 		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."

@@ -3,11 +3,16 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_tokens.dart';
+import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+
+import '../../support/fake_token_storage.dart';
 
 class _Repo extends UserRepository {
   _Repo() : super(Dio());
@@ -26,11 +31,17 @@ class _Repo extends UserRepository {
       calls.add('email $newEmail');
 
   @override
-  Future<void> changePassword({
+  Future<AuthTokens> changePassword({
     required String oldPassword,
     required String newPassword,
     required String confirmPassword,
-  }) async => calls.add('password');
+  }) async {
+    calls.add('password');
+    return tokenPair('new');
+  }
+
+  @override
+  Future<void> logoutAll() async => calls.add('logout-all');
 
   @override
   Future<void> updateProfilePicture({
@@ -41,12 +52,17 @@ class _Repo extends UserRepository {
 
 void main() {
   late _Repo repo;
+  late FakeTokenStorage tokens;
   late ProviderContainer container;
 
   setUp(() async {
     repo = _Repo();
+    tokens = FakeTokenStorage(tokenPair('old'));
     container = ProviderContainer(
-      overrides: [userRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        userRepositoryProvider.overrideWithValue(repo),
+        tokenStorageProvider.overrideWithValue(tokens),
+      ],
     );
     addTearDown(container.dispose);
     // The profile is on screen: someone listens to it.
@@ -74,7 +90,8 @@ void main() {
     expect(repo.meCalls, 2);
   });
 
-  test('a new password does not reload the profile', () async {
+  test('a new password keeps the new token pair and does not reload the '
+      'profile', () async {
     await actions().changePassword(
       oldPassword: 'old12345',
       newPassword: 'new12345',
@@ -83,5 +100,15 @@ void main() {
     await container.read(userProfileProvider.future);
     expect(repo.calls, ['password']);
     expect(repo.meCalls, 1);
+    expect(tokens.tokens?.refreshToken, 'refresh-new');
+  });
+
+  test('sign out on all devices ends the session here too', () async {
+    await container.read(authControllerProvider.future);
+    await tokens.write(tokenPair('signed-in'));
+    await actions().logoutAll();
+    expect(repo.calls, ['logout-all']);
+    expect(tokens.tokens, isNull);
+    expect(container.read(authControllerProvider).value, isNull);
   });
 }

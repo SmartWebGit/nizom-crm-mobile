@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
-import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_token_manager.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/network/auth_interceptor.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency_interceptor.dart';
@@ -24,10 +24,11 @@ final dioProvider = Provider<Dio>((ref) {
   final dio = _newDio();
   dio.interceptors.add(
     AuthInterceptor(
-      readToken: () => ref.read(tokenStorageProvider).read(),
-      // Looked up lazily: the auth controller itself needs this client to log in.
-      onUnauthorized: () =>
+      tokens: ref.read(authTokenManagerProvider),
+      // Looked up lazily: the auth controller is built on top of the clients.
+      onSessionExpired: () =>
           ref.read(authControllerProvider.notifier).handleUnauthorized(),
+      retry: dio.fetch,
     ),
   );
   dio.interceptors.add(IdempotencyInterceptor(dio: dio));
@@ -43,6 +44,6 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-/// For anonymous endpoints (login): no token, and a 401 here means "wrong credentials", not
-/// "session expired", so there is no sign-out interceptor.
+/// For anonymous endpoints (login, token refresh): no token, and a 401 here means "wrong
+/// credentials" or "dead refresh token", not "refresh and repeat", so there is no auth interceptor.
 final publicDioProvider = Provider<Dio>((ref) => _newDio());
