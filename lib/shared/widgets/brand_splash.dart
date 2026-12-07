@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
@@ -8,8 +10,8 @@ import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 ///
 /// The animation is [asset], built from `assets/brand/src/nizom-logo.svg` by
 /// `tool/build_splash_lottie.py`. [onFinished] is called once: when the animation has played, at
-/// once when animations are turned off in the system, and also when the file cannot be read, so
-/// the start-up never stalls on the splash.
+/// once when animations are turned off in the system, when the file cannot be read, and at the
+/// latest after [stallLimit], so the start-up never stalls on the splash.
 class BrandSplash extends StatefulWidget {
   const BrandSplash({super.key, required this.onFinished, this.semanticLabel});
 
@@ -23,6 +25,9 @@ class BrandSplash extends StatefulWidget {
   static const double width = logoWidth * 1000 / 872;
   static const double height = width * 560 / 1000;
 
+  /// A safety net: even if the file neither loads nor fails, the splash lets the app go on.
+  static const Duration stallLimit = Duration(seconds: 4); // design-ok: timer
+
   final VoidCallback onFinished;
 
   /// What a screen reader says for the logo.
@@ -35,6 +40,8 @@ class BrandSplash extends StatefulWidget {
 class _BrandSplashState extends State<BrandSplash>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final Timer _stall;
+  late bool _reduced;
   var _finished = false;
   var _failed = false;
 
@@ -43,10 +50,18 @@ class _BrandSplashState extends State<BrandSplash>
     super.initState();
     _controller = AnimationController(vsync: this);
     _controller.addStatusListener(_onStatus);
+    _stall = Timer(BrandSplash.stallLimit, _finish);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduced = AppMotion.reduced(context);
   }
 
   @override
   void dispose() {
+    _stall.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -58,12 +73,13 @@ class _BrandSplashState extends State<BrandSplash>
   void _finish() {
     if (_finished) return;
     _finished = true;
+    _stall.cancel();
     widget.onFinished();
   }
 
   /// Plays the loaded animation once; with animations off, jumps to the last frame.
   void _play(LottieComposition composition) {
-    if (AppMotion.reduced(context)) {
+    if (_reduced) {
       _controller.value = 1;
       return;
     }
@@ -82,7 +98,9 @@ class _BrandSplashState extends State<BrandSplash>
           library: 'brand splash',
         ),
       );
-      WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _finish();
+      });
     }
     return Image.asset(
       'assets/brand/nizom_logo.png',

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -15,6 +16,12 @@ class _NoSplashBundle extends CachingAssetBundle {
     }
     return rootBundle.load(key);
   }
+}
+
+/// An asset bundle whose files never arrive.
+class _StuckBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) => Completer<ByteData>().future;
 }
 
 Widget _host(VoidCallback onFinished, {bool disableAnimations = false}) {
@@ -83,5 +90,24 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
     expect(finished, 1);
     expect(tester.takeException(), isA<FlutterError>());
+  });
+
+  // Keep this test last: Lottie.cache.clear() does not drop a pending read,
+  // so this one stays stuck for the rest of the file.
+  testWidgets('a file that never arrives does not hold the app', (
+    tester,
+  ) async {
+    var finished = 0;
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: _StuckBundle(),
+        child: _host(() => finished++),
+      ),
+    );
+    await tester.pump(BrandSplash.stallLimit - const Duration(seconds: 1));
+    expect(finished, 0);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(finished, 1);
   });
 }
