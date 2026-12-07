@@ -63,6 +63,15 @@ DateTime? parseDate(Object? value) {
   return parsed.isUtc ? toDushanbe(parsed) : parsed;
 }
 
+/// An exact moment from the API (e.g. when a token runs out), in UTC, for comparing with
+/// `DateTime.now()`, not for showing. `null` unless it is an ISO datetime with `Z` or an offset: a
+/// moment without a zone cannot be placed.
+DateTime? parseInstantUtc(Object? value) {
+  if (value is! String) return null;
+  final parsed = DateTime.tryParse(value.trim());
+  return parsed != null && parsed.isUtc ? parsed : null;
+}
+
 String _formatYmd(DateTime date) {
   final y = date.year.toString().padLeft(4, '0');
   final m = date.month.toString().padLeft(2, '0');

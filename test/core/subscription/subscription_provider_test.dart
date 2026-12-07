@@ -5,15 +5,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 
-class _FakeTokenStorage extends TokenStorage {
-  String? _token;
-  @override
-  Future<String?> read() async => _token;
-  @override
-  Future<void> write(String token) async => _token = token;
-  @override
-  Future<void> clear() async => _token = null;
-}
+import '../../support/fake_token_storage.dart';
 
 class _TestErrorHandler extends ErrorInterceptorHandler {
   Response? resolvedResponse;
@@ -128,9 +120,7 @@ void main() {
 
     test('after signOut isReadOnly is reset to false', () async {
       final container = ProviderContainer(
-        overrides: [
-          tokenStorageProvider.overrideWithValue(_FakeTokenStorage()),
-        ],
+        overrides: [tokenStorageProvider.overrideWithValue(FakeTokenStorage())],
       );
       addTearDown(container.dispose);
 

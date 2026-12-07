@@ -98,7 +98,7 @@ GitHub-организация `SmartWebGit`:
 
 - Feature-first: `lib/features/<модуль>/{data,domain,presentation}`, общее в `lib/core/` и `lib/shared/`.
 - State: Riverpod. Навигация: go_router. HTTP: dio. Токен: `flutter_secure_storage`, **не** SharedPreferences.
-- Все запросы к серверу только через единый dio-клиент в `lib/core/network/`. Интерцептор подставляет JWT, при 401 разлогинивает.
+- Все запросы к серверу только через единый dio-клиент в `lib/core/network/`. Интерцептор подставляет access-токен, при 401 обновляет пару через refresh и повторяет запрос; разлогинивает, только когда refresh-токен мёртв.
 - Экран не ходит в dio напрямую: экран → provider → repository → API.
 
 ## Правила проекта

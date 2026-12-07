@@ -8,6 +8,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_tokens.dart';
+import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
@@ -52,6 +54,7 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/app_fonts.dart';
+import '../../support/fake_token_storage.dart';
 
 final _l10n = AppLocalizationsRu();
 
@@ -311,6 +314,7 @@ class _FakeAuthController extends AuthController {
 
   final AuthSession? _session;
   int logouts = 0;
+  int forgets = 0;
 
   @override
   Future<AuthSession?> build() async => _session;
@@ -318,6 +322,11 @@ class _FakeAuthController extends AuthController {
   @override
   Future<void> logout() async {
     logouts++;
+  }
+
+  @override
+  Future<void> forgetSession() async {
+    forgets++;
   }
 }
 
@@ -394,7 +403,7 @@ class _FakeUserRepository extends UserRepository {
   }
 
   @override
-  Future<void> changePassword({
+  Future<AuthTokens> changePassword({
     required String oldPassword,
     required String newPassword,
     required String confirmPassword,
@@ -405,7 +414,13 @@ class _FakeUserRepository extends UserRepository {
     lastConfirmPassword = confirmPassword;
     final error = changePasswordError;
     if (error != null) throw error;
+    return tokenPair('after-password');
   }
+
+  int logoutAllCalls = 0;
+
+  @override
+  Future<void> logoutAll() async => logoutAllCalls++;
 
   @override
   Future<MentorDashboard> mentorDashboard() => _onMentorDashboard();
@@ -472,6 +487,7 @@ _pumpProfile(
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final auth = _FakeAuthController(session);
+  final tokens = FakeTokenStorage(tokenPair('before'));
   final repo = repository ?? _FakeUserRepository();
   final centersRepo = _FakeCentersRepository();
 
@@ -519,6 +535,7 @@ _pumpProfile(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         authControllerProvider.overrideWith(() => auth),
+        tokenStorageProvider.overrideWithValue(tokens),
         userRepositoryProvider.overrideWithValue(repo),
         centersRepositoryProvider.overrideWithValue(centersRepo),
       ],
@@ -621,7 +638,7 @@ void main() {
         expect(find.text('alisher@nizom.tj'), findsOneWidget);
         expect(find.text('Русский'), findsOneWidget);
         expect(find.text(_l10n.themeSystem), findsOneWidget);
-        expect(find.byType(ProfileRow), findsNWidgets(5));
+        expect(find.byType(ProfileRow), findsNWidgets(6));
         expect(find.byType(LanguageFlag), findsNothing);
         expect(find.text(_l10n.logout), findsOneWidget);
         expect(find.textContaining('1.0.0'), findsOneWidget);
@@ -774,15 +791,18 @@ void main() {
 
       expect(find.byType(SubscriptionReadOnlyBanner), findsOneWidget);
       expect(find.text(_l10n.subscriptionReadOnlyBanner), findsOneWidget);
-      // No camera on the photo; the two mutating rows have a lock and explain it in a toast.
+      // No camera on the photo; the e-mail row has a lock and explains it in a toast.
       expect(find.byTooltip(_l10n.profileChangePhoto), findsNothing);
-      for (final title in [_l10n.fieldEmail, _l10n.profileChangePassword]) {
-        await _tapRow(tester, title, settle: false);
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.text(_l10n.subscriptionReadOnlyBanner), findsNWidgets(2));
-        expect(find.byType(TextFormField), findsNothing);
-        await tester.pumpAndSettle(const Duration(seconds: 3));
-      }
+      await _tapRow(tester, _l10n.fieldEmail, settle: false);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(_l10n.subscriptionReadOnlyBanner), findsNWidgets(2));
+      expect(find.byType(TextFormField), findsNothing);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+
+      // The password changes only the person's own sign-in: the backend allows it (auth.md).
+      await _tapRow(tester, _l10n.profileChangePassword);
+      expect(find.text(_l10n.changePasswordSubtitle), findsOneWidget);
+      await _closeSheet(tester);
 
       await _tapRow(tester, _l10n.language);
       expect(find.byType(LanguageFlag), findsNWidgets(3));
@@ -790,6 +810,22 @@ void main() {
   });
 
   group('language, theme, email, password, logout', () {
+    testWidgets('sign out on all devices asks first, then ends the session', (
+      tester,
+    ) async {
+      final (:auth, :repo, container: _) = await _pumpProfile(tester);
+
+      await _tapRow(tester, _l10n.logoutAll);
+      expect(find.text(_l10n.logoutAllConfirmTitle), findsOneWidget);
+      expect(find.text(_l10n.logoutAllConfirmMessage), findsOneWidget);
+      await tester.tap(find.widgetWithText(AppButton, _l10n.logoutAllConfirm));
+      await tester.pumpAndSettle();
+
+      expect(repo.logoutAllCalls, 1);
+      expect(auth.forgets, 1);
+      expect(auth.logouts, 0);
+    });
+
     testWidgets(
       'switches language and theme, validates email and password, and logs out',
       (tester) async {
@@ -853,6 +889,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(repo.changePasswordCalls, 1);
         expect(find.text(_l10n.changePasswordSuccess), findsOneWidget);
+        // The old refresh token is revoked: the pair from the answer is kept.
+        await expectLater(
+          container.read(tokenStorageProvider).read(),
+          completion(
+            isA<AuthTokens>().having(
+              (t) => t.refreshToken,
+              'refreshToken',
+              'refresh-after-password',
+            ),
+          ),
+        );
 
         // Logout asks confirmation.
         await _logout(tester);
