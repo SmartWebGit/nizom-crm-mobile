@@ -65,7 +65,7 @@ class ProfileScreen extends ConsumerWidget {
     if (user.role != Role.superAdmin) return user.centerName;
     final selectedCenterId = ref.watch(selectedCenterIdProvider);
     if (selectedCenterId == null) return context.l10n.allCenters;
-    final options = ref.watch(centerOptionsProvider).valueOrNull;
+    final options = ref.watch(centerOptionsProvider).value;
     if (options != null) {
       for (final option in options) {
         if (option.id == selectedCenterId) return option.name;
@@ -89,7 +89,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final profile = ref.watch(userProfileProvider);
-    final user = profile.valueOrNull;
+    final user = profile.value;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final role = user?.role ?? ref.watch(currentRoleProvider);
     final isStudent = role == Role.student;
@@ -112,7 +112,7 @@ class ProfileScreen extends ConsumerWidget {
               profile: user,
               centerName: centerLabel,
               study: isStudent && user.id > 0
-                  ? ref.watch(studentStudySummaryProvider(user.id)).valueOrNull
+                  ? ref.watch(studentStudySummaryProvider(user.id)).value
                   : null,
               actionLabel: isStudent
                   ? l10n.profileCabinet

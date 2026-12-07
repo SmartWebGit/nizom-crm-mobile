@@ -22,7 +22,7 @@ class ProfileMentorStats extends ConsumerWidget {
     final l10n = context.l10n;
     final colors = context.appColors;
     final dashboard = ref.watch(mentorDashboardProvider);
-    final stats = dashboard.valueOrNull?.stats;
+    final stats = dashboard.value?.stats;
     if (stats == null && dashboard.hasError) return const SizedBox.shrink();
 
     return Padding(

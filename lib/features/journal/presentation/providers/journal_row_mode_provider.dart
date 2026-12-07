@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 /// What the right side of a student row shows on the day: the four attendance keys, or the grade.
 enum JournalRowMode { attendance, grades }

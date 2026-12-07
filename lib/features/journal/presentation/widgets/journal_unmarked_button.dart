@@ -25,13 +25,13 @@ class JournalUnmarkedButton extends ConsumerWidget {
     final canEdit =
         can(ref.watch(currentRoleProvider), AppAction.journalEdit) &&
         !ref.watch(isReadOnlyProvider);
-    final month = ref.watch(journalActiveMonthProvider(groupId)).valueOrNull;
+    final month = ref.watch(journalActiveMonthProvider(groupId)).value;
     if (!canEdit || month == null) return const SizedBox.shrink();
 
     final lessons =
         ref
             .watch(journalLessonsProvider((groupId: groupId, month: month)))
-            .valueOrNull ??
+            .value ??
         const [];
 
     return Padding(

@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/app.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/monitoring/error_reporting.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
@@ -36,6 +37,7 @@ Future<void> main() async {
   await runWithErrorReporting(
     () async => runApp(
       ProviderScope(
+        retry: noProviderRetry,
         overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
         child: const NizomApp(),
       ),

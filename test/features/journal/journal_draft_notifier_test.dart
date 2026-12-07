@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
@@ -20,6 +21,7 @@ void main() {
   setUp(() {
     repo = FakeJournalRepository();
     container = ProviderContainer(
+      retry: noProviderRetry,
       overrides: [journalRepositoryProvider.overrideWithValue(repo)],
     );
     // Auto-dispose providers forget their state when nobody listens; the screen listens.

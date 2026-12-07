@@ -54,7 +54,7 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final async = ref.watch(mentorPayslipProvider(widget.recordId));
-    final payslip = async.valueOrNull;
+    final payslip = async.value;
 
     return Scaffold(
       body: SafeArea(

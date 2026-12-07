@@ -65,7 +65,7 @@ class _MentorSalaryScreenState extends ConsumerState<MentorSalaryScreen> {
                       ),
                     ),
                   ),
-                  ..._yearSwitch(payrollAsync.valueOrNull),
+                  ..._yearSwitch(payrollAsync.value),
                 ],
               ),
               const SizedBox(height: AppSpacing.s1h),

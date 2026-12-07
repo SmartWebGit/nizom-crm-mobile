@@ -15,7 +15,7 @@ Future<bool> confirmDiscardJournalChanges(
   WidgetRef ref,
   int groupId,
 ) async {
-  final lesson = ref.read(journalActiveLessonProvider(groupId)).valueOrNull;
+  final lesson = ref.read(journalActiveLessonProvider(groupId)).value;
   if (lesson == null) return true;
   final provider = journalDraftProvider((
     groupId: groupId,

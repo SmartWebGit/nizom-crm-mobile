@@ -26,12 +26,8 @@ class _GroupMembersTabsState extends ConsumerState<GroupMembersTabs> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final students = ref
-        .watch(groupStudentsProvider(widget.groupId))
-        .valueOrNull;
-    final left = ref
-        .watch(groupLeftStudentsProvider(widget.groupId))
-        .valueOrNull;
+    final students = ref.watch(groupStudentsProvider(widget.groupId)).value;
+    final left = ref.watch(groupLeftStudentsProvider(widget.groupId)).value;
 
     // A plain number in the label: a red counter would read as "something is waiting".
     String counted(String label, int count) =>

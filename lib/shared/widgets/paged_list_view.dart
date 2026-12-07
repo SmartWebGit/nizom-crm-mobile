@@ -89,7 +89,7 @@ class PagedListView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = value.valueOrNull;
+    final data = value.value;
 
     if (data == null) {
       final (state, child) = value.when(

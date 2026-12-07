@@ -41,7 +41,7 @@ class GroupsFiltersBar extends ConsumerWidget {
               // While courses load (or fail) the chip simply has no options; the list works.
               options: [
                 for (final course
-                    in ref.watch(courseOptionsProvider).valueOrNull ??
+                    in ref.watch(courseOptionsProvider).value ??
                         const <CourseOption>[])
                   FilterOption<int>(value: course.id, label: course.name),
               ],

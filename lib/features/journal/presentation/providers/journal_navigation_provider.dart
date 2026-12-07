@@ -19,10 +19,13 @@ class JournalNavState {
 
 /// View, month and lesson picked by the user, per group. Dies with the screen, so the next visit
 /// starts on the default lesson again.
-class JournalNavNotifier
-    extends AutoDisposeFamilyNotifier<JournalNavState, int> {
+class JournalNavNotifier extends Notifier<JournalNavState> {
+  JournalNavNotifier(this.groupId);
+
+  final int groupId;
+
   @override
-  JournalNavState build(int groupId) => const JournalNavState();
+  JournalNavState build() => const JournalNavState();
 
   /// Switching the view keeps the month and the lesson, so the way back finds them as they were.
   void selectView(JournalView view) => state = JournalNavState(

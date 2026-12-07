@@ -48,7 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         return location == AppRoutes.splash ? null : AppRoutes.splash;
       }
 
-      final session = auth.valueOrNull;
+      final session = auth.value;
       if (session == null) {
         return AppRoutes.anonymous.contains(location) ? null : AppRoutes.login;
       }

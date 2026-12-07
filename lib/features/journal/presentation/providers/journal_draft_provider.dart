@@ -17,12 +17,14 @@ final journalDraftProvider = NotifierProvider.autoDispose
       JournalDraftNotifier.new,
     );
 
-class JournalDraftNotifier
-    extends AutoDisposeFamilyNotifier<JournalDraft, JournalLessonKey> {
+class JournalDraftNotifier extends Notifier<JournalDraft> {
+  JournalDraftNotifier(this.arg);
+
+  final JournalLessonKey arg;
   bool _disposed = false;
 
   @override
-  JournalDraft build(JournalLessonKey arg) {
+  JournalDraft build() {
     // An invalidated provider builds again on the same notifier, so the flag is reset here.
     _disposed = false;
     ref.onDispose(() => _disposed = true);

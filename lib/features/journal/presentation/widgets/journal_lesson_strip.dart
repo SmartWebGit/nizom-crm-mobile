@@ -18,17 +18,17 @@ class JournalLessonStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(journalActiveMonthProvider(groupId)).valueOrNull;
+    final month = ref.watch(journalActiveMonthProvider(groupId)).value;
     if (month == null) return const SizedBox.shrink();
 
     final lessons = ref
         .watch(journalLessonsProvider((groupId: groupId, month: month)))
-        .valueOrNull;
+        .value;
     if (lessons == null || lessons.isEmpty) return const SizedBox.shrink();
 
     final selectedId = ref
         .watch(journalActiveLessonProvider(groupId))
-        .valueOrNull
+        .value
         ?.id;
 
     return JournalLessonList(

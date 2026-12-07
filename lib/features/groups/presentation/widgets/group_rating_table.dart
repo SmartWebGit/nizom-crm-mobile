@@ -52,7 +52,7 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
     final grid = ref.watch(journalGridProvider(key));
     final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
     final all =
-        ref.watch(journalMonthsProvider(widget.groupId)).valueOrNull ??
+        ref.watch(journalMonthsProvider(widget.groupId)).value ??
         const <JournalMonth>[];
     final past = [
       for (final item in all)

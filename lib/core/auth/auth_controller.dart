@@ -13,7 +13,7 @@ final authControllerProvider =
 
 /// Shortcuts so widgets do not unwrap the `AsyncValue` themselves.
 final currentUserProvider = Provider<AuthUser?>(
-  (ref) => ref.watch(authControllerProvider).valueOrNull?.user,
+  (ref) => ref.watch(authControllerProvider).value?.user,
 );
 
 final currentRoleProvider = Provider<Role?>(
@@ -70,7 +70,7 @@ class AuthController extends AsyncNotifier<AuthSession?> {
   /// Called by the HTTP client on a 401: the token is no longer accepted.
   void handleUnauthorized() {
     ref.read(subscriptionProvider.notifier).reset();
-    if (state.valueOrNull == null) return;
+    if (state.value == null) return;
     logout();
   }
 }

@@ -38,7 +38,7 @@ class GroupCourseCard extends ConsumerWidget {
             month: JournalMonth.currentInDushanbe(),
           )),
         )
-        .valueOrNull;
+        .value;
     final hasLessonToday =
         lessons?.any((lesson) => isDushanbeToday(lesson.date)) ?? false;
 

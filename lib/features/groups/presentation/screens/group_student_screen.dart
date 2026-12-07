@@ -35,7 +35,7 @@ class GroupStudentScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final allowed = canOpenStudentCard(ref.watch(currentRoleProvider));
-    final group = ref.watch(groupDetailProvider(groupId)).valueOrNull;
+    final group = ref.watch(groupDetailProvider(groupId)).value;
 
     return Scaffold(
       appBar: AppBar(

@@ -53,7 +53,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     final userId = ref.watch(currentUserProvider)?.id;
     // The connection came back: send what waits.
     ref.listen<AsyncValue<bool>>(isOnlineProvider, (_, next) {
-      if (next.valueOrNull == true) flush();
+      if (next.value == true) flush();
     });
     _ready = userId == null ? Future.value() : _load(userId);
     return const [];

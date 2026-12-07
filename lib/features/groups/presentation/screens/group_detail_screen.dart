@@ -34,7 +34,7 @@ class GroupDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final group = ref.watch(groupDetailProvider(groupId));
-    final status = group.valueOrNull?.status;
+    final status = group.value?.status;
 
     return Scaffold(
       appBar: AppBar(

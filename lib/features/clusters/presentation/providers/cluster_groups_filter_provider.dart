@@ -12,8 +12,7 @@ class ClusterGroupsFilter {
   final GroupStatus status;
 }
 
-class ClusterGroupsFilterController
-    extends AutoDisposeNotifier<ClusterGroupsFilter> {
+class ClusterGroupsFilterController extends Notifier<ClusterGroupsFilter> {
   @override
   ClusterGroupsFilter build() => const ClusterGroupsFilter();
 

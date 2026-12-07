@@ -15,7 +15,7 @@ class GroupsFilter {
   final int? courseId;
 }
 
-class GroupsFilterController extends AutoDisposeNotifier<GroupsFilter> {
+class GroupsFilterController extends Notifier<GroupsFilter> {
   @override
   GroupsFilter build() => const GroupsFilter();
 

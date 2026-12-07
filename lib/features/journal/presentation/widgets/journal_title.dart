@@ -49,7 +49,7 @@ class JournalTitle extends ConsumerWidget {
     final theme = Theme.of(context);
     final exam = view == JournalView.day && _isExam(ref);
     final months = view == JournalView.month
-        ? ref.watch(journalMonthsProvider(groupId)).valueOrNull ?? const []
+        ? ref.watch(journalMonthsProvider(groupId)).value ?? const []
         : const <JournalMonth>[];
     final lines = Column(
       mainAxisSize: MainAxisSize.min,
@@ -139,35 +139,35 @@ class JournalTitle extends ConsumerWidget {
 
   /// The type on screen: the one picked in the lesson sheet, else the saved one.
   bool _isExam(WidgetRef ref) {
-    final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+    final lesson = ref.watch(journalActiveLessonProvider(groupId)).value;
     if (lesson == null) return false;
     final key = (groupId: groupId, lessonId: lesson.id);
     final picked = ref.watch(
       journalDraftProvider(key).select((draft) => draft.lessonType),
     );
-    final saved = ref.watch(journalDayProvider(key)).valueOrNull?.type;
+    final saved = ref.watch(journalDayProvider(key)).value?.type;
     return (picked ?? saved) == LessonType.exam;
   }
 
   (String?, String?) _dayLines(BuildContext context, WidgetRef ref) {
-    final lesson = ref.watch(journalActiveLessonProvider(groupId)).valueOrNull;
+    final lesson = ref.watch(journalActiveLessonProvider(groupId)).value;
     final day = lesson == null
         ? null
         : ref
               .watch(
                 journalDayProvider((groupId: groupId, lessonId: lesson.id)),
               )
-              .valueOrNull;
+              .value;
     if (day == null) return (null, null);
     return (day.groupName, _subtitle(day, context));
   }
 
   (String?, String?) _monthLines(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(journalActiveMonthProvider(groupId)).valueOrNull;
+    final month = ref.watch(journalActiveMonthProvider(groupId)).value;
     if (month == null) return (null, null);
     final grid = ref
         .watch(journalGridProvider((groupId: groupId, month: month)))
-        .valueOrNull;
+        .value;
     final label = formatMonthYear(context.l10n, month.month, month.year);
     return (
       grid?.groupName,

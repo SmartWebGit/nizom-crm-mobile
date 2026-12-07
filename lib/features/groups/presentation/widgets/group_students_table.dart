@@ -37,7 +37,7 @@ class GroupStudentsTable extends ConsumerWidget {
     final students = ref.watch(groupStudentsProvider(groupId));
     final grid = ref
         .watch(journalGridProvider((groupId: groupId, month: month)))
-        .valueOrNull;
+        .value;
     final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
     final stats = grid == null
         ? const <int, GroupStudentMonth>{}
