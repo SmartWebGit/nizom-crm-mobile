@@ -35,6 +35,8 @@ dependencies:
   path_provider: ^2.1.6
   sentry_flutter: ^10.7.0
   lucide_icons_flutter: ^4.0.5
+  # The splash logo (assets/brand/splash.json, built by tool/build_splash_lottie.py). Pure Dart.
+  lottie: ^3.8.2
   material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
 dev_dependencies:
@@ -49,8 +51,10 @@ flutter:
   uses-material-design: true
   generate: true # builds lib/l10n/app_localizations*.dart from the .arb files on `flutter pub get`
 
-  # Brand: nizom_mark.png (the "n" with the cap, used in the app) and nizom_logo.png (wordmark).
-  # App icons are generated from the mark by tool/generate_brand_assets.py.
+  # Brand: nizom_mark.png (the "n" with the cap, used in the app), nizom_logo.png (wordmark) and
+  # splash.json (the splash animation of the wordmark). App icons are generated from the mark by
+  # tool/generate_brand_assets.py. assets/brand/src/ (the SVG sources) is not bundled: only files
+  # directly in assets/brand/ are.
   assets:
     - assets/brand/
     - assets/flags/

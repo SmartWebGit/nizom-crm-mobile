@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="170 145 900 900" width="900" height="900">
+  <title>nizom icon</title>
+  <defs>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="420" y1="450" x2="900" y2="980">
+      <stop offset="0" stop-color="#2BCBFF"/><stop offset=".45" stop-color="#05A8FB"/><stop offset="1" stop-color="#0170E6"/>
+    </linearGradient>
+    <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="0" y1="566" x2="0" y2="760">
+      <stop offset="0" stop-color="#022A68"/><stop offset=".35" stop-color="#03409A"/><stop offset="1" stop-color="#0457C6"/>
+    </linearGradient>
+    <linearGradient id="bottom" gradientUnits="userSpaceOnUse" x1="0" y1="977" x2="0" y2="1015">
+      <stop offset="0" stop-color="#003D92"/><stop offset="1" stop-color="#00225C"/>
+    </linearGradient>
+    <linearGradient id="board" gradientUnits="userSpaceOnUse" x1="330" y1="250" x2="920" y2="330">
+      <stop offset="0" stop-color="#4C7FE0"/><stop offset=".4" stop-color="#2148B0"/><stop offset="1" stop-color="#0E2F93"/>
+    </linearGradient>
+    <linearGradient id="bandface" gradientUnits="userSpaceOnUse" x1="440" y1="0" x2="810" y2="0">
+      <stop offset="0" stop-color="#2E52BD"/><stop offset=".5" stop-color="#1D48B0"/><stop offset="1" stop-color="#15389C"/>
+    </linearGradient>
+    <linearGradient id="tassel" gradientUnits="userSpaceOnUse" x1="296" y1="0" x2="366" y2="0">
+      <stop offset="0" stop-color="#3A62C8"/><stop offset=".5" stop-color="#1846B0"/><stop offset="1" stop-color="#0B2C8A"/>
+    </linearGradient>
+  </defs>
+  <!-- n: extrusion sides, then front face -->
+  <path d="M370 1015V700C370 571 510.5 442 651 442C791.5 442 932 571 932 700V1015H765V740C765 666.2 718.6 617 649 617C579.4 617 533 666.2 533 740V1015Z" fill="url(#side)"/>
+  <path d="M370 977H509L533 1015H375Q370 1015 370 1008Z M790 977H920L932 990V1008Q932 1015 925 1015H765Z" fill="url(#bottom)"/>
+  <path d="M920 700V977L932 990V700Z" fill="#003A9E"/>
+  <path d="M370 977V700C370 571.5 507.5 443 645 443C782.5 443 920 571.5 920 700V977H790V720C790 627.6 733.8 566 649.5 566C565.2 566 509 627.6 509 720V977Z" fill="url(#face)"/>
+  <path d="M374 700C374 573.5 509.5 447 645 447C780.5 447 916 573.5 916 700" fill="none" stroke="#A8EEFF" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+  <path d="M792 977V720" stroke="#7FE3FF" stroke-width="3" opacity=".7"/>
+  <!-- cap: skull band -->
+  <path d="M426 388Q627 288 819 375V468Q640 368 426 505Z" fill="#0B2776"/>
+  <path d="M442 402Q627 312 805 388V452Q640 362 442 488Z" fill="url(#bandface)"/>
+  <!-- cap: board (edge + top) -->
+  <path d="M290 322L627 187L952 322L948 334L826 384Q627 300 436 390L292 334Z" fill="#06155A"/>
+  <path d="M627 175L950 314L826 372Q627 290 436 377L290 318Z" fill="url(#board)"/>
+  <path d="M627 175L950 314" stroke="#5E8BEA" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- tassel -->
+  <path d="M322 322h6v150h-6zM332 322h11v150h-11z" fill="#0A3DA8"/>
+  <circle cx="334" cy="475" r="17" fill="#0B3AA6"/>
+  <path d="M318 490H350Q356 540 366 582Q368 603 332 603Q296 603 298 582Q309 540 318 490Z" fill="url(#tassel)"/>
+</svg>
