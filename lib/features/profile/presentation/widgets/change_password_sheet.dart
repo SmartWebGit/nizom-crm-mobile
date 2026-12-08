@@ -8,7 +8,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_sheet_error.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -154,7 +154,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
             ),
             if (error != null) ...[
               const SizedBox(height: AppSpacing.s3),
-              ProfileSheetError(
+              AppErrorPlate(
                 message: formErrorMessage(
                   l10n,
                   error,

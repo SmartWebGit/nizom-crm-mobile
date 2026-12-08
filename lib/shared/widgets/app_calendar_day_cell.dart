@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
-/// One day of [AppMonthCalendar]: the number in a circle, filled when selected, marked for today,
-/// dimmed and not tappable when outside the allowed range.
+/// One day of [AppMonthCalendar], drawn as a key of the tactile kit (like a journal status key):
+/// - an ordinary day: grey key with an edge, Sundays in red;
+/// - today: soft blue key with a blue border;
+/// - the picked day: blue key, white number;
+/// - outside the allowed range: no key, a faded number that cannot be tapped.
 class AppCalendarDayCell extends StatelessWidget {
   const AppCalendarDayCell({
     super.key,
@@ -19,10 +23,13 @@ class AppCalendarDayCell extends StatelessWidget {
   final bool enabled;
   final bool selected;
   final bool today;
+
+  /// The full date for screen readers.
   final String label;
   final VoidCallback onTap;
 
-  static const double _circle = 40;
+  /// The face of the key (its 2 px edge comes on top of it).
+  static const double keyHeight = AppSizes.iconButtonMedium;
 
   @override
   Widget build(BuildContext context) {
@@ -30,49 +37,60 @@ class AppCalendarDayCell extends StatelessWidget {
     final scheme = theme.colorScheme;
     final colors = context.appColors;
     final isSunday = day.weekday == DateTime.sunday;
+    final numberStyle = theme.textTheme.titleSmall;
 
-    final Color foreground;
-    if (selected) {
-      foreground = scheme.onPrimary;
-    } else if (!enabled) {
-      foreground = scheme.onSurfaceVariant.withValues(alpha: 0.4);
-    } else if (isSunday) {
-      foreground = colors.errorText;
-    } else {
-      foreground = scheme.onSurface;
-    }
-
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        customBorder: const CircleBorder(),
-        child: Center(
-          child: AnimatedContainer(
-            duration: AppMotion.resolve(context, AppMotion.fast),
-            curve: AppMotion.curve,
-            width: _circle,
-            height: _circle,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? colors.primaryFill : Colors.transparent,
-              border: today && !selected
-                  ? Border.all(color: colors.primaryText)
-                  : null,
-            ),
+    if (!enabled) {
+      return Semantics(
+        enabled: false,
+        label: label,
+        excludeSemantics: true,
+        child: SizedBox(
+          height: keyHeight + AppSizes.edgeTile,
+          child: Center(
             child: Text(
               '${day.day}',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: foreground,
-                fontWeight: selected || today
-                    ? FontWeight.w700
-                    : FontWeight.w400,
+              style: numberStyle?.copyWith(
+                color: colors.onDisabled,
+                fontWeight: FontWeight.w600,
               ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final (Color face, Color edge, Color? border, Color number) = selected
+        ? (colors.primaryFill, colors.primaryEdge, null, colors.onSuccess)
+        : today
+        ? (
+            colors.primarySoft,
+            colors.selectedBorder,
+            colors.selectedBorder,
+            colors.primaryText,
+          )
+        : (
+            colors.secondaryFill,
+            colors.secondaryEdge,
+            null,
+            isSunday ? colors.errorText : scheme.onSurface,
+          );
+
+    return EdgePressable(
+      onTap: onTap,
+      face: face,
+      edge: edge,
+      border: border,
+      borderRadius: AppRadius.keyBorder,
+      selected: selected,
+      semanticLabel: label,
+      child: SizedBox(
+        height: keyHeight,
+        child: Center(
+          child: Text(
+            '${day.day}',
+            style: numberStyle?.copyWith(
+              color: number,
+              fontWeight: selected || today ? FontWeight.w800 : FontWeight.w700,
             ),
           ),
         ),

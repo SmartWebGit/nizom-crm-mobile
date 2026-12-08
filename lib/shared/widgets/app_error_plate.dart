@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// What the server (or the phone) refused, on a soft red plate above the button of a profile sheet.
-class ProfileSheetError extends StatelessWidget {
-  const ProfileSheetError({super.key, required this.message});
+/// What the server (or the phone) refused, on a soft red plate above the main button of a form
+/// (a sheet, the login). A live region: a screen reader reads it out when it appears.
+class AppErrorPlate extends StatelessWidget {
+  const AppErrorPlate({super.key, required this.message});
 
   final String message;
 
