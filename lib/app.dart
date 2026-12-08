@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/app/app_sound_events.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
@@ -14,8 +15,9 @@ class NizomApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Push lives as long as the app: registration, channels, taps (it never changes the value).
     ref.watch(pushControllerProvider);
-    // Builds the "Sounds" setting, which tells AppSounds whether to play.
-    ref.watch(soundsEnabledProvider);
+    // Builds the "Sounds" setting, which tells AppSounds how much to play.
+    ref.watch(soundsLevelProvider);
+    listenSoundEvents(ref);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
