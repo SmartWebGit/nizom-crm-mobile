@@ -21,7 +21,7 @@ paths:
 | высота кнопки, поля, строки, ребро | `AppSizes.*` | числа в экране |
 | длительность, кривая | `AppMotion.*` (только в `lib/shared/widgets/`) | `Duration(...)`, `Curves.*` в экране |
 | вибро | `AppHaptics.tick()` / `press()` / `success()` / `error()` (обычно уже внутри виджета) | `HapticFeedback.*` в экране |
-| звук | ничего: тост, шторка, меню, поповер и окно играют `AppSounds` сами | `AppSounds.*`, `AudioPlayer` в экране |
+| звук | ничего: тост, окна, выбор (сегмент, вкладки, чипы), посещаемость, степпер и «Повторить» играют `AppSounds` сами | `AppSounds.*`, `AudioPlayer` в экране |
 | шрифт | ничего, он задан в теме (Manrope, таджикские буквы из Onest) | `fontFamily: ...` |
 | иконка | `LucideIcons.*` (`lucide_icons_flutter`, как на вебе); толще, для выбранного: `LucideIcons600` | `Icons.*` (Material) |
 
