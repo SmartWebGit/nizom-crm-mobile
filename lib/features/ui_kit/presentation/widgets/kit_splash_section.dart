@@ -21,7 +21,9 @@ class _KitSplashSectionState extends State<KitSplashSection> {
     return KitSection(
       title: 'Splash logo',
       children: [
-        Center(child: BrandSplash(key: ValueKey(_run), onFinished: () {})),
+        Center(
+          child: BrandSplash(key: ValueKey(_run), onFinished: () {}),
+        ),
         AppButton(
           label: 'Play again',
           size: AppButtonSize.medium,

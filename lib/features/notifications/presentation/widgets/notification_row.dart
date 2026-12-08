@@ -29,14 +29,14 @@ class NotificationRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final (IconData icon, AppTone tone) = _look(notification);
-    final toneColors = colors.soft(tone);
+    final unread = !notification.isRead;
+    final toneColors = _squareColors(colors, tone, unread: unread);
     final when = notification.createdAt;
     final meta = [
       if (when != null)
         '${formatDayGroup(l10n, when)}, ${formatTime('${when.hour}:${when.minute.toString().padLeft(2, '0')}')}',
       ?notification.centerName,
     ].join(' · ');
-    final unread = !notification.isRead;
 
     return AppTile.custom(
       onTap: onTap,
@@ -105,6 +105,24 @@ class NotificationRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Background and icon color of the square at the start of the row.
+///
+/// An unread row is drawn "selected": its face is `colors.primarySoft`. The info tone's soft
+/// background (`colors.infoSoft`) is the same blue, so on an unread row an info square
+/// (a group, a schedule, a substitution) would melt into the card. There it takes the plain
+/// card color instead; every other square keeps its tone.
+ToneColors _squareColors(
+  AppColors colors,
+  AppTone tone, {
+  required bool unread,
+}) {
+  final soft = colors.soft(tone);
+  if (unread && tone == AppTone.info) {
+    return ToneColors(colors.card, soft.foreground);
+  }
+  return soft;
 }
 
 /// The tile of a notification: by its kind where the kind says more, else by its section.

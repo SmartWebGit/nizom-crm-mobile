@@ -20,6 +20,8 @@ abstract final class NotificationTypes {
   static const adHocLessonAdded = 'AdHocLessonAdded';
   static const scheduleChanged = 'GroupScheduleChanged';
   static const unmarkedReminder = 'UnmarkedLessonsReminder';
+  static const payrollApproved = 'PayrollApproved';
+  static const payrollPaid = 'PayrollPaid';
 }
 
 /// Where a notification leads (`data` of a notification): an entity and its id, plus string

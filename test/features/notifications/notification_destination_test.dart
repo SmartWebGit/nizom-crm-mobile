@@ -53,14 +53,48 @@ void main() {
     );
     expect(
       notificationLocation(
-        _notice('PayrollBonusAdded', {
+        _notice(NotificationTypes.payrollPaid, {
           'entityType': 'PayrollRecord',
           'entityId': 55,
-          'extra': {'adjustmentId': '9'},
         }),
       ),
       '/my-salary/55',
     );
+  });
+
+  test('an approved payslip opens itself, or the list when the id is lost', () {
+    expect(
+      notificationLocation(
+        _notice(NotificationTypes.payrollApproved, {
+          'entityType': 'PayrollRecord',
+          'entityId': 12,
+        }),
+      ),
+      '/my-salary/12',
+    );
+    expect(
+      notificationLocation(
+        _notice(NotificationTypes.payrollApproved, {
+          'entityType': 'PayrollRecord',
+        }),
+      ),
+      '/my-salary',
+    );
+  });
+
+  test('a bonus, fine or advance opens the salary list: no payslip yet', () {
+    for (final type in [
+      'PayrollBonusAdded',
+      'PayrollFineAdded',
+      'PayrollAdvanceIssued',
+    ]) {
+      final notice = _notice(type, {
+        'entityType': 'PayrollRecord',
+        'entityId': 55,
+        'extra': {'adjustmentId': '9'},
+      });
+      expect(notificationLocation(notice), '/my-salary', reason: type);
+    }
   });
 
   test('a transfer between cluster cohorts opens the target cohort', () {

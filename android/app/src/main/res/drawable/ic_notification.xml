@@ -1,21 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Push icon in the status bar: the Nizom mark (cap over "n") as a white silhouette. Android
-     paints it by itself; the color around it is @color/nz_primary (AndroidManifest.xml). -->
+<!-- Push icon in the status bar: the Nizom mark (cap over "n") as a white silhouette, traced from
+     the brand icon (nizom-icon.svg, the same coordinates). Android keeps only the shape and paints
+     it by itself, so the gradients and the 3D edge of the logo cannot be kept; the color around it
+     is @color/nz_primary (AndroidManifest.xml). The viewport is the logo's viewBox. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <!-- The cap's board. -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,1.5 L22.5,5.25 L12,9 L1.5,5.25 Z" />
-    <!-- The tassel. -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M3.4,5.6 L4.6,5.6 L4.6,10.5 L3.4,10.5 Z" />
-    <!-- The "n". -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M5.5,22.5 L5.5,16.5 A6.5,6.5 0 0 1 18.5,16.5 L18.5,22.5 L15,22.5 L15,16.5 A3,3 0 0 0 9,16.5 L9,22.5 Z" />
+    android:viewportWidth="900"
+    android:viewportHeight="900">
+    <group
+        android:translateX="-170"
+        android:translateY="-145">
+        <!-- The "n": its front face and its extruded side, as one shape. -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M370,1015V700C370,571 510.5,442 651,442C791.5,442 932,571 932,700V1015H765V740C765,666.2 718.6,617 649,617C579.4,617 533,666.2 533,740V1015Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M370,977V700C370,571.5 507.5,443 645,443C782.5,443 920,571.5 920,700V977H790V720C790,627.6 733.8,566 649.5,566C565.2,566 509,627.6 509,720V977Z" />
+        <!-- The cap: the band around the head, then the board. -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M426,388Q627,288 819,375V468Q640,368 426,505Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M627,175L950,314L826,372Q627,290 436,377L290,318Z" />
+        <!-- The tassel: the cord (thicker than in the logo, or it vanishes at 24 dp), the knot, the brush. -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M321,322h24v152h-24z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M334,458a17,17 0 1,0 0,34a17,17 0 1,0 0,-34Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M318,490H350Q356,540 366,582Q368,603 332,603Q296,603 298,582Q309,540 318,490Z" />
+    </group>
 </vector>
