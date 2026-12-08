@@ -71,6 +71,8 @@ class _LanguageMenuButtonState extends ConsumerState<LanguageMenuButton> {
       child: SizedBox(
         height: AppSizes.minTouch,
         child: Center(
+          // As wide as the key, not as the screen.
+          widthFactor: 1,
           child: EdgePressable(
             onTap: () => _menuKey.currentState?.showButtonMenu(),
             face: colors.card,

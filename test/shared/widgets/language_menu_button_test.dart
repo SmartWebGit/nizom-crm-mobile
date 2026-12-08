@@ -69,12 +69,14 @@ void main() {
       expect(find.byType(PopupMenuItem<String>), findsNothing);
     });
 
-    testWidgets('is a small pill, not a panel', (tester) async {
+    testWidgets('is a small key with a 44 tap area, not a panel', (
+      tester,
+    ) async {
       await _pumpButton(tester);
 
       final size = tester.getSize(find.byType(LanguageMenuButton));
 
-      expect(size.height, AppSizes.buttonSmall);
+      expect(size.height, AppSizes.minTouch);
       expect(size.width, lessThan(140));
     });
 
