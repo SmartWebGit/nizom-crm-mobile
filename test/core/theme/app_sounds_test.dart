@@ -15,6 +15,7 @@ void main() {
 
   test('around passes the route result through, and its error too', () async {
     expect(await AppSounds.around(Future.value(42)), 42);
+    expect(await AppSounds.around(Future<bool?>.value()), isNull);
     await expectLater(
       AppSounds.around(Future<int>.error(StateError('popped'))),
       throwsStateError,

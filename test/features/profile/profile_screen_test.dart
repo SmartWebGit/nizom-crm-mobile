@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
@@ -618,6 +619,8 @@ Future<void> _logout(WidgetTester tester) async {
 void main() {
   // The test font is much wider and says nothing about what fits.
   setUpAll(loadAppFonts);
+  // The Sounds setting writes AppSounds.enabled, a static: leave it as other tests expect.
+  tearDown(() => AppSounds.enabled = false);
 
   group('layout, header and themes', () {
     testWidgets(

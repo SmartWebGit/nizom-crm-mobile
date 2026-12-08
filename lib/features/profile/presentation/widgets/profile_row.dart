@@ -35,36 +35,43 @@ class ProfileRow extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
 
-    return AppTile(
-      title: title,
-      subtitle: subtitle,
-      // Two lines: Tajik titles are long and must not be cut.
-      titleMaxLines: 2,
-      leading: ProfileIconTile(icon: icon),
-      onTap: locked
-          ? () =>
-                ScaffoldMessenger.of(context)
-                    .showWarning(context.l10n.subscriptionReadOnlyBanner)
-          : onTap,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (value != null) ...[
-            Text(
-              value!,
-              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-            ),
-            const SizedBox(width: AppSpacing.s1),
+    // A toggle row reads as a switch, on or off (null for the other rows: no such flag).
+    return Semantics(
+      toggled: toggle,
+      child: AppTile(
+        title: title,
+        subtitle: subtitle,
+        // Two lines: Tajik titles are long and must not be cut.
+        titleMaxLines: 2,
+        leading: ProfileIconTile(icon: icon),
+        onTap: locked
+            ? () =>
+                  ScaffoldMessenger.of(context)
+                      .showWarning(context.l10n.subscriptionReadOnlyBanner)
+            : onTap,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value != null) ...[
+              Text(
+                value!,
+                style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              ),
+              const SizedBox(width: AppSpacing.s1),
+            ],
+            if (toggle case final on?)
+              // The row is the control for a screen reader (toggled below), not the switch too.
+              ExcludeSemantics(
+                child: Switch(value: on, onChanged: (_) => onTap()),
+              )
+            else
+              Icon(
+                locked ? LucideIcons.lock : LucideIcons.chevronRight,
+                size: locked ? 20 : 22,
+                color: muted,
+              ),
           ],
-          if (toggle case final on?)
-            Switch(value: on, onChanged: (_) => onTap())
-          else
-            Icon(
-              locked ? LucideIcons.lock : LucideIcons.chevronRight,
-              size: locked ? 20 : 22,
-              color: muted,
-            ),
-        ],
+        ),
       ),
     );
   }
