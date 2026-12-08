@@ -34,7 +34,9 @@ abstract final class AppToast {
         AppSounds.error();
       case AppTone.warning:
         AppSounds.warning();
-      case AppTone.info || AppTone.neutral:
+      case AppTone.info:
+        AppSounds.info();
+      case AppTone.neutral:
         break;
     }
     final host = _host;

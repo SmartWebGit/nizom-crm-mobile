@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
@@ -76,7 +77,10 @@ class AppCalendarDayCell extends StatelessWidget {
           );
 
     return EdgePressable(
-      onTap: onTap,
+      onTap: () {
+        AppSounds.select();
+        onTap();
+      },
       face: face,
       edge: edge,
       border: border,

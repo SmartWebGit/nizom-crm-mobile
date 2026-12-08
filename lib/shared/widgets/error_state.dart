@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/state_icon_tile.dart';
@@ -19,6 +20,12 @@ class ErrorState extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
   final String? title;
+
+  /// The retry sound, then [onRetry].
+  void _retry() {
+    AppSounds.retry();
+    onRetry?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +63,7 @@ class ErrorState extends StatelessWidget {
                 label: context.l10n.retry,
                 size: AppButtonSize.medium,
                 expanded: false,
-                onPressed: onRetry,
+                onPressed: _retry,
               ),
             ],
           ],

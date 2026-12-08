@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
@@ -87,6 +88,7 @@ class _GradeStepperState extends State<GradeStepper> {
     _focus.unfocus();
     final next = ((widget.value ?? 0) + delta).clamp(0, widget.max).toDouble();
     _text.text = formatScoreField(next);
+    AppSounds.step();
     widget.onChanged(next);
   }
 

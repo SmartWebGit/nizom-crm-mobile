@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
@@ -42,7 +43,12 @@ class AppStepper extends StatelessWidget {
     }) {
       final enabled = change != null && next >= min && next <= max;
       return EdgePressable(
-        onTap: enabled ? () => change(next) : null,
+        onTap: enabled
+            ? () {
+                AppSounds.step();
+                change(next);
+              }
+            : null,
         face: enabled ? face : colors.secondaryFill,
         edge: enabled ? edge : colors.secondaryEdge,
         borderRadius: AppRadius.keyBorder,

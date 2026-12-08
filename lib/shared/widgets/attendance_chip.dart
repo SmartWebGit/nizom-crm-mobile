@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
@@ -94,17 +95,24 @@ class AttendanceChip extends StatelessWidget {
       ),
     );
 
+    final tap = onTap;
+    final mark = tap == null
+        ? null
+        : () {
+            AppSounds.check();
+            tap();
+          };
     return Semantics(
-      button: onTap != null,
+      button: mark != null,
       label: text,
       excludeSemantics: true,
-      onTap: onTap,
+      onTap: mark,
       child: Material(
         color: background,
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: mark,
           child: current == null
               ? DashedBorder(
                   color: colors.inputBorder,

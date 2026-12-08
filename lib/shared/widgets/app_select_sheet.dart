@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
@@ -52,8 +53,10 @@ class AppSelectSheet<T> extends StatelessWidget {
                     trailing: value == null
                         ? const Icon(LucideIcons.check)
                         : null,
-                    onTap: () =>
-                        Navigator.of(context).pop(SheetChoice<T>(null)),
+                    onTap: () {
+                      AppSounds.select();
+                      Navigator.of(context).pop(SheetChoice<T>(null));
+                    },
                   );
                 }
                 final option = options[hasClear ? index - 1 : index];
@@ -62,8 +65,10 @@ class AppSelectSheet<T> extends StatelessWidget {
                   title: Text(option.label),
                   selected: isSelected,
                   trailing: isSelected ? const Icon(LucideIcons.check) : null,
-                  onTap: () =>
-                      Navigator.of(context).pop(SheetChoice<T>(option.value)),
+                  onTap: () {
+                    AppSounds.select();
+                    Navigator.of(context).pop(SheetChoice<T>(option.value));
+                  },
                 );
               },
             ),
