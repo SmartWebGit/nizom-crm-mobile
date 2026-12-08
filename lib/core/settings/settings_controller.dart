@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,10 +27,10 @@ final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
   ThemeModeController.new,
 );
 
-/// The "Sounds" switch of the profile: on by default. Watched by the app, so [AppSounds] knows it
-/// from the first frame.
-final soundsEnabledProvider = NotifierProvider<SoundsController, bool>(
-  SoundsController.new,
+/// The "Sounds" setting of the profile: [SoundLevel.all] by default. Watched by the app, so
+/// [AppSounds] knows it from the first frame.
+final soundsLevelProvider = NotifierProvider<SoundsLevelController, SoundLevel>(
+  SoundsLevelController.new,
 );
 
 /// App language, saved on the device. Not sensitive, so SharedPreferences (tokens never go there).
@@ -83,19 +84,20 @@ class ThemeModeController extends Notifier<ThemeMode> {
   }
 }
 
-class SoundsController extends Notifier<bool> {
-  static const _key = 'sounds_enabled';
+class SoundsLevelController extends Notifier<SoundLevel> {
+  static const _key = 'sounds_level';
 
   @override
-  bool build() {
-    final enabled = ref.read(sharedPreferencesProvider).getBool(_key) ?? true;
-    AppSounds.enabled = enabled;
-    return enabled;
+  SoundLevel build() {
+    final name = ref.read(sharedPreferencesProvider).getString(_key);
+    final level = SoundLevel.values.asNameMap()[name] ?? SoundLevel.all;
+    AppSounds.level = level;
+    return level;
   }
 
-  Future<void> setEnabled({required bool enabled}) async {
-    state = enabled;
-    AppSounds.enabled = enabled;
-    await ref.read(sharedPreferencesProvider).setBool(_key, enabled);
+  Future<void> setLevel(SoundLevel level) async {
+    state = level;
+    AppSounds.level = level;
+    await ref.read(sharedPreferencesProvider).setString(_key, level.name);
   }
 }

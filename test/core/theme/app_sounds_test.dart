@@ -1,24 +1,77 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 
 void main() {
-  tearDown(() => AppSounds.enabled = false);
+  late List<String> played;
 
-  test('before init every sound is skipped, even when sounds are on', () {
-    AppSounds.enabled = true;
-    expect(AppSounds.success, returnsNormally);
-    expect(AppSounds.error, returnsNormally);
-    expect(AppSounds.warning, returnsNormally);
-    expect(AppSounds.open, returnsNormally);
-    expect(AppSounds.close, returnsNormally);
+  setUp(() => played = AppSounds.debugPlayed = []);
+  tearDown(() {
+    AppSounds.debugPlayed = null;
+    AppSounds.level = SoundLevel.off;
   });
 
-  test('around passes the route result through, and its error too', () async {
-    expect(await AppSounds.around(Future.value(42)), 42);
-    expect(await AppSounds.around(Future<bool?>.value()), isNull);
-    await expectLater(
-      AppSounds.around(Future<int>.error(StateError('popped'))),
-      throwsStateError,
-    );
+  void playEach() {
+    AppSounds.success();
+    AppSounds.select();
+    AppSounds.check();
+    AppSounds.disconnect();
+  }
+
+  test('all: every cue plays, the stepper as progress-step', () {
+    AppSounds.level = SoundLevel.all;
+    playEach();
+    AppSounds.step();
+    expect(played, [
+      'success',
+      'select',
+      'check',
+      'disconnect',
+      'progress-step',
+    ]);
+  });
+
+  test('important: only the result, the network, signing in and out', () {
+    AppSounds.level = SoundLevel.important;
+    playEach();
+    AppSounds.unlock();
+    AppSounds.open();
+    expect(played, ['success', 'disconnect', 'unlock']);
+  });
+
+  test('off: silence', () {
+    AppSounds.level = SoundLevel.off;
+    playEach();
+    expect(played, isEmpty);
+  });
+
+  test('without init the real player is skipped, nothing throws', () {
+    AppSounds.debugPlayed = null;
+    AppSounds.level = SoundLevel.all;
+    expect(AppSounds.success, returnsNormally);
+    expect(AppSounds.select, returnsNormally);
+  });
+
+  group('around a route', () {
+    setUp(() => AppSounds.level = SoundLevel.all);
+
+    test('dismissed (null or false): open, then close', () async {
+      expect(await AppSounds.around(Future<bool?>.value()), isNull);
+      expect(await AppSounds.around(Future.value(false)), isFalse);
+      expect(played, ['open', 'close', 'open', 'close']);
+    });
+
+    test('answered: open only, the answer passes through', () async {
+      expect(await AppSounds.around(Future.value(42)), 42);
+      expect(played, ['open']);
+    });
+
+    test('failed: close, and the error passes through', () async {
+      await expectLater(
+        AppSounds.around(Future<int>.error(StateError('popped'))),
+        throwsStateError,
+      );
+      expect(played, ['open', 'close']);
+    });
   });
 }

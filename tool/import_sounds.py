@@ -25,7 +25,25 @@ PACK_URL = f"https://registry.npmjs.org/uisfx/-/uisfx-{PACK_VERSION}.tgz"
 FEEL = "zen"
 
 # The cues the app plays (the names of UI SFX). Adding one: a name here and a method in AppSounds.
-CUES = ("success", "error", "warning", "open", "close")
+CUES = (
+    # Important: the result of an action, the network, signing in and out.
+    "success",
+    "error",
+    "warning",
+    "info",
+    "connect",
+    "disconnect",
+    "unlock",
+    "lock",
+    # The rest: windows, choices, attendance, steps, retry.
+    "open",
+    "close",
+    "select",
+    "swipe",
+    "check",
+    "progress-step",
+    "retry",
+)
 
 
 def download_pack() -> tarfile.TarFile:

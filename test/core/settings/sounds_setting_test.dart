@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,29 +18,32 @@ Future<(ProviderContainer, SharedPreferences)> _container(
 }
 
 void main() {
-  tearDown(() => AppSounds.enabled = false);
+  tearDown(() => AppSounds.level = SoundLevel.off);
 
-  test('sounds are on by default and AppSounds knows it', () async {
+  test('all sounds by default, and AppSounds knows it', () async {
     final (container, _) = await _container({});
-    expect(container.read(soundsEnabledProvider), isTrue);
-    expect(AppSounds.enabled, isTrue);
+    expect(container.read(soundsLevelProvider), SoundLevel.all);
+    expect(AppSounds.level, SoundLevel.all);
   });
 
-  test('a saved "off" stays off', () async {
-    final (container, _) = await _container({'sounds_enabled': false});
-    expect(container.read(soundsEnabledProvider), isFalse);
-    expect(AppSounds.enabled, isFalse);
-  });
+  test(
+    'a saved level is read back; an unknown one falls back to all',
+    () async {
+      final (saved, _) = await _container({'sounds_level': 'important'});
+      expect(saved.read(soundsLevelProvider), SoundLevel.important);
 
-  test('setEnabled saves the choice and tells AppSounds', () async {
+      final (unknown, _) = await _container({'sounds_level': 'loud'});
+      expect(unknown.read(soundsLevelProvider), SoundLevel.all);
+    },
+  );
+
+  test('setLevel saves the choice and tells AppSounds', () async {
     final (container, prefs) = await _container({});
 
-    await container
-        .read(soundsEnabledProvider.notifier)
-        .setEnabled(enabled: false);
+    await container.read(soundsLevelProvider.notifier).setLevel(SoundLevel.off);
 
-    expect(container.read(soundsEnabledProvider), isFalse);
-    expect(AppSounds.enabled, isFalse);
-    expect(prefs.getBool('sounds_enabled'), isFalse);
+    expect(container.read(soundsLevelProvider), SoundLevel.off);
+    expect(AppSounds.level, SoundLevel.off);
+    expect(prefs.getString('sounds_level'), 'off');
   });
 }
