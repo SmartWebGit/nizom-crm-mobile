@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -619,8 +620,8 @@ Future<void> _logout(WidgetTester tester) async {
 void main() {
   // The test font is much wider and says nothing about what fits.
   setUpAll(loadAppFonts);
-  // The Sounds setting writes AppSounds.enabled, a static: leave it as other tests expect.
-  tearDown(() => AppSounds.enabled = false);
+  // The Sounds setting writes AppSounds.level, a static: leave it as other tests expect.
+  tearDown(() => AppSounds.level = SoundLevel.off);
 
   group('layout, header and themes', () {
     testWidgets(
@@ -813,24 +814,29 @@ void main() {
   });
 
   group('language, theme, email, password, logout', () {
-    testWidgets('the Sounds switch is on by default and a tap saves it off', (
+    testWidgets('Sounds: all by default, the sheet saves "important only"', (
       tester,
     ) async {
       final (auth: _, repo: _, :container) = await _pumpProfile(tester);
-      Switch soundsSwitch() => tester.widget<Switch>(
-        find.descendant(
-          of: find.widgetWithText(ProfileRow, _l10n.sounds),
-          matching: find.byType(Switch),
-        ),
+      final row = find.widgetWithText(ProfileRow, _l10n.sounds);
+      expect(
+        find.descendant(of: row, matching: find.text(_l10n.soundsAll)),
+        findsOneWidget,
       );
 
-      expect(soundsSwitch().value, isTrue);
       await _tapRow(tester, _l10n.sounds);
+      expect(find.text(_l10n.soundsSubtitle), findsOneWidget);
+      expect(find.text(_l10n.soundsImportantHint), findsOneWidget);
+      await tester.tap(find.text(_l10n.soundsImportant));
+      await tester.pumpAndSettle();
 
-      expect(soundsSwitch().value, isFalse);
-      expect(container.read(soundsEnabledProvider), isFalse);
+      expect(container.read(soundsLevelProvider), SoundLevel.important);
+      expect(
+        find.descendant(of: row, matching: find.text(_l10n.soundsImportant)),
+        findsOneWidget,
+      );
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool('sounds_enabled'), isFalse);
+      expect(prefs.getString('sounds_level'), 'important');
     });
 
     testWidgets('sign out on all devices asks first, then ends the session', (
