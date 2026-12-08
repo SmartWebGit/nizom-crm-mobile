@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
 /// The four vibrations of the app, as in the team guide (`nizom-docs/mobile/flutter/motion.dart`,
-/// `NzHaptics`; DESIGN.md, "Движение и вибро"). Shared widgets call them; screens use the widgets
+/// `NzHaptics`; DESIGN.md, "Движение, вибро и звук"). Shared widgets call them; screens use the widgets
 /// (a button already gives its feedback) or, for a result, the toast helpers.
 abstract final class AppHaptics {
   /// A short tick: choosing a status, a tab, a chip, a key, a stepper, "pulled far enough".
