@@ -31,7 +31,7 @@
             android:pathData="M321,322h24v152h-24z" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M334,458A17,17 0 1,1 333.9,458Z" />
+            android:pathData="M334,458a17,17 0 1,0 0,34a17,17 0 1,0 0,-34Z" />
         <path
             android:fillColor="#FFFFFFFF"
             android:pathData="M318,490H350Q356,540 366,582Q368,603 332,603Q296,603 298,582Q309,540 318,490Z" />

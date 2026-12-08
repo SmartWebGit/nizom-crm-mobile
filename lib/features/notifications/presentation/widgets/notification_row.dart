@@ -126,7 +126,6 @@ ToneColors _squareColors(
 }
 
 /// The tile of a notification: by its kind where the kind says more, else by its section.
-
 (IconData, AppTone) _look(AppNotification notification) {
   return switch (notification.type) {
     NotificationTypes.transferredIn ||
