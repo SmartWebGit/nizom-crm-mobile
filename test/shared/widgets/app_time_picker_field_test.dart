@@ -92,6 +92,36 @@ void main() {
     expect(picked, const TimeOfDay(hour: 15, minute: 30));
   });
 
+  testWidgets('the wheels go round: 00 -> 23 hours, 00 -> 59 minutes', (
+    tester,
+  ) async {
+    TimeOfDay? picked;
+    await tester.pumpWidget(
+      testApp(
+        AppTimePickerField(
+          label: 'Начало',
+          value: const TimeOfDay(hour: 0, minute: 0),
+          onChanged: (time) => picked = time,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('00:00'));
+    await tester.pumpAndSettle();
+    // One row down on each wheel: back past zero.
+    for (final wheel in find.byType(AppTimeWheelColumn).evaluate().toList()) {
+      await tester.drag(
+        find.byWidget(wheel.widget),
+        const Offset(0, AppSizes.field),
+      );
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+
+    expect(picked, const TimeOfDay(hour: 23, minute: 59));
+  });
+
   testWidgets('closing the sheet without "Done" keeps the old time', (
     tester,
   ) async {

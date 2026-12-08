@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
@@ -228,6 +229,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ClusterGroupScreen), findsOneWidget);
     expect(_selected(tester), _clusters);
+  });
+
+  testWidgets('a signed-in person never sees the language choice', (
+    tester,
+  ) async {
+    // No language was ever saved on this phone (empty prefs), yet the app opens on "Today".
+    final container = await _pumpApp(tester);
+    expect(find.byType(LanguageChoiceScreen), findsNothing);
+
+    container.read(routerProvider).go(AppRoutes.language);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LanguageChoiceScreen), findsNothing);
+    expect(_selected(tester), isNotNull);
   });
 
   testWidgets('a tap on the active section goes back to its start', (

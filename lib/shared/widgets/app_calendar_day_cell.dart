@@ -28,8 +28,8 @@ class AppCalendarDayCell extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  /// The face of the key (its 2 px edge comes on top of it).
-  static const double keyHeight = AppSizes.iconButtonMedium;
+  /// The face of the key: with its 2 px edge the key is 44, the smallest tap area.
+  static const double keyHeight = AppSizes.minTouch - AppSizes.edgeTile;
 
   @override
   Widget build(BuildContext context) {
