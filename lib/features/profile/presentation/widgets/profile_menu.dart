@@ -73,6 +73,7 @@ class ProfileMenu extends ConsumerWidget {
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final profile = user;
+    final sounds = ref.watch(soundsEnabledProvider);
 
     final work = [
       if (role == Role.mentor)
@@ -136,6 +137,14 @@ class ProfileMenu extends ConsumerWidget {
               title: l10n.theme,
               value: ref.watch(themeModeProvider).label(l10n),
               onTap: () => ThemeModeSheet.show(context),
+            ),
+            ProfileRow(
+              icon: sounds ? LucideIcons.volume2 : LucideIcons.volumeOff,
+              title: l10n.sounds,
+              toggle: sounds,
+              onTap: () => ref
+                  .read(soundsEnabledProvider.notifier)
+                  .setEnabled(enabled: !sounds),
             ),
             ProfileRow(
               icon: LucideIcons.headset,

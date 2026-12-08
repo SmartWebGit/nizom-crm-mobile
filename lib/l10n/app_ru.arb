@@ -130,6 +130,10 @@
 	"settings": "Настройки",
 	"language": "Язык",
 	"theme": "Тема",
+	"sounds": "Звуки",
+	"@sounds": {
+		"description": "New string, not on the web. Tajik needs review."
+	},
 	"noData": "Нет данных",
 	"comingSoon": "Скоро",
 	"navStudents": "Студенты",

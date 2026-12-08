@@ -621,7 +621,7 @@ void main() {
 
   group('layout, header and themes', () {
     testWidgets(
-      'one screen: the card, the rows in groups and Sign out; no switches, no phone in the card',
+      'one screen: the card, the rows in groups and Sign out; no phone in the card',
       (tester) async {
         await _pumpProfile(tester);
 
@@ -638,7 +638,7 @@ void main() {
         expect(find.text('alisher@nizom.tj'), findsOneWidget);
         expect(find.text('Русский'), findsOneWidget);
         expect(find.text(_l10n.themeSystem), findsOneWidget);
-        expect(find.byType(ProfileRow), findsNWidgets(6));
+        expect(find.byType(ProfileRow), findsNWidgets(7));
         expect(find.byType(LanguageFlag), findsNothing);
         expect(find.text(_l10n.logout), findsOneWidget);
         expect(find.textContaining('1.0.0'), findsOneWidget);
@@ -810,6 +810,26 @@ void main() {
   });
 
   group('language, theme, email, password, logout', () {
+    testWidgets('the Sounds switch is on by default and a tap saves it off', (
+      tester,
+    ) async {
+      final (auth: _, repo: _, :container) = await _pumpProfile(tester);
+      Switch soundsSwitch() => tester.widget<Switch>(
+        find.descendant(
+          of: find.widgetWithText(ProfileRow, _l10n.sounds),
+          matching: find.byType(Switch),
+        ),
+      );
+
+      expect(soundsSwitch().value, isTrue);
+      await _tapRow(tester, _l10n.sounds);
+
+      expect(soundsSwitch().value, isFalse);
+      expect(container.read(soundsEnabledProvider), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('sounds_enabled'), isFalse);
+    });
+
     testWidgets('sign out on all devices asks first, then ends the session', (
       tester,
     ) async {

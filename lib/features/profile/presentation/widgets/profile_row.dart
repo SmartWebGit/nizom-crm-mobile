@@ -8,7 +8,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
 /// One row of the profile: an icon tile, the title, a long value under it ([subtitle]) or a short
 /// one before the chevron ([value]). [locked]: the subscription is paused, a lock stands instead of
-/// the chevron and a tap says why.
+/// the chevron and a tap says why. [toggle]: an on/off setting, a switch stands instead of the
+/// chevron and a tap on the row flips it too.
 class ProfileRow extends StatelessWidget {
   const ProfileRow({
     super.key,
@@ -18,6 +19,7 @@ class ProfileRow extends StatelessWidget {
     this.subtitle,
     this.value,
     this.locked = false,
+    this.toggle,
   });
 
   final IconData icon;
@@ -26,6 +28,7 @@ class ProfileRow extends StatelessWidget {
   final String? subtitle;
   final String? value;
   final bool locked;
+  final bool? toggle;
 
   @override
   Widget build(BuildContext context) {
@@ -53,11 +56,14 @@ class ProfileRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.s1),
           ],
-          Icon(
-            locked ? LucideIcons.lock : LucideIcons.chevronRight,
-            size: locked ? 20 : 22,
-            color: muted,
-          ),
+          if (toggle case final on?)
+            Switch(value: on, onChanged: (_) => onTap())
+          else
+            Icon(
+              locked ? LucideIcons.lock : LucideIcons.chevronRight,
+              size: locked ? 20 : 22,
+              color: muted,
+            ),
         ],
       ),
     );
