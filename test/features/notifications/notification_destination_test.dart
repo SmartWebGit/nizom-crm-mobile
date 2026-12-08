@@ -53,14 +53,28 @@ void main() {
     );
     expect(
       notificationLocation(
-        _notice('PayrollBonusAdded', {
+        _notice(NotificationTypes.payrollPaid, {
           'entityType': 'PayrollRecord',
           'entityId': 55,
-          'extra': {'adjustmentId': '9'},
         }),
       ),
       '/my-salary/55',
     );
+  });
+
+  test('a bonus, fine or advance opens the salary list: no payslip yet', () {
+    for (final type in [
+      'PayrollBonusAdded',
+      'PayrollFineAdded',
+      'PayrollAdvanceIssued',
+    ]) {
+      final notice = _notice(type, {
+        'entityType': 'PayrollRecord',
+        'entityId': 55,
+        'extra': {'adjustmentId': '9'},
+      });
+      expect(notificationLocation(notice), '/my-salary', reason: type);
+    }
   });
 
   test('a transfer between cluster cohorts opens the target cohort', () {

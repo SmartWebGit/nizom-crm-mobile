@@ -14,7 +14,7 @@ String? notificationLocation(AppNotification notification) {
     'Group' => _group(id),
     'ClusterGroup' => id == null ? null : AppRoutes.clusterGroup(id),
     'Student' => _transferTarget(notification.type, link),
-    'PayrollRecord' => id == null ? null : '${AppRoutes.mySalary}/$id',
+    'PayrollRecord' => _payroll(notification.type, id),
     _ => null,
   };
 }
@@ -26,6 +26,16 @@ String? _transferTarget(String type, NotificationLink link) {
   final cluster = link.extraId('targetClusterGroupId');
   if (cluster != null) return AppRoutes.clusterGroup(cluster);
   return _group(link.extraId('targetGroupId'));
+}
+
+/// The server gives a payslip only for an approved or paid record. A bonus, fine or advance
+/// usually lands on a month still being calculated, so those open the salary list instead.
+String? _payroll(String type, int? id) {
+  final payslip =
+      type == NotificationTypes.payrollApproved ||
+      type == NotificationTypes.payrollPaid;
+  if (payslip && id != null) return '${AppRoutes.mySalary}/$id';
+  return AppRoutes.mySalary;
 }
 
 String? _group(int? id) => id == null ? null : '${AppRoutes.groups}/$id';

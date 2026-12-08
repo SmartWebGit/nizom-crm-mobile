@@ -197,4 +197,29 @@ void main() {
       expect(find.text(l10n.payslipDownloadPdf), findsOneWidget);
     },
   );
+
+  testWidgets('a payslip that failed to load still has "back"', (tester) async {
+    final l10n = AppLocalizationsRu();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          mentorPayslipProvider(1).overrideWith(
+            (ref) async =>
+                throw const ApiException(kind: ApiErrorKind.notFound),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('ru'),
+          localizationsDelegates: AppLocales.delegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const PayslipScreen(recordId: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.retry), findsOneWidget);
+    expect(find.byTooltip(l10n.actionBack), findsOneWidget);
+  });
 }

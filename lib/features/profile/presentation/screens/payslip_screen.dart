@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/payslip
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/payslip_body.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
@@ -50,6 +51,15 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
     }
   }
 
+  Widget _back(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: AppIconButton(
+      icon: LucideIcons.chevronLeft,
+      tooltip: context.l10n.actionBack,
+      onPressed: () => Navigator.of(context).maybePop(),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -63,12 +73,24 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
           skipLoadingOnRefresh: true,
           loading: () => ListView(
             padding: context.screenPadding,
-            children: const [SkeletonTileList(itemCount: 5, avatar: false)],
+            children: [
+              _back(context),
+              const SizedBox(height: AppSpacing.s3),
+              const SkeletonTileList(itemCount: 5, avatar: false),
+            ],
           ),
-          error: (error, _) => ErrorState(
-            message: errorMessage(l10n, error),
-            onRetry: () =>
-                ref.invalidate(mentorPayslipProvider(widget.recordId)),
+          // The header with "back" lives in the loaded body, so the other states need their own.
+          error: (error, _) => Column(
+            children: [
+              Padding(padding: context.screenPadding, child: _back(context)),
+              Expanded(
+                child: ErrorState(
+                  message: errorMessage(l10n, error),
+                  onRetry: () =>
+                      ref.invalidate(mentorPayslipProvider(widget.recordId)),
+                ),
+              ),
+            ],
           ),
           data: (data) => RefreshIndicator(
             onRefresh: () =>
