@@ -88,7 +88,8 @@ class _GradeStepperState extends State<GradeStepper> {
     _focus.unfocus();
     final next = ((widget.value ?? 0) + delta).clamp(0, widget.max).toDouble();
     _text.text = formatScoreField(next);
-    AppSounds.step();
+    // At 0 or the maximum the value stays: no step to hear.
+    if (next != (widget.value ?? 0)) AppSounds.step();
     widget.onChanged(next);
   }
 

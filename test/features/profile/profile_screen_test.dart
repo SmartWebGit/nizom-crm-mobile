@@ -621,7 +621,10 @@ void main() {
   // The test font is much wider and says nothing about what fits.
   setUpAll(loadAppFonts);
   // The Sounds setting writes AppSounds.level, a static: leave it as other tests expect.
-  tearDown(() => AppSounds.level = SoundLevel.off);
+  tearDown(() {
+    AppSounds.level = SoundLevel.off;
+    AppSounds.debugPlayed = null;
+  });
 
   group('layout, header and themes', () {
     testWidgets(
@@ -824,6 +827,7 @@ void main() {
         findsOneWidget,
       );
 
+      final played = AppSounds.debugPlayed = [];
       await _tapRow(tester, _l10n.sounds);
       expect(find.text(_l10n.soundsSubtitle), findsOneWidget);
       expect(find.text(_l10n.soundsImportantHint), findsOneWidget);
@@ -831,6 +835,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(soundsLevelProvider), SoundLevel.important);
+      // A choice is not a dismissal: the sheet opens with a sound and closes silently.
+      expect(played, ['open']);
       expect(
         find.descendant(of: row, matching: find.text(_l10n.soundsImportant)),
         findsOneWidget,

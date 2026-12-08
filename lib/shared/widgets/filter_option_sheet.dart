@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
@@ -29,7 +30,10 @@ class FilterOptionSheet<T> extends StatelessWidget {
         trailing: selected
             ? Icon(LucideIcons.check, color: scheme.primary)
             : null,
-        onTap: () => Navigator.of(context).pop(SheetChoice<T>(optionValue)),
+        onTap: () {
+          AppSounds.select();
+          Navigator.of(context).pop(SheetChoice<T>(optionValue));
+        },
       );
     }
 

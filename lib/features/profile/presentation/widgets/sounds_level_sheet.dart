@@ -13,7 +13,7 @@ class SoundsLevelSheet extends ConsumerWidget {
   const SoundsLevelSheet({super.key});
 
   static Future<void> show(BuildContext context) =>
-      showAppSheet<void>(context, builder: (_) => const SoundsLevelSheet());
+      showAppSheet<bool>(context, builder: (_) => const SoundsLevelSheet());
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -12,7 +12,7 @@ class LanguageSheet extends ConsumerWidget {
   const LanguageSheet({super.key});
 
   static Future<void> show(BuildContext context) =>
-      showAppSheet<void>(context, builder: (_) => const LanguageSheet());
+      showAppSheet<bool>(context, builder: (_) => const LanguageSheet());
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

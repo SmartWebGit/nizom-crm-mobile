@@ -28,7 +28,7 @@ class ThemeModeSheet extends ConsumerWidget {
   const ThemeModeSheet({super.key});
 
   static Future<void> show(BuildContext context) =>
-      showAppSheet<void>(context, builder: (_) => const ThemeModeSheet());
+      showAppSheet<bool>(context, builder: (_) => const ThemeModeSheet());
 
   static const _order = [ThemeMode.light, ThemeMode.dark, ThemeMode.system];
 
