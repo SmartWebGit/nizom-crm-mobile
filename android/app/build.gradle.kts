@@ -9,7 +9,9 @@ plugins {
 
 android {
     namespace = "tj.nizom.nizom_crm_mobile"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 need API 37 to compile against;
+    // targetSdk (runtime behaviour) stays on the Flutter default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
