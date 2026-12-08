@@ -14,7 +14,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
-import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -163,7 +163,7 @@ void main() {
     ) async {
       await _pumpLogin(tester);
 
-      expect(find.byType(LanguageMenuButton), findsNothing);
+      expect(find.byType(LanguageFlag), findsNothing);
       expect(find.text('RU'), findsNothing);
     });
 
