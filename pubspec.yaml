@@ -43,6 +43,8 @@ dependencies:
   firebase_messaging: ^17.1.0
   flutter_local_notifications: ^23.0.4
   package_info_plus: ^9.0.1
+  # Interface sounds (lib/core/theme/app_sounds.dart, assets/sounds/, DESIGN.md "Движение, вибро и звук").
+  audioplayers: ^6.8.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -62,6 +64,8 @@ flutter:
   assets:
     - assets/brand/
     - assets/flags/
+    # Interface sounds: UI SFX, feel "Zen" (CC0, LICENSE-uisfx.txt), imported by tool/import_sounds.py.
+    - assets/sounds/
 
   # Manrope: the app font, as in the team guide (variable, weights 200-800). It has no Tajik letters,
   # so Onest stays as the fallback for them. SIL Open Font License
