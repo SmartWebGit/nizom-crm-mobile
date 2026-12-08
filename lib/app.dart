@@ -14,6 +14,8 @@ class NizomApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Push lives as long as the app: registration, channels, taps (it never changes the value).
     ref.watch(pushControllerProvider);
+    // Builds the "Sounds" setting, which tells AppSounds whether to play.
+    ref.watch(soundsEnabledProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
