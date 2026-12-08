@@ -48,6 +48,8 @@ FEATURE_RULES = [
      'raw popup menu in a feature: use showAppMenu (DESIGN.md, "Компоненты")'),
     ('raw-haptics', re.compile(r'\bHapticFeedback\.'),
      'raw HapticFeedback in a feature: use AppHaptics (usually already inside the shared widget)'),
+    ('raw-sound', re.compile(r'\bAppSounds\.|\bAudio(?:Player|Pool)\b'),
+     'sound in a feature: only shared widgets play sounds (a toast, a sheet, a menu, a window; DESIGN.md)'),
     ('raw-shadow', re.compile(r'\bBoxShadow\('),
      'hand-drawn shadow or edge in a feature: use AppButton, AppTile or EdgePressable'),
 ]

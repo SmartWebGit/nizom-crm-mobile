@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/anchored_popup_route.dart';
 
@@ -37,16 +38,18 @@ Future<T?> showAppMenu<T>(
     box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlayBox),
   );
   AppHaptics.press();
-  return navigator.push<T>(
-    AnchoredPopupRoute<T>(
-      anchor: anchor,
-      reduced: AppMotion.reduced(anchorContext),
-      barrierLabel: MaterialLocalizations.of(anchorContext)
-          .modalBarrierDismissLabel,
-      inset: 0,
-      alignEnd: true,
-      width: 240,
-      builder: (context) => _MenuPlate<T>(items: items),
+  return AppSounds.around(
+    navigator.push<T>(
+      AnchoredPopupRoute<T>(
+        anchor: anchor,
+        reduced: AppMotion.reduced(anchorContext),
+        barrierLabel: MaterialLocalizations.of(anchorContext)
+            .modalBarrierDismissLabel,
+        inset: 0,
+        alignEnd: true,
+        width: 240,
+        builder: (context) => _MenuPlate<T>(items: items),
+      ),
     ),
   );
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast_content.dart';
 
@@ -27,9 +28,13 @@ abstract final class AppToast {
     switch (kind) {
       case AppTone.success:
         AppHaptics.success();
+        AppSounds.success();
       case AppTone.error:
         AppHaptics.error();
-      case AppTone.warning || AppTone.info || AppTone.neutral:
+        AppSounds.error();
+      case AppTone.warning:
+        AppSounds.warning();
+      case AppTone.info || AppTone.neutral:
         break;
     }
     final host = _host;
