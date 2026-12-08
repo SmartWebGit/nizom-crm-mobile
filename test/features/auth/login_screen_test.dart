@@ -158,53 +158,13 @@ void main() {
       expect(placeholderOpacity.opacity, 0);
     });
 
-    testWidgets('the language switch is one compact button', (tester) async {
-      await _pumpLogin(tester);
-
-      // Only the current language shows; the other two wait in the menu.
-      expect(find.text('RU'), findsOneWidget);
-      expect(find.text('TJ'), findsNothing);
-      expect(find.text('EN'), findsNothing);
-      expect(find.text('Тоҷикӣ'), findsNothing);
-    });
-
-    testWidgets('the menu lists three languages and applies the pick', (
+    testWidgets('has no language switch: the language is picked before', (
       tester,
     ) async {
       await _pumpLogin(tester);
 
-      await tester.tap(find.byType(LanguageMenuButton));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Русский'), findsOneWidget);
-      expect(find.text('Тоҷикӣ'), findsOneWidget);
-      expect(find.text('English'), findsOneWidget);
-
-      await tester.tap(find.text('Тоҷикӣ'));
-      await tester.pumpAndSettle();
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(LoginScreen)),
-      );
-      expect(container.read(localeProvider).languageCode, 'tg');
-      // The menu is closed again and the button shows the new language.
-      expect(find.text('Русский'), findsNothing);
-      expect(find.text('TJ'), findsOneWidget);
-    });
-
-    testWidgets('the language button sits at the top right, above the logo', (
-      tester,
-    ) async {
-      await _pumpLogin(tester);
-
-      final button = tester.getRect(find.byType(LanguageMenuButton));
-      final field = tester.getRect(find.byType(AppTextField).first);
-      final logo = tester.getRect(_logo());
-
-      // On the right edge of the form column, a small pill and not a full-width panel.
-      expect(button.right, closeTo(field.right, 0.01));
-      expect(button.width, lessThan(field.width / 2));
-      expect(button.bottom, lessThanOrEqualTo(logo.top));
+      expect(find.byType(LanguageMenuButton), findsNothing);
+      expect(find.text('RU'), findsNothing);
     });
 
     testWidgets('the logo and the welcome line are centered above the form', (

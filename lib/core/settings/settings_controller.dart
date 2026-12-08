@@ -15,29 +15,50 @@ final localeProvider = NotifierProvider<LocaleController, Locale>(
   LocaleController.new,
 );
 
+/// Whether the person has ever picked the app language on this phone. Until then, without a session,
+/// the router opens the language choice before the login.
+final languageChosenProvider = NotifierProvider<LanguageChosen, bool>(
+  LanguageChosen.new,
+);
+
 final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
   ThemeModeController.new,
 );
 
 /// App language, saved on the device. Not sensitive, so SharedPreferences (tokens never go there).
 class LocaleController extends Notifier<Locale> {
-  static const _key = 'locale';
+  static const key = 'locale';
 
   @override
   Locale build() {
-    final code = ref.read(sharedPreferencesProvider).getString(_key);
+    final code = ref.read(sharedPreferencesProvider).getString(key);
     return AppLocales.supported.firstWhere(
       (locale) => locale.languageCode == code,
       orElse: () => AppLocales.fallback,
     );
   }
 
+  /// Shows the whole app in [locale] without saving it: the language choice redraws itself in the
+  /// language the person is pointing at, before they confirm it.
+  // ignore: use_setters_to_change_properties, it is an action of the controller, not a field.
+  void preview(Locale locale) => state = locale;
+
+  /// Applies [locale] and saves it; from now on the language counts as chosen.
   Future<void> setLocale(Locale locale) async {
     state = locale;
+    ref.read(languageChosenProvider.notifier).markChosen();
     await ref
         .read(sharedPreferencesProvider)
-        .setString(_key, locale.languageCode);
+        .setString(key, locale.languageCode);
   }
+}
+
+class LanguageChosen extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.read(sharedPreferencesProvider).containsKey(LocaleController.key);
+
+  void markChosen() => state = true;
 }
 
 class ThemeModeController extends Notifier<ThemeMode> {

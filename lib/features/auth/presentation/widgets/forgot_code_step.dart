@@ -5,12 +5,12 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_reset_controller.dart';
-import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/otp_code_field.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/resend_code_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
@@ -98,8 +98,12 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.s4),
-                    child: AuthErrorText(
-                      authErrorMessage(l10n, failure.error, failure.scope),
+                    child: AppErrorPlate(
+                      message: authErrorMessage(
+                        l10n,
+                        failure.error,
+                        failure.scope,
+                      ),
                     ),
                   ),
           ),

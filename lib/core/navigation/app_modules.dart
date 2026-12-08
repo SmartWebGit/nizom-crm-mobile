@@ -10,6 +10,9 @@ import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
+
+  /// The language choice before the very first login on this phone.
+  static const language = '/language';
   static const forgotPassword = '/forgot-password';
   static const home = '/';
   static const groups = '/groups';

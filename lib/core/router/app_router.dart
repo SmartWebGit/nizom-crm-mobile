@@ -7,7 +7,9 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
+import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
@@ -27,8 +29,9 @@ import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_scr
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
 
-/// The app's router. It reacts to the auth state: no session -> login, session -> app, and a route
-/// the role may not open -> home. Screens never navigate after login/logout; this does it.
+/// The app's router. It reacts to the auth state: no session -> login (on a phone where the language
+/// was never picked, the language choice first), session -> app, and a route the role may not
+/// open -> home. Screens never navigate after login/logout; this does it.
 /// Screens opened with `parentNavigatorKey: _rootNavigatorKey` cover the whole app, tab bar included.
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -36,6 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
   ref.listen(splashDoneProvider, (_, _) => refresh.value++);
+  ref.listen(languageChosenProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -54,11 +58,16 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final session = auth.value;
       if (session == null) {
+        // The language comes first: everything after it is in that language.
+        if (!ref.read(languageChosenProvider)) {
+          return location == AppRoutes.language ? null : AppRoutes.language;
+        }
         return AppRoutes.anonymous.contains(location) ? null : AppRoutes.login;
       }
 
       if (AppRoutes.anonymous.contains(location) ||
-          location == AppRoutes.splash) {
+          location == AppRoutes.splash ||
+          location == AppRoutes.language) {
         return AppRoutes.home;
       }
       if (!canAccessPath(session.user.role, location)) {
@@ -68,6 +77,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.language,
+        builder: (_, _) => const LanguageChoiceScreen(),
+      ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: AppRoutes.forgotPassword,
