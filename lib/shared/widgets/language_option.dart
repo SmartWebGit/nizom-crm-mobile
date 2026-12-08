@@ -1,9 +1,8 @@
 /// One language of the app as people see it in a language switch: its flag, its short code and
 /// its own name.
 ///
-/// Both switches read this list (`LanguageSheet`, the choice in the profile, and
-/// `LanguageMenuButton`, the compact one on the login screen), so a new language is added in one
-/// place: one more line in [all], plus its ARB file, its entry in `AppLocales.supported` and its
+/// Both language choices read this list (`LanguageSheet` in the profile and
+/// `LanguageChoiceScreen` before the first login), so a new language is added in one place: one more line in [all], plus its ARB file, its entry in `AppLocales.supported` and its
 /// flag in `assets/flags/`.
 ///
 /// Nothing here is translated: a language is always shown the same way, so a person who ended up

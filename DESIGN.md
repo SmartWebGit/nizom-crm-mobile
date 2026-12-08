@@ -205,7 +205,7 @@
 
 Календарь (`AppMonthCalendar`, шторка `AppDatePickerField`): шапка шторки с «×», «‹ Ноябрь 2026 ›» кнопками `outline`, дни — клавиши 40 r11 с ребром 2: обычный `secondaryFill`, сегодня `primarySoft` с синей рамкой, выбранный `primaryFill` с белой цифрой, воскресенье красной цифрой, недоступный — без клавиши, бледной цифрой. Время (`AppTimePickerField`): шапка с «×», два своих барабана «часы : минуты» (по кругу, цифры 22/800) над одной плашкой `primarySoft` с синей рамкой, «Готово» внизу; без iOS-барабана `CupertinoDatePicker`.
 
-Остальные общие виджеты (`AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField`, `AppMonthCalendar`, `PagedListView`, `AsyncValueView`, `AsyncBlock`, `KpiGrid`, `GenderBadge`, `LanguageMenuButton` и др.) остаются и рисуются теми же токенами: поля как `AppTextField`, плашки как `AppTile`, кнопки как `AppButton`.
+Остальные общие виджеты (`AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField`, `AppMonthCalendar`, `PagedListView`, `AsyncValueView`, `AsyncBlock`, `KpiGrid`, `GenderBadge` и др.) остаются и рисуются теми же токенами: поля как `AppTextField`, плашки как `AppTile`, кнопки как `AppButton`.
 
 ### Нижнее меню (`AppNavBar`)
 
