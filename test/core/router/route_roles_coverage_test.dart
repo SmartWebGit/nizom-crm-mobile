@@ -31,6 +31,7 @@ Set<String> _registeredPaths(List<RouteBase> routes, [String parent = '']) {
 const openOnPurpose = <String, String>{
   '/': 'home: the start screen of every role',
   '/splash': 'the start-up screen, before sign-in',
+  '/language': 'before sign-in: the language choice on a new phone',
   '/login': 'anonymous: the redirect sends a signed-in user away',
   '/forgot-password': 'anonymous: password reset',
   '/profile': 'the own profile of every role',

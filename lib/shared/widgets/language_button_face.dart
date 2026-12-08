@@ -16,7 +16,8 @@ class LanguageButtonFace extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return SizedBox(
-      height: AppSizes.buttonSmall,
+      // As tall as the back tile next to it on the forgot-password screen.
+      height: AppSizes.iconButtonMedium,
       child: Padding(
         padding: const EdgeInsetsDirectional.only(
           start: AppSpacing.s3,

@@ -14,13 +14,13 @@ import 'package:nizom_crm_mobile/features/auth/presentation/auth_layout.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_background.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_brand_header.dart';
-import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_error_text.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
-import 'package:nizom_crm_mobile/shared/widgets/language_menu_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -153,77 +153,82 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: LanguageMenuButton(),
-                      ),
                       SizedBox(height: AuthLayout.logoTopGap(screenHeight)),
                       const AuthBrandHeader(),
                       SizedBox(height: AuthLayout.formTopGap(screenHeight)),
-                      AppTextField(
-                        key: _usernameKey,
-                        controller: _username,
-                        label: l10n.authUsername,
-                        hint: l10n.authUsernamePlaceholder,
-                        prefixIcon: LucideIcons.user,
-                        enabled: !_submitting,
-                        hasError: rejected,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.username],
-                        onChanged: (_) => _onFieldChanged(),
-                        validator: AuthValidators.username(l10n),
-                      ),
-                      AuthFieldHint(l10n.authUsernameHint),
-                      const SizedBox(height: AppSpacing.s4),
-                      AppTextField(
-                        key: _passwordKey,
-                        controller: _password,
-                        label: l10n.authPassword,
-                        hint: l10n.authPasswordPlaceholder,
-                        prefixIcon: LucideIcons.lock,
-                        obscure: true,
-                        enabled: !_submitting,
-                        hasError: rejected,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        onChanged: (_) => _onFieldChanged(),
-                        onSubmitted: (_) => _submit(),
-                        validator: AuthValidators.loginPassword(l10n),
-                      ),
-                      AuthFieldHint(l10n.authPasswordHint),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: AppButton(
-                          label: l10n.authForgotPassword,
-                          variant: lockedOut
-                              ? AppButtonVariant.outline
-                              : AppButtonVariant.text,
-                          size: AppButtonSize.small,
-                          expanded: false,
-                          onPressed: _submitting ? null : _openForgotPassword,
-                        ),
-                      ),
-                      AppReveal(
-                        child: error == null
-                            ? null
-                            : Padding(
-                                padding: const EdgeInsets.only(
-                                  top: AppSpacing.s2,
-                                ),
-                                child: AuthErrorText(
-                                  authErrorMessage(
-                                    l10n,
-                                    error,
-                                    AuthErrorScope.login,
-                                  ),
-                                ),
+                      AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppTextField(
+                              key: _usernameKey,
+                              controller: _username,
+                              label: l10n.authUsername,
+                              hint: l10n.authUsernamePlaceholder,
+                              prefixIcon: LucideIcons.user,
+                              enabled: !_submitting,
+                              hasError: rejected,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.username],
+                              onChanged: (_) => _onFieldChanged(),
+                              validator: AuthValidators.username(l10n),
+                            ),
+                            AuthFieldHint(l10n.authUsernameHint),
+                            const SizedBox(height: AppSpacing.s4),
+                            AppTextField(
+                              key: _passwordKey,
+                              controller: _password,
+                              label: l10n.authPassword,
+                              hint: l10n.authPasswordPlaceholder,
+                              prefixIcon: LucideIcons.lock,
+                              obscure: true,
+                              enabled: !_submitting,
+                              hasError: rejected,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.password],
+                              onChanged: (_) => _onFieldChanged(),
+                              onSubmitted: (_) => _submit(),
+                              validator: AuthValidators.loginPassword(l10n),
+                            ),
+                            AuthFieldHint(l10n.authPasswordHint),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: AppButton(
+                                label: l10n.authForgotPassword,
+                                variant: lockedOut
+                                    ? AppButtonVariant.outline
+                                    : AppButtonVariant.text,
+                                size: AppButtonSize.small,
+                                expanded: false,
+                                onPressed: _submitting
+                                    ? null
+                                    : _openForgotPassword,
                               ),
-                      ),
-                      const SizedBox(height: AppSpacing.s4),
-                      AppButton(
-                        label: l10n.authSignIn,
-                        loading: _submitting,
-                        onPressed: rejected ? null : _submit,
+                            ),
+                            AppReveal(
+                              child: error == null
+                                  ? null
+                                  : Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: AppSpacing.s2,
+                                      ),
+                                      child: AppErrorPlate(
+                                        message: authErrorMessage(
+                                          l10n,
+                                          error,
+                                          AuthErrorScope.login,
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                            const SizedBox(height: AppSpacing.s4),
+                            AppButton(
+                              label: l10n.authSignIn,
+                              loading: _submitting,
+                              onPressed: rejected ? null : _submit,
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.s2),
                       LoginHelpButton(enabled: !_submitting),

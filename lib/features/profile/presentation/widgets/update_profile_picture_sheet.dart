@@ -11,8 +11,8 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_picked_photo.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_sheet_error.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
@@ -157,7 +157,7 @@ class _UpdateProfilePictureSheetState
           ),
           const SizedBox(height: AppSpacing.s4),
           if (error != null) ...[
-            ProfileSheetError(
+            AppErrorPlate(
               // A file too big comes as our own text; anything else as a refusal.
               message: error is String
                   ? error

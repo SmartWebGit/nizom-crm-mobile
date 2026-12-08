@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -331,13 +332,13 @@ void main() {
     ) async {
       await _toCodeStep(tester, repo, result);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byIcon(LucideIcons.chevronLeft));
       await tester.pumpAndSettle();
       expect(find.text(_l10n.forgotSendCode), findsOneWidget);
       expect(find.text('ivan'), findsOneWidget);
       expect(result.returned, isFalse);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byIcon(LucideIcons.chevronLeft));
       await tester.pumpAndSettle();
       expect(find.text('open'), findsOneWidget);
       expect(result.returned, isTrue);

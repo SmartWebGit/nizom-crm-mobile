@@ -5,9 +5,11 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekday_label.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
-/// Month calendar for picking one day. Sundays are red, the picked day is a filled circle, today
-/// has a ring. Days outside [first]..[last] are shown faded and cannot be tapped.
+/// Month calendar for picking one day: "‹ November 2026 ›" with outline key buttons, then the days as
+/// keys of the tactile kit ([AppCalendarDayCell]). Sundays are red, the picked day is a blue key,
+/// today a soft blue one. Days outside [first]..[last] are shown faded and cannot be tapped.
 ///
 /// One tap on an enabled day calls [onPicked] with that day (no time, no zone). The widget holds
 /// only which month is on screen; the caller keeps the picked day.
@@ -37,7 +39,12 @@ class AppMonthCalendar extends StatefulWidget {
 }
 
 class _AppMonthCalendarState extends State<AppMonthCalendar> {
-  static const double _cellHeight = 48;
+  /// Gap around each day key (2 on every side: 4 between keys).
+  static const double _gap = AppSpacing.s1 / 2;
+
+  /// An empty cell before the 1st: as tall as a day key with its edge.
+  static const double _cellHeight =
+      AppCalendarDayCell.keyHeight + AppSizes.edgeTile;
 
   late DateTime _month = DateTime(widget.initial.year, widget.initial.month);
 
@@ -72,9 +79,9 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
       children: [
         Row(
           children: [
-            IconButton(
+            AppIconButton(
               tooltip: material.previousMonthTooltip,
-              icon: const Icon(LucideIcons.chevronLeft),
+              icon: LucideIcons.chevronLeft,
               onPressed: canPrev ? () => _shift(-1) : null,
             ),
             Expanded(
@@ -84,13 +91,14 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
                 style: theme.textTheme.titleMedium,
               ),
             ),
-            IconButton(
+            AppIconButton(
               tooltip: material.nextMonthTooltip,
-              icon: const Icon(LucideIcons.chevronRight),
+              icon: LucideIcons.chevronRight,
               onPressed: canNext ? () => _shift(1) : null,
             ),
           ],
         ),
+        const SizedBox(height: AppSpacing.s3),
         Row(
           children: [
             for (var column = 0; column < 7; column++)
@@ -112,18 +120,21 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
             children: [
               for (final day in week)
                 Expanded(
-                  child: day == null
-                      ? const SizedBox(height: _cellHeight)
-                      : AppCalendarDayCell(
-                          day: day,
-                          enabled: _isEnabled(day),
-                          selected:
-                              widget.selected != null &&
-                              _sameDay(widget.selected!, day),
-                          today: _sameDay(dushanbeNow(), day),
-                          label: material.formatFullDate(day),
-                          onTap: () => widget.onPicked(day),
-                        ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(_gap),
+                    child: day == null
+                        ? const SizedBox(height: _cellHeight)
+                        : AppCalendarDayCell(
+                            day: day,
+                            enabled: _isEnabled(day),
+                            selected:
+                                widget.selected != null &&
+                                _sameDay(widget.selected!, day),
+                            today: _sameDay(dushanbeNow(), day),
+                            label: material.formatFullDate(day),
+                            onTap: () => widget.onPicked(day),
+                          ),
+                  ),
                 ),
             ],
           ),
