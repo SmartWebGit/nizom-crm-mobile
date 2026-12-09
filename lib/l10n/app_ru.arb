@@ -99,7 +99,7 @@
 	"forgotConfirmCode": "Подтвердить",
 	"forgotNoSmsHint": "Если SMS не пришла — проверьте логин или обратитесь к администратору центра.",
 	"@forgotNoSmsHint": {
-		"description": "Web noSmsHint with the app's word for the center (2026-12-09)."
+		"description": "Web noSmsHint with the app's word for the center (2026-12-09). Tajik needs review."
 	},
 	"forgotResend": "Отправить ещё раз",
 	"forgotResendIn": "Отправить ещё раз ({time})",
@@ -116,6 +116,9 @@
 	"forgotNewPassword": "Новый пароль",
 	"forgotConfirmPassword": "Повторите пароль",
 	"passwordPolicyHint": "Не меньше 8 символов. Не подойдут простые пароли (12345678, password) и пароль, совпадающий с логином, телефоном или почтой.",
+	"@passwordPolicyHint": {
+		"description": "From the web (validation.json passwordHint), 2026-12-09."
+	},
 	"forgotSave": "Сохранить",
 	"forgotSuccess": "Пароль изменён, войдите с новым паролем",
 	"forgotBackToLogin": "Вернуться ко входу",

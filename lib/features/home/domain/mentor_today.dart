@@ -77,7 +77,9 @@ class AttentionLesson {
   final DateTime date;
 
   /// Older than [MentorToday.markWindowDays]: the mentor cannot mark it any more, an
-  /// administrator or a manager does (`nizom-docs/api/journal.md` §13).
+  /// administrator or a manager does (`nizom-docs/api/journal.md` §13). Counted from the lesson
+  /// date only: the backend also allows 7 days from the day a lesson was added to the journal, but
+  /// `unmarked-lessons` does not send that day, so a lesson added late may say "admin" too early.
   final bool adminOnly;
 }
 
