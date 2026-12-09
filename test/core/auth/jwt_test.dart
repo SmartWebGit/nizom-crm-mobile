@@ -32,6 +32,14 @@ void main() {
     expect(session.isExpired, isFalse);
   });
 
+  test('keeps the student record apart from the account', () {
+    final session = parseJwt(
+      _token({'nameid': '52', 'UserId': '118', 'role': 'Student'}),
+    );
+    expect(session!.user.id, '118');
+    expect(session.user.principalId, '52');
+  });
+
   test('marks an old token as expired', () {
     final session = parseJwt(
       _token({'UserId': '1', 'role': 'Admin', 'exp': 1000}),

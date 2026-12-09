@@ -8,14 +8,21 @@ class AuthUser {
     required this.id,
     required this.fullName,
     required this.role,
+    this.principalId,
     this.email,
     this.centerId,
     this.picturePath,
   });
 
+  /// The account (`User.Id`, claim `UserId`).
   final String id;
   final String fullName;
   final Role role;
+
+  /// The person's own record (claim `nameid`): `Student.Id` for a student, `Mentor.Id` for a
+  /// mentor. The routes of a student (`/api/Student/{id}`, `/api/StudentAccounts/student/{id}`)
+  /// take this one, never [id] (`nizom-docs/api/students.md` §1).
+  final String? principalId;
   final String? email;
   final String? centerId;
 
@@ -67,6 +74,7 @@ AuthSession? parseJwt(String token) {
             _firstString(claims['name']) ??
             '',
         role: role,
+        principalId: _firstString(claims['nameid']),
         email: _firstString(claims['email']),
         centerId: _firstString(claims['CenterId']),
         picturePath: _firstString(claims['picture']),
