@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Overridden in `main()` after `SharedPreferences.getInstance()`, so settings are readable
@@ -23,6 +25,12 @@ final languageChosenProvider = NotifierProvider<LanguageChosen, bool>(
 
 final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
   ThemeModeController.new,
+);
+
+/// The "Sounds" setting of the profile: [SoundLevel.all] by default. Watched by the app, so
+/// [AppSounds] knows it from the first frame.
+final soundsLevelProvider = NotifierProvider<SoundsLevelController, SoundLevel>(
+  SoundsLevelController.new,
 );
 
 /// App language, saved on the device. Not sensitive, so SharedPreferences (tokens never go there).
@@ -73,5 +81,23 @@ class ThemeModeController extends Notifier<ThemeMode> {
   Future<void> setThemeMode(ThemeMode mode) async {
     state = mode;
     await ref.read(sharedPreferencesProvider).setString(_key, mode.name);
+  }
+}
+
+class SoundsLevelController extends Notifier<SoundLevel> {
+  static const _key = 'sounds_level';
+
+  @override
+  SoundLevel build() {
+    final name = ref.read(sharedPreferencesProvider).getString(_key);
+    final level = SoundLevel.values.asNameMap()[name] ?? SoundLevel.all;
+    AppSounds.level = level;
+    return level;
+  }
+
+  Future<void> setLevel(SoundLevel level) async {
+    state = level;
+    AppSounds.level = level;
+    await ref.read(sharedPreferencesProvider).setString(_key, level.name);
   }
 }

@@ -29,6 +29,17 @@ class LineRules(unittest.TestCase):
         self.assertFalse(self._hits('material-icon', 'class MyIcons {}'))
 
 
+class FeatureRules(unittest.TestCase):
+    def _hits(self, name, line):
+        regex = next(r for n, r, _m in cd.FEATURE_RULES if n == name)
+        return bool(regex.search(line))
+
+    def test_sounds_only_in_shared_widgets(self):
+        self.assertTrue(self._hits('raw-sound', 'AppSounds.success();'))
+        self.assertTrue(self._hits('raw-sound', 'final player = AudioPlayer();'))
+        self.assertFalse(self._hits('raw-sound', 'messenger.showSuccess(l10n.saved);'))
+
+
 class CodeLines(unittest.TestCase):
     def test_comment_and_design_ok_lines_are_skipped(self):
         text = "final a = DateTime.now(); // timer\nfinal b = DateTime.now(); // design-ok: таймер\n"

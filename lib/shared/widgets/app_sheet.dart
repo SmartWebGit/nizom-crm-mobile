@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
@@ -20,19 +21,21 @@ Future<T?> showAppSheet<T>(
 }) {
   final reduced = AppMotion.reduced(context);
   AppHaptics.press();
-  return showModalBottomSheet<T>(
-    context: context,
-    useRootNavigator: true,
-    showDragHandle: true,
-    isScrollControlled: true,
-    sheetAnimationStyle: reduced
-        ? AnimationStyle.noAnimation
-        : const AnimationStyle(
-            duration: AppMotion.sheet,
-            curve: AppMotion.sheetCurve,
-            reverseDuration: AppMotion.base,
-          ),
-    builder: builder,
+  return AppSounds.around(
+    showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      isScrollControlled: true,
+      sheetAnimationStyle: reduced
+          ? AnimationStyle.noAnimation
+          : const AnimationStyle(
+              duration: AppMotion.sheet,
+              curve: AppMotion.sheetCurve,
+              reverseDuration: AppMotion.base,
+            ),
+      builder: builder,
+    ),
   );
 }
 

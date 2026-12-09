@@ -71,7 +71,8 @@ class ProfileOptionsSheet<T> extends StatelessWidget {
                     )
                   : null,
               onTap: () {
-                Navigator.of(context).pop();
+                // `true`: a choice, not a dismissal, so the sheet's closing sound stays silent.
+                Navigator.of(context).pop(true);
                 onPicked(option.value);
               },
             ),

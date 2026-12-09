@@ -15,7 +15,7 @@ class CenterPickerSheet extends ConsumerWidget {
   const CenterPickerSheet({super.key});
 
   static Future<void> show(BuildContext context) =>
-      showAppSheet<void>(context, builder: (_) => const CenterPickerSheet());
+      showAppSheet<bool>(context, builder: (_) => const CenterPickerSheet());
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -9,7 +9,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
 /// Canvas sheet "Тосты, окна, шторки": a toast of each kind (it shows above the finger), the
-/// confirmation window of each tone and a sheet.
+/// confirmation window of each tone and a sheet. Each plays its sound (AppSounds), so the sounds
+/// are heard here too.
 class KitFeedbackSection extends StatelessWidget {
   const KitFeedbackSection({super.key});
 

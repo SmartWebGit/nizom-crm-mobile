@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tab_button.dart';
 
@@ -68,6 +69,7 @@ class FolderTabs<T> extends StatelessWidget {
                   onTap: () {
                     if (tabs[i].value == selected) return;
                     AppHaptics.tick();
+                    AppSounds.select();
                     onChanged(tabs[i].value);
                   },
                   activeHeight: _activeHeight,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
@@ -17,6 +18,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/language_
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/open_change_email.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_section.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/sounds_level_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/theme_mode_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
@@ -73,6 +75,7 @@ class ProfileMenu extends ConsumerWidget {
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final profile = user;
+    final sounds = ref.watch(soundsLevelProvider);
 
     final work = [
       if (role == Role.mentor)
@@ -136,6 +139,12 @@ class ProfileMenu extends ConsumerWidget {
               title: l10n.theme,
               value: ref.watch(themeModeProvider).label(l10n),
               onTap: () => ThemeModeSheet.show(context),
+            ),
+            ProfileRow(
+              icon: sounds.icon,
+              title: l10n.sounds,
+              value: sounds.label(l10n),
+              onTap: () => SoundsLevelSheet.show(context),
             ),
             ProfileRow(
               icon: LucideIcons.headset,

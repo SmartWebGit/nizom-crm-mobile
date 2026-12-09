@@ -15,12 +15,14 @@ import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
@@ -618,10 +620,15 @@ Future<void> _logout(WidgetTester tester) async {
 void main() {
   // The test font is much wider and says nothing about what fits.
   setUpAll(loadAppFonts);
+  // The Sounds setting writes AppSounds.level, a static: leave it as other tests expect.
+  tearDown(() {
+    AppSounds.level = SoundLevel.off;
+    AppSounds.debugPlayed = null;
+  });
 
   group('layout, header and themes', () {
     testWidgets(
-      'one screen: the card, the rows in groups and Sign out; no switches, no phone in the card',
+      'one screen: the card, the rows in groups and Sign out; no phone in the card',
       (tester) async {
         await _pumpProfile(tester);
 
@@ -638,7 +645,7 @@ void main() {
         expect(find.text('alisher@nizom.tj'), findsOneWidget);
         expect(find.text('Русский'), findsOneWidget);
         expect(find.text(_l10n.themeSystem), findsOneWidget);
-        expect(find.byType(ProfileRow), findsNWidgets(6));
+        expect(find.byType(ProfileRow), findsNWidgets(7));
         expect(find.byType(LanguageFlag), findsNothing);
         expect(find.text(_l10n.logout), findsOneWidget);
         expect(find.textContaining('1.0.0'), findsOneWidget);
@@ -810,6 +817,34 @@ void main() {
   });
 
   group('language, theme, email, password, logout', () {
+    testWidgets('Sounds: all by default, the sheet saves "important only"', (
+      tester,
+    ) async {
+      final (auth: _, repo: _, :container) = await _pumpProfile(tester);
+      final row = find.widgetWithText(ProfileRow, _l10n.sounds);
+      expect(
+        find.descendant(of: row, matching: find.text(_l10n.soundsAll)),
+        findsOneWidget,
+      );
+
+      final played = AppSounds.debugPlayed = [];
+      await _tapRow(tester, _l10n.sounds);
+      expect(find.text(_l10n.soundsSubtitle), findsOneWidget);
+      expect(find.text(_l10n.soundsImportantHint), findsOneWidget);
+      await tester.tap(find.text(_l10n.soundsImportant));
+      await tester.pumpAndSettle();
+
+      expect(container.read(soundsLevelProvider), SoundLevel.important);
+      // A choice is not a dismissal: the sheet opens with a sound and closes silently.
+      expect(played, ['open']);
+      expect(
+        find.descendant(of: row, matching: find.text(_l10n.soundsImportant)),
+        findsOneWidget,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('sounds_level'), 'important');
+    });
+
     testWidgets('sign out on all devices asks first, then ends the session', (
       tester,
     ) async {

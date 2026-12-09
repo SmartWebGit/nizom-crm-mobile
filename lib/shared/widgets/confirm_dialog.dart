@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_confirm_answers.dart';
@@ -26,31 +27,33 @@ Future<bool> showConfirmDialog(
 }) async {
   final effectiveTone = tone ?? (danger ? AppTone.error : AppTone.info);
   final reduced = AppMotion.reduced(context);
-  final result = await showGeneralDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Theme.of(context).colorScheme.scrim,
-    transitionDuration: reduced ? Duration.zero : AppMotion.pop,
-    pageBuilder: (dialogContext, _, _) => AppConfirmDialog(
-      title: title,
-      message: message,
-      confirmLabel: confirmLabel,
-      cancelLabel: cancelLabel ?? dialogContext.l10n.cancel,
-      tone: effectiveTone,
-      onAnswer: (answer) => Navigator.of(dialogContext).pop(answer),
-    ),
-    transitionBuilder: (_, animation, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: animation, curve: AppMotion.curve),
-      child: ScaleTransition(
-        scale: Tween(begin: AppMotion.popFrom, end: 1.0).animate(
-          CurvedAnimation(
-            parent: animation,
-            curve: AppMotion.popCurve,
-            reverseCurve: AppMotion.exitCurve,
+  final result = await AppSounds.around(
+    showGeneralDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Theme.of(context).colorScheme.scrim,
+      transitionDuration: reduced ? Duration.zero : AppMotion.pop,
+      pageBuilder: (dialogContext, _, _) => AppConfirmDialog(
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        cancelLabel: cancelLabel ?? dialogContext.l10n.cancel,
+        tone: effectiveTone,
+        onAnswer: (answer) => Navigator.of(dialogContext).pop(answer),
+      ),
+      transitionBuilder: (_, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: AppMotion.curve),
+        child: ScaleTransition(
+          scale: Tween(begin: AppMotion.popFrom, end: 1.0).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: AppMotion.popCurve,
+              reverseCurve: AppMotion.exitCurve,
+            ),
           ),
+          child: child,
         ),
-        child: child,
       ),
     ),
   );

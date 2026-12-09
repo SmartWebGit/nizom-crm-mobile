@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
@@ -73,8 +74,14 @@ class StatusKey extends StatelessWidget {
       size: labeled ? 24 : 22,
     );
 
+    final tap = onTap;
     return EdgePressable(
-      onTap: onTap,
+      onTap: tap == null
+          ? null
+          : () {
+              AppSounds.check();
+              tap();
+            },
       face: face,
       edge: edge,
       borderRadius: AppRadius.keyBorder,
