@@ -15,6 +15,7 @@ Nizom CRM Mobile (Flutter, Android и iOS). Код в проекте пишет 
 | Влить свежий `main` в ветки открытых PR после мёржа | `.claude/skills/sync-prs/SKILL.md` (`/sync-prs`) |
 | Проверка таджикских текстов с владельцем | `.claude/skills/tg-review/SKILL.md` (`/tg-review`) |
 | Описание PR и чек-лист для телефона | `.claude/skills/pr-report/SKILL.md` (`/pr-report`) |
+| Итоги сессии: в память, в правила проекта, текст для личных инструкций владельца | `.claude/skills/wrap-up/SKILL.md` (`/wrap-up`, запускает владелец) |
 | Правила UI-кода (токены, виджеты, движение) | `.claude/rules/design-system.md` |
 | Дизайн-система | `DESIGN.md` (вид текстом, картинок нет), план по экранам `docs/design/mentor/README.md` |
 | Архитектура и эталон модуля (`lib/features/groups`) | `ARCHITECTURE.md` |
