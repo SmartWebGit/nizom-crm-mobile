@@ -8,11 +8,21 @@ import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_counte
 
 /// Three small plates under the header: lessons today, unmarked (an "attention" plate when there
 /// are any), active groups. The canvas has a rating here; the API has none (`averageRating` is
-/// always null), so the third plate is the groups.
+/// always null), so the third plate is the groups. Each plate leads on: the week, the
+/// "Needs attention" rows (only when there are any), the groups.
 class TodayCounters extends StatelessWidget {
-  const TodayCounters({super.key, required this.today});
+  const TodayCounters({
+    super.key,
+    required this.today,
+    this.onLessonsTap,
+    this.onUnmarkedTap,
+    this.onGroupsTap,
+  });
 
   final MentorToday today;
+  final VoidCallback? onLessonsTap;
+  final VoidCallback? onUnmarkedTap;
+  final VoidCallback? onGroupsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +37,7 @@ class TodayCounters extends StatelessWidget {
             iconEdge: colors.primaryEdge,
             iconColor: colors.onSuccess,
             label: l10n.todayLessonsCount(today.lessons.length),
+            onTap: onLessonsTap,
           ),
         ),
         const SizedBox(width: AppSpacing.s1h),
@@ -40,6 +51,7 @@ class TodayCounters extends StatelessWidget {
             state: today.unmarkedCount > 0
                 ? TileState.attention
                 : TileState.normal,
+            onTap: today.unmarkedCount > 0 ? onUnmarkedTap : null,
           ),
         ),
         const SizedBox(width: AppSpacing.s1h),
@@ -50,6 +62,7 @@ class TodayCounters extends StatelessWidget {
             iconEdge: colors.successEdge,
             iconColor: colors.onSuccess,
             label: l10n.todayGroupsCount(today.activeGroups),
+            onTap: onGroupsTap,
           ),
         ),
       ],

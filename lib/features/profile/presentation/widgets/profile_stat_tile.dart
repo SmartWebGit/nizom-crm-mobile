@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
 /// One number of the profile, centered: a colored icon tile with an edge, the number in 26/800 and
 /// its word under it. Three of them stand side by side, so the word always takes two lines and the
-/// icons and numbers stay on one level.
+/// icons and numbers stay on one level. With [onTap] the tile presses down on its edge.
 class ProfileStatTile extends StatelessWidget {
   const ProfileStatTile({
     super.key,
@@ -15,6 +15,7 @@ class ProfileStatTile extends StatelessWidget {
     required this.iconColor,
     required this.value,
     required this.label,
+    this.onTap,
   });
 
   final IconData icon;
@@ -23,6 +24,7 @@ class ProfileStatTile extends StatelessWidget {
   final Color iconColor;
   final int value;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class ProfileStatTile extends StatelessWidget {
 
     return Expanded(
       child: AppTile.custom(
+        onTap: onTap,
         child: SizedBox(
           width: double.infinity,
           child: Column(

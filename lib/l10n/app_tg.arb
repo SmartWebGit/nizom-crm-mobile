@@ -605,5 +605,6 @@
 	"pushPermissionAllow": "Фаъол кардан",
 	"pushPermissionLater": "Ҳоло не",
 	"myStudentsTitle": "Хонандагони ман",
-	"myStudentsEmpty": "Хонанда ёфт нашуд"
+	"myStudentsEmpty": "Хонанда ёфт нашуд",
+	"profileStatLessonsHint": "Дарсҳои ҳамаи гурӯҳҳои шумо, ки санаашон гузаштааст, бо гурӯҳҳои анҷомёфта."
 }

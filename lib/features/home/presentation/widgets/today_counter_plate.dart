@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// One counter plate of "Today": an icon tile and a label, in the row state that fits the number.
+/// With [onTap] it presses down on its edge like a row; without it the plate is only read.
 class TodayCounterPlate extends StatelessWidget {
   const TodayCounterPlate({
     super.key,
@@ -14,6 +15,7 @@ class TodayCounterPlate extends StatelessWidget {
     required this.iconColor,
     required this.label,
     this.state = TileState.normal,
+    this.onTap,
   });
 
   final IconData icon;
@@ -22,16 +24,17 @@ class TodayCounterPlate extends StatelessWidget {
   final Color iconColor;
   final String label;
   final TileState state;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final tile = context.appColors.tile(state);
     return EdgePressable(
-      onTap: null,
+      onTap: onTap,
       face: tile.fill,
       edge: tile.edge,
       border: tile.border,
-      semanticsButton: false,
+      semanticsButton: onTap != null,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s2),
         child: Row(

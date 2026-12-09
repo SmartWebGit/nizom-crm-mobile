@@ -23,22 +23,31 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
+import 'package:nizom_crm_mobile/shared/widgets/scroll_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// The mentor's "Today" (DESIGN.md, "Экраны · Сегодня"): header, three counters, the lesson going
 /// on (or next) as a blue hero card with "Open journal", today's lessons, and what needs
 /// attention. One scroll, pull to refresh; loading is the shape of the rows.
-class MentorTodayView extends ConsumerWidget {
+class MentorTodayView extends ConsumerStatefulWidget {
   const MentorTodayView({super.key, required this.user});
 
   final AuthUser user;
+
+  @override
+  ConsumerState<MentorTodayView> createState() => _MentorTodayViewState();
+}
+
+class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
+  /// The "Needs attention" divider: the "unmarked" counter scrolls to it.
+  final _attentionKey = GlobalKey();
 
   void _openJournal(BuildContext context, int groupId) =>
       context.push(AppRoutes.groupJournal(groupId));
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final today = ref.watch(mentorTodayProvider);
 
@@ -69,7 +78,7 @@ class MentorTodayView extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: context.screenPadding,
         children: [
-          TodayHeader(user: user, trailing: const TodayBell()),
+          TodayHeader(user: widget.user, trailing: const TodayBell()),
           const SizedBox(height: AppSpacing.s3),
           ...body,
         ],
@@ -83,7 +92,14 @@ class MentorTodayView extends ConsumerWidget {
     final rows = <Widget>[];
 
     rows
-      ..add(TodayCounters(today: data))
+      ..add(
+        TodayCounters(
+          today: data,
+          onLessonsTap: () => context.push(AppRoutes.profileSchedule),
+          onUnmarkedTap: () => scrollToWidget(_attentionKey),
+          onGroupsTap: () => context.go(AppRoutes.groups),
+        ),
+      )
       ..add(const SizedBox(height: AppSpacing.s3));
 
     if (focus != null) {
@@ -145,7 +161,9 @@ class MentorTodayView extends ConsumerWidget {
     if (attention.isNotEmpty) {
       rows
         ..add(const SizedBox(height: AppSpacing.s3))
-        ..add(SectionDivider(label: l10n.todayAttentionSection))
+        ..add(
+          SectionDivider(key: _attentionKey, label: l10n.todayAttentionSection),
+        )
         ..add(const SizedBox(height: AppSpacing.s2));
       for (final (groupId, title, adminOnly) in attention) {
         rows.add(

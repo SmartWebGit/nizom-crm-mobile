@@ -1093,5 +1093,7 @@
 	"myStudentsTitle": "Мои ученики",
 	"@myStudentsTitle": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."},
 	"myStudentsEmpty": "Ученики не найдены",
-	"@myStudentsEmpty": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."}
+	"@myStudentsEmpty": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."},
+	"profileStatLessonsHint": "Уроки во всех ваших группах, дата которых уже прошла, вместе с завершёнными группами.",
+	"@profileStatLessonsHint": {"description": "Mentor profile: popover of the \"lessons passed\" tile (2026-12-09). Tajik reviewed (2026-12-09)."}
 }
