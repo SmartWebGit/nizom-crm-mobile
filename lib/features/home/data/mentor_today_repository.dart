@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
@@ -41,7 +43,11 @@ class MentorTodayRepository {
         queryParameters: {'pageNumber': 1, 'pageSize': unmarkedPageSize},
       );
       final page = response.page(UnmarkedLesson.fromJson);
-      return UnmarkedLessons(lessons: page.data, total: page.totalRecords);
+      // The counter never says fewer than the rows under it, even if the total comes short.
+      return UnmarkedLessons(
+        lessons: page.data,
+        total: max(page.totalRecords, page.data.length),
+      );
     });
   }
 }

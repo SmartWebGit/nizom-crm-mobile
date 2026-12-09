@@ -521,6 +521,10 @@ _pumpProfile(
         builder: (_, _) => const Scaffold(body: Text('Groups tab')),
         routes: [
           GoRoute(
+            path: 'students',
+            builder: (_, _) => const Scaffold(body: Text('My students')),
+          ),
+          GoRoute(
             path: ':id',
             builder: (_, state) =>
                 Scaffold(body: Text('Group ${state.pathParameters['id']}')),
@@ -1169,6 +1173,34 @@ void main() {
         );
       },
     );
+
+    testWidgets('Mentor: the numbers lead on', (tester) async {
+      await _pumpProfile(
+        tester,
+        repository: _FakeUserRepository(onMe: () async => _sampleMentorProfile),
+      );
+
+      await tester.tap(find.text(_l10n.profileStatLessons(18)));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.profileStatLessonsHint), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.profileStatLessonsHint), findsNothing);
+
+      await tester.tap(find.text(_l10n.profileStatStudents(42)));
+      await tester.pumpAndSettle();
+      expect(find.text('My students'), findsOneWidget);
+    });
+
+    testWidgets('Mentor: active groups open the groups tab', (tester) async {
+      await _pumpProfile(
+        tester,
+        repository: _FakeUserRepository(onMe: () async => _sampleMentorProfile),
+      );
+      await tester.tap(find.text(_l10n.profileStatGroups(3)));
+      await tester.pumpAndSettle();
+      expect(find.text('Groups tab'), findsOneWidget);
+    });
 
     testWidgets('Mentor: numbers that fail to load are not drawn', (
       tester,

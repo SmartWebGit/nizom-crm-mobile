@@ -121,6 +121,11 @@ class MentorToday {
     return null;
   }
 
+  /// Whether "Needs attention" has rows: today's ended unmarked lessons or earlier listed ones.
+  bool get hasAttentionRows =>
+      attention.isNotEmpty ||
+      lessons.any((lesson) => lesson.phase == TodayPhase.unmarked);
+
   /// Ended lessons of today that are not marked, and every unmarked lesson of earlier days.
   int get unmarkedCount =>
       lessons.where((lesson) => lesson.phase == TodayPhase.unmarked).length +

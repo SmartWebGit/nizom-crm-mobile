@@ -608,5 +608,6 @@
 	"pushPermissionAllow": "Turn on",
 	"pushPermissionLater": "Not now",
 	"myStudentsTitle": "My students",
-	"myStudentsEmpty": "No students found"
+	"myStudentsEmpty": "No students found",
+	"profileStatLessonsHint": "Lessons of all your groups whose date has passed, finished groups included."
 }

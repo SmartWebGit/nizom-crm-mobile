@@ -111,5 +111,19 @@ void main() {
       expect(lesson.groupName, 'Математика 9 класс');
       expect(lesson.isUnplanned, isTrue);
     });
+
+    test('a total shorter than the rows counts the rows', () async {
+      final adapter = FakeHttpAdapter.json({
+        'statusCode': 200,
+        'data': [
+          {'lessonId': 1, 'lessonDate': '2026-12-08', 'groupId': 1},
+          {'lessonId': 2, 'lessonDate': '2026-12-07', 'groupId': 2},
+        ],
+        'totalRecords': 0,
+      });
+      final unmarked = await MentorTodayRepository(fakeDio(adapter))
+          .unmarkedLessons();
+      expect(unmarked.total, 2);
+    });
   });
 }
