@@ -4,10 +4,15 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Android 13+: push is shown only after the person allows it (asked after sign-in). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- No backup of the app's data (sign-in tokens included): the backend's advice and the one
+         of flutter_secure_storage. allowBackup covers Android 11 and older and the cloud backup;
+         some phones on Android 12+ still move data to a new phone, the rules file stops that. -->
     <application
         android:label="Nizom CRM"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
