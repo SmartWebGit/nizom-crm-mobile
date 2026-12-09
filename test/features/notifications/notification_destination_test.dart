@@ -125,4 +125,63 @@ void main() {
     );
     expect(notificationLocation(_notice('Whatever', null)), isNull);
   });
+
+  test(
+    'a student money notice opens the wallet history, whatever its link',
+    () {
+      expect(
+        notificationLocation(
+          _notice(NotificationTypes.studentWalletTopUp, {
+            'entityType': 'AccountLog',
+            'entityId': 905,
+          }),
+        ),
+        '/profile/wallet',
+      );
+      expect(
+        notificationLocation(
+          _notice(NotificationTypes.studentInsufficientFunds, {
+            'entityType': 'Group',
+            'entityId': 12,
+          }),
+        ),
+        '/profile/wallet',
+      );
+      expect(
+        notificationLocation(
+          _notice(NotificationTypes.studentWalletCharged, null),
+        ),
+        '/profile/wallet',
+      );
+    },
+  );
+
+  test("a student's lesson notice opens the student's schedule", () {
+    for (final type in NotificationTypes.studentLessons) {
+      final notice = _notice(type, {
+        'entityType': 'Lesson',
+        'entityId': 9031,
+        'extra': {'groupId': '12'},
+      });
+      expect(notificationLocation(notice), '/schedule', reason: type);
+    }
+  });
+
+  test(
+    "a cash desk's wallet notice leads nowhere: the history is the student's",
+    () {
+      final notice = _notice('CashPaymentReversed', {
+        'entityType': 'AccountLog',
+        'entityId': 905,
+      });
+      expect(notificationLocation(notice), isNull);
+    },
+  );
+
+  test("a student's own mark opens the student's home", () {
+    for (final type in NotificationTypes.studentMarks) {
+      final notice = _notice(type, {'entityType': 'Lesson', 'entityId': 1});
+      expect(notificationLocation(notice), '/', reason: type);
+    }
+  });
 }

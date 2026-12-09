@@ -122,8 +122,14 @@ bool _matchesPattern(List<String> patternSegments, List<String> pathSegments) {
 int _literalSegmentCount(List<String> patternSegments) =>
     patternSegments.where((s) => !s.startsWith(':')).length;
 
-/// The rules of every route: the web's (generated) win over the mobile-only ones for the same path.
-final Map<String, Set<Role>> _routeRules = {...mobileRouteRoles, ...routeRoles};
+/// The rules of every route: the web's (generated) win over the mobile-only ones for the same path,
+/// and [mobileExtraRouteRoles] adds roles to a web rule.
+final Map<String, Set<Role>> _routeRules = {
+  ...mobileRouteRoles,
+  ...routeRoles,
+  for (final MapEntry(:key, :value) in mobileExtraRouteRoles.entries)
+    key: {...?routeRoles[key], ...?mobileRouteRoles[key], ...value},
+};
 
 /// Whether [role] may open [path]. Matches segment-by-segment with `:param` support;
 /// the most specific matching route pattern wins, like `canAccess` on the web.

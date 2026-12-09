@@ -103,6 +103,7 @@ lib/
 | journal | журнал посещаемости/оценок | 2 |
 | groups | список, детали, журнал группы | 3 |
 | students | список, карточка, кошелёк, платежи | 3 |
+| student | приложение студента: главная (ближайший урок, кошелёк, «Что задали»), расписание, история кошелька (`features/student`) | 3 |
 | payments / finance | платежи, доходы/расходы, зарплата | 4 |
 | lesson-plans | планы занятий | 3 |
 | mentors, employees | списки и карточки | 4 |
@@ -110,7 +111,7 @@ lib/
 | courses, auditoriums | справочники | 4 |
 | settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
 | clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
-| cash-control, notifications | контроль кассы (Manager), колокольчик (Mentor, Manager) | 4–5 |
+| cash-control, notifications | контроль кассы (Manager), колокольчик (Mentor, Manager, Student) | 4–5 |
 | my-salary | зарплата ментора | 4 |
 | timesheet | табель | 5 |
 | centers, billing, background-jobs | SuperAdmin | 5 |

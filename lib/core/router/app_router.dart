@@ -26,6 +26,8 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_s
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/screens/student_schedule_screen.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/screens/wallet_history_screen.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/screens/my_students_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
@@ -155,6 +157,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.studentSchedule,
+                builder: (_, _) => const StudentScheduleScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.clusterGroups,
                 builder: (_, _) => const ClusterGroupsScreen(),
                 // A subject of the cluster is an ordinary group: it opens as `/groups/:id`, pushed
@@ -208,6 +218,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'cabinet',
                     builder: (_, _) => const StudentCabinetScreen(),
+                  ),
+                  GoRoute(
+                    path: 'wallet',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, _) => const WalletHistoryScreen(),
                   ),
                   GoRoute(
                     path: 'schedule',
