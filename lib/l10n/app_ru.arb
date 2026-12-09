@@ -1046,6 +1046,8 @@
 	"@studentCardHistory": {"description": "Student card by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03).", "placeholders": {"month": {"type": "String"}}},
 	"studentCardNotFound": "Ученика нет в этой группе",
 	"@studentCardNotFound": {"description": "Student card by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."},
+	"studentCardGroupsTitle": "Группы",
+	"@studentCardGroupsTitle": {"description": "Student card (2026-12-09). Tajik as navGroups (web)."},
 	"journalLessonSubstitution": "Замена — по расписанию: {name}",
 	"@journalLessonSubstitution": {"description": "From the web (journal.json / common.json).", "placeholders": {"name": {"type": "String"}}},
 	"journalLessonUnplanned": "Внеплановый урок",

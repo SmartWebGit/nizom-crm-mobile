@@ -581,6 +581,7 @@
 	"studentCardAbsences": "Ғоибҳо",
 	"studentCardHistory": "Таърихи дарсҳо · {month}",
 	"studentCardNotFound": "Хонанда дар ин гурӯҳ нест",
+	"studentCardGroupsTitle": "Гурӯҳҳо",
 	"journalLessonSubstitution": "Ивазкунӣ — аз рӯи ҷадвал: {name}",
 	"@journalLessonSubstitution": {"placeholders": {"name": {"type": "String"}}},
 	"journalLessonUnplanned": "Дарси ғайринақшавӣ",

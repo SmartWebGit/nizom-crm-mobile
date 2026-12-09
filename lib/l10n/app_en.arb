@@ -584,6 +584,7 @@
 	"studentCardAbsences": "Absences",
 	"studentCardHistory": "Lessons · {month}",
 	"studentCardNotFound": "This student is not in the group",
+	"studentCardGroupsTitle": "Groups",
 	"journalLessonSubstitution": "Substitution — scheduled teacher: {name}",
 	"@journalLessonSubstitution": {"placeholders": {"name": {"type": "String"}}},
 	"journalLessonUnplanned": "Unplanned lesson",

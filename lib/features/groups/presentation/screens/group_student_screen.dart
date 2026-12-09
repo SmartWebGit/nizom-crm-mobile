@@ -10,15 +10,19 @@ import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_skeleton.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_comments.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_groups.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_month.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// One student of a group (DESIGN.md, "Карточка ученика"): who and since when, the month's numbers
-/// and the history of its lessons. Read only, built from the group's members and the journal's
-/// month table.
+/// One student of a group (DESIGN.md, "Карточка ученика"): who, the status and since when, the
+/// month's numbers and the history of its lessons, the student's groups and the comments. Read
+/// only: the group's members and the journal's month table, then `Student/{id}`, its
+/// `groups-overview` and the journal comments, each a block of its own.
 class GroupStudentScreen extends ConsumerWidget {
   const GroupStudentScreen({
     super.key,
@@ -99,6 +103,7 @@ class GroupStudentScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(student.fullName, style: theme.textTheme.titleLarge),
+                  StudentCardStatusBadge(studentId: student.studentId),
                   if (joined != null)
                     Text(
                       l10n.groupInGroupSince(formatDate(joined)),
@@ -113,6 +118,8 @@ class GroupStudentScreen extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.s4),
         StudentCardMonth(groupId: groupId, studentId: student.studentId),
+        StudentCardGroups(studentId: student.studentId),
+        StudentCardComments(studentId: student.studentId),
       ],
     );
   }

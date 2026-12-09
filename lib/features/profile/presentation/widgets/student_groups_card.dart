@@ -11,10 +11,13 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 /// "My groups" of the student: up to three current groups (all of them in a sheet), and the past
 /// ones folded under "Past groups (N)".
 class StudentGroupsCard extends StatefulWidget {
-  const StudentGroupsCard({super.key, required this.groups});
+  const StudentGroupsCard({super.key, required this.groups, this.title});
 
   /// Current and past together; the card splits them.
   final List<StudentGroupOverviewItem> groups;
+
+  /// The card's title; "My groups" (the student about himself) when not given.
+  final String? title;
 
   @override
   State<StudentGroupsCard> createState() => _StudentGroupsCardState();
@@ -28,6 +31,7 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final title = widget.title ?? l10n.mentorMyGroups;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final current = widget.groups
@@ -43,11 +47,11 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProfileCardHeader(
-            title: l10n.mentorMyGroups,
+            title: title,
             onShowAll: current.length > _previewCount
                 ? () => showProfileListSheet(
                     context,
-                    title: l10n.mentorMyGroups,
+                    title: title,
                     items: current,
                     itemBuilder: (_, group) => StudentGroupRow(group: group),
                   )
