@@ -55,7 +55,9 @@ class MentorTodayView extends ConsumerWidget {
       error: (error, _) => [
         ErrorState(
           message: errorMessage(l10n, error),
-          onRetry: () => ref.invalidate(mentorDashboardProvider),
+          onRetry: () => ref
+            ..invalidate(mentorDashboardProvider)
+            ..invalidate(mentorTodayProvider),
         ),
       ],
       data: (data) => _content(context, data),
@@ -130,25 +132,42 @@ class MentorTodayView extends ConsumerWidget {
           (
             lesson.groupId,
             '${lesson.groupName} · ${l10n.dateToday.toLowerCase()}',
+            false,
           ),
       for (final lesson in data.attention)
         (
           lesson.groupId,
           '${lesson.groupName} · ${formatDayGroup(l10n, lesson.date).toLowerCase()}',
+          lesson.adminOnly,
         ),
     ];
+    final notListed = data.attentionTotal - data.attention.length;
     if (attention.isNotEmpty) {
       rows
         ..add(const SizedBox(height: AppSpacing.s3))
         ..add(SectionDivider(label: l10n.todayAttentionSection))
         ..add(const SizedBox(height: AppSpacing.s2));
-      for (final (groupId, title) in attention) {
+      for (final (groupId, title, adminOnly) in attention) {
         rows.add(
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
             child: TodayAttentionRow(
               title: title,
+              adminOnly: adminOnly,
               onTap: () => _openJournal(context, groupId),
+            ),
+          ),
+        );
+      }
+      if (notListed > 0) {
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.s1),
+            child: Text(
+              l10n.todayAttentionMore(notListed),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         );
