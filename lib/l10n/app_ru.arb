@@ -1089,5 +1089,9 @@
 	"pushPermissionAllow": "Включить",
 	"@pushPermissionAllow": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"pushPermissionLater": "Не сейчас",
-	"@pushPermissionLater": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."}
+	"@pushPermissionLater": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."},
+	"myStudentsTitle": "Мои ученики",
+	"@myStudentsTitle": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."},
+	"myStudentsEmpty": "Ученики не найдены",
+	"@myStudentsEmpty": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."}
 }

@@ -17,6 +17,9 @@ abstract final class AppRoutes {
   static const home = '/';
   static const groups = '/groups';
 
+  /// The mentor's students (a button in the header of "My groups").
+  static const myStudents = '$groups/students';
+
   /// One student of a group (opened from the group's tabs).
   static String groupStudent(int groupId, int studentId) =>
       '$groups/$groupId/students/$studentId';

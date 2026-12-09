@@ -80,6 +80,10 @@ void main() {
       expect(canAccessPath(Role.student, '/profile/cabinet'), isTrue);
       expect(canAccessPath(Role.mentor, '/profile/cabinet'), isFalse);
       expect(canAccessPath(Role.superAdmin, '/profile/cabinet'), isFalse);
+      // the mentor's students win over `/groups/:id`
+      expect(canAccessPath(Role.mentor, '/groups/students'), isTrue);
+      expect(canAccessPath(Role.student, '/groups/students'), isFalse);
+      expect(canAccessPath(Role.admin, '/groups/students'), isFalse);
       // the profile itself stays open to every role
       expect(canAccessPath(Role.student, '/profile'), isTrue);
       expect(canAccessPath(Role.mentor, '/profile'), isTrue);

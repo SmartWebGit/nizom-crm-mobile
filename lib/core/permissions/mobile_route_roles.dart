@@ -8,4 +8,6 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/profile/schedule': {Role.mentor},
   // The student's own cabinet: study, payments, wallet; only a student has a link to it.
   '/profile/cabinet': {Role.student},
+  // The mentor's students (GET /api/Student/filter); only a mentor has a link to it.
+  '/groups/students': {Role.mentor},
 };

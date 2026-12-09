@@ -35,6 +35,7 @@ _Group _$GroupFromJson(Map<String, dynamic> json) => _Group(
   endDate: parseDate(json['endDate']),
   courseName: _readCourseName(json, 'courseName') as String?,
   clusterGroupName: json['clusterGroupName'] as String?,
+  clusterGroupId: (json['clusterGroupId'] as num?)?.toInt(),
   imageUrl: fileUrl(json['imagePath']),
   classroom: _parseClassroom(json['classroom']),
 );

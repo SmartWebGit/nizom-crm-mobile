@@ -603,5 +603,7 @@
 	"pushPermissionTitle": "Огоҳиҳоро фаъол кунед?",
 	"pushPermissionText": "Он гоҳ шумо дар бораи бекор шудани дарсҳо, ивазкуниҳо ва маош фавран хабардор мешавед, ҳатто вақте ки барнома пӯшида аст.",
 	"pushPermissionAllow": "Фаъол кардан",
-	"pushPermissionLater": "Ҳоло не"
+	"pushPermissionLater": "Ҳоло не",
+	"myStudentsTitle": "Хонандагони ман",
+	"myStudentsEmpty": "Хонанда ёфт нашуд"
 }
