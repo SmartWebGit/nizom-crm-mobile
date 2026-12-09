@@ -27,13 +27,9 @@ void main() {
   group('login', () {
     const scope = AuthErrorScope.login;
 
-    test('400 and 404 are "wrong login or password"', () {
+    test('400 is "wrong login or password", the raw text stays hidden', () {
       expect(
         text(_error(ApiErrorKind.badRequest, status: 400), scope),
-        l10n.authLoginError,
-      );
-      expect(
-        text(_error(ApiErrorKind.notFound, status: 404), scope),
         l10n.authLoginError,
       );
     });
@@ -65,10 +61,10 @@ void main() {
   group('send code', () {
     const scope = AuthErrorScope.sendCode;
 
-    test('404 is "user not found", 429 is "too often"', () {
+    test('429 is "too often"; nothing says "no such user"', () {
       expect(
         text(_error(ApiErrorKind.notFound, status: 404), scope),
-        l10n.authErrorUserNotFound,
+        l10n.errorUnknown('404'),
       );
       expect(
         text(_error(ApiErrorKind.tooManyRequests, status: 429), scope),
@@ -87,10 +83,10 @@ void main() {
       );
     });
 
-    test('404 is "user not found", 429 is "too many attempts"', () {
+    test('429 is "too many attempts"; nothing says "no such user"', () {
       expect(
         text(_error(ApiErrorKind.notFound, status: 404), scope),
-        l10n.authErrorUserNotFound,
+        l10n.errorUnknown('404'),
       );
       expect(
         text(_error(ApiErrorKind.tooManyRequests, status: 429), scope),
@@ -111,9 +107,16 @@ void main() {
       expect(text(error, scope), l10n.authErrorResetSessionExpired);
     });
 
-    test('a 400 without a code is a rejected password', () {
+    test('a 400 without a code shows the server reason', () {
       expect(
         text(_error(ApiErrorKind.badRequest, status: 400), scope),
+        'RAW BACKEND TEXT',
+      );
+    });
+
+    test('a 400 without a reason is a rejected password', () {
+      expect(
+        text(_error(ApiErrorKind.badRequest, status: 400, message: ' '), scope),
         l10n.authErrorPasswordRejected,
       );
     });
@@ -170,9 +173,13 @@ void main() {
       );
     });
 
-    test('the backend text is never shown', () {
+    test('the backend text is shown only for a refused new password', () {
       for (final scope in AuthErrorScope.values) {
         for (final kind in ApiErrorKind.values) {
+          if (scope == AuthErrorScope.resetPassword &&
+              kind == ApiErrorKind.badRequest) {
+            continue;
+          }
           expect(
             text(_error(kind, status: 400), scope),
             isNot(contains('RAW BACKEND TEXT')),
@@ -185,7 +192,7 @@ void main() {
   group('isWrongCredentials', () {
     test('is true only when the typed login or password was refused', () {
       expect(isWrongCredentials(_error(ApiErrorKind.badRequest)), isTrue);
-      expect(isWrongCredentials(_error(ApiErrorKind.notFound)), isTrue);
+      expect(isWrongCredentials(_error(ApiErrorKind.notFound)), isFalse);
       expect(isWrongCredentials(_error(ApiErrorKind.noConnection)), isFalse);
       expect(isWrongCredentials(_error(ApiErrorKind.server)), isFalse);
       expect(isWrongCredentials(_error(ApiErrorKind.tooManyRequests)), isFalse);

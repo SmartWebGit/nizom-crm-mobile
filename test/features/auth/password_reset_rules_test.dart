@@ -64,16 +64,16 @@ void main() {
   });
 
   group('PasswordResetRules.checkNewPassword', () {
-    test('is 6 to 128 characters', () {
+    test('is 8 to 128 characters', () {
       expect(
         PasswordResetRules.checkNewPassword(null),
         NewPasswordIssue.tooShort,
       );
       expect(
-        PasswordResetRules.checkNewPassword('12345'),
+        PasswordResetRules.checkNewPassword('1234567'),
         NewPasswordIssue.tooShort,
       );
-      expect(PasswordResetRules.checkNewPassword('123456'), isNull);
+      expect(PasswordResetRules.checkNewPassword('12345678'), isNull);
       expect(PasswordResetRules.checkNewPassword('a' * 128), isNull);
       expect(
         PasswordResetRules.checkNewPassword('a' * 129),
@@ -81,8 +81,8 @@ void main() {
       );
     });
 
-    test('is not trimmed: six spaces are six characters', () {
-      expect(PasswordResetRules.checkNewPassword('      '), isNull);
+    test('is not trimmed: eight spaces are eight characters', () {
+      expect(PasswordResetRules.checkNewPassword('        '), isNull);
     });
   });
 

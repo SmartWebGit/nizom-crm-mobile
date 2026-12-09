@@ -9,7 +9,10 @@ import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_r
 
 import 'support/fake_password_reset_repository.dart';
 
-const _notFound = ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
+const _tooOften = ApiException(
+  kind: ApiErrorKind.tooManyRequests,
+  statusCode: 429,
+);
 const _badRequest = ApiException(
   kind: ApiErrorKind.badRequest,
   statusCode: 400,
@@ -74,8 +77,8 @@ void main() {
       },
     );
 
-    test('stays on the first step when the user is not found', () async {
-      repo.sendError = _notFound;
+    test('stays on the first step when sending is refused', () async {
+      repo.sendError = _tooOften;
 
       final ok = await controller().sendCode('nobody');
 
@@ -83,7 +86,7 @@ void main() {
       expect(state().step, PasswordResetStep.username);
       expect(state().submitting, isFalse);
       expect(state().failure?.scope, AuthErrorScope.sendCode);
-      expect(state().failure?.error.kind, ApiErrorKind.notFound);
+      expect(state().failure?.error.kind, ApiErrorKind.tooManyRequests);
       expect(state().resendSeconds, 0);
     });
 
@@ -96,7 +99,7 @@ void main() {
     });
 
     test('a new attempt clears the old error', () async {
-      repo.sendError = _notFound;
+      repo.sendError = _tooOften;
       await controller().sendCode('nobody');
       repo.sendError = null;
 

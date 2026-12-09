@@ -943,7 +943,7 @@ void main() {
     );
 
     testWidgets(
-      'shows localized error on changeEmail and changePassword API failures without leaking raw server text',
+      'changeEmail shows its own text, changePassword the server reason',
       (tester) async {
         final repo = _FakeUserRepository(
           changeEmailError: const ApiException(
@@ -978,8 +978,10 @@ void main() {
         await tester.pump();
         await tester.tap(find.text(_l10n.forgotSave));
         await tester.pumpAndSettle();
-        expect(find.text(_l10n.changePasswordError), findsOneWidget);
-        expect(find.text('RAW SERVER PASSWORD ERROR'), findsNothing);
+        // A refused new or old password: the server's reason, in the app language since
+        // 2026-12-06, says more than the form's own words.
+        expect(find.text('RAW SERVER PASSWORD ERROR'), findsOneWidget);
+        expect(find.text(_l10n.changePasswordError), findsNothing);
       },
     );
 

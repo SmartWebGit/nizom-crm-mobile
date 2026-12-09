@@ -15,7 +15,10 @@ enum OtpCodeIssue { wrongLength }
 abstract final class PasswordResetRules {
   static const usernameMaxLength = 100;
   static const passwordMaxLength = 128;
-  static const newPasswordMinLength = 6;
+
+  /// Since 2026-12-07 (`nizom-docs/changes/2026-12-07-password-policy.md`); the login itself
+  /// checks no length, so older, shorter passwords still sign in.
+  static const newPasswordMinLength = 8;
   static const otpLength = 6;
 
   /// A new code can be requested not more often than once in 60 seconds (the backend enforces it,
