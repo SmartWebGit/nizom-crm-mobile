@@ -294,6 +294,22 @@ void main() {
     );
 
     test(
+      'a lost answer and then 409 twice ends the session without waiting',
+      () async {
+        var calls = 0;
+        server = (_) async => throw ++calls == 1
+            ? const ApiException(kind: ApiErrorKind.noConnection)
+            : error(409, code: RefreshErrorCodes.alreadyRotated);
+        await expectLater(
+          manager().refreshAfter('access-1'),
+          throwsA(isA<SessionExpiredException>()),
+        );
+        expect(sent, ['refresh-1', 'refresh-1', 'refresh-1']);
+        expect(waits, [AuthTokenManager.lostAnswerRetryDelays.first]);
+      },
+    );
+
+    test(
       '409 twice after this phone lost its own answer ends the session at once '
       '(the new pair is gone, the old token must not be sent again)',
       () async {

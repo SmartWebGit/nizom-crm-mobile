@@ -174,8 +174,11 @@ class AuthTokenManager {
       } on ApiException catch (error) {
         if (generation != _generation) throw const SessionChangedException();
         if (error.kind == ApiErrorKind.noConnection) {
+          // The window counts to the moment the repeat goes out, pause included.
           if (lostAnswers < lostAnswerRetryDelays.length &&
-              _now().difference(startedAt) < lostAnswerWindow) {
+              _now().difference(startedAt) +
+                      lostAnswerRetryDelays[lostAnswers] <
+                  lostAnswerWindow) {
             await _delay(lostAnswerRetryDelays[lostAnswers++]);
             continue;
           }
@@ -184,14 +187,15 @@ class AuthTokenManager {
         }
         if (error.statusCode == 409 &&
             error.code == RefreshErrorCodes.alreadyRotated) {
-          // A race the server lost track of: within its 30 s window the same token gets a pair.
+          // A race (the lost exchange may still be running on the server): within its 30 s
+          // window the same token gets a pair.
           if (!rotatedRetried) {
             rotatedRetried = true;
             continue;
           }
           // This phone's own exchange went through but its answer was lost: the new pair is
           // gone, and the old token must not be sent again. Nothing to wait for.
-          if (refreshToken == _lostAnswerFor) {
+          if (lostAnswers > 0 || refreshToken == _lostAnswerFor) {
             throw const SessionExpiredException();
           }
           return _waitForRotation(refreshToken);

@@ -7,7 +7,8 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_memb
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 
 /// One student of "My students": avatar, name and the groups under it. Tapping opens the
-/// student's card in one of the mentor's groups; with no such group the row is only read.
+/// student's card in one of the mentor's groups; with no such group the row is only read. If the
+/// groups failed to load, the first course group is tried (the server still checks it).
 class MyStudentRow extends ConsumerWidget {
   const MyStudentRow({super.key, required this.student, this.skeleton = false});
 
@@ -18,9 +19,11 @@ class MyStudentRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final groupId = skeleton
+    final myGroups = ref.watch(myGroupsProvider);
+    // While the mentor's groups load, the row waits: a guess could open another mentor's group.
+    final groupId = skeleton || myGroups.isLoading
         ? null
-        : student.cardGroupId(ref.watch(myGroupsProvider).value);
+        : student.cardGroupId(myGroups.value);
     final names = [for (final group in student.groups) group.name];
 
     return GroupMemberRow(
