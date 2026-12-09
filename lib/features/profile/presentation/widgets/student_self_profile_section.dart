@@ -92,22 +92,19 @@ class StudentSelfProfileSection extends ConsumerWidget {
             ref.invalidate(studentPaymentSummaryProvider(id));
           },
           loading: const ProfileBlockSkeleton(lines: 2),
-          data: (block) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+          data: (block) =>
               StudentWalletCard(wallet: block.wallet, payment: block.payment),
-              const SizedBox(height: AppSpacing.s1h),
-              AppTile(
-                title: l10n.walletHistoryTitle,
-                leading: AppIconSquare(
-                  icon: LucideIcons.history,
-                  background: context.appColors.primarySoft,
-                  foreground: context.appColors.primaryText,
-                ),
-                onTap: () => context.push(AppRoutes.walletHistory),
-              ),
-            ],
+        ),
+        const SizedBox(height: AppSpacing.s1h),
+        // Outside the wallet block: the history loads on its own.
+        AppTile(
+          title: l10n.walletHistoryTitle,
+          leading: AppIconSquare(
+            icon: LucideIcons.history,
+            background: context.appColors.primarySoft,
+            foreground: context.appColors.primaryText,
           ),
+          onTap: () => context.push(AppRoutes.walletHistory),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentGroupOverviewItem>>(

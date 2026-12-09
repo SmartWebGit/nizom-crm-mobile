@@ -166,4 +166,22 @@ void main() {
       expect(notificationLocation(notice), '/schedule', reason: type);
     }
   });
+
+  test(
+    "a cash desk's wallet notice leads nowhere: the history is the student's",
+    () {
+      final notice = _notice('CashPaymentReversed', {
+        'entityType': 'AccountLog',
+        'entityId': 905,
+      });
+      expect(notificationLocation(notice), isNull);
+    },
+  );
+
+  test("a student's own mark opens the student's home", () {
+    for (final type in NotificationTypes.studentMarks) {
+      final notice = _notice(type, {'entityType': 'Lesson', 'entityId': 1});
+      expect(notificationLocation(notice), '/', reason: type);
+    }
+  });
 }

@@ -12,6 +12,10 @@ String? notificationLocation(AppNotification notification) {
   if (NotificationTypes.studentLessons.contains(notification.type)) {
     return AppRoutes.studentSchedule;
   }
+  // A missed lesson or the day's marks: "Homework" on the home shows the mark.
+  if (NotificationTypes.studentMarks.contains(notification.type)) {
+    return AppRoutes.home;
+  }
   final link = notification.link;
   if (link == null) return null;
   final id = link.entityId;
@@ -22,7 +26,6 @@ String? notificationLocation(AppNotification notification) {
     'ClusterGroup' => id == null ? null : AppRoutes.clusterGroup(id),
     'Student' => _transferTarget(notification.type, link),
     'PayrollRecord' => _payroll(notification.type, id),
-    'AccountLog' => AppRoutes.walletHistory,
     _ => null,
   };
 }

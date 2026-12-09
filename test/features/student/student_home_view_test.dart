@@ -133,4 +133,26 @@ void main() {
     final sum = tester.widget<Text>(find.text('+${formatTjs(500)}'));
     expect(sum.style?.decoration, TextDecoration.lineThrough);
   });
+
+  testWidgets('a cancelling line shows the reason, not its service note', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      const WalletLogRow(
+        log: WalletLog(
+          id: 2,
+          amount: -500,
+          operation: WalletOperation.reversal,
+          isReversed: false,
+          reversalReason: 'Ошибка кассира',
+          note: 'AntiGravity Reversal for #905',
+        ),
+      ),
+    );
+
+    expect(find.text('Отмена операции'), findsOneWidget);
+    expect(find.textContaining('Ошибка кассира'), findsOneWidget);
+    expect(find.textContaining('AntiGravity'), findsNothing);
+  });
 }

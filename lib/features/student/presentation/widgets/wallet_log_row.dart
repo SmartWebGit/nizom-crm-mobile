@@ -31,8 +31,13 @@ class WalletLogRow extends StatelessWidget {
     );
     final reason = log.reversalReason;
     final method = log.paymentMethod?.label(l10n);
-    // A top-up's note starts with the method code ("cash: …"): the method says it in words.
-    final note = log.operation == WalletOperation.topUp ? null : log.note;
+    // Only a charge's and a discount's note says something to the student (the month and the
+    // group); others hold service text ("cash: …", "AntiGravity Reversal for #905").
+    final note =
+        log.operation == WalletOperation.monthlyCharge ||
+            log.operation == WalletOperation.discount
+        ? log.note
+        : null;
     final sign = income ? '+' : (log.amount < 0 ? '−' : '');
 
     return AppTile(
@@ -43,7 +48,10 @@ class WalletLogRow extends StatelessWidget {
         if (log.isReversed)
           reason == null
               ? l10n.walletReversed
-              : l10n.walletReversedBecause(reason),
+              : l10n.walletReversedBecause(reason)
+        // The cancelling line itself: why the cash desk cancelled.
+        else if (log.operation == WalletOperation.reversal)
+          ?reason,
       ].join('\n'),
       subtitleMaxLines: 4,
       leading: AppIconSquare(

@@ -32,6 +32,8 @@ abstract final class NotificationTypes {
   static const studentLessonCancelled = 'StudentLessonCancelled';
   static const studentAdHocLessonAdded = 'StudentAdHocLessonAdded';
   static const studentScheduleChanged = 'StudentGroupScheduleChanged';
+  static const studentAbsent = 'StudentAbsent';
+  static const studentLessonDigest = 'StudentLessonDigest';
 
   /// The student's money kinds: they all open the wallet history, whatever their link.
   static const studentMoney = {
@@ -48,6 +50,9 @@ abstract final class NotificationTypes {
     studentAdHocLessonAdded,
     studentScheduleChanged,
   };
+
+  /// The student's own marks of a past lesson: they open the student's home ("Homework").
+  static const studentMarks = {studentAbsent, studentLessonDigest};
 }
 
 /// Where a notification leads (`data` of a notification): an entity and its id, plus string
