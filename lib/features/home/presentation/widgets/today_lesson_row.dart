@@ -20,11 +20,14 @@ class TodayLessonRow extends StatelessWidget {
     final details = lesson.details(l10n);
 
     final badge = switch (lesson.phase) {
+      // Marked by hand, or attendance the dashboard does not know: "held" without numbers.
       TodayPhase.marked => StatusBadge(
-        label: l10n.todayBadgeMarked(
-          lesson.presentCount ?? 0,
-          lesson.markedCount ?? 0,
-        ),
+        label: (lesson.markedCount ?? 0) > 0
+            ? l10n.todayBadgeMarked(
+                lesson.presentCount ?? 0,
+                lesson.markedCount!,
+              )
+            : l10n.journalLessonHeld,
         tone: AppTone.success,
       ),
       TodayPhase.unmarked => StatusBadge(

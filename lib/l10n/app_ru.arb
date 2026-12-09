@@ -40,10 +40,6 @@
 	"@authErrorTooManyRequests": {
 		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
-	"authErrorUserNotFound": "Пользователь не найден. Проверьте логин, email или телефон.",
-	"@authErrorUserNotFound": {
-		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
-	},
 	"authErrorSendCodeTooOften": "Код уже отправлен или превышен лимит. Подождите и попробуйте позже.",
 	"@authErrorSendCodeTooOften": {
 		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
@@ -67,7 +63,7 @@
 	"validationUsernameTooLong": "Логин — не длиннее 100 символов",
 	"validationPasswordTooLong": "Пароль — не длиннее 128 символов",
 	"validationOtpLength": "Код состоит из 6 цифр",
-	"validationNewPasswordMin": "Новый пароль — не короче 6 символов",
+	"validationNewPasswordMin": "Новый пароль — не короче 8 символов",
 	"validationPasswordsMismatch": "Пароли не совпадают",
 	"forgotTitle": "Восстановление пароля",
 	"forgotStepOf": "Шаг {current} из {total}",
@@ -85,8 +81,9 @@
 	"@forgotSendCode": {
 		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
-	"forgotCodeSentTo": "Код отправлен по SMS на телефон из профиля «{username}».",
+	"forgotCodeSentTo": "Если пользователь «{username}» есть, код отправлен по SMS на его телефон.",
 	"@forgotCodeSentTo": {
+		"description": "Neutral since the backend hides whether a login exists (2026-12-09). Tajik needs review.",
 		"placeholders": {
 			"username": {
 				"type": "String"
@@ -100,9 +97,9 @@
 	"forgotCodeLabel": "Код из SMS",
 	"forgotCodePlaceholder": "••••••",
 	"forgotConfirmCode": "Подтвердить",
-	"forgotNoSmsHint": "Если SMS не пришла — обратитесь к администратору центра.",
+	"forgotNoSmsHint": "Если SMS не пришла — проверьте логин или обратитесь к администратору центра.",
 	"@forgotNoSmsHint": {
-		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
+		"description": "Web noSmsHint with the app's word for the center (2026-12-09). Tajik needs review."
 	},
 	"forgotResend": "Отправить ещё раз",
 	"forgotResendIn": "Отправить ещё раз ({time})",
@@ -118,7 +115,10 @@
 	"forgotPasswordDescription": "Придумайте новый пароль.",
 	"forgotNewPassword": "Новый пароль",
 	"forgotConfirmPassword": "Повторите пароль",
-	"forgotPasswordHint": "Не короче 6 символов",
+	"passwordPolicyHint": "Не меньше 8 символов. Не подойдут простые пароли (12345678, password) и пароль, совпадающий с логином, телефоном или почтой.",
+	"@passwordPolicyHint": {
+		"description": "From the web (validation.json passwordHint), 2026-12-09."
+	},
 	"forgotSave": "Сохранить",
 	"forgotSuccess": "Пароль изменён, войдите с новым паролем",
 	"forgotBackToLogin": "Вернуться ко входу",
@@ -674,6 +674,12 @@
 	"@todayBadgeUnmarked": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"todayAttendanceNotMarked": "Посещаемость не отмечена",
 	"@todayAttendanceNotMarked": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03)."},
+	"todaySubstitutionFor": "Замена за {name}",
+	"@todaySubstitutionFor": {"description": "Mentor \"Today\": substitution (2026-12-09). Tajik needs review.", "placeholders": {"name": {"type": "String"}}},
+	"todayAttentionAdminOnly": "Прошло больше 7 дней — отметит администратор",
+	"@todayAttentionAdminOnly": {"description": "Mentor \"Today\": unmarked lesson past the 7-day window (2026-12-09). Tajik needs review."},
+	"todayAttentionMore": "Ещё {count} — в журналах групп",
+	"@todayAttentionMore": {"description": "Mentor \"Today\": unmarked lessons not listed (2026-12-09). Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
 	"todayNoLessons": "Сегодня уроков нет",
 	"@todayNoLessons": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"todayDayOver": "Уроки на сегодня закончились",

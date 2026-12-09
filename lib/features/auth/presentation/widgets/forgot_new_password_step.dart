@@ -110,7 +110,7 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
             onChanged: (_) => _onPasswordChanged(),
             validator: AuthValidators.newPassword(l10n),
           ),
-          AuthFieldHint(l10n.forgotPasswordHint),
+          AuthFieldHint(l10n.passwordPolicyHint),
           const SizedBox(height: AppSpacing.s4),
           AppTextField(
             key: _confirmationKey,

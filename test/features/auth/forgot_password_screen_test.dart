@@ -155,36 +155,36 @@ void main() {
       await _finish(tester);
     });
 
-    testWidgets('an unknown user stays on the step with a message', (
+    testWidgets('a refused send stays on the step with a message', (
       tester,
     ) async {
       repo.sendError = const ApiException(
-        kind: ApiErrorKind.notFound,
-        statusCode: 404,
+        kind: ApiErrorKind.tooManyRequests,
+        statusCode: 429,
         serverMessage: 'RAW BACKEND TEXT',
       );
       await _pumpApp(tester, repo, result);
 
       await _tap(tester, _l10n.forgotSendCode);
 
-      expect(find.text(_l10n.authErrorUserNotFound), findsOneWidget);
+      expect(find.text(_l10n.authErrorSendCodeTooOften), findsOneWidget);
       expect(find.text('RAW BACKEND TEXT'), findsNothing);
       expect(find.text(_l10n.forgotSendCode), findsOneWidget);
     });
 
     testWidgets('typing in username clears failure message', (tester) async {
       repo.sendError = const ApiException(
-        kind: ApiErrorKind.notFound,
-        statusCode: 404,
+        kind: ApiErrorKind.tooManyRequests,
+        statusCode: 429,
       );
       await _pumpApp(tester, repo, result);
 
       await _tap(tester, _l10n.forgotSendCode);
-      expect(find.text(_l10n.authErrorUserNotFound), findsOneWidget);
+      expect(find.text(_l10n.authErrorSendCodeTooOften), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField), 'maria');
       await tester.pump();
-      expect(find.text(_l10n.authErrorUserNotFound), findsNothing);
+      expect(find.text(_l10n.authErrorSendCodeTooOften), findsNothing);
       await _finish(tester);
     });
   });
@@ -274,8 +274,13 @@ void main() {
       await _tap(tester, _l10n.forgotSave);
       expect(find.text(_l10n.validationNewPasswordMin), findsOneWidget);
 
-      await tester.enterText(fields.at(0), '123456');
-      await tester.enterText(fields.at(1), '654321');
+      await tester.enterText(fields.at(0), '1234567');
+      await tester.enterText(fields.at(1), '1234567');
+      await _tap(tester, _l10n.forgotSave);
+      expect(find.text(_l10n.validationNewPasswordMin), findsOneWidget);
+
+      await tester.enterText(fields.at(0), '12345678');
+      await tester.enterText(fields.at(1), '87654321');
       await _tap(tester, _l10n.forgotSave);
       expect(find.text(_l10n.validationPasswordsMismatch), findsOneWidget);
 
@@ -289,14 +294,14 @@ void main() {
       await _toPasswordStep(tester, repo, result);
       final fields = find.byType(TextFormField);
 
-      await tester.enterText(fields.at(0), 'secret1');
-      await tester.enterText(fields.at(1), 'secret1');
+      await tester.enterText(fields.at(0), 'secret12');
+      await tester.enterText(fields.at(1), 'secret12');
       await tester.tap(find.text(_l10n.forgotSave));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
 
-      expect(repo.calls.last, 'reset:token-1:secret1:secret1');
+      expect(repo.calls.last, 'reset:token-1:secret12:secret12');
       expect(find.text('open'), findsOneWidget);
       expect(find.text(_l10n.forgotSuccess), findsOneWidget);
       expect(result.returned, isTrue);
@@ -315,8 +320,8 @@ void main() {
       );
       final fields = find.byType(TextFormField);
 
-      await tester.enterText(fields.at(0), 'secret1');
-      await tester.enterText(fields.at(1), 'secret1');
+      await tester.enterText(fields.at(0), 'secret12');
+      await tester.enterText(fields.at(1), 'secret12');
       await _tap(tester, _l10n.forgotSave);
 
       expect(find.text(_l10n.forgotSendCode), findsOneWidget);

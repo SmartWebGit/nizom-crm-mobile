@@ -10,8 +10,12 @@ extension TodayLessonText on TodayLesson {
   /// `14:00–15:30`.
   String get rangeText => '${formatTime(start)}–${formatTime(end)}';
 
-  /// "Каб. 3 · 14 уч." without the parts the API did not send.
+  /// "Замена за Каримов Ш. · Каб. 3 · 14 уч." without the parts the API did not send.
   String details(AppLocalizations l10n) => [
+    if (substituteFor != null)
+      l10n.todaySubstitutionFor(substituteFor!)
+    else if (isUnplanned)
+      l10n.journalLessonUnplanned,
     ?classroom,
     if (studentCount != null) l10n.todayStudentsShort(studentCount!),
   ].join(' · ');
