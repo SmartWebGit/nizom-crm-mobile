@@ -557,7 +557,8 @@ mixin _$Group {
 
 @JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get name;@JsonKey(fromJson: _parseMentor) GroupMentor get mentor;@JsonKey(fromJson: _parseLessonDays) Set<Weekday> get lessonDays;@JsonKey(fromJson: shortTime) String get lessonStartTime;@JsonKey(fromJson: shortTime) String get lessonEndTime;@JsonKey(defaultValue: 0) int get currentWeek;@JsonKey(defaultValue: 0) int get totalWeeks;/// For a cluster subgroup this is the whole cluster group's roster.
 @JsonKey(defaultValue: 0) int get currentStudentsCount;@JsonKey(defaultValue: false) bool get isCluster;@JsonKey(fromJson: nonEmptyString) String? get description;@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? get status;@JsonKey(fromJson: parseDate) DateTime? get startDate;@JsonKey(fromJson: parseDate) DateTime? get endDate;/// `null` for a cluster subgroup (it hangs off a cluster, not a course).
-@JsonKey(readValue: _readCourseName) String? get courseName; String? get clusterGroupName;@JsonKey(name: 'imagePath', fromJson: fileUrl) String? get imageUrl;@JsonKey(fromJson: _parseClassroom) GroupClassroom? get classroom;
+@JsonKey(readValue: _readCourseName) String? get courseName; String? get clusterGroupName;/// The cluster group (cohort) of a subgroup; `null` for a course group.
+ int? get clusterGroupId;@JsonKey(name: 'imagePath', fromJson: fileUrl) String? get imageUrl;@JsonKey(fromJson: _parseClassroom) GroupClassroom? get classroom;
 /// Create a copy of Group
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -569,20 +570,20 @@ $GroupCopyWith<Group> get copyWith => _$GroupCopyWithImpl<Group>(this as Group, 
 @override
 bool operator ==(Object other) {
   final _this = this as Group;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Group&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.mentor, _this.mentor) || other.mentor == _this.mentor)&&const DeepCollectionEquality().equals(other.lessonDays, _this.lessonDays)&&(identical(other.lessonStartTime, _this.lessonStartTime) || other.lessonStartTime == _this.lessonStartTime)&&(identical(other.lessonEndTime, _this.lessonEndTime) || other.lessonEndTime == _this.lessonEndTime)&&(identical(other.currentWeek, _this.currentWeek) || other.currentWeek == _this.currentWeek)&&(identical(other.totalWeeks, _this.totalWeeks) || other.totalWeeks == _this.totalWeeks)&&(identical(other.currentStudentsCount, _this.currentStudentsCount) || other.currentStudentsCount == _this.currentStudentsCount)&&(identical(other.isCluster, _this.isCluster) || other.isCluster == _this.isCluster)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.courseName, _this.courseName) || other.courseName == _this.courseName)&&(identical(other.clusterGroupName, _this.clusterGroupName) || other.clusterGroupName == _this.clusterGroupName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.classroom, _this.classroom) || other.classroom == _this.classroom));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Group&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.mentor, _this.mentor) || other.mentor == _this.mentor)&&const DeepCollectionEquality().equals(other.lessonDays, _this.lessonDays)&&(identical(other.lessonStartTime, _this.lessonStartTime) || other.lessonStartTime == _this.lessonStartTime)&&(identical(other.lessonEndTime, _this.lessonEndTime) || other.lessonEndTime == _this.lessonEndTime)&&(identical(other.currentWeek, _this.currentWeek) || other.currentWeek == _this.currentWeek)&&(identical(other.totalWeeks, _this.totalWeeks) || other.totalWeeks == _this.totalWeeks)&&(identical(other.currentStudentsCount, _this.currentStudentsCount) || other.currentStudentsCount == _this.currentStudentsCount)&&(identical(other.isCluster, _this.isCluster) || other.isCluster == _this.isCluster)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.startDate, _this.startDate) || other.startDate == _this.startDate)&&(identical(other.endDate, _this.endDate) || other.endDate == _this.endDate)&&(identical(other.courseName, _this.courseName) || other.courseName == _this.courseName)&&(identical(other.clusterGroupName, _this.clusterGroupName) || other.clusterGroupName == _this.clusterGroupName)&&(identical(other.clusterGroupId, _this.clusterGroupId) || other.clusterGroupId == _this.clusterGroupId)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.classroom, _this.classroom) || other.classroom == _this.classroom));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Group;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.mentor,const DeepCollectionEquality().hash(_this.lessonDays),_this.lessonStartTime,_this.lessonEndTime,_this.currentWeek,_this.totalWeeks,_this.currentStudentsCount,_this.isCluster,_this.description,_this.status,_this.startDate,_this.endDate,_this.courseName,_this.clusterGroupName,_this.imageUrl,_this.classroom);
+  return Object.hashAll([runtimeType,_this.id,_this.name,_this.mentor,const DeepCollectionEquality().hash(_this.lessonDays),_this.lessonStartTime,_this.lessonEndTime,_this.currentWeek,_this.totalWeeks,_this.currentStudentsCount,_this.isCluster,_this.description,_this.status,_this.startDate,_this.endDate,_this.courseName,_this.clusterGroupName,_this.clusterGroupId,_this.imageUrl,_this.classroom]);
 }
 
 @override
 String toString() {
   final _this = this as Group;
-  return 'Group(id: ${_this.id}, name: ${_this.name}, mentor: ${_this.mentor}, lessonDays: ${_this.lessonDays}, lessonStartTime: ${_this.lessonStartTime}, lessonEndTime: ${_this.lessonEndTime}, currentWeek: ${_this.currentWeek}, totalWeeks: ${_this.totalWeeks}, currentStudentsCount: ${_this.currentStudentsCount}, isCluster: ${_this.isCluster}, description: ${_this.description}, status: ${_this.status}, startDate: ${_this.startDate}, endDate: ${_this.endDate}, courseName: ${_this.courseName}, clusterGroupName: ${_this.clusterGroupName}, imageUrl: ${_this.imageUrl}, classroom: ${_this.classroom})';
+  return 'Group(id: ${_this.id}, name: ${_this.name}, mentor: ${_this.mentor}, lessonDays: ${_this.lessonDays}, lessonStartTime: ${_this.lessonStartTime}, lessonEndTime: ${_this.lessonEndTime}, currentWeek: ${_this.currentWeek}, totalWeeks: ${_this.totalWeeks}, currentStudentsCount: ${_this.currentStudentsCount}, isCluster: ${_this.isCluster}, description: ${_this.description}, status: ${_this.status}, startDate: ${_this.startDate}, endDate: ${_this.endDate}, courseName: ${_this.courseName}, clusterGroupName: ${_this.clusterGroupName}, clusterGroupId: ${_this.clusterGroupId}, imageUrl: ${_this.imageUrl}, classroom: ${_this.classroom})';
 }
 
 
@@ -593,7 +594,7 @@ abstract mixin class $GroupCopyWith<$Res>  {
   factory $GroupCopyWith(Group value, $Res Function(Group) _then) = _$GroupCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: _parseMentor) GroupMentor mentor,@JsonKey(fromJson: _parseLessonDays) Set<Weekday> lessonDays,@JsonKey(fromJson: shortTime) String lessonStartTime,@JsonKey(fromJson: shortTime) String lessonEndTime,@JsonKey(defaultValue: 0) int currentWeek,@JsonKey(defaultValue: 0) int totalWeeks,@JsonKey(defaultValue: 0) int currentStudentsCount,@JsonKey(defaultValue: false) bool isCluster,@JsonKey(fromJson: nonEmptyString) String? description,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(fromJson: parseDate) DateTime? startDate,@JsonKey(fromJson: parseDate) DateTime? endDate,@JsonKey(readValue: _readCourseName) String? courseName, String? clusterGroupName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: _parseClassroom) GroupClassroom? classroom
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: _parseMentor) GroupMentor mentor,@JsonKey(fromJson: _parseLessonDays) Set<Weekday> lessonDays,@JsonKey(fromJson: shortTime) String lessonStartTime,@JsonKey(fromJson: shortTime) String lessonEndTime,@JsonKey(defaultValue: 0) int currentWeek,@JsonKey(defaultValue: 0) int totalWeeks,@JsonKey(defaultValue: 0) int currentStudentsCount,@JsonKey(defaultValue: false) bool isCluster,@JsonKey(fromJson: nonEmptyString) String? description,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(fromJson: parseDate) DateTime? startDate,@JsonKey(fromJson: parseDate) DateTime? endDate,@JsonKey(readValue: _readCourseName) String? courseName, String? clusterGroupName, int? clusterGroupId,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: _parseClassroom) GroupClassroom? classroom
 });
 
 
@@ -610,7 +611,7 @@ class _$GroupCopyWithImpl<$Res>
 
 /// Create a copy of Group
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? mentor = null,Object? lessonDays = null,Object? lessonStartTime = null,Object? lessonEndTime = null,Object? currentWeek = null,Object? totalWeeks = null,Object? currentStudentsCount = null,Object? isCluster = null,Object? description = freezed,Object? status = freezed,Object? startDate = freezed,Object? endDate = freezed,Object? courseName = freezed,Object? clusterGroupName = freezed,Object? imageUrl = freezed,Object? classroom = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? mentor = null,Object? lessonDays = null,Object? lessonStartTime = null,Object? lessonEndTime = null,Object? currentWeek = null,Object? totalWeeks = null,Object? currentStudentsCount = null,Object? isCluster = null,Object? description = freezed,Object? status = freezed,Object? startDate = freezed,Object? endDate = freezed,Object? courseName = freezed,Object? clusterGroupName = freezed,Object? clusterGroupId = freezed,Object? imageUrl = freezed,Object? classroom = freezed,}) {
   return _then(Group(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -628,7 +629,8 @@ as GroupStatus?,startDate: freezed == startDate ? _self.startDate : startDate //
 as DateTime?,endDate: freezed == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,courseName: freezed == courseName ? _self.courseName : courseName // ignore: cast_nullable_to_non_nullable
 as String?,clusterGroupName: freezed == clusterGroupName ? _self.clusterGroupName : clusterGroupName // ignore: cast_nullable_to_non_nullable
-as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,clusterGroupId: freezed == clusterGroupId ? _self.clusterGroupId : clusterGroupId // ignore: cast_nullable_to_non_nullable
+as int?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,classroom: freezed == classroom ? _self.classroom : classroom // ignore: cast_nullable_to_non_nullable
 as GroupClassroom?,
   ));
@@ -736,10 +738,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: _parseMentor)  GroupMentor mentor, @JsonKey(fromJson: _parseLessonDays)  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime)  String lessonStartTime, @JsonKey(fromJson: shortTime)  String lessonEndTime, @JsonKey(defaultValue: 0)  int currentWeek, @JsonKey(defaultValue: 0)  int totalWeeks, @JsonKey(defaultValue: 0)  int currentStudentsCount, @JsonKey(defaultValue: false)  bool isCluster, @JsonKey(fromJson: nonEmptyString)  String? description, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate, @JsonKey(readValue: _readCourseName)  String? courseName,  String? clusterGroupName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: _parseClassroom)  GroupClassroom? classroom)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: _parseMentor)  GroupMentor mentor, @JsonKey(fromJson: _parseLessonDays)  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime)  String lessonStartTime, @JsonKey(fromJson: shortTime)  String lessonEndTime, @JsonKey(defaultValue: 0)  int currentWeek, @JsonKey(defaultValue: 0)  int totalWeeks, @JsonKey(defaultValue: 0)  int currentStudentsCount, @JsonKey(defaultValue: false)  bool isCluster, @JsonKey(fromJson: nonEmptyString)  String? description, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate, @JsonKey(readValue: _readCourseName)  String? courseName,  String? clusterGroupName,  int? clusterGroupId, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: _parseClassroom)  GroupClassroom? classroom)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Group() when $default != null:
-return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonStartTime,_that.lessonEndTime,_that.currentWeek,_that.totalWeeks,_that.currentStudentsCount,_that.isCluster,_that.description,_that.status,_that.startDate,_that.endDate,_that.courseName,_that.clusterGroupName,_that.imageUrl,_that.classroom);case _:
+return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonStartTime,_that.lessonEndTime,_that.currentWeek,_that.totalWeeks,_that.currentStudentsCount,_that.isCluster,_that.description,_that.status,_that.startDate,_that.endDate,_that.courseName,_that.clusterGroupName,_that.clusterGroupId,_that.imageUrl,_that.classroom);case _:
   return orElse();
 
 }
@@ -757,10 +759,10 @@ return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonSt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: _parseMentor)  GroupMentor mentor, @JsonKey(fromJson: _parseLessonDays)  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime)  String lessonStartTime, @JsonKey(fromJson: shortTime)  String lessonEndTime, @JsonKey(defaultValue: 0)  int currentWeek, @JsonKey(defaultValue: 0)  int totalWeeks, @JsonKey(defaultValue: 0)  int currentStudentsCount, @JsonKey(defaultValue: false)  bool isCluster, @JsonKey(fromJson: nonEmptyString)  String? description, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate, @JsonKey(readValue: _readCourseName)  String? courseName,  String? clusterGroupName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: _parseClassroom)  GroupClassroom? classroom)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: _parseMentor)  GroupMentor mentor, @JsonKey(fromJson: _parseLessonDays)  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime)  String lessonStartTime, @JsonKey(fromJson: shortTime)  String lessonEndTime, @JsonKey(defaultValue: 0)  int currentWeek, @JsonKey(defaultValue: 0)  int totalWeeks, @JsonKey(defaultValue: 0)  int currentStudentsCount, @JsonKey(defaultValue: false)  bool isCluster, @JsonKey(fromJson: nonEmptyString)  String? description, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate, @JsonKey(readValue: _readCourseName)  String? courseName,  String? clusterGroupName,  int? clusterGroupId, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: _parseClassroom)  GroupClassroom? classroom)  $default,) {final _that = this;
 switch (_that) {
 case _Group():
-return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonStartTime,_that.lessonEndTime,_that.currentWeek,_that.totalWeeks,_that.currentStudentsCount,_that.isCluster,_that.description,_that.status,_that.startDate,_that.endDate,_that.courseName,_that.clusterGroupName,_that.imageUrl,_that.classroom);case _:
+return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonStartTime,_that.lessonEndTime,_that.currentWeek,_that.totalWeeks,_that.currentStudentsCount,_that.isCluster,_that.description,_that.status,_that.startDate,_that.endDate,_that.courseName,_that.clusterGroupName,_that.clusterGroupId,_that.imageUrl,_that.classroom);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -777,10 +779,10 @@ return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonSt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: _parseMentor)  GroupMentor mentor, @JsonKey(fromJson: _parseLessonDays)  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime)  String lessonStartTime, @JsonKey(fromJson: shortTime)  String lessonEndTime, @JsonKey(defaultValue: 0)  int currentWeek, @JsonKey(defaultValue: 0)  int totalWeeks, @JsonKey(defaultValue: 0)  int currentStudentsCount, @JsonKey(defaultValue: false)  bool isCluster, @JsonKey(fromJson: nonEmptyString)  String? description, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate, @JsonKey(readValue: _readCourseName)  String? courseName,  String? clusterGroupName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: _parseClassroom)  GroupClassroom? classroom)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: _parseMentor)  GroupMentor mentor, @JsonKey(fromJson: _parseLessonDays)  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime)  String lessonStartTime, @JsonKey(fromJson: shortTime)  String lessonEndTime, @JsonKey(defaultValue: 0)  int currentWeek, @JsonKey(defaultValue: 0)  int totalWeeks, @JsonKey(defaultValue: 0)  int currentStudentsCount, @JsonKey(defaultValue: false)  bool isCluster, @JsonKey(fromJson: nonEmptyString)  String? description, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(fromJson: parseDate)  DateTime? startDate, @JsonKey(fromJson: parseDate)  DateTime? endDate, @JsonKey(readValue: _readCourseName)  String? courseName,  String? clusterGroupName,  int? clusterGroupId, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: _parseClassroom)  GroupClassroom? classroom)?  $default,) {final _that = this;
 switch (_that) {
 case _Group() when $default != null:
-return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonStartTime,_that.lessonEndTime,_that.currentWeek,_that.totalWeeks,_that.currentStudentsCount,_that.isCluster,_that.description,_that.status,_that.startDate,_that.endDate,_that.courseName,_that.clusterGroupName,_that.imageUrl,_that.classroom);case _:
+return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonStartTime,_that.lessonEndTime,_that.currentWeek,_that.totalWeeks,_that.currentStudentsCount,_that.isCluster,_that.description,_that.status,_that.startDate,_that.endDate,_that.courseName,_that.clusterGroupName,_that.clusterGroupId,_that.imageUrl,_that.classroom);case _:
   return null;
 
 }
@@ -792,7 +794,7 @@ return $default(_that.id,_that.name,_that.mentor,_that.lessonDays,_that.lessonSt
 @JsonSerializable(createToJson: false)
 
 class _Group extends Group {
-  const _Group({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.name, @JsonKey(fromJson: _parseMentor) required this.mentor, @JsonKey(fromJson: _parseLessonDays) required  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime) required this.lessonStartTime, @JsonKey(fromJson: shortTime) required this.lessonEndTime, @JsonKey(defaultValue: 0) required this.currentWeek, @JsonKey(defaultValue: 0) required this.totalWeeks, @JsonKey(defaultValue: 0) required this.currentStudentsCount, @JsonKey(defaultValue: false) required this.isCluster, @JsonKey(fromJson: nonEmptyString) this.description, @JsonKey(fromJson: GroupStatus.fromValue) this.status, @JsonKey(fromJson: parseDate) this.startDate, @JsonKey(fromJson: parseDate) this.endDate, @JsonKey(readValue: _readCourseName) this.courseName, this.clusterGroupName, @JsonKey(name: 'imagePath', fromJson: fileUrl) this.imageUrl, @JsonKey(fromJson: _parseClassroom) this.classroom}): _lessonDays = lessonDays,super._();
+  const _Group({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.name, @JsonKey(fromJson: _parseMentor) required this.mentor, @JsonKey(fromJson: _parseLessonDays) required  Set<Weekday> lessonDays, @JsonKey(fromJson: shortTime) required this.lessonStartTime, @JsonKey(fromJson: shortTime) required this.lessonEndTime, @JsonKey(defaultValue: 0) required this.currentWeek, @JsonKey(defaultValue: 0) required this.totalWeeks, @JsonKey(defaultValue: 0) required this.currentStudentsCount, @JsonKey(defaultValue: false) required this.isCluster, @JsonKey(fromJson: nonEmptyString) this.description, @JsonKey(fromJson: GroupStatus.fromValue) this.status, @JsonKey(fromJson: parseDate) this.startDate, @JsonKey(fromJson: parseDate) this.endDate, @JsonKey(readValue: _readCourseName) this.courseName, this.clusterGroupName, this.clusterGroupId, @JsonKey(name: 'imagePath', fromJson: fileUrl) this.imageUrl, @JsonKey(fromJson: _parseClassroom) this.classroom}): _lessonDays = lessonDays,super._();
   factory _Group.fromJson(Map<String, dynamic> json) => _$GroupFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int id;
@@ -819,6 +821,8 @@ class _Group extends Group {
 /// `null` for a cluster subgroup (it hangs off a cluster, not a course).
 @override@JsonKey(readValue: _readCourseName) final  String? courseName;
 @override final  String? clusterGroupName;
+/// The cluster group (cohort) of a subgroup; `null` for a course group.
+@override final  int? clusterGroupId;
 @override@JsonKey(name: 'imagePath', fromJson: fileUrl) final  String? imageUrl;
 @override@JsonKey(fromJson: _parseClassroom) final  GroupClassroom? classroom;
 
@@ -832,18 +836,18 @@ _$GroupCopyWith<_Group> get copyWith => __$GroupCopyWithImpl<_Group>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Group&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.mentor, mentor) || other.mentor == mentor)&&const DeepCollectionEquality().equals(other.lessonDays, _lessonDays)&&(identical(other.lessonStartTime, lessonStartTime) || other.lessonStartTime == lessonStartTime)&&(identical(other.lessonEndTime, lessonEndTime) || other.lessonEndTime == lessonEndTime)&&(identical(other.currentWeek, currentWeek) || other.currentWeek == currentWeek)&&(identical(other.totalWeeks, totalWeeks) || other.totalWeeks == totalWeeks)&&(identical(other.currentStudentsCount, currentStudentsCount) || other.currentStudentsCount == currentStudentsCount)&&(identical(other.isCluster, isCluster) || other.isCluster == isCluster)&&(identical(other.description, description) || other.description == description)&&(identical(other.status, status) || other.status == status)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.courseName, courseName) || other.courseName == courseName)&&(identical(other.clusterGroupName, clusterGroupName) || other.clusterGroupName == clusterGroupName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.classroom, classroom) || other.classroom == classroom));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Group&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.mentor, mentor) || other.mentor == mentor)&&const DeepCollectionEquality().equals(other.lessonDays, _lessonDays)&&(identical(other.lessonStartTime, lessonStartTime) || other.lessonStartTime == lessonStartTime)&&(identical(other.lessonEndTime, lessonEndTime) || other.lessonEndTime == lessonEndTime)&&(identical(other.currentWeek, currentWeek) || other.currentWeek == currentWeek)&&(identical(other.totalWeeks, totalWeeks) || other.totalWeeks == totalWeeks)&&(identical(other.currentStudentsCount, currentStudentsCount) || other.currentStudentsCount == currentStudentsCount)&&(identical(other.isCluster, isCluster) || other.isCluster == isCluster)&&(identical(other.description, description) || other.description == description)&&(identical(other.status, status) || other.status == status)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.courseName, courseName) || other.courseName == courseName)&&(identical(other.clusterGroupName, clusterGroupName) || other.clusterGroupName == clusterGroupName)&&(identical(other.clusterGroupId, clusterGroupId) || other.clusterGroupId == clusterGroupId)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.classroom, classroom) || other.classroom == classroom));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,mentor,const DeepCollectionEquality().hash(_lessonDays),lessonStartTime,lessonEndTime,currentWeek,totalWeeks,currentStudentsCount,isCluster,description,status,startDate,endDate,courseName,clusterGroupName,imageUrl,classroom);
+    return Object.hashAll([runtimeType,id,name,mentor,const DeepCollectionEquality().hash(_lessonDays),lessonStartTime,lessonEndTime,currentWeek,totalWeeks,currentStudentsCount,isCluster,description,status,startDate,endDate,courseName,clusterGroupName,clusterGroupId,imageUrl,classroom]);
 }
 
 @override
 String toString() {
-    return 'Group(id: $id, name: $name, mentor: $mentor, lessonDays: $lessonDays, lessonStartTime: $lessonStartTime, lessonEndTime: $lessonEndTime, currentWeek: $currentWeek, totalWeeks: $totalWeeks, currentStudentsCount: $currentStudentsCount, isCluster: $isCluster, description: $description, status: $status, startDate: $startDate, endDate: $endDate, courseName: $courseName, clusterGroupName: $clusterGroupName, imageUrl: $imageUrl, classroom: $classroom)';
+    return 'Group(id: $id, name: $name, mentor: $mentor, lessonDays: $lessonDays, lessonStartTime: $lessonStartTime, lessonEndTime: $lessonEndTime, currentWeek: $currentWeek, totalWeeks: $totalWeeks, currentStudentsCount: $currentStudentsCount, isCluster: $isCluster, description: $description, status: $status, startDate: $startDate, endDate: $endDate, courseName: $courseName, clusterGroupName: $clusterGroupName, clusterGroupId: $clusterGroupId, imageUrl: $imageUrl, classroom: $classroom)';
 }
 
 
@@ -854,7 +858,7 @@ abstract mixin class _$GroupCopyWith<$Res> implements $GroupCopyWith<$Res> {
   factory _$GroupCopyWith(_Group value, $Res Function(_Group) _then) = __$GroupCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: _parseMentor) GroupMentor mentor,@JsonKey(fromJson: _parseLessonDays) Set<Weekday> lessonDays,@JsonKey(fromJson: shortTime) String lessonStartTime,@JsonKey(fromJson: shortTime) String lessonEndTime,@JsonKey(defaultValue: 0) int currentWeek,@JsonKey(defaultValue: 0) int totalWeeks,@JsonKey(defaultValue: 0) int currentStudentsCount,@JsonKey(defaultValue: false) bool isCluster,@JsonKey(fromJson: nonEmptyString) String? description,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(fromJson: parseDate) DateTime? startDate,@JsonKey(fromJson: parseDate) DateTime? endDate,@JsonKey(readValue: _readCourseName) String? courseName, String? clusterGroupName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: _parseClassroom) GroupClassroom? classroom
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: _parseMentor) GroupMentor mentor,@JsonKey(fromJson: _parseLessonDays) Set<Weekday> lessonDays,@JsonKey(fromJson: shortTime) String lessonStartTime,@JsonKey(fromJson: shortTime) String lessonEndTime,@JsonKey(defaultValue: 0) int currentWeek,@JsonKey(defaultValue: 0) int totalWeeks,@JsonKey(defaultValue: 0) int currentStudentsCount,@JsonKey(defaultValue: false) bool isCluster,@JsonKey(fromJson: nonEmptyString) String? description,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(fromJson: parseDate) DateTime? startDate,@JsonKey(fromJson: parseDate) DateTime? endDate,@JsonKey(readValue: _readCourseName) String? courseName, String? clusterGroupName, int? clusterGroupId,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: _parseClassroom) GroupClassroom? classroom
 });
 
 
@@ -871,7 +875,7 @@ class __$GroupCopyWithImpl<$Res>
 
 /// Create a copy of Group
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? mentor = null,Object? lessonDays = null,Object? lessonStartTime = null,Object? lessonEndTime = null,Object? currentWeek = null,Object? totalWeeks = null,Object? currentStudentsCount = null,Object? isCluster = null,Object? description = freezed,Object? status = freezed,Object? startDate = freezed,Object? endDate = freezed,Object? courseName = freezed,Object? clusterGroupName = freezed,Object? imageUrl = freezed,Object? classroom = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? mentor = null,Object? lessonDays = null,Object? lessonStartTime = null,Object? lessonEndTime = null,Object? currentWeek = null,Object? totalWeeks = null,Object? currentStudentsCount = null,Object? isCluster = null,Object? description = freezed,Object? status = freezed,Object? startDate = freezed,Object? endDate = freezed,Object? courseName = freezed,Object? clusterGroupName = freezed,Object? clusterGroupId = freezed,Object? imageUrl = freezed,Object? classroom = freezed,}) {
   return _then(_Group(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -889,7 +893,8 @@ as GroupStatus?,startDate: freezed == startDate ? _self.startDate : startDate //
 as DateTime?,endDate: freezed == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,courseName: freezed == courseName ? _self.courseName : courseName // ignore: cast_nullable_to_non_nullable
 as String?,clusterGroupName: freezed == clusterGroupName ? _self.clusterGroupName : clusterGroupName // ignore: cast_nullable_to_non_nullable
-as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
+as String?,clusterGroupId: freezed == clusterGroupId ? _self.clusterGroupId : clusterGroupId // ignore: cast_nullable_to_non_nullable
+as int?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,classroom: freezed == classroom ? _self.classroom : classroom // ignore: cast_nullable_to_non_nullable
 as GroupClassroom?,
   ));

@@ -105,7 +105,7 @@ GitHub-организация `SmartWebGit`:
 
 **Роли и права.** Роли как на вебе: `SuperAdmin, Admin, Manager, Mentor, Student, User`. Источник правды по доступу: `app/config/permissions.ts` и `actions.ts` в `nizom-frontend`. Во Flutter зеркалим в `lib/core/permissions/`. UI гейтится через `can(...)`. Новый защищённый экран регистрируется в роутере (`app_router.dart`), в `routeRoles` (`lib/core/permissions/route_roles.dart`, генерируется из веба: `python tool/sync_permissions.py ../nizom-frontend`) (маршрут только мобилки: в `mobileRouteRoles`, `lib/core/permissions/mobile_route_roles.dart`, руками) и в `lib/core/navigation/app_modules.dart`.
 
-**i18n.** Языки: `ru` (по умолчанию), `en`, `tg`. ARB-файлы в `lib/l10n/`. Любая видимая строка идёт через l10n, новый ключ добавляется во все три файла. Таджикские тексты брать из `nizom-frontend/public/locales/tg/*.json`, свои помечать в PR для проверки владельцем.
+**i18n.** Языки: `ru` (по умолчанию), `en`, `tg`. ARB-файлы в `lib/l10n/`. Любая видимая строка идёт через l10n, новый ключ добавляется во все три файла. Таджикский Claude пишет сам, по смыслу и терминам приложения; тексты веба (`nizom-frontend/public/locales/tg/*.json`) — подсказка, не образец. Для проверки владельцем помечать только то, в чём не уверен (решение владельца 2026-12-09).
 
 **Даты.** Бэк мигрирует DateTime → DateOnly, поле может прийти как ISO-datetime или `YYYY-MM-DD`. Парсить только через `lib/core/utils/date.dart`. Не вызывать `DateTime.parse` вразнобой.
 

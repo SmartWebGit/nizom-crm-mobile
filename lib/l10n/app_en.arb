@@ -606,5 +606,7 @@
 	"pushPermissionTitle": "Turn on notifications?",
 	"pushPermissionText": "You will hear at once about cancelled lessons, substitutions and payroll, even when the app is closed.",
 	"pushPermissionAllow": "Turn on",
-	"pushPermissionLater": "Not now"
+	"pushPermissionLater": "Not now",
+	"myStudentsTitle": "My students",
+	"myStudentsEmpty": "No students found"
 }

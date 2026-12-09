@@ -26,6 +26,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_s
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/screens/my_students_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
 
@@ -111,6 +112,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const GroupsScreen(),
                 // The group and its journal stay inside the shell: the bottom bar is on them too.
                 routes: [
+                  // Before `:id`, which would take "students" for a group id.
+                  GoRoute(
+                    path: 'students',
+                    builder: (_, _) => const MyStudentsScreen(),
+                  ),
                   GoRoute(
                     path: ':id',
                     builder: (_, state) => GroupDetailScreen(

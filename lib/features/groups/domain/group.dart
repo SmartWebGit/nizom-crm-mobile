@@ -58,6 +58,9 @@ abstract class Group with _$Group {
     /// `null` for a cluster subgroup (it hangs off a cluster, not a course).
     @JsonKey(readValue: _readCourseName) String? courseName,
     String? clusterGroupName,
+
+    /// The cluster group (cohort) of a subgroup; `null` for a course group.
+    int? clusterGroupId,
     @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
     @JsonKey(fromJson: _parseClassroom) GroupClassroom? classroom,
   }) = _Group;

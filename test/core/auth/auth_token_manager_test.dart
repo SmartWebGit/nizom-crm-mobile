@@ -171,8 +171,27 @@ void main() {
       expect(storage.tokens?.refreshToken, 'refresh-1');
     });
 
-    test('409 ALREADY_ROTATED picks up the pair stored by someone else '
-        'and never sends the old token again', () async {
+    test(
+      '409 ALREADY_ROTATED is tried once more with the same token',
+      () async {
+        var calls = 0;
+        server = (_) async {
+          if (++calls == 1) {
+            throw error(409, code: RefreshErrorCodes.alreadyRotated);
+          }
+          return tokenPair('2');
+        };
+        expect(
+          (await manager().refreshAfter('access-1')).accessToken,
+          'access-2',
+        );
+        expect(sent, ['refresh-1', 'refresh-1']);
+        expect(waits, isEmpty);
+      },
+    );
+
+    test('409 ALREADY_ROTATED twice picks up the pair stored by someone else '
+        'and sends the old token no more', () async {
       server = (_) async =>
           throw error(409, code: RefreshErrorCodes.alreadyRotated);
       final tokens = AuthTokenManager(
@@ -188,7 +207,7 @@ void main() {
       );
 
       expect((await tokens.refreshAfter('access-1')).accessToken, 'access-3');
-      expect(sent, ['refresh-1']);
+      expect(sent, ['refresh-1', 'refresh-1']);
     });
 
     test('409 with no new pair in ~30 s ends the session', () async {
@@ -198,7 +217,7 @@ void main() {
         manager().refreshAfter('access-1'),
         throwsA(isA<SessionExpiredException>()),
       );
-      expect(sent, ['refresh-1']);
+      expect(sent, ['refresh-1', 'refresh-1']);
       expect(waits, hasLength(AuthTokenManager.rotationPolls));
     });
 
@@ -215,12 +234,87 @@ void main() {
       expect(storage.tokens, isNull);
     });
 
+    test('a lost answer is tried again with the same token '
+        '(the server gives it a new pair within 30 s)', () async {
+      var calls = 0;
+      server = (_) async {
+        if (++calls < 3) {
+          throw const ApiException(kind: ApiErrorKind.noConnection);
+        }
+        return tokenPair('2');
+      };
+      expect(
+        (await manager().refreshAfter('access-1')).accessToken,
+        'access-2',
+      );
+      expect(sent, ['refresh-1', 'refresh-1', 'refresh-1']);
+      expect(waits, AuthTokenManager.lostAnswerRetryDelays);
+      expect(storage.tokens?.refreshToken, 'refresh-2');
+    });
+
+    test('no answer at all fails this request but keeps the session', () async {
+      server = (_) async =>
+          throw const ApiException(kind: ApiErrorKind.noConnection);
+      await expectLater(
+        manager().refreshAfter('access-1'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(
+        sent,
+        hasLength(1 + AuthTokenManager.lostAnswerRetryDelays.length),
+      );
+      expect(storage.tokens?.refreshToken, 'refresh-1');
+    });
+
     test(
-      '409 after this phone lost its own answer ends the session at once '
-      '(the new pair is gone, the old token must not be sent again)',
+      'a lost answer is not tried again once the window has passed',
+      () async {
+        var clock = DateTime.utc(2026, 12, 9, 10);
+        server = (_) async {
+          clock = clock.add(AuthTokenManager.lostAnswerWindow);
+          throw const ApiException(kind: ApiErrorKind.noConnection);
+        };
+        final tokens = AuthTokenManager(
+          storage: storage,
+          refresh: (token) {
+            sent.add(token);
+            return server(token);
+          },
+          now: () => clock,
+          delay: (duration) async => waits.add(duration),
+        );
+
+        await expectLater(
+          tokens.refreshAfter('access-1'),
+          throwsA(isA<ApiException>()),
+        );
+        expect(sent, ['refresh-1']);
+        expect(waits, isEmpty);
+      },
+    );
+
+    test(
+      'a lost answer and then 409 twice ends the session without waiting',
       () async {
         var calls = 0;
         server = (_) async => throw ++calls == 1
+            ? const ApiException(kind: ApiErrorKind.noConnection)
+            : error(409, code: RefreshErrorCodes.alreadyRotated);
+        await expectLater(
+          manager().refreshAfter('access-1'),
+          throwsA(isA<SessionExpiredException>()),
+        );
+        expect(sent, ['refresh-1', 'refresh-1', 'refresh-1']);
+        expect(waits, [AuthTokenManager.lostAnswerRetryDelays.first]);
+      },
+    );
+
+    test(
+      '409 twice after this phone lost its own answer ends the session at once '
+      '(the new pair is gone, the old token must not be sent again)',
+      () async {
+        var lost = true;
+        server = (_) async => throw lost
             ? const ApiException(kind: ApiErrorKind.noConnection)
             : error(409, code: RefreshErrorCodes.alreadyRotated);
         final tokens = manager();
@@ -229,6 +323,8 @@ void main() {
           tokens.refreshAfter('access-1'),
           throwsA(isA<ApiException>()),
         );
+        lost = false;
+        waits.clear();
         await expectLater(
           tokens.refreshAfter('access-1'),
           throwsA(isA<SessionExpiredException>()),

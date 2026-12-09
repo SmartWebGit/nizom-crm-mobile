@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
@@ -10,9 +13,10 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_c
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_sort_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
 /// The title of the groups list: "My groups" (staff: "Groups"), under it for a mentor "38 students
-/// · average attendance 89%", and on the right the order of the list.
+/// · average attendance 89%", and on the right the mentor's students and the order of the list.
 class GroupsHeader extends ConsumerWidget {
   const GroupsHeader({super.key});
 
@@ -53,6 +57,12 @@ class GroupsHeader extends ConsumerWidget {
             ),
           ),
           if (mentor) ...[
+            const SizedBox(width: AppSpacing.s2),
+            AppIconButton(
+              icon: LucideIcons.graduationCap,
+              tooltip: l10n.myStudentsTitle,
+              onPressed: () => context.push(AppRoutes.myStudents),
+            ),
             const SizedBox(width: AppSpacing.s2),
             const GroupsSortButton(),
           ],

@@ -83,7 +83,7 @@
 	},
 	"forgotCodeSentTo": "Если пользователь «{username}» есть, код отправлен по SMS на его телефон.",
 	"@forgotCodeSentTo": {
-		"description": "Neutral since the backend hides whether a login exists (2026-12-09). Tajik needs review.",
+		"description": "Neutral since the backend hides whether a login exists (2026-12-09). Tajik reviewed (2026-12-09).",
 		"placeholders": {
 			"username": {
 				"type": "String"
@@ -99,7 +99,7 @@
 	"forgotConfirmCode": "Подтвердить",
 	"forgotNoSmsHint": "Если SMS не пришла — проверьте логин или обратитесь к администратору центра.",
 	"@forgotNoSmsHint": {
-		"description": "Web noSmsHint with the app's word for the center (2026-12-09). Tajik needs review."
+		"description": "Web noSmsHint with the app's word for the center (2026-12-09). Tajik reviewed (2026-12-09)."
 	},
 	"forgotResend": "Отправить ещё раз",
 	"forgotResendIn": "Отправить ещё раз ({time})",
@@ -132,18 +132,18 @@
 	"theme": "Тема",
 	"sounds": "Звуки",
 	"@sounds": {
-		"description": "New string, not on the web. Tajik needs review."
+		"description": "New string, not on the web. Tajik reviewed (2026-12-09)."
 	},
 	"soundsSubtitle": "Когда приложение звучит. Меняется сразу",
-	"@soundsSubtitle": {"description": "New string, not on the web. Tajik needs review."},
+	"@soundsSubtitle": {"description": "New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"soundsAll": "Все",
-	"@soundsAll": {"description": "New string, not on the web. Tajik needs review."},
+	"@soundsAll": {"description": "New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"soundsImportant": "Только важные",
-	"@soundsImportant": {"description": "New string, not on the web. Tajik needs review."},
+	"@soundsImportant": {"description": "New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"soundsImportantHint": "Итог действия, связь, вход и выход. Удобно на уроке",
-	"@soundsImportantHint": {"description": "New string, not on the web. Tajik needs review."},
+	"@soundsImportantHint": {"description": "New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"soundsOff": "Выключены",
-	"@soundsOff": {"description": "New string, not on the web. Tajik needs review."},
+	"@soundsOff": {"description": "New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"noData": "Нет данных",
 	"comingSoon": "Скоро",
 	"navStudents": "Студенты",
@@ -675,11 +675,11 @@
 	"todayAttendanceNotMarked": "Посещаемость не отмечена",
 	"@todayAttendanceNotMarked": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"todaySubstitutionFor": "Замена за {name}",
-	"@todaySubstitutionFor": {"description": "Mentor \"Today\": substitution (2026-12-09). Tajik needs review.", "placeholders": {"name": {"type": "String"}}},
+	"@todaySubstitutionFor": {"description": "Mentor \"Today\": substitution (2026-12-09). Tajik reviewed (2026-12-09).", "placeholders": {"name": {"type": "String"}}},
 	"todayAttentionAdminOnly": "Прошло больше 7 дней — отметит администратор",
-	"@todayAttentionAdminOnly": {"description": "Mentor \"Today\": unmarked lesson past the 7-day window (2026-12-09). Tajik needs review."},
+	"@todayAttentionAdminOnly": {"description": "Mentor \"Today\": unmarked lesson past the 7-day window (2026-12-09). Tajik reviewed (2026-12-09)."},
 	"todayAttentionMore": "Ещё {count} — в журналах групп",
-	"@todayAttentionMore": {"description": "Mentor \"Today\": unmarked lessons not listed (2026-12-09). Tajik needs review.", "placeholders": {"count": {"type": "int"}}},
+	"@todayAttentionMore": {"description": "Mentor \"Today\": unmarked lessons not listed (2026-12-09). Tajik reviewed (2026-12-09).", "placeholders": {"count": {"type": "int"}}},
 	"todayNoLessons": "Сегодня уроков нет",
 	"@todayNoLessons": {"description": "Mentor \"Today\" screen (2026-11-25). Tajik reviewed (2026-12-03)."},
 	"todayDayOver": "Уроки на сегодня закончились",
@@ -1083,11 +1083,15 @@
 	"pushChannelSystem": "Система",
 	"@pushChannelSystem": {"description": "Android push channel name (nizom-docs/api/push.md, 2026-12-07). Tajik from the backend doc."},
 	"pushPermissionTitle": "Включить уведомления?",
-	"@pushPermissionTitle": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik needs review."},
+	"@pushPermissionTitle": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"pushPermissionText": "Так вы сразу узнаете об отмене уроков, заменах и зарплате, даже когда приложение закрыто.",
-	"@pushPermissionText": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik needs review."},
+	"@pushPermissionText": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"pushPermissionAllow": "Включить",
-	"@pushPermissionAllow": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik needs review."},
+	"@pushPermissionAllow": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"pushPermissionLater": "Не сейчас",
-	"@pushPermissionLater": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik needs review."}
+	"@pushPermissionLater": {"description": "Push permission sheet after sign-in (2026-12-07). New string, not on the web. Tajik reviewed (2026-12-09)."},
+	"myStudentsTitle": "Мои ученики",
+	"@myStudentsTitle": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."},
+	"myStudentsEmpty": "Ученики не найдены",
+	"@myStudentsEmpty": {"description": "Mentor \"My students\" from the header of \"My groups\" (2026-12-09). Tajik reviewed (2026-12-09)."}
 }

@@ -53,6 +53,18 @@ class AuthTokenManager {
   /// `429` (limit per IP): the token was not exchanged, so try it again after these pauses.
   static const rateLimitDelays = [Duration(seconds: 5), Duration(seconds: 15)];
 
+  /// No answer to the exchange (dropped connection, timeout): the server may have rotated the
+  /// token and lost the new pair with the answer. Within 30 s of that exchange it gives the same
+  /// token a new pair (`nizom-docs/changes/2026-12-07-refresh-grace-reissue.md`), so send the same
+  /// token again after these pauses, while less than [lostAnswerWindow] has passed since the
+  /// first try. Later the server takes the old token for a stolen one: keep the session and let
+  /// the next refresh find out.
+  static const lostAnswerRetryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 3),
+  ];
+  static const lostAnswerWindow = Duration(seconds: 25);
+
   final TokenStorage _storage;
   final Future<AuthTokens> Function(String refreshToken) _refresh;
   final DateTime Function() _now;
@@ -65,8 +77,8 @@ class AuthTokenManager {
   /// request (a real expiry still comes back as a 401).
   DateTime? _lastRefreshAt;
 
-  /// The refresh token whose exchange got no answer (timeout, dropped connection): the server may
-  /// have rotated it, and the new pair is lost with the answer.
+  /// The refresh token whose exchange got no answer even after [lostAnswerRetryDelays]: the
+  /// server may have rotated it, and the new pair is lost with the answer.
   String? _lostAnswerFor;
 
   /// Goes up on every sign-in and sign-out. A refresh or a request that started under another
@@ -148,30 +160,49 @@ class AuthTokenManager {
       throw const SessionExpiredException();
     }
 
-    for (var attempt = 0; ; attempt++) {
+    final startedAt = _now();
+    var rateLimited = 0;
+    var lostAnswers = 0;
+    var rotatedRetried = false;
+    while (true) {
       try {
         final tokens = await _refresh(refreshToken);
         if (generation != _generation) throw const SessionChangedException();
         await save(tokens);
+        _lostAnswerFor = null;
         return tokens;
       } on ApiException catch (error) {
         if (generation != _generation) throw const SessionChangedException();
         if (error.kind == ApiErrorKind.noConnection) {
+          // The window counts to the moment the repeat goes out, pause included.
+          if (lostAnswers < lostAnswerRetryDelays.length &&
+              _now().difference(startedAt) +
+                      lostAnswerRetryDelays[lostAnswers] <
+                  lostAnswerWindow) {
+            await _delay(lostAnswerRetryDelays[lostAnswers++]);
+            continue;
+          }
           _lostAnswerFor = refreshToken;
           rethrow;
         }
         if (error.statusCode == 409 &&
             error.code == RefreshErrorCodes.alreadyRotated) {
+          // A race (the lost exchange may still be running on the server): within its 30 s
+          // window the same token gets a pair.
+          if (!rotatedRetried) {
+            rotatedRetried = true;
+            continue;
+          }
           // This phone's own exchange went through but its answer was lost: the new pair is
           // gone, and the old token must not be sent again. Nothing to wait for.
-          if (refreshToken == _lostAnswerFor) {
+          if (lostAnswers > 0 || refreshToken == _lostAnswerFor) {
             throw const SessionExpiredException();
           }
           return _waitForRotation(refreshToken);
         }
         if (error.kind == ApiErrorKind.tooManyRequests &&
-            attempt < rateLimitDelays.length) {
-          await _delay(rateLimitDelays[attempt]);
+            rateLimited < rateLimitDelays.length) {
+          await _delay(rateLimitDelays[rateLimited++]);
           continue;
         }
         // 401 INVALID / REUSED, or 400 for a malformed token: it will never work again.
