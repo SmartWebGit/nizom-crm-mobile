@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -19,6 +20,9 @@ class StudentCardStatusBadge extends ConsumerWidget {
         .value
         ?.activeStatus;
     if (status == null) return const SizedBox.shrink();
-    return StatusBadge(label: status.label(context.l10n), tone: status.tone);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.s1),
+      child: StatusBadge(label: status.label(context.l10n), tone: status.tone),
+    );
   }
 }

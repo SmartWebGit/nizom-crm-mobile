@@ -103,7 +103,6 @@ class GroupStudentScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(student.fullName, style: theme.textTheme.titleLarge),
-                  const SizedBox(height: AppSpacing.s1),
                   StudentCardStatusBadge(studentId: student.studentId),
                   if (joined != null)
                     Text(

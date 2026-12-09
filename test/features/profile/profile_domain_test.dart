@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
@@ -132,6 +133,16 @@ void main() {
       });
       expect(detail.email, isNull);
       expect(detail.guardians.map((g) => g.relation), ['1', 'Other']);
+    });
+
+    test('activeStatus: known numbers, an unknown one is no status', () {
+      StudentProfileDetail detail(Object? status) =>
+          StudentProfileDetail.fromJson({'id': 3, 'activeStatus': status});
+      expect(detail(0).activeStatus, GroupStatus.active);
+      expect(detail(1).activeStatus, GroupStatus.inactive);
+      expect(detail(2).activeStatus, GroupStatus.completed);
+      expect(detail(7).activeStatus, isNull);
+      expect(detail(null).activeStatus, isNull);
     });
 
     test('payment summary reads isOverdue from totals', () {

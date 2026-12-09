@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -26,7 +27,12 @@ import '../journal/support/fake_journal_repository.dart';
 
 final _l10n = AppLocalizationsRu();
 
-Future<void> _pump(WidgetTester tester, Role role, {int studentId = 1}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Role role, {
+  int studentId = 1,
+  bool emptyExtras = false,
+}) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = const Size(360, 1000);
@@ -54,26 +60,33 @@ Future<void> _pump(WidgetTester tester, Role role, {int studentId = 1}) async {
           ),
         ),
         studentGroupsOverviewProvider.overrideWith(
-          (ref, id) async => [
-            StudentGroupOverviewItem.fromJson({
-              'groupId': 5,
-              'groupName': 'Английский B1',
-              'courseName': 'Английский',
-              'isActiveMembership': true,
-            }),
-          ],
+          (ref, id) async => emptyExtras
+              ? const []
+              : [
+                  StudentGroupOverviewItem.fromJson({
+                    'groupId': 5,
+                    'groupName': 'Английский B1',
+                    'courseName': 'Английский',
+                    'isActiveMembership': true,
+                  }),
+                ],
         ),
         studentCommentsProvider.overrideWith(
-          (ref, id) async => [
-            StudentJournalComment.fromJson({
-              'id': 1,
-              'groupName': 'Английский B1',
-              'comment': 'Хорошо отвечал на уроке',
-              'commentCategory': 1,
-              'commentAuthorName': 'Иванов Иван',
-              'entryDate': '2026-10-20T00:00:00Z',
-            }),
-          ],
+          (ref, id) async => emptyExtras
+              ? throw const ApiException(
+                  kind: ApiErrorKind.forbidden,
+                  statusCode: 403,
+                )
+              : [
+                  StudentJournalComment.fromJson({
+                    'id': 1,
+                    'groupName': 'Английский B1',
+                    'comment': 'Хорошо отвечал на уроке',
+                    'commentCategory': 1,
+                    'commentAuthorName': 'Иванов Иван',
+                    'entryDate': '2026-10-20T00:00:00Z',
+                  }),
+                ],
         ),
         groupStudentsProvider.overrideWith(
           (ref, id) async => [
@@ -126,6 +139,18 @@ void main() {
     expect(find.text(_l10n.studentCardGroupsTitle), findsOneWidget);
     expect(find.text('Английский B1'), findsWidgets);
     expect(find.text('Хорошо отвечал на уроке'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an empty or refused block is not drawn, the card stays', (
+    tester,
+  ) async {
+    await _pump(tester, Role.mentor, emptyExtras: true);
+
+    expect(find.text(_l10n.studentCardNumbers), findsOneWidget);
+    expect(find.text(_l10n.studentCardGroupsTitle), findsNothing);
+    expect(find.text(_l10n.studentMentorCommentsTitle), findsNothing);
+    expect(find.text(_l10n.errorForbidden), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
