@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
@@ -11,6 +14,8 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_c
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_details_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_groups_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
@@ -87,9 +92,22 @@ class StudentSelfProfileSection extends ConsumerWidget {
             ref.invalidate(studentPaymentSummaryProvider(id));
           },
           loading: const ProfileBlockSkeleton(lines: 2),
-          // Payments tab is not yet implemented, so no chevron / tap action per P1-7 & P1-9.
-          data: (block) =>
+          data: (block) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               StudentWalletCard(wallet: block.wallet, payment: block.payment),
+              const SizedBox(height: AppSpacing.s1h),
+              AppTile(
+                title: l10n.walletHistoryTitle,
+                leading: AppIconSquare(
+                  icon: LucideIcons.history,
+                  background: context.appColors.primarySoft,
+                  foreground: context.appColors.primaryText,
+                ),
+                onTap: () => context.push(AppRoutes.walletHistory),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentGroupOverviewItem>>(

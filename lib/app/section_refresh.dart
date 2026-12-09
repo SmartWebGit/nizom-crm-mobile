@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_c
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 
 /// A section stays alive while the person is elsewhere, so its numbers would go stale (a journal
 /// filled in "Groups" is still "not filled" on "Today"). The bar calls this when it opens a
@@ -18,7 +19,13 @@ void refreshSection(WidgetRef ref, String path) {
     case AppRoutes.home:
       ref
         ..invalidate(mentorDashboardProvider)
+        ..invalidate(studentUpcomingLessonsProvider)
+        ..invalidate(studentRecentLessonsProvider)
+        ..invalidate(studentWalletAccountProvider)
+        ..invalidate(studentPaymentSummaryProvider)
         ..invalidate(unreadNotificationsCountProvider);
+    case AppRoutes.studentSchedule:
+      ref.invalidate(studentUpcomingLessonsProvider);
     case AppRoutes.groups:
       ref
         ..invalidate(journalGridProvider)

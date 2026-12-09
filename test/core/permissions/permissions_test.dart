@@ -89,6 +89,20 @@ void main() {
       expect(canAccessPath(Role.mentor, '/profile'), isTrue);
     });
 
+    test("the student's schedule and wallet history are the student's", () {
+      expect(canAccessPath(Role.student, '/schedule'), isTrue);
+      expect(canAccessPath(Role.mentor, '/schedule'), isFalse);
+      expect(canAccessPath(Role.student, '/profile/wallet'), isTrue);
+      expect(canAccessPath(Role.admin, '/profile/wallet'), isFalse);
+    });
+
+    test('notifications: the web roles plus the student', () {
+      expect(canAccessPath(Role.student, '/notifications'), isTrue);
+      expect(canAccessPath(Role.mentor, '/notifications'), isTrue);
+      expect(canAccessPath(Role.manager, '/notifications'), isTrue);
+      expect(canAccessPath(Role.user, '/notifications'), isFalse);
+    });
+
     test(
       'SuperAdmin accesses platform and center routes, except Mentor my-salary',
       () {
@@ -142,7 +156,8 @@ void main() {
       expect(canAccessPath(Role.student, '/groups/5/edit'), isFalse);
       expect(canAccessPath(Role.student, '/students/99/edit'), isFalse);
       expect(canAccessPath(Role.student, '/mentors'), isFalse);
-      expect(canAccessPath(Role.student, '/notifications'), isFalse);
+      // The web has no notifications for a student; the app does (2026-12-07).
+      expect(canAccessPath(Role.student, '/notifications'), isTrue);
     });
 
     test('User accesses only unlisted routes', () {
@@ -325,7 +340,7 @@ void main() {
   test('bottom bar shows modules per role', () {
     List<String> paths(Role r) => visibleModules(r).map((m) => m.path).toList();
     expect(paths(Role.admin), ['/', '/groups', '/students', '/profile']);
-    expect(paths(Role.student), ['/', '/groups', '/profile']);
+    expect(paths(Role.student), ['/', '/groups', '/schedule', '/profile']);
     expect(paths(Role.user), ['/', '/profile']);
     expect(paths(Role.mentor), [
       '/',

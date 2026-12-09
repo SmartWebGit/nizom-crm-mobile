@@ -37,6 +37,12 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const studentCabinet = '/profile/cabinet';
   static const profileSchedule = '/profile/schedule';
+
+  /// The student's wallet history (from the wallet on the home and in the cabinet).
+  static const walletHistory = '/profile/wallet';
+
+  /// The student's coming lessons, a tab of the bottom bar.
+  static const studentSchedule = '/schedule';
   static const mySalary = '/my-salary';
 
   /// The mentor's notifications (the bell on "Today").
@@ -73,6 +79,8 @@ bool _everyone(Role role) => true;
 ///
 /// Mentor (DESIGN.md, "Нижнее меню"): Сегодня, Группы, Кластеры, Зарплата, Профиль. The mentor's home
 /// is the same route as everyone's, only named and drawn as "Today".
+///
+/// Student (the web's student desk, no canvas): Главная, Группы, Расписание, Профиль.
 final List<AppModule> appModules = [
   AppModule(
     path: AppRoutes.home,
@@ -97,6 +105,13 @@ final List<AppModule> appModules = [
         can(role, AppAction.groupsView) ||
         role == Role.mentor ||
         role == Role.student,
+  ),
+  AppModule(
+    path: AppRoutes.studentSchedule,
+    icon: LucideIcons.calendarDays,
+    selectedIcon: LucideIcons600.calendarDays,
+    label: (l10n) => l10n.navSchedule,
+    isVisibleFor: (role) => role == Role.student,
   ),
   AppModule(
     path: AppRoutes.clusterGroups,

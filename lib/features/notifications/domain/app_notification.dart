@@ -22,6 +22,32 @@ abstract final class NotificationTypes {
   static const unmarkedReminder = 'UnmarkedLessonsReminder';
   static const payrollApproved = 'PayrollApproved';
   static const payrollPaid = 'PayrollPaid';
+
+  // To a student (`nizom-docs/changes/2026-12-07-notifications-student.md`).
+  static const studentWalletTopUp = 'StudentWalletTopUp';
+  static const studentWalletCharged = 'StudentWalletCharged';
+  static const studentWalletRefunded = 'StudentWalletRefunded';
+  static const studentPaymentReversed = 'StudentPaymentReversed';
+  static const studentInsufficientFunds = 'StudentInsufficientFunds';
+  static const studentLessonCancelled = 'StudentLessonCancelled';
+  static const studentAdHocLessonAdded = 'StudentAdHocLessonAdded';
+  static const studentScheduleChanged = 'StudentGroupScheduleChanged';
+
+  /// The student's money kinds: they all open the wallet history, whatever their link.
+  static const studentMoney = {
+    studentWalletTopUp,
+    studentWalletCharged,
+    studentWalletRefunded,
+    studentPaymentReversed,
+    studentInsufficientFunds,
+  };
+
+  /// The student's lesson kinds: they open the student's schedule (the journal is the teacher's).
+  static const studentLessons = {
+    studentLessonCancelled,
+    studentAdHocLessonAdded,
+    studentScheduleChanged,
+  };
 }
 
 /// Where a notification leads (`data` of a notification): an entity and its id, plus string

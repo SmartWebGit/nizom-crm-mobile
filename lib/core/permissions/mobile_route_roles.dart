@@ -8,6 +8,17 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/profile/schedule': {Role.mentor},
   // The student's own cabinet: study, payments, wallet; only a student has a link to it.
   '/profile/cabinet': {Role.student},
+  // The student's wallet history (GET /api/StudentAccounts/student/{id}/logs).
+  '/profile/wallet': {Role.student},
+  // The student's coming lessons (GET /api/Student/{id}/upcoming-lessons), a tab of the bar.
+  '/schedule': {Role.student},
   // The mentor's students (GET /api/Student/filter); only a mentor has a link to it.
   '/groups/students': {Role.mentor},
+};
+
+/// Roles the mobile app lets onto a route of the web on top of the web's own rule, because the web
+/// has no such screen for them. A student never signs in to the web CRM, yet since 2026-12-07 gets
+/// notifications of their own (`nizom-docs/changes/2026-12-07-notifications-student.md`).
+const Map<String, Set<Role>> mobileExtraRouteRoles = {
+  '/notifications': {Role.student},
 };

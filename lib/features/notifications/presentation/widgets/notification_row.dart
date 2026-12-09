@@ -136,8 +136,30 @@ ToneColors _squareColors(
       LucideIcons.arrowLeftRight,
       AppTone.info,
     ),
-    NotificationTypes.lessonCancelled => (LucideIcons.calendarX, AppTone.error),
+    NotificationTypes.lessonCancelled ||
+    NotificationTypes.studentLessonCancelled => (
+      LucideIcons.calendarX,
+      AppTone.error,
+    ),
+    NotificationTypes.studentWalletTopUp ||
+    NotificationTypes.studentWalletRefunded => (
+      LucideIcons.banknote,
+      AppTone.success,
+    ),
+    NotificationTypes.studentWalletCharged => (
+      LucideIcons.graduationCap,
+      AppTone.info,
+    ),
+    NotificationTypes.studentPaymentReversed => (
+      LucideIcons.undo2,
+      AppTone.warning,
+    ),
+    NotificationTypes.studentInsufficientFunds => (
+      LucideIcons.wallet,
+      AppTone.error,
+    ),
     NotificationTypes.substitutionAssigned ||
+    NotificationTypes.studentAdHocLessonAdded ||
     NotificationTypes.adHocLessonAdded => (
       LucideIcons.calendarPlus,
       AppTone.info,
@@ -146,7 +168,8 @@ ToneColors _squareColors(
       LucideIcons.calendarMinus,
       AppTone.warning,
     ),
-    NotificationTypes.scheduleChanged => (
+    NotificationTypes.scheduleChanged ||
+    NotificationTypes.studentScheduleChanged => (
       LucideIcons.calendarClock,
       AppTone.info,
     ),
