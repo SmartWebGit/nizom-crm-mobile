@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
@@ -20,6 +21,10 @@ abstract class StudentProfileDetail with _$StudentProfileDetail {
     @JsonKey(fromJson: nonEmptyString) String? username,
     @JsonKey(fromJson: nonEmptyString) String? centerName,
     @JsonKey(fromJson: parseDate) DateTime? createdAt,
+
+    /// `0` Active, `1` Inactive, `2` Completed (`ActiveStatus`): set by hand only, never on its
+    /// own (`nizom-docs/api/students.md` §6).
+    @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,
     @JsonKey(readValue: objectList)
     @Default([])
     List<StudentGuardian> guardians,

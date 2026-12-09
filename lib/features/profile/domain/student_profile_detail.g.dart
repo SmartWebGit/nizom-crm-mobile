@@ -19,6 +19,7 @@ _StudentProfileDetail _$StudentProfileDetailFromJson(
   username: nonEmptyString(json['username']),
   centerName: nonEmptyString(json['centerName']),
   createdAt: parseDate(json['createdAt']),
+  activeStatus: GroupStatus.fromValue(json['activeStatus']),
   guardians:
       (objectList(json, 'guardians') as List<dynamic>?)
           ?.map((e) => StudentGuardian.fromJson(e as Map<String, dynamic>))
