@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -27,7 +28,8 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// The "Rating" tab of the group: a month switch (the last months with lessons) and the students by
 /// their points that month (grades and bonus points, as the journal sums them), the best first.
-/// The same numbers as the web's leaderboard.
+/// The same numbers as the web's leaderboard. A student sees only the places and the points, with
+/// their own row selected: other students' attendance is not theirs to see.
 class GroupRatingTable extends ConsumerStatefulWidget {
   const GroupRatingTable({super.key, required this.groupId});
 
@@ -50,7 +52,10 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
     final month = _picked ?? current;
     final key = (groupId: widget.groupId, month: month);
     final grid = ref.watch(journalGridProvider(key));
-    final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
+    final role = ref.watch(currentRoleProvider);
+    final opens = canOpenStudentCard(role);
+    final member = seesGroupAsMember(role);
+    final selfId = member ? ref.watch(selfStudentIdProvider) : null;
     final all =
         ref.watch(journalMonthsProvider(widget.groupId)).value ??
         const <JournalMonth>[];
@@ -90,7 +95,13 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
               message: errorMessage(l10n, error),
               onRetry: () => ref.invalidate(journalGridProvider(key)),
             ),
-            data: (data) => _ranking(context, data, opens: opens),
+            data: (data) => _ranking(
+              context,
+              data,
+              opens: opens,
+              member: member,
+              selfId: selfId,
+            ),
           ),
         ],
       ),
@@ -101,6 +112,8 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
     BuildContext context,
     JournalMonthGrid? data, {
     required bool opens,
+    required bool member,
+    required int? selfId,
   }) {
     final l10n = context.l10n;
     final ranked = [
@@ -120,7 +133,7 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
       children: [
         GroupTableHeader(
           first: l10n.groupColPlace,
-          columns: [l10n.groupColAttendance, l10n.groupColPoints],
+          columns: [if (!member) l10n.groupColAttendance, l10n.groupColPoints],
         ),
         for (final (index, student) in ranked.indexed) ...[
           if (index > 0) const SizedBox(height: AppSpacing.s1h),
@@ -133,11 +146,17 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
             id: student.studentId,
             name: student.name,
             leading: GroupRankTile(index + 1),
-            caption: (stats[student.studentId]?.absences ?? 0) == 0
+            selected: selfId != null && student.studentId == selfId,
+            caption: member
+                ? null
+                : (stats[student.studentId]?.absences ?? 0) == 0
                 ? l10n.groupNoMisses
                 : l10n.groupMissedCount(stats[student.studentId]!.absences),
             columns: [
-              GroupAttendanceText(stats[student.studentId]?.attendancePercent),
+              if (!member)
+                GroupAttendanceText(
+                  stats[student.studentId]?.attendancePercent,
+                ),
               StatusBadge(label: formatScore(student.totalPoints)),
             ],
           ),

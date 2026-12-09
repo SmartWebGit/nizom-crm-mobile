@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_upcoming_lessons.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
@@ -16,7 +18,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// The course card of the group screen (DESIGN.md, "Группа"): "Course progress" as a bar with
 /// "Week 9 of 16 · until 20 Jan", the upcoming lessons, and the journal button ("Journal · lesson
-/// today, 14:00" when there is one today).
+/// today, 14:00" when there is one today). A student gets no journal button: the class journal is
+/// not theirs, their own marks are under "My lessons".
 class GroupCourseCard extends ConsumerWidget {
   const GroupCourseCard({super.key, required this.group});
 
@@ -31,14 +34,17 @@ class GroupCourseCard extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
-    final lessons = ref
-        .watch(
-          journalLessonsProvider((
-            groupId: group.id,
-            month: JournalMonth.currentInDushanbe(),
-          )),
-        )
-        .value;
+    final showsJournal = !seesGroupAsMember(ref.watch(currentRoleProvider));
+    final lessons = showsJournal
+        ? ref
+              .watch(
+                journalLessonsProvider((
+                  groupId: group.id,
+                  month: JournalMonth.currentInDushanbe(),
+                )),
+              )
+              .value
+        : null;
     final hasLessonToday =
         lessons?.any((lesson) => isDushanbeToday(lesson.date)) ?? false;
 
@@ -90,15 +96,17 @@ class GroupCourseCard extends ConsumerWidget {
           Text(l10n.groupUpcomingLessons, style: caption),
           const SizedBox(height: AppSpacing.s2),
           GroupUpcomingLessons(group: group),
-          const SizedBox(height: AppSpacing.s3),
-          AppButton(
-            label: hasLessonToday && group.lessonStartTime.isNotEmpty
-                ? l10n.groupJournalToday(group.lessonStartTime)
-                : l10n.journalTitle,
-            icon: LucideIcons.bookOpen,
-            size: AppButtonSize.medium,
-            onPressed: () => context.push(AppRoutes.groupJournal(group.id)),
-          ),
+          if (showsJournal) ...[
+            const SizedBox(height: AppSpacing.s3),
+            AppButton(
+              label: hasLessonToday && group.lessonStartTime.isNotEmpty
+                  ? l10n.groupJournalToday(group.lessonStartTime)
+                  : l10n.journalTitle,
+              icon: LucideIcons.bookOpen,
+              size: AppButtonSize.medium,
+              onPressed: () => context.push(AppRoutes.groupJournal(group.id)),
+            ),
+          ],
         ],
       ),
     );

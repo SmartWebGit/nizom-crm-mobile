@@ -846,6 +846,8 @@
 	"@groupTabStudents": {"description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."},
 	"groupTabRating": "Рейтинг",
 	"@groupTabRating": {"description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."},
+	"groupMyLessons": "Мои уроки",
+	"@groupMyLessons": {"description": "The student's own past lessons on the group screen (2026-12-09)."},
 	"groupTabLeft": "Ушедшие",
 	"@groupTabLeft": {"description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."},
 	"groupColStudent": "Ученик",

@@ -8,16 +8,21 @@ import 'package:nizom_crm_mobile/features/student/presentation/student_day_label
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// One past lesson under "Homework" on the student's home: the subject or group, the day and the
-/// topic, the homework itself, and the student's own mark and grade as badges.
+/// One past lesson under "Homework" on the student's home (and under "My lessons" of a group): the
+/// subject or group, the day and the topic, the homework itself, and the student's own mark and
+/// grade as badges.
 class StudentRecentLessonRow extends StatelessWidget {
   const StudentRecentLessonRow({
     super.key,
     required this.lesson,
     required this.now,
+    this.showGroup = true,
   });
 
   final StudentRecentLesson lesson;
+
+  /// The group's name next to the day; off on the group's own screen, where it only repeats.
+  final bool showGroup;
 
   /// Dushanbe wall clock.
   final DateTime now;
@@ -31,7 +36,7 @@ class StudentRecentLessonRow extends StatelessWidget {
     final grade = lesson.grade;
     final head = [
       if (date != null) studentDayLabel(l10n, date, now),
-      if (lesson.subjectName != null) lesson.groupName,
+      if (showGroup && lesson.subjectName != null) lesson.groupName,
       if (topic != null) l10n.studentLessonTopic(topic),
     ].join(' · ');
 
