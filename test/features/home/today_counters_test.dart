@@ -8,14 +8,26 @@ import '../../support/test_app.dart';
 final _l10n = AppLocalizationsRu();
 
 void main() {
-  Future<List<String>> tapAll(WidgetTester tester, {required int unmarked}) {
+  Future<List<String>> tapAll(
+    WidgetTester tester, {
+    required int unmarked,
+    bool listed = true,
+  }) {
     final taps = <String>[];
     return pumpApp(
       tester,
       TodayCounters(
         today: MentorToday(
           lessons: const [],
-          attention: const [],
+          attention: [
+            if (listed && unmarked > 0)
+              AttentionLesson(
+                groupId: 1,
+                groupName: 'A',
+                date: DateTime.utc(2026, 12, 8),
+                adminOnly: false,
+              ),
+          ],
           attentionTotal: unmarked,
           activeGroups: 3,
         ),
@@ -46,5 +58,12 @@ void main() {
 
   testWidgets('nothing unmarked: that plate is only read', (tester) async {
     expect(await tapAll(tester, unmarked: 0), ['lessons', 'groups']);
+  });
+
+  testWidgets('a count without rows to scroll to: only read', (tester) async {
+    expect(await tapAll(tester, unmarked: 4, listed: false), [
+      'lessons',
+      'groups',
+    ]);
   });
 }

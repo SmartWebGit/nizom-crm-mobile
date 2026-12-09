@@ -68,9 +68,9 @@ class ProfileMentorStats extends ConsumerWidget {
                       label: l10n.profileStatLessons(stats.completedLessons),
                       onTap: () => showAppPopover<void>(
                         tile,
-                        builder: (_) => Text(
+                        builder: (popover) => Text(
                           l10n.profileStatLessonsHint,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          style: Theme.of(popover).textTheme.bodyMedium,
                         ),
                       ),
                     ),

@@ -51,7 +51,8 @@ class TodayCounters extends StatelessWidget {
             state: today.unmarkedCount > 0
                 ? TileState.attention
                 : TileState.normal,
-            onTap: today.unmarkedCount > 0 ? onUnmarkedTap : null,
+            // Scrolls to the rows, so only when they are drawn.
+            onTap: today.hasAttentionRows ? onUnmarkedTap : null,
           ),
         ),
         const SizedBox(width: AppSpacing.s1h),
