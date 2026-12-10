@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
@@ -13,7 +14,9 @@ import 'package:nizom_crm_mobile/features/student/domain/student_upcoming_lesson
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_home_view.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_wallet_tile.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
 import '../../support/test_app.dart';
 
@@ -155,5 +158,55 @@ void main() {
     expect(find.text('Отмена операции'), findsOneWidget);
     expect(find.textContaining('Ошибка кассира'), findsOneWidget);
     expect(find.textContaining('AntiGravity'), findsNothing);
+  });
+
+  group('wallet tile', () {
+    Future<AppTile> pumpTile(
+      WidgetTester tester, {
+      required num balance,
+      required Map<String, Object?> payment,
+    }) async {
+      await pumpApp(
+        tester,
+        StudentWalletTile(
+          wallet: StudentWalletAccount(accountCode: '674894', balance: balance),
+          payment: StudentPaymentSummary.fromJson(payment),
+          onTap: () {},
+        ),
+      );
+      return tester.widget<AppTile>(find.byType(AppTile));
+    }
+
+    testWidgets('a sum the balance covers is charged by itself, no alarm', (
+      tester,
+    ) async {
+      final tile = await pumpTile(
+        tester,
+        balance: 1015.38,
+        payment: {'totalDue': 800},
+      );
+
+      expect(
+        find.text('Спишется с баланса: ${formatTjs(800)}'),
+        findsOneWidget,
+      );
+      expect(tile.state, TileState.normal);
+    });
+
+    testWidgets('an overdue sum asks to pay even with money on the balance', (
+      tester,
+    ) async {
+      final tile = await pumpTile(
+        tester,
+        balance: 1015.38,
+        payment: {
+          'totalDue': 800,
+          'totals': {'isOverdue': true},
+        },
+      );
+
+      expect(find.text('К оплате: ${formatTjs(800)}'), findsOneWidget);
+      expect(tile.state, TileState.attention);
+    });
   });
 }

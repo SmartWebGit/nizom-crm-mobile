@@ -184,9 +184,14 @@ void main() {
     expect(find.textContaining(_l10n.groupTabStudents), findsNothing);
     expect(find.textContaining(_l10n.groupTabLeft), findsNothing);
 
-    // Only this group's lessons, without the group's name repeated.
+    // Only this group's lessons; the day heads each row, the group's name is only in the header.
     expect(find.text(_l10n.groupMyLessons), findsOneWidget);
     expect(find.text('Упр. 3'), findsOneWidget);
+    expect(find.text('Английский B1'), findsOneWidget);
+    expect(
+      find.text(_l10n.studentLessonTopic('Present Perfect')),
+      findsOneWidget,
+    );
     expect(find.textContaining('Дроби'), findsNothing);
 
     // The rating: places and points, no one's attendance; the own row is selected.

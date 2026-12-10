@@ -351,6 +351,8 @@
 	},
 	"studentToPay": "К оплате",
 	"studentAllPaid": "Всё оплачено",
+	"studentWalletWillCharge": "Спишется с баланса: {amount}",
+	"@studentWalletWillCharge": {"description": "Student home wallet: the due sum the balance already covers (2026-12-10).", "placeholders": {"amount": {"type": "String"}}},
 	"studentActiveGroups": "Групп сейчас",
 	"studentAttendance": "Посещаемость",
 	"studentAverageGrade": "Средний балл",

@@ -206,6 +206,7 @@
   "studentStudyingSinceDate": "Studying since {date}",
   "studentToPay": "To pay",
   "studentAllPaid": "All paid",
+  "studentWalletWillCharge": "Will be charged from the balance: {amount}",
   "studentActiveGroups": "Current groups",
   "studentAttendance": "Attendance",
   "studentAverageGrade": "Average grade",

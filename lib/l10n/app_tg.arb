@@ -206,6 +206,7 @@
 	"studentStudyingSinceDate": "Аз {date} таҳсил мекунад",
 	"studentToPay": "Барои пардохт",
 	"studentAllPaid": "Ҳама пардохт шудааст",
+	"studentWalletWillCharge": "Аз баланс гирифта мешавад: {amount}",
 	"studentActiveGroups": "Гурӯҳҳо",
 	"studentAttendance": "Давомот",
 	"studentAverageGrade": "Холи миёна",

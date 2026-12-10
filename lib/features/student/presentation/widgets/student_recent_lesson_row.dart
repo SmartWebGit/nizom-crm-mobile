@@ -16,13 +16,14 @@ class StudentRecentLessonRow extends StatelessWidget {
     super.key,
     required this.lesson,
     required this.now,
-    this.showGroup = true,
+    this.inGroup = false,
   });
 
   final StudentRecentLesson lesson;
 
-  /// The group's name next to the day; off on the group's own screen, where it only repeats.
-  final bool showGroup;
+  /// On the group's own screen the group's name only repeats: the day is the title instead, and
+  /// the line under it holds just the topic.
+  final bool inGroup;
 
   /// Dushanbe wall clock.
   final DateTime now;
@@ -34,9 +35,11 @@ class StudentRecentLessonRow extends StatelessWidget {
     final topic = lesson.topic;
     final status = lesson.attendanceStatus;
     final grade = lesson.grade;
+    final day = date == null ? null : studentDayLabel(l10n, date, now);
+    final title = inGroup ? day ?? lesson.title : lesson.title;
     final head = [
-      if (date != null) studentDayLabel(l10n, date, now),
-      if (showGroup && lesson.subjectName != null) lesson.groupName,
+      if (!inGroup && day != null) day,
+      if (!inGroup && lesson.subjectName != null) lesson.groupName,
       if (topic != null) l10n.studentLessonTopic(topic),
     ].join(' · ');
 
@@ -49,7 +52,7 @@ class StudentRecentLessonRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            lesson.title,
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleSmall,
