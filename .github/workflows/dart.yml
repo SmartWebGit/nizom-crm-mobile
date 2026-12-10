@@ -195,6 +195,11 @@ jobs:
           tag="$(echo "$NAME" | tr '/' '-')"
           cp build/app/outputs/flutter-apk/app-release.apk "nizom-crm-$tag.apk"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --title "$tag" --notes "Test build for the phone." --target "${{ github.sha }}"
-          gh release upload "$tag" "nizom-crm-$tag.apk" --clobber
+          # GitHub answers 502 now and then on a big upload: try again.
+          for attempt in 1 2 3 4; do
+            gh release upload "$tag" "nizom-crm-$tag.apk" --clobber && break
+            [ "$attempt" = 4 ] && exit 1
+            sleep $((attempt * 15))
+          done
           echo "### Test APK" >> "$GITHUB_STEP_SUMMARY"
           echo "Release \`$tag\` in the repository's Releases." >> "$GITHUB_STEP_SUMMARY"
