@@ -58,6 +58,7 @@ Future<void> _pump(
   Role role, {
   FakeJournalRepository? journal,
   List<Override> extra = const [],
+  Group? group,
 }) async {
   // A narrow phone with a long page, so every block is built.
   tester.view
@@ -73,7 +74,7 @@ Future<void> _pump(
         journalRepositoryProvider.overrideWithValue(
           journal ?? FakeJournalRepository(),
         ),
-        groupDetailProvider.overrideWith((ref, id) async => _group),
+        groupDetailProvider.overrideWith((ref, id) async => group ?? _group),
         groupStudentsProvider.overrideWith(
           (ref, id) async => [
             GroupStudent(
@@ -155,8 +156,8 @@ void main() {
       extra: [selfStudentIdProvider.overrideWithValue(1)],
     );
 
-    // The class list, the left students and the class journal are not the student's.
-    expect(find.text(_l10n.journalTitle), findsNothing);
+    // The class list and the left students are not the student's; the journal opens read only.
+    expect(find.text(_l10n.journalTitle), findsOneWidget);
     expect(find.textContaining(_l10n.groupTabStudents), findsNothing);
     expect(find.textContaining(_l10n.groupTabLeft), findsNothing);
 
@@ -183,5 +184,20 @@ void main() {
     );
     expect(own.state, TileState.selected);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a group that is not active has no journal for a student', (
+    tester,
+  ) async {
+    // The server shows a student the journal only of a group they study in now.
+    for (final status in [GroupStatus.completed, GroupStatus.inactive, null]) {
+      await _pump(
+        tester,
+        Role.student,
+        group: _group.copyWith(status: status),
+        extra: [selfStudentIdProvider.overrideWithValue(1)],
+      );
+      expect(find.text(_l10n.journalTitle), findsNothing, reason: '$status');
+    }
   });
 }
