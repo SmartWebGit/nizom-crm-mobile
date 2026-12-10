@@ -13,9 +13,25 @@ void main() {
     expect(walletCoversDue(_wallet, _due({'totalDue': 1000})), isTrue);
   });
 
+  test('nothing due is covered even without a wallet', () {
+    expect(walletCoversDue(null, _due({'totalDue': 0})), isTrue);
+  });
+
   test('not enough money, or no wallet at all', () {
     expect(walletCoversDue(_wallet, _due({'totalDue': 1200})), isFalse);
+    expect(walletCoversDue(_wallet, _due({'totalDue': 1000.01})), isFalse);
     expect(walletCoversDue(null, _due({'totalDue': 800})), isFalse);
+    const negative = StudentWalletAccount(accountCode: '674894', balance: -50);
+    expect(walletCoversDue(negative, _due({'totalDue': 800})), isFalse);
+  });
+
+  test('an inactive wallet is not charged by the server', () {
+    const inactive = StudentWalletAccount(
+      accountCode: '674894',
+      balance: 1000,
+      isActive: false,
+    );
+    expect(walletCoversDue(inactive, _due({'totalDue': 800})), isFalse);
   });
 
   test('an overdue sum or a debt of past months is never covered', () {
