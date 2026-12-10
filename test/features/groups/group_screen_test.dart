@@ -17,8 +17,6 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_st
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
-import 'package:nizom_crm_mobile/features/student/data/student_repository.dart';
-import 'package:nizom_crm_mobile/features/student/domain/student_recent_lesson.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -45,31 +43,14 @@ final _group = Group(
   status: GroupStatus.active,
 );
 
-/// The student's past lessons over every group; the group screen keeps those of group 5.
-class _FakeStudentRepository extends StudentRepository {
-  _FakeStudentRepository() : super(Dio());
-
-  @override
-  Future<List<StudentRecentLesson>> recentLessons(
-    int studentId, {
-    int limit = 5,
-  }) async => [
-    StudentRecentLesson.fromJson({
-      'date': '2026-12-07',
-      'groupId': 5,
-      'groupName': 'Английский B1',
-      'topic': 'Present Perfect',
-      'homework': 'Упр. 3',
-      'attendanceStatus': 0,
-      'grade': 9,
-    }),
-    StudentRecentLesson.fromJson({
-      'date': '2026-12-06',
-      'groupId': 8,
-      'groupName': 'Математика',
-      'topic': 'Дроби',
-    }),
-  ];
+/// The sample month with a topic and homework on the first lesson, as the month grid sends them.
+JournalMonthGrid _gridWithTopics() {
+  final json = sampleMonthJson();
+  final lessons = json['lessons'] as List<Object?>;
+  (lessons.first! as Map<String, Object?>)
+    ..['topic'] = 'Present Perfect'
+    ..['homework'] = 'Упр. 3';
+  return JournalMonthGrid.fromJson(json);
 }
 
 Future<void> _pump(
@@ -170,13 +151,8 @@ void main() {
     await _pump(
       tester,
       Role.student,
-      journal: FakeJournalRepository(
-        monthGrid: JournalMonthGrid.fromJson(sampleMonthJson()),
-      ),
-      extra: [
-        selfStudentIdProvider.overrideWithValue(1),
-        studentRepositoryProvider.overrideWithValue(_FakeStudentRepository()),
-      ],
+      journal: FakeJournalRepository(monthGrid: _gridWithTopics()),
+      extra: [selfStudentIdProvider.overrideWithValue(1)],
     );
 
     // The class list, the left students and the class journal are not the student's.
@@ -184,7 +160,8 @@ void main() {
     expect(find.textContaining(_l10n.groupTabStudents), findsNothing);
     expect(find.textContaining(_l10n.groupTabLeft), findsNothing);
 
-    // Only this group's lessons; the day heads each row, the group's name is only in the header.
+    // The month's lessons from the journal with topic and homework; the group's name is only in
+    // the header.
     expect(find.text(_l10n.groupMyLessons), findsOneWidget);
     expect(find.text('Упр. 3'), findsOneWidget);
     expect(find.text('Английский B1'), findsOneWidget);
@@ -192,7 +169,7 @@ void main() {
       find.text(_l10n.studentLessonTopic('Present Perfect')),
       findsOneWidget,
     );
-    expect(find.textContaining('Дроби'), findsNothing);
+    expect(find.text('FL-01'), findsNothing);
 
     // The rating: places and points, no one's attendance; the own row is selected.
     expect(find.text(_l10n.groupTabRating), findsOneWidget);

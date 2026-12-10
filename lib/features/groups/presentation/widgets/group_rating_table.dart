@@ -40,9 +40,6 @@ class GroupRatingTable extends ConsumerStatefulWidget {
 }
 
 class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
-  /// `AppSegmented` holds up to four.
-  static const int _monthsShown = 4;
-
   JournalMonth? _picked;
 
   @override
@@ -59,18 +56,7 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
     final all =
         ref.watch(journalMonthsProvider(widget.groupId)).value ??
         const <JournalMonth>[];
-    final past = [
-      for (final item in all)
-        if (item.compareTo(current) <= 0) item,
-    ];
-    final months = past.length > _monthsShown
-        ? past.sublist(past.length - _monthsShown)
-        : past;
-
-    String monthName(JournalMonth item) {
-      final short = formatMonthShort(l10n, item.month);
-      return '${short.substring(0, 1).toUpperCase()}${short.substring(1)}';
-    }
+    final months = recentPastMonths(all, current);
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s2),
@@ -81,7 +67,10 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
             AppSegmented<JournalMonth>(
               segments: [
                 for (final item in months)
-                  AppSegment(value: item, label: monthName(item)),
+                  AppSegment(
+                    value: item,
+                    label: formatMonthTab(l10n, item.month),
+                  ),
               ],
               selected: month,
               onChanged: (item) => setState(() => _picked = item),

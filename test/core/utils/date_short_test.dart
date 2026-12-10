@@ -17,6 +17,11 @@ void main() {
     expect(names.toSet(), hasLength(12));
   });
 
+  test('formatMonthTab: a capitalized short month for a tab', () {
+    expect(formatMonthTab(AppLocalizationsRu(), 11), 'Нояб');
+    expect(formatMonthTab(AppLocalizationsEn(), 11), 'Nov');
+  });
+
   test('isDushanbeToday: today yes, another day and junk no', () {
     expect(isDushanbeToday(dushanbeToday()), isTrue);
     expect(isDushanbeToday('2000-01-01'), isFalse);
