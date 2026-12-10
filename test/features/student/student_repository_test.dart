@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/student/data/student_repository.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -158,5 +160,26 @@ void main() {
       WalletOperation.reversal,
     );
     expect(WalletOperation.fromKey(null), WalletOperation.other);
+  });
+
+  test('a receipt comes as bytes, an empty one is "not found"', () async {
+    final png = FakeHttpAdapter(
+      (_) async => ResponseBody.fromBytes([137, 80, 78, 71], 200),
+    );
+    final bytes = await StudentRepository(fakeDio(png)).receiptImage('A B');
+    expect(bytes, [137, 80, 78, 71]);
+    expect(png.requests.single.path, '/OnlineReceipt/A%20B/image');
+
+    final empty = FakeHttpAdapter((_) async => ResponseBody.fromBytes([], 200));
+    await expectLater(
+      StudentRepository(fakeDio(empty)).receiptImage('AB12'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.kind,
+          'kind',
+          ApiErrorKind.notFound,
+        ),
+      ),
+    );
   });
 }

@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final userRepositoryProvider = Provider<UserRepository>(
   (ref) => UserRepository(ref.watch(dioProvider)),
@@ -199,6 +200,21 @@ class UserRepository {
         queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
       );
       return response.dataList(StudentJournalComment.fromJson);
+    });
+  }
+
+  /// `GET /api/Journal/student/{id}/comments`, one page of them, newest first (students.md §9).
+  Future<PaginatedResponse<StudentJournalComment>> studentJournalCommentsPage(
+    int studentId, {
+    required int pageNumber,
+    required int pageSize,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Journal/student/$studentId/comments',
+        queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
+      );
+      return response.page(StudentJournalComment.fromJson);
     });
   }
 

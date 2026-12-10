@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/student/data/student_repository.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
@@ -40,3 +42,24 @@ final walletHistoryProvider =
       WalletHistoryNotifier,
       PagedState<WalletLog>
     >(WalletHistoryNotifier.new);
+
+/// How many operations the wallet screen lists before "All operations".
+const int walletRecentLogsShown = 5;
+
+/// The newest operations of the student's wallet, for the wallet screen. Empty without a student.
+final walletRecentLogsProvider = FutureProvider.autoDispose<List<WalletLog>>((
+  ref,
+) async {
+  final id = ref.watch(selfStudentIdProvider);
+  if (id == null) return const [];
+  final page = await ref
+      .watch(studentRepositoryProvider)
+      .walletLogs(id, pageNumber: 1, pageSize: walletRecentLogsShown);
+  return page.data;
+});
+
+/// The picture of one operation's receipt, by its code.
+final walletReceiptImageProvider = FutureProvider.autoDispose
+    .family<Uint8List, String>(
+      (ref, code) => ref.watch(studentRepositoryProvider).receiptImage(code),
+    );

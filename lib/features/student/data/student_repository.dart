@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
@@ -65,6 +67,22 @@ class StudentRepository {
         queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
       );
       return response.page(WalletLog.fromJson);
+    });
+  }
+
+  /// `GET /api/OnlineReceipt/{code}/image` -> the receipt of a wallet operation as the cash desk
+  /// prints it (PNG, `api/online-receipt.md`). Public, so a wrong code is a 404 like any other.
+  Future<Uint8List> receiptImage(String code) {
+    return guardApi(() async {
+      final response = await _dio.get<List<int>>(
+        '/OnlineReceipt/${Uri.encodeComponent(code)}/image',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.notFound, statusCode: 404);
+      }
+      return Uint8List.fromList(bytes);
     });
   }
 }

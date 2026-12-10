@@ -31,24 +31,3 @@ final studentRecentLessonsProvider =
       if (id == null) return const [];
       return ref.watch(studentRepositoryProvider).recentLessons(id);
     });
-
-/// How many past lessons the group screen shows.
-const int studentGroupLessonsShown = 5;
-
-/// The student's newest past lessons of one group, for the group screen: the server's last
-/// [StudentRepository.maxLessons] over every group, narrowed to [groupId]. Empty without a student.
-///
-/// `recent-lessons` has no group filter (`api/students.md` §12.1), so a student with many groups
-/// may see fewer than five here, or none, when the newest 50 lessons are all from other groups.
-final studentGroupLessonsProvider = FutureProvider.autoDispose
-    .family<List<StudentRecentLesson>, int>((ref, groupId) async {
-      final id = ref.watch(selfStudentIdProvider);
-      if (id == null) return const [];
-      final lessons = await ref
-          .watch(studentRepositoryProvider)
-          .recentLessons(id, limit: StudentRepository.maxLessons);
-      return [
-        for (final lesson in lessons)
-          if (lesson.groupId == groupId) lesson,
-      ].take(studentGroupLessonsShown).toList();
-    });

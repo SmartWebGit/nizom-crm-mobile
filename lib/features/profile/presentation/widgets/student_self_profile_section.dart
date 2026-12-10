@@ -98,13 +98,13 @@ class StudentSelfProfileSection extends ConsumerWidget {
         const SizedBox(height: AppSpacing.s1h),
         // Outside the wallet block: the history loads on its own.
         AppTile(
-          title: l10n.walletHistoryTitle,
+          title: l10n.walletPaymentsAndHistory,
           leading: AppIconSquare(
             icon: LucideIcons.history,
             background: context.appColors.primarySoft,
             foreground: context.appColors.primaryText,
           ),
-          onTap: () => context.push(AppRoutes.walletHistory),
+          onTap: () => context.push(AppRoutes.studentWallet),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentGroupOverviewItem>>(
@@ -114,7 +114,7 @@ class StudentSelfProfileSection extends ConsumerWidget {
           emptyMessage: l10n.studentNoActiveGroups,
           emptyIcon: LucideIcons.users,
           loading: const ProfileBlockSkeleton(lines: 3),
-          data: (groups) => StudentGroupsCard(groups: groups),
+          data: (groups) => StudentGroupsCard(groups: groups, forSelf: true),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentJournalComment>>(
@@ -126,7 +126,10 @@ class StudentSelfProfileSection extends ConsumerWidget {
           data: (comments) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              StudentCommentsCard(comments: comments),
+              StudentCommentsCard(
+                comments: comments,
+                onShowAll: () => context.push(AppRoutes.studentComments),
+              ),
               const SizedBox(height: AppSpacing.s4),
             ],
           ),

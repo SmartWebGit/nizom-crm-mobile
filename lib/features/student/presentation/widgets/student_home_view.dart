@@ -84,10 +84,14 @@ class StudentHomeView extends ConsumerWidget {
                 (entry) => entry.live,
                 orElse: () => entries.first,
               );
+              final groupId = focus.lesson.groupId;
               return StudentNextLessonCard(
                 entry: focus,
                 now: now,
                 onOpenSchedule: openSchedule,
+                onOpenGroup: groupId > 0
+                    ? () => context.push('${AppRoutes.groups}/$groupId')
+                    : null,
               );
             },
           ),
@@ -103,7 +107,7 @@ class StudentHomeView extends ConsumerWidget {
             data: (block) => StudentWalletTile(
               wallet: block.wallet,
               payment: block.payment,
-              onTap: () => context.push(AppRoutes.walletHistory),
+              onTap: () => context.push(AppRoutes.studentWallet),
             ),
           ),
           const SizedBox(height: AppSpacing.s4),

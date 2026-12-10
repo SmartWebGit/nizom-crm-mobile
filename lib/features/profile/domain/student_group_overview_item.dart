@@ -25,6 +25,10 @@ abstract class StudentGroupOverviewItem with _$StudentGroupOverviewItem {
     @Default(false) bool isCluster,
     int? clusterGroupId,
     @JsonKey(fromJson: nonEmptyString) String? clusterGroupName,
+
+    /// The next unpaid due date of this group and its sum; `null` when nothing is coming.
+    @JsonKey(fromJson: parseDate) DateTime? upcomingDueDate,
+    num? upcomingAmount,
   }) = _StudentGroupOverviewItem;
 
   factory StudentGroupOverviewItem.fromJson(Map<String, dynamic> json) =>

@@ -10,13 +10,15 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// The student's lesson going on now (or the next one), drawn like the mentor's hero card on
 /// "Today": "Next lesson · Tomorrow", the time on the right, the subject or group large, the room
-/// and the teacher, and a white "Full schedule".
+/// and the teacher, and a white button that opens the lesson's group (as the mentor's opens the
+/// journal), or the whole schedule when the lesson names no group.
 class StudentNextLessonCard extends StatelessWidget {
   const StudentNextLessonCard({
     super.key,
     required this.entry,
     required this.now,
     required this.onOpenSchedule,
+    this.onOpenGroup,
   });
 
   final StudentScheduleLesson entry;
@@ -24,6 +26,9 @@ class StudentNextLessonCard extends StatelessWidget {
   /// Dushanbe wall clock.
   final DateTime now;
   final VoidCallback onOpenSchedule;
+
+  /// Opens the lesson's group; `null` without one, then the button opens the schedule.
+  final VoidCallback? onOpenGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +40,7 @@ class StudentNextLessonCard extends StatelessWidget {
     final date = lesson.date;
     final range = lessonTimeRange(lesson.startTime, lesson.endTime);
     final day = date == null ? null : studentDayLabel(l10n, date, now);
+    final openGroup = onOpenGroup;
     final details = [
       if (lesson.subjectName != null) lesson.groupName,
       ?lesson.classroomName,
@@ -94,7 +100,7 @@ class StudentNextLessonCard extends StatelessWidget {
               ),
             const SizedBox(height: AppSpacing.s3),
             EdgePressable(
-              onTap: onOpenSchedule,
+              onTap: openGroup ?? onOpenSchedule,
               face: colors.card,
               edge: colors.secondaryEdge,
               edgeHeight: AppSizes.edge,
@@ -104,14 +110,18 @@ class StudentNextLessonCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      LucideIcons.calendarDays,
+                      openGroup == null
+                          ? LucideIcons.calendarDays
+                          : LucideIcons.users,
                       color: colors.primaryText,
                       size: 20,
                     ),
                     const SizedBox(width: AppSpacing.s2),
                     Flexible(
                       child: Text(
-                        l10n.studentOpenSchedule,
+                        openGroup == null
+                            ? l10n.studentOpenSchedule
+                            : l10n.studentOpenGroup,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.labelLarge?.copyWith(

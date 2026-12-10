@@ -5,18 +5,24 @@ import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.
 /// both a tap in the bell and a tap on a push (`nizom-docs/api/notifications.md`, `data`).
 /// The router still checks the role: a screen the person may not open sends them home.
 String? notificationLocation(AppNotification notification) {
-  // A student's money notice: the wallet history says what came in or went out.
+  // A student's money notice: the wallet says what came in or went out and what is left to pay.
   if (NotificationTypes.studentMoney.contains(notification.type)) {
-    return AppRoutes.walletHistory;
+    return AppRoutes.studentWallet;
   }
   if (NotificationTypes.studentLessons.contains(notification.type)) {
     return AppRoutes.studentSchedule;
   }
-  // A missed lesson or the day's marks: "Homework" on the home shows the mark.
-  if (NotificationTypes.studentMarks.contains(notification.type)) {
-    return AppRoutes.home;
-  }
   final link = notification.link;
+  // A missed lesson or the lesson's marks: "My lessons" of its group (a cluster subject's own
+  // group) shows the mark; without the group, "Homework" on the home does.
+  if (NotificationTypes.studentMarks.contains(notification.type)) {
+    return _group(link?.extraId('groupId')) ?? AppRoutes.home;
+  }
+  // A cohort of a cluster has no screen of the student's: its subjects are under "Groups".
+  if (NotificationTypes.studentGroups.contains(notification.type)) {
+    final group = link?.entityType == 'Group' ? _group(link?.entityId) : null;
+    return group ?? AppRoutes.groups;
+  }
   if (link == null) return null;
   final id = link.entityId;
   return switch (link.entityType) {

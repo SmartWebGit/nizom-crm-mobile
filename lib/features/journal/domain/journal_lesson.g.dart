@@ -19,4 +19,6 @@ _JournalLesson _$JournalLessonFromJson(Map<String, dynamic> json) =>
       scheduledMentorId: (json['scheduledMentorId'] as num?)?.toInt(),
       scheduledMentorName: journalText(json['scheduledMentorName']),
       isUnplanned: json['isUnplanned'] as bool? ?? false,
+      topic: journalText(json['topic']),
+      homework: journalText(json['homework']),
     );

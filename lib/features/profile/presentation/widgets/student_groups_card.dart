@@ -11,13 +11,21 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 /// "My groups" of the student: up to three current groups (all of them in a sheet), and the past
 /// ones folded under "Past groups (N)".
 class StudentGroupsCard extends StatefulWidget {
-  const StudentGroupsCard({super.key, required this.groups, this.title});
+  const StudentGroupsCard({
+    super.key,
+    required this.groups,
+    this.title,
+    this.forSelf = false,
+  });
 
   /// Current and past together; the card splits them.
   final List<StudentGroupOverviewItem> groups;
 
   /// The card's title; "My groups" (the student about himself) when not given.
   final String? title;
+
+  /// The student looks at his own groups: see [StudentGroupRow.forSelf].
+  final bool forSelf;
 
   @override
   State<StudentGroupsCard> createState() => _StudentGroupsCardState();
@@ -53,7 +61,8 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
                     context,
                     title: title,
                     items: current,
-                    itemBuilder: (_, group) => StudentGroupRow(group: group),
+                    itemBuilder: (_, group) =>
+                        StudentGroupRow(group: group, forSelf: widget.forSelf),
                   )
                 : null,
           ),
@@ -68,7 +77,7 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
           else
             for (var i = 0; i < preview.length; i++) ...[
               if (i > 0) const Divider(height: AppSpacing.s4),
-              StudentGroupRow(group: preview[i]),
+              StudentGroupRow(group: preview[i], forSelf: widget.forSelf),
             ],
           if (past.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.s3),
@@ -106,7 +115,7 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
               const SizedBox(height: AppSpacing.s2),
               for (var i = 0; i < past.length; i++) ...[
                 if (i > 0) const Divider(height: AppSpacing.s4),
-                StudentGroupRow(group: past[i]),
+                StudentGroupRow(group: past[i], forSelf: widget.forSelf),
               ],
             ],
           ],

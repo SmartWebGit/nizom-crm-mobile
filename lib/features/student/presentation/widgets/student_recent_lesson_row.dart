@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/student/domain/student_recent_lesson.dart';
@@ -10,7 +12,7 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// One past lesson under "Homework" on the student's home (and under "My lessons" of a group): the
 /// subject or group, the day and the topic, the homework itself, and the student's own mark and
-/// grade as badges.
+/// grade as badges. On the home a tap opens the lesson's group.
 class StudentRecentLessonRow extends StatelessWidget {
   const StudentRecentLessonRow({
     super.key,
@@ -47,7 +49,12 @@ class StudentRecentLessonRow extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final homework = lesson.homework;
 
+    final groupId = lesson.groupId;
+
     return AppTile.custom(
+      onTap: !inGroup && groupId > 0
+          ? () => context.push('${AppRoutes.groups}/$groupId')
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

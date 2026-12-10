@@ -18,6 +18,11 @@ _StudentPaymentSummary _$StudentPaymentSummaryFromJson(
           ?.map((e) => StudentPaymentItem.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  previousDebtItems:
+      (objectList(json, 'previousDebtItems') as List<dynamic>?)
+          ?.map((e) => StudentPaymentItem.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 _StudentPaymentItem _$StudentPaymentItemFromJson(Map<String, dynamic> json) =>
@@ -26,10 +31,13 @@ _StudentPaymentItem _$StudentPaymentItemFromJson(Map<String, dynamic> json) =>
       originalAmount: json['originalAmount'] as num? ?? 0,
       discountAmount: json['discountAmount'] as num? ?? 0,
       paidAmount: json['paidAmount'] as num? ?? 0,
+      amount: json['amount'] as num?,
       balance: json['balance'] as num? ?? 0,
       groupId: (json['groupId'] as num?)?.toInt(),
       clusterGroupId: (json['clusterGroupId'] as num?)?.toInt(),
       isCluster: json['isCluster'] as bool? ?? false,
       dueDate: parseDate(json['dueDate']),
       isOverdue: json['isOverdue'] as bool? ?? false,
+      year: (json['year'] as num?)?.toInt(),
+      month: (json['month'] as num?)?.toInt(),
     );

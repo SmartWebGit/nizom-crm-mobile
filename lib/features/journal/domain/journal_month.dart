@@ -38,3 +38,18 @@ class JournalMonth implements Comparable<JournalMonth> {
   @override
   String toString() => 'JournalMonth($year-$month)';
 }
+
+/// The last [count] months of [months] up to [current], oldest first: the month tabs of a group's
+/// rating and of a student's lessons (a coming month has nothing to show yet). Four is what
+/// `AppSegmented` holds.
+List<JournalMonth> recentPastMonths(
+  Iterable<JournalMonth> months,
+  JournalMonth current, {
+  int count = 4,
+}) {
+  final past = [
+    for (final item in months)
+      if (item.compareTo(current) <= 0) item,
+  ]..sort();
+  return past.length > count ? past.sublist(past.length - count) : past;
+}

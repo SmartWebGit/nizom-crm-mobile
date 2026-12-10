@@ -16,13 +16,19 @@ abstract class StudentPaymentSummary with _$StudentPaymentSummary {
     @Default(0) num previousDebt,
     @Default(0) num totalDue,
     @JsonKey(readValue: objectList) @Default([]) List<StudentPaymentItem> items,
+
+    /// The unpaid months before this one, oldest first; their [StudentPaymentItem.balance] add up
+    /// to [previousDebt].
+    @JsonKey(readValue: objectList)
+    @Default([])
+    List<StudentPaymentItem> previousDebtItems,
   }) = _StudentPaymentSummary;
 
   factory StudentPaymentSummary.fromJson(Map<String, dynamic> json) =>
       _$StudentPaymentSummaryFromJson(json);
 }
 
-/// One group's charge in [StudentPaymentSummary].
+/// One month to pay of one group (or cluster cohort) in [StudentPaymentSummary].
 @Freezed(toJson: false)
 abstract class StudentPaymentItem with _$StudentPaymentItem {
   const factory StudentPaymentItem({
@@ -30,12 +36,22 @@ abstract class StudentPaymentItem with _$StudentPaymentItem {
     @JsonKey(defaultValue: 0) required num originalAmount,
     @JsonKey(defaultValue: 0) required num discountAmount,
     @JsonKey(defaultValue: 0) required num paidAmount,
+
+    /// What was charged for the month (since 2026-11-27): less than [netAmount] for a first month
+    /// joined late or after a transfer. `null` from an older server.
+    num? amount,
+
+    /// What is still to pay for the month (`amount - paidAmount`); `0` once paid.
     @JsonKey(defaultValue: 0) required num balance,
     int? groupId,
     int? clusterGroupId,
     @Default(false) bool isCluster,
     @JsonKey(fromJson: parseDate) DateTime? dueDate,
     @Default(false) bool isOverdue,
+
+    /// The month of the charge (since 2026-12-02); `null` from an older server.
+    int? year,
+    int? month,
   }) = _StudentPaymentItem;
 
   const StudentPaymentItem._();
@@ -44,6 +60,11 @@ abstract class StudentPaymentItem with _$StudentPaymentItem {
       _$StudentPaymentItemFromJson(json);
 
   num get netAmount => originalAmount - discountAmount;
+
+  /// The month's sum as charged, or the price less the discount from an older server.
+  num get charged => amount ?? netAmount;
+
+  bool get isPaid => balance <= 0;
 }
 
 Object? _readTotalsOverdue(Map<dynamic, dynamic> json, String key) =>

@@ -7,12 +7,19 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_l
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_comment_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
-/// "Mentor comments": the three latest, all of them in a sheet.
+/// "Mentor comments": the three latest; "All" opens [onShowAll] when given (the student's own
+/// screen with every page), else the loaded ones in a sheet.
 class StudentCommentsCard extends StatelessWidget {
-  const StudentCommentsCard({super.key, required this.comments});
+  const StudentCommentsCard({
+    super.key,
+    required this.comments,
+    this.onShowAll,
+  });
 
   final List<StudentJournalComment> comments;
+  final VoidCallback? onShowAll;
 
+  /// The cabinet loads 20 comments for these three, so "All" appears whenever there are more.
   static const int _previewCount = 3;
 
   @override
@@ -26,18 +33,19 @@ class StudentCommentsCard extends StatelessWidget {
         children: [
           ProfileCardHeader(
             title: l10n.studentMentorCommentsTitle,
-            onShowAll: comments.length > _previewCount
-                ? () => showProfileListSheet(
-                    context,
-                    title: l10n.studentMentorCommentsTitle,
-                    items: comments,
-                    itemBuilder: (_, comment) =>
-                        StudentCommentRow(comment: comment),
-                    initialChildSize: 0.65,
-                    minChildSize: 0.4,
-                    maxChildSize: 0.9,
-                  )
-                : null,
+            onShowAll: comments.length <= _previewCount
+                ? null
+                : onShowAll ??
+                      () => showProfileListSheet(
+                        context,
+                        title: l10n.studentMentorCommentsTitle,
+                        items: comments,
+                        itemBuilder: (_, comment) =>
+                            StudentCommentRow(comment: comment),
+                        initialChildSize: 0.65,
+                        minChildSize: 0.4,
+                        maxChildSize: 0.9,
+                      ),
           ),
           const SizedBox(height: AppSpacing.s3),
           for (var i = 0; i < preview.length; i++) ...[

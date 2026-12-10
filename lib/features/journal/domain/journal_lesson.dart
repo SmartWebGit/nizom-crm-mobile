@@ -33,6 +33,10 @@ abstract class JournalLesson with _$JournalLesson {
 
     /// An extra lesson outside the schedule (journal.md §11).
     @Default(false) bool isUnplanned,
+
+    /// What the lesson was about and the homework given; only the month grid sends them.
+    @JsonKey(fromJson: journalText) String? topic,
+    @JsonKey(fromJson: journalText) String? homework,
   }) = _JournalLesson;
 
   const JournalLesson._();

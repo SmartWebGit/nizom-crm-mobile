@@ -146,6 +146,13 @@ String? formatLessonDay(
   return short == null ? day : '$short, $day';
 }
 
+/// Short month name with a capital letter, for a month tab, e.g. `Нояб` or `Nov`.
+String formatMonthTab(AppLocalizations l10n, int month) {
+  final short = formatMonthShort(l10n, month);
+  if (short.isEmpty) return short;
+  return '${short.substring(0, 1).toUpperCase()}${short.substring(1)}';
+}
+
 /// Short month name (1–12), e.g. `нояб` or `Nov`.
 String formatMonthShort(AppLocalizations l10n, int month) {
   return switch (month) {

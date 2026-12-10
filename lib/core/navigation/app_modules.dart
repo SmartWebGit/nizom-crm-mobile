@@ -38,8 +38,15 @@ abstract final class AppRoutes {
   static const studentCabinet = '/profile/cabinet';
   static const profileSchedule = '/profile/schedule';
 
-  /// The student's wallet history (from the wallet on the home and in the cabinet).
-  static const walletHistory = '/profile/wallet';
+  /// The student's wallet: what to pay and the latest operations (from the wallet on the home, the
+  /// cabinet and a money notification).
+  static const studentWallet = '/profile/wallet';
+
+  /// Every operation of the student's wallet, page by page ("All operations" of the wallet).
+  static const walletHistory = '/profile/wallet/history';
+
+  /// Every mentor comment to the student, page by page ("All" of the cabinet's comments).
+  static const studentComments = '/profile/comments';
 
   /// The student's coming lessons, a tab of the bottom bar.
   static const studentSchedule = '/schedule';
