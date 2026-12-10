@@ -178,10 +178,42 @@ void main() {
     },
   );
 
-  test("a student's own mark opens the student's home", () {
+  test("a student's own mark opens the lesson's group, else the home", () {
     for (final type in NotificationTypes.studentMarks) {
-      final notice = _notice(type, {'entityType': 'Lesson', 'entityId': 1});
-      expect(notificationLocation(notice), '/', reason: type);
+      final subject = _notice(type, {
+        'entityType': 'Lesson',
+        'entityId': 1,
+        'extra': {'groupId': '14', 'clusterGroupId': '3', 'date': '2026-12-10'},
+      });
+      expect(notificationLocation(subject), '/groups/14', reason: type);
+      final lost = _notice(type, {'entityType': 'Lesson', 'entityId': 1});
+      expect(notificationLocation(lost), '/', reason: type);
     }
+  });
+
+  test("a student's group news opens the group, a cohort the groups tab", () {
+    for (final type in NotificationTypes.studentGroups) {
+      final group = _notice(type, {'entityType': 'Group', 'entityId': 12});
+      final cohort = _notice(type, {
+        'entityType': 'ClusterGroup',
+        'entityId': 3,
+      });
+      expect(notificationLocation(group), '/groups/12', reason: type);
+      expect(notificationLocation(cohort), '/groups', reason: type);
+      expect(
+        notificationLocation(_notice(type, null)),
+        '/groups',
+        reason: type,
+      );
+    }
+  });
+
+  test('a discount opens the wallet: it changes what is left to pay', () {
+    final notice = _notice(NotificationTypes.studentDiscountChanged, {
+      'entityType': 'ClusterGroup',
+      'entityId': 3,
+      'extra': {'studentId': '52'},
+    });
+    expect(notificationLocation(notice), '/profile/wallet');
   });
 }

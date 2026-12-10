@@ -129,10 +129,12 @@ ToneColors _squareColors(
 (IconData, AppTone) _look(AppNotification notification) {
   return switch (notification.type) {
     NotificationTypes.transferredIn ||
+    NotificationTypes.studentEnrolled ||
     NotificationTypes.studentsAdded => (LucideIcons.userPlus, AppTone.success),
     NotificationTypes.transferredOut ||
     NotificationTypes.studentLeft => (LucideIcons.userMinus, AppTone.warning),
-    NotificationTypes.betweenOwnGroups => (
+    NotificationTypes.betweenOwnGroups ||
+    NotificationTypes.studentGroupTransferred => (
       LucideIcons.arrowLeftRight,
       AppTone.info,
     ),
@@ -172,6 +174,18 @@ ToneColors _squareColors(
     NotificationTypes.studentScheduleChanged => (
       LucideIcons.calendarClock,
       AppTone.info,
+    ),
+    NotificationTypes.studentGroupStarted => (
+      LucideIcons.play,
+      AppTone.success,
+    ),
+    NotificationTypes.studentGroupCompleted => (
+      LucideIcons.flag,
+      AppTone.neutral,
+    ),
+    NotificationTypes.studentDiscountChanged => (
+      LucideIcons.badgePercent,
+      AppTone.success,
     ),
     NotificationTypes.unmarkedReminder => (
       LucideIcons.clipboardCheck,

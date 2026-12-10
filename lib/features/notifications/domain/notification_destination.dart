@@ -12,11 +12,17 @@ String? notificationLocation(AppNotification notification) {
   if (NotificationTypes.studentLessons.contains(notification.type)) {
     return AppRoutes.studentSchedule;
   }
-  // A missed lesson or the day's marks: "Homework" on the home shows the mark.
-  if (NotificationTypes.studentMarks.contains(notification.type)) {
-    return AppRoutes.home;
-  }
   final link = notification.link;
+  // A missed lesson or the lesson's marks: "My lessons" of its group (a cluster subject's own
+  // group) shows the mark; without the group, "Homework" on the home does.
+  if (NotificationTypes.studentMarks.contains(notification.type)) {
+    return _group(link?.extraId('groupId')) ?? AppRoutes.home;
+  }
+  // A cohort of a cluster has no screen of the student's: its subjects are under "Groups".
+  if (NotificationTypes.studentGroups.contains(notification.type)) {
+    final group = link?.entityType == 'Group' ? _group(link?.entityId) : null;
+    return group ?? AppRoutes.groups;
+  }
   if (link == null) return null;
   final id = link.entityId;
   return switch (link.entityType) {

@@ -34,14 +34,21 @@ abstract final class NotificationTypes {
   static const studentScheduleChanged = 'StudentGroupScheduleChanged';
   static const studentAbsent = 'StudentAbsent';
   static const studentLessonDigest = 'StudentLessonDigest';
+  static const studentGroupStarted = 'StudentGroupStarted';
+  static const studentGroupCompleted = 'StudentGroupCompleted';
+  static const studentEnrolled = 'StudentEnrolled';
+  static const studentGroupTransferred = 'StudentGroupTransferred';
+  static const studentDiscountChanged = 'StudentDiscountChanged';
 
-  /// The student's money kinds: they all open the wallet history, whatever their link.
+  /// The student's money kinds: they all open the wallet, whatever their link. A discount moves
+  /// no money but changes what is left to pay.
   static const studentMoney = {
     studentWalletTopUp,
     studentWalletCharged,
     studentWalletRefunded,
     studentPaymentReversed,
     studentInsufficientFunds,
+    studentDiscountChanged,
   };
 
   /// The student's lesson kinds: they open the student's schedule (the journal is the teacher's).
@@ -51,8 +58,17 @@ abstract final class NotificationTypes {
     studentScheduleChanged,
   };
 
-  /// The student's own marks of a past lesson: they open the student's home ("Homework").
+  /// The student's own marks of a past lesson: they open the lesson's group ("My lessons").
   static const studentMarks = {studentAbsent, studentLessonDigest};
+
+  /// The student's group news (started, finished, enrolled, moved): they open the group, a
+  /// cluster cohort the "Groups" tab with its subjects.
+  static const studentGroups = {
+    studentGroupStarted,
+    studentGroupCompleted,
+    studentEnrolled,
+    studentGroupTransferred,
+  };
 }
 
 /// Where a notification leads (`data` of a notification): an entity and its id, plus string
