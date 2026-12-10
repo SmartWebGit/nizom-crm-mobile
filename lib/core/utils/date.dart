@@ -128,6 +128,21 @@ String formatMonthYear(AppLocalizations l10n, int month, int year) {
   return '$name $year';
 }
 
+/// The first `MM.YYYY` written in a server text, e.g. `11.2026` in "11.2026 - Оплата за группу …"
+/// or "Скидка, 12.2026"; `null` when there is none or it is not a month (1–12) of a year 2000–2100.
+({int month, int year})? monthInText(String? text) {
+  if (text == null) return null;
+  final match = _monthInText.firstMatch(text);
+  if (match == null) return null;
+  final month = int.parse(match.group(1)!);
+  final year = int.parse(match.group(2)!);
+  // A sum such as "1.2500" is not a month.
+  if (month < 1 || month > 12 || year < 2000 || year > 2100) return null;
+  return (month: month, year: year);
+}
+
+final _monthInText = RegExp(r'(?<!\d)(\d{1,2})\.(\d{4})(?!\d)');
+
 /// Day and short month, e.g. `25 нояб` or `25 Nov`. For headers and rows where a full date is
 /// too long; the year is left out.
 String formatDayMonthShort(AppLocalizations l10n, DateTime date) =>

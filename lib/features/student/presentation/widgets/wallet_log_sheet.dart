@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_month.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_receipt_image.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_receipt_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -40,7 +41,7 @@ class WalletLogDetails extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final facts = [
-      ?log.studentNote,
+      ?walletLogMonthLine(l10n, log),
       ?method,
       if (cashier != null) l10n.walletCashier(cashier),
       if (log.isReversed)

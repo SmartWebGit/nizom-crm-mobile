@@ -73,13 +73,13 @@ void main() {
   });
 
   group('canAccessPath() route permissions per role', () {
-    test('mobile-only routes: schedule for mentors, cabinet for students', () {
+    test('mobile-only routes: schedule for mentors, wallet for students', () {
       expect(canAccessPath(Role.mentor, '/profile/schedule'), isTrue);
       expect(canAccessPath(Role.student, '/profile/schedule'), isFalse);
       expect(canAccessPath(Role.admin, '/profile/schedule'), isFalse);
-      expect(canAccessPath(Role.student, '/profile/cabinet'), isTrue);
-      expect(canAccessPath(Role.mentor, '/profile/cabinet'), isFalse);
-      expect(canAccessPath(Role.superAdmin, '/profile/cabinet'), isFalse);
+      expect(canAccessPath(Role.student, '/profile/wallet'), isTrue);
+      expect(canAccessPath(Role.mentor, '/profile/wallet'), isFalse);
+      expect(canAccessPath(Role.superAdmin, '/profile/wallet'), isFalse);
       // the mentor's students win over `/groups/:id`
       expect(canAccessPath(Role.mentor, '/groups/students'), isTrue);
       expect(canAccessPath(Role.student, '/groups/students'), isFalse);

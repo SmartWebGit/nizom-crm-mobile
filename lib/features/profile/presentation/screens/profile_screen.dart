@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
@@ -20,7 +18,9 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_l
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_mentor_stats.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_menu.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_personal_info_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_student_stats.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_version_label.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_personal_info_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -77,6 +77,10 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _refresh(WidgetRef ref) async {
     ref
       ..invalidate(studentStudySummaryProvider)
+      ..invalidate(studentWalletAccountProvider)
+      ..invalidate(studentPaymentSummaryProvider)
+      ..invalidate(studentCommentsProvider)
+      ..invalidate(studentDetailProvider)
       ..invalidate(mentorDashboardProvider);
     try {
       final _ = await ref.refresh(userProfileProvider.future);
@@ -114,14 +118,10 @@ class ProfileScreen extends ConsumerWidget {
               study: isStudent && user.id > 0
                   ? ref.watch(studentStudySummaryProvider(user.id)).value
                   : null,
-              actionLabel: isStudent
-                  ? l10n.profileCabinet
-                  : l10n.profilePersonalInfoTitle,
-              actionIcon: isStudent
-                  ? LucideIcons.graduationCap
-                  : LucideIcons.idCard,
+              actionLabel: l10n.profilePersonalInfoTitle,
+              actionIcon: LucideIcons.idCard,
               onAction: () => isStudent
-                  ? context.push(AppRoutes.studentCabinet)
+                  ? StudentPersonalInfoSheet.show(context, user)
                   : ProfilePersonalInfoSheet.show(context, user),
               onChangePhoto: isReadOnly
                   ? null
@@ -135,6 +135,8 @@ class ProfileScreen extends ConsumerWidget {
           else
             const SkeletonGroup(child: ProfileHeroSkeleton()),
           if (role == Role.mentor) const ProfileMentorStats(),
+          if (isStudent && user != null && user.id > 0)
+            ProfileStudentStats(studentId: user.id),
           const SizedBox(height: AppSpacing.s4),
           ProfileMenu(role: role, user: user, centerLabel: centerLabel),
           ProfileLogoutButton(onLogout: () => _logout(context, ref)),

@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
@@ -34,7 +35,7 @@ class WalletLogRow extends StatelessWidget {
     );
     final reason = log.reversalReason;
     final method = log.paymentMethod?.label(l10n);
-    final note = log.studentNote;
+    final note = walletLogMonthLine(l10n, log);
     final sign = income ? '+' : (log.amount < 0 ? '−' : '');
 
     return AppTile(

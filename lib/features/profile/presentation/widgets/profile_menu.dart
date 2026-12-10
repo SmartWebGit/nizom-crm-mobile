@@ -12,21 +12,23 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/center_picker_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/change_password_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/language_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/open_change_email.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_section.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_student_wallet_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/sounds_level_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/theme_mode_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
 
-/// The rows of the profile in three groups: "Work" (a mentor's week, a SuperAdmin's center),
-/// "Account" (email, password, sign out everywhere) and "App" (language, theme, help). They work even when the person's
-/// card does not load.
+/// The rows of the profile in groups: "Work" (a mentor's week, a SuperAdmin's center), "Study" (a
+/// student's wallet and mentor comments), "Account" (email, password, sign out everywhere) and
+/// "App" (language, theme, help). They work even when the person's card does not load.
 class ProfileMenu extends ConsumerWidget {
   const ProfileMenu({
     super.key,
@@ -93,11 +95,29 @@ class ProfileMenu extends ConsumerWidget {
         ),
     ];
 
+    final studentId = profile != null && profile.id > 0 ? profile.id : null;
+    final latestComment = role == Role.student && studentId != null
+        ? ref.watch(studentCommentsProvider(studentId)).value?.firstOrNull
+        : null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (work.isNotEmpty)
           ProfileSection(label: l10n.profileSectionWork, rows: work),
+        if (role == Role.student)
+          ProfileSection(
+            label: l10n.profileSectionStudy,
+            rows: [
+              ProfileStudentWalletRow(studentId: studentId),
+              ProfileRow(
+                icon: LucideIcons.messageSquareText,
+                title: l10n.studentMentorCommentsTitle,
+                subtitle: latestComment?.comment,
+                onTap: () => context.push(AppRoutes.studentComments),
+              ),
+            ],
+          ),
         ProfileSection(
           label: l10n.profileSectionAccount,
           rows: [

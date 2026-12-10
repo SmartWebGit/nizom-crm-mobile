@@ -19,7 +19,7 @@ const _skeletonComment = StudentJournalComment(
 );
 
 /// Every mentor comment to the student, page by page, newest first
-/// (`GET /api/Journal/student/{id}/comments`). Opened by "All" of the cabinet's comments.
+/// (`GET /api/Journal/student/{id}/comments`). Opened from the profile's "Study" group.
 class StudentCommentsScreen extends ConsumerWidget {
   const StudentCommentsScreen({super.key});
 

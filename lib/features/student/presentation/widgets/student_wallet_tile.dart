@@ -39,7 +39,7 @@ class StudentWalletTile extends StatelessWidget {
       subtitle: due <= 0
           ? l10n.studentAllPaid
           : mustPay
-          ? '${l10n.studentToPay}: ${formatTjs(due)}'
+          ? l10n.studentToPayAmount(formatTjs(due))
           : l10n.studentWalletWillCharge(formatTjs(due)),
       state: mustPay ? TileState.attention : TileState.normal,
       onTap: onTap,
