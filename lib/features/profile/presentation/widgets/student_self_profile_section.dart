@@ -98,13 +98,13 @@ class StudentSelfProfileSection extends ConsumerWidget {
         const SizedBox(height: AppSpacing.s1h),
         // Outside the wallet block: the history loads on its own.
         AppTile(
-          title: l10n.walletHistoryTitle,
+          title: l10n.walletPaymentsAndHistory,
           leading: AppIconSquare(
             icon: LucideIcons.history,
             background: context.appColors.primarySoft,
             foreground: context.appColors.primaryText,
           ),
-          onTap: () => context.push(AppRoutes.walletHistory),
+          onTap: () => context.push(AppRoutes.studentWallet),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentGroupOverviewItem>>(

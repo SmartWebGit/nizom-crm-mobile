@@ -20,4 +20,6 @@ _StudentGroupOverviewItem _$StudentGroupOverviewItemFromJson(
   isCluster: json['isCluster'] as bool? ?? false,
   clusterGroupId: (json['clusterGroupId'] as num?)?.toInt(),
   clusterGroupName: nonEmptyString(json['clusterGroupName']),
+  upcomingDueDate: parseDate(json['upcomingDueDate']),
+  upcomingAmount: json['upcomingAmount'] as num?,
 );

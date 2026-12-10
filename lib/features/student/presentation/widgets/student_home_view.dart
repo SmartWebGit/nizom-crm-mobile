@@ -103,7 +103,7 @@ class StudentHomeView extends ConsumerWidget {
             data: (block) => StudentWalletTile(
               wallet: block.wallet,
               payment: block.payment,
-              onTap: () => context.push(AppRoutes.walletHistory),
+              onTap: () => context.push(AppRoutes.studentWallet),
             ),
           ),
           const SizedBox(height: AppSpacing.s4),

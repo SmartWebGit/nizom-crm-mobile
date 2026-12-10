@@ -32,7 +32,28 @@ abstract class WalletLog with _$WalletLog {
     @JsonKey(defaultValue: false) required bool isReversed,
     @JsonKey(fromJson: nonEmptyString) String? reversalReason,
     @JsonKey(fromJson: nonEmptyString) String? clusterGroupName,
+
+    /// The cashier who made it; `null` for an automatic operation (the server then names it
+    /// "System" in its own language, so [performedByName] is shown only with an id).
+    int? performedByUserId,
+    @JsonKey(fromJson: nonEmptyString) String? performedByName,
+
+    /// The online receipt of the operation (`GET /api/OnlineReceipt/{code}`); `null`: none.
+    @JsonKey(fromJson: nonEmptyString) String? receiptCode,
   }) = _WalletLog;
+
+  const WalletLog._();
+
+  /// The server's note when it says something to the student: the month and group of a charge or
+  /// a discount. Other kinds hold service text ("cash: …", "AntiGravity Reversal for #905").
+  String? get studentNote =>
+      operation == WalletOperation.monthlyCharge ||
+          operation == WalletOperation.discount
+      ? note
+      : null;
+
+  /// The cashier who made the operation; `null` for an automatic one.
+  String? get cashierName => performedByUserId == null ? null : performedByName;
 
   factory WalletLog.fromJson(Map<String, dynamic> json) =>
       _$WalletLogFromJson(json);

@@ -14,9 +14,12 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 /// how, and the signed sum on the right, green for money in. A cancelled operation is crossed out
 /// with the reason under it.
 class WalletLogRow extends StatelessWidget {
-  const WalletLogRow({super.key, required this.log});
+  const WalletLogRow({super.key, required this.log, this.onTap});
 
   final WalletLog log;
+
+  /// Opens the operation's details; `null`: the row does not open.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +34,7 @@ class WalletLogRow extends StatelessWidget {
     );
     final reason = log.reversalReason;
     final method = log.paymentMethod?.label(l10n);
-    // Only a charge's and a discount's note says something to the student (the month and the
-    // group); others hold service text ("cash: …", "AntiGravity Reversal for #905").
-    final note =
-        log.operation == WalletOperation.monthlyCharge ||
-            log.operation == WalletOperation.discount
-        ? log.note
-        : null;
+    final note = log.studentNote;
     final sign = income ? '+' : (log.amount < 0 ? '−' : '');
 
     return AppTile(
@@ -54,6 +51,7 @@ class WalletLogRow extends StatelessWidget {
           ?reason,
       ].join('\n'),
       subtitleMaxLines: 4,
+      onTap: onTap,
       leading: AppIconSquare(
         icon: log.operation.icon,
         background: tone.background,

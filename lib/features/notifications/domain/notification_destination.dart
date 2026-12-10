@@ -5,9 +5,9 @@ import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.
 /// both a tap in the bell and a tap on a push (`nizom-docs/api/notifications.md`, `data`).
 /// The router still checks the role: a screen the person may not open sends them home.
 String? notificationLocation(AppNotification notification) {
-  // A student's money notice: the wallet history says what came in or went out.
+  // A student's money notice: the wallet says what came in or went out and what is left to pay.
   if (NotificationTypes.studentMoney.contains(notification.type)) {
-    return AppRoutes.walletHistory;
+    return AppRoutes.studentWallet;
   }
   if (NotificationTypes.studentLessons.contains(notification.type)) {
     return AppRoutes.studentSchedule;

@@ -17,4 +17,7 @@ _WalletLog _$WalletLogFromJson(Map<String, dynamic> json) => _WalletLog(
   isReversed: json['isReversed'] as bool? ?? false,
   reversalReason: nonEmptyString(json['reversalReason']),
   clusterGroupName: nonEmptyString(json['clusterGroupName']),
+  performedByUserId: (json['performedByUserId'] as num?)?.toInt(),
+  performedByName: nonEmptyString(json['performedByName']),
+  receiptCode: nonEmptyString(json['receiptCode']),
 );

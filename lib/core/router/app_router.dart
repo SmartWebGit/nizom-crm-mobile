@@ -27,6 +27,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_s
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/student_schedule_screen.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/screens/student_wallet_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/wallet_history_screen.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/screens/my_students_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
@@ -222,7 +223,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'wallet',
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, _) => const WalletHistoryScreen(),
+                    builder: (_, _) => const StudentWalletScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'history',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (_, _) => const WalletHistoryScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'schedule',

@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/wallet_history_provider.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_row.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -19,8 +20,8 @@ const _skeletonLog = WalletLog(
 );
 
 /// The student's wallet history page by page, newest first: top-ups, monthly payments, discounts
-/// and cancellations (`StudentAccounts/student/{id}/logs`). Opened from the wallet on the home and
-/// in the cabinet.
+/// and cancellations (`StudentAccounts/student/{id}/logs`). Opened by "All operations" of the
+/// wallet; a row opens the operation with its receipt.
 class WalletHistoryScreen extends ConsumerWidget {
   const WalletHistoryScreen({super.key});
 
@@ -47,7 +48,10 @@ class WalletHistoryScreen extends ConsumerWidget {
         placeholder: _skeletonLog,
         onRefresh: () => ref.refresh(walletHistoryProvider.future),
         onLoadMore: () => ref.read(walletHistoryProvider.notifier).loadMore(),
-        itemBuilder: (context, log) => WalletLogRow(log: log),
+        itemBuilder: (context, log) => WalletLogRow(
+          log: log,
+          onTap: () => showWalletLogSheet(context, log),
+        ),
       ),
     );
   }
