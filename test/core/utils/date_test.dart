@@ -108,4 +108,25 @@ void main() {
       expect(parseBirthday('not a date'), isNull);
     });
   });
+
+  group('monthInText', () {
+    test('reads the first MM.YYYY of a server note', () {
+      expect(monthInText('11.2026 - Оплата за группу Flutter'), (
+        month: 11,
+        year: 2026,
+      ));
+      expect(monthInText('Скидка, 12.2026'), (month: 12, year: 2026));
+      expect(monthInText('3.2027'), (month: 3, year: 2027));
+    });
+
+    test('no month, a wrong month or a longer number is null', () {
+      expect(monthInText(null), isNull);
+      expect(monthInText(''), isNull);
+      expect(monthInText('cash: 500'), isNull);
+      expect(monthInText('13.2026 - ...'), isNull);
+      expect(monthInText('00.2026'), isNull);
+      expect(monthInText('11.20265'), isNull);
+      expect(monthInText('Скидка 1.2500'), isNull);
+    });
+  });
 }
