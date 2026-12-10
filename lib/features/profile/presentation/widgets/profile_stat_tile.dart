@@ -22,7 +22,9 @@ class ProfileStatTile extends StatelessWidget {
   final Color face;
   final Color edge;
   final Color iconColor;
-  final int value;
+
+  /// Already formatted: a count, or a percent.
+  final String value;
   final String label;
   final VoidCallback? onTap;
 
@@ -50,7 +52,7 @@ class ProfileStatTile extends StatelessWidget {
               const SizedBox(height: AppSpacing.s2),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text('$value', style: theme.textTheme.titleLarge),
+                child: Text(value, style: theme.textTheme.titleLarge),
               ),
               Stack(
                 alignment: Alignment.topCenter,
