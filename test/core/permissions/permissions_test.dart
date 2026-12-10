@@ -89,11 +89,15 @@ void main() {
       expect(canAccessPath(Role.mentor, '/profile'), isTrue);
     });
 
-    test("the student's schedule and wallet history are the student's", () {
+    test("the student's schedule, wallet and comments are the student's", () {
       expect(canAccessPath(Role.student, '/schedule'), isTrue);
       expect(canAccessPath(Role.mentor, '/schedule'), isFalse);
       expect(canAccessPath(Role.student, '/profile/wallet'), isTrue);
       expect(canAccessPath(Role.admin, '/profile/wallet'), isFalse);
+      expect(canAccessPath(Role.student, '/profile/wallet/history'), isTrue);
+      expect(canAccessPath(Role.mentor, '/profile/wallet/history'), isFalse);
+      expect(canAccessPath(Role.student, '/profile/comments'), isTrue);
+      expect(canAccessPath(Role.mentor, '/profile/comments'), isFalse);
     });
 
     test('notifications: the web roles plus the student', () {

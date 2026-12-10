@@ -12,6 +12,8 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/profile/wallet': {Role.student},
   // Every operation of the student's wallet (GET /api/StudentAccounts/student/{id}/logs).
   '/profile/wallet/history': {Role.student},
+  // Every mentor comment to the student (GET /api/Journal/student/{id}/comments), page by page.
+  '/profile/comments': {Role.student},
   // The student's coming lessons (GET /api/Student/{id}/upcoming-lessons), a tab of the bar.
   '/schedule': {Role.student},
   // The mentor's students (GET /api/Student/filter); only a mentor has a link to it.

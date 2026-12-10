@@ -45,6 +45,9 @@ abstract final class AppRoutes {
   /// Every operation of the student's wallet, page by page ("All operations" of the wallet).
   static const walletHistory = '/profile/wallet/history';
 
+  /// Every mentor comment to the student, page by page ("All" of the cabinet's comments).
+  static const studentComments = '/profile/comments';
+
   /// The student's coming lessons, a tab of the bottom bar.
   static const studentSchedule = '/schedule';
   static const mySalary = '/my-salary';

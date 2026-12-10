@@ -126,7 +126,10 @@ class StudentSelfProfileSection extends ConsumerWidget {
           data: (comments) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              StudentCommentsCard(comments: comments),
+              StudentCommentsCard(
+                comments: comments,
+                onShowAll: () => context.push(AppRoutes.studentComments),
+              ),
               const SizedBox(height: AppSpacing.s4),
             ],
           ),
