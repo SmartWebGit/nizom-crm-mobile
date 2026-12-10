@@ -12,9 +12,17 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 /// or that it is paid) and what is left to pay. A debt of a past month names its month. Only an
 /// unpaid month past its date is the "attention" row.
 class WalletDueRow extends StatelessWidget {
-  const WalletDueRow({super.key, required this.item, this.pastMonth = false});
+  const WalletDueRow({
+    super.key,
+    required this.item,
+    this.pastMonth = false,
+    this.title,
+  });
 
   final StudentPaymentItem item;
+
+  /// The row's name instead of the group's (the past months' debt as one sum).
+  final String? title;
 
   /// A debt of a month before this one (`previousDebtItems`).
   final bool pastMonth;
@@ -38,6 +46,8 @@ class WalletDueRow extends StatelessWidget {
     final monthText = pastMonth && year != null && month != null
         ? formatMonthYear(l10n, month, year)
         : null;
+    final groupName = item.groupName.trim();
+    final name = title ?? (groupName.isEmpty ? null : groupName);
     final tone = colors.soft(
       item.isPaid
           ? AppTone.success
@@ -45,10 +55,11 @@ class WalletDueRow extends StatelessWidget {
     );
 
     return AppTile(
-      title: item.groupName.trim().isEmpty
-          ? l10n.walletOperationOther
-          : item.groupName,
-      subtitle: [?monthText, status].join(' · '),
+      title: name ?? monthText ?? l10n.studentToPay,
+      subtitle: [
+        if (name != null && monthText != null) monthText,
+        status,
+      ].join(' · '),
       state: overdue ? TileState.attention : TileState.normal,
       leading: AppIconSquare(
         icon: item.isPaid

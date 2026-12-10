@@ -239,10 +239,19 @@ void main() {
       expect(find.byType(StatusBadge), findsOneWidget);
     });
 
-    testWidgets('a debt without a coming date stays "unpaid"', (tester) async {
+    testWidgets('a debt without a coming sum stays "unpaid"', (tester) async {
       await _pumpRouted(
         tester,
         StudentGroupRow(group: item({'paymentStatus': 2}), forSelf: true),
+      );
+      expect(find.text(_l10n.studentUnpaid), findsOneWidget);
+
+      await _pumpRouted(
+        tester,
+        StudentGroupRow(
+          group: item({'paymentStatus': 2, 'upcomingDueDate': '2026-12-30'}),
+          forSelf: true,
+        ),
       );
       expect(find.text(_l10n.studentUnpaid), findsOneWidget);
     });

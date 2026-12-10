@@ -28,6 +28,18 @@ class StudentDueSection extends StatelessWidget {
       for (final item in payment.previousDebtItems)
         if (!item.isPaid) item,
     ];
+    // An older server sends the past months' debt only as one sum: it is one row then.
+    final pastSum =
+        payment.previousDebtItems.isEmpty && payment.previousDebt > 0
+        ? StudentPaymentItem(
+            groupName: '',
+            originalAmount: payment.previousDebt,
+            discountAmount: 0,
+            paidAmount: 0,
+            balance: payment.previousDebt,
+            isOverdue: true,
+          )
+        : null;
     final covered = payment.totalDue > 0 && walletCoversDue(wallet, payment);
 
     return Column(
@@ -43,16 +55,20 @@ class StudentDueSection extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s2),
         ],
-        if (past.isEmpty && payment.items.isEmpty)
+        if (pastSum == null && past.isEmpty && payment.items.isEmpty)
           EmptyState(message: l10n.studentPaymentEmpty)
-        else
+        else ...[
+          if (pastSum != null)
+            WalletDueRow(item: pastSum, title: l10n.studentPreviousDebt),
           for (final (index, row) in [
             for (final item in past) (item, true),
             for (final item in payment.items) (item, false),
           ].indexed) ...[
-            if (index > 0) const SizedBox(height: AppSpacing.s1h),
+            if (index > 0 || pastSum != null)
+              const SizedBox(height: AppSpacing.s1h),
             WalletDueRow(item: row.$1, pastMonth: row.$2),
           ],
+        ],
       ],
     );
   }

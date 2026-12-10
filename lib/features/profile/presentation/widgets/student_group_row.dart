@@ -31,8 +31,8 @@ class StudentGroupRow extends StatelessWidget {
     final dueAmount = group.upcomingAmount ?? 0;
     // A due date means "awaiting payment" with no debt (students.md §7): a newly enrolled student
     // also has the pending status then, but owes nothing yet.
-    final isUnpaid =
-        group.paymentStatus == PaymentStatus.pending && dueDate == null;
+    final showDue = dueDate != null && dueAmount > 0;
+    final isUnpaid = group.paymentStatus == PaymentStatus.pending && !showDue;
     final canOpen =
         group.groupId > 0 &&
         (forSelf ? group.isActiveMembership : !group.isCluster);
@@ -89,7 +89,7 @@ class StudentGroupRow extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (dueDate != null && dueAmount > 0) ...[
+                  if (showDue) ...[
                     const SizedBox(height: AppSpacing.s1h),
                     StatusBadge(
                       label: l10n.studentGroupPaymentDue(

@@ -19,6 +19,7 @@ class StudentCommentsCard extends StatelessWidget {
   final List<StudentJournalComment> comments;
   final VoidCallback? onShowAll;
 
+  /// The cabinet loads 20 comments for these three, so "All" appears whenever there are more.
   static const int _previewCount = 3;
 
   @override

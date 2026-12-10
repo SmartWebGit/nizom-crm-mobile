@@ -37,10 +37,16 @@ class _StudentGroupLessonsState extends ConsumerState<StudentGroupLessons> {
     final l10n = context.l10n;
     final now = dushanbeNow();
     final current = JournalMonth.currentInDushanbe();
-    final all =
-        ref.watch(journalMonthsProvider(widget.groupId)).value ??
-        const <JournalMonth>[];
-    final months = recentPastMonths(all, current);
+    final monthsValue = ref.watch(journalMonthsProvider(widget.groupId));
+    // The month to open is the latest with lessons: wait for the list rather than load this month
+    // first. Without the list (an error) this month opens.
+    if (monthsValue.isLoading && !monthsValue.hasValue) {
+      return const SkeletonTileList(itemCount: 2, avatar: false);
+    }
+    final months = recentPastMonths(
+      monthsValue.value ?? const <JournalMonth>[],
+      current,
+    );
     final month = _picked ?? (months.isEmpty ? current : months.last);
     final key = (groupId: widget.groupId, month: month);
     final selfId = ref.watch(selfStudentIdProvider);
