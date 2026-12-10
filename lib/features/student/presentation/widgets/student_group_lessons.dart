@@ -33,7 +33,7 @@ class StudentGroupLessons extends ConsumerWidget {
         children: [
           for (final (index, lesson) in lessons.indexed) ...[
             if (index > 0) const SizedBox(height: AppSpacing.s1h),
-            StudentRecentLessonRow(lesson: lesson, now: now, showGroup: false),
+            StudentRecentLessonRow(lesson: lesson, now: now, inGroup: true),
           ],
         ],
       ),
