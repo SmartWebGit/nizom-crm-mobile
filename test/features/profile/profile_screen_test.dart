@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
 import 'package:nizom_crm_mobile/features/centers/data/centers_repository.dart';
 import 'package:nizom_crm_mobile/features/centers/domain/center_option.dart';
@@ -35,21 +36,21 @@ import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/screens/student_cabinet_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_hero_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_hero_skeleton.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_mentor_stats.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_row.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_stat_tile.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_student_stats.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_personal_info_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_wallet_tile.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/gender_badge.dart';
-import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
@@ -501,8 +502,14 @@ _pumpProfile(
         builder: (_, _) => const Scaffold(body: ProfileScreen()),
         routes: [
           GoRoute(
-            path: 'cabinet',
-            builder: (_, _) => const StudentCabinetScreen(),
+            path: 'wallet',
+            builder: (_, _) =>
+                Scaffold(appBar: AppBar(), body: const Text('Wallet screen')),
+          ),
+          GoRoute(
+            path: 'comments',
+            builder: (_, _) =>
+                Scaffold(appBar: AppBar(), body: const Text('Comments screen')),
           ),
           GoRoute(
             path: 'schedule',
@@ -605,9 +612,6 @@ Future<void> _closeSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _openCabinet(WidgetTester tester) =>
-    _tapRow(tester, _l10n.profileCabinet);
-
 Future<void> _logout(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.text(_l10n.logout),
@@ -634,7 +638,7 @@ void main() {
     testWidgets(
       'one screen: the card, the rows in groups and Sign out; no phone in the card',
       (tester) async {
-        await _pumpProfile(tester);
+        await _pumpProfile(tester, size: _tallScreen);
 
         expect(find.text(_l10n.navProfile), findsOneWidget);
         expect(_headerName('Бобоев Алишер'), findsOneWidget);
@@ -649,13 +653,13 @@ void main() {
         expect(find.text('alisher@nizom.tj'), findsOneWidget);
         expect(find.text('Русский'), findsOneWidget);
         expect(find.text(_l10n.themeSystem), findsOneWidget);
-        expect(find.byType(ProfileRow), findsNWidgets(7));
+        // Account and App rows, and the student's mentor comments in "Study".
+        expect(find.byType(ProfileRow), findsNWidgets(8));
         expect(find.byType(LanguageFlag), findsNothing);
         expect(find.text(_l10n.logout), findsOneWidget);
         expect(find.textContaining('1.0.0'), findsOneWidget);
-        // A student's figures and wallet are behind the cabinet button.
-        expect(find.byType(KpiGrid), findsNothing);
-        expect(find.byType(StudentWalletCard), findsNothing);
+        // A student's numbers stand under the card, the wallet in "Study".
+        expect(find.byType(ProfileStudentStats), findsOneWidget);
         expect(find.byType(ProfileMentorStats), findsNothing);
 
         // The avatar is the photo button.
@@ -720,10 +724,10 @@ void main() {
         textScale: 1.3,
       );
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.byIcon(LucideIcons.graduationCap));
-      await tester.tap(find.byIcon(LucideIcons.graduationCap));
+      await tester.ensureVisible(find.byIcon(LucideIcons.idCard));
+      await tester.tap(find.byIcon(LucideIcons.idCard));
       await tester.pumpAndSettle();
-      expect(find.byType(StudentCabinetScreen), findsOneWidget);
+      expect(find.byType(StudentPersonalInfoSheet), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -786,19 +790,20 @@ void main() {
           onStudentGroups: () async => const [],
         );
         await _pumpProfile(tester, repository: repo);
-        await _openCabinet(tester);
 
-        expect(find.text(_l10n.studentWalletAndPayments), findsNothing);
+        // The wallet row stays plain and the comments row has no line under it.
+        expect(find.byType(StudentWalletTile), findsNothing);
+        expect(find.text(_l10n.studentWalletTitle), findsOneWidget);
         expect(find.text(_l10n.blockLoadError), findsNothing);
-        expect(find.text(_l10n.studentMentorCommentsTitle), findsNothing);
-        expect(find.text(_l10n.studentNoActiveGroups), findsOneWidget);
+        expect(find.byType(BlockErrorCard), findsNothing);
+        expect(find.text(_l10n.studentMentorCommentsTitle), findsOneWidget);
       },
     );
 
     testWidgets('read-only subscription locks the mutations and says why', (
       tester,
     ) async {
-      await _pumpProfile(tester, isReadOnly: true);
+      await _pumpProfile(tester, isReadOnly: true, size: _tallScreen);
 
       expect(find.byType(SubscriptionReadOnlyBanner), findsOneWidget);
       expect(find.text(_l10n.subscriptionReadOnlyBanner), findsOneWidget);
@@ -1149,10 +1154,10 @@ void main() {
         }
         expect(find.text(_l10n.profileStatLessons(18)), findsOneWidget);
         expect(find.textContaining('4.9'), findsNothing);
-        expect(find.byType(KpiGrid), findsNothing);
+        expect(find.byType(ProfileStudentStats), findsNothing);
         expect(find.textContaining('Октябрь 2026'), findsNothing);
         expect(find.text(_l10n.mentorMyGroups), findsNothing);
-        expect(find.text(_l10n.profileCabinet), findsNothing);
+        expect(find.text(_l10n.profileSectionStudy), findsNothing);
 
         await _tapRow(tester, _l10n.profilePersonalInfoTitle);
         expect(find.byType(GenderBadge), findsOneWidget);
@@ -1262,7 +1267,7 @@ void main() {
     });
 
     testWidgets(
-      'Student shows KpiGrid, filled wallet hero card, debt badge only on unpaid, short comment author, guardians formatted phone, full name instead of ID',
+      'Student: three numbers, Personal details with parents, Study rows; no cabinet',
       (tester) async {
         await _pumpProfile(tester, size: _tallScreen);
 
@@ -1270,7 +1275,6 @@ void main() {
           find.text(_l10n.studentStudyingSinceDate('01.09.2025')),
           findsOneWidget,
         );
-        expect(find.textContaining('Учится · учится с'), findsNothing);
         expect(
           find.descendant(
             of: find.byType(ProfileHeroCard),
@@ -1279,79 +1283,72 @@ void main() {
           findsNothing,
         );
 
-        await _openCabinet(tester);
-        expect(find.byType(KpiGrid), findsOneWidget);
+        // Active groups, attendance and the average grade, like the mentor's three.
+        expect(find.byType(ProfileStudentStats), findsOneWidget);
+        expect(find.byType(ProfileStatTile), findsNWidgets(3));
+        expect(find.text(_l10n.profileStatGroups(2)), findsOneWidget);
+        expect(find.text('94%'), findsOneWidget);
+        expect(find.text('91'), findsOneWidget);
 
-        // Wallet is its own filled card (not a plain AppCard) with the balance and the debt.
-        expect(find.byType(StudentWalletCard), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byType(StudentWalletCard),
-            matching: find.byType(AppCard),
-          ),
-          findsNothing,
-        );
-        expect(find.text(_l10n.studentWalletAndPayments), findsOneWidget);
+        // "Study": the wallet row of the home and the comments with the latest one.
+        expect(find.text(_l10n.profileSectionStudy), findsOneWidget);
+        expect(find.byType(StudentWalletTile), findsOneWidget);
         expect(find.textContaining('1\u00A0200 TJS'), findsOneWidget);
-        // "To pay" lives only in the wallet card, not duplicated in the KPI grid.
-        expect(find.text(_l10n.studentToPay), findsOneWidget);
         expect(
-          find.descendant(
-            of: find.byType(StudentWalletCard),
-            matching: find.text(_l10n.studentToPay),
-          ),
+          find.text(_l10n.studentWalletWillCharge(formatTjs(250))),
+          findsOneWidget,
+        );
+        expect(find.text(_l10n.studentMentorCommentsTitle), findsOneWidget);
+        expect(
+          find.text('Отлично справился с заданием на 100 сомони бонуса'),
           findsOneWidget,
         );
 
-        final scrollable = find.byType(Scrollable).first;
-        await tester.scrollUntilVisible(
-          find.text(_l10n.mentorMyGroups),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.text(_l10n.studentPaid), findsNothing);
-        expect(find.text(_l10n.studentUnpaid), findsOneWidget);
-
-        // Past groups expand on tap.
-        await tester.tap(find.text(_l10n.studentPastGroups(1)));
-        await tester.pumpAndSettle();
-        expect(find.text('Dart Base #3'), findsOneWidget);
-
-        // Comments use short author name "Шарипов Р." and sanitized currency.
-        await tester.scrollUntilVisible(
-          find.text(_l10n.studentMentorCommentsTitle),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.textContaining('Шарипов Р.'), findsOneWidget);
-        expect(find.textContaining('100 TJS'), findsOneWidget);
-
-        // Profile & guardians: no technical ID, no login code, no repeated full name; formatted
-        // guardian phone and GenderBadge.
-        await tester.scrollUntilVisible(
-          find.text(_l10n.studentProfileAndGuardiansTitle),
-          300,
-          scrollable: scrollable,
-        );
-        expect(find.textContaining('ID 52'), findsNothing);
-        expect(find.text(_l10n.fieldFullName), findsNothing);
-        expect(find.text(_l10n.authUsername), findsNothing);
-        expect(find.text('alisher_52'), findsNothing);
-        expect(find.text(_l10n.studentRegistered), findsNothing);
-        expect(find.text('Бобоев Алишер'), findsNothing);
+        // Personal details: the person's rows, then the parents with a formatted phone.
+        await _tapRow(tester, _l10n.profilePersonalInfoTitle);
+        expect(find.byType(StudentPersonalInfoSheet), findsOneWidget);
+        expect(find.text(_l10n.studentGuardiansTitle), findsOneWidget);
+        expect(find.text(_l10n.guardianFather), findsOneWidget);
         expect(find.text('+992 93 111 22 33'), findsOneWidget);
-        expect(find.byType(GenderBadge), findsOneWidget);
-
-        // Tapping Email row in details opens ChangeEmailSheet.
-        await tester.ensureVisible(find.text('alisher@nizom.tj'));
-        await tester.tap(find.text('alisher@nizom.tj'));
-        await tester.pumpAndSettle();
-        expect(find.text(_l10n.changeEmailNew), findsOneWidget);
+        expect(find.textContaining('ID 52'), findsNothing);
+        await _closeSheet(tester);
       },
     );
 
+    testWidgets('Student: the numbers and the Study rows lead on', (
+      tester,
+    ) async {
+      await _pumpProfile(tester, size: _tallScreen);
+
+      await tester.tap(find.text('94%'));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.profileStatAttendanceHint), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('91'));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.profileStatGradeHint), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await _tapRow(tester, _l10n.studentWalletTitle);
+      expect(find.text('Wallet screen'), findsOneWidget);
+      GoRouter.of(tester.element(find.text('Wallet screen'))).pop();
+      await tester.pumpAndSettle();
+
+      await _tapRow(tester, _l10n.studentMentorCommentsTitle);
+      expect(find.text('Comments screen'), findsOneWidget);
+      GoRouter.of(tester.element(find.text('Comments screen'))).pop();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(_l10n.profileStatGroups(2)));
+      await tester.pumpAndSettle();
+      expect(find.text('Groups tab'), findsOneWidget);
+    });
+
     testWidgets(
-      'Student skips empty KPI tiles and renders muted gender-agreed placeholders for wallet and details',
+      'Student without lessons, grades or wallet: one number, a plain wallet row, no parents',
       (tester) async {
         final repo = _FakeUserRepository(
           onMe: () async => const UserProfile(
@@ -1364,6 +1361,7 @@ void main() {
           onStudentSummary: () async =>
               const StudentStudySummary(activeGroupsCount: 1),
           onStudentWallet: () async => null,
+          onStudentComments: () async => const [],
           onStudentDetail: () async => const StudentProfileDetail(
             id: 52,
             fullName: 'Бобоев Алишер',
@@ -1371,141 +1369,44 @@ void main() {
           ),
         );
 
-        await _pumpProfile(tester, repository: repo);
-        await _openCabinet(tester);
+        await _pumpProfile(tester, repository: repo, size: _tallScreen);
 
-        // KPI tiles without a value (no lessons yet, no grade) are not drawn.
-        final kpiGrid = find.byType(KpiGrid);
+        // Numbers the student does not have yet are not drawn.
+        expect(find.byType(ProfileStatTile), findsOneWidget);
+        expect(find.text(_l10n.studentAttendance), findsNothing);
+        expect(find.text(_l10n.studentAverageGrade), findsNothing);
+        // No balance on the wallet row: what is due is still said under it.
+        expect(find.text(_l10n.studentWalletTitle), findsOneWidget);
+        expect(find.textContaining('1\u00A0200'), findsNothing);
         expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentActiveGroups),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentAttendance),
-          ),
-          findsNothing,
-        );
-        expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentAverageGrade),
-          ),
-          findsNothing,
-        );
-        expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.textContaining(_l10n.notSpecifiedMasculine),
-          ),
-          findsNothing,
-        );
-
-        // Wallet missing balance uses muted masculine placeholder inside the wallet card.
-        expect(find.textContaining(_l10n.studentWalletBalance), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byType(StudentWalletCard),
-            matching: find.text(_l10n.notSpecifiedMasculine),
-          ),
+          find.text(_l10n.studentToPayAmount(formatTjs(250))),
           findsOneWidget,
         );
 
-        // Details section uses gender-agreed placeholders across missing fields.
-        final scrollable = find.byType(Scrollable).first;
-        await tester.scrollUntilVisible(
-          find.text(_l10n.studentNoGuardians),
-          300,
-          scrollable: scrollable,
-        );
-        final detailsCard = find.ancestor(
-          of: find.text(_l10n.studentProfileAndGuardiansTitle),
-          matching: find.byType(AppCard),
-        );
-        // Masculine: email, gender, address = 3 Text widgets.
-        expect(
-          find.descendant(
-            of: detailsCard,
-            matching: find.text(_l10n.notSpecifiedMasculine),
-          ),
-          findsNWidgets(3),
-        );
-        // Feminine: birthday = 1 Text widget.
-        expect(
-          find.descendant(
-            of: detailsCard,
-            matching: find.text(_l10n.notSpecifiedFeminine),
-          ),
-          findsOneWidget,
-        );
-        // No neuter placeholders are left in the details card.
-        expect(
-          find.descendant(
-            of: detailsCard,
-            matching: find.text(_l10n.notSpecified),
-          ),
-          findsNothing,
-        );
+        await _tapRow(tester, _l10n.profilePersonalInfoTitle);
+        expect(find.text(_l10n.studentNoGuardians), findsOneWidget);
+        // Birthday is feminine, email and address masculine.
+        expect(find.text(_l10n.notSpecifiedFeminine), findsOneWidget);
+        expect(find.text(_l10n.notSpecified), findsNothing);
       },
     );
 
     testWidgets(
-      'Student surfaces payment error via BlockErrorCard and omits To Pay on 403',
+      'Student: numbers that fail are not drawn, a failed wallet still opens the wallet',
       (tester) async {
-        // Real error on payment summary shows BlockErrorCard in the wallet block only (not masked as
-        // "Не указано"); the KPI block does not depend on payments.
-        final errorRepo = _FakeUserRepository(
+        final repo = _FakeUserRepository(
+          onStudentSummary: () async =>
+              throw const ApiException(kind: ApiErrorKind.noConnection),
           onStudentPayment: () async =>
               throw const ApiException(kind: ApiErrorKind.noConnection),
         );
-        await _pumpProfile(tester, repository: errorRepo);
-        await _openCabinet(tester);
+        await _pumpProfile(tester, repository: repo, size: _tallScreen);
 
-        expect(find.byType(BlockErrorCard), findsOneWidget);
-        expect(find.text(_l10n.studentToPay), findsNothing);
-
-        // 403 on payment summary omits only the "To pay" tile and keeps remaining 3 KPIs.
-        final forbiddenRepo = _FakeUserRepository(
-          onStudentPayment: () async => throw const ApiException(
-            kind: ApiErrorKind.forbidden,
-            statusCode: 403,
-          ),
-        );
-        await _pumpProfile(tester, repository: forbiddenRepo);
-        await _openCabinet(tester);
-
-        final kpiGrid = find.byType(KpiGrid);
-        expect(kpiGrid, findsOneWidget);
-        expect(
-          find.descendant(of: kpiGrid, matching: find.text(_l10n.studentToPay)),
-          findsNothing,
-        );
-        expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentActiveGroups),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentAttendance),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: kpiGrid,
-            matching: find.text(_l10n.studentAverageGrade),
-          ),
-          findsOneWidget,
-        );
+        expect(find.byType(ProfileStatTile), findsNothing);
         expect(find.byType(BlockErrorCard), findsNothing);
+        expect(find.byType(StudentWalletTile), findsNothing);
+        await _tapRow(tester, _l10n.studentWalletTitle);
+        expect(find.text('Wallet screen'), findsOneWidget);
       },
     );
   });

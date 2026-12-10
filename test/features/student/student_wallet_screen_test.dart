@@ -12,7 +12,9 @@ import 'package:nizom_crm_mobile/features/student/presentation/providers/student
 import 'package:nizom_crm_mobile/features/student/presentation/providers/wallet_history_provider.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/student_wallet_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_due_section.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_wallet_hero.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_due_row.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_month.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_sheet.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_receipt_share_button.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
@@ -68,12 +70,6 @@ WalletLog _log(int id, {String? receipt}) => WalletLog(
   receiptCode: receipt,
 );
 
-String _subtitleOf(WidgetTester tester, String title) => tester
-    .widget<AppTile>(
-      find.ancestor(of: find.text(title), matching: find.byType(AppTile)),
-    )
-    .subtitle!;
-
 void main() {
   testWidgets('the wallet: past debt first, overdue rows, all operations', (
     tester,
@@ -125,43 +121,57 @@ void main() {
     // The past debt names its month; the paid month says so.
     expect(tiles.first.subtitle, contains(formatMonthYear(_l10n, 11, 2026)));
     expect(tiles.last.subtitle, _l10n.studentPaid);
-    expect(find.text(_l10n.walletCoveredHint), findsNothing);
+    // The card above says the balance is short, once; it does not repeat the sum due.
+    expect(find.text(_l10n.walletNotCoveredHint), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(StudentWalletHero),
+        matching: find.text(formatTjs(700)),
+      ),
+      findsNothing,
+    );
     expect(find.text(_l10n.walletAllOperations), findsOneWidget);
   });
 
-  testWidgets('a balance that covers the month says it is charged by itself', (
+  testWidgets('the card: the balance, and one line on whether to bring money', (
     tester,
   ) async {
+    final dueAhead = StudentPaymentSummary.fromJson({
+      'totalDue': 400,
+      'items': [
+        {
+          'groupName': 'Английский B1',
+          'amount': 400,
+          'balance': 400,
+          'dueDate': '2099-12-05',
+        },
+      ],
+    });
     await pumpApp(
       tester,
-      StudentDueSection(
+      StudentWalletHero(
         wallet: const StudentWalletAccount(accountCode: '1', balance: 400),
-        payment: StudentPaymentSummary.fromJson({
-          'totalDue': 400,
-          'items': [
-            {
-              'groupName': 'Английский B1',
-              'amount': 400,
-              'balance': 400,
-              'dueDate': '2099-12-05',
-            },
-          ],
-        }),
+        payment: dueAhead,
       ),
     );
-
+    expect(find.text(formatTjs(400)), findsOneWidget);
     expect(find.text(_l10n.walletCoveredHint), findsOneWidget);
-    expect(
-      _subtitleOf(tester, 'Английский B1'),
-      _l10n.walletDueUntil(formatDayMonthShort(_l10n, DateTime(2099, 12, 5))),
+
+    await pumpApp(
+      tester,
+      StudentWalletHero(
+        wallet: null,
+        payment: StudentPaymentSummary.fromJson({'totalDue': 0}),
+      ),
     );
+    expect(find.text(_l10n.studentAllPaid), findsOneWidget);
+    expect(find.text(_l10n.notSpecifiedMasculine), findsOneWidget);
   });
 
   testWidgets('nothing to pay says so', (tester) async {
     await pumpApp(
       tester,
       StudentDueSection(
-        wallet: null,
         payment: StudentPaymentSummary.fromJson({'totalDue': 0}),
       ),
     );
@@ -176,7 +186,6 @@ void main() {
     await pumpApp(
       tester,
       StudentDueSection(
-        wallet: null,
         payment: StudentPaymentSummary.fromJson({
           'totalDue': 300,
           'previousDebt': 300,
@@ -190,7 +199,7 @@ void main() {
   });
 
   group('operation sheet', () {
-    testWidgets('a charge: its note and the cashier, no receipt', (
+    testWidgets('a charge: its month and the cashier, no receipt', (
       tester,
     ) async {
       await pumpApp(
@@ -201,14 +210,19 @@ void main() {
             amount: -300,
             operation: WalletOperation.monthlyCharge,
             isReversed: false,
-            note: 'Английский B1, 12.2026',
+            note: '12.2026 - Оплата за группу Английский B1',
             performedByUserId: 7,
             performedByName: 'Каримова Мадина',
           ),
         ),
       );
 
-      expect(find.text('Английский B1, 12.2026'), findsOneWidget);
+      // The month in the app's language, never the server's own note.
+      expect(
+        find.text(_l10n.walletForMonth(formatMonthYear(_l10n, 12, 2026))),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Оплата за группу'), findsNothing);
       expect(find.text(_l10n.walletCashier('Каримова Мадина')), findsOneWidget);
       expect(find.text(_l10n.studentOnlineReceipt), findsNothing);
       expect(find.byType(WalletReceiptShareButton), findsNothing);
@@ -233,7 +247,7 @@ void main() {
     });
   });
 
-  test('the note and the cashier only where they speak to the student', () {
+  test('the month of a charge, and the cashier only for a person', () {
     const topUp = WalletLog(
       id: 1,
       amount: 500,
@@ -242,7 +256,7 @@ void main() {
       note: 'cash: 500',
       performedByName: 'Система',
     );
-    expect(topUp.studentNote, isNull);
+    expect(topUp.noteMonth, isNull);
     expect(topUp.cashierName, isNull);
     const discount = WalletLog(
       id: 2,
@@ -253,8 +267,48 @@ void main() {
       performedByUserId: 7,
       performedByName: 'Каримова Мадина',
     );
-    expect(discount.studentNote, 'Скидка, 12.2026');
+    expect(discount.noteMonth, (month: 12, year: 2026));
     expect(discount.cashierName, 'Каримова Мадина');
+  });
+
+  test('the month line: month and cluster, cluster alone, nothing', () {
+    const charge = WalletLog(
+      id: 3,
+      amount: -400,
+      operation: WalletOperation.monthlyCharge,
+      isReversed: false,
+      note: '11.2026 - Оплата за группу Flutter',
+      clusterGroupName: 'IT-кластер',
+    );
+    expect(
+      walletLogMonthLine(_l10n, charge),
+      '${_l10n.walletForMonth(formatMonthYear(_l10n, 11, 2026))} · IT-кластер',
+    );
+    expect(
+      walletLogMonthLine(_l10n, charge.copyWith(note: 'без месяца')),
+      'IT-кластер',
+    );
+    expect(
+      walletLogMonthLine(
+        _l10n,
+        charge.copyWith(note: null, clusterGroupName: null),
+      ),
+      isNull,
+    );
+    // A top-up's note ("cash: …") never becomes a month.
+    expect(
+      walletLogMonthLine(
+        _l10n,
+        const WalletLog(
+          id: 4,
+          amount: 500,
+          operation: WalletOperation.topUp,
+          isReversed: false,
+          note: 'cash: 11.2026',
+        ),
+      ),
+      isNull,
+    );
   });
 }
 

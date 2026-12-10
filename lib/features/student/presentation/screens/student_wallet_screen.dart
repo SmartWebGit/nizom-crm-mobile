@@ -9,11 +9,11 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_block_skeleton.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_wallet_card.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/wallet_history_provider.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_due_section.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_wallet_hero.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_row.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
@@ -25,7 +25,7 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// The student's wallet: the balance, what to pay for each group and until when (debts of past
 /// months first), and the latest operations with "All operations". Opened from the wallet on the
-/// home, from the cabinet and from a money notification.
+/// home, from the profile and from a money notification.
 class StudentWalletScreen extends ConsumerWidget {
   const StudentWalletScreen({super.key});
 
@@ -73,15 +73,12 @@ class StudentWalletScreen extends ConsumerWidget {
                     data: (block) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        StudentWalletCard(
+                        StudentWalletHero(
                           wallet: block.wallet,
                           payment: block.payment,
                         ),
                         const SizedBox(height: AppSpacing.s4),
-                        StudentDueSection(
-                          wallet: block.wallet,
-                          payment: block.payment,
-                        ),
+                        StudentDueSection(payment: block.payment),
                       ],
                     ),
                   ),

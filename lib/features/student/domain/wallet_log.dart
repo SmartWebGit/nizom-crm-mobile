@@ -44,12 +44,13 @@ abstract class WalletLog with _$WalletLog {
 
   const WalletLog._();
 
-  /// The server's note when it says something to the student: the month and group of a charge or
-  /// a discount. Other kinds hold service text ("cash: …", "AntiGravity Reversal for #905").
-  String? get studentNote =>
+  /// The month a charge or a discount is for, read from the server's note ("11.2026 - …"): the
+  /// note itself is a server text in one language and is never shown. `null` for other operations
+  /// or a note without a month.
+  ({int month, int year})? get noteMonth =>
       operation == WalletOperation.monthlyCharge ||
           operation == WalletOperation.discount
-      ? note
+      ? monthInText(note)
       : null;
 
   /// The cashier who made the operation; `null` for an automatic one.
