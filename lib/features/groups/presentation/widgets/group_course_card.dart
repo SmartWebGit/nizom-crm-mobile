@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -18,8 +19,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// The course card of the group screen (DESIGN.md, "Группа"): "Course progress" as a bar with
 /// "Week 9 of 16 · until 20 Jan", the upcoming lessons, and the journal button ("Journal · lesson
-/// today, 14:00" when there is one today). A student gets no journal button: the class journal is
-/// not theirs, their own marks are under "My lessons".
+/// today, 14:00" when there is one today). A student opens it too, read only, as on the web: the
+/// server shows a student the whole group's journal, but only of a group they study in now
+/// (`journal.md` §2), so a finished or inactive group has no button.
 class GroupCourseCard extends ConsumerWidget {
   const GroupCourseCard({super.key, required this.group});
 
@@ -34,7 +36,9 @@ class GroupCourseCard extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
-    final showsJournal = !seesGroupAsMember(ref.watch(currentRoleProvider));
+    final showsJournal =
+        !seesGroupAsMember(ref.watch(currentRoleProvider)) ||
+        group.status == GroupStatus.active;
     final lessons = showsJournal
         ? ref
               .watch(
