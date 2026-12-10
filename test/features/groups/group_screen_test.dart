@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -8,13 +9,19 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
+import 'package:nizom_crm_mobile/features/student/data/student_repository.dart';
+import 'package:nizom_crm_mobile/features/student/domain/student_recent_lesson.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
 
 import '../../support/app_fonts.dart';
@@ -38,7 +45,39 @@ final _group = Group(
   status: GroupStatus.active,
 );
 
-Future<void> _pump(WidgetTester tester, Role role) async {
+/// The student's past lessons over every group; the group screen keeps those of group 5.
+class _FakeStudentRepository extends StudentRepository {
+  _FakeStudentRepository() : super(Dio());
+
+  @override
+  Future<List<StudentRecentLesson>> recentLessons(
+    int studentId, {
+    int limit = 5,
+  }) async => [
+    StudentRecentLesson.fromJson({
+      'date': '2026-12-07',
+      'groupId': 5,
+      'groupName': 'Английский B1',
+      'topic': 'Present Perfect',
+      'homework': 'Упр. 3',
+      'attendanceStatus': 0,
+      'grade': 9,
+    }),
+    StudentRecentLesson.fromJson({
+      'date': '2026-12-06',
+      'groupId': 8,
+      'groupName': 'Математика',
+      'topic': 'Дроби',
+    }),
+  ];
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  Role role, {
+  FakeJournalRepository? journal,
+  List<Override> extra = const [],
+}) async {
   // A narrow phone with a long page, so every block is built.
   tester.view
     ..devicePixelRatio = 1
@@ -50,7 +89,9 @@ Future<void> _pump(WidgetTester tester, Role role) async {
       overrides: [
         currentRoleProvider.overrideWithValue(role),
         dioProvider.overrideWithValue(Dio()),
-        journalRepositoryProvider.overrideWithValue(FakeJournalRepository()),
+        journalRepositoryProvider.overrideWithValue(
+          journal ?? FakeJournalRepository(),
+        ),
         groupDetailProvider.overrideWith((ref, id) async => _group),
         groupStudentsProvider.overrideWith(
           (ref, id) async => [
@@ -71,6 +112,7 @@ Future<void> _pump(WidgetTester tester, Role role) async {
             ),
           ],
         ),
+        ...extra,
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -120,5 +162,44 @@ void main() {
     await _pump(tester, Role.admin);
 
     expect(find.text('Нигина Одинаева'), findsOneWidget);
+  });
+
+  testWidgets('a student sees their own lessons and the rating by points', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Role.student,
+      journal: FakeJournalRepository(
+        monthGrid: JournalMonthGrid.fromJson(sampleMonthJson()),
+      ),
+      extra: [
+        selfStudentIdProvider.overrideWithValue(1),
+        studentRepositoryProvider.overrideWithValue(_FakeStudentRepository()),
+      ],
+    );
+
+    // The class list, the left students and the class journal are not the student's.
+    expect(find.text(_l10n.journalTitle), findsNothing);
+    expect(find.textContaining(_l10n.groupTabStudents), findsNothing);
+    expect(find.textContaining(_l10n.groupTabLeft), findsNothing);
+
+    // Only this group's lessons, without the group's name repeated.
+    expect(find.text(_l10n.groupMyLessons), findsOneWidget);
+    expect(find.text('Упр. 3'), findsOneWidget);
+    expect(find.textContaining('Дроби'), findsNothing);
+
+    // The rating: places and points, no one's attendance; the own row is selected.
+    expect(find.text(_l10n.groupTabRating), findsOneWidget);
+    expect(find.text(_l10n.groupColAttendance), findsNothing);
+    expect(find.text(_l10n.groupNoMisses), findsNothing);
+    final own = tester.widget<AppTile>(
+      find.ancestor(
+        of: find.text('Шарипов Рустам'),
+        matching: find.byType(AppTile),
+      ),
+    );
+    expect(own.state, TileState.selected);
+    expect(tester.takeException(), isNull);
   });
 }

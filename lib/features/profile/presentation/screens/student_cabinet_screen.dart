@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/open_change_email.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_self_profile_section.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
@@ -39,7 +40,11 @@ class StudentCabinetScreen extends ConsumerWidget {
     final isReadOnly = ref.watch(isReadOnlyProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileCabinet)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        leadingWidth: AppBackButton.width,
+        title: Text(l10n.profileCabinet),
+      ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
         child: ListView(

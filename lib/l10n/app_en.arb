@@ -480,6 +480,7 @@
 	"@groupInGroupUntil": {"placeholders": {"date": {"type": "String"}}},
 	"groupTabStudents": "Students",
 	"groupTabRating": "Rating",
+	"groupMyLessons": "My lessons",
 	"groupTabLeft": "Left",
 	"groupColStudent": "Student",
 	"groupColAttendance": "Attend.",

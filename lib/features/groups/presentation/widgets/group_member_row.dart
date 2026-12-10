@@ -7,7 +7,8 @@ import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// One student of the group's tabs as a row card of the kit: an avatar (or a place in front of
 /// it), the name and a caption under it, and columns on the right whose widths match
-/// [GroupTableHeader]. With [alert] the row is a "problem" row and the caption is red.
+/// [GroupTableHeader]. With [alert] the row is a "problem" row and the caption is red; with
+/// [selected] it is the signed-in student's own row.
 class GroupMemberRow extends StatelessWidget {
   const GroupMemberRow({
     super.key,
@@ -18,6 +19,7 @@ class GroupMemberRow extends StatelessWidget {
     this.caption,
     this.leading,
     this.alert = false,
+    this.selected = false,
     this.onTap,
   });
 
@@ -39,13 +41,20 @@ class GroupMemberRow extends StatelessWidget {
   /// Something is wrong (absences in a row).
   final bool alert;
 
+  /// The signed-in student's own row in the rating.
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final text = caption;
     return AppTile.custom(
       onTap: onTap,
-      state: alert ? TileState.problem : TileState.normal,
+      state: alert
+          ? TileState.problem
+          : selected
+          ? TileState.selected
+          : TileState.normal,
       child: Row(
         children: [
           if (leading != null) ...[

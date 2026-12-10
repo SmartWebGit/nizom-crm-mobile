@@ -7,3 +7,7 @@ bool canOpenStudentCard(Role? role) =>
     role == Role.admin ||
     role == Role.manager ||
     role == Role.mentor;
+
+/// Whether [role] sees the group as one of its students: their own lessons and the rating by
+/// points, without the class list, the journal and anyone else's attendance.
+bool seesGroupAsMember(Role? role) => role == Role.student;

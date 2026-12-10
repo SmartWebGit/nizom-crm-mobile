@@ -18,7 +18,8 @@ import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_lo
 import '../../support/test_app.dart';
 
 const _user = AuthUser(
-  id: '52',
+  id: '118',
+  principalId: '52',
   fullName: 'Фаридун Эшонов',
   role: Role.student,
 );
