@@ -617,6 +617,8 @@
 	"studentNextLesson": "Next lesson",
 	"studentNoUpcomingLessons": "No upcoming lessons",
 	"studentOpenSchedule": "Full schedule",
+	"studentOpenGroup": "Open group",
+	"studentGroupPaymentDue": "Pay by {date}: {amount}",
 	"studentHomeworkSection": "Homework",
 	"studentHomeworkNone": "No homework",
 	"studentNoPastLessons": "No past lessons yet",

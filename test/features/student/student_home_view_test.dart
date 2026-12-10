@@ -83,7 +83,7 @@ void main() {
     expect(find.textContaining('Следующий урок'), findsOneWidget);
     expect(find.text('11:00–13:00'), findsOneWidget);
     expect(find.text('Синфхонаи 2 · Иванов Иван'), findsOneWidget);
-    expect(find.text('Всё расписание'), findsOneWidget);
+    expect(find.text('Открыть группу'), findsOneWidget);
     expect(find.text(formatTjs(150)), findsOneWidget);
     expect(find.text('К оплате: ${formatTjs(300)}'), findsOneWidget);
     expect(find.text('Что задали'), findsOneWidget);

@@ -114,7 +114,7 @@ class StudentSelfProfileSection extends ConsumerWidget {
           emptyMessage: l10n.studentNoActiveGroups,
           emptyIcon: LucideIcons.users,
           loading: const ProfileBlockSkeleton(lines: 3),
-          data: (groups) => StudentGroupsCard(groups: groups),
+          data: (groups) => StudentGroupsCard(groups: groups, forSelf: true),
         ),
         const SizedBox(height: AppSpacing.s4),
         AsyncBlock<List<StudentJournalComment>>(

@@ -614,6 +614,8 @@
 	"studentNextLesson": "Дарси навбатӣ",
 	"studentNoUpcomingLessons": "Дарсҳои наздик нестанд",
 	"studentOpenSchedule": "Тамоми ҷадвал",
+	"studentOpenGroup": "Гурӯҳро кушодан",
+	"studentGroupPaymentDue": "Пардохт то {date}: {amount}",
 	"studentHomeworkSection": "Чӣ супориш доданд",
 	"studentHomeworkNone": "Вазифаи хона нест",
 	"studentNoPastLessons": "Ҳоло дарсҳои гузашта нестанд",
