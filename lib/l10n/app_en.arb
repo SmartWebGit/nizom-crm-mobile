@@ -485,8 +485,6 @@
 	"groupMyLessons": "My lessons",
 	"groupNotStartedTitle": "The group has not started yet",
 	"groupNotStartedHint": "Lessons and the rating will appear once it starts",
-	"groupFinishedTitle": "The group has finished",
-	"groupFinishedHint": "There will be no new lessons in it",
 	"groupTabLeft": "Left",
 	"groupColStudent": "Student",
 	"groupColAttendance": "Attend.",

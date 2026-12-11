@@ -22,6 +22,7 @@ class JournalStudentNameStatus extends StatelessWidget {
     this.hasComment = false,
     this.mode = JournalRowMode.attendance,
     this.showStatus = true,
+    this.markAbsence = true,
   });
 
   final JournalStudentEntry student;
@@ -34,6 +35,9 @@ class JournalStudentNameStatus extends StatelessWidget {
   /// `false` where the status already stands on the right as a badge (a student's journal).
   final bool showStatus;
 
+  /// `false` in a student's journal: a classmate's absence is not singled out by a red name.
+  final bool markAbsence;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,8 +45,7 @@ class JournalStudentNameStatus extends StatelessWidget {
     final scheme = theme.colorScheme;
     final colors = context.appColors;
     final status = attendance;
-    // Without the status line (a student's journal) a classmate's absence is not singled out.
-    final problem = showStatus && status == AttendanceStatus.absent;
+    final problem = markAbsence && status == AttendanceStatus.absent;
 
     final statusColor = status == null
         ? scheme.onSurfaceVariant

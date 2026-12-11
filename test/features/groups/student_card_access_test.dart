@@ -22,11 +22,15 @@ void main() {
     expect(canOpenStudentCard(null), isFalse);
   });
 
-  test('a student reads the journal of a group only while it goes on', () {
+  test('a student reads the journal of a group once it has started', () {
     Group group(GroupStatus? status) =>
         Group.fromJson({'id': 1, 'name': 'A', 'status': status?.value});
     expect(seesGroupJournal(Role.student, group(GroupStatus.active)), isTrue);
-    for (final status in [GroupStatus.inactive, GroupStatus.completed, null]) {
+    expect(
+      seesGroupJournal(Role.student, group(GroupStatus.completed)),
+      isTrue,
+    );
+    for (final status in [GroupStatus.inactive, null]) {
       expect(
         seesGroupJournal(Role.student, group(status)),
         isFalse,

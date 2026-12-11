@@ -100,6 +100,7 @@ class JournalStudentRow extends StatelessWidget {
                   hasComment: hasComment,
                   mode: mode,
                   showStatus: !viewer || mode == JournalRowMode.grades,
+                  markAbsence: !viewer,
                 ),
               ),
             ),

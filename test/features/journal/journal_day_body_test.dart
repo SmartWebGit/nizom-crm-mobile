@@ -27,6 +27,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_badge.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_name_status.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
@@ -484,6 +485,29 @@ void main() {
       expect(rowOf('Шарипов Р.').own, isFalse);
     },
   );
+
+  testWidgets("in the grades view a classmate's absence is not a red name", (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _repo(day: _dayWithComment()),
+      role: Role.student,
+      extra: [selfStudentIdProvider.overrideWithValue(1)],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.journalModeGrades(10)));
+    await tester.pumpAndSettle();
+
+    final karimova = tester.widget<JournalStudentNameStatus>(
+      find.ancestor(
+        of: find.text('Каримова М.'),
+        matching: find.byType(JournalStudentNameStatus),
+      ),
+    );
+    expect(karimova.markAbsence, isFalse);
+    expect(find.byType(JournalStatusBadge), findsNothing);
+  });
 
   testWidgets('a student does not see "not held": that is staff bookkeeping', (
     tester,

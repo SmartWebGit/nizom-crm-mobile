@@ -186,11 +186,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a group that is not active has no journal for a student', (
+  testWidgets('a finished group keeps its journal, lessons and rating', (
     tester,
   ) async {
-    // The server shows a student the journal only of a group they study in now.
-    for (final status in [GroupStatus.completed, GroupStatus.inactive, null]) {
+    // The server opens the journal to a student who has not left, whatever the group's status.
+    await _pump(
+      tester,
+      Role.student,
+      group: _group.copyWith(status: GroupStatus.completed),
+      extra: [selfStudentIdProvider.overrideWithValue(1)],
+    );
+    expect(find.text(_l10n.journalTitle), findsOneWidget);
+    expect(find.text(_l10n.groupMyLessons), findsOneWidget);
+    expect(find.text(_l10n.groupTabRating), findsOneWidget);
+    expect(find.text(_l10n.groupNotStartedTitle), findsNothing);
+  });
+
+  testWidgets('a group not started has no journal for a student', (
+    tester,
+  ) async {
+    for (final status in [GroupStatus.inactive, null]) {
       // A fresh scope each time: the overrides of a living one do not change.
       await tester.pumpWidget(const SizedBox());
       await _pump(
@@ -200,16 +215,13 @@ void main() {
         extra: [selfStudentIdProvider.overrideWithValue(1)],
       );
       expect(find.text(_l10n.journalTitle), findsNothing, reason: '$status');
-      // "My lessons" and the rating read the journal too: a calm card says why there is nothing.
+      // "My lessons" and the rating read the journal too: a calm card says why there is nothing;
+      // for a status the app does not know, nothing is guessed.
       expect(find.text(_l10n.groupMyLessons), findsNothing, reason: '$status');
       expect(find.text(_l10n.groupTabRating), findsNothing, reason: '$status');
       expect(
-        find.text(
-          status == GroupStatus.completed
-              ? _l10n.groupFinishedTitle
-              : _l10n.groupNotStartedTitle,
-        ),
-        findsOneWidget,
+        find.text(_l10n.groupNotStartedTitle),
+        status == GroupStatus.inactive ? findsOneWidget : findsNothing,
         reason: '$status',
       );
     }

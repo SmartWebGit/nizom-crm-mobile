@@ -19,8 +19,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 /// The course card of the group screen (DESIGN.md, "Группа"): "Course progress" as a bar with
 /// "Week 9 of 16 · until 20 Jan", the upcoming lessons, and the journal button ("Journal · lesson
 /// today, 14:00" when there is one today). A student opens it too, read only, as on the web: the
-/// server shows a student the whole group's journal, but only of a group they study in now
-/// (`journal.md` §2), so a finished or inactive group has no button.
+/// server shows a student the whole journal of a group they have not left; a group not started
+/// yet has no lessons, so no button ([seesGroupJournal]).
 class GroupCourseCard extends ConsumerWidget {
   const GroupCourseCard({super.key, required this.group});
 

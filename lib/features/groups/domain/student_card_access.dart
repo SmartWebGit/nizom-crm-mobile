@@ -14,11 +14,14 @@ bool canOpenStudentCard(Role? role) =>
 /// points, without the class list, the journal and anyone else's attendance.
 bool seesGroupAsMember(Role? role) => role == Role.student;
 
-/// Whether [role] reads the journal of [group]: staff and mentors always; a student only while the
-/// group goes on. The server lets a student into the journal of a group they study in now; a group
-/// not started has no lessons yet, a finished one has nothing new (`nizom-docs/api/journal.md`, §2).
+/// Whether [role] reads the journal of [group]: staff and mentors always; a student once the group
+/// has started, finished ones included. The server opens the journal to a student of a group they
+/// have not left, whatever its status (`GroupCurrentlyAttendedBy`, `nizom-docs/api/journal.md` §2);
+/// a group not started has no lessons yet, and an unknown status is not guessed at.
 bool seesGroupJournal(Role? role, Group group) =>
-    !seesGroupAsMember(role) || group.status == GroupStatus.active;
+    !seesGroupAsMember(role) ||
+    group.status == GroupStatus.active ||
+    group.status == GroupStatus.completed;
 
 /// A student's own groups in the order they care about: the ones going on, then those not started
 /// yet, the finished ones last; by name inside each. The server sends them by name only.
@@ -31,6 +34,8 @@ List<Group> memberGroupsOrder(List<Group> groups) {
   };
   return [...groups]..sort((a, b) {
     final byStatus = rank(a).compareTo(rank(b));
-    return byStatus != 0 ? byStatus : a.name.compareTo(b.name);
+    return byStatus != 0
+        ? byStatus
+        : a.name.toLowerCase().compareTo(b.name.toLowerCase());
   });
 }
