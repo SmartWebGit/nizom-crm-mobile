@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/my_group_ids_provider.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/my_groups_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
@@ -24,6 +25,12 @@ void refreshSection(WidgetRef ref, String path) {
         ..invalidate(studentRecentLessonsProvider)
         ..invalidate(studentWalletAccountProvider)
         ..invalidate(studentPaymentSummaryProvider)
+        ..invalidate(deskCashProvider)
+        ..invalidate(deskAttendanceProvider)
+        ..invalidate(deskLessonsProvider)
+        ..invalidate(deskUnmarkedProvider)
+        ..invalidate(deskDebtsProvider)
+        ..invalidate(deskUpcomingProvider)
         ..invalidate(unreadNotificationsCountProvider);
     case AppRoutes.studentSchedule:
       ref.invalidate(studentUpcomingLessonsProvider);

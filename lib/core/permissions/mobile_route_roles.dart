@@ -16,11 +16,13 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/schedule': {Role.student},
   // The mentor's students (GET /api/Student/filter); only a mentor has a link to it.
   '/groups/students': {Role.mentor},
+  // The month's debtors (GET /api/Dashboard/debts), from the staff home.
+  '/debtors': {Role.superAdmin, Role.admin, Role.manager},
+  // Payments due this week (GET /api/Dashboard/upcoming-payments), from the front desk's home.
+  '/payments-due': {Role.superAdmin, Role.admin, Role.manager},
 };
 
 /// Roles the mobile app lets onto a route of the web on top of the web's own rule, because the web
-/// has no such screen for them. A student never signs in to the web CRM, yet since 2026-12-07 gets
-/// notifications of their own (`nizom-docs/changes/2026-12-07-notifications-student.md`).
-const Map<String, Set<Role>> mobileExtraRouteRoles = {
-  '/notifications': {Role.student},
-};
+/// has no such screen for them. Empty since the web opened the bell to every role (2026-12-11);
+/// the student's line for `/notifications` went with it.
+const Map<String, Set<Role>> mobileExtraRouteRoles = {};

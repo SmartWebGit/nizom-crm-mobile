@@ -6,10 +6,10 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 
 void main() {
   group('Sync counts', () {
-    test('AppAction has 98 actions and routeRoles has 59 route patterns', () {
-      expect(AppAction.values.length, 98);
-      expect(appActionRoles.length, 98);
-      expect(routeRoles.length, 59);
+    test('AppAction has 108 actions and routeRoles has 56 route patterns', () {
+      expect(AppAction.values.length, 108);
+      expect(appActionRoles.length, 108);
+      expect(routeRoles.length, 56);
     });
   });
 
@@ -18,7 +18,7 @@ void main() {
       expect(can(Role.superAdmin, AppAction.centersView), isTrue);
       expect(can(Role.superAdmin, AppAction.billingView), isTrue);
       expect(can(Role.superAdmin, AppAction.scheduleEditPast), isTrue);
-      expect(can(Role.superAdmin, AppAction.mentorNotificationsView), isFalse);
+      expect(can(Role.superAdmin, AppAction.homeView), isTrue);
     });
 
     test(
@@ -44,17 +44,15 @@ void main() {
       expect(can(Role.admin, AppAction.cashControlView), isFalse);
     });
 
-    test(
-      'Mentor has journalEdit, groupsViewLeftReason, mentorNotificationsView',
-      () {
-        expect(can(Role.mentor, AppAction.journalEdit), isTrue);
-        expect(can(Role.mentor, AppAction.groupsViewLeftReason), isTrue);
-        expect(can(Role.mentor, AppAction.mentorNotificationsView), isTrue);
-        expect(can(Role.mentor, AppAction.journalLessonMentor), isFalse);
-        expect(can(Role.mentor, AppAction.scheduleEditPast), isFalse);
-        expect(can(Role.mentor, AppAction.studentsViewSensitive), isFalse);
-      },
-    );
+    test('Mentor has journalEdit, groupsViewLeftReason, homeView', () {
+      expect(can(Role.mentor, AppAction.journalEdit), isTrue);
+      expect(can(Role.mentor, AppAction.groupsViewLeftReason), isTrue);
+      expect(can(Role.mentor, AppAction.homeView), isTrue);
+      expect(can(Role.mentor, AppAction.studentsEdit), isFalse);
+      expect(can(Role.mentor, AppAction.journalLessonMentor), isFalse);
+      expect(can(Role.mentor, AppAction.scheduleEditPast), isFalse);
+      expect(can(Role.mentor, AppAction.studentsViewSensitive), isFalse);
+    });
 
     test('Student has read access to studentsView and settingsView only', () {
       expect(can(Role.student, AppAction.studentsView), isTrue);
@@ -73,6 +71,19 @@ void main() {
   });
 
   group('canAccessPath() route permissions per role', () {
+    test('a trailing * covers the prefix and everything under it', () {
+      for (final path in [
+        '/dashboard',
+        '/dashboard/finance',
+        '/dashboard/a/b',
+      ]) {
+        expect(canAccessPath(Role.admin, path), isTrue, reason: path);
+        expect(canAccessPath(Role.manager, path), isTrue, reason: path);
+        expect(canAccessPath(Role.student, path), isFalse, reason: path);
+        expect(canAccessPath(Role.mentor, path), isFalse, reason: path);
+      }
+    });
+
     test('mobile-only routes: schedule for mentors, wallet for students', () {
       expect(canAccessPath(Role.mentor, '/profile/schedule'), isTrue);
       expect(canAccessPath(Role.student, '/profile/schedule'), isFalse);
@@ -100,11 +111,10 @@ void main() {
       expect(canAccessPath(Role.mentor, '/profile/comments'), isFalse);
     });
 
-    test('notifications: the web roles plus the student', () {
-      expect(canAccessPath(Role.student, '/notifications'), isTrue);
-      expect(canAccessPath(Role.mentor, '/notifications'), isTrue);
-      expect(canAccessPath(Role.manager, '/notifications'), isTrue);
-      expect(canAccessPath(Role.user, '/notifications'), isFalse);
+    test('notifications: every role has a bell (web, 2026-12-11)', () {
+      for (final role in Role.values) {
+        expect(canAccessPath(role, '/notifications'), isTrue);
+      }
     });
 
     test(
@@ -135,12 +145,13 @@ void main() {
 
     test('Admin accesses operational routes, blocked from salary, cash-control, audit', () {
       expect(canAccessPath(Role.admin, '/finance/income'), isTrue);
-      expect(canAccessPath(Role.admin, '/employees/12/edit'), isTrue);
+      expect(canAccessPath(Role.admin, '/employees/12'), isTrue);
+      expect(canAccessPath(Role.admin, '/unmarked-lessons'), isTrue);
       expect(canAccessPath(Role.admin, '/settings/sms-logs/new'), isTrue);
       expect(canAccessPath(Role.admin, '/finance/salary'), isFalse);
       expect(canAccessPath(Role.admin, '/cash-control'), isFalse);
       expect(canAccessPath(Role.admin, '/settings/audit'), isFalse);
-      expect(canAccessPath(Role.admin, '/notifications'), isFalse);
+      expect(canAccessPath(Role.admin, '/timesheet'), isFalse);
     });
 
     test('Mentor accesses my-salary, notifications, groups and journals, blocked from create/edit', () {
@@ -148,7 +159,6 @@ void main() {
       expect(canAccessPath(Role.mentor, '/my-salary/42'), isTrue);
       expect(canAccessPath(Role.mentor, '/notifications'), isTrue);
       expect(canAccessPath(Role.mentor, '/groups/5/journal'), isTrue);
-      expect(canAccessPath(Role.mentor, '/groups/5/edit'), isFalse);
       expect(canAccessPath(Role.mentor, '/employees'), isFalse);
     });
 
@@ -157,10 +167,7 @@ void main() {
       expect(canAccessPath(Role.student, '/groups/5'), isTrue);
       expect(canAccessPath(Role.student, '/groups/5/journal'), isTrue);
       expect(canAccessPath(Role.student, '/students/99'), isTrue);
-      expect(canAccessPath(Role.student, '/groups/5/edit'), isFalse);
-      expect(canAccessPath(Role.student, '/students/99/edit'), isFalse);
       expect(canAccessPath(Role.student, '/mentors'), isFalse);
-      // The web has no notifications for a student; the app does (2026-12-07).
       expect(canAccessPath(Role.student, '/notifications'), isTrue);
     });
 
@@ -196,19 +203,11 @@ void main() {
         expect(canAccessPath(Role.admin, '/students/7/cards/3'), isTrue);
         expect(canAccessPath(Role.student, '/students/7/cards/3'), isFalse);
 
-        // Specificity: '/groups/create' must win over '/groups/:id'
-        expect(canAccessPath(Role.mentor, '/groups/42'), isTrue);
-        expect(canAccessPath(Role.mentor, '/groups/create'), isFalse);
-        expect(canAccessPath(Role.student, '/groups/create'), isFalse);
-        expect(canAccessPath(Role.admin, '/groups/create'), isTrue);
-
-        // Specificity: '/students/create' must win over '/students/:id'
         expect(canAccessPath(Role.student, '/students/42'), isTrue);
-        expect(canAccessPath(Role.student, '/students/create'), isFalse);
 
-        // Specificity: '/mentors/create' must win over '/mentors/:id'
+        // '/mentors' is staff only, one card '/mentors/:id' is open to a mentor too
         expect(canAccessPath(Role.mentor, '/mentors/7'), isTrue);
-        expect(canAccessPath(Role.mentor, '/mentors/create'), isFalse);
+        expect(canAccessPath(Role.mentor, '/mentors'), isFalse);
 
         // Specificity: '/cluster-groups/create' must win over '/cluster-groups/:id'
         expect(canAccessPath(Role.student, '/cluster-groups/8'), isTrue);

@@ -11,6 +11,7 @@ _DayLesson _$DayLessonFromJson(Map<String, dynamic> json) => _DayLesson(
   groupId: (json['groupId'] as num?)?.toInt() ?? 0,
   groupName: json['groupName'] as String? ?? '',
   mentorId: (json['mentorId'] as num?)?.toInt(),
+  mentorName: nonEmptyString(json['mentorName']),
   scheduledMentorId: (json['scheduledMentorId'] as num?)?.toInt(),
   scheduledMentorName: nonEmptyString(json['scheduledMentorName']),
   isUnplanned: json['isUnplanned'] as bool? ?? false,
@@ -19,6 +20,7 @@ _DayLesson _$DayLessonFromJson(Map<String, dynamic> json) => _DayLesson(
   startTime: json['startTime'] as String? ?? '',
   endTime: json['endTime'] as String? ?? '',
   isHeld: json['isHeld'] as bool? ?? false,
+  status: DayLessonStatus.fromValue(json['status']),
 );
 
 _UnmarkedLesson _$UnmarkedLessonFromJson(Map<String, dynamic> json) =>

@@ -12,6 +12,12 @@ from pathlib import Path
 web = Path(sys.argv[1] if len(sys.argv) > 1 else "../nizom-frontend")
 actions_src = (web / "app/config/actions.ts").read_text(encoding="utf-8")
 permissions_src = (web / "app/config/permissions.ts").read_text(encoding="utf-8")
+auth_types_src = (web / "app/types/auth.ts").read_text(encoding="utf-8")
+# `Object.values(Role)` in a route rule means every role, in the order of the web's enum.
+all_roles = [
+    "Role." + name
+    for name in re.findall(r"^\s*([A-Za-z]+)\s*=", re.search(r"export enum Role \{(.*?)\}", auth_types_src, re.S).group(1), re.M)
+]
 
 app_action_out = Path(__file__).resolve().parent.parent / "lib/core/permissions/app_action.dart"
 route_roles_out = Path(__file__).resolve().parent.parent / "lib/core/permissions/route_roles.dart"
@@ -94,6 +100,11 @@ for line in route_body.splitlines():
         continue
     if stripped.startswith("//"):
         pending_comment.append(stripped)
+        continue
+    every = re.match(r"^['\"]([^'\"]+)['\"]\s*:\s*Object\.values\(Role\)", stripped)
+    if every:
+        add_route(every.group(1), all_roles, pending_comment)
+        pending_comment = []
         continue
     m = re.match(r"^['\"]([^'\"]+)['\"]\s*:\s*\[(.*)", stripped)
     if m:

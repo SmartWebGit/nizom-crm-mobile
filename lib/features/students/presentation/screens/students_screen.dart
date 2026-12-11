@@ -1,0 +1,86 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_list_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
+
+/// A made-up row for the first-load skeleton: only the shape of its texts is drawn.
+final _skeletonStudent = StudentListItem.fromJson(const {
+  'fullName': 'Student Full Name',
+  'groups': [
+    {'name': 'English Intermediate B1', 'type': 'Group'},
+  ],
+});
+
+/// "Students", a tab of the staff's bottom bar: every student of the branch with a search by name;
+/// a row opens the student's card. `GET /api/Student/filter` keeps to the role, so the
+/// list is the same one a mentor's "My students" reads, only the whole branch.
+class StudentsScreen extends ConsumerWidget {
+  const StudentsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final page = ref.watch(myStudentsProvider);
+    final total = page.isLoading ? null : page.value?.totalRecords;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            AppSpacing.s4,
+            AppSpacing.screenH,
+            AppSpacing.s3,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.navStudents, style: theme.textTheme.titleLarge),
+              if (total != null)
+                Text(
+                  l10n.studentsCount(total),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+          child: SearchField(
+            hint: l10n.studentsSearchHint,
+            onChanged: ref.read(myStudentsSearchProvider.notifier).set,
+          ),
+        ),
+        Expanded(
+          child: PagedListView<StudentListItem>(
+            value: page,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.s3,
+              AppSpacing.screenH,
+              AppSpacing.s5,
+            ),
+            separatorHeight: AppSpacing.s1h,
+            emptyMessage: l10n.myStudentsEmpty,
+            placeholder: _skeletonStudent,
+            onRefresh: () => ref.refresh(myStudentsProvider.future),
+            onLoadMore: () => ref.read(myStudentsProvider.notifier).loadMore(),
+            itemBuilder: (context, student) => StudentListRow(
+              student: student,
+              skeleton: identical(student, _skeletonStudent),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

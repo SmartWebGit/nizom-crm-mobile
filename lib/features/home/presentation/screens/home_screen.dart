@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/staff_home_view.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/greeting_card.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/mentor_today_view.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/module_links.dart';
@@ -23,6 +24,11 @@ class HomeScreen extends ConsumerWidget {
     final studentId = ref.watch(selfStudentIdProvider);
     if (studentId != null) {
       return StudentHomeView(user: user, studentId: studentId);
+    }
+    // The branch's staff: the web's front-desk (Admin) and manager desks. A SuperAdmin works
+    // across branches and gets a desk with that role (ROADMAP, stage 6).
+    if (user.role == Role.admin || user.role == Role.manager) {
+      return StaffHomeView(user: user);
     }
 
     return ListView(
