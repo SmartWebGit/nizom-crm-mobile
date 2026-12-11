@@ -9,7 +9,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_i
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_info_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/phone_copy_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// Whom to ring about the student: the student's own phone, then each parent's, each with the
 /// phone button. A missing number reads "Not set".
@@ -51,7 +51,7 @@ class StaffStudentContactsCard extends StatelessWidget {
                     fieldKind: kind,
                   ),
                 ),
-                PhoneCopyButton(phone: phone),
+                PhoneCallButton(phone: phone),
               ],
             ),
           ],

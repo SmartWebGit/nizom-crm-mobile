@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/phone_copy_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// Canvas sheet "Кнопки": every variant and size; "Loading" spins for a moment when pressed.
 class KitButtonsSection extends StatefulWidget {
@@ -127,7 +127,7 @@ class _KitButtonsSectionState extends State<KitButtonsSection> {
               badge: 2,
               onPressed: noop,
             ),
-            const PhoneCopyButton(phone: '+992900000123'),
+            const PhoneCallButton(phone: '+992900000123'),
             AppButton(
               label: 'Small · 32',
               size: AppButtonSize.small,
