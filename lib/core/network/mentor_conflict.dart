@@ -9,6 +9,10 @@ part 'mentor_conflict.g.dart';
 /// `confirmMentorConflict: true` goes through and both lessons are paid.
 const String mentorTimeConflictCode = 'MENTOR_TIME_CONFLICT';
 
+/// `code` of the 409 answer "another group has the classroom at this time" (group create and edit,
+/// `nizom-docs/api/groups.md`). A warning too: the same confirmation lets the group be saved.
+const String classroomTimeConflictCode = 'CLASSROOM_TIME_CONFLICT';
+
 /// One clash from `data.mentorConflicts[]`: what the user needs to decide, nothing else. The ids of
 /// the teacher and of the other group come in the answer too, but are never shown.
 @Freezed(toJson: false)
@@ -35,6 +39,13 @@ String? _optionalText(Object? value) => value?.toString();
 extension MentorConflictOnApiException on ApiException {
   bool get isMentorTimeConflict =>
       statusCode == 409 && code == mentorTimeConflictCode;
+
+  /// Only the classroom is taken (the teacher is free).
+  bool get isClassroomTimeConflict =>
+      statusCode == 409 && code == classroomTimeConflictCode;
+
+  /// The teacher or the classroom is busy: one confirmation saves anyway.
+  bool get isTimeConflict => isMentorTimeConflict || isClassroomTimeConflict;
 
   /// The clashes listed in the answer; empty when the endpoint sent only a text.
   List<MentorConflict> get mentorConflicts {

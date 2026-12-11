@@ -339,6 +339,8 @@
   "mentorConflictTitle": "The teacher is busy at this time",
   "mentorConflictDescription": "The teacher teaches another group at this time. If you save, both groups will be paid.",
   "mentorConflictConfirm": "Save anyway",
+  "classroomConflictTitle": "The classroom is busy at this time",
+  "classroomConflictDescription": "Another group uses the classroom on these days and hours. You can save anyway or pick another time.",
   "journalAddLessonButton": "Extra lesson",
   "journalAddLessonTitle": "Extra lesson",
   "journalAddLessonHint": "A lesson on a date outside the schedule. Once marked as held, it counts in the lesson teacher's pay.",

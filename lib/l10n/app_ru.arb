@@ -599,6 +599,8 @@
 	"mentorConflictTitle": "Учитель занят в это время",
 	"mentorConflictDescription": "Учитель в это время ведёт урок в другой группе. Если сохранить, оплата пойдёт за обе группы.",
 	"mentorConflictConfirm": "Всё равно сохранить",
+	"classroomConflictTitle": "Аудитория занята в это время",
+	"classroomConflictDescription": "В эти дни и часы в аудитории занимается другая группа. Можно всё равно сохранить или выбрать другое время.",
 	"journalAddLessonButton": "Внеплановый урок",
 	"journalAddLessonTitle": "Внеплановый урок",
 	"journalAddLessonHint": "Урок на дату вне расписания. Когда его отметят проведённым, он войдёт в зарплату учителя урока.",

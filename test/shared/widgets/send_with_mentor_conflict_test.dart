@@ -95,4 +95,37 @@ void main() {
     expect(calls, [false]);
     expect(results, [null]);
   });
+
+  testWidgets(
+    'a busy classroom asks too and shows the server list of the clashes',
+    (tester) async {
+      final calls = <bool>[];
+
+      Future<String> send({required bool confirmMentorConflict}) async {
+        calls.add(confirmMentorConflict);
+        if (!confirmMentorConflict) {
+          throw const ApiException(
+            kind: ApiErrorKind.unknown,
+            statusCode: 409,
+            code: 'CLASSROOM_TIME_CONFLICT',
+            serverMessage: 'English A1 (09:00–10:30)',
+          );
+        }
+        return 'saved';
+      }
+
+      await tester.pumpWidget(
+        _host((context) => sendWithMentorConflictCheck(context, send)),
+      );
+
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Аудитория занята в это время'), findsOneWidget);
+      expect(find.text('English A1 (09:00–10:30)'), findsOneWidget);
+
+      await tester.tap(find.text('Всё равно сохранить'));
+      await tester.pumpAndSettle();
+      expect(calls, [false, true]);
+    },
+  );
 }
