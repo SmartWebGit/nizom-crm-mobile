@@ -34,6 +34,15 @@ abstract final class AppRoutes {
   static String clusterGroup(int id) => '$clusterGroups/$id';
 
   static const students = '/students';
+
+  /// One student's card for the branch's staff (from "Students" and the staff home).
+  static String studentCard(int id) => '$students/$id';
+
+  /// Every debtor of the month (from the staff home).
+  static const debtors = '/debtors';
+
+  /// Every payment due in the next days (from the front desk's home).
+  static const upcomingPayments = '/payments-due';
   static const profile = '/profile';
   static const profileSchedule = '/profile/schedule';
 

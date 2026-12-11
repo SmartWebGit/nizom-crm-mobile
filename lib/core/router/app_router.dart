@@ -13,12 +13,13 @@ import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_cho
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
-import 'package:nizom_crm_mobile/features/modules/presentation/screens/module_placeholder_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
@@ -30,6 +31,8 @@ import 'package:nizom_crm_mobile/features/student/presentation/screens/student_s
 import 'package:nizom_crm_mobile/features/student/presentation/screens/student_wallet_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/wallet_history_screen.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/screens/my_students_screen.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/screens/staff_student_screen.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/screens/students_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
 
@@ -204,9 +207,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.students,
-                builder: (_, _) => const ModulePlaceholderScreen(
-                  moduleKey: ModuleKey.students,
-                ),
+                builder: (_, _) => const StudentsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (_, state) => StaffStudentScreen(
+                      studentId:
+                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -248,6 +259,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notifications,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.debtors,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const DebtorsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.upcomingPayments,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const UpcomingPaymentsScreen(),
       ),
       if (kDebugMode)
         GoRoute(

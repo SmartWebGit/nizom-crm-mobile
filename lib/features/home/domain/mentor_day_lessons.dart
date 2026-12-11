@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:nizom_crm_mobile/core/enums/day_lesson_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
@@ -17,6 +18,7 @@ abstract class DayLesson with _$DayLesson {
 
     /// Who gives this lesson (is paid for it).
     int? mentorId,
+    @JsonKey(fromJson: nonEmptyString) String? mentorName,
 
     /// The teacher by the schedule (since 2026-12-06). Another than [mentorId]: a substitution.
     int? scheduledMentorId,
@@ -33,6 +35,9 @@ abstract class DayLesson with _$DayLesson {
 
     /// Marked as held, by attendance or by hand (since 2026-12-07): it counts for the salary.
     @Default(false) bool isHeld,
+
+    /// Topic and homework filled or not; staff see it on their home.
+    @JsonKey(fromJson: DayLessonStatus.fromValue) DayLessonStatus? status,
   }) = _DayLesson;
 
   const DayLesson._();
