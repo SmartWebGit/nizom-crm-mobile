@@ -71,6 +71,19 @@ void main() {
   });
 
   group('canAccessPath() route permissions per role', () {
+    test('a trailing * covers the prefix and everything under it', () {
+      for (final path in [
+        '/dashboard',
+        '/dashboard/finance',
+        '/dashboard/a/b',
+      ]) {
+        expect(canAccessPath(Role.admin, path), isTrue, reason: path);
+        expect(canAccessPath(Role.manager, path), isTrue, reason: path);
+        expect(canAccessPath(Role.student, path), isFalse, reason: path);
+        expect(canAccessPath(Role.mentor, path), isFalse, reason: path);
+      }
+    });
+
     test('mobile-only routes: schedule for mentors, wallet for students', () {
       expect(canAccessPath(Role.mentor, '/profile/schedule'), isTrue);
       expect(canAccessPath(Role.student, '/profile/schedule'), isFalse);

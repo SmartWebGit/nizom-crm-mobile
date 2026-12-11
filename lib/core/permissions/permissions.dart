@@ -109,10 +109,20 @@ List<String> _splitPath(String path) {
   return clean.split('/').where((s) => s.isNotEmpty).toList(growable: false);
 }
 
+/// `:param` matches any one segment; a trailing `*` matches the rest of the
+/// path, the bare prefix included (`/dashboard/*` covers `/dashboard`).
 bool _matchesPattern(List<String> patternSegments, List<String> pathSegments) {
-  if (patternSegments.length != pathSegments.length) return false;
-  for (var i = 0; i < patternSegments.length; i++) {
-    final pat = patternSegments[i];
+  final wildcard = patternSegments.isNotEmpty && patternSegments.last == '*';
+  final fixed = wildcard
+      ? patternSegments.sublist(0, patternSegments.length - 1)
+      : patternSegments;
+  if (wildcard
+      ? pathSegments.length < fixed.length
+      : fixed.length != pathSegments.length) {
+    return false;
+  }
+  for (var i = 0; i < fixed.length; i++) {
+    final pat = fixed[i];
     if (pat.startsWith(':')) continue;
     if (pat != pathSegments[i]) return false;
   }
@@ -120,7 +130,7 @@ bool _matchesPattern(List<String> patternSegments, List<String> pathSegments) {
 }
 
 int _literalSegmentCount(List<String> patternSegments) =>
-    patternSegments.where((s) => !s.startsWith(':')).length;
+    patternSegments.where((s) => !s.startsWith(':') && s != '*').length;
 
 /// The rules of every route: the web's (generated) win over the mobile-only ones for the same path,
 /// and [mobileExtraRouteRoles] adds roles to a web rule.
