@@ -702,5 +702,21 @@
 	"staffStudentMoney": "Ҳамён ва пардохт",
 	"staffStudentToPay": "Барои пардохт",
 	"staffStudentOverdueSince": "мӯҳлат аз {date} гузашт",
-	"staffStudentNoGroups": "Хонанда ҳоло дар ягон гурӯҳ намехонад"
+	"staffStudentNoGroups": "Хонанда ҳоло дар ягон гурӯҳ намехонад",
+	"topUpTitle": "Қабули пардохт",
+	"topUpSubtitle": "{name} · ҳамёни {code}",
+	"topUpAmountLabel": "Маблағ, TJS",
+	"topUpFillDue": "Тамоми маблағи пардохт · {amount}",
+	"topUpMethodLabel": "Чӣ тавр пардохт карданд",
+	"topUpNotesLabel": "Эзоҳ",
+	"topUpNotesHint": "Масалан: пардохт барои декабр",
+	"topUpSubmit": "Қабул кардан · {amount}",
+	"topUpError": "Пардохт қабул нашуд",
+	"topUpDone": "Пардохти {amount} қабул шуд. Дар ҳамён {balance}",
+	"topUpDoneShort": "Пардохти {amount} қабул шуд",
+	"topUpAmountEmpty": "Маблағро ворид кунед",
+	"topUpAmountInvalid": "Маблағ бо рақам, масалан 250 ё 250,50",
+	"topUpAmountNotPositive": "Маблағ бояд аз сифр зиёд бошад",
+	"topUpAmountDecimals": "На зиёда аз ду рақам пас аз вергул",
+	"topUpAmountTooLarge": "На зиёда аз {max} дар як бор. Маблағи калонро дар чанд бор қабул кунед"
 }

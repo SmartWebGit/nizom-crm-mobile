@@ -705,5 +705,21 @@
 	"staffStudentMoney": "Wallet and payment",
 	"staffStudentToPay": "To pay",
 	"staffStudentOverdueSince": "overdue since {date}",
-	"staffStudentNoGroups": "The student is not in any group yet"
+	"staffStudentNoGroups": "The student is not in any group yet",
+	"topUpTitle": "Accept a payment",
+	"topUpSubtitle": "{name} · wallet {code}",
+	"topUpAmountLabel": "Amount, TJS",
+	"topUpFillDue": "Full amount due · {amount}",
+	"topUpMethodLabel": "Paid by",
+	"topUpNotesLabel": "Note",
+	"topUpNotesHint": "For example: payment for December",
+	"topUpSubmit": "Accept {amount}",
+	"topUpError": "Could not accept the payment",
+	"topUpDone": "Payment of {amount} accepted. Wallet: {balance}",
+	"topUpDoneShort": "Payment of {amount} accepted",
+	"topUpAmountEmpty": "Enter the amount",
+	"topUpAmountInvalid": "Digits only, for example 250 or 250.50",
+	"topUpAmountNotPositive": "The amount must be above zero",
+	"topUpAmountDecimals": "No more than two digits after the point",
+	"topUpAmountTooLarge": "No more than {max} at once. Take a bigger sum in several payments"
 }

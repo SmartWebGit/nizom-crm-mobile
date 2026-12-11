@@ -216,6 +216,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                       studentId:
                           int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'wallet',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (_, state) => WalletHistoryScreen(
+                          studentId:
+                              int.tryParse(state.pathParameters['id'] ?? '') ??
+                              0,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

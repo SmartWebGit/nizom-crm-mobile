@@ -4,6 +4,10 @@ import 'package:dio/dio.dart';
 
 const String idempotencyHeader = 'Idempotency-Key';
 
+/// The error `code` of a 422 for a key already used with another body: the form drops its key and
+/// the next press gets a new one (`app/hooks/useIdempotencyKey.ts` on the web).
+const String idempotencyKeyReusedCode = 'IDEMPOTENCY_KEY_REUSED';
+
 /// Key stored in [RequestOptions.extra] when a request should be retried on 409 CONCURRENT_UPDATE
 /// even without an [idempotencyHeader] (e.g. for discounts).
 const String retryOnConcurrentUpdateExtraKey = 'retryOnConcurrentUpdate';

@@ -89,7 +89,7 @@ void main() {
             payment: _summary(),
           ),
         ),
-        walletRecentLogsProvider.overrideWith(
+        walletRecentLogsProvider(52).overrideWith(
           (ref) async => [for (var id = 1; id <= 5; id++) _log(id)],
         ),
       ],

@@ -1,0 +1,230 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/top_up_method.dart';
+import 'package:nizom_crm_mobile/core/enums/top_up_method_label.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/network/idempotency.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+
+/// "Accept a payment" at the desk (`POST /api/StudentAccounts/topup`): the sum, how it was paid
+/// and a note; the button says the sum, so the person sees what goes in before pressing. One
+/// `Idempotency-Key` per filled form: a second press after a lost answer brings no second payment.
+class TopUpSheet extends ConsumerStatefulWidget {
+  const TopUpSheet({
+    super.key,
+    required this.studentId,
+    required this.studentName,
+    required this.accountCode,
+    this.totalDue = 0,
+  });
+
+  final int studentId;
+  final String studentName;
+  final String accountCode;
+
+  /// What is left to pay; above zero, a button types it in.
+  final num totalDue;
+
+  static const int maxNotesLength = 500;
+
+  static Future<bool> show(
+    BuildContext context, {
+    required int studentId,
+    required String studentName,
+    required String accountCode,
+    num totalDue = 0,
+  }) async {
+    final done = await showAppSheet<bool>(
+      context,
+      builder: (_) => TopUpSheet(
+        studentId: studentId,
+        studentName: studentName,
+        accountCode: accountCode,
+        totalDue: totalDue,
+      ),
+    );
+    return done ?? false;
+  }
+
+  @override
+  ConsumerState<TopUpSheet> createState() => _TopUpSheetState();
+}
+
+class _TopUpSheetState extends ConsumerState<TopUpSheet>
+    with SheetSubmit<TopUpSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _amount = TextEditingController();
+  final _notes = TextEditingController();
+  TopUpMethod _method = TopUpMethod.cash;
+  String? _idempotencyKey;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  String? _amountError(AppLocalizations l10n, String? value) =>
+      switch (topUpAmountProblem(value ?? '')) {
+        null => null,
+        TopUpAmountProblem.empty => l10n.topUpAmountEmpty,
+        TopUpAmountProblem.notANumber => l10n.topUpAmountInvalid,
+        TopUpAmountProblem.notPositive => l10n.topUpAmountNotPositive,
+        TopUpAmountProblem.tooManyDecimals => l10n.topUpAmountDecimals,
+        TopUpAmountProblem.tooLarge => l10n.topUpAmountTooLarge(
+          formatTjs(topUpMaxAmount),
+        ),
+      };
+
+  void _fillDue() {
+    _amount.text = topUpAmountText(widget.totalDue);
+    clearSubmitError();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final amount = parseTopUpAmount(_amount.text);
+    if (amount == null) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final key = _idempotencyKey ??= createIdempotencyKey();
+    await submitAndClose(() async {
+      try {
+        final wallet = await ref
+            .read(studentWalletActionsProvider)
+            .topUp(
+              studentId: widget.studentId,
+              accountCode: widget.accountCode,
+              amount: amount,
+              method: _method,
+              idempotencyKey: key,
+              notes: _notes.text.trim(),
+            );
+        messenger.showSuccess(
+          wallet == null
+              ? l10n.topUpDoneShort(formatTjs(amount))
+              : l10n.topUpDone(formatTjs(amount), formatTjs(wallet.balance)),
+        );
+      } on ApiException catch (error) {
+        if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;
+        rethrow;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final isReadOnly = ref.watch(isReadOnlyProvider);
+    final error = submitError;
+    final enabled = !submitting && !isReadOnly;
+    final typed = topUpAmountProblem(_amount.text) == null
+        ? parseTopUpAmount(_amount.text)
+        : null;
+
+    return AppSheetFrame(
+      title: l10n.topUpTitle,
+      subtitle: l10n.topUpSubtitle(widget.studentName, widget.accountCode),
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _amount,
+              label: l10n.topUpAmountLabel,
+              hint: '0',
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
+              ],
+              enabled: enabled,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => clearSubmitError(),
+              validator: (value) => _amountError(l10n, value),
+            ),
+            if (widget.totalDue > 0) ...[
+              const SizedBox(height: AppSpacing.s2),
+              AppButton(
+                label: l10n.topUpFillDue(formatTjs(widget.totalDue)),
+                variant: AppButtonVariant.secondary,
+                size: AppButtonSize.small,
+                onPressed: enabled ? _fillDue : null,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s4),
+            AppLabeledField(
+              label: l10n.topUpMethodLabel,
+              enabled: enabled,
+              child: AppSegmented<TopUpMethod>(
+                segments: [
+                  for (final method in TopUpMethod.values)
+                    AppSegment(value: method, label: method.label(l10n)),
+                ],
+                selected: _method,
+                onChanged: (method) {
+                  if (!enabled) return;
+                  setState(() => _method = method);
+                  clearSubmitError();
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s4),
+            AppTextField(
+              controller: _notes,
+              label: l10n.topUpNotesLabel,
+              hint: l10n.topUpNotesHint,
+              enabled: enabled,
+              maxLines: 2,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(TopUpSheet.maxNotesLength),
+              ],
+              onChanged: (_) => clearSubmitError(),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.s3),
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.topUpError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: typed == null
+                  ? l10n.topUpTitle
+                  : l10n.topUpSubmit(formatTjs(typed)),
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: submitting ? null : _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
