@@ -11,7 +11,8 @@ import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 
 /// One student at one lesson: a soft plate in the color of the attendance. In the attendance layer
 /// it carries the status icon, in the grades layer the grade or "—". Not marked yet is "·", a
-/// lesson that has not begun is a dashed plate with a lock. A dot in the corner says there is a
+/// lesson that has not begun is a dashed plate with a lock (empty in a student's journal: there
+/// the lock reads as "forbidden", not as "opens on the day"). A dot in the corner says there is a
 /// comment. A student without a cell for this lesson leaves the place empty.
 ///
 /// The whole cell is the touch target; `onTap == null` makes it read-only.
@@ -26,6 +27,7 @@ class JournalGridCell extends StatelessWidget {
     this.wide = false,
     this.tint,
     this.showComment = true,
+    this.lockFuture = true,
   });
 
   /// `null`: the student has no cell for this lesson.
@@ -46,6 +48,9 @@ class JournalGridCell extends StatelessWidget {
   /// `false`: the comment dot is not drawn (a classmate's cell in a student's journal).
   final bool showComment;
 
+  /// `false`: a lesson that has not begun leaves the cell empty instead of a plate with a lock.
+  final bool lockFuture;
+
   static const double _dot = 6;
 
   @override
@@ -54,13 +59,19 @@ class JournalGridCell extends StatelessWidget {
         ? JournalGridMetrics.examWidth
         : JournalGridMetrics.cellWidth;
     final current = cell;
+    // A lesson to come in a student's journal: nothing to draw and nothing to open.
+    final blank =
+        current == null ||
+        (future && !lockFuture && current.attendance == null);
     final box = SizedBox(
       width: width,
       height: double.infinity,
-      child: current == null ? null : Center(child: _plate(context, current)),
+      child: current == null || blank
+          ? null
+          : Center(child: _plate(context, current)),
     );
     final tinted = tint == null ? box : ColoredBox(color: tint!, child: box);
-    if (current == null) return tinted;
+    if (blank) return tinted;
 
     return Semantics(
       button: onTap != null,

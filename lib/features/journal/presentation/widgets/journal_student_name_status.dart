@@ -10,8 +10,8 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Left part of a student row: the short name with a comment mark, the status under it in the
-/// status color, and the grade (with the bonus) as a small badge.
+/// Left part of a student row: the short name (the full one when two share it) with a comment
+/// mark, the status under it in the status color, and the grade (with the bonus) as a small badge.
 class JournalStudentNameStatus extends StatelessWidget {
   const JournalStudentNameStatus({
     super.key,
@@ -23,6 +23,7 @@ class JournalStudentNameStatus extends StatelessWidget {
     this.mode = JournalRowMode.attendance,
     this.showStatus = true,
     this.markAbsence = true,
+    this.name,
   });
 
   final JournalStudentEntry student;
@@ -37,6 +38,10 @@ class JournalStudentNameStatus extends StatelessWidget {
 
   /// `false` in a student's journal: a classmate's absence is not singled out by a red name.
   final bool markAbsence;
+
+  /// The name to show; `null`: the short form of the student's name. The day passes the full name
+  /// when two students share the short one.
+  final String? name;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +66,7 @@ class JournalStudentNameStatus extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                formatShortName(student.studentName),
+                name ?? formatShortName(student.studentName),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(
