@@ -8,7 +8,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
 /// The group's mentor. A mentor without a payroll contract in force stays in the list, marked "no
 /// contract" (the docs ask not to hide them), and picking one shows why the group cannot get them.
-/// [current] keeps the group's mentor in the list while it loads or if it is not there.
+/// [current] keeps the group's mentor in the list while it loads or if it is not there, and is not
+/// refused for a lapsed contract: the server checks only a new mentor's contract.
 class GroupMentorSelect extends ConsumerWidget {
   const GroupMentorSelect({
     super.key,
@@ -58,7 +59,7 @@ class GroupMentorSelect extends ConsumerWidget {
       ],
       value: value,
       onChanged: onChanged,
-      errorText: withoutContract.contains(value)
+      errorText: value != own?.id && withoutContract.contains(value)
           ? l10n.groupFormMentorNoContract
           : missing && value == null
           ? l10n.groupFormMentorMissing

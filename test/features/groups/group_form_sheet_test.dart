@@ -157,6 +157,22 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
+  testWidgets('the group\'s own mentor with a lapsed contract does not block '
+      'a rename', (tester) async {
+    final adapter = await _pump(
+      tester,
+      group: _group.copyWith(
+        mentor: const GroupMentor(id: 18, fullName: 'Саидова Мадина'),
+      ),
+    );
+
+    expect(find.text('Саидова Мадина · нет договора'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+    await tester.pumpAndSettle();
+
+    expect(_fields(adapter.requests.single)['MentorId'], '18');
+  });
+
   testWidgets('a taken classroom is asked about, then saved with the '
       'confirmation', (tester) async {
     final adapter = await _pump(

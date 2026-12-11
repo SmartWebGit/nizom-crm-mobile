@@ -116,6 +116,34 @@ void main() {
     expect(find.byType(TopUpSheet), findsNothing);
   });
 
+  testWidgets('a changed form is another payment: it gets a new key', (
+    tester,
+  ) async {
+    final adapter = await pumpSheet(tester, [
+      () => jsonBody({
+        'statusCode': 400,
+        'message': 'Кошелёк закрыт',
+      }, statusCode: 400),
+      () => jsonBody({'statusCode': 200}),
+    ]);
+
+    await tester.enterText(find.byType(TextFormField).first, '150');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Принять ${formatTjs(150)}'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).first, '200');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Принять ${formatTjs(200)}'));
+    await tester.pumpAndSettle();
+
+    expect(adapter.requests, hasLength(2));
+    expect(
+      adapter.requests.last.headers[idempotencyHeader],
+      isNot(adapter.requests.first.headers[idempotencyHeader]),
+    );
+  });
+
   testWidgets('a sum the server would refuse is caught under the field', (
     tester,
   ) async {

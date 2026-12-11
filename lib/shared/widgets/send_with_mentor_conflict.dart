@@ -5,9 +5,9 @@ import 'package:nizom_crm_mobile/shared/widgets/mentor_conflict_dialog.dart';
 
 /// Sends a request that may clash with another group's lesson of the same teacher.
 ///
-/// It is sent first without the confirmation. If the answer is `409 MENTOR_TIME_CONFLICT` (or, for a
-/// group, `CLASSROOM_TIME_CONFLICT`), the dialog asks the user; on "Save anyway" the same request goes again with `confirmMentorConflict:
-/// true`. Returns the answer, or `null` when the user does not confirm. Any other error is thrown
+/// It is sent first without the confirmation. If the answer is `409 MENTOR_TIME_CONFLICT` (or, for
+/// a group, `CLASSROOM_TIME_CONFLICT`), the dialog asks the user; on "Save anyway" the same request
+/// goes again with `confirmMentorConflict: true`. Returns the answer, or `null` when the user does not confirm. Any other error is thrown
 /// on as it is.
 Future<T?> sendWithMentorConflictCheck<T>(
   BuildContext context,

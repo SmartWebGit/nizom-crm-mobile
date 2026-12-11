@@ -80,7 +80,10 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
     _error = null;
   });
 
+  /// A newly picked mentor without a contract. The group's own mentor is not checked again: the
+  /// server looks at the contract of a new mentor only, so a lapsed one does not block a rename.
   bool get _mentorWithoutContract {
+    if (_mentorId == widget.group?.mentor.id) return false;
     final mentors = ref.read(mentorOptionsProvider).value;
     return mentors != null &&
         mentors.any((m) => m.id == _mentorId && !m.hasActiveContract);

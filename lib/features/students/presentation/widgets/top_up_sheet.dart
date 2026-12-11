@@ -94,9 +94,16 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
         ),
       };
 
+  /// Another form is another payment: it gets its own key. A resend of the same form keeps it,
+  /// so a lost answer is not paid twice.
+  void _formChanged() {
+    _idempotencyKey = null;
+    clearSubmitError();
+  }
+
   void _fillDue() {
     _amount.text = topUpAmountText(widget.totalDue);
-    clearSubmitError();
+    _formChanged();
   }
 
   Future<void> _submit() async {
@@ -162,7 +169,7 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
               ],
               enabled: enabled,
               textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
+              onChanged: (_) => _formChanged(),
               validator: (value) => _amountError(l10n, value),
             ),
             if (widget.totalDue > 0) ...[
@@ -187,7 +194,7 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
                 onChanged: (method) {
                   if (!enabled) return;
                   setState(() => _method = method);
-                  clearSubmitError();
+                  _formChanged();
                 },
               ),
             ),
@@ -201,7 +208,7 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
               inputFormatters: [
                 LengthLimitingTextInputFormatter(TopUpSheet.maxNotesLength),
               ],
-              onChanged: (_) => clearSubmitError(),
+              onChanged: (_) => _formChanged(),
             ),
             if (error != null) ...[
               const SizedBox(height: AppSpacing.s3),
