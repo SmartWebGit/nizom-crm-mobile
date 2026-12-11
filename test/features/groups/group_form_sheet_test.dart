@@ -61,7 +61,7 @@ Future<FakeHttpAdapter> _pump(
       courseOptionsProvider.overrideWith(
         (ref) async => const [CourseOption(id: 9, name: 'Английский')],
       ),
-      mentorOptionsProvider.overrideWith(
+      activeMentorOptionsProvider.overrideWith(
         (ref) async => const [
           MentorOption(
             id: 17,
@@ -125,6 +125,10 @@ void main() {
     final adapter = await _pump(tester);
 
     expect(find.text('Новая группа'), findsOneWidget);
+    expect(find.text('Например: English A1 — утро'), findsOneWidget);
+    expect(find.text('09:00'), findsOneWidget);
+    expect(find.text('10:30'), findsOneWidget);
+    expect(find.text('Необязательно'), findsOneWidget);
     await tester.tap(find.widgetWithText(AppButton, 'Создать группу'));
     await tester.pumpAndSettle();
 

@@ -23,4 +23,31 @@ class MentorsRepository {
       return response.dataList(MentorOption.fromJson);
     });
   }
+
+  /// `GET /Mentor/paginated?pageSize=200` -> the teachers who still work here, by name. `simple`
+  /// has no `activeStatus`, so the paged list is read in one page of the largest size and the
+  /// dismissed are dropped. Roles: SuperAdmin, Admin, Manager; [centerId] for SuperAdmin.
+  Future<List<MentorOption>> getActive({int? centerId}) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Mentor/paginated',
+        queryParameters: {
+          'pageNumber': 1,
+          'pageSize': maxPageSize,
+          'centerId': ?centerId,
+        },
+      );
+      final mentors = response
+          .page(MentorOption.fromJson)
+          .data
+          .where((mentor) => mentor.isActive)
+          .toList();
+      return mentors..sort(
+        (a, b) => a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()),
+      );
+    });
+  }
+
+  /// The most rows `paginated` gives in one page.
+  static const maxPageSize = 200;
 }

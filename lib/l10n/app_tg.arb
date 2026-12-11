@@ -764,6 +764,8 @@
 	"groupEditTitle": "Тағйир додани гурӯҳ",
 	"groupEditSubtitle": "Ментори нав, рӯзҳо ва вақт аз дарсҳои фардо амал мекунанд",
 	"groupFormName": "Ном",
+	"groupFormNameHint": "Масалан: English A1 — субҳ",
+	"fieldOptional": "Ихтиёрӣ",
 	"groupFormNameMissing": "Номи гурӯҳро ворид кунед",
 	"groupFormCourse": "Курс",
 	"groupFormCourseMissing": "Курсро интихоб кунед",

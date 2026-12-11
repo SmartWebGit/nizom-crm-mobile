@@ -84,7 +84,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
   /// server looks at the contract of a new mentor only, so a lapsed one does not block a rename.
   bool get _mentorWithoutContract {
     if (_mentorId == widget.group?.mentor.id) return false;
-    final mentors = ref.read(mentorOptionsProvider).value;
+    final mentors = ref.read(activeMentorOptionsProvider).value;
     return mentors != null &&
         mentors.any((m) => m.id == _mentorId && !m.hasActiveContract);
   }
@@ -199,6 +199,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
             AppTextField(
               controller: _name,
               label: l10n.groupFormName,
+              hint: l10n.groupFormNameHint,
               enabled: enabled,
               textInputAction: TextInputAction.next,
               inputFormatters: [
@@ -254,7 +255,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
             AppTextField(
               controller: _description,
               label: l10n.groupFormDescription,
-              hint: l10n.notSpecified,
+              hint: l10n.fieldOptional,
               enabled: enabled,
               maxLines: 2,
               inputFormatters: [

@@ -767,6 +767,8 @@
 	"groupEditTitle": "Edit group",
 	"groupEditSubtitle": "A new mentor, days and time apply from tomorrow's lessons",
 	"groupFormName": "Name",
+	"groupFormNameHint": "For example: English A1 — morning",
+	"fieldOptional": "Optional",
 	"groupFormNameMissing": "Enter the group's name",
 	"groupFormCourse": "Course",
 	"groupFormCourseMissing": "Pick a course",
