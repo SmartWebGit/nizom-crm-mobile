@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
@@ -437,6 +438,55 @@ void main() {
         find.byType(JournalGridHeaderCell),
       );
       expect(headers.every((cell) => !cell.showNotHeld), isTrue);
+    },
+  );
+
+  testWidgets(
+    'red attendance: every low row for a mentor, only her own for a student',
+    (tester) async {
+      // Karimova was absent at the only held lesson: 0 %.
+      bool karimovaAlert() => tester
+          .widgetList<JournalGridLabelCell>(find.byType(JournalGridLabelCell))
+          .singleWhere(
+            (cell) =>
+                cell.kind == JournalGridLabelKind.total && cell.text == '0%',
+          )
+          .alert;
+
+      await _pump(tester, _repo());
+      await tester.pumpAndSettle();
+      expect(karimovaAlert(), isTrue);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, _repo(), role: Role.student, selfId: 1);
+      await tester.pumpAndSettle();
+      expect(karimovaAlert(), isFalse);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, _repo(), role: Role.student, selfId: 2);
+      await tester.pumpAndSettle();
+      expect(karimovaAlert(), isTrue);
+    },
+  );
+
+  testWidgets(
+    'a lesson to come: a lock for the mentor, an empty cell for a student',
+    (tester) async {
+      final json = sampleMonthJson(secondLessonDate: '2999-01-12');
+      Finder lock() => find.descendant(
+        of: _cell(1, 11),
+        matching: find.byIcon(LucideIcons.lock),
+      );
+
+      await _pump(tester, _repo(json: json));
+      await tester.pumpAndSettle();
+      expect(lock(), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, _repo(json: json), role: Role.student, selfId: 1);
+      await tester.pumpAndSettle();
+      expect(lock(), findsNothing);
+      expect(_cell(1, 11), findsOneWidget);
     },
   );
 

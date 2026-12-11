@@ -37,6 +37,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -524,6 +525,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_l10n.journalNotHeld), findsOneWidget);
   });
+
+  testWidgets('two students with the same short name keep their full names', (
+    tester,
+  ) async {
+    final day = JournalDay.fromJson(
+      sampleDayJson(
+        students: [
+          {'studentId': 1, 'studentName': 'Каримова Мадина', 'entryId': 100},
+          {'studentId': 2, 'studentName': 'Каримова Малика', 'entryId': 101},
+          {'studentId': 3, 'studentName': 'Шарипов Рустам', 'entryId': 102},
+        ],
+      ),
+    );
+    await _pump(tester, _repo(day: day));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Каримова Мадина'), findsOneWidget);
+    expect(find.text('Каримова Малика'), findsOneWidget);
+    expect(find.text('Каримова М.'), findsNothing);
+    expect(find.text('Шарипов Р.'), findsOneWidget);
+  });
+
+  testWidgets('a student sees no "2/2": the marked count is the mentor\'s', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _repo(day: _dayWithComment()),
+      role: Role.student,
+      extra: [selfStudentIdProvider.overrideWithValue(1)],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2/2'), findsNothing);
+  });
+
+  testWidgets('a mentor still sees the marked count', (tester) async {
+    await _pump(tester, _repo(day: _dayWithComment()));
+    await tester.pumpAndSettle();
+    expect(find.text('2/2'), findsOneWidget);
+  });
+
+  testWidgets(
+    'in the grades view a student sees no grade as a dash, not a tile',
+    (tester) async {
+      await _pump(
+        tester,
+        _repo(day: _dayWithComment()),
+        role: Role.student,
+        extra: [selfStudentIdProvider.overrideWithValue(1)],
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.journalModeGrades(10)));
+      await tester.pumpAndSettle();
+
+      // Sharipov has 8: a tile; Karimova has none: a plain dash.
+      expect(find.byType(GradeTile), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+    },
+  );
 
   testWidgets('a student without a comment has nothing to open', (
     tester,

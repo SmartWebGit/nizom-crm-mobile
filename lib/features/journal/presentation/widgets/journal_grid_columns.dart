@@ -57,8 +57,8 @@ class JournalGridColumns extends StatelessWidget {
   /// A tap on a date: open that lesson as a day.
   final ValueChanged<int> onOpenLesson;
 
-  /// The person only reads the journal (a student): no "not held" dots, no comment dots on a
-  /// classmate's cells.
+  /// The person only reads the journal (a student): no "not held" dots, no locks on lessons to
+  /// come, no comment dots and no red attendance on a classmate's row.
   final bool viewer;
 
   /// The person's own row, tinted; `null`: none.
@@ -105,6 +105,7 @@ class JournalGridColumns extends StatelessWidget {
                     wide: lesson.type == LessonType.exam,
                     tint: tintOf(lesson),
                     showComment: !viewer || student.studentId == ownId,
+                    lockFuture: !viewer,
                     semanticLabel: labelOf(
                       student,
                       lesson,
@@ -112,7 +113,11 @@ class JournalGridColumns extends StatelessWidget {
                     ),
                     onTap: tapOf(student, lesson, student.cells[lesson.id]),
                   ),
-                JournalGridTotalCell(student: student, grades: grades),
+                JournalGridTotalCell(
+                  student: student,
+                  grades: grades,
+                  alert: !viewer || student.studentId == ownId,
+                ),
               ],
             ),
           ),
