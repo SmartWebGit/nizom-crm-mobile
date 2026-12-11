@@ -3,7 +3,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
-import 'package:nizom_crm_mobile/shared/widgets/phone_copy_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// A person to act on from the staff home (a debtor, an absent student, a payment coming up): the
 /// avatar, the name and why they are here, a sum on the right and the phone. A tap opens the
@@ -80,7 +80,7 @@ class DeskPersonRow extends StatelessWidget {
           ],
           if (phone != null) ...[
             const SizedBox(width: AppSpacing.s2),
-            PhoneCopyButton(phone: phone),
+            PhoneCallButton(phone: phone),
           ],
         ],
       ),

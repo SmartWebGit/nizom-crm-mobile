@@ -9,14 +9,17 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_sort_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 
 /// The title of the groups list: "My groups" (staff: "Groups"), under it for a mentor "38 students
 /// · average attendance 89%", and on the right the mentor's students and the order of the list.
+/// The branch's admin and manager get "New group" there instead.
 class GroupsHeader extends ConsumerWidget {
   const GroupsHeader({super.key});
 
@@ -65,6 +68,15 @@ class GroupsHeader extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.s2),
             const GroupsSortButton(),
+          ],
+          if (canManageGroups(role)) ...[
+            const SizedBox(width: AppSpacing.s2),
+            AppIconButton(
+              icon: LucideIcons.plus,
+              variant: AppIconButtonVariant.primary,
+              tooltip: l10n.groupCreateTitle,
+              onPressed: () => GroupFormSheet.create(context),
+            ),
           ],
         ],
       ),

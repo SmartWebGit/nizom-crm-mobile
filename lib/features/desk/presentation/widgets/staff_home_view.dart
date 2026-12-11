@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidates_providers.dart';
+import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/desk_candidates_block.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/cash_day.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_attendance.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
@@ -54,6 +56,7 @@ class StaffHomeView extends ConsumerWidget {
         ref.refresh(deskDebtsProvider.future),
         if (_frontDesk) ...[
           ref.refresh(deskAttendanceProvider.future),
+          ref.refresh(deskNewCandidatesProvider.future),
           ref.refresh(deskUpcomingProvider.future),
         ] else
           ref.refresh(deskLessonsProvider.future),
@@ -70,6 +73,11 @@ class StaffHomeView extends ConsumerWidget {
     const sectionGap = SizedBox(height: AppSpacing.s4);
     final unmarked = ref.watch(deskUnmarkedProvider);
     final hasUnmarked = (unmarked.value?.total ?? 0) > 0;
+    // The front desk's new applications, shown only when there are some: nothing to ring is no
+    // block, and an error stays quiet (the list behind "All applications" shows it).
+    final newCandidates = _frontDesk
+        ? ref.watch(deskNewCandidatesProvider).value
+        : null;
 
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
@@ -95,6 +103,12 @@ class StaffHomeView extends ConsumerWidget {
               loading: const SkeletonTileList(),
               data: (attendance) => DeskAttendanceBlock(attendance: attendance),
             ),
+            if (newCandidates != null && newCandidates.data.isNotEmpty) ...[
+              sectionGap,
+              SectionDivider(label: l10n.deskNewCandidates),
+              gap,
+              DeskCandidatesBlock(page: newCandidates),
+            ],
           ] else ...[
             sectionGap,
             SectionDivider(label: l10n.deskLessonsSection),

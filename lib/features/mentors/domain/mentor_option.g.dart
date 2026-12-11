@@ -10,4 +10,5 @@ _MentorOption _$MentorOptionFromJson(Map<String, dynamic> json) =>
     _MentorOption(
       id: (json['id'] as num?)?.toInt() ?? 0,
       fullName: json['fullName'] as String? ?? '',
+      hasActiveContract: json['hasActiveContract'] as bool? ?? true,
     );

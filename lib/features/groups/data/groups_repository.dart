@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>(
@@ -56,6 +57,33 @@ class GroupsRepository {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>('/Group/$id');
       return response.dataObject(Group.fromJson);
+    });
+  }
+
+  /// `POST /api/Group` (`multipart/form-data`): a new course group in the person's branch. It
+  /// starts inactive; the answer has no id. With [confirmConflicts] a busy teacher or classroom
+  /// (409 `MENTOR_TIME_CONFLICT` / `CLASSROOM_TIME_CONFLICT`) is accepted.
+  Future<void> create(GroupForm form, {bool confirmConflicts = false}) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Group',
+        data: FormData.fromMap(
+          form.toFields(confirmConflicts: confirmConflicts),
+        ),
+      );
+    });
+  }
+
+  /// `PUT /api/Group/{id}` (`multipart/form-data`): replaces a course group's fields. Its dates and
+  /// status stay as they are; future lessons follow the new teacher, days and time.
+  Future<void> update(int id, GroupForm form, {bool confirmConflicts = false}) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Group/$id',
+        data: FormData.fromMap(
+          form.toFields(confirmConflicts: confirmConflicts),
+        ),
+      );
     });
   }
 }
