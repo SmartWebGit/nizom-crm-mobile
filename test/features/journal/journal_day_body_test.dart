@@ -26,9 +26,11 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_d
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save_bar.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_badge.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -415,31 +417,88 @@ void main() {
     expect(find.textContaining('Абдурахмонов-Шарипов'), findsOneWidget);
   });
 
-  testWidgets('a student reads the comment of a cell, and cannot change it', (
+  testWidgets(
+    'a student reads the comment of their own cell, and cannot change it',
+    (tester) async {
+      final repo = _repo(day: _dayWithComment());
+      await _pump(
+        tester,
+        repo,
+        role: Role.student,
+        extra: [selfStudentIdProvider.overrideWithValue(1)],
+      );
+      await tester.pumpAndSettle();
+
+      // A speech bubble after the name says there is something to read.
+      expect(find.byIcon(LucideIcons.messageCircle), findsOneWidget);
+
+      await tester.tap(find.text('Шарипов Р.'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Молодец'), findsOneWidget);
+      expect(
+        find.text('Изменено: Али Каримов, 27.10.2026 15:25'),
+        findsOneWidget,
+      );
+      expect(_inSheet(find.byType(TextFormField)), findsNothing);
+
+      await tester.tap(find.text(_l10n.journalEntryClose));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Молодец'), findsNothing);
+      expect(repo.saved, isEmpty);
+    },
+  );
+
+  testWidgets(
+    "a student sees a classmate's mark, but not the mentor's comment about them",
+    (tester) async {
+      await _pump(
+        tester,
+        _repo(day: _dayWithComment()),
+        role: Role.student,
+        extra: [selfStudentIdProvider.overrideWithValue(2)],
+      );
+      await tester.pumpAndSettle();
+
+      // Sharipov's cell has a comment, but it is not this student's: no bubble, no sheet.
+      expect(find.byIcon(LucideIcons.messageCircle), findsNothing);
+      await tester.tap(find.text('Шарипов Р.'));
+      await tester.pumpAndSettle();
+      expect(find.text('Молодец'), findsNothing);
+      expect(find.text(_l10n.journalEntryClose), findsNothing);
+
+      // The mark itself is there, as a badge: keys would look pressable.
+      expect(find.byType(StatusKey), findsNothing);
+      expect(find.byType(JournalStatusBadge), findsNWidgets(2));
+      expect(find.text(_l10n.attendancePresent), findsOneWidget);
+
+      // Their own row is picked out, a classmate's absence is not a red row for them.
+      JournalStudentRow rowOf(String name) => tester.widget(
+        find.ancestor(
+          of: find.text(name),
+          matching: find.byType(JournalStudentRow),
+        ),
+      );
+      expect(rowOf('Каримова М.').own, isTrue);
+      expect(rowOf('Шарипов Р.').own, isFalse);
+    },
+  );
+
+  testWidgets('a student does not see "not held": that is staff bookkeeping', (
     tester,
   ) async {
-    final repo = _repo(day: _dayWithComment());
-    await _pump(tester, repo, role: Role.student);
+    await _pump(tester, _repo(), role: Role.student);
     await tester.pumpAndSettle();
+    expect(find.text(_l10n.journalNotHeld), findsNothing);
+  });
 
-    // A speech bubble after the name says there is something to read.
-    expect(find.byIcon(LucideIcons.messageCircle), findsOneWidget);
-
-    await tester.tap(find.text('Шарипов Р.'));
+  testWidgets('a mentor still sees "not held" on a past lesson', (
+    tester,
+  ) async {
+    await _pump(tester, _repo());
     await tester.pumpAndSettle();
-
-    expect(find.text('Молодец'), findsOneWidget);
-    expect(
-      find.text('Изменено: Али Каримов, 27.10.2026 15:25'),
-      findsOneWidget,
-    );
-    expect(_inSheet(find.byType(TextFormField)), findsNothing);
-
-    await tester.tap(find.text(_l10n.journalEntryClose));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Молодец'), findsNothing);
-    expect(repo.saved, isEmpty);
+    expect(find.text(_l10n.journalNotHeld), findsOneWidget);
   });
 
   testWidgets('a student without a comment has nothing to open', (

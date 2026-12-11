@@ -10,7 +10,6 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Left part of the row: name (with the comment bubble) and, under it, the status and the grade.
 /// Left part of a student row: the short name with a comment mark, the status under it in the
 /// status color, and the grade (with the bonus) as a small badge.
 class JournalStudentNameStatus extends StatelessWidget {
@@ -22,6 +21,7 @@ class JournalStudentNameStatus extends StatelessWidget {
     required this.bonus,
     this.hasComment = false,
     this.mode = JournalRowMode.attendance,
+    this.showStatus = true,
   });
 
   final JournalStudentEntry student;
@@ -31,6 +31,9 @@ class JournalStudentNameStatus extends StatelessWidget {
   final bool hasComment;
   final JournalRowMode mode;
 
+  /// `false` where the status already stands on the right as a badge (a student's journal).
+  final bool showStatus;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -38,7 +41,8 @@ class JournalStudentNameStatus extends StatelessWidget {
     final scheme = theme.colorScheme;
     final colors = context.appColors;
     final status = attendance;
-    final problem = status == AttendanceStatus.absent;
+    // Without the status line (a student's journal) a classmate's absence is not singled out.
+    final problem = showStatus && status == AttendanceStatus.absent;
 
     final statusColor = status == null
         ? scheme.onSurfaceVariant
@@ -73,16 +77,21 @@ class JournalStudentNameStatus extends StatelessWidget {
             ],
           ],
         ),
-        if (student.hasEntry) ...[
+        if (student.hasEntry &&
+            (showStatus ||
+                (grade != null && mode == JournalRowMode.attendance))) ...[
           const SizedBox(height: AppSpacing.s1 / 2),
           Wrap(
             spacing: AppSpacing.s1h,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                status == null ? l10n.journalNotMarked : status.label(l10n),
-                style: theme.textTheme.bodySmall?.copyWith(color: statusColor),
-              ),
+              if (showStatus)
+                Text(
+                  status == null ? l10n.journalNotMarked : status.label(l10n),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: statusColor,
+                  ),
+                ),
               if (grade != null && mode == JournalRowMode.attendance)
                 StatusBadge(
                   label: bonus != null && bonus > 0

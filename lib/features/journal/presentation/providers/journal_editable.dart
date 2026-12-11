@@ -49,3 +49,10 @@ bool canSetJournalHeld(WidgetRef ref, JournalDay day) {
       can(role, AppAction.journalEdit) &&
       !readOnly;
 }
+
+/// Whether the person only reads this journal, whatever the lesson: the role has no journal action
+/// (a student). Such a person sees their own row picked out, a classmate's cell does not open, and
+/// the staff's bookkeeping ("not held", the offline queue) is not shown. A mentor who cannot change
+/// one lesson (a closed month, another mentor's lesson) still sees the mentor's journal.
+bool isJournalViewer(WidgetRef ref) =>
+    !can(ref.watch(currentRoleProvider), AppAction.journalEdit);

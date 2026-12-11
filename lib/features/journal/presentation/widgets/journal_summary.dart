@@ -54,7 +54,7 @@ class JournalSummary extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(width: AppSpacing.s2),
-              JournalSummaryLessonBadge(day: day),
+              JournalSummaryLessonBadge(day: day, viewer: isJournalViewer(ref)),
             ],
           ),
           if (counts.total > 0) ...[

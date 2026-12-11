@@ -10,17 +10,22 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_g
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 
 /// The head of a lesson column: the weekday (or "ЭКЗ" for an exam) over the date. An amber dot says
-/// a past lesson is not marked as held; today is tinted and a lesson that has not begun is dimmed.
-/// A tap opens that lesson as a day.
+/// a past lesson is not marked as held (staff only: [showNotHeld]); today is tinted and a lesson
+/// that has not begun is dimmed. A tap opens that lesson as a day.
 class JournalGridHeaderCell extends StatelessWidget {
   const JournalGridHeaderCell({
     super.key,
     required this.lesson,
     required this.onTap,
+    this.showNotHeld = true,
   });
 
   final JournalLesson lesson;
   final VoidCallback onTap;
+
+  /// `false` for a student: "not held" is the staff's bookkeeping (it pays the mentor) and to a
+  /// student reads as "there was no lesson".
+  final bool showNotHeld;
 
   static const double _dot = 7;
 
@@ -37,6 +42,7 @@ class JournalGridHeaderCell extends StatelessWidget {
     final today = isDushanbeToday(lesson.date);
     final muted = lesson.isInFuture;
     final pending =
+        showNotHeld &&
         lesson.status != LessonStatus.held &&
         isBeforeDushanbeToday(lesson.date);
 

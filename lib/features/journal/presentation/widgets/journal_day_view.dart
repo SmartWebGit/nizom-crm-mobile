@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_s
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_summary.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_topic_tile.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 
 /// One lesson of the journal (DESIGN.md, "Журнал · день"): the topic and homework row (it opens the
@@ -58,13 +59,14 @@ class JournalDayView extends ConsumerWidget {
 
   /// What a tap on the name or the grade does. An editable cell opens the student sheet (the
   /// status is there too). A cell that cannot be changed opens only when there is a comment to
-  /// read.
+  /// read. A student reads only their own: the mentor's word about a classmate is not theirs.
   VoidCallback? _studentTap(
     BuildContext context, {
     required bool editable,
     required JournalStudentEntry student,
+    required bool private,
   }) {
-    if (!student.hasEntry) return null;
+    if (!student.hasEntry || private) return null;
     if (!editable) {
       return student.comment == null
           ? null
@@ -80,6 +82,8 @@ class JournalDayView extends ConsumerWidget {
     final notifier = ref.read(journalDraftProvider(key).notifier);
     final editable = isJournalEditable(ref, day);
     final mode = ref.watch(journalRowModeProvider(groupId));
+    final viewer = isJournalViewer(ref);
+    final selfId = viewer ? ref.watch(selfStudentIdProvider) : null;
 
     final type = draft.lessonType ?? day.type;
 
@@ -87,7 +91,7 @@ class JournalDayView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (day.isInFuture) ...[
-          const JournalFutureCard(),
+          JournalFutureCard(viewer: viewer),
           const SizedBox(height: AppSpacing.s2),
         ],
         JournalLessonPlanNote(groupId: groupId),
@@ -112,7 +116,9 @@ class JournalDayView extends ConsumerWidget {
               onAttendanceChanged: editable && student.hasEntry
                   ? (status) => notifier.setAttendance(student, status)
                   : null,
-              hasComment: draft.commentOf(student) != null,
+              hasComment:
+                  draft.commentOf(student) != null &&
+                  !_private(viewer, selfId, student),
               mode: mode,
               maxGrade: type.maxGrade.toInt(),
               future: day.isInFuture,
@@ -124,11 +130,18 @@ class JournalDayView extends ConsumerWidget {
                 context,
                 editable: editable,
                 student: student,
+                private: _private(viewer, selfId, student),
               ),
+              viewer: viewer,
+              own: viewer && selfId != null && student.studentId == selfId,
             ),
           ],
         ],
       ],
     );
   }
+
+  /// A classmate's cell for a student: the mark is seen, the comment is not.
+  static bool _private(bool viewer, int? selfId, JournalStudentEntry student) =>
+      viewer && student.studentId != selfId;
 }
