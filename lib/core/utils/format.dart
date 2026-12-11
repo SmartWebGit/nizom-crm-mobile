@@ -65,6 +65,23 @@ String formatShortName(String? fullName) {
   return '${parts[0]} ${parts[1].substring(0, 1).toUpperCase()}.';
 }
 
+/// Short names of people listed together (the students of one lesson), in the same order. Two
+/// people who would get the same short name (`Мадина К.` for Каримова and Курбонова) keep their
+/// full names, so the mentor never marks the wrong one.
+List<String> formatShortNamesDistinct(List<String?> fullNames) {
+  final short = [for (final name in fullNames) formatShortName(name)];
+  final counts = <String, int>{};
+  for (final name in short) {
+    counts[name] = (counts[name] ?? 0) + 1;
+  }
+  return [
+    for (final (index, name) in short.indexed)
+      (counts[name] ?? 0) > 1
+          ? (fullNames[index] ?? '').trim().split(RegExp(r'\s+')).join(' ')
+          : name,
+  ];
+}
+
 /// Removes raw backend artifacts from feed descriptions (`сомони` -> `TJS`, strips internal IDs).
 String sanitizeBackendText(String? raw) {
   if (raw == null) return '';

@@ -10,12 +10,16 @@ class JournalGridTotalCell extends StatelessWidget {
     super.key,
     required this.student,
     required this.grades,
+    this.alert = true,
   });
 
   final JournalGridStudent student;
 
   /// The table shows grades (the points) rather than attendance (the share).
   final bool grades;
+
+  /// `false`: low attendance is not shown in red (a classmate's row in a student's journal).
+  final bool alert;
 
   /// Attendance under this share is shown in red.
   static const int lowAttendance = 75;
@@ -31,7 +35,7 @@ class JournalGridTotalCell extends StatelessWidget {
           : '$percent%',
       width: JournalGridMetrics.totalWidth,
       kind: JournalGridLabelKind.total,
-      alert: !grades && percent != null && percent < lowAttendance,
+      alert: alert && !grades && percent != null && percent < lowAttendance,
     );
   }
 }

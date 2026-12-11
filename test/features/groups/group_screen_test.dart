@@ -164,7 +164,8 @@ void main() {
     // The month's lessons from the journal with topic and homework; the group's name is only in
     // the header.
     expect(find.text(_l10n.groupMyLessons), findsOneWidget);
-    expect(find.text('Упр. 3'), findsOneWidget);
+    // Labelled: no section title says it is the homework.
+    expect(find.text(_l10n.journalHomeworkLine('Упр. 3')), findsOneWidget);
     expect(find.text('Английский B1'), findsOneWidget);
     expect(
       find.text(_l10n.studentLessonTopic('Present Perfect')),

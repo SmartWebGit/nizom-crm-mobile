@@ -7,7 +7,8 @@ import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
 
 /// Right part of the row in the grades mode: the stepper for a student who is at the lesson, else
-/// why there is no grade. A reader sees the grade as a tile.
+/// why there is no grade. A reader sees the grade as a tile; a [viewer] (a student) sees no grade
+/// as a plain dash, not an empty tile that looks like a field to fill in.
 class JournalStudentGradeSide extends StatelessWidget {
   const JournalStudentGradeSide({
     super.key,
@@ -19,6 +20,7 @@ class JournalStudentGradeSide extends StatelessWidget {
     required this.onGradeChanged,
     required this.onGradeTap,
     this.future = false,
+    this.viewer = false,
   });
 
   final JournalStudentEntry student;
@@ -29,6 +31,7 @@ class JournalStudentGradeSide extends StatelessWidget {
   final ValueChanged<double>? onGradeChanged;
   final VoidCallback? onGradeTap;
   final bool future;
+  final bool viewer;
 
   /// Room for two short lines of the reason.
   static const double _reasonWidth = 140;
@@ -65,6 +68,21 @@ class JournalStudentGradeSide extends StatelessWidget {
             reason,
             textAlign: TextAlign.end,
             style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (change == null && viewer && grade == null) {
+      return SizedBox(
+        width: GradeTile.width,
+        height: GradeTile.height,
+        child: Center(
+          child: Text(
+            '—',
+            style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),

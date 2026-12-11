@@ -18,6 +18,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 /// ("Attendance / Grades 0–10") and the green "The rest" button that marks everyone not marked yet
 /// as present.
 ///
+/// A student (a viewer) gets no "4/10": how many are marked is the mentor's progress, and to a
+/// student it reads as "4 of 10 came".
+///
 /// The bar only repeats the numbers, so no status rests on color alone: each row says its status
 /// in words.
 class JournalSummary extends ConsumerWidget {
@@ -34,6 +37,7 @@ class JournalSummary extends ConsumerWidget {
     final mode = ref.watch(journalRowModeProvider(groupId));
     final editable = isJournalEditable(ref, day);
     final type = draft.lessonType ?? day.type;
+    final viewer = isJournalViewer(ref);
 
     final counts = JournalCounts.of(
       day.students.where((s) => s.hasEntry).map(draft.attendanceOf),
@@ -49,12 +53,14 @@ class JournalSummary extends ConsumerWidget {
             children: [
               Expanded(child: JournalStatusBar(counts: counts)),
               const SizedBox(width: AppSpacing.s3),
-              Text(
-                '${counts.marked}/${counts.total}',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(width: AppSpacing.s2),
-              JournalSummaryLessonBadge(day: day, viewer: isJournalViewer(ref)),
+              if (!viewer) ...[
+                Text(
+                  '${counts.marked}/${counts.total}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(width: AppSpacing.s2),
+              ],
+              JournalSummaryLessonBadge(day: day, viewer: viewer),
             ],
           ),
           if (counts.total > 0) ...[

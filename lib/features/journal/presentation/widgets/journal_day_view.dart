@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
@@ -86,6 +87,9 @@ class JournalDayView extends ConsumerWidget {
     final selfId = viewer ? ref.watch(selfStudentIdProvider) : null;
 
     final type = draft.lessonType ?? day.type;
+    final names = formatShortNamesDistinct([
+      for (final student in day.students) student.studentName,
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,6 +138,7 @@ class JournalDayView extends ConsumerWidget {
               ),
               viewer: viewer,
               own: viewer && selfId != null && student.studentId == selfId,
+              name: names[index],
             ),
           ],
         ],

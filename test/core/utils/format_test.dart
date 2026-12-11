@@ -76,4 +76,27 @@ void main() {
     expect(formatScoreField(8), '8');
     expect(formatScoreField(7.5), '7.5');
   });
+
+  test(
+    'formatShortNamesDistinct: short names, full ones where two collide',
+    () {
+      expect(
+        formatShortNamesDistinct([
+          'Каримова Мадина',
+          'Шарипов Рустам',
+          'Каримова  Малика',
+          'Али',
+          null,
+        ]),
+        ['Каримова Мадина', 'Шарипов Р.', 'Каримова Малика', 'Али', ''],
+      );
+      expect(formatShortNamesDistinct(['Шарипов Рустам']), ['Шарипов Р.']);
+      expect(formatShortNamesDistinct(const []), isEmpty);
+      // Namesakes stay namesakes; no name stays blank.
+      expect(
+        formatShortNamesDistinct(['Али Валиев', 'Али Валиев', null, null]),
+        ['Али Валиев', 'Али Валиев', '', ''],
+      );
+    },
+  );
 }

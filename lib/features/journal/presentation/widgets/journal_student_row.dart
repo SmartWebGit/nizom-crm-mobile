@@ -39,6 +39,7 @@ class JournalStudentRow extends StatelessWidget {
     this.future = false,
     this.viewer = false,
     this.own = false,
+    this.name,
   });
 
   final JournalStudentEntry student;
@@ -71,6 +72,9 @@ class JournalStudentRow extends StatelessWidget {
   /// The row of the person who looks (a student's own row): the "selected" row.
   final bool own;
 
+  /// The name to show; `null`: the short form (see [JournalStudentNameStatus.name]).
+  final String? name;
+
   static const double _dimmed = 0.4;
 
   @override
@@ -101,6 +105,7 @@ class JournalStudentRow extends StatelessWidget {
                   mode: mode,
                   showStatus: !viewer || mode == JournalRowMode.grades,
                   markAbsence: !viewer,
+                  name: name,
                 ),
               ),
             ),
@@ -116,6 +121,7 @@ class JournalStudentRow extends StatelessWidget {
               onGradeChanged: onGradeChanged,
               onGradeTap: onGradeTap,
               future: future,
+              viewer: viewer,
             )
           else if (student.hasEntry && viewer)
             JournalStatusBadge(status: status)

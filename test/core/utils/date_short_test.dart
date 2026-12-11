@@ -18,8 +18,13 @@ void main() {
   });
 
   test('formatMonthTab: a capitalized short month for a tab', () {
-    expect(formatMonthTab(AppLocalizationsRu(), 11), 'Нояб');
+    final ru = AppLocalizationsRu();
+    expect(formatMonthTab(ru, 11), 'Нояб');
+    expect(formatMonthTab(ru, 9), 'Сент');
     expect(formatMonthTab(AppLocalizationsEn(), 11), 'Nov');
+    // In a date it is "14 мая"; a tab is the month's name.
+    expect(formatMonthTab(ru, 5), 'Май');
+    expect(formatMonthShort(ru, 5), 'мая');
   });
 
   test('isDushanbeToday: today yes, another day and junk no', () {
