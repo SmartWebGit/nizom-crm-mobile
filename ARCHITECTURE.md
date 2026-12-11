@@ -98,7 +98,7 @@ lib/
 |---|---|---|
 | auth | login, logout, смена языка | 1 |
 | profile | свой профиль (Student/Mentor/…) | 1 |
-| dashboard | главный экран по роли | 2 |
+| dashboard | главный экран по роли (персонал: `features/desk`, ментор и студент: `features/home`, `features/student`) | 2 |
 | schedule | расписание | 2 |
 | journal | журнал посещаемости/оценок | 2 |
 | groups | список, детали, журнал группы | 3 |

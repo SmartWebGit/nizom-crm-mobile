@@ -44,6 +44,24 @@ extension ApiEnvelope on Response<JsonObject> {
     ];
   }
 
+  /// One page whose rows lie inside `data` under [listKey] (`data: { summary, items: [...] }`),
+  /// with `pageNumber, pageSize, totalPages, totalRecords` beside `data`, as in the dashboard's
+  /// debtors. A missing list is an empty page.
+  PaginatedResponse<T> pageIn<T>(
+    String listKey,
+    T Function(JsonObject json) fromJson,
+  ) {
+    final body = data;
+    if (body == null) throw const ApiException(kind: ApiErrorKind.unknown);
+    final inner = body['data'];
+    return PaginatedResponse<T>.fromJson({
+      ...body,
+      'data': inner is JsonObject && inner[listKey] is List
+          ? inner[listKey]
+          : const <Object?>[],
+    }, fromJson);
+  }
+
   /// The whole body as one page of a list (`pageNumber, pageSize, totalPages, totalRecords, data`).
   PaginatedResponse<T> page<T>(T Function(JsonObject json) fromJson) {
     final body = data;
