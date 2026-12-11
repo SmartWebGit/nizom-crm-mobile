@@ -36,6 +36,8 @@ class JournalGridColumns extends StatelessWidget {
     required this.labelOf,
     required this.tapOf,
     required this.onOpenLesson,
+    this.viewer = false,
+    this.ownId,
   });
 
   final JournalMonthGrid grid;
@@ -55,6 +57,13 @@ class JournalGridColumns extends StatelessWidget {
   /// A tap on a date: open that lesson as a day.
   final ValueChanged<int> onOpenLesson;
 
+  /// The person only reads the journal (a student): no "not held" dots, no comment dots on a
+  /// classmate's cells.
+  final bool viewer;
+
+  /// The person's own row, tinted; `null`: none.
+  final int? ownId;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -71,6 +80,7 @@ class JournalGridColumns extends StatelessWidget {
                   key: ValueKey(lesson.id),
                   lesson: lesson,
                   onTap: () => onOpenLesson(lesson.id),
+                  showNotHeld: !viewer,
                 ),
               JournalGridLabelCell(
                 text: grades ? l10n.journalColSum : l10n.journalColAttendance,
@@ -83,6 +93,7 @@ class JournalGridColumns extends StatelessWidget {
         for (final student in grid.students)
           JournalGridRow(
             height: rowHeight,
+            own: ownId != null && student.studentId == ownId,
             child: Row(
               children: [
                 for (final lesson in grid.lessons)
@@ -93,6 +104,7 @@ class JournalGridColumns extends StatelessWidget {
                     future: lesson.isInFuture,
                     wide: lesson.type == LessonType.exam,
                     tint: tintOf(lesson),
+                    showComment: !viewer || student.studentId == ownId,
                     semanticLabel: labelOf(
                       student,
                       lesson,

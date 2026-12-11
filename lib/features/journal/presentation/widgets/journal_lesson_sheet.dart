@@ -183,8 +183,11 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
           onChanged: (id) => _notifier.setMentor(id, original: day.mentorId),
         ),
       ],
-      const SizedBox(height: AppSpacing.s4),
-      JournalLessonStatusBlock(groupId: widget.groupId, day: day),
+      // "Not held" is the staff's bookkeeping (it pays the mentor): a student does not see it.
+      if (!isJournalViewer(ref)) ...[
+        const SizedBox(height: AppSpacing.s4),
+        JournalLessonStatusBlock(groupId: widget.groupId, day: day),
+      ],
       if (canEditJournal || canCancel) ...[
         const SizedBox(height: AppSpacing.s4),
         JournalLessonActions(

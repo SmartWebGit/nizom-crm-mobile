@@ -7,9 +7,12 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 
 /// The dashed card of a lesson still to come: "Upcoming lesson · marks open on the day of the
-/// lesson" (DESIGN.md, "Журнал · день"). It is not pressed: nothing can be done with it.
+/// lesson" (DESIGN.md, "Журнал · день"); for a student ([viewer]) "grades and attendance will
+/// appear after the lesson". It is not pressed: nothing can be done with it.
 class JournalFutureCard extends StatelessWidget {
-  const JournalFutureCard({super.key});
+  const JournalFutureCard({super.key, this.viewer = false});
+
+  final bool viewer;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,9 @@ class JournalFutureCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall,
                   ),
                   Text(
-                    l10n.journalFutureHint,
+                    viewer
+                        ? l10n.journalFutureHintViewer
+                        : l10n.journalFutureHint,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

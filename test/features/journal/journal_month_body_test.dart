@@ -22,9 +22,11 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_header_cell.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_label_cell.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_table.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_skeleton.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -43,6 +45,7 @@ Future<ProviderContainer> _pump(
   Role role = Role.mentor,
   bool readOnly = false,
   double textScale = 1,
+  int? selfId,
 }) async {
   tester.view
     ..devicePixelRatio = 1
@@ -54,6 +57,7 @@ Future<ProviderContainer> _pump(
       journalRepositoryProvider.overrideWithValue(repo),
       currentRoleProvider.overrideWithValue(role),
       isReadOnlyProvider.overrideWithValue(readOnly),
+      if (selfId != null) selfStudentIdProvider.overrideWithValue(selfId),
     ],
   );
   addTearDown(container.dispose);
@@ -383,7 +387,7 @@ void main() {
     tester,
   ) async {
     final repo = _repo();
-    await _pump(tester, repo, role: Role.student);
+    await _pump(tester, repo, role: Role.student, selfId: 1);
     await tester.pumpAndSettle();
 
     await tester.tap(_cell(1, 10));
@@ -403,7 +407,7 @@ void main() {
   testWidgets(
     'a cell that cannot be changed opens only when there is something to read',
     (tester) async {
-      await _pump(tester, _repo(), role: Role.student);
+      await _pump(tester, _repo(json: sampleMonthJson(canEdit: false)));
       await tester.pumpAndSettle();
 
       // Marked (present, absent): has something to show. Not marked and no comment: nothing.
@@ -411,6 +415,28 @@ void main() {
       expect(_isTappable(tester, _cell(2, 10)), isTrue);
       expect(_isTappable(tester, _cell(1, 11)), isFalse);
       expect(_isTappable(tester, _cell(2, 11)), isFalse);
+    },
+  );
+
+  testWidgets(
+    'a student opens only their own cells and sees no staff bookkeeping',
+    (tester) async {
+      await _pump(tester, _repo(), role: Role.student, selfId: 2);
+      await tester.pumpAndSettle();
+
+      // Karimova's own marked cell opens; Sharipov's, with the mentor's comment, does not.
+      expect(_isTappable(tester, _cell(2, 10)), isTrue);
+      expect(_isTappable(tester, _cell(1, 10)), isFalse);
+
+      // Her row is tinted in both parts of the table, and no "not held" dot on the dates.
+      final own = tester
+          .widgetList<JournalGridRow>(find.byType(JournalGridRow))
+          .where((row) => row.own);
+      expect(own, hasLength(2));
+      final headers = tester.widgetList<JournalGridHeaderCell>(
+        find.byType(JournalGridHeaderCell),
+      );
+      expect(headers.every((cell) => !cell.showNotHeld), isTrue);
     },
   );
 

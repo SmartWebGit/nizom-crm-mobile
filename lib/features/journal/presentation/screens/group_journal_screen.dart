@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
@@ -82,6 +83,7 @@ class GroupJournalScreen extends ConsumerWidget {
         );
     final offline = ref.watch(isOnlineProvider).value == false;
     final queued = ref.watch(journalOutboxCountProvider) > 0;
+    final viewer = isJournalViewer(ref);
 
     return LeaveGuardScope(
       // The bottom bar: leaving this way would drop the draft without a word.
@@ -124,7 +126,11 @@ class GroupJournalScreen extends ConsumerWidget {
                 AppSpacing.s5,
               ),
               children: [
-                if (offline || queued) ...[
+                // A student only reads: no queue of marks, the journal just waits for the network.
+                if (viewer && offline) ...[
+                  OfflineBanner(message: context.l10n.journalOfflineViewer),
+                  const SizedBox(height: AppSpacing.s2),
+                ] else if (!viewer && (offline || queued)) ...[
                   OfflineBanner(
                     message: offline
                         ? context.l10n.journalOffline

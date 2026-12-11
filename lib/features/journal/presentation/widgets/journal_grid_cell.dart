@@ -25,6 +25,7 @@ class JournalGridCell extends StatelessWidget {
     this.future = false,
     this.wide = false,
     this.tint,
+    this.showComment = true,
   });
 
   /// `null`: the student has no cell for this lesson.
@@ -41,6 +42,9 @@ class JournalGridCell extends StatelessWidget {
 
   /// The background of today's and of an exam's column.
   final Color? tint;
+
+  /// `false`: the comment dot is not drawn (a classmate's cell in a student's journal).
+  final bool showComment;
 
   static const double _dot = 6;
 
@@ -117,7 +121,7 @@ class JournalGridCell extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(child: body),
-          if (current.hasComment)
+          if (current.hasComment && showComment)
             Positioned(
               top: -AppSpacing.s1 / 2,
               right: -AppSpacing.s1 / 2,

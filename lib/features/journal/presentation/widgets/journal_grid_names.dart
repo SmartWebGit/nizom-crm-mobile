@@ -12,11 +12,15 @@ class JournalGridNames extends StatelessWidget {
     required this.students,
     required this.headerHeight,
     required this.rowHeight,
+    this.ownId,
   });
 
   final List<JournalGridStudent> students;
   final double headerHeight;
   final double rowHeight;
+
+  /// The person's own row (a student), tinted; `null`: none.
+  final int? ownId;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +37,7 @@ class JournalGridNames extends StatelessWidget {
         for (final student in students)
           JournalGridRow(
             height: rowHeight,
+            own: ownId != null && student.studentId == ownId,
             child: JournalGridLabelCell(
               text: student.name,
               studentId: student.studentId,

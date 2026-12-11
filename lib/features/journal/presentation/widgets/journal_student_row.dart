@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_badge.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_grade_side.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_name_status.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -19,6 +20,9 @@ import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 ///
 /// With `onAttendanceChanged` / `onGradeTap` `null` the row only shows (read-only lesson); a
 /// student without a cell shows a note instead of the keys.
+///
+/// [viewer]: the person only reads the journal (a student). The keys, which look pressable, give
+/// way to one status badge; [own] picks out the person's own row.
 class JournalStudentRow extends StatelessWidget {
   const JournalStudentRow({
     super.key,
@@ -33,6 +37,8 @@ class JournalStudentRow extends StatelessWidget {
     this.maxGrade = 10,
     this.onGradeChanged,
     this.future = false,
+    this.viewer = false,
+    this.own = false,
   });
 
   final JournalStudentEntry student;
@@ -59,15 +65,25 @@ class JournalStudentRow extends StatelessWidget {
   /// A lesson still to come: the keys are dimmed.
   final bool future;
 
+  /// The person only reads the journal: a status badge instead of the keys.
+  final bool viewer;
+
+  /// The row of the person who looks (a student's own row): the "selected" row.
+  final bool own;
+
   static const double _dimmed = 0.4;
 
   @override
   Widget build(BuildContext context) {
     final status = attendance;
+    // A mentor sees absences at a glance; a student sees their own row, not the class's absences.
+    final state = own
+        ? TileState.selected
+        : !viewer && status == AttendanceStatus.absent
+        ? TileState.problem
+        : TileState.normal;
     return AppTile.custom(
-      state: status == AttendanceStatus.absent
-          ? TileState.problem
-          : TileState.normal,
+      state: state,
       child: Row(
         children: [
           Expanded(
@@ -83,6 +99,8 @@ class JournalStudentRow extends StatelessWidget {
                   bonus: bonus,
                   hasComment: hasComment,
                   mode: mode,
+                  showStatus: !viewer || mode == JournalRowMode.grades,
+                  markAbsence: !viewer,
                 ),
               ),
             ),
@@ -99,6 +117,8 @@ class JournalStudentRow extends StatelessWidget {
               onGradeTap: onGradeTap,
               future: future,
             )
+          else if (student.hasEntry && viewer)
+            JournalStatusBadge(status: status)
           else if (student.hasEntry)
             Opacity(
               opacity: future ? _dimmed : 1,
