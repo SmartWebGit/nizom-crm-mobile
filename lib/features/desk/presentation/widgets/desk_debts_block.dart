@@ -40,7 +40,7 @@ class DeskDebtsBlock extends StatelessWidget {
         if (page.totalRecords > page.data.length) ...[
           const SizedBox(height: AppSpacing.s2),
           AppButton(
-            label: l10n.deskAllDebtors(page.totalRecords),
+            label: l10n.deskAllDebtors(summary.uniqueDebtors),
             variant: AppButtonVariant.outline,
             size: AppButtonSize.medium,
             onPressed: () => context.push(AppRoutes.debtors),

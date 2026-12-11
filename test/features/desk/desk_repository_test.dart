@@ -76,7 +76,6 @@ void main() {
       expect(day.absent.first.phoneNumber, '+992900000124');
       expect(day.summary.totalArrived, 15);
       // 20 students, 15 came, 3 absent: 2 not marked yet.
-      expect(day.unmarked, 2);
     },
   );
 

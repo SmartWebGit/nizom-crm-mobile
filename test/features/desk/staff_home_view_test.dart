@@ -143,7 +143,7 @@ void main() {
 
     expect(find.text('Должники месяца'), findsOneWidget);
     expect(find.text('Фотима Каримова'), findsOneWidget);
-    expect(find.text('Все должники · 23'), findsOneWidget);
+    expect(find.text('Все должники · 21'), findsOneWidget);
 
     expect(find.text('Скоро платить'), findsOneWidget);
     expect(find.text('Рустам Назаров'), findsOneWidget);

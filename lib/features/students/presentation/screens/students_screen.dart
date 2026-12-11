@@ -16,8 +16,8 @@ final _skeletonStudent = StudentListItem.fromJson(const {
   ],
 });
 
-/// "Students", a tab of the staff's bottom bar: every student of the branch with a search by name
-/// or phone; a row opens the student's card. `GET /api/Student/filter` keeps to the role, so the
+/// "Students", a tab of the staff's bottom bar: every student of the branch with a search by name;
+/// a row opens the student's card. `GET /api/Student/filter` keeps to the role, so the
 /// list is the same one a mentor's "My students" reads, only the whole branch.
 class StudentsScreen extends ConsumerWidget {
   const StudentsScreen({super.key});

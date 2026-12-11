@@ -46,15 +46,18 @@ class StaffHomeView extends ConsumerWidget {
   bool get _frontDesk => user.role == Role.admin;
 
   Future<void> _refresh(WidgetRef ref) async {
-    ref
-      ..invalidate(deskAttendanceProvider)
-      ..invalidate(deskLessonsProvider)
-      ..invalidate(deskUnmarkedProvider)
-      ..invalidate(deskDebtsProvider)
-      ..invalidate(deskUpcomingProvider)
-      ..invalidate(unreadNotificationsCountProvider);
+    ref.invalidate(unreadNotificationsCountProvider);
     try {
-      final _ = await ref.refresh(deskCashProvider.future);
+      await Future.wait<Object?>([
+        ref.refresh(deskCashProvider.future),
+        ref.refresh(deskUnmarkedProvider.future),
+        ref.refresh(deskDebtsProvider.future),
+        if (_frontDesk) ...[
+          ref.refresh(deskAttendanceProvider.future),
+          ref.refresh(deskUpcomingProvider.future),
+        ] else
+          ref.refresh(deskLessonsProvider.future),
+      ]);
     } on Object {
       // Each block shows its own error with "Retry"; the pull gesture just ends.
     }

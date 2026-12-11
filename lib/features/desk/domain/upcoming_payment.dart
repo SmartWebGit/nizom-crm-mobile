@@ -26,6 +26,7 @@ abstract class UpcomingPayment with _$UpcomingPayment {
   factory UpcomingPayment.fromJson(Map<String, dynamic> json) =>
       _$UpcomingPaymentFromJson(json);
 
-  /// The wallet holds enough: the month is taken on the due date by itself, no need to ring.
-  bool get coveredByWallet => walletBalance >= amount;
+  /// The wallet holds enough for this one payment, so it is taken on the due date by itself.
+  /// Only a hint: a student with several groups may owe more than one row, so the phone stays.
+  bool get coveredByWallet => amount > 0 && walletBalance >= amount;
 }

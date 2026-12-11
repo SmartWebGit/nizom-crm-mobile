@@ -8,8 +8,8 @@ import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_person_row.dart';
 
 /// One payment coming up: the student, the group and the due date, the sum and the phone. When the
-/// wallet already holds the sum, the caption says it is taken by itself and there is no phone:
-/// nobody needs a call.
+/// wallet already holds the sum, the caption says so; the phone stays, since one student may have
+/// several payments due from the same wallet.
 class UpcomingPersonRow extends StatelessWidget {
   const UpcomingPersonRow({super.key, required this.payment});
 
@@ -30,7 +30,7 @@ class UpcomingPersonRow extends StatelessWidget {
         if (covered) l10n.deskCoveredByWallet,
       ].join(' · '),
       amount: formatTjs(payment.amount),
-      phone: covered ? null : payment.phoneNumber ?? payment.guardianPhone,
+      phone: payment.phoneNumber ?? payment.guardianPhone,
       onTap: payment.studentId > 0
           ? () => context.push(AppRoutes.studentCard(payment.studentId))
           : null,

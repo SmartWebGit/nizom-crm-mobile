@@ -48,11 +48,6 @@ class DayAttendance {
   final DayAttendanceSummary summary;
   final List<AbsentStudent> absent;
 
-  /// Students of the started lessons nobody marked yet.
-  int get unmarked =>
-      (summary.totalStudents - summary.totalArrived - summary.totalAbsent)
-          .clamp(0, summary.totalStudents);
-
   /// Reads `data` of the answer: the groups' absent lists flattened, each row with its group.
   factory DayAttendance.fromJson(Map<String, dynamic> json) {
     final absent = <AbsentStudent>[
