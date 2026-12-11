@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
@@ -13,8 +14,9 @@ class FilterOption<T> {
   final String label;
 }
 
-/// A filter shown as a pill ("Status ▾"). Tapping opens a bottom sheet with the options and an
-/// "All" row that clears the filter. Highlighted while a value is chosen.
+/// A filter shown as a key with an edge ("Course ▾"), like a row of the app. Tapping opens a sheet
+/// with the options and an "All" row that clears the filter; picking the chosen option again
+/// clears it too. While a value is chosen the key is highlighted and shows that value's name.
 class FilterOptionChip<T> extends StatelessWidget {
   const FilterOptionChip({
     super.key,
@@ -45,7 +47,9 @@ class FilterOptionChip<T> extends StatelessWidget {
       builder: (sheetContext) =>
           FilterOptionSheet<T>(title: title, value: value, options: options),
     );
-    if (result != null) onChanged(result.value);
+    if (result == null) return;
+    final picked = result.value;
+    onChanged(picked != null && picked == value ? null : picked);
   }
 
   @override
@@ -54,53 +58,34 @@ class FilterOptionChip<T> extends StatelessWidget {
     final colors = context.appColors;
     final selected = _selectedLabel;
     final active = selected != null;
-    return Semantics(
-      button: true,
+    final tile = colors.tile(active ? TileState.selected : TileState.normal);
+    final foreground = active ? colors.primaryText : scheme.onSurfaceVariant;
+    return EdgePressable(
+      onTap: () => _open(context),
+      face: tile.fill,
+      edge: tile.edge,
+      border: tile.border,
       selected: active,
-      label: title,
-      child: Material(
-        // White on the grey screen (like a field), so the pill does not melt into it.
-        color: active ? colors.primarySoft : colors.card,
-        shape: StadiumBorder(
-          side: BorderSide(
-            color: active
-                ? scheme.primary.withValues(alpha: 0.4)
-                : colors.inputBorder,
-            width: AppSizes.border,
-          ),
-        ),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: () => _open(context),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      selected ?? title,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: active
-                            ? colors.primaryText
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.s1),
-                  Icon(
-                    LucideIcons.chevronDown,
-                    size: 18,
-                    color: active
-                        ? colors.primaryText
-                        : scheme.onSurfaceVariant,
-                  ),
-                ],
+      semanticLabel: selected == null ? title : '$title: $selected',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.statusKey),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  selected ?? title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: foreground),
+                ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.s1),
+              Icon(LucideIcons.chevronDown, size: 18, color: foreground),
+            ],
           ),
         ),
       ),
