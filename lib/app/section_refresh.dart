@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/my_group_ids_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/my_groups_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
@@ -27,9 +28,11 @@ void refreshSection(WidgetRef ref, String path) {
     case AppRoutes.studentSchedule:
       ref.invalidate(studentUpcomingLessonsProvider);
     case AppRoutes.groups:
+      // A student's list is one short request: it reloads (a new group appears).
       ref
         ..invalidate(journalGridProvider)
-        ..invalidate(groupCardStatsProvider);
+        ..invalidate(groupCardStatsProvider)
+        ..invalidate(myGroupsProvider);
     case AppRoutes.clusterGroups:
       ref
         ..invalidate(clusterGroupDetailProvider)

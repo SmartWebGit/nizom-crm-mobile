@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
-import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
@@ -36,9 +35,10 @@ class GroupCourseCard extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
-    final showsJournal =
-        !seesGroupAsMember(ref.watch(currentRoleProvider)) ||
-        group.status == GroupStatus.active;
+    final showsJournal = seesGroupJournal(
+      ref.watch(currentRoleProvider),
+      group,
+    );
     final lessons = showsJournal
         ? ref
               .watch(

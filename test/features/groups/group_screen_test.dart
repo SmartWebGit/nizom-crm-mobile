@@ -191,6 +191,8 @@ void main() {
   ) async {
     // The server shows a student the journal only of a group they study in now.
     for (final status in [GroupStatus.completed, GroupStatus.inactive, null]) {
+      // A fresh scope each time: the overrides of a living one do not change.
+      await tester.pumpWidget(const SizedBox());
       await _pump(
         tester,
         Role.student,
@@ -198,6 +200,40 @@ void main() {
         extra: [selfStudentIdProvider.overrideWithValue(1)],
       );
       expect(find.text(_l10n.journalTitle), findsNothing, reason: '$status');
+      // "My lessons" and the rating read the journal too: a calm card says why there is nothing.
+      expect(find.text(_l10n.groupMyLessons), findsNothing, reason: '$status');
+      expect(find.text(_l10n.groupTabRating), findsNothing, reason: '$status');
+      expect(
+        find.text(
+          status == GroupStatus.completed
+              ? _l10n.groupFinishedTitle
+              : _l10n.groupNotStartedTitle,
+        ),
+        findsOneWidget,
+        reason: '$status',
+      );
     }
+  });
+
+  testWidgets('a group not started yet says so to a student, not "inactive"', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Role.student,
+      group: _group.copyWith(status: GroupStatus.inactive),
+      extra: [selfStudentIdProvider.overrideWithValue(1)],
+    );
+    expect(find.text(_l10n.groupBadgeNotStarted), findsOneWidget);
+    expect(find.text(_l10n.groupBadgeInactive), findsNothing);
+  });
+
+  testWidgets('staff still see "inactive"', (tester) async {
+    await _pump(
+      tester,
+      Role.admin,
+      group: _group.copyWith(status: GroupStatus.inactive),
+    );
+    expect(find.text(_l10n.groupBadgeInactive), findsOneWidget);
   });
 }

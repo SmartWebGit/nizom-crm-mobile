@@ -24,10 +24,17 @@ import '../journal/support/fake_journal_repository.dart';
 
 final _l10n = AppLocalizationsRu();
 
-Group _group(int id, String name, {String days = '1,3'}) => Group.fromJson({
+Group _group(
+  int id,
+  String name, {
+  String days = '1,3',
+  int status = 0,
+  bool cluster = false,
+}) => Group.fromJson({
   'id': id,
   'name': name,
-  'status': 0,
+  'status': status,
+  'isCluster': cluster,
   'currentStudentsCount': 10,
   'currentWeek': 2,
   'totalWeeks': 8,
@@ -37,9 +44,19 @@ Group _group(int id, String name, {String days = '1,3'}) => Group.fromJson({
 });
 
 class _Groups extends GroupsRepository {
-  _Groups() : super(Dio());
+  _Groups({this.mine = const []}) : super(Dio());
 
   final List<GroupStatus?> asked = [];
+
+  /// What `GET /api/Group/my` answers.
+  final List<Group> mine;
+  int mineLoads = 0;
+
+  @override
+  Future<List<Group>> getMy() async {
+    mineLoads++;
+    return mine;
+  }
 
   @override
   Future<PaginatedResponse<Group>> getPage({
@@ -64,13 +81,17 @@ class _Groups extends GroupsRepository {
   }
 }
 
-Future<_Groups> _pump(WidgetTester tester, Role role) async {
+Future<_Groups> _pump(
+  WidgetTester tester,
+  Role role, {
+  List<Group> mine = const [],
+}) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = const Size(360, 900);
   addTearDown(tester.view.reset);
 
-  final groups = _Groups();
+  final groups = _Groups(mine: mine);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -150,6 +171,47 @@ void main() {
     expect(find.byType(FilterOptionChip<int>), findsOneWidget);
     expect(find.text(_l10n.groupsAttendanceChip(50)), findsNothing);
     expect(find.text(_l10n.groupsSortNextShort), findsNothing);
+  });
+
+  testWidgets(
+    'a student: one list of their groups with cluster subjects, no tabs',
+    (tester) async {
+      final repo = await _pump(
+        tester,
+        Role.student,
+        mine: [
+          _group(1, 'Завершённая', status: 2),
+          _group(2, 'Математика', cluster: true),
+          _group(3, 'Скоро', status: 1),
+          _group(4, 'Английский'),
+        ],
+      );
+
+      expect(find.text(_l10n.groupsMineTitle), findsOneWidget);
+      // `/Group/paginated` has no cluster subjects: the student's list is `/Group/my`.
+      expect(repo.asked, isEmpty);
+      expect(repo.mineLoads, 1);
+      expect(find.text(_l10n.groupsTabActive), findsNothing);
+      expect(find.text(_l10n.groupsTabInactive), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+
+      // Going ones by name, then the one not started yet, the finished one last.
+      final names = tester
+          .widgetList<GroupCard>(find.byType(GroupCard))
+          .map((card) => card.group.name);
+      expect(names, ['Английский', 'Математика', 'Скоро', 'Завершённая']);
+      expect(find.text(_l10n.groupClusterSubgroup), findsWidgets);
+      expect(find.text(_l10n.groupBadgeNotStarted), findsOneWidget);
+    },
+  );
+
+  testWidgets('a student in no group is told so, not "nothing found"', (
+    tester,
+  ) async {
+    await _pump(tester, Role.student);
+
+    expect(find.text(_l10n.studentGroupsEmpty), findsOneWidget);
+    expect(find.text(_l10n.groupsEmpty), findsNothing);
   });
 
   test('the next lesson: going on now, then another day', () {
