@@ -24,29 +24,37 @@ class MentorsRepository {
     });
   }
 
-  /// `GET /Mentor/paginated?pageSize=200` -> the teachers who still work here, by name. `simple`
-  /// has no `activeStatus`, so the paged list is read in one page of the largest size and the
-  /// dismissed are dropped. Roles: SuperAdmin, Admin, Manager; [centerId] for SuperAdmin.
+  /// `GET /Mentor/paginated` -> the teachers who still work here, by name. `simple` has no
+  /// `activeStatus`, so the paged list is read page by page at the largest size (one page for any
+  /// real branch) and the dismissed are dropped. Roles: SuperAdmin, Admin, Manager; [centerId] for
+  /// SuperAdmin.
   Future<List<MentorOption>> getActive({int? centerId}) {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>(
-        '/Mentor/paginated',
-        queryParameters: {
-          'pageNumber': 1,
-          'pageSize': maxPageSize,
-          'centerId': ?centerId,
-        },
-      );
-      final mentors = response
-          .page(MentorOption.fromJson)
-          .data
-          .where((mentor) => mentor.isActive)
-          .toList();
+      final mentors = <MentorOption>[];
+      var pageNumber = 1;
+      var totalPages = 1;
+      do {
+        final response = await _dio.get<JsonObject>(
+          '/Mentor/paginated',
+          queryParameters: {
+            'pageNumber': pageNumber,
+            'pageSize': maxPageSize,
+            'centerId': ?centerId,
+          },
+        );
+        final page = response.page(MentorOption.fromJson);
+        mentors.addAll(page.data.where((mentor) => mentor.isActive));
+        totalPages = page.totalPages;
+        pageNumber++;
+      } while (pageNumber <= totalPages && pageNumber <= _maxPages);
       return mentors..sort(
         (a, b) => a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()),
       );
     });
   }
+
+  /// A stop for a server that keeps saying there are more pages.
+  static const _maxPages = 20;
 
   /// The most rows `paginated` gives in one page.
   static const maxPageSize = 200;

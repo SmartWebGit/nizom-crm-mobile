@@ -48,4 +48,24 @@ void main() {
       });
     },
   );
+
+  test('a second page is read too', () async {
+    final adapter = FakeHttpAdapter((request) async {
+      final page = request.queryParameters['pageNumber'];
+      return jsonBody({
+        'pageNumber': page,
+        'pageSize': 200,
+        'totalPages': 2,
+        'totalRecords': 2,
+        'data': [
+          {'id': page, 'fullName': 'M$page', 'activeStatus': 0},
+        ],
+      });
+    });
+
+    final mentors = await MentorsRepository(fakeDio(adapter)).getActive();
+
+    expect(mentors.map((m) => m.id), [1, 2]);
+    expect(adapter.requests, hasLength(2));
+  });
 }
