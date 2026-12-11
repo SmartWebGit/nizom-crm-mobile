@@ -59,17 +59,19 @@ class JournalGridCell extends StatelessWidget {
         ? JournalGridMetrics.examWidth
         : JournalGridMetrics.cellWidth;
     final current = cell;
+    // A lesson to come in a student's journal: nothing to draw and nothing to open.
+    final blank =
+        current == null ||
+        (future && !lockFuture && current.attendance == null);
     final box = SizedBox(
       width: width,
       height: double.infinity,
-      child:
-          current == null ||
-              (future && !lockFuture && current.attendance == null)
+      child: current == null || blank
           ? null
           : Center(child: _plate(context, current)),
     );
     final tinted = tint == null ? box : ColoredBox(color: tint!, child: box);
-    if (current == null) return tinted;
+    if (blank) return tinted;
 
     return Semantics(
       button: onTap != null,

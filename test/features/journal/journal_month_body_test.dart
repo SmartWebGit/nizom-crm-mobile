@@ -473,6 +473,13 @@ void main() {
     'a lesson to come: a lock for the mentor, an empty cell for a student',
     (tester) async {
       final json = sampleMonthJson(secondLessonDate: '2999-01-12');
+      // A note on Sharipov's own future cell must not make the empty place a button.
+      final sharipov = (json['progresses'] as List).first as Map;
+      final entries = sharipov['studentEntries'] as List;
+      entries[1] = <String, Object?>{
+        ...entries[1] as Map,
+        'comment': 'Подготовиться',
+      };
       Finder lock() => find.descendant(
         of: _cell(1, 11),
         matching: find.byIcon(LucideIcons.lock),
@@ -487,6 +494,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(lock(), findsNothing);
       expect(_cell(1, 11), findsOneWidget);
+      expect(
+        find.descendant(of: _cell(1, 11), matching: find.byType(InkWell)),
+        findsNothing,
+      );
     },
   );
 

@@ -92,6 +92,11 @@ void main() {
       );
       expect(formatShortNamesDistinct(['Шарипов Рустам']), ['Шарипов Р.']);
       expect(formatShortNamesDistinct(const []), isEmpty);
+      // Namesakes stay namesakes; no name stays blank.
+      expect(
+        formatShortNamesDistinct(['Али Валиев', 'Али Валиев', null, null]),
+        ['Али Валиев', 'Али Валиев', '', ''],
+      );
     },
   );
 }

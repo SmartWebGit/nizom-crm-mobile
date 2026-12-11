@@ -10,8 +10,8 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Left part of a student row: the short name (the full one when two share it) with a comment mark, the status under it in the
-/// status color, and the grade (with the bonus) as a small badge.
+/// Left part of a student row: the short name (the full one when two share it) with a comment
+/// mark, the status under it in the status color, and the grade (with the bonus) as a small badge.
 class JournalStudentNameStatus extends StatelessWidget {
   const JournalStudentNameStatus({
     super.key,
