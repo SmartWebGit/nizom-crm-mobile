@@ -16,6 +16,8 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/schedule': {Role.student},
   // The mentor's students (GET /api/Student/filter); only a mentor has a link to it.
   '/groups/students': {Role.mentor},
+  // Every operation of a student's wallet for the staff, from the student's card.
+  '/students/:id/wallet': {Role.superAdmin, Role.admin, Role.manager},
   // The month's debtors (GET /api/Dashboard/debts), from the staff home.
   '/debtors': {Role.superAdmin, Role.admin, Role.manager},
   // Payments due this week (GET /api/Dashboard/upcoming-payments), from the front desk's home.

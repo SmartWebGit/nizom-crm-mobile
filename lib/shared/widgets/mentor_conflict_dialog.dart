@@ -11,22 +11,42 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 /// and both lessons are paid. Returns `true` when the user chooses to save anyway.
 ///
 /// [conflicts] are the clashing lessons from the answer (`data.mentorConflicts`). When the list is
-/// empty the dialog shows the explanation only.
+/// empty the dialog shows the explanation and [details], the server's own list of the clashes
+/// (the group routes send it only as text). [classroom]: the classroom is taken, not the teacher.
 Future<bool> showMentorConflictDialog(
   BuildContext context, {
   required List<MentorConflict> conflicts,
+  bool classroom = false,
+  String? details,
 }) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
       final l10n = dialogContext.l10n;
       return AlertDialog(
-        title: Text(l10n.mentorConflictTitle),
+        // The server's list of clashes can be long.
+        scrollable: true,
+        title: Text(
+          classroom ? l10n.classroomConflictTitle : l10n.mentorConflictTitle,
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.mentorConflictDescription),
+            Text(
+              classroom
+                  ? l10n.classroomConflictDescription
+                  : l10n.mentorConflictDescription,
+            ),
+            if (details != null && details.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.s3),
+              Text(
+                details.trim(),
+                style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             for (final conflict in conflicts) ...[
               const SizedBox(height: AppSpacing.s3),
               _ConflictLine(conflict: conflict),

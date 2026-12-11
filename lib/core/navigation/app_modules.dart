@@ -38,8 +38,14 @@ abstract final class AppRoutes {
   /// One student's card for the branch's staff (from "Students" and the staff home).
   static String studentCard(int id) => '$students/$id';
 
+  /// Every operation of a student's wallet, for the staff ("All operations" on the card).
+  static String studentWalletHistory(int id) => '$students/$id/wallet';
+
   /// Every debtor of the month (from the staff home).
   static const debtors = '/debtors';
+
+  /// Applications to study, new ones first (from the front desk's home).
+  static const candidates = '/candidates';
 
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';

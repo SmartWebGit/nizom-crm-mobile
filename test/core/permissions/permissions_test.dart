@@ -91,6 +91,10 @@ void main() {
       expect(canAccessPath(Role.student, '/profile/wallet'), isTrue);
       expect(canAccessPath(Role.mentor, '/profile/wallet'), isFalse);
       expect(canAccessPath(Role.superAdmin, '/profile/wallet'), isFalse);
+      expect(canAccessPath(Role.admin, '/students/5/wallet'), isTrue);
+      expect(canAccessPath(Role.manager, '/students/5/wallet'), isTrue);
+      expect(canAccessPath(Role.mentor, '/students/5/wallet'), isFalse);
+      expect(canAccessPath(Role.student, '/students/5/wallet'), isFalse);
       // the mentor's students win over `/groups/:id`
       expect(canAccessPath(Role.mentor, '/groups/students'), isTrue);
       expect(canAccessPath(Role.student, '/groups/students'), isFalse);

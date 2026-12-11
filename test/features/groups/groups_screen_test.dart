@@ -136,6 +136,7 @@ void main() {
     expect(find.text(_l10n.groupsJournalMissing), findsNWidgets(2));
     expect(find.byType(FilterOptionChip<int>), findsNothing);
     expect(repo.asked, [GroupStatus.active]);
+    expect(find.byTooltip(_l10n.groupCreateTitle), findsNothing);
 
     await tester.ensureVisible(find.text(_l10n.groupsTabDone));
     await tester.pumpAndSettle();
@@ -171,6 +172,7 @@ void main() {
     expect(find.byType(FilterOptionChip<int>), findsOneWidget);
     expect(find.text(_l10n.groupsAttendanceChip(50)), findsNothing);
     expect(find.text(_l10n.groupsSortNextShort), findsNothing);
+    expect(find.byTooltip(_l10n.groupCreateTitle), findsOneWidget);
   });
 
   testWidgets(

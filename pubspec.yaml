@@ -45,6 +45,7 @@ dependencies:
   package_info_plus: ^9.0.1
   # Interface sounds (lib/core/theme/app_sounds.dart, assets/sounds/, DESIGN.md "Движение, вибро и звук").
   audioplayers: ^6.8.1
+  url_launcher: ^6.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

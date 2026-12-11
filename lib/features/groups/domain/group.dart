@@ -57,6 +57,9 @@ abstract class Group with _$Group {
 
     /// `null` for a cluster subgroup (it hangs off a cluster, not a course).
     @JsonKey(readValue: _readCourseName) String? courseName,
+
+    /// `course.id`; `null` for a cluster subgroup. The edit form starts from it.
+    @JsonKey(readValue: _readCourseId, fromJson: looseInt) int? courseId,
     String? clusterGroupName,
 
     /// The cluster group (cohort) of a subgroup; `null` for a course group.
@@ -94,3 +97,7 @@ Set<Weekday> _parseLessonDays(Object? value) =>
 /// `course.courseName`: the API nests it.
 Object? _readCourseName(Map<dynamic, dynamic> json, String key) =>
     jsonObject(json['course'])?['courseName'];
+
+/// `course.id`: the API nests it.
+Object? _readCourseId(Map<dynamic, dynamic> json, String key) =>
+    jsonObject(json['course'])?['id'];

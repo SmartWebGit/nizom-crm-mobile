@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
+import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidates_providers.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/cash_day.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_attendance.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
@@ -100,6 +102,18 @@ List<Override> _overrides({UnmarkedLessons unmarked = UnmarkedLessons.none}) =>
           ], 23),
         ),
       ),
+      deskNewCandidatesProvider.overrideWith(
+        (ref) async => _page([
+          Candidate.fromJson(const {
+            'id': 77,
+            'fullName': 'Фарход Ализода',
+            'phoneNumber': '+992900002222',
+            'age': 14,
+            'courseName': 'Английский',
+            'status': 1,
+          }),
+        ], 5),
+      ),
       deskUpcomingProvider.overrideWith(
         (ref) async => (
           totalAmount: 400,
@@ -148,6 +162,10 @@ void main() {
     expect(find.text('Скоро платить'), findsOneWidget);
     expect(find.text('Рустам Назаров'), findsOneWidget);
 
+    expect(find.text('Новые заявки'), findsOneWidget);
+    expect(find.text('Фарход Ализода'), findsOneWidget);
+    expect(find.text('Все заявки · 5'), findsOneWidget);
+
     // Lessons of the day are the manager's block; no unmarked lessons, no block.
     expect(find.text('Уроки сегодня'), findsNothing);
     expect(find.text('Не отмечены проведёнными'), findsNothing);
@@ -190,6 +208,7 @@ void main() {
       expect(find.text('Должники месяца'), findsOneWidget);
       expect(find.text('Скоро платить'), findsNothing);
       expect(find.text('Посещаемость сегодня'), findsNothing);
+      expect(find.text('Новые заявки'), findsNothing);
     },
   );
 }
