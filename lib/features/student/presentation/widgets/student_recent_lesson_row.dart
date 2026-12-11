@@ -24,7 +24,8 @@ class StudentRecentLessonRow extends StatelessWidget {
   final StudentRecentLesson lesson;
 
   /// On the group's own screen the group's name only repeats: the day is the title instead, and
-  /// the line under it holds just the topic.
+  /// the line under it holds just the topic. The homework is labelled there ("Д/З: …"): no
+  /// section title says what it is, as "Homework" does on the home.
   final bool inGroup;
 
   /// Dushanbe wall clock.
@@ -73,7 +74,11 @@ class StudentRecentLessonRow extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.s1h),
           Text(
-            homework ?? l10n.studentHomeworkNone,
+            homework == null
+                ? l10n.studentHomeworkNone
+                : inGroup
+                ? l10n.journalHomeworkLine(homework)
+                : homework,
             maxLines: 6,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(
