@@ -1,13 +1,20 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
-/// The sheet of [AppSelect]: a title, the options with the current one checked, and the "clear"
-/// row when [clearLabel] is set. Closes with a [SheetChoice].
-class AppSelectSheet<T> extends StatelessWidget {
+/// The sheet of every picker ([AppSelect], `FilterOptionChip`): the same rows with an edge as the
+/// language and theme sheets of the profile, the picked one "selected" with a check. The
+/// [clearLabel] row ("All", "No classroom") comes first. A long list ([searchFrom] options or
+/// more: courses, mentors) gets a search box on top. Closes with a [SheetChoice].
+class AppSelectSheet<T> extends StatefulWidget {
   const AppSelectSheet({
     super.key,
     required this.title,
@@ -16,63 +23,87 @@ class AppSelectSheet<T> extends StatelessWidget {
     required this.clearLabel,
   });
 
+  /// From this many options on, the sheet can be searched.
+  static const searchFrom = 8;
+
   final String title;
   final List<AppSelectOption<T>> options;
   final T? value;
   final String? clearLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final hasClear = clearLabel != null;
-    final itemCount = options.length + (hasClear ? 1 : 0);
+  State<AppSelectSheet<T>> createState() => _AppSelectSheetState<T>();
+}
 
-    return SafeArea(
+class _AppSelectSheetState<T> extends State<AppSelectSheet<T>> {
+  String _query = '';
+
+  void _pick(T? value) {
+    AppSounds.select();
+    // A choice, not a dismissal: the sheet's closing sound stays silent.
+    Navigator.of(context).pop(SheetChoice<T>(value));
+  }
+
+  Widget _row(String label, T? value) {
+    final selected = value == widget.value;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
+      child: AppTile(
+        title: label,
+        titleMaxLines: 2,
+        state: selected ? TileState.selected : TileState.normal,
+        showChevron: false,
+        trailing: selected
+            ? Icon(
+                LucideIcons.check,
+                size: 22,
+                color: context.appColors.primaryText,
+              )
+            : null,
+        onTap: () => _pick(value),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final searchable = widget.options.length >= AppSelectSheet.searchFrom;
+    final query = _query.trim().toLowerCase();
+    final shown = query.isEmpty
+        ? widget.options
+        : [
+            for (final option in widget.options)
+              if (option.label.toLowerCase().contains(query)) option,
+          ];
+    final clearLabel = widget.clearLabel;
+
+    return AppSheetFrame(
+      title: widget.title,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              0,
-              AppSpacing.screenH,
-              AppSpacing.s2,
+          if (searchable) ...[
+            SearchField(
+              hint: l10n.optionsSearchHint,
+              debounce: Duration.zero,
+              onChanged: (text) => setState(() => _query = text),
             ),
-            child: Text(title, style: theme.textTheme.titleMedium),
-          ),
-          Flexible(
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: itemCount,
-              itemBuilder: (context, index) {
-                if (hasClear && index == 0) {
-                  return ListTile(
-                    title: Text(clearLabel!),
-                    selected: value == null,
-                    trailing: value == null
-                        ? const Icon(LucideIcons.check)
-                        : null,
-                    onTap: () {
-                      AppSounds.select();
-                      Navigator.of(context).pop(SheetChoice<T>(null));
-                    },
-                  );
-                }
-                final option = options[hasClear ? index - 1 : index];
-                final isSelected = option.value == value;
-                return ListTile(
-                  title: Text(option.label),
-                  selected: isSelected,
-                  trailing: isSelected ? const Icon(LucideIcons.check) : null,
-                  onTap: () {
-                    AppSounds.select();
-                    Navigator.of(context).pop(SheetChoice<T>(option.value));
-                  },
-                );
-              },
+            const SizedBox(height: AppSpacing.s3),
+          ],
+          if (clearLabel != null && query.isEmpty) _row(clearLabel, null),
+          for (final option in shown) _row(option.label, option.value),
+          if (shown.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
+              child: Text(
+                l10n.optionsNothingFound,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );

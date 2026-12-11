@@ -787,5 +787,7 @@
 	"groupCreateError": "Couldn't create the group",
 	"groupEditError": "Couldn't save the group",
 	"groupCreated": "Group created. It is on the Inactive tab",
-	"groupSaved": "Group saved"
+	"groupSaved": "Group saved",
+	"optionsSearchHint": "Search",
+	"optionsNothingFound": "Nothing found"
 }

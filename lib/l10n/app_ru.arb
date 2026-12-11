@@ -1446,5 +1446,9 @@
 	"groupCreated": "Группа создана. Она во вкладке «Неактивные»",
 	"@groupCreated": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
 	"groupSaved": "Группа сохранена",
-	"@groupSaved": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."}
+	"@groupSaved": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
+	"optionsSearchHint": "Поиск",
+	"@optionsSearchHint": {"description": "The picker sheet of every select and filter (2026-12-11)."},
+	"optionsNothingFound": "Ничего не найдено",
+	"@optionsNothingFound": {"description": "The picker sheet of every select and filter (2026-12-11)."}
 }
