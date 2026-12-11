@@ -212,6 +212,8 @@
 	"filterAll": "Все",
 	"filterStatus": "Статус",
 	"filterCourse": "Курс",
+	"filterMentor": "Ментор",
+	"@filterMentor": {"description": "Groups list filter for staff: by mentor (2026-12-11)."},
 	"groupsEmpty": "Группы не найдены",
 	"studentGroupsEmpty": "Вы пока не записаны ни в одну группу",
 	"@studentGroupsEmpty": {"description": "Student role audit (2026-12-11)."},
