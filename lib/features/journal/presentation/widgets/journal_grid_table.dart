@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_g
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_names.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_swipe_hint.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
@@ -134,8 +135,9 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     JournalLesson lesson,
     JournalCell? cell, {
     required bool editable,
+    required bool private,
   }) {
-    if (cell == null || cell.entryId == 0) return null;
+    if (cell == null || cell.entryId == 0 || private) return null;
     if (!editable && cell.attendance == null && !cell.hasComment) return null;
     return () => _openCell(student, lesson, cell, editable: editable);
   }
@@ -196,6 +198,11 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     final headerHeight = JournalGridMetrics.headerHeight * scale;
     final rowHeight = JournalGridMetrics.rowHeight * scale;
 
+    // A student sees the class's marks, but opens only their own cells: the mentor's comment about
+    // a classmate is not theirs.
+    final viewer = isJournalViewer(ref);
+    final ownId = viewer ? ref.watch(selfStudentIdProvider) : null;
+
     // The role and the subscription are the same for every lesson, the lesson itself decides the rest.
     final editable = {
       for (final lesson in grid.lessons)
@@ -235,6 +242,7 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
                   students: grid.students,
                   headerHeight: headerHeight,
                   rowHeight: rowHeight,
+                  ownId: ownId,
                 ),
               ),
               Expanded(
@@ -254,8 +262,11 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
                       lesson,
                       cell,
                       editable: editable[lesson.id] ?? false,
+                      private: viewer && student.studentId != ownId,
                     ),
                     onOpenLesson: nav.openLesson,
+                    viewer: viewer,
+                    ownId: ownId,
                   ),
                 ),
               ),

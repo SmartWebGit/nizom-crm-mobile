@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -48,7 +50,10 @@ class PushPermissionSheet extends ConsumerWidget {
         ],
       ),
       child: Text(
-        l10n.pushPermissionText,
+        // A student hears about their lessons, grades and payments, not substitutions and payroll.
+        ref.watch(currentRoleProvider) == Role.student
+            ? l10n.pushPermissionTextStudent
+            : l10n.pushPermissionText,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),

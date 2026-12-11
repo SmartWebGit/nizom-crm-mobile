@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -20,6 +22,7 @@ class GroupCard extends StatelessWidget {
     required this.group,
     required this.onTap,
     this.showMentor = true,
+    this.member = false,
     this.stats,
     this.now,
   });
@@ -29,6 +32,9 @@ class GroupCard extends StatelessWidget {
 
   /// The mentor line is for staff; a mentor's own list does not repeat his name.
   final bool showMentor;
+
+  /// Seen by a student of the group: a group not started yet says so with a badge.
+  final bool member;
 
   /// `null`: not asked (not a mentor) or not loaded yet.
   final GroupCardStats? stats;
@@ -120,6 +126,11 @@ class GroupCard extends StatelessWidget {
                 StatusBadge(
                   label: l10n.groupsJournalMissing,
                   tone: AppTone.error,
+                ),
+              if (member && group.status == GroupStatus.inactive)
+                StatusBadge(
+                  label: GroupStatus.inactive.memberLabel(l10n),
+                  tone: GroupStatus.inactive.memberTone,
                 ),
               if (group.isCluster)
                 StatusBadge(

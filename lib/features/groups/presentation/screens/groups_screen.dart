@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_card_stats_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_filter_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_list_provider.dart';
@@ -16,11 +17,10 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_s
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_card.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_header.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_groups_list.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
-/// "My groups" (DESIGN.md): title and order, search, the folder tabs "Active / Completed /
-/// Inactive" and the cards in the white panel under them. The list loads page by page.
 /// A made-up card for the first-load skeleton: only the shape of its texts is drawn.
 final _skeletonGroup = Group.fromJson({
   'name': 'English Intermediate B1',
@@ -33,11 +33,25 @@ final _skeletonGroup = Group.fromJson({
   'status': 0,
 });
 
+/// "My groups" (DESIGN.md): title and order, search, the folder tabs "Active / Completed /
+/// Inactive" and the cards in the white panel under them. The list loads page by page.
+/// A student gets [StudentGroupsList] instead.
 class GroupsScreen extends ConsumerWidget {
   const GroupsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A student's own few groups: one list, without tabs and search.
+    if (seesGroupAsMember(ref.watch(currentRoleProvider))) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const GroupsHeader(),
+          Expanded(child: StudentGroupsList(placeholder: _skeletonGroup)),
+        ],
+      );
+    }
+
     final l10n = context.l10n;
     final status = ref.watch(
       groupsFilterProvider.select((filter) => filter.status),

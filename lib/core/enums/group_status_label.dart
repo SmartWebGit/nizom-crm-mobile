@@ -17,6 +17,16 @@ extension GroupStatusLabel on GroupStatus {
     GroupStatus.completed => l10n.groupBadgeCompleted,
   };
 
+  /// The words said to a student of the group: a group not started yet is not "inactive" for
+  /// them, it starts soon.
+  String memberLabel(AppLocalizations l10n) => this == GroupStatus.inactive
+      ? l10n.groupBadgeNotStarted
+      : groupLabel(l10n);
+
+  /// The badge color for a student: a group that starts soon is news, not a problem.
+  StatusTone get memberTone =>
+      this == GroupStatus.inactive ? StatusTone.info : tone;
+
   StatusTone get tone => switch (this) {
     GroupStatus.active => StatusTone.success,
     GroupStatus.inactive => StatusTone.error,
