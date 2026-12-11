@@ -96,13 +96,13 @@ void main() {
     });
 
     test('studentsCount and profileAgeYears decline correctly', () {
-      expect(ru.studentsCount(1), '1 студент');
-      expect(ru.studentsCount(2), '2 студента');
-      expect(ru.studentsCount(5), '5 студентов');
-      expect(ru.studentsCount(21), '21 студент');
+      expect(ru.studentsCount(1), '1 ученик');
+      expect(ru.studentsCount(2), '2 ученика');
+      expect(ru.studentsCount(5), '5 учеников');
+      expect(ru.studentsCount(21), '21 ученик');
       expect(en.studentsCount(1), '1 student');
       expect(en.studentsCount(5), '5 students');
-      expect(tg.studentsCount(5), '5 донишҷӯ');
+      expect(tg.studentsCount(5), '5 хонанда');
 
       expect(ru.profileAgeYears(1), '1 год');
       expect(ru.profileAgeYears(3), '3 года');

@@ -52,14 +52,14 @@ void main() {
     );
 
     expect(find.text('Фаридун Эшонов'), findsOneWidget);
-    expect(find.text('Телефон студента'), findsOneWidget);
+    expect(find.text('Телефон ученика'), findsOneWidget);
     expect(find.text(formatPhone('+992900000123')), findsOneWidget);
     expect(find.text('Мать'), findsOneWidget);
     expect(find.text(formatTjs(150)), findsOneWidget);
     expect(find.text(formatTjs(300)), findsOneWidget);
     expect(find.text('просрочено с 7 дек'), findsOneWidget);
     expect(
-      find.text('Студент пока не учится ни в одной группе'),
+      find.text('Ученик пока не учится ни в одной группе'),
       findsOneWidget,
     );
   });

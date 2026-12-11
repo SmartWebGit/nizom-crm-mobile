@@ -146,7 +146,7 @@
 	"@soundsOff": {"description": "New string, not on the web. Tajik reviewed (2026-12-09)."},
 	"noData": "Нет данных",
 	"comingSoon": "Скоро",
-	"navStudents": "Студенты",
+	"navStudents": "Ученики",
 	"navGroups": "Группы",
 	"navProfile": "Профиль",
 	"roleSuperAdmin": "Суперадмин",
@@ -226,7 +226,7 @@
 	"groupSchedule": "Расписание",
 	"groupProgress": "Прогресс курса",
 	"groupWeeksUnit": "нед",
-	"groupStudents": "Студенты",
+	"groupStudents": "Ученики",
 	"groupDescription": "Описание",
 	"groupStartDate": "Дата начала",
 	"groupEndDate": "Дата окончания",
@@ -307,7 +307,7 @@
 			}
 		}
 	},
-	"mentorTotalStudents": "Студенты",
+	"mentorTotalStudents": "Ученики",
 	"mentorActiveGroups": "Группы",
 	"mentorCompletedLessons": "Уроки",
 	"mentorAverageRating": "Рейтинг",
@@ -432,7 +432,7 @@
 	"monthOct": "Октябрь",
 	"monthNov": "Ноябрь",
 	"monthDec": "Декабрь",
-	"studentsCount": "{count, plural, one{{count} студент} few{{count} студента} many{{count} студентов} other{{count} студентов}}",
+	"studentsCount": "{count, plural, one{{count} ученик} few{{count} ученика} many{{count} учеников} other{{count} ученика}}",
 	"@studentsCount": {
 		"placeholders": {
 			"count": {
@@ -488,7 +488,7 @@
 	},
 	"journalSetHeld": "Отметить проведённым",
 	"journalUnsetHeld": "Снять отметку",
-	"journalColStudent": "Студент",
+	"journalColStudent": "Ученик",
 	"journalCountPresent": "Были",
 	"journalCountAbsent": "Не были",
 	"journalCountLate": "Опоздали",
@@ -525,7 +525,7 @@
 	"@journalNoLessons": {
 		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
-	"journalNoStudents": "В группе нет студентов",
+	"journalNoStudents": "В группе нет учеников",
 	"@journalNoStudents": {
 		"description": "New string, not on the web. Tajik reviewed (2026-12-03)."
 	},
@@ -1019,7 +1019,7 @@
 	"@profileSectionApp": {"description": "Profile redesign (2026-11-29). Tajik reviewed (2026-12-03)."},
 	"profileStatGroups": "{count, plural, one{активная группа} few{активные группы} many{активных групп} other{активные группы}}",
 	"@profileStatGroups": {"description": "Profile redesign (2026-11-29). Tajik reviewed (2026-12-03).", "placeholders": {"count": {"type": "int"}}},
-	"profileStatStudents": "{count, plural, one{студент} few{студента} many{студентов} other{студента}}",
+	"profileStatStudents": "{count, plural, one{ученик} few{ученика} many{учеников} other{ученика}}",
 	"@profileStatStudents": {"description": "Profile redesign (2026-11-29). Tajik reviewed (2026-12-03).", "placeholders": {"count": {"type": "int"}}},
 	"profileStatLessons": "{count, plural, one{урок прошёл} few{урока прошло} many{уроков прошло} other{урока прошло}}",
 	"@profileStatLessons": {"description": "Profile redesign (2026-11-29). Tajik reviewed (2026-12-03).", "placeholders": {"count": {"type": "int"}}},
@@ -1271,11 +1271,11 @@
 	"@deskCoveredByWallet": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
 	"studentsSearchHint": "Поиск по имени",
 	"@studentsSearchHint": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
-	"staffStudentTitle": "Студент",
+	"staffStudentTitle": "Ученик",
 	"@staffStudentTitle": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
 	"staffStudentContacts": "Кому звонить",
 	"@staffStudentContacts": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
-	"staffStudentPhone": "Телефон студента",
+	"staffStudentPhone": "Телефон ученика",
 	"@staffStudentPhone": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
 	"staffStudentMoney": "Кошелёк и оплата",
 	"@staffStudentMoney": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
@@ -1283,6 +1283,6 @@
 	"@staffStudentToPay": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."},
 	"staffStudentOverdueSince": "просрочено с {date}",
 	"@staffStudentOverdueSince": {"description": "Staff home and student card, Admin/Manager (2026-12-11).", "placeholders": {"date": {"type": "String"}}},
-	"staffStudentNoGroups": "Студент пока не учится ни в одной группе",
+	"staffStudentNoGroups": "Ученик пока не учится ни в одной группе",
 	"@staffStudentNoGroups": {"description": "Staff home and student card, Admin/Manager (2026-12-11)."}
 }
