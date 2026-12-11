@@ -101,14 +101,14 @@ lib/
 | dashboard | главный экран по роли (персонал: `features/desk`, ментор и студент: `features/home`, `features/student`) | 2 |
 | schedule | расписание | 2 |
 | journal | журнал посещаемости/оценок | 2 |
-| groups | список, детали, журнал группы | 3 |
+| groups | список, детали, журнал группы; у Admin и Manager создание и правка курсовой группы (`GroupFormSheet`) | 3 |
 | students | список, карточка, кошелёк, платежи (персонал: список филиала, карточка, «Принять оплату», история кошелька — `features/students`) | 3 |
 | student | приложение студента: главная (ближайший урок, кошелёк, «Что задали»), расписание, история кошелька (`features/student`) | 3 |
 | payments / finance | платежи, доходы/расходы, зарплата | 4 |
 | lesson-plans | планы занятий | 3 |
 | mentors, employees | списки и карточки | 4 |
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |
-| courses, auditoriums | справочники | 4 |
+| courses, auditoriums | справочники; пока только список аудиторий для формы группы (`features/classrooms`) | 4 |
 | settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
 | clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
 | cash-control, notifications | контроль кассы (Manager), колокольчик (все роли) | 4–5 |
