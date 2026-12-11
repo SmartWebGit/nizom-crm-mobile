@@ -16,11 +16,13 @@ class StudentsRepository {
   final Dio _dio;
 
   /// `GET /api/Student/filter` -> a page of students. The server keeps to the role: a mentor
-  /// gets only the students of their groups.
+  /// gets only the students of their groups, Admin and Manager their branch, a SuperAdmin every
+  /// branch or the picked [centerId].
   Future<PaginatedResponse<StudentListItem>> getPage({
     required int pageNumber,
     required int pageSize,
     String search = '',
+    int? centerId,
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
@@ -29,6 +31,7 @@ class StudentsRepository {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
           if (search.isNotEmpty) 'search': search,
+          'centerId': ?centerId,
         },
       );
       return response.page(StudentListItem.fromJson);
