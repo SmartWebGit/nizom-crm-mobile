@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
+import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
@@ -280,6 +281,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.upcomingPayments,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const UpcomingPaymentsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.candidates,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const CandidatesScreen(),
       ),
       if (kDebugMode)
         GoRoute(
