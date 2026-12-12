@@ -17,6 +17,7 @@ _StudentProfileDetail _$StudentProfileDetailFromJson(
   birthday: parseBirthday(json['birthday']),
   gender: Gender.fromValue(json['gender']),
   username: nonEmptyString(json['username']),
+  imageUrl: fileUrl(json['imagePath']),
   centerName: nonEmptyString(json['centerName']),
   createdAt: parseDate(json['createdAt']),
   activeStatus: GroupStatus.fromValue(json['activeStatus']),

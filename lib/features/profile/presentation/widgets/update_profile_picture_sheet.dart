@@ -18,15 +18,17 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// Modal bottom sheet for updating the user's profile picture via
-/// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`).
-/// Matches the web's `UpdateProfilePictureModal`.
+/// Modal bottom sheet for updating a profile picture: by default the signed-in person's own via
+/// `PUT /api/User/profile-picture` (multipart/form-data, field `profilePicture`), or anyone else's
+/// through [upload] (the staff changing a student's photo). Matches the web's
+/// `UpdateProfilePictureModal`.
 class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
   const UpdateProfilePictureSheet({
     super.key,
     this.picker,
     this.currentImageUrl,
     this.userName = '',
+    this.upload,
   });
 
   /// 5 megabytes limit in bytes (web validation: max 5MB).
@@ -36,11 +38,15 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
   final String? currentImageUrl;
   final String userName;
 
+  /// Sends the picked photo somewhere else than the person's own profile.
+  final Future<void> Function(Uint8List bytes, String fileName)? upload;
+
   static Future<bool> show(
     BuildContext context, {
     ImagePicker? picker,
     String? currentImageUrl,
     String userName = '',
+    Future<void> Function(Uint8List bytes, String fileName)? upload,
   }) async {
     final updated = await showAppSheet<bool>(
       context,
@@ -48,6 +54,7 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
         picker: picker,
         currentImageUrl: currentImageUrl,
         userName: userName,
+        upload: upload,
       ),
     );
     return updated ?? false;
@@ -122,10 +129,14 @@ class _UpdateProfilePictureSheetState
   Future<void> _upload() async {
     final bytes = _previewBytes;
     if (bytes == null) return;
+    final fileName = _fileName ?? 'avatar.jpg';
+    final upload = widget.upload;
     await submitAndClose(
-      () => ref
-          .read(profileAccountActionsProvider)
-          .updatePhoto(bytes: bytes, fileName: _fileName ?? 'avatar.jpg'),
+      () => upload != null
+          ? upload(bytes, fileName)
+          : ref
+                .read(profileAccountActionsProvider)
+                .updatePhoto(bytes: bytes, fileName: fileName),
     );
   }
 
