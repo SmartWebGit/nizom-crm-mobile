@@ -125,7 +125,8 @@ void main() {
     expect(request.path, '/Employees');
     final fields = _fields(request);
     expect(fields['Id'], '9');
-    expect(fields['Role'], '0');
+    // The role did not change, so it stays out: the server would replace every role.
+    expect(fields.containsKey('Role'), isFalse);
     expect(fields['ActiveStatus'], '0');
     expect(fields.containsKey('CenterId'), isFalse);
   });

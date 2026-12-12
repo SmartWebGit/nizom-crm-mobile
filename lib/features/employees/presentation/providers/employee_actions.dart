@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/employees/data/employees_repository.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employees_providers.dart';
@@ -19,8 +20,8 @@ class EmployeeActions {
     _ref.invalidate(employeesProvider);
   }
 
-  Future<void> update(int id, EmployeeForm form) async {
-    await _repository.update(id, form);
+  Future<void> update(int id, EmployeeForm form, {Role? previousRole}) async {
+    await _repository.update(id, form, previousRole: previousRole);
     _reload(id);
   }
 

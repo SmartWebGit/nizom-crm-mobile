@@ -129,7 +129,7 @@ class MentorMoreButton extends ConsumerWidget {
       confirmLabel: l10n.mentorDeleteAction,
       danger: true,
     );
-    if (!confirmed || !_deleting.add(mentor.id)) return;
+    if (!confirmed || !context.mounted || !_deleting.add(mentor.id)) return;
     try {
       await ref.read(mentorActionsProvider).delete(mentor.id);
       messenger.showSuccess(l10n.mentorDeleted);

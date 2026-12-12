@@ -62,7 +62,10 @@ class _EmployeeFormSheetState extends ConsumerState<EmployeeFormSheet>
   late final _experience = TextEditingController(
     text: widget.employee?.experience?.toString(),
   );
-  late Role? _role = widget.employee?.role;
+  // A new employee with a single allowed role gets it at once.
+  late Role? _role =
+      widget.employee?.role ??
+      EmployeeRoles.below(ref.read(currentRoleProvider)).singleOrNull;
   late Gender? _gender = widget.employee?.gender;
   late DateTime? _birthday = widget.employee?.birthday;
   late GroupStatus? _status = widget.employee?.activeStatus;
@@ -113,7 +116,7 @@ class _EmployeeFormSheetState extends ConsumerState<EmployeeFormSheet>
         await actions.create(form, centerId: centerId);
         messenger.showSuccess(l10n.employeeCreated);
       } else {
-        await actions.update(employee.id, form);
+        await actions.update(employee.id, form, previousRole: employee.role);
         messenger.showSuccess(l10n.studentSaved);
       }
     });

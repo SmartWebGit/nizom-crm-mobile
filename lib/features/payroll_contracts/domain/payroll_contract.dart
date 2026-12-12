@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_component_kind.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
 part 'payroll_contract.freezed.dart';
 part 'payroll_contract.g.dart';
@@ -56,7 +57,7 @@ List<PayrollComponent> _readComponents(Object? value) {
         if (PayrollComponentKind.fromValue(item['kind']) case final kind?)
           PayrollComponent(
             kind: kind,
-            rate: (item['rate'] as num?)?.toDouble() ?? 0,
+            rate: looseNum(item['rate'])?.toDouble() ?? 0,
             fixedByWorkedDays: item['fixedByWorkedDays'] == true,
           ),
   ];

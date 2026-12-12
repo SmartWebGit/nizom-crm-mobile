@@ -34,13 +34,19 @@ class EmployeeForm {
   final GroupStatus? activeStatus;
 
   /// The form fields. An edit names the employee in [id]; a SuperAdmin names the branch of a new
-  /// one in [centerId].
-  List<MapEntry<String, String>> toFields({int? id, int? centerId}) => [
+  /// one in [centerId]. The server's `Role` replaces every role the person had, so an edit sends it
+  /// only when it differs from [previousRole].
+  List<MapEntry<String, String>> toFields({
+    int? id,
+    int? centerId,
+    Role? previousRole,
+  }) => [
     if (id != null) MapEntry('Id', '$id'),
     MapEntry('FullName', fullName.trim()),
     MapEntry('PhoneNumber', normalizePhone(phone)),
     MapEntry('Address', address.trim()),
-    MapEntry('Role', '${EmployeeRoles.apiValue(role)}'),
+    if (id == null || role != previousRole)
+      MapEntry('Role', '${EmployeeRoles.apiValue(role)}'),
     MapEntry('Gender', '${gender.value}'),
     if (birthday case final day?) MapEntry('Birthday', formatApiDate(day)),
     if (email.trim().isNotEmpty) MapEntry('Email', email.trim()),

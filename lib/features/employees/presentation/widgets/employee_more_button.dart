@@ -107,7 +107,7 @@ class EmployeeMoreButton extends ConsumerWidget {
       confirmLabel: l10n.employeeDeleteAction,
       danger: true,
     );
-    if (!confirmed || !_deleting.add(employee.id)) return;
+    if (!confirmed || !context.mounted || !_deleting.add(employee.id)) return;
     try {
       await ref.read(employeeActionsProvider).delete(employee.id);
       messenger.showSuccess(l10n.employeeDeleted);

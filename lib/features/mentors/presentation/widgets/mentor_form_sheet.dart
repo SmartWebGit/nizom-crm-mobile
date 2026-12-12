@@ -109,7 +109,7 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
         await actions.update(
           mentor.id,
           form,
-          centerId: mentor.centerId ?? centerId ?? 0,
+          centerId: mentor.centerId ?? centerId!,
         );
         messenger.showSuccess(l10n.studentSaved);
       }
@@ -122,7 +122,8 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
     final mentor = widget.mentor;
     final isNew = mentor == null;
     final centerId = ref.watch(effectiveCenterIdProvider);
-    final noBranch = isNew && centerId == null;
+    // An edit needs the teacher's own branch (the server replaces the whole record).
+    final noBranch = (mentor?.centerId ?? centerId) == null;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final enabled = !submitting && !isReadOnly && !noBranch;
     final error = submitError;

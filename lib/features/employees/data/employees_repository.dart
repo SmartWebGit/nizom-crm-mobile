@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
@@ -59,11 +60,12 @@ class EmployeesRepository {
   }
 
   /// `PUT /Employees` (form-data): changes what [form] carries; the server keeps the rest.
-  Future<void> update(int id, EmployeeForm form) {
+  Future<void> update(int id, EmployeeForm form, {Role? previousRole}) {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         '/Employees',
-        data: FormData()..fields.addAll(form.toFields(id: id)),
+        data: FormData()
+          ..fields.addAll(form.toFields(id: id, previousRole: previousRole)),
       );
     });
   }

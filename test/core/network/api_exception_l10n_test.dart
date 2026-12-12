@@ -47,6 +47,24 @@ void main() {
       );
     });
 
+    test('a 403 or 409 with a message shows the server reason too', () {
+      for (final (kind, code) in [
+        (ApiErrorKind.forbidden, 403),
+        (ApiErrorKind.unknown, 409),
+      ]) {
+        expect(
+          reason(
+            ApiException(
+              kind: kind,
+              statusCode: code,
+              serverMessage: 'Месяц уже закрыт.',
+            ),
+          ),
+          'Месяц уже закрыт.',
+        );
+      }
+    });
+
     test('other failures keep the common texts', () {
       expect(
         reason(
