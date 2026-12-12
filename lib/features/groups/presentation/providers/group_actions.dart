@@ -75,15 +75,18 @@ class GroupActions {
   GroupActivationRepository get _activation =>
       _ref.read(groupActivationRepositoryProvider);
 
-  /// The list, the group, its students and its journal: dates, status, lessons and payments may
-  /// all have moved.
-  void _reloadGroup(int id) {
-    _ref
-      ..invalidate(groupsListProvider)
-      ..invalidate(groupDetailProvider(id))
-      ..invalidate(groupStudentsProvider(id))
-      ..invalidate(journalLessonsProvider)
-      ..invalidate(journalGridProvider)
-      ..invalidate(journalMonthsProvider(id));
-  }
+  void _reloadGroup(int id) => reloadGroupData(_ref, id);
+}
+
+/// The list, the group, its students and its journal: dates, status, members, lessons and payments
+/// may all have moved after a change to group [id].
+void reloadGroupData(Ref ref, int id) {
+  ref
+    ..invalidate(groupsListProvider)
+    ..invalidate(groupDetailProvider(id))
+    ..invalidate(groupStudentsProvider(id))
+    ..invalidate(groupLeftStudentsProvider(id))
+    ..invalidate(journalLessonsProvider)
+    ..invalidate(journalGridProvider)
+    ..invalidate(journalMonthsProvider(id));
 }

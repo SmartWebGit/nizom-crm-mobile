@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_activate_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_billing_start_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentors_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_term_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
@@ -27,6 +28,7 @@ enum GroupLifeAction {
   complete,
   reactivate,
   billingStart,
+  mentors,
   delete,
 }
 
@@ -47,12 +49,13 @@ List<GroupLifeAction> groupLifeActions(Role? role, Group group) {
     ],
     if (!completed && can(role, AppAction.groupsBillingStart))
       GroupLifeAction.billingStart,
+    if (can(role, AppAction.groupsEdit)) GroupLifeAction.mentors,
     if (can(role, AppAction.groupsDelete)) GroupLifeAction.delete,
   ];
 }
 
 /// "⋯" on the group for the branch's staff: start, extend, finish, bring back, the payment start
-/// date and deleting. Not while the branch's subscription is paused (then the button says why).
+/// date, the extra mentors and deleting. Not while the branch's subscription is paused (then the button says why).
 class GroupMoreButton extends ConsumerWidget {
   const GroupMoreButton({super.key, required this.group});
 
@@ -89,6 +92,11 @@ class GroupMoreButton extends ConsumerWidget {
         label: l10n.groupBillingStartAction,
         icon: LucideIcons.calendarClock,
       ),
+      GroupLifeAction.mentors => AppMenuItem(
+        value: action,
+        label: l10n.groupMentorsAction,
+        icon: LucideIcons.usersRound,
+      ),
       GroupLifeAction.delete => AppMenuItem(
         value: action,
         label: l10n.groupDeleteAction,
@@ -119,6 +127,8 @@ class GroupMoreButton extends ConsumerWidget {
         await GroupTermSheet.show(context, group, GroupTermAction.reactivate);
       case GroupLifeAction.billingStart:
         await GroupBillingStartSheet.show(context, group);
+      case GroupLifeAction.mentors:
+        await GroupMentorsSheet.show(context, group);
       case GroupLifeAction.complete:
         await _complete(context, ref);
       case GroupLifeAction.delete:
@@ -142,7 +152,7 @@ class GroupMoreButton extends ConsumerWidget {
       messenger.showSuccess(l10n.groupCompleted);
     } on Object catch (error) {
       messenger.showError(
-        formErrorMessage(l10n, error, fallback: l10n.groupCompleteError),
+        formReasonMessage(l10n, error, fallback: l10n.groupCompleteError),
       );
     }
   }
@@ -165,7 +175,7 @@ class GroupMoreButton extends ConsumerWidget {
       if (router.canPop()) router.pop();
     } on Object catch (error) {
       messenger.showError(
-        formErrorMessage(l10n, error, fallback: l10n.groupDeleteError),
+        formReasonMessage(l10n, error, fallback: l10n.groupDeleteError),
       );
     }
   }

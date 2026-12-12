@@ -110,7 +110,7 @@ class StaffStudentMoreButton extends ConsumerWidget {
       if (router.canPop()) router.pop();
     } on Object catch (error) {
       messenger.showError(
-        formErrorMessage(l10n, error, fallback: l10n.studentDeleteError),
+        formReasonMessage(l10n, error, fallback: l10n.studentDeleteError),
       );
     }
   }

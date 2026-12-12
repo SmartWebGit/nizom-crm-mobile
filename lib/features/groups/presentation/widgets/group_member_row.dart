@@ -21,10 +21,14 @@ class GroupMemberRow extends StatelessWidget {
     this.alert = false,
     this.selected = false,
     this.onTap,
+    this.onLongPress,
   });
 
   /// Opens the student's card; `null`: the row is only read.
   final VoidCallback? onTap;
+
+  /// The staff's steps for the student (move, left, remove…).
+  final VoidCallback? onLongPress;
 
   /// Picks the avatar colors; never shown.
   final int id;
@@ -50,6 +54,7 @@ class GroupMemberRow extends StatelessWidget {
     final text = caption;
     return AppTile.custom(
       onTap: onTap,
+      onLongPress: onLongPress,
       state: alert
           ? TileState.problem
           : selected

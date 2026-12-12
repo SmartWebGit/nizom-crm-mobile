@@ -134,7 +134,7 @@ class _GroupTermSheetState extends ConsumerState<GroupTermSheet>
           if (error != null) ...[
             gap,
             AppErrorPlate(
-              message: formErrorMessage(
+              message: formReasonMessage(
                 l10n,
                 error,
                 fallback: _isExtend

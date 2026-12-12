@@ -44,3 +44,10 @@ int? looseInt(Object? value) => switch (value) {
   String() => int.tryParse(value.trim()),
   _ => null,
 };
+
+/// An amount that may come as a number or as a string (`"100.00"`); `null` for anything else.
+num? looseNum(Object? value) => switch (value) {
+  num() => value,
+  String() => num.tryParse(value.trim()),
+  _ => null,
+};

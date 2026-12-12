@@ -130,7 +130,7 @@ class _GroupActivateSheetState extends ConsumerState<GroupActivateSheet>
               if (error != null) ...[
                 gap,
                 AppErrorPlate(
-                  message: formErrorMessage(
+                  message: formReasonMessage(
                     l10n,
                     error,
                     fallback: l10n.groupActivateError,

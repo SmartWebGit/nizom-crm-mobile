@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_option.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>(
@@ -86,6 +87,14 @@ class GroupsRepository {
           form.toFields(confirmConflicts: confirmConflicts),
         ),
       );
+    });
+  }
+
+  /// `GET /api/Group/simple`: every group the person sees, by name, to pick one.
+  Future<List<GroupOption>> getOptions() {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>('/Group/simple');
+      return response.dataList(GroupOption.fromJson);
     });
   }
 

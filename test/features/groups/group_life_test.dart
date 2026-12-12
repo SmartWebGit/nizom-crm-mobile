@@ -82,6 +82,7 @@ void main() {
       expect(groupLifeActions(Role.manager, _group(started: false)), [
         GroupLifeAction.activate,
         GroupLifeAction.billingStart,
+        GroupLifeAction.mentors,
         GroupLifeAction.delete,
       ]);
     });
@@ -92,6 +93,7 @@ void main() {
         expect(groupLifeActions(Role.admin, _group()), [
           GroupLifeAction.extend,
           GroupLifeAction.complete,
+          GroupLifeAction.mentors,
           GroupLifeAction.delete,
         ]);
       },
@@ -100,7 +102,11 @@ void main() {
     test('a finished group is brought back', () {
       expect(
         groupLifeActions(Role.manager, _group(status: GroupStatus.completed)),
-        [GroupLifeAction.reactivate, GroupLifeAction.delete],
+        [
+          GroupLifeAction.reactivate,
+          GroupLifeAction.mentors,
+          GroupLifeAction.delete,
+        ],
       );
     });
 
