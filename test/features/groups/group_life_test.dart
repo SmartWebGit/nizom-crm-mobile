@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_activate_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_billing_start_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_more_button.dart';
@@ -107,6 +108,26 @@ void main() {
           GroupLifeAction.mentors,
           GroupLifeAction.delete,
         ],
+      );
+    });
+
+    test('the picture is offered when the group can be sent back whole', () {
+      final full = _group().copyWith(
+        courseId: 9,
+        mentor: const GroupMentor(id: 17, fullName: 'Рустам Назаров'),
+      );
+      expect(
+        groupLifeActions(Role.admin, full),
+        contains(GroupLifeAction.image),
+      );
+      final form = GroupForm.of(full)!;
+      expect(
+        form.toFields(confirmConflicts: true),
+        containsPair('CourseId', '9'),
+      );
+      expect(
+        form.toFields(confirmConflicts: true),
+        containsPair('LessonStartTime', '09:00'),
       );
     });
 

@@ -90,6 +90,25 @@ class GroupsRepository {
     });
   }
 
+  /// `PUT /api/Group/{id}` with the group's own [form] and a new picture (`Image`). Nothing about
+  /// the lessons changes, so a busy teacher or classroom is accepted as it already was.
+  Future<void> updateImage(
+    int id,
+    GroupForm form,
+    List<int> bytes,
+    String fileName,
+  ) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Group/$id',
+        data: FormData.fromMap({
+          ...form.toFields(confirmConflicts: true),
+          'Image': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
+      );
+    });
+  }
+
   /// Running course groups of the branch to put a student in (`GET /api/Group/paginated`,
   /// `Status=0`, one page of the most the server gives). Not-started and finished groups, and
   /// cluster subgroups, are left out, as on the web.

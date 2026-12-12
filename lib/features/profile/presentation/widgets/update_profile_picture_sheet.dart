@@ -29,6 +29,7 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
     this.currentImageUrl,
     this.userName = '',
     this.upload,
+    this.title,
   });
 
   /// 5 megabytes limit in bytes (web validation: max 5MB).
@@ -41,12 +42,16 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
   /// Sends the picked photo somewhere else than the person's own profile.
   final Future<void> Function(Uint8List bytes, String fileName)? upload;
 
+  /// The sheet's title when the picture is not a person's photo ("Group picture").
+  final String? title;
+
   static Future<bool> show(
     BuildContext context, {
     ImagePicker? picker,
     String? currentImageUrl,
     String userName = '',
     Future<void> Function(Uint8List bytes, String fileName)? upload,
+    String? title,
   }) async {
     final updated = await showAppSheet<bool>(
       context,
@@ -55,6 +60,7 @@ class UpdateProfilePictureSheet extends ConsumerStatefulWidget {
         currentImageUrl: currentImageUrl,
         userName: userName,
         upload: upload,
+        title: title,
       ),
     );
     return updated ?? false;
@@ -148,7 +154,7 @@ class _UpdateProfilePictureSheetState
     final preview = _previewBytes;
 
     return AppSheetFrame(
-      title: l10n.profileChangePhoto,
+      title: widget.title ?? l10n.profileChangePhoto,
       subtitle: preview == null
           ? l10n.photoSheetSubtitle
           : l10n.photoPreviewSubtitle,

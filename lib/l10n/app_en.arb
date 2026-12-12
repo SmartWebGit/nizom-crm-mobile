@@ -928,5 +928,7 @@
 	"studentAddToGroup": "Add to a group",
 	"groupTransferPick": "Group",
 	"studentAddToGroupHint": "If the group is running, the first period is taken from the wallet",
-	"studentAddedToGroup": "Student added to the group"
+	"studentAddedToGroup": "Student added to the group",
+	"groupImageAction": "Group picture",
+	"groupImageSaved": "Group picture saved"
 }

@@ -39,6 +39,18 @@ class GroupActions {
     _reloadGroup(id);
   }
 
+  Future<void> updateImage(
+    int id,
+    GroupForm form,
+    List<int> bytes,
+    String fileName,
+  ) async {
+    await _ref
+        .read(groupsRepositoryProvider)
+        .updateImage(id, form, bytes, fileName);
+    _reloadGroup(id);
+  }
+
   /// See [GroupActivationRepository.activate]: `false` when the month's payment waits for the
   /// night job.
   Future<bool> activate(int id, {FirstPeriod? firstPeriod}) async {

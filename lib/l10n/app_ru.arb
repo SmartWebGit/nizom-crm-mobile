@@ -1728,5 +1728,9 @@
 	"studentAddToGroupHint": "Если группа уже идёт, оплата за первый период спишется с кошелька",
 	"@studentAddToGroupHint": {"description": "Adding a student to a group from their card"},
 	"studentAddedToGroup": "Ученик добавлен в группу",
-	"@studentAddedToGroup": {"description": "Adding a student to a group from their card"}
+	"@studentAddedToGroup": {"description": "Adding a student to a group from their card"},
+	"groupImageAction": "Картинка группы",
+	"@groupImageAction": {"description": "The group's picture"},
+	"groupImageSaved": "Картинка группы сохранена",
+	"@groupImageSaved": {"description": "The group's picture"}
 }

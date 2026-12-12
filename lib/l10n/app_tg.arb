@@ -925,5 +925,7 @@
 	"studentAddToGroup": "Ба гурӯҳ илова кардан",
 	"groupTransferPick": "Гурӯҳ",
 	"studentAddToGroupHint": "Агар гурӯҳ аллакай равон бошад, пардохти давраи аввал аз ҳамён гирифта мешавад",
-	"studentAddedToGroup": "Хонанда ба гурӯҳ илова шуд"
+	"studentAddedToGroup": "Хонанда ба гурӯҳ илова шуд",
+	"groupImageAction": "Расми гурӯҳ",
+	"groupImageSaved": "Расми гурӯҳ нигоҳ дошта шуд"
 }

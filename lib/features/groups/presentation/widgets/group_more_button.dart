@@ -11,11 +11,13 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_activate_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_billing_start_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentors_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_term_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -29,6 +31,7 @@ enum GroupLifeAction {
   reactivate,
   billingStart,
   mentors,
+  image,
   delete,
 }
 
@@ -49,13 +52,16 @@ List<GroupLifeAction> groupLifeActions(Role? role, Group group) {
     ],
     if (!completed && can(role, AppAction.groupsBillingStart))
       GroupLifeAction.billingStart,
-    if (can(role, AppAction.groupsEdit)) GroupLifeAction.mentors,
+    if (can(role, AppAction.groupsEdit)) ...[
+      GroupLifeAction.mentors,
+      if (GroupForm.of(group) != null) GroupLifeAction.image,
+    ],
     if (can(role, AppAction.groupsDelete)) GroupLifeAction.delete,
   ];
 }
 
 /// "⋯" on the group for the branch's staff: start, extend, finish, bring back, the payment start
-/// date, the extra mentors and deleting. Not while the branch's subscription is paused (then the button says why).
+/// date, the extra mentors, the picture and deleting. Not while the branch's subscription is paused (then the button says why).
 class GroupMoreButton extends ConsumerWidget {
   const GroupMoreButton({super.key, required this.group});
 
@@ -97,6 +103,11 @@ class GroupMoreButton extends ConsumerWidget {
         label: l10n.groupMentorsAction,
         icon: LucideIcons.usersRound,
       ),
+      GroupLifeAction.image => AppMenuItem(
+        value: action,
+        label: l10n.groupImageAction,
+        icon: LucideIcons.image,
+      ),
       GroupLifeAction.delete => AppMenuItem(
         value: action,
         label: l10n.groupDeleteAction,
@@ -129,11 +140,30 @@ class GroupMoreButton extends ConsumerWidget {
         await GroupBillingStartSheet.show(context, group);
       case GroupLifeAction.mentors:
         await GroupMentorsSheet.show(context, group);
+      case GroupLifeAction.image:
+        await _changeImage(context, ref);
       case GroupLifeAction.complete:
         await _complete(context, ref);
       case GroupLifeAction.delete:
         await _delete(context, ref);
     }
+  }
+
+  Future<void> _changeImage(BuildContext context, WidgetRef ref) async {
+    final form = GroupForm.of(group);
+    if (form == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = context.l10n.groupImageSaved;
+    final actions = ref.read(groupActionsProvider);
+    final updated = await UpdateProfilePictureSheet.show(
+      context,
+      title: context.l10n.groupImageAction,
+      currentImageUrl: group.imageUrl,
+      userName: group.name,
+      upload: (bytes, fileName) =>
+          actions.updateImage(group.id, form, bytes, fileName),
+    );
+    if (updated) messenger.showSuccess(saved);
   }
 
   Future<void> _complete(BuildContext context, WidgetRef ref) async {
