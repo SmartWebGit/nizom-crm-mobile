@@ -18,7 +18,9 @@ mixin _$GroupStudent {
 
 /// Matches `studentId` of the journal; never shown.
 @JsonKey(readValue: _readStudentField, defaultValue: 0) int get studentId;@JsonKey(readValue: _readStudentField, defaultValue: '') String get fullName;@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? get imageUrl;/// The day the student joined this group.
-@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? get joinDate; bool get isLeft;
+@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? get joinDate; bool get isLeft;/// The student's discount in this group (`student.discount`), so much off each month; `null`
+/// without one, or for those who do not see money.
+@JsonKey(readValue: _readDiscountField, fromJson: looseInt) int? get discountId;@JsonKey(readValue: _readDiscountField, fromJson: looseNum) num? get discountAmount;
 /// Create a copy of GroupStudent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $GroupStudentCopyWith<GroupStudent> get copyWith => _$GroupStudentCopyWithImpl<G
 @override
 bool operator ==(Object other) {
   final _this = this as GroupStudent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupStudent&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.joinDate, _this.joinDate) || other.joinDate == _this.joinDate)&&(identical(other.isLeft, _this.isLeft) || other.isLeft == _this.isLeft));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupStudent&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.joinDate, _this.joinDate) || other.joinDate == _this.joinDate)&&(identical(other.isLeft, _this.isLeft) || other.isLeft == _this.isLeft)&&(identical(other.discountId, _this.discountId) || other.discountId == _this.discountId)&&(identical(other.discountAmount, _this.discountAmount) || other.discountAmount == _this.discountAmount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GroupStudent;
-  return Object.hash(runtimeType,_this.studentId,_this.fullName,_this.imageUrl,_this.joinDate,_this.isLeft);
+  return Object.hash(runtimeType,_this.studentId,_this.fullName,_this.imageUrl,_this.joinDate,_this.isLeft,_this.discountId,_this.discountAmount);
 }
 
 @override
 String toString() {
   final _this = this as GroupStudent;
-  return 'GroupStudent(studentId: ${_this.studentId}, fullName: ${_this.fullName}, imageUrl: ${_this.imageUrl}, joinDate: ${_this.joinDate}, isLeft: ${_this.isLeft})';
+  return 'GroupStudent(studentId: ${_this.studentId}, fullName: ${_this.fullName}, imageUrl: ${_this.imageUrl}, joinDate: ${_this.joinDate}, isLeft: ${_this.isLeft}, discountId: ${_this.discountId}, discountAmount: ${_this.discountAmount})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $GroupStudentCopyWith<$Res>  {
   factory $GroupStudentCopyWith(GroupStudent value, $Res Function(GroupStudent) _then) = _$GroupStudentCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(readValue: _readStudentField, defaultValue: 0) int studentId,@JsonKey(readValue: _readStudentField, defaultValue: '') String fullName,@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate, bool isLeft
+@JsonKey(readValue: _readStudentField, defaultValue: 0) int studentId,@JsonKey(readValue: _readStudentField, defaultValue: '') String fullName,@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate, bool isLeft,@JsonKey(readValue: _readDiscountField, fromJson: looseInt) int? discountId,@JsonKey(readValue: _readDiscountField, fromJson: looseNum) num? discountAmount
 });
 
 
@@ -71,14 +73,16 @@ class _$GroupStudentCopyWithImpl<$Res>
 
 /// Create a copy of GroupStudent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? joinDate = freezed,Object? isLeft = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? joinDate = freezed,Object? isLeft = null,Object? discountId = freezed,Object? discountAmount = freezed,}) {
   return _then(GroupStudent(
 studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,joinDate: freezed == joinDate ? _self.joinDate : joinDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,isLeft: null == isLeft ? _self.isLeft : isLeft // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,discountId: freezed == discountId ? _self.discountId : discountId // ignore: cast_nullable_to_non_nullable
+as int?,discountAmount: freezed == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
+as num?,
   ));
 }
 
@@ -163,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft, @JsonKey(readValue: _readDiscountField, fromJson: looseInt)  int? discountId, @JsonKey(readValue: _readDiscountField, fromJson: looseNum)  num? discountAmount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupStudent() when $default != null:
-return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft);case _:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft,_that.discountId,_that.discountAmount);case _:
   return orElse();
 
 }
@@ -184,10 +188,10 @@ return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft, @JsonKey(readValue: _readDiscountField, fromJson: looseInt)  int? discountId, @JsonKey(readValue: _readDiscountField, fromJson: looseNum)  num? discountAmount)  $default,) {final _that = this;
 switch (_that) {
 case _GroupStudent():
-return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft);case _:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft,_that.discountId,_that.discountAmount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +208,10 @@ return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _readStudentField, defaultValue: 0)  int studentId, @JsonKey(readValue: _readStudentField, defaultValue: '')  String fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl)  String? imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate)  DateTime? joinDate,  bool isLeft, @JsonKey(readValue: _readDiscountField, fromJson: looseInt)  int? discountId, @JsonKey(readValue: _readDiscountField, fromJson: looseNum)  num? discountAmount)?  $default,) {final _that = this;
 switch (_that) {
 case _GroupStudent() when $default != null:
-return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft);case _:
+return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_that.isLeft,_that.discountId,_that.discountAmount);case _:
   return null;
 
 }
@@ -219,7 +223,7 @@ return $default(_that.studentId,_that.fullName,_that.imageUrl,_that.joinDate,_th
 @JsonSerializable(createToJson: false)
 
 class _GroupStudent implements GroupStudent {
-  const _GroupStudent({@JsonKey(readValue: _readStudentField, defaultValue: 0) required this.studentId, @JsonKey(readValue: _readStudentField, defaultValue: '') required this.fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl) this.imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate) this.joinDate, this.isLeft = false});
+  const _GroupStudent({@JsonKey(readValue: _readStudentField, defaultValue: 0) required this.studentId, @JsonKey(readValue: _readStudentField, defaultValue: '') required this.fullName, @JsonKey(readValue: _readStudentField, fromJson: fileUrl) this.imageUrl, @JsonKey(readValue: _readJoinDate, fromJson: parseDate) this.joinDate, this.isLeft = false, @JsonKey(readValue: _readDiscountField, fromJson: looseInt) this.discountId, @JsonKey(readValue: _readDiscountField, fromJson: looseNum) this.discountAmount});
   factory _GroupStudent.fromJson(Map<String, dynamic> json) => _$GroupStudentFromJson(json);
 
 /// Matches `studentId` of the journal; never shown.
@@ -229,6 +233,10 @@ class _GroupStudent implements GroupStudent {
 /// The day the student joined this group.
 @override@JsonKey(readValue: _readJoinDate, fromJson: parseDate) final  DateTime? joinDate;
 @override@JsonKey() final  bool isLeft;
+/// The student's discount in this group (`student.discount`), so much off each month; `null`
+/// without one, or for those who do not see money.
+@override@JsonKey(readValue: _readDiscountField, fromJson: looseInt) final  int? discountId;
+@override@JsonKey(readValue: _readDiscountField, fromJson: looseNum) final  num? discountAmount;
 
 /// Create a copy of GroupStudent
 /// with the given fields replaced by the non-null parameter values.
@@ -240,18 +248,18 @@ _$GroupStudentCopyWith<_GroupStudent> get copyWith => __$GroupStudentCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupStudent&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.joinDate, joinDate) || other.joinDate == joinDate)&&(identical(other.isLeft, isLeft) || other.isLeft == isLeft));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupStudent&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.joinDate, joinDate) || other.joinDate == joinDate)&&(identical(other.isLeft, isLeft) || other.isLeft == isLeft)&&(identical(other.discountId, discountId) || other.discountId == discountId)&&(identical(other.discountAmount, discountAmount) || other.discountAmount == discountAmount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,studentId,fullName,imageUrl,joinDate,isLeft);
+    return Object.hash(runtimeType,studentId,fullName,imageUrl,joinDate,isLeft,discountId,discountAmount);
 }
 
 @override
 String toString() {
-    return 'GroupStudent(studentId: $studentId, fullName: $fullName, imageUrl: $imageUrl, joinDate: $joinDate, isLeft: $isLeft)';
+    return 'GroupStudent(studentId: $studentId, fullName: $fullName, imageUrl: $imageUrl, joinDate: $joinDate, isLeft: $isLeft, discountId: $discountId, discountAmount: $discountAmount)';
 }
 
 
@@ -262,7 +270,7 @@ abstract mixin class _$GroupStudentCopyWith<$Res> implements $GroupStudentCopyWi
   factory _$GroupStudentCopyWith(_GroupStudent value, $Res Function(_GroupStudent) _then) = __$GroupStudentCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(readValue: _readStudentField, defaultValue: 0) int studentId,@JsonKey(readValue: _readStudentField, defaultValue: '') String fullName,@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate, bool isLeft
+@JsonKey(readValue: _readStudentField, defaultValue: 0) int studentId,@JsonKey(readValue: _readStudentField, defaultValue: '') String fullName,@JsonKey(readValue: _readStudentField, fromJson: fileUrl) String? imageUrl,@JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate, bool isLeft,@JsonKey(readValue: _readDiscountField, fromJson: looseInt) int? discountId,@JsonKey(readValue: _readDiscountField, fromJson: looseNum) num? discountAmount
 });
 
 
@@ -279,14 +287,16 @@ class __$GroupStudentCopyWithImpl<$Res>
 
 /// Create a copy of GroupStudent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? joinDate = freezed,Object? isLeft = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? studentId = null,Object? fullName = null,Object? imageUrl = freezed,Object? joinDate = freezed,Object? isLeft = null,Object? discountId = freezed,Object? discountAmount = freezed,}) {
   return _then(_GroupStudent(
 studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,joinDate: freezed == joinDate ? _self.joinDate : joinDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,isLeft: null == isLeft ? _self.isLeft : isLeft // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,discountId: freezed == discountId ? _self.discountId : discountId // ignore: cast_nullable_to_non_nullable
+as int?,discountAmount: freezed == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
+as num?,
   ));
 }
 

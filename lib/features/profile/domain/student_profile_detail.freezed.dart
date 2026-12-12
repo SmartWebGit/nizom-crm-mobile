@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StudentProfileDetail {
 
-@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get fullName;@JsonKey(fromJson: nonEmptyString) String? get email;@JsonKey(fromJson: nonEmptyString) String? get phone;@JsonKey(fromJson: nonEmptyString) String? get address;@JsonKey(fromJson: parseBirthday) DateTime? get birthday;@JsonKey(fromJson: Gender.fromValue) Gender? get gender;@JsonKey(fromJson: nonEmptyString) String? get username;@JsonKey(fromJson: nonEmptyString) String? get centerName;@JsonKey(fromJson: parseDate) DateTime? get createdAt;/// `0` Active, `1` Inactive, `2` Completed (`ActiveStatus`): set by hand only, never on its
+@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get fullName;@JsonKey(fromJson: nonEmptyString) String? get email;@JsonKey(fromJson: nonEmptyString) String? get phone;@JsonKey(fromJson: nonEmptyString) String? get address;@JsonKey(fromJson: parseBirthday) DateTime? get birthday;@JsonKey(fromJson: Gender.fromValue) Gender? get gender;@JsonKey(fromJson: nonEmptyString) String? get username;/// The photo: from the login, else from the student's card.
+@JsonKey(name: 'imagePath', fromJson: fileUrl) String? get imageUrl;@JsonKey(fromJson: nonEmptyString) String? get centerName;@JsonKey(fromJson: parseDate) DateTime? get createdAt;/// `0` Active, `1` Inactive, `2` Completed (`ActiveStatus`): set by hand only, never on its
 /// own (`nizom-docs/api/students.md` §6).
 @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? get activeStatus;@JsonKey(readValue: objectList) List<StudentGuardian> get guardians;
 /// Create a copy of StudentProfileDetail
@@ -30,20 +31,20 @@ $StudentProfileDetailCopyWith<StudentProfileDetail> get copyWith => _$StudentPro
 @override
 bool operator ==(Object other) {
   final _this = this as StudentProfileDetail;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudentProfileDetail&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.birthday, _this.birthday) || other.birthday == _this.birthday)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.centerName, _this.centerName) || other.centerName == _this.centerName)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.activeStatus, _this.activeStatus) || other.activeStatus == _this.activeStatus)&&const DeepCollectionEquality().equals(other.guardians, _this.guardians));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudentProfileDetail&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.birthday, _this.birthday) || other.birthday == _this.birthday)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.centerName, _this.centerName) || other.centerName == _this.centerName)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.activeStatus, _this.activeStatus) || other.activeStatus == _this.activeStatus)&&const DeepCollectionEquality().equals(other.guardians, _this.guardians));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as StudentProfileDetail;
-  return Object.hash(runtimeType,_this.id,_this.fullName,_this.email,_this.phone,_this.address,_this.birthday,_this.gender,_this.username,_this.centerName,_this.createdAt,_this.activeStatus,const DeepCollectionEquality().hash(_this.guardians));
+  return Object.hash(runtimeType,_this.id,_this.fullName,_this.email,_this.phone,_this.address,_this.birthday,_this.gender,_this.username,_this.imageUrl,_this.centerName,_this.createdAt,_this.activeStatus,const DeepCollectionEquality().hash(_this.guardians));
 }
 
 @override
 String toString() {
   final _this = this as StudentProfileDetail;
-  return 'StudentProfileDetail(id: ${_this.id}, fullName: ${_this.fullName}, email: ${_this.email}, phone: ${_this.phone}, address: ${_this.address}, birthday: ${_this.birthday}, gender: ${_this.gender}, username: ${_this.username}, centerName: ${_this.centerName}, createdAt: ${_this.createdAt}, activeStatus: ${_this.activeStatus}, guardians: ${_this.guardians})';
+  return 'StudentProfileDetail(id: ${_this.id}, fullName: ${_this.fullName}, email: ${_this.email}, phone: ${_this.phone}, address: ${_this.address}, birthday: ${_this.birthday}, gender: ${_this.gender}, username: ${_this.username}, imageUrl: ${_this.imageUrl}, centerName: ${_this.centerName}, createdAt: ${_this.createdAt}, activeStatus: ${_this.activeStatus}, guardians: ${_this.guardians})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $StudentProfileDetailCopyWith<$Res>  {
   factory $StudentProfileDetailCopyWith(StudentProfileDetail value, $Res Function(StudentProfileDetail) _then) = _$StudentProfileDetailCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(fromJson: nonEmptyString) String? email,@JsonKey(fromJson: nonEmptyString) String? phone,@JsonKey(fromJson: nonEmptyString) String? address,@JsonKey(fromJson: parseBirthday) DateTime? birthday,@JsonKey(fromJson: Gender.fromValue) Gender? gender,@JsonKey(fromJson: nonEmptyString) String? username,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,@JsonKey(readValue: objectList) List<StudentGuardian> guardians
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(fromJson: nonEmptyString) String? email,@JsonKey(fromJson: nonEmptyString) String? phone,@JsonKey(fromJson: nonEmptyString) String? address,@JsonKey(fromJson: parseBirthday) DateTime? birthday,@JsonKey(fromJson: Gender.fromValue) Gender? gender,@JsonKey(fromJson: nonEmptyString) String? username,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,@JsonKey(readValue: objectList) List<StudentGuardian> guardians
 });
 
 
@@ -71,7 +72,7 @@ class _$StudentProfileDetailCopyWithImpl<$Res>
 
 /// Create a copy of StudentProfileDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? email = freezed,Object? phone = freezed,Object? address = freezed,Object? birthday = freezed,Object? gender = freezed,Object? username = freezed,Object? centerName = freezed,Object? createdAt = freezed,Object? activeStatus = freezed,Object? guardians = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? email = freezed,Object? phone = freezed,Object? address = freezed,Object? birthday = freezed,Object? gender = freezed,Object? username = freezed,Object? imageUrl = freezed,Object? centerName = freezed,Object? createdAt = freezed,Object? activeStatus = freezed,Object? guardians = null,}) {
   return _then(StudentProfileDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
@@ -81,6 +82,7 @@ as String?,address: freezed == address ? _self.address : address // ignore: cast
 as String?,birthday: freezed == birthday ? _self.birthday : birthday // ignore: cast_nullable_to_non_nullable
 as DateTime?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as Gender?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,centerName: freezed == centerName ? _self.centerName : centerName // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,activeStatus: freezed == activeStatus ? _self.activeStatus : activeStatus // ignore: cast_nullable_to_non_nullable
@@ -170,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(fromJson: nonEmptyString)  String? email, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: nonEmptyString)  String? address, @JsonKey(fromJson: parseBirthday)  DateTime? birthday, @JsonKey(fromJson: Gender.fromValue)  Gender? gender, @JsonKey(fromJson: nonEmptyString)  String? username, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(fromJson: nonEmptyString)  String? email, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: nonEmptyString)  String? address, @JsonKey(fromJson: parseBirthday)  DateTime? birthday, @JsonKey(fromJson: Gender.fromValue)  Gender? gender, @JsonKey(fromJson: nonEmptyString)  String? username, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StudentProfileDetail() when $default != null:
-return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_that.birthday,_that.gender,_that.username,_that.centerName,_that.createdAt,_that.activeStatus,_that.guardians);case _:
+return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_that.birthday,_that.gender,_that.username,_that.imageUrl,_that.centerName,_that.createdAt,_that.activeStatus,_that.guardians);case _:
   return orElse();
 
 }
@@ -191,10 +193,10 @@ return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(fromJson: nonEmptyString)  String? email, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: nonEmptyString)  String? address, @JsonKey(fromJson: parseBirthday)  DateTime? birthday, @JsonKey(fromJson: Gender.fromValue)  Gender? gender, @JsonKey(fromJson: nonEmptyString)  String? username, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(fromJson: nonEmptyString)  String? email, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: nonEmptyString)  String? address, @JsonKey(fromJson: parseBirthday)  DateTime? birthday, @JsonKey(fromJson: Gender.fromValue)  Gender? gender, @JsonKey(fromJson: nonEmptyString)  String? username, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians)  $default,) {final _that = this;
 switch (_that) {
 case _StudentProfileDetail():
-return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_that.birthday,_that.gender,_that.username,_that.centerName,_that.createdAt,_that.activeStatus,_that.guardians);case _:
+return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_that.birthday,_that.gender,_that.username,_that.imageUrl,_that.centerName,_that.createdAt,_that.activeStatus,_that.guardians);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +213,10 @@ return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(fromJson: nonEmptyString)  String? email, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: nonEmptyString)  String? address, @JsonKey(fromJson: parseBirthday)  DateTime? birthday, @JsonKey(fromJson: Gender.fromValue)  Gender? gender, @JsonKey(fromJson: nonEmptyString)  String? username, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(fromJson: nonEmptyString)  String? email, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: nonEmptyString)  String? address, @JsonKey(fromJson: parseBirthday)  DateTime? birthday, @JsonKey(fromJson: Gender.fromValue)  Gender? gender, @JsonKey(fromJson: nonEmptyString)  String? username, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians)?  $default,) {final _that = this;
 switch (_that) {
 case _StudentProfileDetail() when $default != null:
-return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_that.birthday,_that.gender,_that.username,_that.centerName,_that.createdAt,_that.activeStatus,_that.guardians);case _:
+return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_that.birthday,_that.gender,_that.username,_that.imageUrl,_that.centerName,_that.createdAt,_that.activeStatus,_that.guardians);case _:
   return null;
 
 }
@@ -226,7 +228,7 @@ return $default(_that.id,_that.fullName,_that.email,_that.phone,_that.address,_t
 @JsonSerializable(createToJson: false)
 
 class _StudentProfileDetail implements StudentProfileDetail {
-  const _StudentProfileDetail({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(fromJson: nonEmptyString) this.email, @JsonKey(fromJson: nonEmptyString) this.phone, @JsonKey(fromJson: nonEmptyString) this.address, @JsonKey(fromJson: parseBirthday) this.birthday, @JsonKey(fromJson: Gender.fromValue) this.gender, @JsonKey(fromJson: nonEmptyString) this.username, @JsonKey(fromJson: nonEmptyString) this.centerName, @JsonKey(fromJson: parseDate) this.createdAt, @JsonKey(fromJson: GroupStatus.fromValue) this.activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians = const []}): _guardians = guardians;
+  const _StudentProfileDetail({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(fromJson: nonEmptyString) this.email, @JsonKey(fromJson: nonEmptyString) this.phone, @JsonKey(fromJson: nonEmptyString) this.address, @JsonKey(fromJson: parseBirthday) this.birthday, @JsonKey(fromJson: Gender.fromValue) this.gender, @JsonKey(fromJson: nonEmptyString) this.username, @JsonKey(name: 'imagePath', fromJson: fileUrl) this.imageUrl, @JsonKey(fromJson: nonEmptyString) this.centerName, @JsonKey(fromJson: parseDate) this.createdAt, @JsonKey(fromJson: GroupStatus.fromValue) this.activeStatus, @JsonKey(readValue: objectList)  List<StudentGuardian> guardians = const []}): _guardians = guardians;
   factory _StudentProfileDetail.fromJson(Map<String, dynamic> json) => _$StudentProfileDetailFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int id;
@@ -237,6 +239,8 @@ class _StudentProfileDetail implements StudentProfileDetail {
 @override@JsonKey(fromJson: parseBirthday) final  DateTime? birthday;
 @override@JsonKey(fromJson: Gender.fromValue) final  Gender? gender;
 @override@JsonKey(fromJson: nonEmptyString) final  String? username;
+/// The photo: from the login, else from the student's card.
+@override@JsonKey(name: 'imagePath', fromJson: fileUrl) final  String? imageUrl;
 @override@JsonKey(fromJson: nonEmptyString) final  String? centerName;
 @override@JsonKey(fromJson: parseDate) final  DateTime? createdAt;
 /// `0` Active, `1` Inactive, `2` Completed (`ActiveStatus`): set by hand only, never on its
@@ -260,18 +264,18 @@ _$StudentProfileDetailCopyWith<_StudentProfileDetail> get copyWith => __$Student
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudentProfileDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.address, address) || other.address == address)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.username, username) || other.username == username)&&(identical(other.centerName, centerName) || other.centerName == centerName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.activeStatus, activeStatus) || other.activeStatus == activeStatus)&&const DeepCollectionEquality().equals(other.guardians, _guardians));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudentProfileDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.address, address) || other.address == address)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.username, username) || other.username == username)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.centerName, centerName) || other.centerName == centerName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.activeStatus, activeStatus) || other.activeStatus == activeStatus)&&const DeepCollectionEquality().equals(other.guardians, _guardians));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,fullName,email,phone,address,birthday,gender,username,centerName,createdAt,activeStatus,const DeepCollectionEquality().hash(_guardians));
+    return Object.hash(runtimeType,id,fullName,email,phone,address,birthday,gender,username,imageUrl,centerName,createdAt,activeStatus,const DeepCollectionEquality().hash(_guardians));
 }
 
 @override
 String toString() {
-    return 'StudentProfileDetail(id: $id, fullName: $fullName, email: $email, phone: $phone, address: $address, birthday: $birthday, gender: $gender, username: $username, centerName: $centerName, createdAt: $createdAt, activeStatus: $activeStatus, guardians: $guardians)';
+    return 'StudentProfileDetail(id: $id, fullName: $fullName, email: $email, phone: $phone, address: $address, birthday: $birthday, gender: $gender, username: $username, imageUrl: $imageUrl, centerName: $centerName, createdAt: $createdAt, activeStatus: $activeStatus, guardians: $guardians)';
 }
 
 
@@ -282,7 +286,7 @@ abstract mixin class _$StudentProfileDetailCopyWith<$Res> implements $StudentPro
   factory _$StudentProfileDetailCopyWith(_StudentProfileDetail value, $Res Function(_StudentProfileDetail) _then) = __$StudentProfileDetailCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(fromJson: nonEmptyString) String? email,@JsonKey(fromJson: nonEmptyString) String? phone,@JsonKey(fromJson: nonEmptyString) String? address,@JsonKey(fromJson: parseBirthday) DateTime? birthday,@JsonKey(fromJson: Gender.fromValue) Gender? gender,@JsonKey(fromJson: nonEmptyString) String? username,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,@JsonKey(readValue: objectList) List<StudentGuardian> guardians
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(fromJson: nonEmptyString) String? email,@JsonKey(fromJson: nonEmptyString) String? phone,@JsonKey(fromJson: nonEmptyString) String? address,@JsonKey(fromJson: parseBirthday) DateTime? birthday,@JsonKey(fromJson: Gender.fromValue) Gender? gender,@JsonKey(fromJson: nonEmptyString) String? username,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,@JsonKey(readValue: objectList) List<StudentGuardian> guardians
 });
 
 
@@ -299,7 +303,7 @@ class __$StudentProfileDetailCopyWithImpl<$Res>
 
 /// Create a copy of StudentProfileDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? email = freezed,Object? phone = freezed,Object? address = freezed,Object? birthday = freezed,Object? gender = freezed,Object? username = freezed,Object? centerName = freezed,Object? createdAt = freezed,Object? activeStatus = freezed,Object? guardians = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? email = freezed,Object? phone = freezed,Object? address = freezed,Object? birthday = freezed,Object? gender = freezed,Object? username = freezed,Object? imageUrl = freezed,Object? centerName = freezed,Object? createdAt = freezed,Object? activeStatus = freezed,Object? guardians = null,}) {
   return _then(_StudentProfileDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
@@ -309,6 +313,7 @@ as String?,address: freezed == address ? _self.address : address // ignore: cast
 as String?,birthday: freezed == birthday ? _self.birthday : birthday // ignore: cast_nullable_to_non_nullable
 as DateTime?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as Gender?,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String?,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,centerName: freezed == centerName ? _self.centerName : centerName // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,activeStatus: freezed == activeStatus ? _self.activeStatus : activeStatus // ignore: cast_nullable_to_non_nullable

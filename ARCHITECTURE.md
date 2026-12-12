@@ -159,6 +159,7 @@ lib/
 - Маршруты с ограничением ролей: `routeRoles` в `route_roles.dart` (зеркало `ROUTE_PERMISSIONS` веба). Файл генерирует тот же скрипт, руками не править; `permissions.dart` только читает его.
 - Маршруты, которых нет на вебе (расписание ментора, кошелёк и комментарии студента): `mobileRouteRoles` в `mobile_route_roles.dart`, пишется руками. Если веб получил правило для того же пути, его правило важнее, а строку отсюда убирают (это проверяет `test/core/router/route_roles_coverage_test.dart`).
 - Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles` или `mobileRouteRoles`, если защищён).
+- Экраны персонала без своей вкладки (2026-12-12): маршрут в `lib/app/staff_routes.dart` (`staffScreenRoutes`, открываются поверх меню) и строка в `moreEntries` (`lib/features/more/presentation/more_entries.dart`) с разделом вкладки «Ещё»; строка видна по `canAccessPath`.
 
 ## Эталонный модуль и общие кирпичи
 

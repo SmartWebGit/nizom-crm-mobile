@@ -1,0 +1,45 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
+import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
+
+/// Every screen of the "More" tab. A new screen of the staff is one more line here, plus its route
+/// in the router and its rule (`routeRoles` from the web, or `mobileRouteRoles`).
+final List<MoreEntry> moreEntries = [
+  MoreEntry(
+    section: MoreSection.money,
+    path: AppRoutes.debtors,
+    icon: LucideIcons.circleAlert,
+    tone: AppTone.error,
+    label: (l10n) => l10n.deskDebtsSection,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
+    path: AppRoutes.upcomingPayments,
+    icon: LucideIcons.calendarClock,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.deskUpcomingSection,
+  ),
+  MoreEntry(
+    section: MoreSection.people,
+    path: AppRoutes.candidates,
+    icon: LucideIcons.userPlus,
+    tone: AppTone.info,
+    label: (l10n) => l10n.candidatesTitle,
+  ),
+];
+
+/// The entries [role] may open, by section, sections in their order; an empty section is left out.
+Map<MoreSection, List<MoreEntry>> visibleMoreEntries(Role role) => {
+  for (final section in MoreSection.values)
+    if (moreEntries.any(
+      (e) => e.section == section && canAccessPath(role, e.path),
+    ))
+      section: [
+        for (final entry in moreEntries)
+          if (entry.section == section && canAccessPath(role, entry.path))
+            entry,
+      ],
+};

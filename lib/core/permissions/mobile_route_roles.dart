@@ -22,6 +22,8 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/debtors': {Role.superAdmin, Role.admin, Role.manager},
   // Payments due this week (GET /api/Dashboard/upcoming-payments), from the front desk's home.
   '/payments-due': {Role.superAdmin, Role.admin, Role.manager},
+  // The staff's "More" tab: links to the branch's screens, each with its own rule.
+  '/more': {Role.superAdmin, Role.admin, Role.manager},
 };
 
 /// Roles the mobile app lets onto a route of the web on top of the web's own rule, because the web
