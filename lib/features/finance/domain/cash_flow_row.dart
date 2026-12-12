@@ -54,8 +54,10 @@ abstract class CashFlowRow with _$CashFlowRow {
   factory CashFlowRow.fromJson(Map<String, dynamic> json) =>
       _$CashFlowRowFromJson(json);
 
-  /// This line cancels another one (its sum has the opposite sign).
-  bool get isReversal => reversesTransactionId != null;
+  /// This line cancels another one (its sum has the opposite sign). Lines older than 2026-11-27
+  /// may lack [reversesTransactionId]: their `AntiGravity…` kind says it then, as on the web.
+  bool get isReversal =>
+      reversesTransactionId != null || operation == WalletOperation.reversal;
 
   /// A line of a student's wallet: the only kind the cash desk can cancel.
   bool get isWalletLine => studentId != null;

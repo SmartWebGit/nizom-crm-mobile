@@ -105,6 +105,38 @@ void main() {
     expect(query.containsKey('unknownPaymentMethod'), isFalse);
   });
 
+  testWidgets('sums of the old filter never stand over a failed new one', (
+    tester,
+  ) async {
+    var failing = false;
+    final adapter = FakeHttpAdapter(
+      (_) async => failing
+          ? jsonBody({'statusCode': 500}, statusCode: 500)
+          : jsonBody(_report),
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpApp(
+      tester,
+      const CashFlowScreen(type: CashFlowType.income),
+      scaffold: false,
+      overrides: [
+        dioProvider.overrideWithValue(fakeDio(adapter)),
+        isReadOnlyProvider.overrideWithValue(false),
+        currentRoleProvider.overrideWithValue(Role.manager),
+      ],
+    );
+    expect(find.text(_l10n.cashTotal), findsOneWidget);
+
+    failing = true;
+    await tester.tap(find.text(_l10n.cashMethodTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.paymentMethodCash).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.cashTotal), findsNothing);
+  });
+
   testWidgets('a mentor cannot book money here', (tester) async {
     await _pump(tester, role: Role.mentor);
     expect(find.byTooltip(_l10n.txCreateIncome), findsNothing);

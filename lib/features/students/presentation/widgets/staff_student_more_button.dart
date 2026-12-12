@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
@@ -38,7 +39,10 @@ class StaffStudentMoreButton extends ConsumerWidget {
   static bool visibleFor(WidgetRef ref) {
     final role = ref.watch(currentRoleProvider);
     return canManageGroups(role) ||
-        canWriteOffDebts(role) ||
+        canWriteOffDebts(
+          role,
+          pickedCenterId: ref.watch(centerIdFilterProvider),
+        ) ||
         can(role, AppAction.studentsEdit) ||
         can(role, AppAction.studentsDelete);
   }
@@ -55,7 +59,8 @@ class StaffStudentMoreButton extends ConsumerWidget {
       return;
     }
     final role = ref.read(currentRoleProvider);
-    final debts = canWriteOffDebts(role)
+    final debts =
+        canWriteOffDebts(role, pickedCenterId: ref.read(centerIdFilterProvider))
         ? writableOffDebts(
             ref.read(studentPaymentSummaryProvider(student.id)).value,
           )

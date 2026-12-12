@@ -8,19 +8,18 @@ import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repositor
 import 'package:nizom_crm_mobile/features/finance/data/finance_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/transaction_draft.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_flow_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/money_moved.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
 
 final financeActionsProvider = Provider<FinanceActions>(FinanceActions.new);
 
-/// Who may forgive a debt: SuperAdmin and Manager (`nizom-docs/api/debt-write-offs.md`); an Admin
-/// only sees the journal.
-bool canWriteOffDebts(Role? role) =>
-    role == Role.superAdmin || role == Role.manager;
+/// Who may forgive a debt: a Manager, and a SuperAdmin with a branch picked (without one the server
+/// refuses, `nizom-docs/api/debt-write-offs.md`); an Admin only sees the journal.
+bool canWriteOffDebts(Role? role, {required int? pickedCenterId}) =>
+    role == Role.manager || (role == Role.superAdmin && pickedCenterId != null);
 
 /// Who may book a manual income or expense here: `finance:transactions:create`, and a SuperAdmin
 /// only with a branch picked (the server needs one).
@@ -47,7 +46,8 @@ class FinanceActions {
     _reloadMoney();
   }
 
-  /// Cancels the student's wallet operation [row] for [reason].
+  /// Cancels the student's wallet operation [row] for [reason]; the wallet's actions reload the
+  /// money.
   Future<void> reverse(
     CashFlowRow row, {
     required String reason,
@@ -61,7 +61,6 @@ class FinanceActions {
           reason: reason,
           idempotencyKey: idempotencyKey,
         );
-    _reloadMoney();
   }
 
   /// Forgives the unpaid month [cycleId] of [studentId] for [reason]; it cannot be undone.
@@ -82,12 +81,5 @@ class FinanceActions {
       ..invalidate(monthlyReportProvider);
   }
 
-  void _reloadMoney() => _ref
-    ..invalidate(cashFlowProvider)
-    ..invalidate(dailyCashProvider)
-    ..invalidate(monthlyReportProvider)
-    ..invalidate(cashControlSummaryProvider)
-    ..invalidate(cashOperationsProvider)
-    ..invalidate(cashCorrectionsProvider)
-    ..invalidate(deskCashProvider);
+  void _reloadMoney() => reloadCashReports(_ref);
 }

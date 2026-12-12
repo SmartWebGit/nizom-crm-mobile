@@ -54,6 +54,10 @@ void main() {
       final reversal = topUp.copyWith(reversesTransactionId: 10);
       expect(reversal.canBeReversed, isFalse);
       expect(topUp.copyWith(isReversed: true).canBeReversed, isFalse);
+      // An old cancellation without the link is still a cancellation.
+      final oldReversal = topUp.copyWith(typeKey: 'AntiGravityTopUpReversal');
+      expect(oldReversal.isReversal, isTrue);
+      expect(oldReversal.canBeReversed, isFalse);
     });
 
     test('a manual line has a category and no student', () {
@@ -109,10 +113,11 @@ void main() {
 
   group('who may move money', () {
     test('a debt is forgiven by a manager or a super admin only', () {
-      expect(canWriteOffDebts(Role.manager), isTrue);
-      expect(canWriteOffDebts(Role.superAdmin), isTrue);
-      expect(canWriteOffDebts(Role.admin), isFalse);
-      expect(canWriteOffDebts(Role.mentor), isFalse);
+      expect(canWriteOffDebts(Role.manager, pickedCenterId: null), isTrue);
+      expect(canWriteOffDebts(Role.superAdmin, pickedCenterId: 3), isTrue);
+      expect(canWriteOffDebts(Role.superAdmin, pickedCenterId: null), isFalse);
+      expect(canWriteOffDebts(Role.admin, pickedCenterId: null), isFalse);
+      expect(canWriteOffDebts(Role.mentor, pickedCenterId: null), isFalse);
     });
 
     test('a super admin books money only with a branch picked', () {
