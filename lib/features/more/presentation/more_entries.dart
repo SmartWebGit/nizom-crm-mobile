@@ -59,6 +59,20 @@ final List<MoreEntry> moreEntries = [
   ),
   MoreEntry(
     section: MoreSection.people,
+    path: AppRoutes.mentors,
+    icon: LucideIcons.presentation,
+    tone: AppTone.info,
+    label: (l10n) => l10n.mentorsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.people,
+    path: AppRoutes.employees,
+    icon: LucideIcons.briefcaseBusiness,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.employeesTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.people,
     path: AppRoutes.candidates,
     icon: LucideIcons.userPlus,
     tone: AppTone.info,
