@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_actions.dart';
@@ -18,9 +20,10 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _StudentAction { edit, photo, delete }
+enum _StudentAction { addToGroup, edit, photo, delete }
 
-/// "⋯" on the staff's student card: change the details, change the photo, delete the student.
+/// "⋯" on the staff's student card: add to a group, change the details, change the photo, delete
+/// the student.
 /// Only for those who may, and not while the branch's subscription is paused (then the button
 /// says why).
 class StaffStudentMoreButton extends ConsumerWidget {
@@ -31,7 +34,8 @@ class StaffStudentMoreButton extends ConsumerWidget {
   /// Whether the signed-in person gets the button at all.
   static bool visibleFor(WidgetRef ref) {
     final role = ref.watch(currentRoleProvider);
-    return can(role, AppAction.studentsEdit) ||
+    return canManageGroups(role) ||
+        can(role, AppAction.studentsEdit) ||
         can(role, AppAction.studentsDelete);
   }
 
@@ -46,6 +50,12 @@ class StaffStudentMoreButton extends ConsumerWidget {
     final action = await showAppMenu<_StudentAction>(
       context,
       items: [
+        if (canManageGroups(role))
+          AppMenuItem(
+            value: _StudentAction.addToGroup,
+            label: l10n.studentAddToGroup,
+            icon: LucideIcons.userPlus,
+          ),
         if (can(role, AppAction.studentsEdit)) ...[
           AppMenuItem(
             value: _StudentAction.edit,
@@ -69,6 +79,12 @@ class StaffStudentMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _StudentAction.addToGroup:
+        await StudentGroupSheet.add(
+          context,
+          studentId: student.id,
+          studentName: student.fullName,
+        );
       case _StudentAction.edit:
         await StudentFormSheet.edit(context, student);
       case _StudentAction.photo:

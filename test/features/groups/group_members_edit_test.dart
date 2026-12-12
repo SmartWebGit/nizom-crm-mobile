@@ -18,7 +18,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_disc
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentors_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_menu.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_transfer_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_option.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
@@ -164,18 +164,28 @@ void main() {
   ) async {
     final adapter = await _open(
       tester,
-      (context, _) => GroupTransferSheet.show(
+      (context, _) => StudentGroupSheet.transfer(
         context,
         groupId: 41,
         studentId: 501,
         studentName: 'Фотима Каримова',
       ),
-      answer: (request) => request.method == 'GET'
+      answer: (request) => request.path == '/Group/paginated'
           ? {
+              'pageNumber': 1,
+              'pageSize': 200,
+              'totalPages': 1,
+              'totalRecords': 3,
               'data': [
                 {'id': 41, 'name': 'English A1', 'status': 0},
                 {'id': 42, 'name': 'English A2', 'status': 0},
-                {'id': 43, 'name': 'English B1', 'status': 2},
+                {'id': 44, 'name': 'English C1', 'status': 0},
+              ],
+            }
+          : request.method == 'GET'
+          ? {
+              'data': [
+                {'groupId': 44, 'groupName': 'English C1'},
               ],
             }
           : {'message': 'Переведено: 1. Разница в цене +50.'},
@@ -186,16 +196,58 @@ void main() {
 
     await tester.tap(find.text(_l10n.groupFormPick));
     await tester.pumpAndSettle();
-    // Neither this group nor a finished one is offered.
-    expect(find.text('English B1'), findsNothing);
+    // Neither this group nor another the student is in is offered.
+    expect(find.text('English C1'), findsNothing);
     await tester.tap(find.text('English A2'));
     await tester.pumpAndSettle();
     await _press(tester, _l10n.groupTransferSubmit);
 
+    final list = adapter.requests.firstWhere(
+      (request) => request.path == '/Group/paginated',
+    );
+    expect(list.queryParameters['Status'], 0);
     final put = _writes(adapter).single;
     expect(put.path, '/StudentGroup/transfer-student-group/bulk/41/42');
     expect(put.data, [501]);
     expect(find.text('Переведено: 1. Разница в цене +50.'), findsOneWidget);
+  });
+
+  testWidgets('a student is added to one more group from their card', (
+    tester,
+  ) async {
+    final adapter = await _open(
+      tester,
+      (context, _) => StudentGroupSheet.add(
+        context,
+        studentId: 501,
+        studentName: 'Фотима Каримова',
+      ),
+      answer: (request) => request.path == '/Group/paginated'
+          ? {
+              'pageNumber': 1,
+              'pageSize': 200,
+              'totalPages': 1,
+              'totalRecords': 1,
+              'data': [
+                {'id': 42, 'name': 'English A2', 'status': 0},
+              ],
+            }
+          : request.method == 'GET'
+          ? {'data': <Object>[]}
+          : {'statusCode': 201},
+    );
+
+    expect(find.text(_l10n.studentAddToGroup), findsOneWidget);
+    await tester.tap(find.text(_l10n.groupFormPick));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English A2'));
+    await tester.pumpAndSettle();
+    await _press(tester, _l10n.groupAddStudentsSubmit(1));
+
+    final post = _writes(adapter).single;
+    expect(post.path, '/StudentGroup/group/42/students');
+    expect(post.data, [501]);
+    expect(find.text(_l10n.studentAddedToGroup), findsOneWidget);
   });
 
   testWidgets('leaving needs the reason', (tester) async {

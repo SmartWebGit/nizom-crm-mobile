@@ -924,5 +924,9 @@
 	"groupMentorPaused": "Paused",
 	"groupMentorAdded": "Mentor added to the group",
 	"groupMentorRemoved": "Mentor taken off the group",
-	"groupMentorError": "Couldn't change the group's mentors"
+	"groupMentorError": "Couldn't change the group's mentors",
+	"studentAddToGroup": "Add to a group",
+	"groupTransferPick": "Group",
+	"studentAddToGroupHint": "If the group is running, the first period is taken from the wallet",
+	"studentAddedToGroup": "Student added to the group"
 }

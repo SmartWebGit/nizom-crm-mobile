@@ -6,9 +6,11 @@ import 'package:nizom_crm_mobile/features/students/data/students_repository.dart
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
-/// Groups to move a student to: every one the person sees, finished ones left out.
+/// The branch's running course groups, to move or add a student to.
 final groupOptionsProvider = FutureProvider.autoDispose<List<GroupOption>>(
-  (ref) => ref.watch(groupsRepositoryProvider).getOptions(),
+  (ref) => ref
+      .watch(groupsRepositoryProvider)
+      .getOptions(centerId: ref.watch(centerIdFilterProvider)),
 );
 
 /// The branch's students matching a search, for adding to a group: the first page is enough, a

@@ -4,7 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 part 'group_option.freezed.dart';
 part 'group_option.g.dart';
 
-/// A group to pick (`GET /api/Group/simple`): course groups and cluster subgroups the person sees.
+/// A course group to pick: its id, name and status, read from the group itself.
 @Freezed(toJson: false)
 abstract class GroupOption with _$GroupOption {
   const factory GroupOption({

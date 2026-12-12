@@ -90,13 +90,26 @@ class GroupsRepository {
     });
   }
 
-  /// `GET /api/Group/simple`: every group the person sees, by name, to pick one.
-  Future<List<GroupOption>> getOptions() {
+  /// Running course groups of the branch to put a student in (`GET /api/Group/paginated`,
+  /// `Status=0`, one page of the most the server gives). Not-started and finished groups, and
+  /// cluster subgroups, are left out, as on the web.
+  Future<List<GroupOption>> getOptions({int? centerId}) {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>('/Group/simple');
-      return response.dataList(GroupOption.fromJson);
+      final response = await _dio.get<JsonObject>(
+        '/Group/paginated',
+        queryParameters: {
+          'pageNumber': 1,
+          'pageSize': optionsPageSize,
+          'Status': GroupStatus.active.value,
+          'CenterId': ?centerId,
+        },
+      );
+      return response.page(GroupOption.fromJson).data;
     });
   }
+
+  /// The most groups the server gives in one page.
+  static const optionsPageSize = 200;
 
   /// `DELETE /api/Group/{id}`: hides a course group and its schedule. Refused (400) while
   /// students still study in it, or while paid months wait for the teachers' salary.

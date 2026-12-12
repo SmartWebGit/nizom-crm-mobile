@@ -11,7 +11,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_discount_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_transfer_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -77,7 +77,7 @@ Future<void> openGroupStudentMenu(
   switch (step) {
     case _StudentStep.transfer:
       gone =
-          await GroupTransferSheet.show(
+          await StudentGroupSheet.transfer(
             anchor,
             groupId: groupId,
             studentId: student.studentId,

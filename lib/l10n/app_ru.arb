@@ -1720,5 +1720,13 @@
 	"groupMentorRemoved": "Ментор убран из группы",
 	"@groupMentorRemoved": {"description": "Group members: students in and out, discounts, extra mentors"},
 	"groupMentorError": "Не удалось изменить менторов группы",
-	"@groupMentorError": {"description": "Group members: students in and out, discounts, extra mentors"}
+	"@groupMentorError": {"description": "Group members: students in and out, discounts, extra mentors"},
+	"studentAddToGroup": "Добавить в группу",
+	"@studentAddToGroup": {"description": "Adding a student to a group from their card"},
+	"groupTransferPick": "Группа",
+	"@groupTransferPick": {"description": "Adding a student to a group from their card"},
+	"studentAddToGroupHint": "Если группа уже идёт, оплата за первый период спишется с кошелька",
+	"@studentAddToGroupHint": {"description": "Adding a student to a group from their card"},
+	"studentAddedToGroup": "Ученик добавлен в группу",
+	"@studentAddedToGroup": {"description": "Adding a student to a group from their card"}
 }

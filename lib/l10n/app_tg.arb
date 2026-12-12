@@ -921,5 +921,9 @@
 	"groupMentorPaused": "Боздошта шудааст",
 	"groupMentorAdded": "Ментор ба гурӯҳ илова шуд",
 	"groupMentorRemoved": "Ментор аз гурӯҳ бароварда шуд",
-	"groupMentorError": "Менторони гурӯҳро тағйир додан нашуд"
+	"groupMentorError": "Менторони гурӯҳро тағйир додан нашуд",
+	"studentAddToGroup": "Ба гурӯҳ илова кардан",
+	"groupTransferPick": "Гурӯҳ",
+	"studentAddToGroupHint": "Агар гурӯҳ аллакай равон бошад, пардохти давраи аввал аз ҳамён гирифта мешавад",
+	"studentAddedToGroup": "Хонанда ба гурӯҳ илова шуд"
 }
