@@ -52,6 +52,13 @@ final List<MoreEntry> moreEntries = [
   ),
   MoreEntry(
     section: MoreSection.money,
+    path: AppRoutes.salary,
+    icon: LucideIcons.wallet,
+    tone: AppTone.success,
+    label: (l10n) => l10n.salaryTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
     path: AppRoutes.cashControl,
     icon: LucideIcons.shieldCheck,
     tone: AppTone.warning,

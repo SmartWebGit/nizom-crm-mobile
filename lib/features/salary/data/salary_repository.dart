@@ -1,0 +1,203 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/network/idempotency.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
+
+final salaryRepositoryProvider = Provider<SalaryRepository>(
+  (ref) => SalaryRepository(ref.watch(dioProvider)),
+);
+
+/// `/api/Payroll` (`nizom-docs/api/salary.md`, `payroll-month-close.md`, `payroll-corrections.md`).
+/// Roles: SuperAdmin and Manager; a Manager works in their own branch, a SuperAdmin names it in
+/// [centerId] every time.
+class SalaryRepository {
+  SalaryRepository(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /Payroll/month-close`: everyone of the branch with a contract in the month.
+  Future<PayrollMonthClose> monthClose({
+    required int month,
+    required int year,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Payroll/month-close',
+        queryParameters: {'month': month, 'year': year, 'centerId': ?centerId},
+      );
+      return response.dataObject(
+        PayrollMonthClose.fromJson,
+        missing: const ApiException(
+          kind: ApiErrorKind.notFound,
+          statusCode: 404,
+        ),
+      );
+    });
+  }
+
+  /// `GET /Payroll/records/{id}`: the card with its lines, corrections and history.
+  Future<PayrollRecord> record(int id) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>('/Payroll/records/$id');
+      return response.dataObject(
+        PayrollRecord.fromJson,
+        missing: const ApiException(
+          kind: ApiErrorKind.notFound,
+          statusCode: 404,
+        ),
+      );
+    });
+  }
+
+  /// `POST /Payroll/calculate-all`: counts everyone with a contract; the approved and paid stay.
+  Future<void> calculateAll({
+    required int month,
+    required int year,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Payroll/calculate-all',
+        queryParameters: {'month': month, 'year': year, 'centerId': ?centerId},
+      );
+    });
+  }
+
+  /// `POST /Payroll/calculate`: one person (a teacher or an employee) for the month.
+  Future<void> calculate({
+    int? mentorId,
+    int? employeeUserId,
+    required int month,
+    required int year,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Payroll/calculate',
+        data: {
+          'mentorId': ?mentorId,
+          'employeeUserId': ?employeeUserId,
+          'month': month,
+          'year': year,
+          'centerId': ?centerId,
+        },
+      );
+    });
+  }
+
+  /// `POST /Payroll/{id}/approve`: a negative sum to pay is refused (`PAYROLL_NEGATIVE_NET`).
+  Future<void> approve(int id) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>('/Payroll/$id/approve');
+    });
+  }
+
+  /// `POST /Payroll/{id}/unapprove` (SuperAdmin, Manager); a paid month cannot be unapproved.
+  Future<void> unapprove(int id, String reason) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Payroll/$id/unapprove',
+        data: {'reason': reason},
+      );
+    });
+  }
+
+  /// `POST /Payroll/{id}/pay`: money leaves the cash desk, so the request carries
+  /// [idempotencyKey] (one per press, the same on a resend; `nizom-docs/api/idempotency.md`).
+  Future<void> pay(
+    int id, {
+    required PaymentMethod method,
+    String notes = '',
+    required String idempotencyKey,
+  }) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Payroll/$id/pay',
+        data: {
+          'paymentMethod': method.value,
+          if (notes.isNotEmpty) 'notes': notes,
+        },
+        options: withIdempotencyKey(idempotencyKey),
+      );
+    });
+  }
+
+  /// `POST /Payroll/approve-bulk`: up to 200 records; each goes alone, a refusal of one stops no
+  /// other.
+  Future<PayrollBulkResult> approveBulk(List<int> ids) {
+    return guardApi(() async {
+      final response = await _dio.post<JsonObject>(
+        '/Payroll/approve-bulk',
+        data: {'recordIds': ids},
+      );
+      return response.dataObject(PayrollBulkResult.fromJson);
+    });
+  }
+
+  /// `POST /Payroll/pay-bulk`: pays the approved ones with one method, a record apiece.
+  Future<PayrollBulkResult> payBulk(
+    List<int> ids, {
+    required PaymentMethod method,
+    String notes = '',
+  }) {
+    return guardApi(() async {
+      final response = await _dio.post<JsonObject>(
+        '/Payroll/pay-bulk',
+        data: {
+          'recordIds': ids,
+          'paymentMethod': method.value,
+          if (notes.isNotEmpty) 'notes': notes,
+        },
+      );
+      return response.dataObject(PayrollBulkResult.fromJson);
+    });
+  }
+
+  /// `POST /Payroll/adjustments`: a bonus, a fine or an advance (the advance is paid from the
+  /// cash desk at once).
+  Future<void> addAdjustment({
+    required int recordId,
+    required PayrollAdjustmentType type,
+    required num amount,
+    required String reason,
+  }) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Payroll/adjustments',
+        data: {
+          'payrollRecordId': recordId,
+          'type': type.value,
+          'amount': amount,
+          'reason': reason,
+        },
+      );
+    });
+  }
+
+  /// `DELETE /Payroll/adjustments/{id}` with the reason; an advance returns to the cash desk.
+  Future<void> deleteAdjustment(int id, String reason) {
+    return guardApi(() async {
+      await _dio.delete<JsonObject>(
+        '/Payroll/adjustments/$id',
+        data: {'reason': reason},
+      );
+    });
+  }
+
+  /// `POST /Payroll/{id}/carry-debt`: a negative sum moves to the next month.
+  Future<void> carryDebt(int id, String reason) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Payroll/$id/carry-debt',
+        data: {'reason': reason},
+      );
+    });
+  }
+}

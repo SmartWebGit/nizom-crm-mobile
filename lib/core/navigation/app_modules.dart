@@ -50,6 +50,8 @@ abstract final class AppRoutes {
   /// The branch's teachers (from "More") and one teacher's card for the staff.
   static const mentors = '/mentors';
   static String mentorCard(int id) => '$mentors/$id';
+  static const salary = '/finance/salary';
+  static String salaryRecord(int id) => '$salary/records/$id';
   static const employees = '/employees';
   static String employeeCard(int id) => '$employees/$id';
 
