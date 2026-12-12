@@ -104,14 +104,14 @@ lib/
 | groups | список, детали, журнал группы; у Admin и Manager создание и правка курсовой группы (`GroupFormSheet`) | 3 |
 | students | список, карточка, кошелёк, платежи (персонал: список филиала, карточка, «Принять оплату», история кошелька — `features/students`) | 3 |
 | student | приложение студента: главная (ближайший урок, кошелёк, «Что задали»), расписание, история кошелька (`features/student`) | 3 |
-| payments / finance | платежи, доходы/расходы, зарплата | 4 |
+| payments / finance | доходы и расходы (список, ручной доход или расход), касса за день, отчёт за месяц, списания долгов, контроль кассы (`features/finance`); возврат и отмена операции кошелька — `features/students`; зарплата — позже | 4 |
 | lesson-plans | планы занятий | 3 |
 | mentors, employees | списки и карточки | 4 |
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |
 | courses, auditoriums | справочники; пока только список аудиторий для формы группы (`features/classrooms`) | 4 |
 | settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
 | clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
-| cash-control, notifications | контроль кассы (Manager), колокольчик (все роли) | 4–5 |
+| cash-control, notifications | контроль кассы (Manager, `features/finance`), колокольчик (все роли) | 4–5 |
 | my-salary | зарплата ментора | 4 |
 | timesheet | табель | 5 |
 | centers, billing, background-jobs | SuperAdmin | 5 |
