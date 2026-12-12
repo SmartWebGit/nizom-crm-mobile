@@ -1,0 +1,93 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/data/finance_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/transaction_draft.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_flow_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
+
+final financeActionsProvider = Provider<FinanceActions>(FinanceActions.new);
+
+/// Who may forgive a debt: SuperAdmin and Manager (`nizom-docs/api/debt-write-offs.md`); an Admin
+/// only sees the journal.
+bool canWriteOffDebts(Role? role) =>
+    role == Role.superAdmin || role == Role.manager;
+
+/// Who may book a manual income or expense here: `finance:transactions:create`, and a SuperAdmin
+/// only with a branch picked (the server needs one).
+bool canBookTransactions(Role? role, {required int? pickedCenterId}) =>
+    can(role, AppAction.financeTransactionsCreate) &&
+    (role != Role.superAdmin || pickedCenterId != null);
+
+/// What the staff do with the branch's money. After money moves, every screen that shows it
+/// reloads here, in one place.
+class FinanceActions {
+  FinanceActions(this._ref);
+
+  final Ref _ref;
+
+  /// Books a manual income or expense; [idempotencyKey] is one per filled form.
+  Future<void> book(TransactionDraft draft, String idempotencyKey) async {
+    await _ref
+        .read(financeRepositoryProvider)
+        .create(
+          draft,
+          idempotencyKey: idempotencyKey,
+          centerId: _ref.read(centerIdFilterProvider),
+        );
+    _reloadMoney();
+  }
+
+  /// Cancels the student's wallet operation [row] for [reason].
+  Future<void> reverse(
+    CashFlowRow row, {
+    required String reason,
+    required String idempotencyKey,
+  }) async {
+    await _ref
+        .read(studentWalletActionsProvider)
+        .reverse(
+          studentId: row.studentId!,
+          operationId: row.id,
+          reason: reason,
+          idempotencyKey: idempotencyKey,
+        );
+    _reloadMoney();
+  }
+
+  /// Forgives the unpaid month [cycleId] of [studentId] for [reason]; it cannot be undone.
+  Future<void> writeOff({
+    required int studentId,
+    required int cycleId,
+    required String reason,
+  }) async {
+    await _ref
+        .read(debtWriteOffsRepositoryProvider)
+        .writeOff(cycleId: cycleId, reason: reason);
+    _ref
+      ..invalidate(studentPaymentSummaryProvider(studentId))
+      ..invalidate(studentGroupsOverviewProvider(studentId))
+      ..invalidate(debtWriteOffsProvider)
+      ..invalidate(deskDebtsProvider)
+      ..invalidate(debtorsProvider)
+      ..invalidate(monthlyReportProvider);
+  }
+
+  void _reloadMoney() => _ref
+    ..invalidate(cashFlowProvider)
+    ..invalidate(dailyCashProvider)
+    ..invalidate(monthlyReportProvider)
+    ..invalidate(cashControlSummaryProvider)
+    ..invalidate(cashOperationsProvider)
+    ..invalidate(cashCorrectionsProvider)
+    ..invalidate(deskCashProvider);
+}

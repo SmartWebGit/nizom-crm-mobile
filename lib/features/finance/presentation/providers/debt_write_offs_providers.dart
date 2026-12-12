@@ -1,0 +1,55 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
+
+/// The period of the forgiven debts journal; `null` for all time, the journal's default.
+class DebtWriteOffsPeriod extends Notifier<FinancePeriod?> {
+  @override
+  FinancePeriod? build() => null;
+
+  void set(FinancePeriod? period) => state = period;
+}
+
+final debtWriteOffsPeriodProvider =
+    NotifierProvider.autoDispose<DebtWriteOffsPeriod, FinancePeriod?>(
+      DebtWriteOffsPeriod.new,
+    );
+
+/// The forgiven debts of the branch page by page, newest first.
+class DebtWriteOffsNotifier extends PagedNotifier<DebtWriteOff> {
+  @override
+  Future<PagedState<DebtWriteOff>> build() {
+    ref
+      ..watch(debtWriteOffsPeriodProvider)
+      ..watch(centerIdFilterProvider);
+    return loadFirstPage();
+  }
+
+  @override
+  Future<PaginatedResponse<DebtWriteOff>> fetchPage(
+    int pageNumber,
+    int pageSize,
+  ) {
+    final range = ref.read(debtWriteOffsPeriodProvider)?.range();
+    return ref
+        .read(debtWriteOffsRepositoryProvider)
+        .page(
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          from: range?.from,
+          to: range?.to,
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  }
+}
+
+final debtWriteOffsProvider =
+    AsyncNotifierProvider.autoDispose<
+      DebtWriteOffsNotifier,
+      PagedState<DebtWriteOff>
+    >(DebtWriteOffsNotifier.new);

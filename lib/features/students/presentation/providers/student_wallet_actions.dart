@@ -35,17 +35,58 @@ class StudentWalletActions {
           idempotencyKey: idempotencyKey,
           notes: notes,
         );
-    _ref
-      ..invalidate(studentWalletAccountProvider(studentId))
-      ..invalidate(studentPaymentSummaryProvider(studentId))
-      ..invalidate(studentGroupsOverviewProvider(studentId))
-      ..invalidate(walletRecentLogsProvider(studentId))
-      ..invalidate(walletHistoryProvider(studentId))
-      ..invalidate(deskCashProvider)
-      ..invalidate(deskDebtsProvider)
-      ..invalidate(deskUpcomingProvider)
-      ..invalidate(debtorsProvider)
-      ..invalidate(upcomingPaymentsProvider);
+    _reloadMoney(studentId);
     return wallet;
   }
+
+  /// Gives [amount] back to the client from the wallet of [studentId], for [reason].
+  Future<StudentWalletAccount?> withdraw({
+    required int studentId,
+    required String accountCode,
+    required num amount,
+    required TopUpMethod method,
+    required String reason,
+    required String idempotencyKey,
+  }) async {
+    final wallet = await _ref
+        .read(studentsRepositoryProvider)
+        .withdraw(
+          accountCode: accountCode,
+          amount: amount,
+          method: method,
+          reason: reason,
+          idempotencyKey: idempotencyKey,
+        );
+    _reloadMoney(studentId);
+    return wallet;
+  }
+
+  /// Cancels the wallet operation [operationId] of [studentId] for [reason].
+  Future<void> reverse({
+    required int studentId,
+    required int operationId,
+    required String reason,
+    required String idempotencyKey,
+  }) async {
+    await _ref
+        .read(studentsRepositoryProvider)
+        .reverse(
+          operationId: operationId,
+          reason: reason,
+          idempotencyKey: idempotencyKey,
+        );
+    _reloadMoney(studentId);
+  }
+
+  void _reloadMoney(int studentId) => _ref
+    ..invalidate(studentWalletAccountProvider(studentId))
+    ..invalidate(studentPaymentSummaryProvider(studentId))
+    ..invalidate(studentGroupsOverviewProvider(studentId))
+    ..invalidate(walletRecentLogsProvider(studentId))
+    ..invalidate(walletHistoryProvider(studentId))
+    ..invalidate(deskCashProvider)
+    ..invalidate(deskDebtsProvider)
+    ..invalidate(deskUpcomingProvider)
+    ..invalidate(debtorsProvider)
+    ..invalidate(upcomingPaymentsProvider);
 }

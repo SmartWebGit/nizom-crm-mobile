@@ -60,7 +60,8 @@ class WalletHistoryScreen extends ConsumerWidget {
                   ref.read(walletHistoryProvider(id).notifier).loadMore(),
               itemBuilder: (context, log) => WalletLogRow(
                 log: log,
-                onTap: () => showWalletLogSheet(context, log),
+                onTap: () =>
+                    showWalletLogSheet(context, log, studentId: studentId),
               ),
             ),
     );

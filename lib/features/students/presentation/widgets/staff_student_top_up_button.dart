@@ -10,11 +10,13 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/top_up_sheet.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/withdraw_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 /// "Accept a payment" under the student's wallet, for those who may take money
-/// (`finance:transactions:create`, as on the web's student page). No active wallet: no button,
-/// there is nothing to put the money on.
+/// (`finance:transactions:create`, as on the web's student page), and beside it "Give back" while
+/// there is money on the wallet. No active wallet: no buttons, there is nothing to put the money
+/// on.
 class StaffStudentTopUpButton extends ConsumerWidget {
   const StaffStudentTopUpButton({
     super.key,
@@ -42,19 +44,47 @@ class StaffStudentTopUpButton extends ConsumerWidget {
         account.accountCode.isEmpty) {
       return const SizedBox.shrink();
     }
+    final l10n = context.l10n;
+    final isReadOnly = ref.watch(isReadOnlyProvider);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.s2),
-      child: AppButton(
-        label: context.l10n.topUpTitle,
-        icon: LucideIcons.plus,
-        locked: ref.watch(isReadOnlyProvider),
-        onPressed: () => TopUpSheet.show(
-          context,
-          studentId: studentId,
-          studentName: studentName,
-          accountCode: account.accountCode,
-          totalDue: payment.totalDue,
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: AppButton(
+              label: l10n.topUpTitle,
+              icon: LucideIcons.plus,
+              locked: isReadOnly,
+              onPressed: () => TopUpSheet.show(
+                context,
+                studentId: studentId,
+                studentName: studentName,
+                accountCode: account.accountCode,
+                totalDue: payment.totalDue,
+              ),
+            ),
+          ),
+          if (account.balance > 0) ...[
+            const SizedBox(width: AppSpacing.s2),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: l10n.withdrawShort,
+                icon: LucideIcons.minus,
+                variant: AppButtonVariant.outline,
+                locked: isReadOnly,
+                onPressed: () => WithdrawSheet.show(
+                  context,
+                  studentId: studentId,
+                  studentName: studentName,
+                  accountCode: account.accountCode,
+                  balance: account.balance,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

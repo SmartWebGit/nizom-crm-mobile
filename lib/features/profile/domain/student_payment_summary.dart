@@ -52,6 +52,14 @@ abstract class StudentPaymentItem with _$StudentPaymentItem {
     /// The month of the charge (since 2026-12-02); `null` from an older server.
     int? year,
     int? month,
+
+    /// The unpaid month's id, for forgiving it (`POST /api/DebtWriteOffs`); `null` from an older
+    /// server.
+    int? cycleId,
+
+    /// The server allows forgiving this month: unpaid, no money moved, the group over or the
+    /// student gone from it (`nizom-docs/api/debt-write-offs.md`).
+    @Default(false) bool canWriteOff,
   }) = _StudentPaymentItem;
 
   const StudentPaymentItem._();

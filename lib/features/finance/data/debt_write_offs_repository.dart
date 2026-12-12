@@ -1,0 +1,55 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+
+final debtWriteOffsRepositoryProvider = Provider<DebtWriteOffsRepository>(
+  (ref) => DebtWriteOffsRepository(ref.watch(dioProvider)),
+);
+
+/// Forgiven debts (`nizom-docs/api/debt-write-offs.md`): the journal and forgiving one month.
+class DebtWriteOffsRepository {
+  DebtWriteOffsRepository(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /api/DebtWriteOffs`: newest first; [from] and [to] by the day of forgiving, included.
+  Future<PaginatedResponse<DebtWriteOff>> page({
+    required int pageNumber,
+    required int pageSize,
+    DateTime? from,
+    DateTime? to,
+    int? studentId,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/DebtWriteOffs',
+        queryParameters: {
+          'pageNumber': pageNumber,
+          'pageSize': pageSize,
+          if (from != null) 'from': formatApiDate(from),
+          if (to != null) 'to': formatApiDate(to),
+          'studentId': ?studentId,
+          'centerId': ?centerId,
+        },
+      );
+      return response.page(DebtWriteOff.fromJson);
+    });
+  }
+
+  /// `POST /api/DebtWriteOffs`: forgives the unpaid month [cycleId] for [reason]. It cannot be
+  /// undone. SuperAdmin and Manager only.
+  Future<void> writeOff({required int cycleId, required String reason}) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/DebtWriteOffs',
+        data: {'cycleId': cycleId, 'reason': reason},
+      );
+    });
+  }
+}
