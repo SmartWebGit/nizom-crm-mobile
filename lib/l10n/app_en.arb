@@ -792,5 +792,11 @@
 	"groupCreated": "Group created. It is on the Inactive tab",
 	"groupSaved": "Group saved",
 	"optionsSearchHint": "Search",
-	"optionsNothingFound": "Nothing found"
+	"optionsNothingFound": "Nothing found",
+	"navMore": "More",
+	"moreSectionMoney": "Money",
+	"moreSectionPeople": "People",
+	"moreSectionStudy": "Study",
+	"moreSectionReports": "Reports",
+	"moreSectionSettings": "Settings"
 }

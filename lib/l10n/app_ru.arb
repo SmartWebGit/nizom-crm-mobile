@@ -1456,5 +1456,17 @@
 	"optionsSearchHint": "Поиск",
 	"@optionsSearchHint": {"description": "The picker sheet of every select and filter (2026-12-11)."},
 	"optionsNothingFound": "Ничего не найдено",
-	"@optionsNothingFound": {"description": "The picker sheet of every select and filter (2026-12-11)."}
+	"@optionsNothingFound": {"description": "The picker sheet of every select and filter (2026-12-11)."},
+	"navMore": "Ещё",
+	"@navMore": {"description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."},
+	"moreSectionMoney": "Деньги",
+	"@moreSectionMoney": {"description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."},
+	"moreSectionPeople": "Люди",
+	"@moreSectionPeople": {"description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."},
+	"moreSectionStudy": "Учёба",
+	"@moreSectionStudy": {"description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."},
+	"moreSectionReports": "Отчёты",
+	"@moreSectionReports": {"description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."},
+	"moreSectionSettings": "Настройки",
+	"@moreSectionSettings": {"description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."}
 }

@@ -789,5 +789,11 @@
 	"groupCreated": "Гурӯҳ сохта шуд. Он дар бахши «Ғайрифаъол» аст",
 	"groupSaved": "Гурӯҳ сабт шуд",
 	"optionsSearchHint": "Ҷустуҷӯ",
-	"optionsNothingFound": "Ҳеҷ чиз ёфт нашуд"
+	"optionsNothingFound": "Ҳеҷ чиз ёфт нашуд",
+	"navMore": "Дигар",
+	"moreSectionMoney": "Пул",
+	"moreSectionPeople": "Одамон",
+	"moreSectionStudy": "Таҳсил",
+	"moreSectionReports": "Ҳисоботҳо",
+	"moreSectionSettings": "Танзимот"
 }
