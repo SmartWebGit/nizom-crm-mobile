@@ -20,7 +20,8 @@ num? parseTopUpAmount(String raw) {
 }
 
 /// What stops the server from taking [raw] (`validation.md` §3.1), or `null` when it is fine.
-TopUpAmountProblem? topUpAmountProblem(String raw) {
+/// [max] is the most the operation takes: a top-up's limit by default, the balance for a refund.
+TopUpAmountProblem? topUpAmountProblem(String raw, {num max = topUpMaxAmount}) {
   final text = raw.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.');
   if (text.isEmpty) return TopUpAmountProblem.empty;
   final amount = parseTopUpAmount(text);
@@ -30,7 +31,7 @@ TopUpAmountProblem? topUpAmountProblem(String raw) {
   if (dot >= 0 && text.length - dot - 1 > 2) {
     return TopUpAmountProblem.tooManyDecimals;
   }
-  if (amount > topUpMaxAmount) return TopUpAmountProblem.tooLarge;
+  if (amount > max) return TopUpAmountProblem.tooLarge;
   return null;
 }
 

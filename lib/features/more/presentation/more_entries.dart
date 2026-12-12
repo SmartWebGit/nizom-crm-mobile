@@ -10,6 +10,27 @@ import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
 final List<MoreEntry> moreEntries = [
   MoreEntry(
     section: MoreSection.money,
+    path: AppRoutes.financeIncome,
+    icon: LucideIcons.arrowDownToLine,
+    tone: AppTone.success,
+    label: (l10n) => l10n.financeIncomeTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
+    path: AppRoutes.financeExpenses,
+    icon: LucideIcons.arrowUpFromLine,
+    tone: AppTone.error,
+    label: (l10n) => l10n.financeExpensesTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
+    path: AppRoutes.financeDay,
+    icon: LucideIcons.wallet,
+    tone: AppTone.info,
+    label: (l10n) => l10n.financeDayTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
     path: AppRoutes.debtors,
     icon: LucideIcons.circleAlert,
     tone: AppTone.error,
@@ -23,11 +44,32 @@ final List<MoreEntry> moreEntries = [
     label: (l10n) => l10n.deskUpcomingSection,
   ),
   MoreEntry(
+    section: MoreSection.money,
+    path: AppRoutes.debtWriteOffs,
+    icon: LucideIcons.badgeMinus,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.debtWriteOffsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
+    path: AppRoutes.cashControl,
+    icon: LucideIcons.shieldCheck,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.cashControlTitle,
+  ),
+  MoreEntry(
     section: MoreSection.people,
     path: AppRoutes.candidates,
     icon: LucideIcons.userPlus,
     tone: AppTone.info,
     label: (l10n) => l10n.candidatesTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.financeMonth,
+    icon: LucideIcons.chartColumn,
+    tone: AppTone.info,
+    label: (l10n) => l10n.financeMonthTitle,
   ),
 ];
 

@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_flow_screen.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+
+import '../../support/fake_http_adapter.dart';
+import '../../support/test_app.dart';
+
+final _l10n = AppLocalizationsRu();
+
+// `PaginationResponse<CashFlowReportDto>`: the paging on top, the totals and the page's lines in
+// `data` (`nizom-docs/api/finance-daily-report.md`).
+const _report = {
+  'statusCode': 200,
+  'pageNumber': 1,
+  'pageSize': 20,
+  'totalPages': 1,
+  'totalRecords': 2,
+  'data': {
+    'from': '2026-12-01',
+    'to': '2026-12-12',
+    'totalAmount': 1500,
+    'cashAmount': 1000,
+    'onlineAmount': 500,
+    'count': 2,
+    'transactions': [
+      {
+        'id': 11,
+        'studentId': 52,
+        'fullName': 'Фаридун Эшонов',
+        'amount': 1000,
+        'typeKey': 'TopUp',
+        'paymentMethod': 0,
+        'createdAt': '2026-12-10T05:00:00Z',
+        'isReversed': false,
+      },
+      {
+        'id': 12,
+        'amount': 500,
+        'typeKey': 'ManualIncome',
+        'category': 2,
+        'paymentMethod': 3,
+        'createdAt': '2026-12-11T05:00:00Z',
+        'isReversed': false,
+      },
+    ],
+  },
+};
+
+Future<FakeHttpAdapter> _pump(WidgetTester tester, {required Role role}) async {
+  final adapter = FakeHttpAdapter((_) async => jsonBody(_report));
+  await tester.binding.setSurfaceSize(const Size(400, 1200));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await pumpApp(
+    tester,
+    const CashFlowScreen(type: CashFlowType.income),
+    scaffold: false,
+    overrides: [
+      dioProvider.overrideWithValue(fakeDio(adapter)),
+      isReadOnlyProvider.overrideWithValue(false),
+      currentRoleProvider.overrideWithValue(role),
+    ],
+  );
+  return adapter;
+}
+
+void main() {
+  testWidgets('the month of income: totals on top, the lines, "+" to book', (
+    tester,
+  ) async {
+    final adapter = await _pump(tester, role: Role.manager);
+
+    final query = adapter.requests.first.queryParameters;
+    expect(adapter.requests.first.path, '/Transaction/report');
+    expect(query['type'], 1);
+    expect(query['pageNumber'], 1);
+    expect(query.containsKey('paymentMethod'), isFalse);
+    expect(query['from'], endsWith('-01'));
+
+    expect(find.text(_l10n.cashTotal), findsOneWidget);
+    expect(find.text('Фаридун Эшонов'), findsOneWidget);
+    expect(find.text(_l10n.txCategoryGrant), findsOneWidget);
+    expect(find.textContaining(formatTjs(1500)), findsWidgets);
+    expect(find.byTooltip(_l10n.txCreateIncome), findsOneWidget);
+  });
+
+  testWidgets('"Online" asks for every method that is not cash', (
+    tester,
+  ) async {
+    final adapter = await _pump(tester, role: Role.manager);
+
+    await tester.tap(find.text(_l10n.cashMethodTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.cashMethodOnline).last);
+    await tester.pumpAndSettle();
+
+    final query = adapter.requests.last.queryParameters;
+    expect(query['paymentMethod'], [1, 2, 3, 4]);
+    expect(query.containsKey('unknownPaymentMethod'), isFalse);
+  });
+
+  testWidgets('sums of the old filter never stand over a failed new one', (
+    tester,
+  ) async {
+    var failing = false;
+    final adapter = FakeHttpAdapter(
+      (_) async => failing
+          ? jsonBody({'statusCode': 500}, statusCode: 500)
+          : jsonBody(_report),
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpApp(
+      tester,
+      const CashFlowScreen(type: CashFlowType.income),
+      scaffold: false,
+      overrides: [
+        dioProvider.overrideWithValue(fakeDio(adapter)),
+        isReadOnlyProvider.overrideWithValue(false),
+        currentRoleProvider.overrideWithValue(Role.manager),
+      ],
+    );
+    expect(find.text(_l10n.cashTotal), findsOneWidget);
+
+    failing = true;
+    await tester.tap(find.text(_l10n.cashMethodTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.paymentMethodCash).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.cashTotal), findsNothing);
+  });
+
+  testWidgets('a mentor cannot book money here', (tester) async {
+    await _pump(tester, role: Role.mentor);
+    expect(find.byTooltip(_l10n.txCreateIncome), findsNothing);
+  });
+}

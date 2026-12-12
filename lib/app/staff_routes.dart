@@ -1,9 +1,15 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_control_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_flow_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/screens/daily_cash_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/screens/debt_write_offs_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/screens/monthly_report_screen.dart';
 
 /// The branch's screens the staff open from their home and from "More". Each covers the whole app,
 /// tab bar included ([root] is the app's root navigator), and comes back with "‹". Who may open one
@@ -23,5 +29,35 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     path: AppRoutes.candidates,
     parentNavigatorKey: root,
     builder: (_, _) => const CandidatesScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.financeIncome,
+    parentNavigatorKey: root,
+    builder: (_, _) => const CashFlowScreen(type: CashFlowType.income),
+  ),
+  GoRoute(
+    path: AppRoutes.financeExpenses,
+    parentNavigatorKey: root,
+    builder: (_, _) => const CashFlowScreen(type: CashFlowType.expense),
+  ),
+  GoRoute(
+    path: AppRoutes.financeDay,
+    parentNavigatorKey: root,
+    builder: (_, _) => const DailyCashScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.financeMonth,
+    parentNavigatorKey: root,
+    builder: (_, _) => const MonthlyReportScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.cashControl,
+    parentNavigatorKey: root,
+    builder: (_, _) => const CashControlScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.debtWriteOffs,
+    parentNavigatorKey: root,
+    builder: (_, _) => const DebtWriteOffsScreen(),
   ),
 ];

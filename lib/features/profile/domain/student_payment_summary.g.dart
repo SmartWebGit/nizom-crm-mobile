@@ -40,4 +40,6 @@ _StudentPaymentItem _$StudentPaymentItemFromJson(Map<String, dynamic> json) =>
       isOverdue: json['isOverdue'] as bool? ?? false,
       year: (json['year'] as num?)?.toInt(),
       month: (json['month'] as num?)?.toInt(),
+      cycleId: (json['cycleId'] as num?)?.toInt(),
+      canWriteOff: json['canWriteOff'] as bool? ?? false,
     );

@@ -41,7 +41,8 @@ class WalletRecentLogsBlock extends ConsumerWidget {
             if (index > 0) const SizedBox(height: AppSpacing.s1h),
             WalletLogRow(
               log: log,
-              onTap: () => showWalletLogSheet(context, log),
+              onTap: () =>
+                  showWalletLogSheet(context, log, studentId: studentId),
             ),
           ],
           if (logs.length >= walletRecentLogsShown) ...[

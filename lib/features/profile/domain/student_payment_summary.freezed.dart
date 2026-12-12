@@ -320,7 +320,11 @@ mixin _$StudentPaymentItem {
 /// joined late or after a transfer. `null` from an older server.
  num? get amount;/// What is still to pay for the month (`amount - paidAmount`); `0` once paid.
 @JsonKey(defaultValue: 0) num get balance; int? get groupId; int? get clusterGroupId; bool get isCluster;@JsonKey(fromJson: parseDate) DateTime? get dueDate; bool get isOverdue;/// The month of the charge (since 2026-12-02); `null` from an older server.
- int? get year; int? get month;
+ int? get year; int? get month;/// The unpaid month's id, for forgiving it (`POST /api/DebtWriteOffs`); `null` from an older
+/// server.
+ int? get cycleId;/// The server allows forgiving this month: unpaid, no money moved, the group over or the
+/// student gone from it (`nizom-docs/api/debt-write-offs.md`).
+ bool get canWriteOff;
 /// Create a copy of StudentPaymentItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -332,20 +336,20 @@ $StudentPaymentItemCopyWith<StudentPaymentItem> get copyWith => _$StudentPayment
 @override
 bool operator ==(Object other) {
   final _this = this as StudentPaymentItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudentPaymentItem&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.originalAmount, _this.originalAmount) || other.originalAmount == _this.originalAmount)&&(identical(other.discountAmount, _this.discountAmount) || other.discountAmount == _this.discountAmount)&&(identical(other.paidAmount, _this.paidAmount) || other.paidAmount == _this.paidAmount)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.clusterGroupId, _this.clusterGroupId) || other.clusterGroupId == _this.clusterGroupId)&&(identical(other.isCluster, _this.isCluster) || other.isCluster == _this.isCluster)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&(identical(other.isOverdue, _this.isOverdue) || other.isOverdue == _this.isOverdue)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.month, _this.month) || other.month == _this.month));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudentPaymentItem&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.originalAmount, _this.originalAmount) || other.originalAmount == _this.originalAmount)&&(identical(other.discountAmount, _this.discountAmount) || other.discountAmount == _this.discountAmount)&&(identical(other.paidAmount, _this.paidAmount) || other.paidAmount == _this.paidAmount)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.clusterGroupId, _this.clusterGroupId) || other.clusterGroupId == _this.clusterGroupId)&&(identical(other.isCluster, _this.isCluster) || other.isCluster == _this.isCluster)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&(identical(other.isOverdue, _this.isOverdue) || other.isOverdue == _this.isOverdue)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.cycleId, _this.cycleId) || other.cycleId == _this.cycleId)&&(identical(other.canWriteOff, _this.canWriteOff) || other.canWriteOff == _this.canWriteOff));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as StudentPaymentItem;
-  return Object.hash(runtimeType,_this.groupName,_this.originalAmount,_this.discountAmount,_this.paidAmount,_this.amount,_this.balance,_this.groupId,_this.clusterGroupId,_this.isCluster,_this.dueDate,_this.isOverdue,_this.year,_this.month);
+  return Object.hash(runtimeType,_this.groupName,_this.originalAmount,_this.discountAmount,_this.paidAmount,_this.amount,_this.balance,_this.groupId,_this.clusterGroupId,_this.isCluster,_this.dueDate,_this.isOverdue,_this.year,_this.month,_this.cycleId,_this.canWriteOff);
 }
 
 @override
 String toString() {
   final _this = this as StudentPaymentItem;
-  return 'StudentPaymentItem(groupName: ${_this.groupName}, originalAmount: ${_this.originalAmount}, discountAmount: ${_this.discountAmount}, paidAmount: ${_this.paidAmount}, amount: ${_this.amount}, balance: ${_this.balance}, groupId: ${_this.groupId}, clusterGroupId: ${_this.clusterGroupId}, isCluster: ${_this.isCluster}, dueDate: ${_this.dueDate}, isOverdue: ${_this.isOverdue}, year: ${_this.year}, month: ${_this.month})';
+  return 'StudentPaymentItem(groupName: ${_this.groupName}, originalAmount: ${_this.originalAmount}, discountAmount: ${_this.discountAmount}, paidAmount: ${_this.paidAmount}, amount: ${_this.amount}, balance: ${_this.balance}, groupId: ${_this.groupId}, clusterGroupId: ${_this.clusterGroupId}, isCluster: ${_this.isCluster}, dueDate: ${_this.dueDate}, isOverdue: ${_this.isOverdue}, year: ${_this.year}, month: ${_this.month}, cycleId: ${_this.cycleId}, canWriteOff: ${_this.canWriteOff})';
 }
 
 
@@ -356,7 +360,7 @@ abstract mixin class $StudentPaymentItemCopyWith<$Res>  {
   factory $StudentPaymentItemCopyWith(StudentPaymentItem value, $Res Function(StudentPaymentItem) _then) = _$StudentPaymentItemCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: '') String groupName,@JsonKey(defaultValue: 0) num originalAmount,@JsonKey(defaultValue: 0) num discountAmount,@JsonKey(defaultValue: 0) num paidAmount, num? amount,@JsonKey(defaultValue: 0) num balance, int? groupId, int? clusterGroupId, bool isCluster,@JsonKey(fromJson: parseDate) DateTime? dueDate, bool isOverdue, int? year, int? month
+@JsonKey(defaultValue: '') String groupName,@JsonKey(defaultValue: 0) num originalAmount,@JsonKey(defaultValue: 0) num discountAmount,@JsonKey(defaultValue: 0) num paidAmount, num? amount,@JsonKey(defaultValue: 0) num balance, int? groupId, int? clusterGroupId, bool isCluster,@JsonKey(fromJson: parseDate) DateTime? dueDate, bool isOverdue, int? year, int? month, int? cycleId, bool canWriteOff
 });
 
 
@@ -373,7 +377,7 @@ class _$StudentPaymentItemCopyWithImpl<$Res>
 
 /// Create a copy of StudentPaymentItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? groupName = null,Object? originalAmount = null,Object? discountAmount = null,Object? paidAmount = null,Object? amount = freezed,Object? balance = null,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? isCluster = null,Object? dueDate = freezed,Object? isOverdue = null,Object? year = freezed,Object? month = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? groupName = null,Object? originalAmount = null,Object? discountAmount = null,Object? paidAmount = null,Object? amount = freezed,Object? balance = null,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? isCluster = null,Object? dueDate = freezed,Object? isOverdue = null,Object? year = freezed,Object? month = freezed,Object? cycleId = freezed,Object? canWriteOff = null,}) {
   return _then(StudentPaymentItem(
 groupName: null == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String,originalAmount: null == originalAmount ? _self.originalAmount : originalAmount // ignore: cast_nullable_to_non_nullable
@@ -388,7 +392,9 @@ as bool,dueDate: freezed == dueDate ? _self.dueDate : dueDate // ignore: cast_nu
 as DateTime?,isOverdue: null == isOverdue ? _self.isOverdue : isOverdue // ignore: cast_nullable_to_non_nullable
 as bool,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,month: freezed == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,cycleId: freezed == cycleId ? _self.cycleId : cycleId // ignore: cast_nullable_to_non_nullable
+as int?,canWriteOff: null == canWriteOff ? _self.canWriteOff : canWriteOff // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -473,10 +479,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String groupName, @JsonKey(defaultValue: 0)  num originalAmount, @JsonKey(defaultValue: 0)  num discountAmount, @JsonKey(defaultValue: 0)  num paidAmount,  num? amount, @JsonKey(defaultValue: 0)  num balance,  int? groupId,  int? clusterGroupId,  bool isCluster, @JsonKey(fromJson: parseDate)  DateTime? dueDate,  bool isOverdue,  int? year,  int? month)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String groupName, @JsonKey(defaultValue: 0)  num originalAmount, @JsonKey(defaultValue: 0)  num discountAmount, @JsonKey(defaultValue: 0)  num paidAmount,  num? amount, @JsonKey(defaultValue: 0)  num balance,  int? groupId,  int? clusterGroupId,  bool isCluster, @JsonKey(fromJson: parseDate)  DateTime? dueDate,  bool isOverdue,  int? year,  int? month,  int? cycleId,  bool canWriteOff)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StudentPaymentItem() when $default != null:
-return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.paidAmount,_that.amount,_that.balance,_that.groupId,_that.clusterGroupId,_that.isCluster,_that.dueDate,_that.isOverdue,_that.year,_that.month);case _:
+return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.paidAmount,_that.amount,_that.balance,_that.groupId,_that.clusterGroupId,_that.isCluster,_that.dueDate,_that.isOverdue,_that.year,_that.month,_that.cycleId,_that.canWriteOff);case _:
   return orElse();
 
 }
@@ -494,10 +500,10 @@ return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String groupName, @JsonKey(defaultValue: 0)  num originalAmount, @JsonKey(defaultValue: 0)  num discountAmount, @JsonKey(defaultValue: 0)  num paidAmount,  num? amount, @JsonKey(defaultValue: 0)  num balance,  int? groupId,  int? clusterGroupId,  bool isCluster, @JsonKey(fromJson: parseDate)  DateTime? dueDate,  bool isOverdue,  int? year,  int? month)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String groupName, @JsonKey(defaultValue: 0)  num originalAmount, @JsonKey(defaultValue: 0)  num discountAmount, @JsonKey(defaultValue: 0)  num paidAmount,  num? amount, @JsonKey(defaultValue: 0)  num balance,  int? groupId,  int? clusterGroupId,  bool isCluster, @JsonKey(fromJson: parseDate)  DateTime? dueDate,  bool isOverdue,  int? year,  int? month,  int? cycleId,  bool canWriteOff)  $default,) {final _that = this;
 switch (_that) {
 case _StudentPaymentItem():
-return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.paidAmount,_that.amount,_that.balance,_that.groupId,_that.clusterGroupId,_that.isCluster,_that.dueDate,_that.isOverdue,_that.year,_that.month);case _:
+return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.paidAmount,_that.amount,_that.balance,_that.groupId,_that.clusterGroupId,_that.isCluster,_that.dueDate,_that.isOverdue,_that.year,_that.month,_that.cycleId,_that.canWriteOff);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -514,10 +520,10 @@ return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: '')  String groupName, @JsonKey(defaultValue: 0)  num originalAmount, @JsonKey(defaultValue: 0)  num discountAmount, @JsonKey(defaultValue: 0)  num paidAmount,  num? amount, @JsonKey(defaultValue: 0)  num balance,  int? groupId,  int? clusterGroupId,  bool isCluster, @JsonKey(fromJson: parseDate)  DateTime? dueDate,  bool isOverdue,  int? year,  int? month)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: '')  String groupName, @JsonKey(defaultValue: 0)  num originalAmount, @JsonKey(defaultValue: 0)  num discountAmount, @JsonKey(defaultValue: 0)  num paidAmount,  num? amount, @JsonKey(defaultValue: 0)  num balance,  int? groupId,  int? clusterGroupId,  bool isCluster, @JsonKey(fromJson: parseDate)  DateTime? dueDate,  bool isOverdue,  int? year,  int? month,  int? cycleId,  bool canWriteOff)?  $default,) {final _that = this;
 switch (_that) {
 case _StudentPaymentItem() when $default != null:
-return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.paidAmount,_that.amount,_that.balance,_that.groupId,_that.clusterGroupId,_that.isCluster,_that.dueDate,_that.isOverdue,_that.year,_that.month);case _:
+return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.paidAmount,_that.amount,_that.balance,_that.groupId,_that.clusterGroupId,_that.isCluster,_that.dueDate,_that.isOverdue,_that.year,_that.month,_that.cycleId,_that.canWriteOff);case _:
   return null;
 
 }
@@ -529,7 +535,7 @@ return $default(_that.groupName,_that.originalAmount,_that.discountAmount,_that.
 @JsonSerializable(createToJson: false)
 
 class _StudentPaymentItem extends StudentPaymentItem {
-  const _StudentPaymentItem({@JsonKey(defaultValue: '') required this.groupName, @JsonKey(defaultValue: 0) required this.originalAmount, @JsonKey(defaultValue: 0) required this.discountAmount, @JsonKey(defaultValue: 0) required this.paidAmount, this.amount, @JsonKey(defaultValue: 0) required this.balance, this.groupId, this.clusterGroupId, this.isCluster = false, @JsonKey(fromJson: parseDate) this.dueDate, this.isOverdue = false, this.year, this.month}): super._();
+  const _StudentPaymentItem({@JsonKey(defaultValue: '') required this.groupName, @JsonKey(defaultValue: 0) required this.originalAmount, @JsonKey(defaultValue: 0) required this.discountAmount, @JsonKey(defaultValue: 0) required this.paidAmount, this.amount, @JsonKey(defaultValue: 0) required this.balance, this.groupId, this.clusterGroupId, this.isCluster = false, @JsonKey(fromJson: parseDate) this.dueDate, this.isOverdue = false, this.year, this.month, this.cycleId, this.canWriteOff = false}): super._();
   factory _StudentPaymentItem.fromJson(Map<String, dynamic> json) => _$StudentPaymentItemFromJson(json);
 
 @override@JsonKey(defaultValue: '') final  String groupName;
@@ -549,6 +555,12 @@ class _StudentPaymentItem extends StudentPaymentItem {
 /// The month of the charge (since 2026-12-02); `null` from an older server.
 @override final  int? year;
 @override final  int? month;
+/// The unpaid month's id, for forgiving it (`POST /api/DebtWriteOffs`); `null` from an older
+/// server.
+@override final  int? cycleId;
+/// The server allows forgiving this month: unpaid, no money moved, the group over or the
+/// student gone from it (`nizom-docs/api/debt-write-offs.md`).
+@override@JsonKey() final  bool canWriteOff;
 
 /// Create a copy of StudentPaymentItem
 /// with the given fields replaced by the non-null parameter values.
@@ -560,18 +572,18 @@ _$StudentPaymentItemCopyWith<_StudentPaymentItem> get copyWith => __$StudentPaym
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudentPaymentItem&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.originalAmount, originalAmount) || other.originalAmount == originalAmount)&&(identical(other.discountAmount, discountAmount) || other.discountAmount == discountAmount)&&(identical(other.paidAmount, paidAmount) || other.paidAmount == paidAmount)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.clusterGroupId, clusterGroupId) || other.clusterGroupId == clusterGroupId)&&(identical(other.isCluster, isCluster) || other.isCluster == isCluster)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&(identical(other.isOverdue, isOverdue) || other.isOverdue == isOverdue)&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudentPaymentItem&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.originalAmount, originalAmount) || other.originalAmount == originalAmount)&&(identical(other.discountAmount, discountAmount) || other.discountAmount == discountAmount)&&(identical(other.paidAmount, paidAmount) || other.paidAmount == paidAmount)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.balance, balance) || other.balance == balance)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.clusterGroupId, clusterGroupId) || other.clusterGroupId == clusterGroupId)&&(identical(other.isCluster, isCluster) || other.isCluster == isCluster)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&(identical(other.isOverdue, isOverdue) || other.isOverdue == isOverdue)&&(identical(other.year, year) || other.year == year)&&(identical(other.month, month) || other.month == month)&&(identical(other.cycleId, cycleId) || other.cycleId == cycleId)&&(identical(other.canWriteOff, canWriteOff) || other.canWriteOff == canWriteOff));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,groupName,originalAmount,discountAmount,paidAmount,amount,balance,groupId,clusterGroupId,isCluster,dueDate,isOverdue,year,month);
+    return Object.hash(runtimeType,groupName,originalAmount,discountAmount,paidAmount,amount,balance,groupId,clusterGroupId,isCluster,dueDate,isOverdue,year,month,cycleId,canWriteOff);
 }
 
 @override
 String toString() {
-    return 'StudentPaymentItem(groupName: $groupName, originalAmount: $originalAmount, discountAmount: $discountAmount, paidAmount: $paidAmount, amount: $amount, balance: $balance, groupId: $groupId, clusterGroupId: $clusterGroupId, isCluster: $isCluster, dueDate: $dueDate, isOverdue: $isOverdue, year: $year, month: $month)';
+    return 'StudentPaymentItem(groupName: $groupName, originalAmount: $originalAmount, discountAmount: $discountAmount, paidAmount: $paidAmount, amount: $amount, balance: $balance, groupId: $groupId, clusterGroupId: $clusterGroupId, isCluster: $isCluster, dueDate: $dueDate, isOverdue: $isOverdue, year: $year, month: $month, cycleId: $cycleId, canWriteOff: $canWriteOff)';
 }
 
 
@@ -582,7 +594,7 @@ abstract mixin class _$StudentPaymentItemCopyWith<$Res> implements $StudentPayme
   factory _$StudentPaymentItemCopyWith(_StudentPaymentItem value, $Res Function(_StudentPaymentItem) _then) = __$StudentPaymentItemCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: '') String groupName,@JsonKey(defaultValue: 0) num originalAmount,@JsonKey(defaultValue: 0) num discountAmount,@JsonKey(defaultValue: 0) num paidAmount, num? amount,@JsonKey(defaultValue: 0) num balance, int? groupId, int? clusterGroupId, bool isCluster,@JsonKey(fromJson: parseDate) DateTime? dueDate, bool isOverdue, int? year, int? month
+@JsonKey(defaultValue: '') String groupName,@JsonKey(defaultValue: 0) num originalAmount,@JsonKey(defaultValue: 0) num discountAmount,@JsonKey(defaultValue: 0) num paidAmount, num? amount,@JsonKey(defaultValue: 0) num balance, int? groupId, int? clusterGroupId, bool isCluster,@JsonKey(fromJson: parseDate) DateTime? dueDate, bool isOverdue, int? year, int? month, int? cycleId, bool canWriteOff
 });
 
 
@@ -599,7 +611,7 @@ class __$StudentPaymentItemCopyWithImpl<$Res>
 
 /// Create a copy of StudentPaymentItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? groupName = null,Object? originalAmount = null,Object? discountAmount = null,Object? paidAmount = null,Object? amount = freezed,Object? balance = null,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? isCluster = null,Object? dueDate = freezed,Object? isOverdue = null,Object? year = freezed,Object? month = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? groupName = null,Object? originalAmount = null,Object? discountAmount = null,Object? paidAmount = null,Object? amount = freezed,Object? balance = null,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? isCluster = null,Object? dueDate = freezed,Object? isOverdue = null,Object? year = freezed,Object? month = freezed,Object? cycleId = freezed,Object? canWriteOff = null,}) {
   return _then(_StudentPaymentItem(
 groupName: null == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String,originalAmount: null == originalAmount ? _self.originalAmount : originalAmount // ignore: cast_nullable_to_non_nullable
@@ -614,7 +626,9 @@ as bool,dueDate: freezed == dueDate ? _self.dueDate : dueDate // ignore: cast_nu
 as DateTime?,isOverdue: null == isOverdue ? _self.isOverdue : isOverdue // ignore: cast_nullable_to_non_nullable
 as bool,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,month: freezed == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,cycleId: freezed == cycleId ? _self.cycleId : cycleId // ignore: cast_nullable_to_non_nullable
+as int?,canWriteOff: null == canWriteOff ? _self.canWriteOff : canWriteOff // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
