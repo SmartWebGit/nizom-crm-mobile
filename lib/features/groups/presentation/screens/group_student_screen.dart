@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_menu.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_skeleton.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_comments.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_card_groups.dart';
@@ -20,9 +21,10 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// One student of a group (DESIGN.md, "Карточка ученика"): who, the status and since when, the
-/// month's numbers and the history of its lessons, the student's groups and the comments. Read
-/// only: the group's members and the journal's month table, then `Student/{id}`, its
-/// `groups-overview` and the journal comments, each a block of its own.
+/// month's numbers and the history of its lessons, the student's groups and the comments. The
+/// branch's staff move the student, set the discount or let them go from the "⋯". Data: the
+/// group's members and the journal's month table, then `Student/{id}`, its `groups-overview` and
+/// the journal comments, each a block of its own.
 class GroupStudentScreen extends ConsumerWidget {
   const GroupStudentScreen({
     super.key,
@@ -40,12 +42,30 @@ class GroupStudentScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final allowed = canOpenStudentCard(ref.watch(currentRoleProvider));
     final group = ref.watch(groupDetailProvider(groupId)).value;
+    final student = ref
+        .watch(groupStudentsProvider(groupId))
+        .value
+        ?.where((one) => one.studentId == studentId)
+        .firstOrNull;
 
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
         leadingWidth: AppBackButton.width,
         title: Text(group?.name ?? ''),
+        actions: [
+          if (allowed &&
+              student != null &&
+              group != null &&
+              !group.isCluster &&
+              canChangeGroupMembers(ref))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                end: AppSpacing.screenH,
+              ),
+              child: GroupStudentMoreButton(groupId: groupId, student: student),
+            ),
+        ],
       ),
       body: !allowed
           ? Center(child: EmptyState(message: l10n.studentCardNotFound))

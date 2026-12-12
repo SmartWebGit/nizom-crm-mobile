@@ -49,6 +49,9 @@ abstract final class AppRoutes {
 
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
+
+  /// The staff's "More": every screen of the branch without a tab of its own.
+  static const more = '/more';
   static const profile = '/profile';
   static const profileSchedule = '/profile/schedule';
 
@@ -154,6 +157,13 @@ final List<AppModule> appModules = [
     selectedIcon: LucideIcons600.graduationCap,
     label: (l10n) => l10n.navStudents,
     isVisibleFor: (role) => can(role, AppAction.studentsViewSensitive),
+  ),
+  AppModule(
+    path: AppRoutes.more,
+    icon: LucideIcons.layoutGrid,
+    selectedIcon: LucideIcons600.layoutGrid,
+    label: (l10n) => l10n.navMore,
+    isVisibleFor: (role) => canAccessPath(role, AppRoutes.more),
   ),
   AppModule(
     path: AppRoutes.profile,

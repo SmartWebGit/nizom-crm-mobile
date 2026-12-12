@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_form
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_header.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_member_blocks.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_members_tabs.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_more_button.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_status_badge.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
@@ -29,7 +30,8 @@ import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 ///
 /// A student sees the group as a member ([seesGroupAsMember]): instead of the tabs,
 /// [GroupMemberBlocks]. The branch's admin and manager edit a course group from the pencil on
-/// top; a cluster subgroup is edited in its cluster, on the web.
+/// top and take its steps (start, extend, finish…) from the "⋯"; a cluster subgroup is edited in
+/// its cluster, on the web.
 class GroupDetailScreen extends ConsumerWidget {
   const GroupDetailScreen({super.key, required this.groupId});
 
@@ -68,6 +70,11 @@ class GroupDetailScreen extends ConsumerWidget {
                 tooltip: context.l10n.groupEditTitle,
                 onPressed: () => GroupFormSheet.edit(context, loaded),
               ),
+            ),
+          if (editable)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.s2),
+              child: GroupMoreButton(group: loaded),
             ),
           if (status != null)
             Padding(

@@ -13,6 +13,8 @@ _GroupStudent _$GroupStudentFromJson(Map<String, dynamic> json) =>
       imageUrl: fileUrl(_readStudentField(json, 'imageUrl')),
       joinDate: parseDate(_readJoinDate(json, 'joinDate')),
       isLeft: json['isLeft'] as bool? ?? false,
+      discountId: looseInt(_readDiscountField(json, 'discountId')),
+      discountAmount: looseNum(_readDiscountField(json, 'discountAmount')),
     );
 
 _LeftGroupStudent _$LeftGroupStudentFromJson(Map<String, dynamic> json) =>

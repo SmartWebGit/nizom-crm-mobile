@@ -1,0 +1,70 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_more_button.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+
+import '../../support/fake_http_adapter.dart';
+import '../../support/test_app.dart';
+
+final _l10n = AppLocalizationsRu();
+
+final _student = StudentProfileDetail.fromJson(const {
+  'id': 52,
+  'fullName': 'Фаридун Эшонов',
+  'gender': 0,
+  'activeStatus': 0,
+});
+
+Future<FakeHttpAdapter> _pump(
+  WidgetTester tester, {
+  required Role role,
+  bool readOnly = false,
+}) async {
+  final adapter = FakeHttpAdapter((_) async => jsonBody({'statusCode': 200}));
+  await pumpApp(
+    tester,
+    StaffStudentMoreButton(student: _student),
+    overrides: [
+      dioProvider.overrideWithValue(fakeDio(adapter)),
+      isReadOnlyProvider.overrideWithValue(readOnly),
+      currentRoleProvider.overrideWithValue(role),
+    ],
+  );
+  await tester.tap(find.byTooltip(_l10n.studentMoreActions));
+  await tester.pumpAndSettle();
+  return adapter;
+}
+
+void main() {
+  testWidgets('the admin adds to a group, edits and deletes after asking', (
+    tester,
+  ) async {
+    final adapter = await _pump(tester, role: Role.admin);
+
+    expect(find.text(_l10n.studentAddToGroup), findsOneWidget);
+    expect(find.text(_l10n.studentEditAction), findsOneWidget);
+    await tester.tap(find.text(_l10n.studentDeleteAction));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.studentDeleteConfirm), findsOneWidget);
+    await tester.tap(find.text(_l10n.studentDeleteAction).last);
+    await tester.pumpAndSettle();
+
+    final delete = adapter.requests.single;
+    expect(delete.method, 'DELETE');
+    expect(delete.path, '/Student/52');
+    expect(find.text(_l10n.studentDeleted), findsOneWidget);
+  });
+
+  testWidgets('a paused subscription says why instead of the menu', (
+    tester,
+  ) async {
+    await _pump(tester, role: Role.manager, readOnly: true);
+
+    expect(find.text(_l10n.studentEditAction), findsNothing);
+    expect(find.text(_l10n.subscriptionReadOnlyBanner), findsOneWidget);
+  });
+}

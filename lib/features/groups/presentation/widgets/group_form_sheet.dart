@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/data/group_extras_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
@@ -26,7 +27,6 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
 
 /// `code` of "this teacher has no payroll contract in force" (`nizom-docs/api/groups.md`).
-const _mentorNoContractCode = 'MENTOR_NO_CONTRACT';
 
 /// "New group" and "Edit group" for the branch's admin and manager: the name, the course, the
 /// mentor, the lesson days and time, the classroom and a description. A busy mentor or classroom
@@ -163,7 +163,8 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
 
   String _errorText(Object error) {
     final l10n = context.l10n;
-    if (error is ApiException && error.code == _mentorNoContractCode) {
+    if (error is ApiException &&
+        error.code == GroupExtrasRepository.mentorNoContractCode) {
       return l10n.groupFormMentorNoContract;
     }
     return formReasonMessage(

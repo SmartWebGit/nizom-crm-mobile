@@ -22,6 +22,12 @@ abstract class GroupStudent with _$GroupStudent {
     /// The day the student joined this group.
     @JsonKey(readValue: _readJoinDate, fromJson: parseDate) DateTime? joinDate,
     @Default(false) bool isLeft,
+
+    /// The student's discount in this group (`student.discount`), so much off each month; `null`
+    /// without one, or for those who do not see money.
+    @JsonKey(readValue: _readDiscountField, fromJson: looseInt) int? discountId,
+    @JsonKey(readValue: _readDiscountField, fromJson: looseNum)
+    num? discountAmount,
   }) = _GroupStudent;
 
   factory GroupStudent.fromJson(Map<String, dynamic> json) =>
@@ -56,5 +62,10 @@ Object? _readStudentField(Map<dynamic, dynamic> json, String key) {
 }
 
 /// The membership's own `joinDate`, else the student's `joinedDate`.
+Object? _readDiscountField(Map<dynamic, dynamic> json, String key) {
+  final discount = jsonObject(jsonObject(json['student'])?['discount']);
+  return discount?[key == 'discountId' ? 'id' : 'discountAmount'];
+}
+
 Object? _readJoinDate(Map<dynamic, dynamic> json, String key) =>
     json['joinDate'] ?? jsonObject(json['student'])?['joinedDate'];

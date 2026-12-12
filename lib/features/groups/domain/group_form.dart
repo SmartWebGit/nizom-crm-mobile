@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 
 /// What the group form sends to `POST /api/Group` and `PUT /api/Group/{id}`
 /// (`nizom-docs/api/groups.md`). `PUT` replaces the group whole, so the edit form sends every
@@ -17,6 +18,26 @@ class GroupForm {
     this.classroomId,
     this.description = '',
   });
+
+  /// The group as it is, to send it back unchanged with a new picture. `null` when a part the
+  /// server needs (the course, the teacher, the time) did not come with the group.
+  static GroupForm? of(Group group) {
+    final courseId = group.courseId;
+    final start = parseTime(group.lessonStartTime);
+    final end = parseTime(group.lessonEndTime);
+    if (courseId == null || group.mentor.id <= 0 || start == null) return null;
+    if (end == null) return null;
+    return GroupForm(
+      name: group.name,
+      description: group.description ?? '',
+      courseId: courseId,
+      mentorId: group.mentor.id,
+      classroomId: group.classroom?.id,
+      lessonDays: group.lessonDays,
+      lessonStart: start,
+      lessonEnd: end,
+    );
+  }
 
   final String name;
   final String description;

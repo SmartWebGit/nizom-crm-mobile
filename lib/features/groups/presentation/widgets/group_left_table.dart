@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_member_row.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_menu.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_skeleton.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -22,6 +23,7 @@ class GroupLeftTable extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final left = ref.watch(groupLeftStudentsProvider(groupId));
+    final manages = canChangeGroupMembers(ref);
 
     return left.when(
       skipLoadingOnReload: true,
@@ -48,17 +50,28 @@ class GroupLeftTable extends ConsumerWidget {
             children: [
               for (final (index, student) in list.indexed) ...[
                 if (index > 0) const SizedBox(height: AppSpacing.s1h),
-                GroupMemberRow(
-                  id: student.studentId,
-                  name: student.fullName,
-                  imageUrl: student.imageUrl,
-                  caption: [
-                    if (student.leftDate != null)
-                      l10n.groupInGroupUntil(
-                        formatDayMonthShort(l10n, student.leftDate!),
-                      ),
-                    ?student.leftReason,
-                  ].join(' · '),
+                Builder(
+                  // The menu hangs from the row itself.
+                  builder: (rowContext) => GroupMemberRow(
+                    onLongPress: !manages
+                        ? null
+                        : () => openLeftStudentMenu(
+                            rowContext,
+                            ref,
+                            groupId: groupId,
+                            student: student,
+                          ),
+                    id: student.studentId,
+                    name: student.fullName,
+                    imageUrl: student.imageUrl,
+                    caption: [
+                      if (student.leftDate != null)
+                        l10n.groupInGroupUntil(
+                          formatDayMonthShort(l10n, student.leftDate!),
+                        ),
+                      ?student.leftReason,
+                    ].join(' · '),
+                  ),
                 ),
               ],
             ],

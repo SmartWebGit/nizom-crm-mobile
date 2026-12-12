@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
+import 'package:nizom_crm_mobile/features/students/domain/student_form.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
@@ -68,6 +69,52 @@ class StudentsRepository {
         StudentWalletAccount.fromJson,
         orElse: () => null,
       );
+    });
+  }
+
+  /// `POST /api/Student` (form-data): a new student with a login and a wallet; the login and
+  /// password go to the student by SMS. Admin and Manager always add to their own branch; a
+  /// SuperAdmin names the branch in [centerId]. The answer has no id.
+  Future<void> create(StudentForm form, {int? centerId}) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Student',
+        data: FormData()
+          ..fields.addAll([
+            ...form.toFields(edit: false),
+            if (centerId != null) MapEntry('CenterId', '$centerId'),
+          ]),
+      );
+    });
+  }
+
+  /// `PUT /api/Student/{id}` (form-data): replaces the student's details. Fields not sent are
+  /// cleared (the birthday too), so [form] carries everything the card shows.
+  Future<void> update(int id, StudentForm form) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Student/$id',
+        data: FormData()..fields.addAll(form.toFields(edit: true)),
+      );
+    });
+  }
+
+  /// `PUT /api/Student/profile/{id}`: a new photo of the student (`photo`, an image file).
+  Future<void> updatePhoto(int id, List<int> bytes, String fileName) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Student/profile/$id',
+        data: FormData.fromMap({
+          'photo': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
+      );
+    });
+  }
+
+  /// `DELETE /api/Student/{id}`: hides the student and their login (a soft delete).
+  Future<void> delete(int id) {
+    return guardApi(() async {
+      await _dio.delete<JsonObject>('/Student/$id');
     });
   }
 }

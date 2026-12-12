@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app/app_shell.dart';
+import 'package:nizom_crm_mobile/app/staff_routes.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
@@ -11,16 +12,14 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
-import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
-import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
-import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
+import 'package:nizom_crm_mobile/features/more/presentation/screens/more_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
@@ -236,6 +235,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.more,
+                builder: (_, _) => const MoreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.profile,
                 builder: (_, _) => const ProfileScreen(),
                 routes: [
@@ -272,21 +279,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const NotificationsScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.debtors,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const DebtorsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.upcomingPayments,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const UpcomingPaymentsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.candidates,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const CandidatesScreen(),
-      ),
+      ...staffScreenRoutes(_rootNavigatorKey),
       if (kDebugMode)
         GoRoute(
           path: AppRoutes.uiKit,

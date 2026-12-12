@@ -3,10 +3,10 @@ import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
-import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// The top of the staff's student card: a big avatar, the name and the student's status.
+/// The top of the staff's student card: the photo (or the initials), the name and the student's status.
 class StaffStudentHeader extends StatelessWidget {
   const StaffStudentHeader({super.key, required this.student});
 
@@ -18,10 +18,11 @@ class StaffStudentHeader extends StatelessWidget {
     final status = student.activeStatus;
     return Row(
       children: [
-        InitialsAvatar(
+        UserAvatar(
           name: student.fullName,
           id: student.id,
-          size: AppSizes.avatarLarge,
+          imageUrl: student.imageUrl,
+          radius: AppSizes.avatarLarge / 2,
         ),
         const SizedBox(width: AppSpacing.s3),
         Expanded(

@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_option.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final groupsRepositoryProvider = Provider<GroupsRepository>(
@@ -86,6 +87,54 @@ class GroupsRepository {
           form.toFields(confirmConflicts: confirmConflicts),
         ),
       );
+    });
+  }
+
+  /// `PUT /api/Group/{id}` with the group's own [form] and a new picture (`Image`). Nothing about
+  /// the lessons changes, so a busy teacher or classroom is accepted as it already was.
+  Future<void> updateImage(
+    int id,
+    GroupForm form,
+    List<int> bytes,
+    String fileName,
+  ) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Group/$id',
+        data: FormData.fromMap({
+          ...form.toFields(confirmConflicts: true),
+          'Image': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
+      );
+    });
+  }
+
+  /// Running course groups of the branch to put a student in (`GET /api/Group/paginated`,
+  /// `Status=0`, one page of the most the server gives). Not-started and finished groups, and
+  /// cluster subgroups, are left out, as on the web.
+  Future<List<GroupOption>> getOptions({int? centerId}) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Group/paginated',
+        queryParameters: {
+          'pageNumber': 1,
+          'pageSize': optionsPageSize,
+          'Status': GroupStatus.active.value,
+          'CenterId': ?centerId,
+        },
+      );
+      return response.page(GroupOption.fromJson).data;
+    });
+  }
+
+  /// The most groups the server gives in one page.
+  static const optionsPageSize = 200;
+
+  /// `DELETE /api/Group/{id}`: hides a course group and its schedule. Refused (400) while
+  /// students still study in it, or while paid months wait for the teachers' salary.
+  Future<void> delete(int id) {
+    return guardApi(() async {
+      await _dio.delete<JsonObject>('/Group/$id');
     });
   }
 }

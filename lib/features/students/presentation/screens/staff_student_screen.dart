@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_re
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_contacts_card.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_header.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_money_card.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_more_button.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_top_up_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
@@ -52,15 +53,21 @@ class StaffStudentScreen extends ConsumerWidget {
     final l10n = context.l10n;
     const sectionGap = SizedBox(height: AppSpacing.s4);
     const gap = SizedBox(height: AppSpacing.s2);
+    final detail = ref.watch(studentDetailProvider(studentId));
+    final student = detail.value;
 
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
         leadingWidth: AppBackButton.width,
         title: Text(l10n.staffStudentTitle),
+        actions: [
+          if (student != null && StaffStudentMoreButton.visibleFor(ref))
+            StaffStudentMoreButton(student: student),
+        ],
       ),
       body: AsyncValueView<StudentProfileDetail>(
-        value: ref.watch(studentDetailProvider(studentId)),
+        value: detail,
         onRetry: () => ref.invalidate(studentDetailProvider(studentId)),
         loading: ListView(
           padding: context.screenPadding,

@@ -129,6 +129,7 @@ void main() {
     expect(find.byType(CountBadge), findsNothing);
     expect(find.text('Шарипов Рустам'), findsOneWidget);
     expect(find.byTooltip(_l10n.groupEditTitle), findsNothing);
+    expect(find.byTooltip(_l10n.groupMoreActions), findsNothing);
 
     // The row of tabs scrolls sideways when the words are long.
     await tester.ensureVisible(find.text('${_l10n.groupTabLeft} · 1'));
@@ -146,6 +147,7 @@ void main() {
 
     expect(find.text('Нигина Одинаева'), findsOneWidget);
     expect(find.byTooltip(_l10n.groupEditTitle), findsOneWidget);
+    expect(find.byTooltip(_l10n.groupMoreActions), findsOneWidget);
   });
 
   testWidgets('a student sees their own lessons and the rating by points', (

@@ -346,7 +346,20 @@ void main() {
 
   test('bottom bar shows modules per role', () {
     List<String> paths(Role r) => visibleModules(r).map((m) => m.path).toList();
-    expect(paths(Role.admin), ['/', '/groups', '/students', '/profile']);
+    expect(paths(Role.admin), [
+      '/',
+      '/groups',
+      '/students',
+      '/more',
+      '/profile',
+    ]);
+    expect(paths(Role.manager), [
+      '/',
+      '/groups',
+      '/students',
+      '/more',
+      '/profile',
+    ]);
     expect(paths(Role.student), ['/', '/groups', '/schedule', '/profile']);
     expect(paths(Role.user), ['/', '/profile']);
     expect(paths(Role.mentor), [

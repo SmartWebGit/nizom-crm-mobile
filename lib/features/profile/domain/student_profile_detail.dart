@@ -19,6 +19,9 @@ abstract class StudentProfileDetail with _$StudentProfileDetail {
     @JsonKey(fromJson: parseBirthday) DateTime? birthday,
     @JsonKey(fromJson: Gender.fromValue) Gender? gender,
     @JsonKey(fromJson: nonEmptyString) String? username,
+
+    /// The photo: from the login, else from the student's card.
+    @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
     @JsonKey(fromJson: nonEmptyString) String? centerName,
     @JsonKey(fromJson: parseDate) DateTime? createdAt,
 

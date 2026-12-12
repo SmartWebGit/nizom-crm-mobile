@@ -1,10 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_list_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
@@ -39,16 +45,29 @@ class StudentsScreen extends ConsumerWidget {
             AppSpacing.screenH,
             AppSpacing.s3,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(l10n.navStudents, style: theme.textTheme.titleLarge),
-              if (total != null)
-                Text(
-                  l10n.studentsCount(total),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.navStudents, style: theme.textTheme.titleLarge),
+                    if (total != null)
+                      Text(
+                        l10n.studentsCount(total),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (can(ref.watch(currentRoleProvider), AppAction.studentsCreate))
+                AppIconButton(
+                  icon: LucideIcons.plus,
+                  variant: AppIconButtonVariant.primary,
+                  tooltip: l10n.studentCreateTitle,
+                  onPressed: () => StudentFormSheet.create(context),
                 ),
             ],
           ),
