@@ -16,6 +16,8 @@ import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_scr
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_card.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
+import 'package:nizom_crm_mobile/features/mentors/domain/mentor_option.dart';
+import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
@@ -52,6 +54,9 @@ class _Groups extends GroupsRepository {
   final List<Group> mine;
   int mineLoads = 0;
 
+  /// The `mentorId` of each `getPage`, in order.
+  final mentorsAsked = <int?>[];
+
   @override
   Future<List<Group>> getMy() async {
     mineLoads++;
@@ -65,9 +70,11 @@ class _Groups extends GroupsRepository {
     String? name,
     GroupStatus? status,
     int? courseId,
+    int? mentorId,
     int? centerId,
   }) async {
     asked.add(status);
+    mentorsAsked.add(mentorId);
     final data = status == GroupStatus.active
         ? [_group(1, 'Бета'), _group(2, 'Альфа', days: '2,4')]
         : <Group>[];
@@ -104,6 +111,15 @@ Future<_Groups> _pump(
           ),
         ),
         courseOptionsProvider.overrideWith((ref) async => const []),
+        mentorOptionsProvider.overrideWith(
+          (ref) async => const [
+            MentorOption(
+              id: 17,
+              fullName: 'Рустам Назаров',
+              hasActiveContract: true,
+            ),
+          ],
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -169,10 +185,32 @@ void main() {
     await _pump(tester, Role.admin);
 
     expect(find.text(_l10n.navGroups), findsOneWidget);
-    expect(find.byType(FilterOptionChip<int>), findsOneWidget);
+    expect(find.byType(FilterOptionChip<int>), findsNWidgets(2));
     expect(find.text(_l10n.groupsAttendanceChip(50)), findsNothing);
     expect(find.text(_l10n.groupsSortNextShort), findsNothing);
     expect(find.byTooltip(_l10n.groupCreateTitle), findsOneWidget);
+  });
+
+  testWidgets('the mentor filter asks for that mentor\'s groups, names him on '
+      'the chip, and picking him again clears it', (tester) async {
+    final groups = await _pump(tester, Role.manager);
+
+    await tester.tap(find.text(_l10n.filterMentor));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Рустам Назаров'));
+    await tester.pumpAndSettle();
+
+    expect(groups.mentorsAsked.last, 17);
+    expect(find.text(_l10n.filterMentor), findsNothing);
+    expect(find.text('Рустам Назаров'), findsOneWidget);
+
+    await tester.tap(find.text('Рустам Назаров'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Рустам Назаров').last);
+    await tester.pumpAndSettle();
+
+    expect(groups.mentorsAsked.last, isNull);
+    expect(find.text(_l10n.filterMentor), findsOneWidget);
   });
 
   testWidgets(

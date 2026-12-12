@@ -18,13 +18,14 @@ class GroupsRepository {
   final Dio _dio;
 
   /// `GET /api/Group/paginated`. Filter keys are the backend's: `Name`, `Status`, `CourseId`,
-  /// `CenterId`. A role only gets the groups it may see (mentor: own, student: own).
+  /// `MentorId` (main or extra mentor), `CenterId`. A role only gets the groups it may see (mentor: own, student: own).
   Future<PaginatedResponse<Group>> getPage({
     required int pageNumber,
     required int pageSize,
     String? name,
     GroupStatus? status,
     int? courseId,
+    int? mentorId,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -36,6 +37,7 @@ class GroupsRepository {
           if (name != null && name.isNotEmpty) 'Name': name,
           if (status != null) 'Status': status.value,
           'CourseId': ?courseId,
+          'MentorId': ?mentorId,
           'CenterId': ?centerId,
         },
       );

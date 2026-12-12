@@ -42,6 +42,7 @@ class GroupTimeRow extends StatelessWidget {
         Expanded(
           child: AppTimePickerField(
             label: l10n.groupFormStart,
+            hint: '09:00',
             value: from,
             enabled: enabled,
             onChanged: onStart,
@@ -54,6 +55,7 @@ class GroupTimeRow extends StatelessWidget {
         Expanded(
           child: AppTimePickerField(
             label: l10n.groupFormEnd,
+            hint: '10:30',
             value: to,
             enabled: enabled,
             // The usual lesson is an hour and a half: start the wheels there.

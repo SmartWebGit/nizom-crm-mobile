@@ -6,7 +6,8 @@ import 'package:nizom_crm_mobile/features/mentors/domain/mentor_option.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
-/// The group's mentor. A mentor without a payroll contract in force stays in the list, marked "no
+/// The group's mentor, picked among the active ones (a dismissed teacher cannot take a group;
+/// the group's own mentor stays in the list even if dismissed). A mentor without a payroll contract in force stays in the list, marked "no
 /// contract" (the docs ask not to hide them), and picking one shows why the group cannot get them.
 /// [current] keeps the group's mentor in the list while it loads or if it is not there, and is not
 /// refused for a lapsed contract: the server checks only a new mentor's contract.
@@ -32,7 +33,7 @@ class GroupMentorSelect extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final mentors =
-        ref.watch(mentorOptionsProvider).value ?? const <MentorOption>[];
+        ref.watch(activeMentorOptionsProvider).value ?? const <MentorOption>[];
     final own = current;
     final withoutContract = {
       for (final mentor in mentors)

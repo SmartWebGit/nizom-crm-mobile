@@ -112,6 +112,7 @@
 	"filterAll": "Ҳама",
 	"filterStatus": "Ҳолат",
 	"filterCourse": "Курс",
+	"filterMentor": "Ментор",
 	"groupsEmpty": "Гурӯҳ ёфт нашуд",
 	"studentGroupsEmpty": "Шумо ҳанӯз ба ягон гурӯҳ сабт нашудаед",
 	"groupNotFound": "Гурӯҳ ёфт нашуд",
@@ -764,6 +765,8 @@
 	"groupEditTitle": "Тағйир додани гурӯҳ",
 	"groupEditSubtitle": "Ментори нав, рӯзҳо ва вақт аз дарсҳои фардо амал мекунанд",
 	"groupFormName": "Ном",
+	"groupFormNameHint": "Масалан: English A1 — субҳ",
+	"fieldOptional": "Ихтиёрӣ",
 	"groupFormNameMissing": "Номи гурӯҳро ворид кунед",
 	"groupFormCourse": "Курс",
 	"groupFormCourseMissing": "Курсро интихоб кунед",
@@ -784,5 +787,7 @@
 	"groupCreateError": "Гурӯҳро сохтан нашуд",
 	"groupEditError": "Гурӯҳро сабт кардан нашуд",
 	"groupCreated": "Гурӯҳ сохта шуд. Он дар бахши «Ғайрифаъол» аст",
-	"groupSaved": "Гурӯҳ сабт шуд"
+	"groupSaved": "Гурӯҳ сабт шуд",
+	"optionsSearchHint": "Ҷустуҷӯ",
+	"optionsNothingFound": "Ҳеҷ чиз ёфт нашуд"
 }
