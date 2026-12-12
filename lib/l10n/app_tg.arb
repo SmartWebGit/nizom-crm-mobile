@@ -906,7 +906,7 @@
 	"groupLeftBringBackError": "Хонандаро баргардондан нашуд",
 	"groupDiscountAmount": "Тахфиф дар як моҳ, TJS",
 	"groupDiscountNote": "Маблағ аз нархи ҳар моҳ кам мешавад. Агар ин моҳ аллакай пардохт шуда бошад, фарқият фавран аз ҳамён мегузарад.",
-	"groupDiscountInvalid": "Маблағро аз 0 ворид кунед",
+	"groupDiscountInvalid": "Маблағро ворид кунед: 0 ё зиёдтар",
 	"groupDiscountRemove": "Тахфифро бекор кардан",
 	"groupDiscountSaved": "Тахфиф нигоҳ дошта шуд",
 	"groupDiscountRemoved": "Тахфиф бекор шуд",
@@ -927,5 +927,6 @@
 	"studentAddToGroupHint": "Агар гурӯҳ аллакай равон бошад, пардохти давраи аввал аз ҳамён гирифта мешавад",
 	"studentAddedToGroup": "Хонанда ба гурӯҳ илова шуд",
 	"groupImageAction": "Расми гурӯҳ",
-	"groupImageSaved": "Расми гурӯҳ нигоҳ дошта шуд"
+	"groupImageSaved": "Расми гурӯҳ нигоҳ дошта шуд",
+	"studentFormStatusMissing": "Ҳолатро интихоб кунед"
 }

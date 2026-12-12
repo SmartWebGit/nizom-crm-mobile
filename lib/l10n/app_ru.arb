@@ -1689,7 +1689,7 @@
 	"@groupDiscountAmount": {"description": "Group members: students in and out, discounts, extra mentors"},
 	"groupDiscountNote": "Сумма снимается с цены каждого месяца. Если этот месяц уже оплачен, разница сразу пройдёт по кошельку.",
 	"@groupDiscountNote": {"description": "Group members: students in and out, discounts, extra mentors"},
-	"groupDiscountInvalid": "Введите сумму от 0",
+	"groupDiscountInvalid": "Введите сумму: 0 или больше",
 	"@groupDiscountInvalid": {"description": "Group members: students in and out, discounts, extra mentors"},
 	"groupDiscountRemove": "Убрать скидку",
 	"@groupDiscountRemove": {"description": "Group members: students in and out, discounts, extra mentors"},
@@ -1732,5 +1732,7 @@
 	"groupImageAction": "Картинка группы",
 	"@groupImageAction": {"description": "The group's picture"},
 	"groupImageSaved": "Картинка группы сохранена",
-	"@groupImageSaved": {"description": "The group's picture"}
+	"@groupImageSaved": {"description": "The group's picture"},
+	"studentFormStatusMissing": "Выберите статус",
+	"@studentFormStatusMissing": {"description": "Student form, edit: no status picked"}
 }

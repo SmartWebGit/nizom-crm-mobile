@@ -103,7 +103,9 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
     setState(() => _tried = true);
     final valid = _formKey.currentState?.validate() ?? false;
     final gender = _gender;
-    if (!valid || gender == null) return;
+    // An edit sends the whole form: without a status the server would reset it to "active".
+    final statusMissing = widget.student != null && _status == null;
+    if (!valid || gender == null || statusMissing) return;
     final form = StudentForm(
       fullName: _name.text,
       phone: _phone.text,
@@ -259,11 +261,19 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
                 enabled: enabled,
                 onChanged: (status) => _edit(() => _status = status),
               ),
+              if (_tried && _status == null) ...[
+                const SizedBox(height: AppSpacing.s1),
+                Text(
+                  l10n.studentFormStatusMissing,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
             ],
             if (error != null) ...[
               gap,
               AppErrorPlate(
-                message: formErrorMessage(
+                message: formReasonMessage(
                   l10n,
                   error,
                   fallback: isNew

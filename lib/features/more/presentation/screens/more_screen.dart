@@ -8,7 +8,7 @@ import 'package:nizom_crm_mobile/features/more/presentation/more_entries.dart';
 import 'package:nizom_crm_mobile/features/more/presentation/widgets/more_entry_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
-/// "More", the staff's fourth tab: every screen of the branch that has no tab of its own, grouped
+/// "More", the staff's fifth tab: every screen of the branch that has no tab of its own, grouped
 /// as on the web's side menu (money, people, study, reports, settings). Only what the role may open
 /// is listed, so an empty group is not shown.
 class MoreScreen extends ConsumerWidget {

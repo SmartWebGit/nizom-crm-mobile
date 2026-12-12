@@ -22,8 +22,9 @@ import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// One student of a group (DESIGN.md, "Карточка ученика"): who, the status and since when, the
 /// month's numbers and the history of its lessons, the student's groups and the comments. The
-/// branch's staff move the student, set the discount or let them go from the "⋯". Data: the group's members and the journal's month table, then `Student/{id}`, its
-/// `groups-overview` and the journal comments, each a block of its own.
+/// branch's staff move the student, set the discount or let them go from the "⋯". Data: the
+/// group's members and the journal's month table, then `Student/{id}`, its `groups-overview` and
+/// the journal comments, each a block of its own.
 class GroupStudentScreen extends ConsumerWidget {
   const GroupStudentScreen({
     super.key,

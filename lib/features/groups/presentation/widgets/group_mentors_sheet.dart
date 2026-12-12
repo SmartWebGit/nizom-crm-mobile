@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/groups/data/group_extras_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/mentor_assignment.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
@@ -166,11 +168,15 @@ class _GroupMentorsSheetState extends ConsumerState<GroupMentorsSheet> {
           if (error != null) ...[
             const SizedBox(height: AppSpacing.s3),
             AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.groupMentorError,
-              ),
+              message:
+                  error is ApiException &&
+                      error.code == GroupExtrasRepository.mentorNoContractCode
+                  ? l10n.groupFormMentorNoContract
+                  : formReasonMessage(
+                      l10n,
+                      error,
+                      fallback: l10n.groupMentorError,
+                    ),
             ),
           ],
         ],

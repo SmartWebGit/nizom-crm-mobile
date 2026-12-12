@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -39,7 +38,11 @@ class StaffStudentMoreButton extends ConsumerWidget {
         can(role, AppAction.studentsDelete);
   }
 
+  /// Students being deleted: the menu stays shut until the server answers.
+  static final _deleting = <int>{};
+
   Future<void> _open(BuildContext context, WidgetRef ref) async {
+    if (_deleting.contains(student.id)) return;
     final l10n = context.l10n;
     if (ref.read(isReadOnlyProvider)) {
       ScaffoldMessenger.of(context)
@@ -111,7 +114,7 @@ class StaffStudentMoreButton extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.studentDeleteConfirm,
@@ -119,15 +122,17 @@ class StaffStudentMoreButton extends ConsumerWidget {
       confirmLabel: l10n.studentDeleteAction,
       danger: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !_deleting.add(student.id)) return;
     try {
       await ref.read(studentActionsProvider).delete(student.id);
       messenger.showSuccess(l10n.studentDeleted);
-      if (router.canPop()) router.pop();
+      if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.studentDeleteError),
       );
+    } finally {
+      _deleting.remove(student.id);
     }
   }
 

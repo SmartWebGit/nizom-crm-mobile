@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -117,7 +116,12 @@ class GroupMoreButton extends ConsumerWidget {
     };
   }
 
+  /// Groups with a finish or a delete on its way: the menu stays shut until it answers, so a
+  /// second request cannot follow the first.
+  static final _busy = <int>{};
+
   Future<void> _open(BuildContext context, WidgetRef ref) async {
+    if (_busy.contains(group.id)) return;
     if (ref.read(isReadOnlyProvider)) {
       ScaffoldMessenger.of(context)
           .showWarning(context.l10n.subscriptionReadOnlyBanner);
@@ -176,7 +180,7 @@ class GroupMoreButton extends ConsumerWidget {
       confirmLabel: l10n.groupCompleteAction,
       danger: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !_busy.add(group.id)) return;
     try {
       await ref.read(groupActionsProvider).complete(group.id);
       messenger.showSuccess(l10n.groupCompleted);
@@ -184,13 +188,15 @@ class GroupMoreButton extends ConsumerWidget {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.groupCompleteError),
       );
+    } finally {
+      _busy.remove(group.id);
     }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
     final confirmed = await showConfirmDialog(
       context,
       title: l10n.groupDeleteConfirm,
@@ -198,15 +204,17 @@ class GroupMoreButton extends ConsumerWidget {
       confirmLabel: l10n.groupDeleteAction,
       danger: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !_busy.add(group.id)) return;
     try {
       await ref.read(groupActionsProvider).delete(group.id);
       messenger.showSuccess(l10n.groupDeleted);
-      if (router.canPop()) router.pop();
+      if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.groupDeleteError),
       );
+    } finally {
+      _busy.remove(group.id);
     }
   }
 

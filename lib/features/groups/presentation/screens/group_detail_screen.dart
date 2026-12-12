@@ -30,7 +30,8 @@ import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 ///
 /// A student sees the group as a member ([seesGroupAsMember]): instead of the tabs,
 /// [GroupMemberBlocks]. The branch's admin and manager edit a course group from the pencil on
-/// top and take its steps (start, extend, finish…) from the "⋯"; a cluster subgroup is edited in its cluster, on the web.
+/// top and take its steps (start, extend, finish…) from the "⋯"; a cluster subgroup is edited in
+/// its cluster, on the web.
 class GroupDetailScreen extends ConsumerWidget {
   const GroupDetailScreen({super.key, required this.groupId});
 

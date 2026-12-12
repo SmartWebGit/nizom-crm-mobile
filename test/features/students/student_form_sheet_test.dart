@@ -124,4 +124,16 @@ void main() {
       'ActiveStatus': '0',
     });
   });
+
+  testWidgets('an edit without a known status asks for one instead of '
+      'resetting it', (tester) async {
+    final unknown = _student.copyWith(activeStatus: null);
+    final adapter = await _pump(tester, student: unknown);
+
+    await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Выберите статус'), findsOneWidget);
+    expect(adapter.requests, isEmpty);
+  });
 }

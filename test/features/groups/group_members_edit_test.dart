@@ -403,4 +403,75 @@ void main() {
     expect(find.text(_l10n.groupLeftBroughtBack), findsOneWidget);
     expect(find.byIcon(LucideIcons.undo2), findsNothing);
   });
+
+  testWidgets('removing a student from the group asks first', (tester) async {
+    final adapter = await _open(
+      tester,
+      (context, ref) =>
+          openGroupStudentMenu(context, ref, groupId: 41, student: _student),
+      answer: (_) => {'statusCode': 200},
+    );
+
+    await tester.tap(find.text(_l10n.groupStudentRemove));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(_l10n.groupStudentRemoveMessage('Фотима Каримова')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(_l10n.groupStudentRemove).last);
+    await tester.pumpAndSettle();
+
+    final delete = adapter.requests.single;
+    expect(delete.method, 'DELETE');
+    expect(delete.path, '/StudentGroup/student/501/group/41');
+    expect(find.text(_l10n.groupStudentRemoved), findsOneWidget);
+  });
+
+  testWidgets('a move into a group started today asks how the first period '
+      'is paid and sends the answer', (tester) async {
+    var asked = false;
+    final adapter = await _open(
+      tester,
+      (context, _) => StudentGroupSheet.transfer(
+        context,
+        groupId: 41,
+        studentId: 501,
+        studentName: 'Фотима Каримова',
+      ),
+      answer: (request) {
+        if (request.path == '/Group/paginated') {
+          return {
+            'pageNumber': 1,
+            'pageSize': 200,
+            'totalPages': 1,
+            'totalRecords': 1,
+            'data': [
+              {'id': 42, 'name': 'English A2', 'status': 0},
+            ],
+          };
+        }
+        if (request.method == 'GET') return {'data': <Object>[]};
+        if (!asked) {
+          asked = true;
+          return jsonBody({
+            'code': 'JOIN_FIRST_PERIOD_REQUIRED',
+          }, statusCode: 400);
+        }
+        return {'message': 'Переведено: 1.'};
+      },
+    );
+
+    await tester.tap(find.text(_l10n.groupFormPick));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English A2'));
+    await tester.pumpAndSettle();
+    await _press(tester, _l10n.groupTransferSubmit);
+    await tester.tap(find.text(_l10n.groupFirstPeriodFull));
+    await tester.pumpAndSettle();
+    await _press(tester, _l10n.groupTransferSubmit);
+
+    final put = _writes(adapter).last;
+    expect(put.queryParameters, {'firstPeriod': 'Full'});
+    expect(find.text('Переведено: 1.'), findsOneWidget);
+  });
 }

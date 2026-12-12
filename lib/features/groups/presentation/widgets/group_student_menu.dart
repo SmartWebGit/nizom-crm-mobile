@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -45,7 +44,7 @@ Future<void> openGroupStudentMenu(
 }) async {
   if (!_writable(anchor, ref)) return;
   final l10n = anchor.l10n;
-  final router = GoRouter.of(anchor);
+  final navigator = Navigator.of(anchor);
   final step = await showAppMenu<_StudentStep>(
     anchor,
     items: [
@@ -105,7 +104,7 @@ Future<void> openGroupStudentMenu(
         name: student.fullName,
       );
   }
-  if (gone && popAfter && router.canPop()) router.pop();
+  if (gone && popAfter && navigator.canPop()) navigator.pop();
 }
 
 /// The steps for a student who left the group: bring back, or remove for good.
@@ -162,7 +161,8 @@ Future<void> _bringBack(
     message: l10n.groupLeftBringBackMessage,
     confirmLabel: l10n.groupLeftBringBack,
   );
-  if (!confirmed) return;
+  final key = '$groupId:${student.studentId}';
+  if (!confirmed || !_inFlight.add(key)) return;
   try {
     await ref
         .read(groupMemberActionsProvider)
@@ -172,8 +172,13 @@ Future<void> _bringBack(
     messenger.showError(
       formReasonMessage(l10n, error, fallback: l10n.groupLeftBringBackError),
     );
+  } finally {
+    _inFlight.remove(key);
   }
 }
+
+/// Memberships (`groupId:studentId`) with a change on its way, so a second one cannot follow.
+final _inFlight = <String>{};
 
 /// Removes the membership after a confirmation; `true` once it is gone.
 Future<bool> _remove(
@@ -192,7 +197,8 @@ Future<bool> _remove(
     confirmLabel: l10n.groupStudentRemove,
     danger: true,
   );
-  if (!confirmed) return false;
+  final key = '$groupId:$studentId';
+  if (!confirmed || !_inFlight.add(key)) return false;
   try {
     await ref.read(groupMemberActionsProvider).remove(groupId, studentId);
     messenger.showSuccess(l10n.groupStudentRemoved);
@@ -202,6 +208,8 @@ Future<bool> _remove(
       formReasonMessage(l10n, error, fallback: l10n.groupStudentRemoveError),
     );
     return false;
+  } finally {
+    _inFlight.remove(key);
   }
 }
 

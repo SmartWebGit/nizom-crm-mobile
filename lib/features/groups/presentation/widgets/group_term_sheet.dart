@@ -55,8 +55,15 @@ class _GroupTermSheetState extends ConsumerState<GroupTermSheet>
     with SheetSubmit<GroupTermSheet> {
   int _months = 1;
 
-  /// Bringing back: extend the term too.
-  bool _extend = false;
+  /// Bringing back: extend the term too. On by default once the planned end has passed: the
+  /// server would refuse to bring the group back without new months.
+  late bool _extend = _endPassed;
+
+  bool get _endPassed {
+    final end = widget.group.endDate;
+    final now = dushanbeNow();
+    return end != null && end.isBefore(DateTime(now.year, now.month, now.day));
+  }
 
   bool get _isExtend => widget.action == GroupTermAction.extend;
 

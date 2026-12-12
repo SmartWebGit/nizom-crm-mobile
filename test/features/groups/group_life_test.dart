@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/data/groups_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_activate_sheet.dart';
@@ -50,7 +51,10 @@ Future<FakeHttpAdapter> _open(
   required Object? Function(RequestOptions request) answer,
   Role role = Role.manager,
 }) async {
-  final adapter = FakeHttpAdapter((request) async => jsonBody(answer(request)));
+  final adapter = FakeHttpAdapter((request) async {
+    final body = answer(request);
+    return body is ResponseBody ? body : jsonBody(body);
+  });
   await tester.binding.setSurfaceSize(const Size(400, 1200));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await pumpApp(
@@ -314,5 +318,122 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_l10n.groupCompleteAction), findsNothing);
     expect(find.text(_l10n.subscriptionReadOnlyBanner), findsOneWidget);
+  });
+
+  testWidgets('a stale preview asks again and the new choice is sent', (
+    tester,
+  ) async {
+    var previews = 0;
+    var posts = 0;
+    final adapter = await _open(
+      tester,
+      (context) => GroupActivateSheet.show(context, _group(started: false)),
+      answer: (request) {
+        if (request.method == 'GET') {
+          previews++;
+          return {
+            'data': {
+              'choiceRequired': true,
+              'studentCount': 3,
+              'billingStartDate': '2026-12-01',
+              'fullPrice': 300,
+              'lessonsPeriodStart': '2026-12-10',
+              'lessonsPeriodEnd': '2026-12-31',
+              'lessonsLeft': 6,
+              'lessonsTotal': 12,
+              'lessonsAmount': 150,
+            },
+          };
+        }
+        posts++;
+        return posts == 1
+            ? jsonBody({
+                'code': 'ACTIVATION_FIRST_PERIOD_REQUIRED',
+                'message': 'Дата начала оплаты изменилась',
+              }, statusCode: 400)
+            : {'statusCode': 200};
+      },
+    );
+
+    await tester.tap(find.text(_l10n.groupFirstPeriodFull));
+    await tester.pumpAndSettle();
+    await _press(tester, _l10n.groupActivateSubmit);
+    expect(previews, 2);
+    expect(find.text('Дата начала оплаты изменилась'), findsOneWidget);
+
+    await tester.tap(find.text(_l10n.groupFirstPeriodLessons));
+    await tester.pumpAndSettle();
+    await _press(tester, _l10n.groupActivateSubmit);
+    final post = adapter.requests.lastWhere((r) => r.method == 'POST');
+    expect(post.queryParameters, {'firstPeriod': 'Lessons'});
+    expect(find.text(_l10n.groupActivated), findsOneWidget);
+  });
+
+  testWidgets('a group past its end is brought back with new months', (
+    tester,
+  ) async {
+    final adapter = await _open(
+      tester,
+      (context) => GroupTermSheet.show(
+        context,
+        _group(status: GroupStatus.completed).copyWith(endDate: DateTime(2020)),
+        GroupTermAction.reactivate,
+      ),
+      answer: (_) => {'statusCode': 200},
+    );
+
+    expect(find.byIcon(LucideIcons.plus), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.plus));
+    await tester.pumpAndSettle();
+    await _press(tester, _l10n.groupReactivateSubmit);
+    expect(adapter.requests.single.queryParameters, {'months': 2});
+  });
+
+  testWidgets('deleting asks first, then leaves the group screen', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter((_) async => jsonBody({'statusCode': 200}));
+    await pumpApp(
+      tester,
+      GroupMoreButton(group: _group(started: false)),
+      overrides: [
+        dioProvider.overrideWithValue(fakeDio(adapter)),
+        isReadOnlyProvider.overrideWithValue(false),
+        currentRoleProvider.overrideWithValue(Role.manager),
+      ],
+    );
+
+    await tester.tap(find.byTooltip(_l10n.groupMoreActions));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.groupDeleteAction));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.groupDeleteMessage('English A1')), findsOneWidget);
+    await tester.tap(find.text(_l10n.groupDeleteAction).last);
+    await tester.pumpAndSettle();
+
+    final delete = adapter.requests.single;
+    expect(delete.method, 'DELETE');
+    expect(delete.path, '/Group/7');
+    expect(find.text(_l10n.groupDeleted), findsOneWidget);
+  });
+
+  test('a new picture goes with the group as it is', () async {
+    final adapter = FakeHttpAdapter((_) async => jsonBody({'statusCode': 200}));
+    final form = GroupForm.of(
+      _group().copyWith(
+        courseId: 9,
+        mentor: const GroupMentor(id: 17, fullName: 'Рустам Назаров'),
+      ),
+    )!;
+    await GroupsRepository(fakeDio(adapter))
+        .updateImage(7, form, [1, 2, 3], 'group.jpg');
+
+    final request = adapter.requests.single;
+    expect(request.method, 'PUT');
+    expect(request.path, '/Group/7');
+    final data = request.data as FormData;
+    expect(Map.fromEntries(data.fields), containsPair('MentorId', '17'));
+    expect(data.files.single.key, 'Image');
+    expect(data.files.single.value.filename, 'group.jpg');
   });
 }
