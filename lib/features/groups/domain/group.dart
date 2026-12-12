@@ -55,6 +55,15 @@ abstract class Group with _$Group {
     @JsonKey(fromJson: parseDate) DateTime? startDate,
     @JsonKey(fromJson: parseDate) DateTime? endDate,
 
+    /// The group was activated (lessons and payments run). A new group is not.
+    @Default(false) bool started,
+
+    /// The day payment periods count from (`group-activation.md` §8); `null` — from the activation.
+    @JsonKey(fromJson: parseDate) DateTime? billingStartDate,
+
+    /// The term in whole months (`group-activation.md` §9).
+    @JsonKey(fromJson: looseInt) int? durationMonth,
+
     /// `null` for a cluster subgroup (it hangs off a cluster, not a course).
     @JsonKey(readValue: _readCourseName) String? courseName,
 

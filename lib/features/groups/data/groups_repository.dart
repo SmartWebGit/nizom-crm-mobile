@@ -88,4 +88,12 @@ class GroupsRepository {
       );
     });
   }
+
+  /// `DELETE /api/Group/{id}`: hides a course group and its schedule. Refused (400) while
+  /// students still study in it, or while paid months wait for the teachers' salary.
+  Future<void> delete(int id) {
+    return guardApi(() async {
+      await _dio.delete<JsonObject>('/Group/$id');
+    });
+  }
 }
