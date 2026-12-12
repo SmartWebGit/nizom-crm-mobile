@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employees_providers.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_more_button.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contracts_section.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_contacts_card.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_header.dart';
@@ -111,6 +113,12 @@ class EmployeeScreen extends ConsumerWidget {
               SectionDivider(label: l10n.mentorWork),
               gap,
               PersonFactsCard(facts: _facts(l10n, employee)),
+              if (PayrollContractsSection.visibleFor(ref)) ...[
+                sectionGap,
+                PayrollContractsSection(
+                  subject: PayrollSubject.employee(employee.id),
+                ),
+              ],
             ],
           ),
         ),

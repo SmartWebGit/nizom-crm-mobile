@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentors_providers.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentor_document_row.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentor_more_button.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contracts_section.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_contacts_card.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_header.dart';
@@ -126,6 +128,12 @@ class MentorScreen extends ConsumerWidget {
               PersonFactsCard(facts: _facts(l10n, mentor)),
               sectionGap,
               MentorDocumentRow(mentor: mentor),
+              if (PayrollContractsSection.visibleFor(ref)) ...[
+                sectionGap,
+                PayrollContractsSection(
+                  subject: PayrollSubject.mentor(mentor.id),
+                ),
+              ],
             ],
           ),
         ),
