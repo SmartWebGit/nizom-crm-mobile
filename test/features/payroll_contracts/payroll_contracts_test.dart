@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -55,7 +54,7 @@ void main() {
 
     test('the body names the person on a new version and not on an edit', () {
       final form = PayrollContractForm(
-        effectiveFrom: DateTime(2026, 11, 1),
+        effectiveFrom: DateTime(2026, 11),
         components: const [
           PayrollComponent(kind: PayrollComponentKind.perLesson, rate: 50),
           PayrollComponent(
