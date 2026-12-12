@@ -17,7 +17,9 @@ T _$identity<T>(T value) => value;
 mixin _$MentorOption {
 
 @JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get fullName;/// Missing in older answers: then the server is the one to say no.
-@JsonKey(defaultValue: true) bool get hasActiveContract;
+@JsonKey(defaultValue: true) bool get hasActiveContract;/// `ActiveStatus`: 0 works here, 1 dismissed. Only in `GET /Mentor/paginated`; missing means
+/// active.
+ int get activeStatus;
 /// Create a copy of MentorOption
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $MentorOptionCopyWith<MentorOption> get copyWith => _$MentorOptionCopyWithImpl<M
 @override
 bool operator ==(Object other) {
   final _this = this as MentorOption;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MentorOption&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.hasActiveContract, _this.hasActiveContract) || other.hasActiveContract == _this.hasActiveContract));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MentorOption&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.hasActiveContract, _this.hasActiveContract) || other.hasActiveContract == _this.hasActiveContract)&&(identical(other.activeStatus, _this.activeStatus) || other.activeStatus == _this.activeStatus));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MentorOption;
-  return Object.hash(runtimeType,_this.id,_this.fullName,_this.hasActiveContract);
+  return Object.hash(runtimeType,_this.id,_this.fullName,_this.hasActiveContract,_this.activeStatus);
 }
 
 @override
 String toString() {
   final _this = this as MentorOption;
-  return 'MentorOption(id: ${_this.id}, fullName: ${_this.fullName}, hasActiveContract: ${_this.hasActiveContract})';
+  return 'MentorOption(id: ${_this.id}, fullName: ${_this.fullName}, hasActiveContract: ${_this.hasActiveContract}, activeStatus: ${_this.activeStatus})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $MentorOptionCopyWith<$Res>  {
   factory $MentorOptionCopyWith(MentorOption value, $Res Function(MentorOption) _then) = _$MentorOptionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(defaultValue: true) bool hasActiveContract
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(defaultValue: true) bool hasActiveContract, int activeStatus
 });
 
 
@@ -70,12 +72,13 @@ class _$MentorOptionCopyWithImpl<$Res>
 
 /// Create a copy of MentorOption
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? hasActiveContract = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? hasActiveContract = null,Object? activeStatus = null,}) {
   return _then(MentorOption(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,hasActiveContract: null == hasActiveContract ? _self.hasActiveContract : hasActiveContract // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,activeStatus: null == activeStatus ? _self.activeStatus : activeStatus // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -160,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(defaultValue: true)  bool hasActiveContract)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(defaultValue: true)  bool hasActiveContract,  int activeStatus)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MentorOption() when $default != null:
-return $default(_that.id,_that.fullName,_that.hasActiveContract);case _:
+return $default(_that.id,_that.fullName,_that.hasActiveContract,_that.activeStatus);case _:
   return orElse();
 
 }
@@ -181,10 +184,10 @@ return $default(_that.id,_that.fullName,_that.hasActiveContract);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(defaultValue: true)  bool hasActiveContract)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(defaultValue: true)  bool hasActiveContract,  int activeStatus)  $default,) {final _that = this;
 switch (_that) {
 case _MentorOption():
-return $default(_that.id,_that.fullName,_that.hasActiveContract);case _:
+return $default(_that.id,_that.fullName,_that.hasActiveContract,_that.activeStatus);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +204,10 @@ return $default(_that.id,_that.fullName,_that.hasActiveContract);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(defaultValue: true)  bool hasActiveContract)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(defaultValue: true)  bool hasActiveContract,  int activeStatus)?  $default,) {final _that = this;
 switch (_that) {
 case _MentorOption() when $default != null:
-return $default(_that.id,_that.fullName,_that.hasActiveContract);case _:
+return $default(_that.id,_that.fullName,_that.hasActiveContract,_that.activeStatus);case _:
   return null;
 
 }
@@ -215,14 +218,17 @@ return $default(_that.id,_that.fullName,_that.hasActiveContract);case _:
 /// @nodoc
 @JsonSerializable(createToJson: false)
 
-class _MentorOption implements MentorOption {
-  const _MentorOption({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(defaultValue: true) required this.hasActiveContract});
+class _MentorOption extends MentorOption {
+  const _MentorOption({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(defaultValue: true) required this.hasActiveContract, this.activeStatus = 0}): super._();
   factory _MentorOption.fromJson(Map<String, dynamic> json) => _$MentorOptionFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int id;
 @override@JsonKey(defaultValue: '') final  String fullName;
 /// Missing in older answers: then the server is the one to say no.
 @override@JsonKey(defaultValue: true) final  bool hasActiveContract;
+/// `ActiveStatus`: 0 works here, 1 dismissed. Only in `GET /Mentor/paginated`; missing means
+/// active.
+@override@JsonKey() final  int activeStatus;
 
 /// Create a copy of MentorOption
 /// with the given fields replaced by the non-null parameter values.
@@ -234,18 +240,18 @@ _$MentorOptionCopyWith<_MentorOption> get copyWith => __$MentorOptionCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MentorOption&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.hasActiveContract, hasActiveContract) || other.hasActiveContract == hasActiveContract));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MentorOption&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.hasActiveContract, hasActiveContract) || other.hasActiveContract == hasActiveContract)&&(identical(other.activeStatus, activeStatus) || other.activeStatus == activeStatus));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,fullName,hasActiveContract);
+    return Object.hash(runtimeType,id,fullName,hasActiveContract,activeStatus);
 }
 
 @override
 String toString() {
-    return 'MentorOption(id: $id, fullName: $fullName, hasActiveContract: $hasActiveContract)';
+    return 'MentorOption(id: $id, fullName: $fullName, hasActiveContract: $hasActiveContract, activeStatus: $activeStatus)';
 }
 
 
@@ -256,7 +262,7 @@ abstract mixin class _$MentorOptionCopyWith<$Res> implements $MentorOptionCopyWi
   factory _$MentorOptionCopyWith(_MentorOption value, $Res Function(_MentorOption) _then) = __$MentorOptionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(defaultValue: true) bool hasActiveContract
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(defaultValue: true) bool hasActiveContract, int activeStatus
 });
 
 
@@ -273,12 +279,13 @@ class __$MentorOptionCopyWithImpl<$Res>
 
 /// Create a copy of MentorOption
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? hasActiveContract = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? hasActiveContract = null,Object? activeStatus = null,}) {
   return _then(_MentorOption(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,hasActiveContract: null == hasActiveContract ? _self.hasActiveContract : hasActiveContract // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,activeStatus: null == activeStatus ? _self.activeStatus : activeStatus // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

@@ -26,10 +26,12 @@ void main() {
     controller()
       ..setSearch('eng')
       ..setCourse(7)
+      ..setMentor(17)
       ..setStatus(GroupStatus.completed);
 
     expect(filter().search, 'eng');
     expect(filter().courseId, 7);
+    expect(filter().mentorId, 17);
     expect(filter().status, GroupStatus.completed);
   });
 

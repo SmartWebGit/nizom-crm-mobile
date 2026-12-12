@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
@@ -50,16 +51,14 @@ void main() {
       ),
     );
 
-    final material = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(FilterOptionChip<int>),
-            matching: find.byType(Material),
-          )
-          .first,
+    final key = tester.widget<EdgePressable>(
+      find.descendant(
+        of: find.byType(FilterOptionChip<int>),
+        matching: find.byType(EdgePressable),
+      ),
     );
-    expect(material.color, AppColors.light.card);
-    expect(material.color, isNot(screen));
+    expect(key.face, AppColors.light.card);
+    expect(key.face, isNot(screen));
   });
 
   testWidgets('an empty state sits on a card', (tester) async {

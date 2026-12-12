@@ -112,6 +112,7 @@
   "filterAll": "All",
   "filterStatus": "Status",
   "filterCourse": "Course",
+  "filterMentor": "Mentor",
   "groupsEmpty": "No groups found",
   "studentGroupsEmpty": "You are not in any group yet",
   "groupNotFound": "Group not found",
@@ -767,6 +768,8 @@
 	"groupEditTitle": "Edit group",
 	"groupEditSubtitle": "A new mentor, days and time apply from tomorrow's lessons",
 	"groupFormName": "Name",
+	"groupFormNameHint": "For example: English A1 — morning",
+	"fieldOptional": "Optional",
 	"groupFormNameMissing": "Enter the group's name",
 	"groupFormCourse": "Course",
 	"groupFormCourseMissing": "Pick a course",
@@ -787,5 +790,7 @@
 	"groupCreateError": "Couldn't create the group",
 	"groupEditError": "Couldn't save the group",
 	"groupCreated": "Group created. It is on the Inactive tab",
-	"groupSaved": "Group saved"
+	"groupSaved": "Group saved",
+	"optionsSearchHint": "Search",
+	"optionsNothingFound": "Nothing found"
 }

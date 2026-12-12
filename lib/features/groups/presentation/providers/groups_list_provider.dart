@@ -27,6 +27,7 @@ class GroupsListNotifier extends PagedNotifier<Group> {
           name: filter.search,
           status: filter.status,
           courseId: filter.courseId,
+          mentorId: filter.mentorId,
           centerId: ref.read(centerIdFilterProvider),
         );
   }

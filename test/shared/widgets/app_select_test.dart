@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
 import '../../support/test_app.dart';
@@ -136,6 +137,61 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Active'), findsNothing);
+    });
+
+    testWidgets('a long list can be searched; nothing found says so', (
+      tester,
+    ) async {
+      final calls = <int?>[];
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<int>(
+            label: 'Course',
+            clearLabel: 'All',
+            options: [
+              for (var i = 1; i <= 9; i++)
+                AppSelectOption<int>(value: i, label: 'Course $i'),
+              const AppSelectOption<int>(value: 42, label: 'Математика'),
+            ],
+            value: null,
+            onChanged: calls.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(AppSelect<int>));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'матем');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Course 1'), findsNothing);
+      expect(find.text('All'), findsNothing);
+      await tester.tap(find.text('Математика'));
+      await tester.pumpAndSettle();
+      expect(calls, [42]);
+
+      await tester.tap(find.byType(AppSelect<int>));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('Ничего не найдено'), findsOneWidget);
+    });
+
+    testWidgets('a short list has no search', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          AppSelect<int>(
+            label: 'Status',
+            options: _options,
+            value: null,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(AppSelect<int>));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
     });
   });
 }

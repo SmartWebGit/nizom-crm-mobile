@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
-/// Canvas sheet "Поля и переключатели": fields, segment, switch, stepper, journal keys.
+/// Canvas sheet "Поля и переключатели": fields, a select, segment, day keys, switch, stepper,
+/// journal keys.
 class KitControlsSection extends StatefulWidget {
   const KitControlsSection({super.key});
 
@@ -24,6 +27,8 @@ class _KitControlsSectionState extends State<KitControlsSection> {
   int _bonus = 2;
   double? _grade = 8;
   AttendanceStatus? _status = AttendanceStatus.present;
+  int? _course;
+  Set<int> _days = {1, 3, 5};
 
   @override
   void dispose() {
@@ -50,6 +55,35 @@ class _KitControlsSectionState extends State<KitControlsSection> {
             validator: (value) =>
                 (int.tryParse(value ?? '') ?? 0) > 10 ? 'Grade 0 to 10' : null,
           ),
+        ),
+        AppSelect<int>(
+          label: 'Select (a long list can be searched)',
+          labelAbove: true,
+          hint: 'Pick one',
+          clearLabel: 'All',
+          options: [
+            for (var i = 1; i <= 12; i++)
+              AppSelectOption(value: i, label: 'Course $i'),
+          ],
+          value: _course,
+          onChanged: (value) => setState(() => _course = value),
+        ),
+        Text('Day keys', style: textTheme.labelMedium),
+        AppToggleKeys<int>(
+          options: [
+            for (final (i, day) in const [
+              'Mo',
+              'Tu',
+              'We',
+              'Th',
+              'Fr',
+              'Sa',
+              'Su',
+            ].indexed)
+              AppSelectOption(value: i + 1, label: day),
+          ],
+          value: _days,
+          onChanged: (value) => setState(() => _days = value),
         ),
         AppSegmented<String>(
           segments: const [

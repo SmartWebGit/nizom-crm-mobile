@@ -212,6 +212,8 @@
 	"filterAll": "Все",
 	"filterStatus": "Статус",
 	"filterCourse": "Курс",
+	"filterMentor": "Ментор",
+	"@filterMentor": {"description": "Groups list filter for staff: by mentor (2026-12-11)."},
 	"groupsEmpty": "Группы не найдены",
 	"studentGroupsEmpty": "Вы пока не записаны ни в одну группу",
 	"@studentGroupsEmpty": {"description": "Student role audit (2026-12-11)."},
@@ -1405,6 +1407,10 @@
 	"@groupEditSubtitle": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
 	"groupFormName": "Название",
 	"@groupFormName": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
+	"groupFormNameHint": "Например: English A1 — утро",
+	"@groupFormNameHint": {"description": "Group create and edit form hints (2026-12-11)."},
+	"fieldOptional": "Необязательно",
+	"@fieldOptional": {"description": "Group create and edit form hints (2026-12-11)."},
 	"groupFormNameMissing": "Введите название группы",
 	"@groupFormNameMissing": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
 	"groupFormCourse": "Курс",
@@ -1446,5 +1452,9 @@
 	"groupCreated": "Группа создана. Она во вкладке «Неактивные»",
 	"@groupCreated": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
 	"groupSaved": "Группа сохранена",
-	"@groupSaved": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."}
+	"@groupSaved": {"description": "Group create and edit form, Admin/Manager (2026-12-11)."},
+	"optionsSearchHint": "Поиск",
+	"@optionsSearchHint": {"description": "The picker sheet of every select and filter (2026-12-11)."},
+	"optionsNothingFound": "Ничего не найдено",
+	"@optionsNothingFound": {"description": "The picker sheet of every select and filter (2026-12-11)."}
 }
