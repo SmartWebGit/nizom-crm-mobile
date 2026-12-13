@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
+
+/// The period every tab of the cash control looks at; this month at first, as on the web.
+class CashControlPeriod extends Notifier<FinancePeriod> {
+  @override
+  FinancePeriod build() => FinancePeriod.thisMonth;
+
+  void set(FinancePeriod period) => state = period;
+}
+
+final cashControlPeriodProvider =
+    NotifierProvider.autoDispose<CashControlPeriod, FinancePeriod>(
+      CashControlPeriod.new,
+    );
+
+/// The period's totals by cashier and the counts of what needs a look.
+final cashControlSummaryProvider =
+    FutureProvider.autoDispose<CashControlSummary>((ref) {
+      final range = ref.watch(cashControlPeriodProvider).range();
+      return ref
+          .watch(cashControlRepositoryProvider)
+          .summary(
+            from: range.from,
+            to: range.to,
+            centerId: ref.watch(centerIdFilterProvider),
+          );
+    });
+
+/// Show only the top-ups and refunds without a printed receipt.
+class CashWithoutReceipt extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
+final cashWithoutReceiptProvider =
+    NotifierProvider.autoDispose<CashWithoutReceipt, bool>(
+      CashWithoutReceipt.new,
+    );
+
+/// The period's top-ups and refunds, newest first.
+class CashOperationsNotifier extends PagedNotifier<CashOperation> {
+  @override
+  Future<PagedState<CashOperation>> build() {
+    ref
+      ..watch(cashControlPeriodProvider)
+      ..watch(cashWithoutReceiptProvider)
+      ..watch(centerIdFilterProvider);
+    return loadFirstPage();
+  }
+
+  @override
+  Future<PaginatedResponse<CashOperation>> fetchPage(
+    int pageNumber,
+    int pageSize,
+  ) {
+    final range = ref.read(cashControlPeriodProvider).range();
+    return ref
+        .read(cashControlRepositoryProvider)
+        .operations(
+          from: range.from,
+          to: range.to,
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          withoutReceipt: ref.read(cashWithoutReceiptProvider),
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  }
+}
+
+final cashOperationsProvider =
+    AsyncNotifierProvider.autoDispose<
+      CashOperationsNotifier,
+      PagedState<CashOperation>
+    >(CashOperationsNotifier.new);
+
+/// The period's cancellations, refunds, corrections and discounts, newest first.
+class CashCorrectionsNotifier extends PagedNotifier<CashCorrection> {
+  @override
+  Future<PagedState<CashCorrection>> build() {
+    ref
+      ..watch(cashControlPeriodProvider)
+      ..watch(centerIdFilterProvider);
+    return loadFirstPage();
+  }
+
+  @override
+  Future<PaginatedResponse<CashCorrection>> fetchPage(
+    int pageNumber,
+    int pageSize,
+  ) {
+    final range = ref.read(cashControlPeriodProvider).range();
+    return ref
+        .read(cashControlRepositoryProvider)
+        .corrections(
+          from: range.from,
+          to: range.to,
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  }
+}
+
+final cashCorrectionsProvider =
+    AsyncNotifierProvider.autoDispose<
+      CashCorrectionsNotifier,
+      PagedState<CashCorrection>
+    >(CashCorrectionsNotifier.new);

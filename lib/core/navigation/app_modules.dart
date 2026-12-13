@@ -50,6 +50,22 @@ abstract final class AppRoutes {
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 
+  /// The branch's income and expenses of a period, with the totals (`/finance/*` of the web).
+  static const financeIncome = '/finance/income';
+  static const financeExpenses = '/finance/expenses';
+
+  /// The till of one day: income and expenses side by side (mobile only).
+  static const financeDay = '/finance/day';
+
+  /// The branch's month in money (`GET /api/Finance/monthly-report`, mobile only).
+  static const financeMonth = '/finance/month';
+
+  /// The manager's check of the cashiers.
+  static const cashControl = '/cash-control';
+
+  /// Forgiven debts of the students.
+  static const debtWriteOffs = '/debt-write-offs';
+
   /// The staff's "More": every screen of the branch without a tab of its own.
   static const more = '/more';
   static const profile = '/profile';

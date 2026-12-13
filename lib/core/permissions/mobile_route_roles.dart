@@ -22,6 +22,10 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/debtors': {Role.superAdmin, Role.admin, Role.manager},
   // Payments due this week (GET /api/Dashboard/upcoming-payments), from the front desk's home.
   '/payments-due': {Role.superAdmin, Role.admin, Role.manager},
+  // The till of one day (GET /api/Transaction/daily-report, both directions).
+  '/finance/day': {Role.superAdmin, Role.admin, Role.manager},
+  // The branch's month in money (GET /api/Finance/monthly-report).
+  '/finance/month': {Role.superAdmin, Role.admin, Role.manager},
   // The staff's "More" tab: links to the branch's screens, each with its own rule.
   '/more': {Role.superAdmin, Role.admin, Role.manager},
 };

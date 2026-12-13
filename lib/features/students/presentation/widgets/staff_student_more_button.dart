@@ -2,15 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/debt_write_off_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_actions.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
@@ -19,10 +24,10 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _StudentAction { addToGroup, edit, photo, delete }
+enum _StudentAction { addToGroup, writeOff, edit, photo, delete }
 
-/// "⋯" on the staff's student card: add to a group, change the details, change the photo, delete
-/// the student.
+/// "⋯" on the staff's student card: add to a group, forgive a debt (when the server allows one),
+/// change the details, change the photo, delete the student.
 /// Only for those who may, and not while the branch's subscription is paused (then the button
 /// says why).
 class StaffStudentMoreButton extends ConsumerWidget {
@@ -34,6 +39,10 @@ class StaffStudentMoreButton extends ConsumerWidget {
   static bool visibleFor(WidgetRef ref) {
     final role = ref.watch(currentRoleProvider);
     return canManageGroups(role) ||
+        canWriteOffDebts(
+          role,
+          pickedCenterId: ref.watch(centerIdFilterProvider),
+        ) ||
         can(role, AppAction.studentsEdit) ||
         can(role, AppAction.studentsDelete);
   }
@@ -50,6 +59,12 @@ class StaffStudentMoreButton extends ConsumerWidget {
       return;
     }
     final role = ref.read(currentRoleProvider);
+    final debts =
+        canWriteOffDebts(role, pickedCenterId: ref.read(centerIdFilterProvider))
+        ? writableOffDebts(
+            ref.read(studentPaymentSummaryProvider(student.id)).value,
+          )
+        : const <StudentPaymentItem>[];
     final action = await showAppMenu<_StudentAction>(
       context,
       items: [
@@ -58,6 +73,12 @@ class StaffStudentMoreButton extends ConsumerWidget {
             value: _StudentAction.addToGroup,
             label: l10n.studentAddToGroup,
             icon: LucideIcons.userPlus,
+          ),
+        if (debts.isNotEmpty)
+          AppMenuItem(
+            value: _StudentAction.writeOff,
+            label: l10n.writeOffTitle,
+            icon: LucideIcons.badgeMinus,
           ),
         if (can(role, AppAction.studentsEdit)) ...[
           AppMenuItem(
@@ -87,6 +108,13 @@ class StaffStudentMoreButton extends ConsumerWidget {
           context,
           studentId: student.id,
           studentName: student.fullName,
+        );
+      case _StudentAction.writeOff:
+        await DebtWriteOffSheet.show(
+          context,
+          studentId: student.id,
+          studentName: student.fullName,
+          debts: debts,
         );
       case _StudentAction.edit:
         await StudentFormSheet.edit(context, student);

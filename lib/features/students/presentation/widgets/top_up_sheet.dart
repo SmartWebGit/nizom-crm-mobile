@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/amount_problem_message.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -83,16 +84,11 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
   }
 
   String? _amountError(AppLocalizations l10n, String? value) =>
-      switch (topUpAmountProblem(value ?? '')) {
-        null => null,
-        TopUpAmountProblem.empty => l10n.topUpAmountEmpty,
-        TopUpAmountProblem.notANumber => l10n.topUpAmountInvalid,
-        TopUpAmountProblem.notPositive => l10n.topUpAmountNotPositive,
-        TopUpAmountProblem.tooManyDecimals => l10n.topUpAmountDecimals,
-        TopUpAmountProblem.tooLarge => l10n.topUpAmountTooLarge(
-          formatTjs(topUpMaxAmount),
-        ),
-      };
+      amountProblemMessage(
+        l10n,
+        topUpAmountProblem(value ?? ''),
+        tooLarge: () => l10n.topUpAmountTooLarge(formatTjs(topUpMaxAmount)),
+      );
 
   /// Another form is another payment: it gets its own key. A resend of the same form keeps it,
   /// so a lost answer is not paid twice.

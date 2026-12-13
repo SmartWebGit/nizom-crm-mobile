@@ -72,6 +72,50 @@ class StudentsRepository {
     });
   }
 
+  /// `POST /api/StudentAccounts/withdraw` -> the wallet with its new balance: money given back to
+  /// the client from the wallet, never more than the balance. [reason] (5 characters or more) is
+  /// seen by the manager and on the client's online receipt (`nizom-docs/api/wallet.md` §2).
+  Future<StudentWalletAccount?> withdraw({
+    required String accountCode,
+    required num amount,
+    required TopUpMethod method,
+    required String reason,
+    required String idempotencyKey,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.post<JsonObject>(
+        '/StudentAccounts/withdraw',
+        data: {
+          'accountCode': accountCode,
+          'amount': amount,
+          'reason': reason,
+          'method': method.apiValue,
+        },
+        options: withIdempotencyKey(idempotencyKey),
+      );
+      return response.dataObject<StudentWalletAccount?>(
+        StudentWalletAccount.fromJson,
+        orElse: () => null,
+      );
+    });
+  }
+
+  /// `POST /api/StudentAccounts/antigravity`: cancels the wallet operation [operationId] (a
+  /// mistaken top-up, say) with a line of the opposite sign; once only (`wallet.md` §3).
+  Future<void> reverse({
+    required int operationId,
+    required String reason,
+    required String idempotencyKey,
+  }) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/StudentAccounts/antigravity',
+        data: {'originalTransactionId': operationId, 'managerReason': reason},
+        options: withIdempotencyKey(idempotencyKey),
+      );
+    });
+  }
+
   /// `POST /api/Student` (form-data): a new student with a login and a wallet; the login and
   /// password go to the student by SMS. Admin and Manager always add to their own branch; a
   /// SuperAdmin names the branch in [centerId]. The answer has no id.
