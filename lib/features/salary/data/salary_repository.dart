@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
@@ -57,16 +58,21 @@ class SalaryRepository {
   }
 
   /// `POST /Payroll/calculate-all`: counts everyone with a contract; the approved and paid stay.
-  Future<void> calculateAll({
+  /// Answers how many people could not be counted (the answer keeps them with `calculationError`).
+  Future<int> calculateAll({
     required int month,
     required int year,
     int? centerId,
   }) {
     return guardApi(() async {
-      await _dio.post<JsonObject>(
+      final response = await _dio.post<JsonObject>(
         '/Payroll/calculate-all',
         queryParameters: {'month': month, 'year': year, 'centerId': ?centerId},
       );
+      return response
+          .dataList((json) => nonEmptyString(json['calculationError']))
+          .nonNulls
+          .length;
     });
   }
 

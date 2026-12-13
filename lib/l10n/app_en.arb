@@ -1265,5 +1265,6 @@
 	"salaryIssueLessons": "{count, plural, one{{count} lesson is not marked held} other{{count} lessons are not marked held}}",
 	"salaryIssueZeroNet": "Nothing to pay (0)",
 	"salaryWithoutContractTitle": "Lessons without a contract",
-	"salaryWithoutContractLessons": "{count, plural, one{{count} lesson without a contract: no pay counted} other{{count} lessons without a contract: no pay counted}}"
+	"salaryWithoutContractLessons": "{count, plural, one{{count} lesson without a contract: no pay counted} other{{count} lessons without a contract: no pay counted}}",
+	"salaryCalculatedWithErrors": "{count, plural, one{Calculated, but {count} person could not be counted} other{Calculated, but {count} people could not be counted}}"
 }

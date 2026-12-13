@@ -57,7 +57,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
           : l10n.salaryApproveManyAttention(attention),
       confirmLabel: l10n.salaryApprove,
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
     await _run(() async {
       final result = await ref.read(salaryActionsProvider).approveBulk([
         for (final row in rows) row.recordId!,
@@ -103,8 +103,14 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
             locked: isReadOnly,
             onPressed: () => _run(() async {
               final messenger = ScaffoldMessenger.of(context);
-              await ref.read(salaryActionsProvider).calculateAll();
-              messenger.showSuccess(l10n.salaryCalculated);
+              final failed = await ref
+                  .read(salaryActionsProvider)
+                  .calculateAll();
+              if (failed == 0) {
+                messenger.showSuccess(l10n.salaryCalculated);
+              } else {
+                messenger.showWarning(l10n.salaryCalculatedWithErrors(failed));
+              }
             }),
           ),
           gap,
@@ -125,7 +131,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
               formatTjs(month.totals.approvedNetAmount),
             ),
             variant: AppButtonVariant.success,
-            locked: isReadOnly,
+            locked: isReadOnly || _busy,
             onPressed: () => SalaryPaySheet.show(
               context,
               recordIds: toPay,

@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_rec
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
@@ -134,16 +135,23 @@ class SalaryRecordScreen extends ConsumerWidget {
               for (final adjustment in record.adjustments) ...[
                 SalaryAdjustmentTile(
                   adjustment: adjustment,
-                  onDelete: () => SalaryReasonSheet.show(
-                    context,
-                    title: l10n.salaryAdjustmentDelete,
-                    message: l10n.salaryAdjustmentDeleteMessage,
-                    submitLabel: l10n.salaryAdjustmentDelete,
-                    danger: true,
-                    onSubmit: (reason) => ref
-                        .read(salaryActionsProvider)
-                        .deleteAdjustment(adjustment, record.id, reason),
-                  ),
+                  onDelete: () {
+                    if (isReadOnly) {
+                      ScaffoldMessenger.of(context)
+                          .showWarning(l10n.subscriptionReadOnlyBanner);
+                      return;
+                    }
+                    SalaryReasonSheet.show(
+                      context,
+                      title: l10n.salaryAdjustmentDelete,
+                      message: l10n.salaryAdjustmentDeleteMessage,
+                      submitLabel: l10n.salaryAdjustmentDelete,
+                      danger: true,
+                      onSubmit: (reason) => ref
+                          .read(salaryActionsProvider)
+                          .deleteAdjustment(adjustment, record.id, reason),
+                    );
+                  },
                 ),
                 gap,
               ],

@@ -48,14 +48,16 @@ class SalaryActions {
 
   SalaryRepository get _repository => _ref.read(salaryRepositoryProvider);
 
-  Future<void> calculateAll() async {
+  /// Counts everyone; answers how many could not be counted.
+  Future<int> calculateAll() async {
     final month = _ref.read(reportMonthProvider);
-    await _repository.calculateAll(
+    final failed = await _repository.calculateAll(
       month: month.month,
       year: month.year,
       centerId: _ref.read(effectiveCenterIdProvider),
     );
     _reloadMonth();
+    return failed;
   }
 
   /// Counts one person of the month's list (a teacher or an employee).

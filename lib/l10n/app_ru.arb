@@ -2402,5 +2402,7 @@
 	"salaryWithoutContractTitle": "Уроки без договора",
 	"@salaryWithoutContractTitle": {"description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."},
 	"salaryWithoutContractLessons": "{count, plural, one{{count} урок без договора: зарплата не считается} few{Уроков без договора: {count}. Зарплата не считается} many{Уроков без договора: {count}. Зарплата не считается} other{Уроков без договора: {count}. Зарплата не считается}}",
-	"@salaryWithoutContractLessons": {"description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).", "placeholders": {"count": {"type": "int"}}}
+	"@salaryWithoutContractLessons": {"description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).", "placeholders": {"count": {"type": "int"}}},
+	"salaryCalculatedWithErrors": "{count, plural, one{Рассчитано, но {count} человека не удалось посчитать} few{Рассчитано, но {count} человека не удалось посчитать} many{Рассчитано, но {count} человек не удалось посчитать} other{Рассчитано, но {count} человека не удалось посчитать}}",
+	"@salaryCalculatedWithErrors": {"description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).", "placeholders": {"count": {"type": "int"}}}
 }

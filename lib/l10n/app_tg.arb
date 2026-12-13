@@ -1262,5 +1262,6 @@
 	"salaryIssueLessons": "{count, plural, other{Дарсҳои ҳамчун гузаронидашуда қайд нашуда: {count}}}",
 	"salaryIssueZeroNet": "Барои пардохт 0",
 	"salaryWithoutContractTitle": "Дарсҳо бе шартнома",
-	"salaryWithoutContractLessons": "{count, plural, other{Дарсҳо бе шартнома: {count}. Музд ҳисоб намешавад}}"
+	"salaryWithoutContractLessons": "{count, plural, other{Дарсҳо бе шартнома: {count}. Музд ҳисоб намешавад}}",
+	"salaryCalculatedWithErrors": "{count, plural, one{Ҳисоб шуд, вале {count} нафарро ҳисоб карда нашуд} other{Ҳисоб шуд, вале {count} нафарро ҳисоб карда нашуд}}"
 }

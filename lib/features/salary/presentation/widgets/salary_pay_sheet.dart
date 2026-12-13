@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
@@ -87,6 +88,14 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
         method: _method,
         notes: notes,
       );
+      if (result.succeeded == 0) {
+        // Nothing went through: keep the form and say why.
+        throw ApiException(
+          kind: ApiErrorKind.badRequest,
+          statusCode: 400,
+          serverMessage: result.failures.firstOrNull?.message,
+        );
+      }
       if (result.failed == 0) {
         messenger.showSuccess(l10n.salaryPaidMany(result.succeeded));
       } else {
