@@ -5,11 +5,17 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
+import 'package:nizom_crm_mobile/features/employees/presentation/screens/employee_screen.dart';
+import 'package:nizom_crm_mobile/features/employees/presentation/screens/employees_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_control_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_flow_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/daily_cash_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/debt_write_offs_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/monthly_report_screen.dart';
+import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentor_screen.dart';
+import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentors_screen.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
 
 /// The branch's screens the staff open from their home and from "More". Each covers the whole app,
 /// tab bar included ([root] is the app's root navigator), and comes back with "‹". Who may open one
@@ -59,5 +65,47 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     path: AppRoutes.debtWriteOffs,
     parentNavigatorKey: root,
     builder: (_, _) => const DebtWriteOffsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.mentors,
+    parentNavigatorKey: root,
+    builder: (_, _) => const MentorsScreen(),
+    routes: [
+      GoRoute(
+        path: ':id',
+        parentNavigatorKey: root,
+        builder: (_, state) => MentorScreen(
+          mentorId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
+  ),
+  GoRoute(
+    path: AppRoutes.employees,
+    parentNavigatorKey: root,
+    builder: (_, _) => const EmployeesScreen(),
+    routes: [
+      GoRoute(
+        path: ':id',
+        parentNavigatorKey: root,
+        builder: (_, state) => EmployeeScreen(
+          employeeId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
+  ),
+  GoRoute(
+    path: AppRoutes.salary,
+    parentNavigatorKey: root,
+    builder: (_, _) => const SalaryMonthScreen(),
+    routes: [
+      GoRoute(
+        path: 'records/:id',
+        parentNavigatorKey: root,
+        builder: (_, state) => SalaryRecordScreen(
+          recordId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
   ),
 ];

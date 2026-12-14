@@ -47,6 +47,14 @@ abstract final class AppRoutes {
   /// Applications to study, new ones first (from the front desk's home).
   static const candidates = '/candidates';
 
+  /// The branch's teachers (from "More") and one teacher's card for the staff.
+  static const mentors = '/mentors';
+  static String mentorCard(int id) => '$mentors/$id';
+  static const salary = '/finance/salary';
+  static String salaryRecord(int id) => '$salary/records/$id';
+  static const employees = '/employees';
+  static String employeeCard(int id) => '$employees/$id';
+
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 

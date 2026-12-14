@@ -1,0 +1,57 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
+import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
+
+/// What was typed in the search box above the teachers.
+class MentorsSearch extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String value) => state = value.trim();
+}
+
+final mentorsSearchProvider =
+    NotifierProvider.autoDispose<MentorsSearch, String>(MentorsSearch.new);
+
+/// The branch's teachers page by page; reloads from page 1 when the search or a SuperAdmin's
+/// branch changes.
+class MentorsNotifier extends PagedNotifier<MentorProfile> {
+  @override
+  Future<PagedState<MentorProfile>> build() {
+    ref
+      ..watch(mentorsSearchProvider)
+      ..watch(centerIdFilterProvider);
+    return loadFirstPage();
+  }
+
+  @override
+  Future<PaginatedResponse<MentorProfile>> fetchPage(
+    int pageNumber,
+    int pageSize,
+  ) {
+    return ref
+        .read(mentorsRepositoryProvider)
+        .getPage(
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          search: ref.read(mentorsSearchProvider),
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  }
+}
+
+final mentorsProvider =
+    AsyncNotifierProvider.autoDispose<
+      MentorsNotifier,
+      PagedState<MentorProfile>
+    >(MentorsNotifier.new);
+
+/// One teacher's card.
+final mentorDetailProvider = FutureProvider.autoDispose
+    .family<MentorProfile, int>(
+      (ref, id) => ref.watch(mentorsRepositoryProvider).getById(id),
+    );

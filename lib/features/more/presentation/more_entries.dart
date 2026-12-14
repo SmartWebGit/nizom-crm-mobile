@@ -52,10 +52,31 @@ final List<MoreEntry> moreEntries = [
   ),
   MoreEntry(
     section: MoreSection.money,
+    path: AppRoutes.salary,
+    icon: LucideIcons.wallet,
+    tone: AppTone.success,
+    label: (l10n) => l10n.salaryTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.money,
     path: AppRoutes.cashControl,
     icon: LucideIcons.shieldCheck,
     tone: AppTone.warning,
     label: (l10n) => l10n.cashControlTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.people,
+    path: AppRoutes.mentors,
+    icon: LucideIcons.presentation,
+    tone: AppTone.info,
+    label: (l10n) => l10n.mentorsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.people,
+    path: AppRoutes.employees,
+    icon: LucideIcons.briefcaseBusiness,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.employeesTitle,
   ),
   MoreEntry(
     section: MoreSection.people,

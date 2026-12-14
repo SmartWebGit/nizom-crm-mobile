@@ -73,8 +73,9 @@ String formErrorMessage(
 }
 
 /// Like [formErrorMessage], for a form whose refusal the server explains better than [fallback]
-/// can ("the old password is wrong", "too common a password", "locked for 12 minutes"): a `400`
-/// or `429` with a `message` shows that `message`. Since 2026-12-06 it comes in the language of
+/// can ("the old password is wrong", "too common a password", "locked for 12 minutes"): a `400`,
+/// `429`, `403` or `409` with a `message` shows that `message` (a role above one's own, a month already
+/// approved). Since 2026-12-06 it comes in the language of
 /// the request (`Accept-Language`, `nizom-docs/changes/2026-12-06-localization-messages.md`).
 String formReasonMessage(
   AppLocalizations l10n,
@@ -83,7 +84,9 @@ String formReasonMessage(
 }) {
   if (error is ApiException &&
       (error.kind == ApiErrorKind.badRequest ||
-          error.kind == ApiErrorKind.tooManyRequests)) {
+          error.kind == ApiErrorKind.tooManyRequests ||
+          error.kind == ApiErrorKind.forbidden ||
+          error.statusCode == 409)) {
     final reason = error.serverMessage?.trim();
     if (reason != null && reason.isNotEmpty) return reason;
   }
