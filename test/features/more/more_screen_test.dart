@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -30,7 +31,19 @@ void main() {
     expect(money(Role.admin), contains(AppRoutes.debtWriteOffs));
   });
 
+  test('mentors and employees are in "People" for Admin and Manager', () {
+    for (final role in [Role.admin, Role.manager]) {
+      final paths = [
+        for (final entry in visibleMoreEntries(role)[MoreSection.people]!)
+          entry.path,
+      ];
+      expect(paths, containsAll([AppRoutes.mentors, AppRoutes.employees]));
+    }
+  });
+
   testWidgets('groups the screens under their sections', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpApp(
       tester,
       const MoreScreen(),
@@ -42,6 +55,8 @@ void main() {
     expect(find.text('Деньги'), findsOneWidget);
     expect(find.text('Должники месяца'), findsOneWidget);
     expect(find.text('Люди'), findsOneWidget);
+    expect(find.text('Менторы'), findsOneWidget);
+    expect(find.text('Сотрудники'), findsOneWidget);
     expect(find.text('Заявки'), findsOneWidget);
     expect(find.text('Настройки'), findsNothing);
   });

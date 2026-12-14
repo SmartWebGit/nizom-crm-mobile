@@ -1,0 +1,99 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
+import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+
+final employeesRepositoryProvider = Provider<EmployeesRepository>(
+  (ref) => EmployeesRepository(ref.watch(dioProvider)),
+);
+
+/// `/api/Employees` (`nizom-docs/api/users-employees.md`). Roles: SuperAdmin, Manager, Admin.
+class EmployeesRepository {
+  EmployeesRepository(this._dio);
+
+  final Dio _dio;
+
+  /// `GET /Employees`: a page of the branch's employees (a SuperAdmin sees every branch, or the
+  /// picked [centerId]); a Manager and an Admin never see a SuperAdmin.
+  Future<PaginatedResponse<Employee>> getPage({
+    required int pageNumber,
+    required int pageSize,
+    String search = '',
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Employees',
+        queryParameters: {
+          'pageNumber': pageNumber,
+          'pageSize': pageSize,
+          if (search.isNotEmpty) 'search': search,
+          'centerId': ?centerId,
+        },
+      );
+      return response.page(Employee.fromJson);
+    });
+  }
+
+  /// `GET /Employees/{id}`; another branch's employee is a 404.
+  Future<Employee> getById(int id) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>('/Employees/$id');
+      return response.dataObject(Employee.fromJson, missing: _notFound);
+    });
+  }
+
+  /// `POST /Employees` (form-data): a new employee with a login; the password goes to them by SMS.
+  /// Admin and Manager always add to their own branch, a SuperAdmin names it in [centerId].
+  Future<void> create(EmployeeForm form, {int? centerId}) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/Employees',
+        data: FormData()..fields.addAll(form.toFields(centerId: centerId)),
+      );
+    });
+  }
+
+  /// `PUT /Employees` (form-data): changes what [form] carries; the server keeps the rest.
+  Future<void> update(int id, EmployeeForm form, {Role? previousRole}) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Employees',
+        data: FormData()
+          ..fields.addAll(form.toFields(id: id, previousRole: previousRole)),
+      );
+    });
+  }
+
+  /// `PUT /Employees` with only the photo (`Image`): the rest stays as it is.
+  Future<void> updatePhoto(int id, List<int> bytes, String fileName) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Employees',
+        data: FormData.fromMap({
+          'Id': id,
+          'Image': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
+      );
+    });
+  }
+
+  /// `DELETE /Employees/{id}`: closes the login and removes the employee; one cannot delete
+  /// oneself or a senior.
+  Future<void> delete(int id) {
+    return guardApi(() async {
+      await _dio.delete<JsonObject>('/Employees/$id');
+    });
+  }
+
+  /// An employee the API did not send: as the 404 it answers for another branch's employee.
+  static const _notFound = ApiException(
+    kind: ApiErrorKind.notFound,
+    statusCode: 404,
+  );
+}
