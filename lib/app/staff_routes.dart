@@ -16,6 +16,8 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentor_sc
 import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentors_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
+import 'package:nizom_crm_mobile/features/settings/presentation/screens/notification_settings_screen.dart';
+import 'package:nizom_crm_mobile/features/settings/presentation/screens/printers_screen.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_campaign_new_screen.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_screen.dart';
@@ -149,5 +151,15 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
         ),
       ),
     ],
+  ),
+  GoRoute(
+    path: AppRoutes.notificationSettings,
+    parentNavigatorKey: root,
+    builder: (_, _) => const NotificationSettingsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.printers,
+    parentNavigatorKey: root,
+    builder: (_, _) => const PrintersScreen(),
   ),
 ];

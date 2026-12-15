@@ -113,6 +113,20 @@ final List<MoreEntry> moreEntries = [
     tone: AppTone.success,
     label: (l10n) => l10n.smsTitle,
   ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.notificationSettings,
+    icon: LucideIcons.bellRing,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.settingsNotificationsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.printers,
+    icon: LucideIcons.printer,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.settingsPrintersTitle,
+  ),
 ];
 
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.
