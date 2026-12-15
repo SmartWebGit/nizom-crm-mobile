@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 
 /// What the "New SMS" form holds; the same body goes to the preview and to the campaign, so what
@@ -13,6 +14,15 @@ class SmsCampaignDraft {
     this.text = '',
     this.scheduledAt,
   });
+
+  /// "Repeat": the same text to the same kind of audience. Groups, cohorts and students are
+  /// picked again: the campaign keeps only their names.
+  factory SmsCampaignDraft.repeat(SmsCampaign campaign) => SmsCampaignDraft(
+    type: campaign.audienceType ?? SmsAudienceType.groups,
+    phoneNumbers: campaign.phoneNumbers.join('\n'),
+    recipients: campaign.audienceRecipients ?? SmsAudienceRecipients.students,
+    text: campaign.text,
+  );
 
   final SmsAudienceType type;
 

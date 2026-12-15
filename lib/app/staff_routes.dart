@@ -16,6 +16,9 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentor_sc
 import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentors_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_campaign_new_screen.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_screen.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_templates_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
@@ -130,5 +133,21 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     path: AppRoutes.smsTemplates,
     parentNavigatorKey: root,
     builder: (_, _) => const SmsTemplatesScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.sms,
+    parentNavigatorKey: root,
+    builder: (_, _) => const SmsScreen(),
+    routes: [
+      GoRoute(
+        path: 'new',
+        parentNavigatorKey: root,
+        builder: (_, state) => SmsCampaignNewScreen(
+          initial: state.extra is SmsCampaignDraft
+              ? state.extra! as SmsCampaignDraft
+              : null,
+        ),
+      ),
+    ],
   ),
 ];

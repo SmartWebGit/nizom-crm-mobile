@@ -106,6 +106,13 @@ final List<MoreEntry> moreEntries = [
     tone: AppTone.info,
     label: (l10n) => l10n.smsTemplatesTitle,
   ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.sms,
+    icon: LucideIcons.send,
+    tone: AppTone.success,
+    label: (l10n) => l10n.smsTitle,
+  ),
 ];
 
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.

@@ -1346,7 +1346,7 @@
 	"salaryPayslipNone": "Барои ин моҳ сабти ҳисобшуда нест",
 	"smsTemplatesTitle": "Қолибҳои SMS",
 	"smsTitle": "SMS ва паёмнависиҳо",
-	"smsPickBranch": "Барои дидани SMS дар профил филиалро интихоб кунед",
+	"smsPickBranch": "Барои фиристодани паёмнависӣ ё тағйир додани маҳдудиятҳо дар профил филиалро интихоб кунед",
 	"smsStatusSent": "Фиристода шуд",
 	"smsStatusFailed": "Хатогӣ",
 	"smsStatusBlocked": "Бақия нест",
@@ -1580,5 +1580,6 @@
 	"smsLimitsSave": "Нигоҳ доштан",
 	"smsLimitsSaved": "Маҳдудиятҳо нигоҳ дошта шуданд",
 	"smsLimitsError": "Нигоҳ доштани маҳдудиятҳо муяссар нашуд",
-	"smsLimitsNone": "Бе маҳдудият"
+	"smsLimitsNone": "Бе маҳдудият",
+	"smsComposeLeave": "Баромадан"
 }

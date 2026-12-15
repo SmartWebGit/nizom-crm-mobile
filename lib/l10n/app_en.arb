@@ -1349,7 +1349,7 @@
 	"salaryPayslipNone": "There are no calculated records for this month",
 	"smsTemplatesTitle": "SMS templates",
 	"smsTitle": "SMS and campaigns",
-	"smsPickBranch": "Pick a branch in the profile to see the SMS",
+	"smsPickBranch": "Pick a branch in the profile to send a campaign or change the limits",
 	"smsStatusSent": "Sent",
 	"smsStatusFailed": "Failed",
 	"smsStatusBlocked": "No balance",
@@ -1583,5 +1583,6 @@
 	"smsLimitsSave": "Save",
 	"smsLimitsSaved": "Limits saved",
 	"smsLimitsError": "Could not save the limits",
-	"smsLimitsNone": "No limits"
+	"smsLimitsNone": "No limits",
+	"smsComposeLeave": "Leave"
 }

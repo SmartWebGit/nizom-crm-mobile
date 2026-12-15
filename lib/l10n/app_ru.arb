@@ -2569,7 +2569,7 @@
 	"@smsTemplatesTitle": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"},
 	"smsTitle": "SMS и рассылки",
 	"@smsTitle": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"},
-	"smsPickBranch": "Выберите филиал в профиле, чтобы увидеть SMS",
+	"smsPickBranch": "Чтобы отправить рассылку или изменить ограничения, выберите филиал в профиле",
 	"@smsPickBranch": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"},
 	"smsStatusSent": "Отправлено",
 	"@smsStatusSent": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"},
@@ -3038,5 +3038,7 @@
 	"smsLimitsError": "Не удалось сохранить ограничения",
 	"@smsLimitsError": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"},
 	"smsLimitsNone": "Без ограничений",
-	"@smsLimitsNone": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"}
+	"@smsLimitsNone": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"},
+	"smsComposeLeave": "Выйти",
+	"@smsComposeLeave": {"description": "SMS: templates, log, campaigns (Admin/Manager settings)"}
 }
