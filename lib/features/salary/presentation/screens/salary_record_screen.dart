@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
@@ -15,6 +16,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_adj
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_amounts_card.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_event_row.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_line_tile.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_payslip_button.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_reason_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_record_actions.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
@@ -186,6 +188,16 @@ class SalaryRecordScreen extends ConsumerWidget {
               ],
               sectionGap,
               SalaryRecordActions(record: record),
+              if (record.status.value >= PayrollStatus.calculated.value &&
+                  record.status != PayrollStatus.cancelled) ...[
+                gap,
+                SalaryPayslipButton(
+                  label: l10n.salaryPayslip,
+                  recordId: record.id,
+                  fileName:
+                      'payslip-${record.fullName}-${record.month.toString().padLeft(2, '0')}.${record.year}.pdf',
+                ),
+              ],
             ],
           ),
         ),
