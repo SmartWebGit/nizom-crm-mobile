@@ -54,7 +54,9 @@ class _SalaryPayslipButtonState extends ConsumerState<SalaryPayslipButton> {
       );
     } on Object catch (error) {
       messenger.showError(
-        error is ApiException && error.kind == ApiErrorKind.notFound
+        error is ApiException &&
+                error.kind == ApiErrorKind.notFound &&
+                id == null
             ? l10n.salaryPayslipNone
             : formReasonMessage(l10n, error, fallback: l10n.salaryPayslipError),
       );

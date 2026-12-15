@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart';
+import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_hours.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -46,7 +47,7 @@ class _TimesheetScheduleSheetState extends ConsumerState<TimesheetScheduleSheet>
   late final _hours = TextEditingController(
     text: widget.person.hoursPerDay == null
         ? '8'
-        : '${widget.person.hoursPerDay}',
+        : formatHours(widget.person.hoursPerDay!),
   );
   late Set<Weekday> _days = {...widget.person.workDays};
   // The first day of the month on screen: earlier months keep the old schedule.

@@ -46,7 +46,14 @@ class TimesheetPersonScreen extends ConsumerWidget {
         title: Text(person?.fullName ?? l10n.timesheetTitle),
       ),
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(timesheetProvider),
+        onRefresh: () async {
+          ref.invalidate(timesheetProvider);
+          try {
+            await ref.read(timesheetProvider.future);
+          } on Object {
+            // The block shows its own error.
+          }
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: context.screenPadding,
@@ -89,7 +96,9 @@ class TimesheetPersonScreen extends ConsumerWidget {
                       sectionGap,
                       TimesheetScheduleCard(
                         person: person,
-                        onEdit: locked || isReadOnly
+                        // A schedule from a later month is allowed in a checked month: the
+                        // server refuses (409) only for an approved salary.
+                        onEdit: isReadOnly
                             ? null
                             : () =>
                                   TimesheetScheduleSheet.show(context, person),

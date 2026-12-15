@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_hours.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
@@ -43,16 +44,12 @@ class TimesheetSummaryCard extends StatelessWidget {
             cell(
               l10n.timesheetSummaryHours,
               l10n.timesheetSummaryOf(
-                _hours(person.workedHours),
-                _hours(person.plannedHours),
+                formatHours(person.workedHours),
+                formatHours(person.plannedHours),
               ),
             ),
         ],
       ),
     );
   }
-
-  /// `8` for 8.0 and `7.5` for 7.5.
-  static String _hours(num value) =>
-      value == value.roundToDouble() ? '${value.round()}' : '$value';
 }

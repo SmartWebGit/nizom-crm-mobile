@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart'
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
+import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_mark_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -233,12 +234,17 @@ void main() {
       Widget child, {
       Map<String, Object?>? sheet,
       bool readOnly = false,
+      Role role = Role.manager,
+      int writeStatus = 200,
     }) async {
       final adapter = FakeHttpAdapter(
-        (options) async => jsonBody({
-          'statusCode': 200,
-          'data': options.method == 'GET' ? (sheet ?? _sheet()) : null,
-        }),
+        (options) async => options.method == 'GET'
+            ? jsonBody({'statusCode': 200, 'data': sheet ?? _sheet()})
+            : jsonBody({
+                'statusCode': writeStatus,
+                'data': null,
+                'message': writeStatus == 200 ? null : 'Табель месяца проверен',
+              }, statusCode: writeStatus),
       );
       await tester.binding.setSurfaceSize(const Size(400, 2600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -248,7 +254,7 @@ void main() {
         overrides: [
           dioProvider.overrideWithValue(fakeDio(adapter)),
           isReadOnlyProvider.overrideWithValue(readOnly),
-          currentRoleProvider.overrideWithValue(Role.manager),
+          currentRoleProvider.overrideWithValue(role),
           effectiveCenterIdProvider.overrideWithValue(3),
         ],
       );
@@ -324,6 +330,81 @@ void main() {
       expect(find.widgetWithText(AppButton, 'Отметить дни'), findsNothing);
       expect(find.text('Проведены уроки'), findsOneWidget);
       expect(find.text('Уроки не проведены'), findsOneWidget);
+    });
+
+    testWidgets('a refusal (409) stays in the sheet with the server reason', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const TimesheetPersonScreen(isMentor: false, personId: 50),
+        writeStatus: 409,
+      );
+      await tester.tap(find.widgetWithText(AppButton, 'Отметить дни'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+      await tester.pumpAndSettle();
+      expect(find.text('Табель месяца проверен'), findsOneWidget);
+      expect(find.byType(TimesheetMarkSheet), findsOneWidget);
+    });
+
+    testWidgets('"worked" sends the hours and no reason', (tester) async {
+      final adapter = await pump(
+        tester,
+        const TimesheetPersonScreen(isMentor: false, personId: 50),
+      );
+      await tester.tap(find.widgetWithText(AppButton, 'Отметить дни'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Работал').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, '6,5');
+      await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+      await tester.pumpAndSettle();
+      final body =
+          adapter.requests.firstWhere((r) => r.method == 'PUT').data as Map;
+      expect(body['status'], 0);
+      expect(body['hours'], 6.5);
+      expect(body.containsKey('reason'), isFalse);
+    });
+
+    testWidgets('a paused subscription sends nothing', (tester) async {
+      final adapter = await pump(
+        tester,
+        const TimesheetScreen(),
+        readOnly: true,
+      );
+      await tester.tap(find.widgetWithText(AppButton, 'Отметить проверенным'));
+      await tester.pumpAndSettle();
+      expect(adapter.requests.where((r) => r.method != 'GET'), isEmpty);
+    });
+
+    testWidgets('a checked month offers no new holiday', (tester) async {
+      await pump(
+        tester,
+        const TimesheetScreen(),
+        sheet: _sheet(confirmed: true),
+      );
+      final add = tester.widget<AppButton>(
+        find.widgetWithText(AppButton, 'Добавить праздник'),
+      );
+      expect(add.onPressed, isNull);
+      expect(find.widgetWithText(AppButton, 'Снять отметку'), findsOneWidget);
+    });
+
+    testWidgets('a super admin names the branch of a holiday', (tester) async {
+      final adapter = await pump(
+        tester,
+        const TimesheetScreen(),
+        role: Role.superAdmin,
+      );
+      await tester.tap(find.widgetWithText(AppButton, 'Добавить праздник'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Наврӯз');
+      await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+      await tester.pumpAndSettle();
+      final post = adapter.requests.firstWhere((r) => r.method == 'POST');
+      expect(post.path, '/Timesheet/holidays');
+      expect((post.data as Map)['centerId'], 3);
     });
   });
 }

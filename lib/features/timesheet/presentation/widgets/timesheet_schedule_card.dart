@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_hours.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -44,7 +45,7 @@ class TimesheetScheduleCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s1),
                 if (person.hasSchedule && hours != null)
                   Text(
-                    l10n.timesheetScheduleValue(days, '$hours'),
+                    l10n.timesheetScheduleValue(days, formatHours(hours)),
                     style: theme.textTheme.bodyMedium,
                   )
                 else

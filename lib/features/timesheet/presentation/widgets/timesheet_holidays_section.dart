@@ -39,7 +39,7 @@ class TimesheetHolidaysSection extends ConsumerWidget {
       confirmLabel: l10n.timesheetHolidayDelete,
       danger: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !context.mounted) return;
     try {
       await ref.read(timesheetActionsProvider).deleteHoliday(holiday.id);
       messenger.showSuccess(l10n.timesheetHolidayDeleted);
@@ -72,7 +72,9 @@ class TimesheetHolidaysSection extends ConsumerWidget {
             title: holiday.name,
             subtitle: formatDate(holiday.date),
             leading: const Icon(LucideIcons.partyPopper),
-            onTap: () => _delete(context, ref, holiday),
+            onTap: month.isConfirmed
+                ? null
+                : () => _delete(context, ref, holiday),
           ),
           gap,
         ],
@@ -80,12 +82,14 @@ class TimesheetHolidaysSection extends ConsumerWidget {
           label: l10n.timesheetHolidayAdd,
           variant: AppButtonVariant.outline,
           icon: LucideIcons.plus,
-          locked: ref.watch(isReadOnlyProvider) || month.isConfirmed,
-          onPressed: () => TimesheetHolidaySheet.show(
-            context,
-            year: month.year,
-            month: month.month,
-          ),
+          locked: ref.watch(isReadOnlyProvider),
+          onPressed: month.isConfirmed
+              ? null
+              : () => TimesheetHolidaySheet.show(
+                  context,
+                  year: month.year,
+                  month: month.month,
+                ),
         ),
       ],
     );

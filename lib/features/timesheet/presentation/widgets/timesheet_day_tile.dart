@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/timesheet_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_hours.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
@@ -28,7 +29,7 @@ class TimesheetDayTile extends StatelessWidget {
         ? (day.isWorked ? l10n.timesheetDayLessons : l10n.timesheetDayNoLessons)
         : day.isWorked
         ? (day.hours > 0
-              ? l10n.timesheetDayWorkedHours('${day.hours}')
+              ? l10n.timesheetDayWorkedHours(formatHours(day.hours))
               : l10n.timesheetDayWorked)
         : l10n.timesheetDayAbsent;
     final extra = [?day.reason?.label(l10n), ?day.comment];
