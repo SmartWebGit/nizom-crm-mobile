@@ -10,15 +10,19 @@ import 'package:nizom_crm_mobile/features/more/presentation/screens/more_screen.
 import '../../support/test_app.dart';
 
 void main() {
-  test('the staff see money, people and reports; a mentor sees nothing', () {
-    expect(visibleMoreEntries(Role.manager).keys, [
-      MoreSection.money,
-      MoreSection.people,
-      MoreSection.reports,
-    ]);
-    expect(visibleMoreEntries(Role.mentor), isEmpty);
-    expect(visibleMoreEntries(Role.student), isEmpty);
-  });
+  test(
+    'the staff see money, people, reports and settings; a mentor sees nothing',
+    () {
+      expect(visibleMoreEntries(Role.manager).keys, [
+        MoreSection.money,
+        MoreSection.people,
+        MoreSection.reports,
+        MoreSection.settings,
+      ]);
+      expect(visibleMoreEntries(Role.mentor), isEmpty);
+      expect(visibleMoreEntries(Role.student), isEmpty);
+    },
+  );
 
   test('the cash control is the manager\'s, not the admin\'s', () {
     List<String> money(Role role) => [
@@ -58,6 +62,7 @@ void main() {
     expect(find.text('Менторы'), findsOneWidget);
     expect(find.text('Сотрудники'), findsOneWidget);
     expect(find.text('Заявки'), findsOneWidget);
-    expect(find.text('Настройки'), findsNothing);
+    expect(find.text('Настройки'), findsOneWidget);
+    expect(find.text('SMS-шаблоны'), findsOneWidget);
   });
 }

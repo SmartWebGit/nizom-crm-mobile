@@ -77,6 +77,24 @@ abstract final class AppRoutes {
   /// Forgiven debts of the students.
   static const debtWriteOffs = '/debt-write-offs';
 
+  /// The branch's automatic SMS: switches and texts (`/settings/*` paths of the web).
+  static const smsTemplates = '/settings/sms-templates';
+
+  /// Every SMS of the branch and the campaigns; a new campaign.
+  static const sms = '/settings/sms-logs';
+  static const smsNew = '$sms/new';
+
+  /// Which notifications the branch's people get.
+  static const notificationSettings = '/settings/notifications';
+
+  /// Who changed what, the exports of lists and the logins: read only.
+  static const audit = '/settings/audit';
+  static const exportLogs = '/settings/export-logs';
+  static const loginLog = '/settings/login-log';
+
+  /// The receipt printers of the branch and the look of the receipt.
+  static const printers = '/settings/printers';
+
   /// The staff's "More": every screen of the branch without a tab of its own.
   static const more = '/more';
   static const profile = '/profile';

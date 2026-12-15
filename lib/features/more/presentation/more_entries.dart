@@ -99,6 +99,13 @@ final List<MoreEntry> moreEntries = [
     tone: AppTone.info,
     label: (l10n) => l10n.financeMonthTitle,
   ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.smsTemplates,
+    icon: LucideIcons.messageSquareText,
+    tone: AppTone.info,
+    label: (l10n) => l10n.smsTemplatesTitle,
+  ),
 ];
 
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.

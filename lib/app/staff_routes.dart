@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentor_sc
 import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentors_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_templates_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
 
@@ -124,5 +125,10 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
         ),
       ),
     ],
+  ),
+  GoRoute(
+    path: AppRoutes.smsTemplates,
+    parentNavigatorKey: root,
+    builder: (_, _) => const SmsTemplatesScreen(),
   ),
 ];
