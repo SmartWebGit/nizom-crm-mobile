@@ -127,6 +127,62 @@ final List<MoreEntry> moreEntries = [
     tone: AppTone.info,
     label: (l10n) => l10n.financeMonthTitle,
   ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.reports,
+    icon: LucideIcons.fileChartColumn,
+    tone: AppTone.info,
+    label: (l10n) => l10n.reportsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.reportsAnalytics,
+    icon: LucideIcons.chartLine,
+    tone: AppTone.success,
+    label: (l10n) => l10n.reportsAnalyticsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.reportsAttention,
+    icon: LucideIcons.triangleAlert,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.reportsAttentionTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.dashboardFinance,
+    icon: LucideIcons.wallet,
+    tone: AppTone.success,
+    label: (l10n) => l10n.dashboardFinanceTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.dashboardTrends,
+    icon: LucideIcons.chartNoAxesColumn,
+    tone: AppTone.info,
+    label: (l10n) => l10n.dashboardTrendsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.dashboardJournal,
+    icon: LucideIcons.clipboardCheck,
+    tone: AppTone.info,
+    label: (l10n) => l10n.dashboardJournalTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.dashboardLessons,
+    icon: LucideIcons.bookOpen,
+    tone: AppTone.info,
+    label: (l10n) => l10n.dashboardLessonsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.dashboardSchedule,
+    icon: LucideIcons.doorOpen,
+    tone: AppTone.info,
+    label: (l10n) => l10n.dashboardScheduleTitle,
+  ),
 ];
 
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.

@@ -5872,5 +5872,413 @@
         "type": "int"
       }
     }
+  },
+  "reportsTitle": "Отчёты",
+  "@reportsTitle": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsAnalyticsTitle": "Аналитика",
+  "@reportsAnalyticsTitle": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsAnalyticsHint": "Главные цифры периода рядом с прошлым",
+  "@reportsAnalyticsHint": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsAttentionTitle": "Требует внимания",
+  "@reportsAttentionTitle": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsAttentionHint": "Старые долги, пропуски подряд, маленькие группы",
+  "@reportsAttentionHint": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsAttentionEmpty": "Сейчас всё в порядке",
+  "@reportsAttentionEmpty": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsEmptyCatalog": "Отчётов для вас пока нет",
+  "@reportsEmptyCatalog": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsNotFound": "Этот отчёт вам недоступен",
+  "@reportsNotFound": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsNoRows": "Нет строк по этим условиям",
+  "@reportsNoRows": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsFilters": "Фильтры",
+  "@reportsFilters": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsFiltersCount": "{count, plural, one{{count} фильтр} few{{count} фильтра} many{{count} фильтров} other{{count} фильтра}}",
+  "@reportsFiltersCount": {
+    "description": "Reports: list, one report, analytics, needs attention",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsApply": "Показать",
+  "@reportsApply": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsReset": "Сбросить всё",
+  "@reportsReset": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsAny": "Все",
+  "@reportsAny": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsYes": "Да",
+  "@reportsYes": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsNo": "Нет",
+  "@reportsNo": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsFrom": "С",
+  "@reportsFrom": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsTo": "По",
+  "@reportsTo": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsMin": "От",
+  "@reportsMin": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsMax": "До",
+  "@reportsMax": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsMonth": "Месяц",
+  "@reportsMonth": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsFromMonth": "С месяца",
+  "@reportsFromMonth": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsToMonth": "По месяц",
+  "@reportsToMonth": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsDetailed": "Подробно",
+  "@reportsDetailed": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsFromAfterTo": "Начало позже конца",
+  "@reportsFromAfterTo": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsPeriodTooLong": "Слишком длинный период для этого отчёта",
+  "@reportsPeriodTooLong": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsExcel": "Excel",
+  "@reportsExcel": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "reportsTotalOf": "Итого: {column}",
+  "@reportsTotalOf": {
+    "description": "Reports: list, one report, analytics, needs attention",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsRowsCount": "{count, plural, one{{count} строка} few{{count} строки} many{{count} строк} other{{count} строки}}",
+  "@reportsRowsCount": {
+    "description": "Reports: list, one report, analytics, needs attention",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsWasBefore": "было {value}",
+  "@reportsWasBefore": {
+    "description": "Reports: list, one report, analytics, needs attention",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsComparedWith": "Сравнение с {period}",
+  "@reportsComparedWith": {
+    "description": "Reports: list, one report, analytics, needs attention",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsOptionsFailed": "Список не загрузился",
+  "@reportsOptionsFailed": {
+    "description": "Reports: list, one report, analytics, needs attention"
+  },
+  "dashboardFinanceTitle": "Финансы центра",
+  "@dashboardFinanceTitle": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardMoneyByDay": "Деньги по дням",
+  "@dashboardMoneyByDay": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardMonthSection": "Оплата за месяц",
+  "@dashboardMonthSection": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardCoursesSection": "Доход по курсам",
+  "@dashboardCoursesSection": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardNoCourses": "За этот месяц нет данных по курсам",
+  "@dashboardNoCourses": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardNoMoneyInPeriod": "За этот период движений денег нет",
+  "@dashboardNoMoneyInPeriod": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardExpenseNoSalary": "Расходы без зарплаты",
+  "@dashboardExpenseNoSalary": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardIncomeExpenseLegend": "Зелёная полоса — доход, красная — расход",
+  "@dashboardIncomeExpenseLegend": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardCollected": "Собрано",
+  "@dashboardCollected": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardPaid": "Оплачено",
+  "@dashboardPaid": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardOwed": "Долг",
+  "@dashboardOwed": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStudentsPaid": "Оплатили, студентов",
+  "@dashboardStudentsPaid": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardCluster": "Кластер",
+  "@dashboardCluster": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardGroupsStudents": "{groups, plural, one{{groups} группа} few{{groups} группы} many{{groups} групп} other{{groups} группы}} · {students, plural, one{{students} студент} few{{students} студента} many{{students} студентов} other{{students} студента}}",
+  "@dashboardGroupsStudents": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "students": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardExpected": "Ожидается",
+  "@dashboardExpected": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardMentorSalary": "Зарплата менторов",
+  "@dashboardMentorSalary": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardNetIncome": "Чистый доход",
+  "@dashboardNetIncome": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardTrendsTitle": "Динамика по месяцам",
+  "@dashboardTrendsTitle": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardLastMonths": "{count, plural, one{{count} месяц} few{{count} месяца} many{{count} месяцев} other{{count} месяца}}",
+  "@dashboardLastMonths": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTrendWhat": "Что показать",
+  "@dashboardTrendWhat": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardTrendMoney": "Доход и расход",
+  "@dashboardTrendMoney": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardTrendCollection": "Собираемость",
+  "@dashboardTrendCollection": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardTrendStudents": "Студенты",
+  "@dashboardTrendStudents": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardTrendAttendance": "Посещаемость",
+  "@dashboardTrendAttendance": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardMonthSoFar": "{month} (идёт)",
+  "@dashboardMonthSoFar": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardStudentsMove": "{active} · +{joined} · −{left}",
+  "@dashboardStudentsMove": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "joined": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardCollectionLegend": "Сколько из начисленного за месяц оплачено",
+  "@dashboardCollectionLegend": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStudentsLegend": "Активных студентов · пришли · ушли",
+  "@dashboardStudentsLegend": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardAttendanceLegend": "Доля отмеченных «был» и «опоздал»",
+  "@dashboardAttendanceLegend": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardJournalTitle": "Журнал за день",
+  "@dashboardJournalTitle": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardCourse": "Курс",
+  "@dashboardCourse": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardNoLessonsThatDay": "В этот день уроков нет",
+  "@dashboardNoLessonsThatDay": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardUnmarked": "{count, plural, one{{count} не отмечен} few{{count} не отмечены} many{{count} не отмечены} other{{count} не отмечены}}",
+  "@dashboardUnmarked": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardAbsent": "Не пришёл",
+  "@dashboardAbsent": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardAbsentInARow": "{count, plural, one{Не пришёл {count} день подряд} few{Не пришёл {count} дня подряд} many{Не пришёл {count} дней подряд} other{Не пришёл {count} дня подряд}}",
+  "@dashboardAbsentInARow": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardLessonsTitle": "Темы и задания",
+  "@dashboardLessonsTitle": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardLessonsFilled": "{count, plural, one{{count} заполнен} few{{count} заполнено} many{{count} заполнено} other{{count} заполнено}}",
+  "@dashboardLessonsFilled": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardScheduleTitle": "Кабинеты за день",
+  "@dashboardScheduleTitle": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardNoRooms": "Кабинетов пока нет",
+  "@dashboardNoRooms": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardSeats": "{count, plural, one{{count} место} few{{count} места} many{{count} мест} other{{count} места}}",
+  "@dashboardSeats": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRoomFree": "Свободен весь день",
+  "@dashboardRoomFree": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardUntil": "до {time}",
+  "@dashboardUntil": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardOverlapsWith": "пересекается: {groups}",
+  "@dashboardOverlapsWith": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardConflict": "Накладка",
+  "@dashboardConflict": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStatLessons": "Уроков",
+  "@dashboardStatLessons": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStatFreeRooms": "Свободно сейчас",
+  "@dashboardStatFreeRooms": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStatGroups": "Групп занимается",
+  "@dashboardStatGroups": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStatOccupancy": "Загрузка кабинетов",
+  "@dashboardStatOccupancy": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "dashboardStatConflicts": "Накладок",
+  "@dashboardStatConflicts": {
+    "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
   }
 }

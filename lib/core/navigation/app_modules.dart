@@ -85,6 +85,21 @@ abstract final class AppRoutes {
   /// Forgiven debts of the students.
   static const debtWriteOffs = '/debt-write-offs';
 
+  /// The branch's reports (`/reports/*` of the web): the list, the analytics, "Needs attention"
+  /// and one report by its key with filters and Excel.
+  static const reports = '/reports';
+  static const reportsAnalytics = '$reports/analytics';
+  static const reportsAttention = '$reports/attention';
+  static String report(String key) => '$reports/${Uri.encodeComponent(key)}';
+
+  /// The tabs of the web's dashboard the staff home does not already show (`/dashboard/*`): money
+  /// by day and by course, growth by month, attendance, topics and homework, and the day's rooms.
+  static const dashboardFinance = '/dashboard/finance';
+  static const dashboardTrends = '/dashboard/trends';
+  static const dashboardJournal = '/dashboard/journal';
+  static const dashboardLessons = '/dashboard/lesson-plans';
+  static const dashboardSchedule = '/dashboard/schedule';
+
   /// The staff's "More": every screen of the branch without a tab of its own.
   static const more = '/more';
   static const profile = '/profile';
