@@ -111,7 +111,7 @@ lib/
 | timesheet | табель месяца: «проверен», праздники, график и отметки сотрудника, дни учителя из журнала (`features/timesheet`) | 4 |
 | payroll_contracts | версии договора зарплаты ментора и сотрудника (список на карточке, шторка версии, составляющие) | 4 |
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |
-| courses, auditoriums | справочники; пока только список аудиторий для формы группы (`features/classrooms`) | 4 |
+| courses, auditoriums, subjects, unmarked | курсы (список, карточка с доходом месяца и группами, форма), аудитории (список, карточка с занятостью дня, форма), предметы, не отмеченные уроки филиала с отметкой «проведён» пачкой (`features/courses`, `features/classrooms`, `features/subjects`, `features/unmarked`) | 4 |
 | settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
 | clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
 | cash-control, notifications | контроль кассы (Manager, `features/finance`), колокольчик (все роли) | 4–5 |

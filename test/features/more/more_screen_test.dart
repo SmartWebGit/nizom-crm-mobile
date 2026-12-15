@@ -10,10 +10,12 @@ import 'package:nizom_crm_mobile/features/more/presentation/screens/more_screen.
 import '../../support/test_app.dart';
 
 void main() {
-  test('the staff see money, people and reports; a mentor sees nothing', () {
+  test('the staff see money, people, study and reports; a mentor sees '
+      'nothing', () {
     expect(visibleMoreEntries(Role.manager).keys, [
       MoreSection.money,
       MoreSection.people,
+      MoreSection.study,
       MoreSection.reports,
     ]);
     expect(visibleMoreEntries(Role.mentor), isEmpty);
@@ -38,6 +40,25 @@ void main() {
           entry.path,
       ];
       expect(paths, containsAll([AppRoutes.mentors, AppRoutes.employees]));
+    }
+  });
+
+  test('courses, subjects, classrooms and unmarked lessons are in "Study" '
+      'for Admin and Manager', () {
+    for (final role in [Role.admin, Role.manager]) {
+      final paths = [
+        for (final entry in visibleMoreEntries(role)[MoreSection.study]!)
+          entry.path,
+      ];
+      expect(
+        paths,
+        containsAll([
+          AppRoutes.courses,
+          AppRoutes.subjects,
+          AppRoutes.classrooms,
+          AppRoutes.unmarkedLessons,
+        ]),
+      );
     }
   });
 

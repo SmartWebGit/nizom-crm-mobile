@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
+import 'package:nizom_crm_mobile/features/classrooms/presentation/screens/classroom_screen.dart';
+import 'package:nizom_crm_mobile/features/classrooms/presentation/screens/classrooms_screen.dart';
+import 'package:nizom_crm_mobile/features/courses/presentation/screens/course_screen.dart';
+import 'package:nizom_crm_mobile/features/courses/presentation/screens/courses_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/screens/employee_screen.dart';
@@ -16,8 +20,10 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentor_sc
 import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentors_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
+import 'package:nizom_crm_mobile/features/subjects/presentation/screens/subjects_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
+import 'package:nizom_crm_mobile/features/unmarked/presentation/screens/unmarked_lessons_screen.dart';
 
 /// The branch's screens the staff open from their home and from "More". Each covers the whole app,
 /// tab bar included ([root] is the app's root navigator), and comes back with "‹". Who may open one
@@ -124,5 +130,43 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
         ),
       ),
     ],
+  ),
+  GoRoute(
+    path: AppRoutes.courses,
+    parentNavigatorKey: root,
+    builder: (_, _) => const CoursesScreen(),
+    routes: [
+      GoRoute(
+        path: ':id',
+        parentNavigatorKey: root,
+        builder: (_, state) => CourseScreen(
+          courseId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
+  ),
+  GoRoute(
+    path: AppRoutes.classrooms,
+    parentNavigatorKey: root,
+    builder: (_, _) => const ClassroomsScreen(),
+    routes: [
+      GoRoute(
+        path: ':id',
+        parentNavigatorKey: root,
+        builder: (_, state) => ClassroomScreen(
+          classroomId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
+  ),
+  GoRoute(
+    path: AppRoutes.subjects,
+    parentNavigatorKey: root,
+    builder: (_, _) => const SubjectsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.unmarkedLessons,
+    parentNavigatorKey: root,
+    builder: (_, _) => const UnmarkedLessonsScreen(),
   ),
 ];

@@ -30,6 +30,10 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/finance/salary/records/:id': {Role.superAdmin, Role.manager},
   // One person of the month's timesheet (a teacher's days or an employee's marks).
   '/timesheet/:kind/:id': {Role.superAdmin, Role.manager},
+  // One course's card (GET /api/Course/{id}), from a row of "Courses".
+  '/courses/:id': {Role.superAdmin, Role.admin, Role.manager},
+  // One classroom's card with its day (GET /api/Classroom/{id}/schedule), from "Classrooms".
+  '/auditoriums/:id': {Role.superAdmin, Role.admin, Role.manager},
   // The staff's "More" tab: links to the branch's screens, each with its own rule.
   '/more': {Role.superAdmin, Role.admin, Role.manager},
 };

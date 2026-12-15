@@ -58,6 +58,14 @@ abstract final class AppRoutes {
   static const employees = '/employees';
   static String employeeCard(int id) => '$employees/$id';
 
+  /// Study and catalogs of the branch (from "More" → "Study"), the paths of the web.
+  static const courses = '/courses';
+  static String courseCard(int id) => '$courses/$id';
+  static const classrooms = '/auditoriums';
+  static String classroomCard(int id) => '$classrooms/$id';
+  static const subjects = '/settings/subjects';
+  static const unmarkedLessons = '/unmarked-lessons';
+
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 
