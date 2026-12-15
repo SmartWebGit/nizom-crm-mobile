@@ -16,6 +16,8 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentor_sc
 import 'package:nizom_crm_mobile/features/mentors/presentation/screens/mentors_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
+import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
+import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
 
 /// The branch's screens the staff open from their home and from "More". Each covers the whole app,
 /// tab bar included ([root] is the app's root navigator), and comes back with "‹". Who may open one
@@ -104,6 +106,21 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
         parentNavigatorKey: root,
         builder: (_, state) => SalaryRecordScreen(
           recordId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
+  ),
+  GoRoute(
+    path: AppRoutes.timesheet,
+    parentNavigatorKey: root,
+    builder: (_, _) => const TimesheetScreen(),
+    routes: [
+      GoRoute(
+        path: ':kind/:id',
+        parentNavigatorKey: root,
+        builder: (_, state) => TimesheetPersonScreen(
+          isMentor: state.pathParameters['kind'] == 'mentor',
+          personId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
         ),
       ),
     ],

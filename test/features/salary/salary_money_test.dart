@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -47,6 +48,23 @@ void main() {
         expect(adapter.requests.single.path, '/Payroll/calculate-all');
       },
     );
+
+    test('payslip PDFs are read as bytes, one or the whole month', () async {
+      final adapter = FakeHttpAdapter(
+        (options) async => ResponseBody.fromBytes([37, 80, 68, 70], 200),
+      );
+      final repository = SalaryRepository(fakeDio(adapter));
+      final one = await repository.payslipPdf(42);
+      await repository.payslipsPdf(month: 11, year: 2026, centerId: 3);
+      expect(one, [37, 80, 68, 70]);
+      expect(adapter.requests.first.path, '/Payroll/records/42/payslip/pdf');
+      expect(adapter.requests.last.path, '/Payroll/payslips/pdf');
+      expect(adapter.requests.last.queryParameters, {
+        'month': 11,
+        'year': 2026,
+        'centerId': 3,
+      });
+    });
 
     test('a bulk payout carries no idempotency key', () async {
       final adapter = FakeHttpAdapter.json({

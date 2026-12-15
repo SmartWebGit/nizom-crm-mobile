@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -37,6 +39,27 @@ void main() {
       expect(exception.serverMessage, 'Хатогӣ дар маълумот');
       expect(exception.errors?['Amount']?.length, 2);
       expect(exception.errors?['StartDate'], ['Санаи оғоз ҳатмист']);
+    });
+
+    test('reads the JSON error of a file request sent as bytes', () {
+      final requestOptions = RequestOptions(path: '/file.pdf');
+      final exception = ApiException.fromDio(
+        DioException(
+          requestOptions: requestOptions,
+          response: Response(
+            requestOptions: requestOptions,
+            statusCode: 400,
+            data: utf8.encode(
+              jsonEncode({
+                'code': 'PAYROLL_CENTER_REQUIRED',
+                'message': 'Выберите центр',
+              }),
+            ),
+          ),
+        ),
+      );
+      expect(exception.code, 'PAYROLL_CENTER_REQUIRED');
+      expect(exception.serverMessage, 'Выберите центр');
     });
 
     test('maps 402 SUBSCRIPTION_SUSPENDED to subscriptionSuspended kind', () {

@@ -28,6 +28,8 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/finance/month': {Role.superAdmin, Role.admin, Role.manager},
   // One payroll record of the month (GET /api/Payroll/records/{id}), from a row of the salary screen.
   '/finance/salary/records/:id': {Role.superAdmin, Role.manager},
+  // One person of the month's timesheet (a teacher's days or an employee's marks).
+  '/timesheet/:kind/:id': {Role.superAdmin, Role.manager},
   // The staff's "More" tab: links to the branch's screens, each with its own rule.
   '/more': {Role.superAdmin, Role.admin, Role.manager},
 };

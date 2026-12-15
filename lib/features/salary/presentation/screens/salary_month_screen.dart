@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_s
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_month_actions.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_payslip_button.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_row_tile.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_totals_card.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_without_contract.dart';
@@ -111,6 +112,17 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
                         SalaryTotalsCard(totals: close.totals),
                         sectionGap,
                         SalaryMonthActions(month: close),
+                        if (close.totals.calculatedCount +
+                                close.totals.approvedCount +
+                                close.totals.paidCount >
+                            0) ...[
+                          gap,
+                          SalaryPayslipButton(
+                            label: l10n.salaryPayslipAll,
+                            fileName:
+                                'payslips-${month.month.toString().padLeft(2, '0')}.${month.year}.pdf',
+                          ),
+                        ],
                         if (close.mentorsWithoutContract.isNotEmpty) ...[
                           sectionGap,
                           SalaryWithoutContract(

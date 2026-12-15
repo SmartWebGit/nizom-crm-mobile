@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
@@ -54,6 +56,36 @@ class SalaryRepository {
           statusCode: 404,
         ),
       );
+    });
+  }
+
+  /// `GET /Payroll/records/{id}/payslip/pdf`: one payslip as a PDF file built by the server.
+  Future<Uint8List> payslipPdf(int id) =>
+      _pdf('/Payroll/records/$id/payslip/pdf');
+
+  /// `GET /Payroll/payslips/pdf`: every payslip of the month in one PDF, a person to a page. A month
+  /// with nothing counted answers 404.
+  Future<Uint8List> payslipsPdf({
+    required int month,
+    required int year,
+    int? centerId,
+  }) => _pdf(
+    '/Payroll/payslips/pdf',
+    query: {'month': month, 'year': year, 'centerId': ?centerId},
+  );
+
+  Future<Uint8List> _pdf(String path, {Map<String, Object?>? query}) {
+    return guardApi(() async {
+      final response = await _dio.get<List<int>>(
+        path,
+        queryParameters: query,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      return Uint8List.fromList(bytes);
     });
   }
 
