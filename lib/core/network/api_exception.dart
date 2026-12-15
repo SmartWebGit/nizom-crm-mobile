@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 enum ApiErrorKind {
@@ -34,7 +36,7 @@ class ApiException implements Exception {
     }
 
     final status = response.statusCode;
-    final body = response.data;
+    final body = _decodeBody(response.data);
     final code = body is Map ? body['code']?.toString() : null;
     final message = body is Map
         ? (body['message'] ?? body['error'])?.toString()
@@ -109,5 +111,16 @@ Future<T> guardApi<T>(Future<T> Function() request) async {
     return await request();
   } on DioException catch (error) {
     throw ApiException.fromDio(error);
+  }
+}
+
+/// An error answer of a file request comes as bytes (`ResponseType.bytes`): read it as the JSON
+/// object it is. Anything else stays as it was.
+Object? _decodeBody(Object? body) {
+  if (body is! List<int>) return body;
+  try {
+    return jsonDecode(utf8.decode(body));
+  } on Object {
+    return null;
   }
 }

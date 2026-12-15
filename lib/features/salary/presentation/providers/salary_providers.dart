@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
@@ -47,6 +49,19 @@ class SalaryActions {
   final Ref _ref;
 
   SalaryRepository get _repository => _ref.read(salaryRepositoryProvider);
+
+  Future<Uint8List> payslipPdf(int recordId) =>
+      _repository.payslipPdf(recordId);
+
+  /// Every payslip of the month on screen, as one PDF.
+  Future<Uint8List> payslipsPdf() {
+    final month = _ref.read(reportMonthProvider);
+    return _repository.payslipsPdf(
+      month: month.month,
+      year: month.year,
+      centerId: _ref.read(effectiveCenterIdProvider),
+    );
+  }
 
   /// Counts everyone; answers how many could not be counted.
   Future<int> calculateAll() async {
