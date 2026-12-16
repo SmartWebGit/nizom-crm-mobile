@@ -11,9 +11,11 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_month_actions.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_payslip_button.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_people_filters.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_row_tile.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_totals_card.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_without_contract.dart';
@@ -73,6 +75,15 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
     final needsBranch = ref.watch(salaryNeedsBranchProvider);
     final now = dushanbeNow();
     final isThisMonth = month.year == now.year && month.month == now.month;
+    final search = ref.watch(salarySearchProvider) ?? '';
+    final level = ref.watch(salaryLevelFilterProvider);
+    final status = ref.watch(salaryStatusFilterProvider);
+    List<PayrollCloseRow> rowsOf(PayrollMonthClose close) => filterSalaryRows(
+      close.rows,
+      search: search,
+      level: level,
+      status: status,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -133,8 +144,14 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
                         SectionDivider(label: l10n.salaryPeopleTitle),
                         gap,
                         if (close.rows.isEmpty)
-                          EmptyState(message: l10n.salaryNoPeople),
-                        for (final row in close.rows) ...[
+                          EmptyState(message: l10n.salaryNoPeople)
+                        else ...[
+                          const SalaryPeopleFilters(),
+                          gap,
+                        ],
+                        if (close.rows.isNotEmpty && rowsOf(close).isEmpty)
+                          EmptyState(message: l10n.salaryNoPeopleFound),
+                        for (final row in rowsOf(close)) ...[
                           SalaryRowTile(row: row, onTap: () => _open(row)),
                           gap,
                         ],

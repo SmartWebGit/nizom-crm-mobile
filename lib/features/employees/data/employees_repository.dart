@@ -1,11 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/enums/gender.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
+import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final employeesRepositoryProvider = Provider<EmployeesRepository>(
@@ -25,6 +28,9 @@ class EmployeesRepository {
     required int pageSize,
     String search = '',
     int? centerId,
+    Role? role,
+    GroupStatus? status,
+    Gender? gender,
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
@@ -34,6 +40,9 @@ class EmployeesRepository {
           'pageSize': pageSize,
           if (search.isNotEmpty) 'search': search,
           'centerId': ?centerId,
+          if (role != null) 'role': EmployeeRoles.apiValue(role),
+          'activeStatus': ?status?.value,
+          'gender': ?gender?.value,
         },
       );
       return response.page(Employee.fromJson);

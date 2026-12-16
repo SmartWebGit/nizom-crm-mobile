@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
-/// Canvas sheet "Поля и переключатели": fields, a select, segment, day keys, switch, stepper,
+/// Canvas sheet "Поля и переключатели": fields, a select, the filter bar, segment, day keys, switch, stepper,
 /// journal keys.
 class KitControlsSection extends StatefulWidget {
   const KitControlsSection({super.key});
@@ -28,6 +30,7 @@ class _KitControlsSectionState extends State<KitControlsSection> {
   double? _grade = 8;
   AttendanceStatus? _status = AttendanceStatus.present;
   int? _course;
+  String? _level;
   Set<int> _days = {1, 3, 5};
 
   @override
@@ -67,6 +70,30 @@ class _KitControlsSectionState extends State<KitControlsSection> {
           ],
           value: _course,
           onChanged: (value) => setState(() => _course = value),
+        ),
+        Text('Filter bar', style: textTheme.labelMedium),
+        AppFilterBar(
+          inset: false,
+          searchHint: 'Search by name',
+          onSearch: (_) {},
+          onReset: _level == null ? null : () => setState(() => _level = null),
+          chips: [
+            FilterOptionChip<String>(
+              title: 'Level',
+              value: _level,
+              options: const [
+                FilterOption(value: 'a1', label: 'Beginner'),
+                FilterOption(value: 'b1', label: 'Intermediate'),
+              ],
+              onChanged: (value) => setState(() => _level = value),
+            ),
+            FilterOptionChip<int>(
+              title: 'Course',
+              value: null,
+              options: const [],
+              onChanged: (_) {},
+            ),
+          ],
         ),
         Text('Day keys', style: textTheme.labelMedium),
         AppToggleKeys<int>(

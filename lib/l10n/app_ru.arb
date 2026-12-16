@@ -5822,10 +5822,6 @@
   "@unmarkedAllMentors": {
     "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
   },
-  "unmarkedReset": "Сбросить",
-  "@unmarkedReset": {
-    "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
-  },
   "unmarkedPick": "Выбрать уроки",
   "@unmarkedPick": {
     "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
@@ -8476,28 +8472,120 @@
   "@mentorDocumentUploading": {
     "description": "File chooser messages and the course picture field"
   },
-	"clustersImageNone": "Не выбрана",
-	"@clustersImageNone": {"description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"},
-	"clustersImageKeep": "Не выбрана, останется прежняя",
-	"@clustersImageKeep": {"description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"},
-	"auditHistoryAction": "История",
-	"@auditHistoryAction": {"description": "Per-record change history from a card's menu (2026-12-16)"},
-	"auditHistoryTitle": "История записи",
-	"@auditHistoryTitle": {"description": "Per-record change history from a card's menu (2026-12-16)"},
-	"auditHistoryEmpty": "Изменений ещё не было",
-	"@auditHistoryEmpty": {"description": "Per-record change history from a card's menu (2026-12-16)"},
-	"auditHistoryMore": "Показать ещё",
-	"@auditHistoryMore": {"description": "Per-record change history from a card's menu (2026-12-16)"},
-	"coursesFilterDuration": "Длительность",
-	"@coursesFilterDuration": {"description": "Courses list: filter by length in months (2026-12-16)"},
-	"auditFilterUser": "Сотрудник",
-	"@auditFilterUser": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
-	"auditOnlyThisUser": "Только этот сотрудник",
-	"@auditOnlyThisUser": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
-	"auditOnlyThisIp": "Всё с этого IP-адреса",
-	"@auditOnlyThisIp": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
-	"auditLoginsLoginLabel": "Логин",
-	"@auditLoginsLoginLabel": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
-	"auditLoginsDevice": "Устройство",
-	"@auditLoginsDevice": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"}
+  "clustersImageNone": "Не выбрана",
+  "@clustersImageNone": {
+    "description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"
+  },
+  "clustersImageKeep": "Не выбрана, останется прежняя",
+  "@clustersImageKeep": {
+    "description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"
+  },
+  "auditHistoryAction": "История",
+  "@auditHistoryAction": {
+    "description": "Per-record change history from a card's menu (2026-12-16)"
+  },
+  "auditHistoryTitle": "История записи",
+  "@auditHistoryTitle": {
+    "description": "Per-record change history from a card's menu (2026-12-16)"
+  },
+  "auditHistoryEmpty": "Изменений ещё не было",
+  "@auditHistoryEmpty": {
+    "description": "Per-record change history from a card's menu (2026-12-16)"
+  },
+  "auditHistoryMore": "Показать ещё",
+  "@auditHistoryMore": {
+    "description": "Per-record change history from a card's menu (2026-12-16)"
+  },
+  "coursesFilterDuration": "Длительность",
+  "@coursesFilterDuration": {
+    "description": "Courses list: filter by length in months (2026-12-16)"
+  },
+  "auditFilterUser": "Сотрудник",
+  "@auditFilterUser": {
+    "description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"
+  },
+  "auditOnlyThisUser": "Только этот сотрудник",
+  "@auditOnlyThisUser": {
+    "description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"
+  },
+  "auditOnlyThisIp": "Всё с этого IP-адреса",
+  "@auditOnlyThisIp": {
+    "description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"
+  },
+  "auditLoginsLoginLabel": "Логин",
+  "@auditLoginsLoginLabel": {
+    "description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"
+  },
+  "auditLoginsDevice": "Устройство",
+  "@auditLoginsDevice": {
+    "description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"
+  },
+  "filterReset": "Сбросить",
+  "@filterReset": {
+    "description": "Key at the end of the filter chips: clears every filter of the list"
+  },
+  "filterGroup": "Группа",
+  "@filterGroup": {
+    "description": "Filter chip above a list, and the student's payment status in it"
+  },
+  "filterGender": "Пол",
+  "@filterGender": {
+    "description": "Filter chip above a list, and the student's payment status in it"
+  },
+  "filterPayment": "Оплата",
+  "@filterPayment": {
+    "description": "Filter chip above a list, and the student's payment status in it"
+  },
+  "paymentStatusNoDebt": "Без долга",
+  "@paymentStatusNoDebt": {
+    "description": "Filter chip above a list, and the student's payment status in it"
+  },
+  "paymentStatusDebt": "С долгом",
+  "@paymentStatusDebt": {
+    "description": "Filter chip above a list, and the student's payment status in it"
+  },
+  "paymentStatusFailed": "Оплата не прошла",
+  "@paymentStatusFailed": {
+    "description": "Filter chip above a list, and the student's payment status in it"
+  },
+  "filterRole": "Роль",
+  "@filterRole": {
+    "description": "Filter chip above the employees: their role"
+  },
+  "salarySearchHint": "Поиск по имени",
+  "@salarySearchHint": {
+    "description": "Salary month: the search and the chips above the people"
+  },
+  "salaryLevelFilter": "Проверка",
+  "@salaryLevelFilter": {
+    "description": "Salary month: the search and the chips above the people"
+  },
+  "salaryLevelReady": "Всё хорошо",
+  "@salaryLevelReady": {
+    "description": "Salary month: the search and the chips above the people"
+  },
+  "salaryLevelAttention": "Есть замечания",
+  "@salaryLevelAttention": {
+    "description": "Salary month: the search and the chips above the people"
+  },
+  "salaryLevelBlocked": "Нужно исправить",
+  "@salaryLevelBlocked": {
+    "description": "Salary month: the search and the chips above the people"
+  },
+  "salaryNoPeopleFound": "Никого не нашли. Измените поиск или фильтры",
+  "@salaryNoPeopleFound": {
+    "description": "Salary month: the search and the chips above the people"
+  },
+  "cashCashierFilter": "Кассир",
+  "@cashCashierFilter": {
+    "description": "Income or expenses: filter chip above the list"
+  },
+  "cashKindFilter": "Вид",
+  "@cashKindFilter": {
+    "description": "Income or expenses: filter chip above the list"
+  },
+  "cashCategoryFilter": "Категория",
+  "@cashCategoryFilter": {
+    "description": "Income or expenses: filter chip above the list"
+  }
 }

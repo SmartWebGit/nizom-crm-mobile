@@ -11,6 +11,8 @@ import 'package:nizom_crm_mobile/features/salary/data/salary_repository.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
+import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 
 /// A SuperAdmin has to pick a branch first: the server counts salary per branch and asks for it.
 final salaryNeedsBranchProvider = Provider<bool>(
@@ -183,3 +185,17 @@ class SalaryActions {
     if (money) reloadCashReports(_ref);
   }
 }
+
+/// The search and the chips above the month's people; `null` = all.
+final salarySearchProvider =
+    NotifierProvider.autoDispose<FilterValue<String>, String?>(FilterValue.new);
+final salaryLevelFilterProvider =
+    NotifierProvider.autoDispose<
+      FilterValue<PayrollCloseLevel>,
+      PayrollCloseLevel?
+    >(FilterValue.new);
+final salaryStatusFilterProvider =
+    NotifierProvider.autoDispose<
+      FilterValue<SalaryRowStatus>,
+      SalaryRowStatus?
+    >(FilterValue.new);

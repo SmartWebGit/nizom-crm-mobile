@@ -41,14 +41,24 @@ extension CashCorrectionKindLabel on CashCorrectionKind {
 String cashFlowKindLabel(AppLocalizations l10n, CashFlowRow row) {
   final category = row.category;
   if (category != null) return category.label(l10n);
-  return switch (row.typeKey) {
-    'Salary' || 'PayrollPayout' => l10n.cashKindSalary,
-    'SalaryAdvance' => l10n.txCategorySalaryAdvance,
-    'ManualIncome' => l10n.cashKindManualIncome,
-    'ManualExpense' || 'Expense' => l10n.cashKindManualExpense,
-    _ => row.operation.label(l10n) ?? row.type ?? l10n.walletOperationOther,
-  };
+  return cashKindKeyLabel(l10n, row.typeKey, row.type);
 }
+
+/// The words of a kind of line by its `typeKey`; [serverLabel] only for a key not known here.
+String cashKindKeyLabel(
+  AppLocalizations l10n,
+  String key,
+  String? serverLabel,
+) => switch (key) {
+  'Salary' || 'PayrollPayout' => l10n.cashKindSalary,
+  'SalaryAdvance' => l10n.txCategorySalaryAdvance,
+  'ManualIncome' => l10n.cashKindManualIncome,
+  'ManualExpense' || 'Expense' => l10n.cashKindManualExpense,
+  _ =>
+    WalletOperation.fromKey(key).label(l10n) ??
+        serverLabel ??
+        l10n.walletOperationOther,
+};
 
 /// The icon of a line: a wallet operation's own, a coin for the rest.
 IconData cashFlowKindIcon(CashFlowRow row) =>

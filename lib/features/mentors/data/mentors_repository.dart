@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
@@ -65,6 +66,7 @@ class MentorsRepository {
     required int pageSize,
     String search = '',
     int? centerId,
+    Gender? gender,
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
@@ -74,6 +76,7 @@ class MentorsRepository {
           'pageSize': pageSize,
           if (search.isNotEmpty) 'search': search,
           'centerId': ?centerId,
+          'gender': ?gender?.value,
         },
       );
       return response.page(MentorProfile.fromJson);

@@ -10,9 +10,10 @@ import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_list_row.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/students_filters_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
-import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
 /// A made-up row for the first-load skeleton: only the shape of its texts is drawn.
 final _skeletonStudent = StudentListItem.fromJson(const {
@@ -22,7 +23,8 @@ final _skeletonStudent = StudentListItem.fromJson(const {
   ],
 });
 
-/// "Students", a tab of the staff's bottom bar: every student of the branch with a search by name;
+/// "Students", a tab of the staff's bottom bar: every student of the branch with a search and the
+/// web's filters;
 /// a row opens the student's card. `GET /api/Student/filter` keeps to the role, so the
 /// list is the same one a mentor's "My students" reads, only the whole branch.
 class StudentsScreen extends ConsumerWidget {
@@ -72,22 +74,11 @@ class StudentsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-          child: SearchField(
-            hint: l10n.studentsSearchHint,
-            onChanged: ref.read(myStudentsSearchProvider.notifier).set,
-          ),
-        ),
+        const StudentsFiltersBar(),
         Expanded(
           child: PagedListView<StudentListItem>(
             value: page,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenH,
-              AppSpacing.s3,
-              AppSpacing.screenH,
-              AppSpacing.s5,
-            ),
+            padding: AppListScreen.listPadding,
             separatorHeight: AppSpacing.s1h,
             emptyMessage: l10n.myStudentsEmpty,
             placeholder: _skeletonStudent,

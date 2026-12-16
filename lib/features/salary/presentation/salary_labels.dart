@@ -2,6 +2,7 @@ import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status_label.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -24,6 +25,21 @@ extension PayrollCloseLevelTone on PayrollCloseLevel {
     PayrollCloseLevel.ready => StatusTone.success,
     PayrollCloseLevel.attention => StatusTone.warning,
     PayrollCloseLevel.blocked => StatusTone.error,
+  };
+
+  String label(AppLocalizations l10n) => switch (this) {
+    PayrollCloseLevel.ready => l10n.salaryLevelReady,
+    PayrollCloseLevel.attention => l10n.salaryLevelAttention,
+    PayrollCloseLevel.blocked => l10n.salaryLevelBlocked,
+  };
+}
+
+extension SalaryRowStatusLabel on SalaryRowStatus {
+  String label(AppLocalizations l10n) => switch (this) {
+    SalaryRowStatus.notCalculated => l10n.salaryStatusNotCalculated,
+    SalaryRowStatus.calculated => l10n.salaryStatusCalculated,
+    SalaryRowStatus.approved => l10n.salaryStatusApproved,
+    SalaryRowStatus.paid => l10n.salaryStatusPaid,
   };
 }
 

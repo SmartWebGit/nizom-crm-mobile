@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/candidate_status.dart';
+import 'package:nizom_crm_mobile/core/enums/knowledge_level.dart';
+import 'package:nizom_crm_mobile/core/enums/preferred_time.dart';
 import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
@@ -34,13 +37,28 @@ final candidatesSearchProvider =
       CandidatesSearch.new,
     );
 
-/// The applications page by page, newest first; reloads from page 1 when the status, the search
-/// or a SuperAdmin's branch changes.
+/// The other chips above the applications, as the web's filters; `null` = all.
+final candidatesCourseProvider =
+    NotifierProvider.autoDispose<FilterValue<int>, int?>(FilterValue.new);
+final candidatesTimeProvider =
+    NotifierProvider.autoDispose<FilterValue<PreferredTime>, PreferredTime?>(
+      FilterValue.new,
+    );
+final candidatesLevelProvider =
+    NotifierProvider.autoDispose<FilterValue<KnowledgeLevel>, KnowledgeLevel?>(
+      FilterValue.new,
+    );
+
+/// The applications page by page, newest first; reloads from page 1 when a chip, the search or a
+/// SuperAdmin's branch changes.
 class CandidatesNotifier extends PagedNotifier<Candidate> {
   @override
   Future<PagedState<Candidate>> build() {
     ref
       ..watch(candidatesStatusFilterProvider)
+      ..watch(candidatesCourseProvider)
+      ..watch(candidatesTimeProvider)
+      ..watch(candidatesLevelProvider)
       ..watch(candidatesSearchProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
@@ -58,6 +76,9 @@ class CandidatesNotifier extends PagedNotifier<Candidate> {
         status: ref.read(candidatesStatusFilterProvider),
         search: ref.read(candidatesSearchProvider),
         centerId: ref.read(centerIdFilterProvider),
+        courseId: ref.read(candidatesCourseProvider),
+        preferredTime: ref.read(candidatesTimeProvider),
+        knowledgeLevel: ref.read(candidatesLevelProvider),
       );
 }
 

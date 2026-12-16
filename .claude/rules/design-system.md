@@ -58,11 +58,13 @@ paths:
 | нижнее меню | `AppNavBar` (через `AppShell`, `lib/app/app_shell.dart`) |
 | состояния | `SkeletonTileList`, `SkeletonBox`, `AppSkeletonizer`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
 | список с пагинацией | `PagedListView` + `PagedNotifier`; `placeholder:` (выдуманный элемент) — первая загрузка рисует настоящую строку скелетоном |
+| экран-список (шапка с числом и «+», фильтры, список) | `AppListScreen(title:, subtitle:, onAdd:, filters:, list:)`, у списка `padding: AppListScreen.listPadding` |
+| фильтры над списком | `AppFilterBar(searchHint:, onSearch:, fields:, chips: [FilterOptionChip…], onReset:)`: каждое поле фильтра веба — чип; значение чипа — `FilterValue<T>` (`lib/shared/pagination/filter_value.dart`) или класс фильтра фичи |
 | форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
 | новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`lib/app/section_refresh.dart`) |
 
-Нужного нет: сначала проверь `DESIGN.md` («Компоненты»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным коммитом, добавь его на экран «UI-кит» и тест. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
+Как ведёт себя компонент (вид, вибро, звук, когда брать) и из какого шаблона собирать экран: `DESIGN.md`, «Решения по компонентам» и «Шаблоны экранов». Нужного нет: сначала проверь `DESIGN.md` («Компоненты»), потом делай отдельный виджет в `lib/shared/widgets/` отдельным коммитом, добавь его на экран «UI-кит» и тест. Виджет только для одного экрана живёт в `features/<модуль>/presentation/widgets/`.
 
 ## Прокрутка и состояния
 
