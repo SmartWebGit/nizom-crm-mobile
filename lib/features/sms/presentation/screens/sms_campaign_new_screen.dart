@@ -46,7 +46,10 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
   Map<int, String> _names = const {};
   late final _text = TextEditingController(text: _draft.text);
   late final _phones = TextEditingController(text: _draft.phoneNumbers);
-  final _idempotencyKey = createIdempotencyKey();
+
+  /// One key per campaign the user means: a retry of the same draft reuses it, any change to the
+  /// draft makes a new one (the server would answer a reused key with the first campaign).
+  String _idempotencyKey = createIdempotencyKey();
 
   SmsCampaignPreview? _preview;
   bool _previewFailed = false;
@@ -81,6 +84,7 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
 
   void _change(SmsCampaignDraft draft, [Map<int, String>? names]) {
     setState(() {
+      _idempotencyKey = createIdempotencyKey();
       _draft = draft;
       if (names != null) _names = names;
       _previewFresh = false;

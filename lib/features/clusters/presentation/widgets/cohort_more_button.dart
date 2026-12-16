@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
@@ -33,26 +36,29 @@ class CohortMoreButton extends ConsumerWidget {
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
+    final role = ref.read(currentRoleProvider);
     final action = await showAppMenu<_CohortAction>(
       context,
       items: [
-        AppMenuItem(
-          value: _CohortAction.edit,
-          label: l10n.clustersCohortEdit,
-          icon: LucideIcons.pencil,
-        ),
-        if (!cohort.started)
+        if (can(role, AppAction.clusterGroupsEdit))
+          AppMenuItem(
+            value: _CohortAction.edit,
+            label: l10n.clustersCohortEdit,
+            icon: LucideIcons.pencil,
+          ),
+        if (!cohort.started && can(role, AppAction.clusterGroupsActivate))
           AppMenuItem(
             value: _CohortAction.activate,
             label: l10n.clustersCohortActivate,
             icon: LucideIcons.play,
           ),
-        AppMenuItem(
-          value: _CohortAction.delete,
-          label: l10n.clustersCohortDelete,
-          icon: LucideIcons.trash2,
-          danger: true,
-        ),
+        if (can(role, AppAction.clusterGroupsDelete))
+          AppMenuItem(
+            value: _CohortAction.delete,
+            label: l10n.clustersCohortDelete,
+            icon: LucideIcons.trash2,
+            danger: true,
+          ),
       ],
     );
     if (action == null || !context.mounted) return;

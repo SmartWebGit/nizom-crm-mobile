@@ -6707,14 +6707,6 @@
   "@clustersSubgroupActivate": {
     "description": "Clusters for staff: cluster groups"
   },
-  "clustersSubgroupActivated": "Подгруппа активирована",
-  "@clustersSubgroupActivated": {
-    "description": "Clusters for staff: cluster groups"
-  },
-  "clustersSubgroupActivateError": "Не удалось активировать подгруппу",
-  "@clustersSubgroupActivateError": {
-    "description": "Clusters for staff: cluster groups"
-  },
   "clustersSubgroupDelete": "Удалить подгруппу",
   "@clustersSubgroupDelete": {
     "description": "Clusters for staff: cluster groups"

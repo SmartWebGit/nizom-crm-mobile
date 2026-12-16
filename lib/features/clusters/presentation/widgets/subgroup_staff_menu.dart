@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster_subgroup.dart'
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_dates_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_edit_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_activate_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
@@ -87,28 +88,21 @@ abstract final class SubgroupStaffMenu {
     }
   }
 
+  /// The group activation sheet: it asks how the first period is paid when payments count from an
+  /// earlier day and says when the month's payment waits for the night job.
   static Future<void> _activate(
     BuildContext context,
     WidgetRef ref,
     int cohortId,
     ClusterSubgroup subgroup,
-  ) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref
-          .read(cohortActionsProvider)
-          .activateSubgroup(cohortId, subgroup.groupId);
-      messenger.showSuccess(l10n.clustersSubgroupActivated);
-    } on Object catch (error) {
-      messenger.showError(
-        formReasonMessage(
-          l10n,
-          error,
-          fallback: l10n.clustersSubgroupActivateError,
-        ),
-      );
-    }
+  ) {
+    final actions = ref.read(cohortActionsProvider);
+    return GroupActivateSheet.showSubgroup(
+      context,
+      groupId: subgroup.groupId,
+      title: subgroup.subject,
+      onActivated: () => actions.subgroupActivated(cohortId),
+    );
   }
 
   static Future<void> _delete(

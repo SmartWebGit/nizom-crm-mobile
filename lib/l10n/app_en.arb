@@ -1666,8 +1666,6 @@
   "clustersSubgroupOpen": "Open the group and journal",
   "clustersSubgroupEdit": "Name, mentors, classroom",
   "clustersSubgroupActivate": "Activate subgroup",
-  "clustersSubgroupActivated": "Subgroup activated",
-  "clustersSubgroupActivateError": "Could not activate the subgroup",
   "clustersSubgroupDelete": "Delete subgroup",
   "clustersSubgroupDeleteConfirm": "Delete the subgroup?",
   "clustersSubgroupDeleteMessage": "“{name}” will be deleted. Its journal and lesson history stay.",

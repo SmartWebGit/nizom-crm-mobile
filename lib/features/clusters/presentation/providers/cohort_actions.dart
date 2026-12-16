@@ -8,7 +8,6 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
-import 'package:nizom_crm_mobile/features/groups/data/group_activation_repository.dart';
 
 final cohortActionsProvider = Provider<CohortActions>(CohortActions.new);
 
@@ -107,11 +106,8 @@ class CohortActions {
     _ref.invalidate(subgroupScheduleProvider((cohortId, subgroupId)));
   }
 
-  /// A subgroup added after the group was activated starts on its own.
-  Future<void> activateSubgroup(int cohortId, int subgroupId) async {
-    await _ref.read(groupActivationRepositoryProvider).activate(subgroupId);
-    _reload(cohortId);
-  }
+  /// Reloads a cohort after one of its subgroups was started from the group activation sheet.
+  void subgroupActivated(int cohortId) => _reload(cohortId);
 
   Future<CohortStudentsAdded> addStudents(
     int cohortId,

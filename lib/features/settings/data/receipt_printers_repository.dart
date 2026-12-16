@@ -103,7 +103,11 @@ class ReceiptPrintersRepository {
         queryParameters: {'centerId': ?centerId},
         options: Options(responseType: ResponseType.bytes),
       );
-      return Uint8List.fromList(response.data ?? const []);
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      return Uint8List.fromList(bytes);
     });
   }
 }

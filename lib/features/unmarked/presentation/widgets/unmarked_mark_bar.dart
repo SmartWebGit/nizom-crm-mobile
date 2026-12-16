@@ -29,7 +29,7 @@ class _UnmarkedMarkBarState extends ConsumerState<UnmarkedMarkBar> {
     setState(() => _busy = true);
     try {
       await ref.read(unmarkedActionsProvider).markHeld(lessonIds);
-      ref.read(unmarkedSelectionProvider.notifier).stop();
+      if (mounted) ref.read(unmarkedSelectionProvider.notifier).stop();
       messenger.showSuccess(l10n.unmarkedMarked(lessonIds.length));
     } on Object catch (error) {
       messenger.showError(

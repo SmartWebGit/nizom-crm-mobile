@@ -1645,8 +1645,6 @@
   "clustersSubgroupOpen": "Кушодани гурӯҳ ва журнал",
   "clustersSubgroupEdit": "Ном, Менторҳо, синфхона",
   "clustersSubgroupActivate": "Фаъол кардани зергурӯҳ",
-  "clustersSubgroupActivated": "Зергурӯҳ фаъол шуд",
-  "clustersSubgroupActivateError": "Зергурӯҳро фаъол карда натавонистем",
   "clustersSubgroupDelete": "Нест кардани зергурӯҳ",
   "clustersSubgroupDeleteConfirm": "Зергурӯҳ нест карда шавад?",
   "clustersSubgroupDeleteMessage": "«{name}» нест карда мешавад. Журнал ва таърихи дарсҳо боқӣ мемонанд.",
