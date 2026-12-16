@@ -30,4 +30,6 @@ _UnmarkedLesson _$UnmarkedLessonFromJson(Map<String, dynamic> json) =>
       groupName: json['groupName'] as String? ?? '',
       lessonDate: parseDate(json['lessonDate']),
       isUnplanned: json['isUnplanned'] as bool? ?? false,
+      mentorName: nonEmptyString(json['mentorName']),
+      studentsCount: (json['studentsCount'] as num?)?.toInt() ?? 0,
     );

@@ -33,6 +33,24 @@ abstract final class AppRoutes {
   /// One cluster group with its subjects.
   static String clusterGroup(int id) => '$clusterGroups/$id';
 
+  /// The clusters themselves, the programs (from "More"), and one cluster's card.
+  static const clusters = '/clusters';
+  static String cluster(int id) => '$clusters/$id';
+
+  /// The branch's cluster groups for the staff (from "More"). Mobile only: `/cluster-groups` is the
+  /// mentor's tab, so the staff's links to it are sent here (`staffClusterPath`).
+  static const cohorts = '/cohorts';
+  static const cohortCreate = '$cohorts/create';
+  static String cohort(int id) => '$cohorts/$id';
+
+  /// The form of a new cluster group, with [clusterId] picked when it comes from a cluster's card.
+  static String cohortCreateFor(int? clusterId) => clusterId == null
+      ? cohortCreate
+      : Uri(
+          path: cohortCreate,
+          queryParameters: {'clusterId': '$clusterId'},
+        ).toString();
+
   static const students = '/students';
 
   /// One student's card for the branch's staff (from "Students" and the staff home).
@@ -58,6 +76,14 @@ abstract final class AppRoutes {
   static const employees = '/employees';
   static String employeeCard(int id) => '$employees/$id';
 
+  /// Study and catalogs of the branch (from "More" → "Study"), the paths of the web.
+  static const courses = '/courses';
+  static String courseCard(int id) => '$courses/$id';
+  static const classrooms = '/auditoriums';
+  static String classroomCard(int id) => '$classrooms/$id';
+  static const subjects = '/settings/subjects';
+  static const unmarkedLessons = '/unmarked-lessons';
+
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 
@@ -76,6 +102,39 @@ abstract final class AppRoutes {
 
   /// Forgiven debts of the students.
   static const debtWriteOffs = '/debt-write-offs';
+
+  /// The branch's reports (`/reports/*` of the web): the list, the analytics, "Needs attention"
+  /// and one report by its key with filters and Excel.
+  static const reports = '/reports';
+  static const reportsAnalytics = '$reports/analytics';
+  static const reportsAttention = '$reports/attention';
+  static String report(String key) => '$reports/${Uri.encodeComponent(key)}';
+
+  /// The tabs of the web's dashboard the staff home does not already show (`/dashboard/*`): money
+  /// by day and by course, growth by month, attendance, topics and homework, and the day's rooms.
+  static const dashboardFinance = '/dashboard/finance';
+  static const dashboardTrends = '/dashboard/trends';
+  static const dashboardJournal = '/dashboard/journal';
+  static const dashboardLessons = '/dashboard/lesson-plans';
+  static const dashboardSchedule = '/dashboard/schedule';
+
+  /// The branch's automatic SMS: switches and texts (`/settings/*` paths of the web).
+  static const smsTemplates = '/settings/sms-templates';
+
+  /// Every SMS of the branch and the campaigns; a new campaign.
+  static const sms = '/settings/sms-logs';
+  static const smsNew = '$sms/new';
+
+  /// Which notifications the branch's people get.
+  static const notificationSettings = '/settings/notifications';
+
+  /// Who changed what, the exports of lists and the logins: read only.
+  static const audit = '/settings/audit';
+  static const exportLogs = '/settings/export-logs';
+  static const loginLog = '/settings/login-log';
+
+  /// The receipt printers of the branch and the look of the receipt.
+  static const printers = '/settings/printers';
 
   /// The staff's "More": every screen of the branch without a tab of its own.
   static const more = '/more';

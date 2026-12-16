@@ -332,7 +332,9 @@ as DayLessonStatus?,
 /// @nodoc
 mixin _$UnmarkedLesson {
 
-@JsonKey(defaultValue: 0) int get lessonId;@JsonKey(defaultValue: 0) int get groupId;@JsonKey(defaultValue: '') String get groupName;@JsonKey(fromJson: parseDate) DateTime? get lessonDate; bool get isUnplanned;
+@JsonKey(defaultValue: 0) int get lessonId;@JsonKey(defaultValue: 0) int get groupId;@JsonKey(defaultValue: '') String get groupName;@JsonKey(fromJson: parseDate) DateTime? get lessonDate; bool get isUnplanned;/// The teacher of the lesson (a substitute, else the group's teacher): who is not paid yet.
+@JsonKey(fromJson: nonEmptyString) String? get mentorName;/// Students in the lesson's journal; `0` still counts as a lesson to pay.
+ int get studentsCount;
 /// Create a copy of UnmarkedLesson
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -344,20 +346,20 @@ $UnmarkedLessonCopyWith<UnmarkedLesson> get copyWith => _$UnmarkedLessonCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as UnmarkedLesson;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UnmarkedLesson&&(identical(other.lessonId, _this.lessonId) || other.lessonId == _this.lessonId)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.lessonDate, _this.lessonDate) || other.lessonDate == _this.lessonDate)&&(identical(other.isUnplanned, _this.isUnplanned) || other.isUnplanned == _this.isUnplanned));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UnmarkedLesson&&(identical(other.lessonId, _this.lessonId) || other.lessonId == _this.lessonId)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.lessonDate, _this.lessonDate) || other.lessonDate == _this.lessonDate)&&(identical(other.isUnplanned, _this.isUnplanned) || other.isUnplanned == _this.isUnplanned)&&(identical(other.mentorName, _this.mentorName) || other.mentorName == _this.mentorName)&&(identical(other.studentsCount, _this.studentsCount) || other.studentsCount == _this.studentsCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UnmarkedLesson;
-  return Object.hash(runtimeType,_this.lessonId,_this.groupId,_this.groupName,_this.lessonDate,_this.isUnplanned);
+  return Object.hash(runtimeType,_this.lessonId,_this.groupId,_this.groupName,_this.lessonDate,_this.isUnplanned,_this.mentorName,_this.studentsCount);
 }
 
 @override
 String toString() {
   final _this = this as UnmarkedLesson;
-  return 'UnmarkedLesson(lessonId: ${_this.lessonId}, groupId: ${_this.groupId}, groupName: ${_this.groupName}, lessonDate: ${_this.lessonDate}, isUnplanned: ${_this.isUnplanned})';
+  return 'UnmarkedLesson(lessonId: ${_this.lessonId}, groupId: ${_this.groupId}, groupName: ${_this.groupName}, lessonDate: ${_this.lessonDate}, isUnplanned: ${_this.isUnplanned}, mentorName: ${_this.mentorName}, studentsCount: ${_this.studentsCount})';
 }
 
 
@@ -368,7 +370,7 @@ abstract mixin class $UnmarkedLessonCopyWith<$Res>  {
   factory $UnmarkedLessonCopyWith(UnmarkedLesson value, $Res Function(UnmarkedLesson) _then) = _$UnmarkedLessonCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int lessonId,@JsonKey(defaultValue: 0) int groupId,@JsonKey(defaultValue: '') String groupName,@JsonKey(fromJson: parseDate) DateTime? lessonDate, bool isUnplanned
+@JsonKey(defaultValue: 0) int lessonId,@JsonKey(defaultValue: 0) int groupId,@JsonKey(defaultValue: '') String groupName,@JsonKey(fromJson: parseDate) DateTime? lessonDate, bool isUnplanned,@JsonKey(fromJson: nonEmptyString) String? mentorName, int studentsCount
 });
 
 
@@ -385,14 +387,16 @@ class _$UnmarkedLessonCopyWithImpl<$Res>
 
 /// Create a copy of UnmarkedLesson
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lessonId = null,Object? groupId = null,Object? groupName = null,Object? lessonDate = freezed,Object? isUnplanned = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lessonId = null,Object? groupId = null,Object? groupName = null,Object? lessonDate = freezed,Object? isUnplanned = null,Object? mentorName = freezed,Object? studentsCount = null,}) {
   return _then(UnmarkedLesson(
 lessonId: null == lessonId ? _self.lessonId : lessonId // ignore: cast_nullable_to_non_nullable
 as int,groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as int,groupName: null == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String,lessonDate: freezed == lessonDate ? _self.lessonDate : lessonDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,isUnplanned: null == isUnplanned ? _self.isUnplanned : isUnplanned // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,mentorName: freezed == mentorName ? _self.mentorName : mentorName // ignore: cast_nullable_to_non_nullable
+as String?,studentsCount: null == studentsCount ? _self.studentsCount : studentsCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -477,10 +481,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int lessonId, @JsonKey(defaultValue: 0)  int groupId, @JsonKey(defaultValue: '')  String groupName, @JsonKey(fromJson: parseDate)  DateTime? lessonDate,  bool isUnplanned)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int lessonId, @JsonKey(defaultValue: 0)  int groupId, @JsonKey(defaultValue: '')  String groupName, @JsonKey(fromJson: parseDate)  DateTime? lessonDate,  bool isUnplanned, @JsonKey(fromJson: nonEmptyString)  String? mentorName,  int studentsCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UnmarkedLesson() when $default != null:
-return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_that.isUnplanned);case _:
+return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_that.isUnplanned,_that.mentorName,_that.studentsCount);case _:
   return orElse();
 
 }
@@ -498,10 +502,10 @@ return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int lessonId, @JsonKey(defaultValue: 0)  int groupId, @JsonKey(defaultValue: '')  String groupName, @JsonKey(fromJson: parseDate)  DateTime? lessonDate,  bool isUnplanned)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int lessonId, @JsonKey(defaultValue: 0)  int groupId, @JsonKey(defaultValue: '')  String groupName, @JsonKey(fromJson: parseDate)  DateTime? lessonDate,  bool isUnplanned, @JsonKey(fromJson: nonEmptyString)  String? mentorName,  int studentsCount)  $default,) {final _that = this;
 switch (_that) {
 case _UnmarkedLesson():
-return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_that.isUnplanned);case _:
+return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_that.isUnplanned,_that.mentorName,_that.studentsCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -518,10 +522,10 @@ return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int lessonId, @JsonKey(defaultValue: 0)  int groupId, @JsonKey(defaultValue: '')  String groupName, @JsonKey(fromJson: parseDate)  DateTime? lessonDate,  bool isUnplanned)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int lessonId, @JsonKey(defaultValue: 0)  int groupId, @JsonKey(defaultValue: '')  String groupName, @JsonKey(fromJson: parseDate)  DateTime? lessonDate,  bool isUnplanned, @JsonKey(fromJson: nonEmptyString)  String? mentorName,  int studentsCount)?  $default,) {final _that = this;
 switch (_that) {
 case _UnmarkedLesson() when $default != null:
-return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_that.isUnplanned);case _:
+return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_that.isUnplanned,_that.mentorName,_that.studentsCount);case _:
   return null;
 
 }
@@ -533,7 +537,7 @@ return $default(_that.lessonId,_that.groupId,_that.groupName,_that.lessonDate,_t
 @JsonSerializable(createToJson: false)
 
 class _UnmarkedLesson implements UnmarkedLesson {
-  const _UnmarkedLesson({@JsonKey(defaultValue: 0) required this.lessonId, @JsonKey(defaultValue: 0) required this.groupId, @JsonKey(defaultValue: '') required this.groupName, @JsonKey(fromJson: parseDate) this.lessonDate, this.isUnplanned = false});
+  const _UnmarkedLesson({@JsonKey(defaultValue: 0) required this.lessonId, @JsonKey(defaultValue: 0) required this.groupId, @JsonKey(defaultValue: '') required this.groupName, @JsonKey(fromJson: parseDate) this.lessonDate, this.isUnplanned = false, @JsonKey(fromJson: nonEmptyString) this.mentorName, this.studentsCount = 0});
   factory _UnmarkedLesson.fromJson(Map<String, dynamic> json) => _$UnmarkedLessonFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int lessonId;
@@ -541,6 +545,10 @@ class _UnmarkedLesson implements UnmarkedLesson {
 @override@JsonKey(defaultValue: '') final  String groupName;
 @override@JsonKey(fromJson: parseDate) final  DateTime? lessonDate;
 @override@JsonKey() final  bool isUnplanned;
+/// The teacher of the lesson (a substitute, else the group's teacher): who is not paid yet.
+@override@JsonKey(fromJson: nonEmptyString) final  String? mentorName;
+/// Students in the lesson's journal; `0` still counts as a lesson to pay.
+@override@JsonKey() final  int studentsCount;
 
 /// Create a copy of UnmarkedLesson
 /// with the given fields replaced by the non-null parameter values.
@@ -552,18 +560,18 @@ _$UnmarkedLessonCopyWith<_UnmarkedLesson> get copyWith => __$UnmarkedLessonCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnmarkedLesson&&(identical(other.lessonId, lessonId) || other.lessonId == lessonId)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.lessonDate, lessonDate) || other.lessonDate == lessonDate)&&(identical(other.isUnplanned, isUnplanned) || other.isUnplanned == isUnplanned));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UnmarkedLesson&&(identical(other.lessonId, lessonId) || other.lessonId == lessonId)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.lessonDate, lessonDate) || other.lessonDate == lessonDate)&&(identical(other.isUnplanned, isUnplanned) || other.isUnplanned == isUnplanned)&&(identical(other.mentorName, mentorName) || other.mentorName == mentorName)&&(identical(other.studentsCount, studentsCount) || other.studentsCount == studentsCount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,lessonId,groupId,groupName,lessonDate,isUnplanned);
+    return Object.hash(runtimeType,lessonId,groupId,groupName,lessonDate,isUnplanned,mentorName,studentsCount);
 }
 
 @override
 String toString() {
-    return 'UnmarkedLesson(lessonId: $lessonId, groupId: $groupId, groupName: $groupName, lessonDate: $lessonDate, isUnplanned: $isUnplanned)';
+    return 'UnmarkedLesson(lessonId: $lessonId, groupId: $groupId, groupName: $groupName, lessonDate: $lessonDate, isUnplanned: $isUnplanned, mentorName: $mentorName, studentsCount: $studentsCount)';
 }
 
 
@@ -574,7 +582,7 @@ abstract mixin class _$UnmarkedLessonCopyWith<$Res> implements $UnmarkedLessonCo
   factory _$UnmarkedLessonCopyWith(_UnmarkedLesson value, $Res Function(_UnmarkedLesson) _then) = __$UnmarkedLessonCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int lessonId,@JsonKey(defaultValue: 0) int groupId,@JsonKey(defaultValue: '') String groupName,@JsonKey(fromJson: parseDate) DateTime? lessonDate, bool isUnplanned
+@JsonKey(defaultValue: 0) int lessonId,@JsonKey(defaultValue: 0) int groupId,@JsonKey(defaultValue: '') String groupName,@JsonKey(fromJson: parseDate) DateTime? lessonDate, bool isUnplanned,@JsonKey(fromJson: nonEmptyString) String? mentorName, int studentsCount
 });
 
 
@@ -591,14 +599,16 @@ class __$UnmarkedLessonCopyWithImpl<$Res>
 
 /// Create a copy of UnmarkedLesson
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lessonId = null,Object? groupId = null,Object? groupName = null,Object? lessonDate = freezed,Object? isUnplanned = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lessonId = null,Object? groupId = null,Object? groupName = null,Object? lessonDate = freezed,Object? isUnplanned = null,Object? mentorName = freezed,Object? studentsCount = null,}) {
   return _then(_UnmarkedLesson(
 lessonId: null == lessonId ? _self.lessonId : lessonId // ignore: cast_nullable_to_non_nullable
 as int,groupId: null == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
 as int,groupName: null == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String,lessonDate: freezed == lessonDate ? _self.lessonDate : lessonDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,isUnplanned: null == isUnplanned ? _self.isUnplanned : isUnplanned // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,mentorName: freezed == mentorName ? _self.mentorName : mentorName // ignore: cast_nullable_to_non_nullable
+as String?,studentsCount: null == studentsCount ? _self.studentsCount : studentsCount // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

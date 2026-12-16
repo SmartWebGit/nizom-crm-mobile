@@ -12,7 +12,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 /// today a soft blue one. Days outside [first]..[last] are shown faded and cannot be tapped.
 ///
 /// One tap on an enabled day calls [onPicked] with that day (no time, no zone). The widget holds
-/// only which month is on screen; the caller keeps the picked day.
+/// only which month is on screen; the caller keeps the picked day (or days, with [isSelected]).
 class AppMonthCalendar extends StatefulWidget {
   const AppMonthCalendar({
     super.key,
@@ -21,6 +21,7 @@ class AppMonthCalendar extends StatefulWidget {
     required this.last,
     required this.onPicked,
     this.selected,
+    this.isSelected,
   });
 
   /// Month shown first (its day is not picked by itself).
@@ -32,6 +33,10 @@ class AppMonthCalendar extends StatefulWidget {
 
   /// The day that is filled in now, if any.
   final DateTime? selected;
+
+  /// For picking several days: whether [day] is filled in. When given, it is asked instead of
+  /// [selected], and the caller adds or drops the day in [onPicked].
+  final bool Function(DateTime day)? isSelected;
   final ValueChanged<DateTime> onPicked;
 
   @override
@@ -60,6 +65,13 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
     );
     final last = DateTime(widget.last.year, widget.last.month, widget.last.day);
     return !d.isBefore(first) && !d.isAfter(last);
+  }
+
+  bool _isSelected(DateTime day) {
+    final many = widget.isSelected;
+    if (many != null) return many(day);
+    final one = widget.selected;
+    return one != null && _sameDay(one, day);
   }
 
   void _shift(int months) {
@@ -127,9 +139,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
                         : AppCalendarDayCell(
                             day: day,
                             enabled: _isEnabled(day),
-                            selected:
-                                widget.selected != null &&
-                                _sameDay(widget.selected!, day),
+                            selected: _isSelected(day),
                             today: _sameDay(dushanbeNow(), day),
                             label: material.formatFullDate(day),
                             onTap: () => widget.onPicked(day),

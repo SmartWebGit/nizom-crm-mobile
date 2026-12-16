@@ -11,7 +11,8 @@ final clusterGroupsRepositoryProvider = Provider<ClusterGroupsRepository>(
   (ref) => ClusterGroupsRepository(ref.watch(dioProvider)),
 );
 
-/// Cluster groups (`clusterGroupApi` on the web), reading only: a mentor changes nothing here.
+/// Cluster groups (`clusterGroupApi` on the web), reading only: what the staff change is in
+/// `CohortsRepository`.
 class ClusterGroupsRepository {
   ClusterGroupsRepository(this._dio);
 
@@ -24,6 +25,7 @@ class ClusterGroupsRepository {
     required int pageSize,
     String? name,
     GroupStatus? status,
+    int? clusterId,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -35,6 +37,7 @@ class ClusterGroupsRepository {
           'expand': true,
           if (name != null && name.isNotEmpty) 'Name': name,
           if (status != null) 'Status': status.value,
+          'ClusterId': ?clusterId,
           'CenterId': ?centerId,
         },
       );

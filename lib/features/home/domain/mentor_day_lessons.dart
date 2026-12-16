@@ -63,6 +63,12 @@ abstract class UnmarkedLesson with _$UnmarkedLesson {
     @JsonKey(defaultValue: '') required String groupName,
     @JsonKey(fromJson: parseDate) DateTime? lessonDate,
     @Default(false) bool isUnplanned,
+
+    /// The teacher of the lesson (a substitute, else the group's teacher): who is not paid yet.
+    @JsonKey(fromJson: nonEmptyString) String? mentorName,
+
+    /// Students in the lesson's journal; `0` still counts as a lesson to pay.
+    @Default(0) int studentsCount,
   }) = _UnmarkedLesson;
 
   factory UnmarkedLesson.fromJson(Map<String, dynamic> json) =>

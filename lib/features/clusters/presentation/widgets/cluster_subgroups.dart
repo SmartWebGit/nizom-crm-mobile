@@ -12,9 +12,22 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 /// "Groups of the cluster": the rows, own ones first, and a small note about the locks when there
 /// are any. An own group opens the ordinary group screen.
 class ClusterSubgroups extends StatelessWidget {
-  const ClusterSubgroups({super.key, required this.subgroups, this.myGroupIds});
+  const ClusterSubgroups({
+    super.key,
+    required this.subgroups,
+    this.myGroupIds,
+    this.onStaffTap,
+    this.footer,
+  });
 
   final List<ClusterSubgroup> subgroups;
+
+  /// The staff's menu of a subgroup, hung from the row ([anchor]); `null` for the mentor.
+  final void Function(BuildContext anchor, ClusterSubgroup subgroup)?
+  onStaffTap;
+
+  /// Under the rows: the staff's "Add subgroup".
+  final Widget? footer;
 
   /// The groups the mentor teaches; `null`: not known (yet).
   final Set<int>? myGroupIds;
@@ -49,12 +62,22 @@ class ClusterSubgroups extends StatelessWidget {
         if (ordered.isEmpty) EmptyState(message: l10n.clusterNoSubgroups),
         for (final (index, subgroup) in ordered.indexed) ...[
           if (index > 0) const SizedBox(height: AppSpacing.s1h),
-          ClusterSubgroupTile(
-            subgroup: subgroup,
-            owner: _owner(subgroup),
-            onOpen: () =>
-                context.push('${AppRoutes.groups}/${subgroup.groupId}'),
+          Builder(
+            builder: (anchor) => ClusterSubgroupTile(
+              subgroup: subgroup,
+              owner: _owner(subgroup),
+              onOpen: () =>
+                  context.push('${AppRoutes.groups}/${subgroup.groupId}'),
+              onStaffTap: switch (onStaffTap) {
+                final tap? => () => tap(anchor, subgroup),
+                null => null,
+              },
+            ),
           ),
+        ],
+        if (footer case final footer?) ...[
+          const SizedBox(height: AppSpacing.s3),
+          footer,
         ],
         if (others.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.s3),

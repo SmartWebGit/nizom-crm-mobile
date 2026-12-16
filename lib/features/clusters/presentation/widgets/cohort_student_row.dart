@@ -1,0 +1,135 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_transfer_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
+
+enum _StudentAction { open, transfer, leave, restore }
+
+/// One student of a cluster group for the staff: the phone (or, for one who left, the day and the
+/// reason). A tap opens the menu: the card, a move to another group, "left the group"; one who
+/// left comes back from here.
+class CohortStudentRow extends ConsumerWidget {
+  const CohortStudentRow({
+    super.key,
+    required this.cohortId,
+    required this.student,
+  });
+
+  final int cohortId;
+  final CohortStudent student;
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final readOnly = ref.read(isReadOnlyProvider);
+    final action = await showAppMenu<_StudentAction>(
+      context,
+      items: [
+        AppMenuItem(
+          value: _StudentAction.open,
+          label: l10n.clustersStudentOpen,
+          icon: LucideIcons.idCard,
+        ),
+        if (!readOnly && !student.isLeft) ...[
+          AppMenuItem(
+            value: _StudentAction.transfer,
+            label: l10n.clustersStudentTransfer,
+            icon: LucideIcons.arrowRightLeft,
+          ),
+          AppMenuItem(
+            value: _StudentAction.leave,
+            label: l10n.groupStudentLeave,
+            icon: LucideIcons.logOut,
+            danger: true,
+          ),
+        ],
+        if (!readOnly && student.isLeft)
+          AppMenuItem(
+            value: _StudentAction.restore,
+            label: l10n.clustersStudentRestore,
+            icon: LucideIcons.undo2,
+          ),
+      ],
+    );
+    if (action == null || !context.mounted) return;
+    final actions = ref.read(cohortActionsProvider);
+    switch (action) {
+      case _StudentAction.open:
+        await context.push(AppRoutes.studentCard(student.studentId));
+      case _StudentAction.transfer:
+        await CohortTransferSheet.show(
+          context,
+          cohortId: cohortId,
+          student: student,
+        );
+      case _StudentAction.leave:
+        await GroupLeaveSheet.show(
+          context,
+          groupId: cohortId,
+          studentId: student.studentId,
+          studentName: student.studentName,
+          send: (reason) => actions.leave(cohortId, student.studentId, reason),
+        );
+      case _StudentAction.restore:
+        await _restore(context, ref);
+    }
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(cohortActionsProvider).addStudents(cohortId, [
+        student.studentId,
+      ]);
+      messenger.showSuccess(l10n.clustersStudentRestored);
+    } on Object catch (error) {
+      messenger.showError(
+        formReasonMessage(
+          l10n,
+          error,
+          fallback: l10n.clustersStudentRestoreError,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final left = student.leaveDate;
+    final subtitle = student.isLeft
+        ? [
+            if (left != null) formatDayMonthShort(l10n, left),
+            ?student.leftReason,
+          ].join(' · ')
+        : student.phoneNumber;
+
+    return Builder(
+      // The menu hangs from the row itself, so it needs the row's own context.
+      builder: (rowContext) => AppTile(
+        title: student.studentName,
+        subtitle: subtitle == null || subtitle.isEmpty ? null : subtitle,
+        leading: UserAvatar(
+          name: student.studentName,
+          imageUrl: student.imageUrl,
+          id: student.studentId,
+        ),
+        trailing: const Icon(LucideIcons.ellipsisVertical),
+        onTap: () => _open(rowContext, ref),
+      ),
+    );
+  }
+}

@@ -45,6 +45,7 @@ class _Clusters extends ClusterGroupsRepository {
     String? name,
     GroupStatus? status,
     int? centerId,
+    int? clusterId,
   }) async {
     asked.add(status);
     final found = cluster ?? (throw _failure);

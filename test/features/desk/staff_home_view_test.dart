@@ -203,7 +203,7 @@ void main() {
 
       expect(find.text('Не отмечены проведёнными'), findsOneWidget);
       expect(find.textContaining('Physics 7'), findsOneWidget);
-      expect(find.text('Ещё 3 — в журналах групп'), findsOneWidget);
+      expect(find.text('Все не отмеченные · 4'), findsOneWidget);
 
       expect(find.text('Должники месяца'), findsOneWidget);
       expect(find.text('Скоро платить'), findsNothing);
