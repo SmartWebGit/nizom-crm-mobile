@@ -47,6 +47,14 @@ class AuditScreen extends ConsumerWidget {
       period: filter.period,
       onPeriod: notifier.setPeriod,
       filters: [
+        if (ref.watch(auditActionUserProvider) case final user?)
+          FilterOptionChip<int>(
+            title: l10n.auditFilterUser,
+            value: user.value,
+            options: [FilterOption(value: user.value, label: user.label)],
+            onChanged: (_) =>
+                ref.read(auditActionUserProvider.notifier).clear(),
+          ),
         FilterOptionChip<AuditActionKind>(
           title: l10n.auditFilterAction,
           value: filter.value,

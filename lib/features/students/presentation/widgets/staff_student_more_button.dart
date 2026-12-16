@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/debt_write_off_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
@@ -24,7 +26,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _StudentAction { addToGroup, writeOff, edit, photo, delete }
+enum _StudentAction { addToGroup, writeOff, edit, photo, delete, history }
 
 /// "⋯" on the staff's student card: add to a group, forgive a debt (when the server allows one),
 /// change the details, change the photo, delete the student.
@@ -53,12 +55,15 @@ class StaffStudentMoreButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_deleting.contains(student.id)) return;
     final l10n = context.l10n;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final readOnly = ref.read(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (readOnly && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final role = ref.read(currentRoleProvider);
     final debts =
         canWriteOffDebts(role, pickedCenterId: ref.read(centerIdFilterProvider))
         ? writableOffDebts(
@@ -68,19 +73,19 @@ class StaffStudentMoreButton extends ConsumerWidget {
     final action = await showAppMenu<_StudentAction>(
       context,
       items: [
-        if (canManageGroups(role))
+        if (!readOnly && canManageGroups(role))
           AppMenuItem(
             value: _StudentAction.addToGroup,
             label: l10n.studentAddToGroup,
             icon: LucideIcons.userPlus,
           ),
-        if (debts.isNotEmpty)
+        if (!readOnly && debts.isNotEmpty)
           AppMenuItem(
             value: _StudentAction.writeOff,
             label: l10n.writeOffTitle,
             icon: LucideIcons.badgeMinus,
           ),
-        if (can(role, AppAction.studentsEdit)) ...[
+        if (!readOnly && can(role, AppAction.studentsEdit)) ...[
           AppMenuItem(
             value: _StudentAction.edit,
             label: l10n.studentEditAction,
@@ -92,7 +97,8 @@ class StaffStudentMoreButton extends ConsumerWidget {
             icon: LucideIcons.camera,
           ),
         ],
-        if (can(role, AppAction.studentsDelete))
+        if (history) auditHistoryMenuItem(l10n, _StudentAction.history),
+        if (!readOnly && can(role, AppAction.studentsDelete))
           AppMenuItem(
             value: _StudentAction.delete,
             label: l10n.studentDeleteAction,
@@ -103,6 +109,13 @@ class StaffStudentMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _StudentAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'Student',
+          entityId: student.id,
+          title: student.fullName,
+        );
       case _StudentAction.addToGroup:
         await StudentGroupSheet.add(
           context,

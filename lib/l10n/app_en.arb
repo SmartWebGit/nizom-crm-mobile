@@ -2051,5 +2051,15 @@
   "courseImageRemove": "Remove",
   "mentorDocumentUploading": "Uploading the document…",
 	"clustersImageNone": "Not picked",
-	"clustersImageKeep": "Not picked, the current one stays"
+	"clustersImageKeep": "Not picked, the current one stays",
+	"auditHistoryAction": "History",
+	"auditHistoryTitle": "History of the record",
+	"auditHistoryEmpty": "No changes yet",
+	"auditHistoryMore": "Show more",
+	"coursesFilterDuration": "Length",
+	"auditFilterUser": "Employee",
+	"auditOnlyThisUser": "Only this employee",
+	"auditOnlyThisIp": "Everything from this IP address",
+	"auditLoginsLoginLabel": "Login",
+	"auditLoginsDevice": "Device"
 }

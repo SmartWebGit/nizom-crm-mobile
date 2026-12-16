@@ -82,6 +82,7 @@ class LoginLog {
   const LoginLog({
     required this.id,
     this.occurredAt,
+    this.userId,
     this.userName,
     this.login,
     this.centerName,
@@ -93,6 +94,7 @@ class LoginLog {
   factory LoginLog.fromJson(Map<String, dynamic> json) => LoginLog(
     id: looseInt(json['id']) ?? 0,
     occurredAt: parseDate(json['occurredAt']),
+    userId: looseInt(json['userId']),
     userName: nonEmptyString(json['userName']),
     login: nonEmptyString(json['login']),
     centerName: nonEmptyString(json['centerName']),
@@ -105,6 +107,7 @@ class LoginLog {
   final DateTime? occurredAt;
 
   /// `null` — no such login.
+  final int? userId;
   final String? userName;
 
   /// What was typed as the login.

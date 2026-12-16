@@ -58,18 +58,43 @@ class AuditActionSheet extends ConsumerWidget {
         : null;
     final records = full?.value?.records ?? action.records;
     final path = cardPath(action.primary);
+    final userId = action.userId;
+    final userName = action.userName;
+    final narrowToUser =
+        userId != null &&
+        userName != null &&
+        ref.watch(auditActionUserProvider) == null;
     const gap = SizedBox(height: AppSpacing.s2);
     return AppSheetFrame(
       title: l10n.auditTitle,
-      footer: path == null
+      footer: !narrowToUser && path == null
           ? null
-          : AppButton(
-              label: l10n.auditOpenCard,
-              variant: AppButtonVariant.outline,
-              onPressed: () {
-                Navigator.of(context).pop();
-                context.push(path);
-              },
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s2,
+              children: [
+                if (narrowToUser)
+                  AppButton(
+                    label: l10n.auditOnlyThisUser,
+                    variant: AppButtonVariant.outline,
+                    onPressed: () {
+                      ref
+                          .read(auditActionUserProvider.notifier)
+                          .set(userId, userName);
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                if (path != null)
+                  AppButton(
+                    label: l10n.auditOpenCard,
+                    variant: AppButtonVariant.outline,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      context.push(path);
+                    },
+                  ),
+              ],
             ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

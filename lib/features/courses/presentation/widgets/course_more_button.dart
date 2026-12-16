@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_actions.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_form_sheet.dart';
@@ -16,7 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _CourseAction { edit, delete }
+enum _CourseAction { edit, delete, history }
 
 /// The "⋯" of a course's card: edit and delete, for those who may, and not while the branch's
 /// subscription is paused (then the button says why). A course with groups is not deleted: the
@@ -39,22 +41,26 @@ class CourseMoreButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_deleting.contains(course.id)) return;
     final l10n = context.l10n;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final readOnly = ref.read(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (readOnly && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final role = ref.read(currentRoleProvider);
     final action = await showAppMenu<_CourseAction>(
       context,
       items: [
-        if (can(role, AppAction.coursesEdit))
+        if (!readOnly && can(role, AppAction.coursesEdit))
           AppMenuItem(
             value: _CourseAction.edit,
             label: l10n.coursesEditTitle,
             icon: LucideIcons.pencil,
           ),
-        if (can(role, AppAction.coursesDelete))
+        if (history) auditHistoryMenuItem(l10n, _CourseAction.history),
+        if (!readOnly && can(role, AppAction.coursesDelete))
           AppMenuItem(
             value: _CourseAction.delete,
             label: l10n.coursesDeleteAction,
@@ -65,6 +71,13 @@ class CourseMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _CourseAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'Course',
+          entityId: course.id,
+          title: course.name,
+        );
       case _CourseAction.edit:
         await CourseFormSheet.edit(context, course);
       case _CourseAction.delete:

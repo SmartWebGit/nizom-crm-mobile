@@ -43,6 +43,7 @@ class AuditRepository {
     required AuditRange range,
     AuditActionKind? action,
     String? entityType,
+    int? userId,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -52,6 +53,7 @@ class AuditRepository {
           ..._query(pageNumber, pageSize, range, centerId),
           'action': ?action?.key,
           'entityType': ?entityType,
+          'userId': ?userId,
         },
       );
       return response.page(AuditAction.fromJson);
@@ -65,6 +67,23 @@ class AuditRepository {
         '/Audit/actions/${Uri.encodeComponent(id)}',
       );
       return response.dataObject(AuditAction.fromJson);
+    });
+  }
+
+  /// `GET /Audit/{entityType}/{entityId}`: the whole history of one record, newest first, with no
+  /// period. The type is case sensitive (`Student`, `Group`, `Mentor`, `User`...).
+  Future<PaginatedResponse<AuditRecord>> history({
+    required String entityType,
+    required int entityId,
+    required int pageNumber,
+    required int pageSize,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Audit/${Uri.encodeComponent(entityType)}/$entityId',
+        queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
+      );
+      return response.page(AuditRecord.fromJson);
     });
   }
 
@@ -95,6 +114,8 @@ class AuditRepository {
     required AuditRange range,
     LoginResult? result,
     bool failedOnly = false,
+    int? userId,
+    String? ipAddress,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -104,6 +125,8 @@ class AuditRepository {
           ..._query(pageNumber, pageSize, range, centerId),
           'result': ?result?.key,
           if (failedOnly) 'failedOnly': true,
+          'userId': ?userId,
+          'ipAddress': ?ipAddress,
         },
       );
       return response.page(LoginLog.fromJson);

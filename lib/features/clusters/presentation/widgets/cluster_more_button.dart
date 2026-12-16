@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_form_sheet.dart';
@@ -16,7 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _ClusterAction { edit, delete }
+enum _ClusterAction { edit, delete, history }
 
 /// The "⋯" of a cluster's card: edit and delete, each for those who may, and not while the
 /// branch's subscription is paused (then the button says why).
@@ -38,22 +40,26 @@ class ClusterMoreButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_deleting.contains(cluster.id)) return;
     final l10n = context.l10n;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final readOnly = ref.read(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (readOnly && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final role = ref.read(currentRoleProvider);
     final action = await showAppMenu<_ClusterAction>(
       context,
       items: [
-        if (can(role, AppAction.clustersEdit))
+        if (!readOnly && can(role, AppAction.clustersEdit))
           AppMenuItem(
             value: _ClusterAction.edit,
             label: l10n.clustersEditAction,
             icon: LucideIcons.pencil,
           ),
-        if (can(role, AppAction.clustersDelete))
+        if (history) auditHistoryMenuItem(l10n, _ClusterAction.history),
+        if (!readOnly && can(role, AppAction.clustersDelete))
           AppMenuItem(
             value: _ClusterAction.delete,
             label: l10n.clustersDeleteAction,
@@ -64,6 +70,13 @@ class ClusterMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _ClusterAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'Cluster',
+          entityId: cluster.id,
+          title: cluster.name,
+        );
       case _ClusterAction.edit:
         await ClusterFormSheet.edit(context, cluster);
       case _ClusterAction.delete:

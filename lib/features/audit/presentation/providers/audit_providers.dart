@@ -27,6 +27,36 @@ class AuditFilterNotifier<T> extends Notifier<AuditFilter<T>> {
       state = AuditFilter(period: state.period, value: value);
 }
 
+/// A narrowing picked from a row of a journal (one employee, one IP address): the [value] the server
+/// filters by and the [label] the filter chip shows.
+typedef AuditPick<T> = ({T value, String label});
+
+class AuditPickNotifier<T> extends Notifier<AuditPick<T>?> {
+  @override
+  AuditPick<T>? build() => null;
+
+  void set(T value, String label) => state = (value: value, label: label);
+
+  void clear() => state = null;
+}
+
+/// The employee the change history is narrowed to (`userId`).
+final auditActionUserProvider =
+    NotifierProvider.autoDispose<AuditPickNotifier<int>, AuditPick<int>?>(
+      AuditPickNotifier.new,
+    );
+
+/// The employee and the IP address the login log is narrowed to (`userId`, `ipAddress`).
+final auditLoginUserProvider =
+    NotifierProvider.autoDispose<AuditPickNotifier<int>, AuditPick<int>?>(
+      AuditPickNotifier.new,
+    );
+
+final auditLoginIpProvider =
+    NotifierProvider.autoDispose<AuditPickNotifier<String>, AuditPick<String>?>(
+      AuditPickNotifier.new,
+    );
+
 /// The change history: by action or by what changed.
 final auditActionFilterProvider =
     NotifierProvider.autoDispose<
@@ -64,6 +94,7 @@ class AuditActionsNotifier extends PagedNotifier<AuditAction> {
     ref
       ..watch(auditActionFilterProvider)
       ..watch(auditEntityFilterProvider)
+      ..watch(auditActionUserProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -79,6 +110,7 @@ class AuditActionsNotifier extends PagedNotifier<AuditAction> {
           range: filter.period.range(),
           action: filter.value,
           entityType: ref.read(auditEntityFilterProvider).value,
+          userId: ref.read(auditActionUserProvider)?.value,
           centerId: ref.read(centerIdFilterProvider),
         );
   }
@@ -132,6 +164,8 @@ class LoginLogsNotifier extends PagedNotifier<LoginLog> {
     ref
       ..watch(auditLoginFilterProvider)
       ..watch(auditFailedOnlyProvider)
+      ..watch(auditLoginUserProvider)
+      ..watch(auditLoginIpProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -147,6 +181,8 @@ class LoginLogsNotifier extends PagedNotifier<LoginLog> {
           range: filter.period.range(),
           result: filter.value,
           failedOnly: ref.read(auditFailedOnlyProvider).value ?? false,
+          userId: ref.read(auditLoginUserProvider)?.value,
+          ipAddress: ref.read(auditLoginIpProvider)?.value,
           centerId: ref.read(centerIdFilterProvider),
         );
   }
@@ -155,4 +191,36 @@ class LoginLogsNotifier extends PagedNotifier<LoginLog> {
 final loginLogsProvider =
     AsyncNotifierProvider.autoDispose<LoginLogsNotifier, PagedState<LoginLog>>(
       LoginLogsNotifier.new,
+    );
+
+/// The record whose history is asked: the table (`Student`, `Group`, `Mentor`, `User`...) and its
+/// id, as the web's `AuditTarget`.
+typedef AuditTarget = ({String entityType, int entityId});
+
+/// The whole history of one record, newest first, page by page (no period, no branch filter: the
+/// server shows a Manager only their own branch).
+class AuditHistoryNotifier extends PagedNotifier<AuditRecord> {
+  AuditHistoryNotifier(this.target);
+
+  final AuditTarget target;
+
+  @override
+  Future<PagedState<AuditRecord>> build() => loadFirstPage();
+
+  @override
+  Future<PaginatedResponse<AuditRecord>> fetchPage(int page, int size) {
+    return ref
+        .read(auditRepositoryProvider)
+        .history(
+          entityType: target.entityType,
+          entityId: target.entityId,
+          pageNumber: page,
+          pageSize: size,
+        );
+  }
+}
+
+final auditHistoryProvider = AsyncNotifierProvider.autoDispose
+    .family<AuditHistoryNotifier, PagedState<AuditRecord>, AuditTarget>(
+      AuditHistoryNotifier.new,
     );

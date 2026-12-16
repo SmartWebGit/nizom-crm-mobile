@@ -2030,5 +2030,15 @@
   "courseImageRemove": "Бардоштан",
   "mentorDocumentUploading": "Ҳуҷҷат бор мешавад…",
 	"clustersImageNone": "Интихоб нашудааст",
-	"clustersImageKeep": "Интихоб нашудааст, пештара мемонад"
+	"clustersImageKeep": "Интихоб нашудааст, пештара мемонад",
+	"auditHistoryAction": "Таърих",
+	"auditHistoryTitle": "Таърихи сабт",
+	"auditHistoryEmpty": "Тағйирот ҳоло нест",
+	"auditHistoryMore": "Бештар нишон додан",
+	"coursesFilterDuration": "Давомнокӣ",
+	"auditFilterUser": "Корманд",
+	"auditOnlyThisUser": "Танҳо ҳамин корманд",
+	"auditOnlyThisIp": "Ҳама аз ҳамин IP-суроға",
+	"auditLoginsLoginLabel": "Логин",
+	"auditLoginsDevice": "Дастгоҳ"
 }

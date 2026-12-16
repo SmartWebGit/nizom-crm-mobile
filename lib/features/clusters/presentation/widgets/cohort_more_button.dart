@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_edit_sheet.dart';
@@ -16,7 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _CohortAction { edit, activate, delete }
+enum _CohortAction { edit, activate, delete, history }
 
 /// The "⋯" of a cluster group for the staff: edit, launch (while it is not launched) and delete;
 /// not while the branch's subscription is paused (then the button says why).
@@ -31,28 +33,34 @@ class CohortMoreButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_busy.contains(cohort.id)) return;
     final l10n = context.l10n;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final readOnly = ref.read(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (readOnly && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final role = ref.read(currentRoleProvider);
     final action = await showAppMenu<_CohortAction>(
       context,
       items: [
-        if (can(role, AppAction.clusterGroupsEdit))
+        if (!readOnly && can(role, AppAction.clusterGroupsEdit))
           AppMenuItem(
             value: _CohortAction.edit,
             label: l10n.clustersCohortEdit,
             icon: LucideIcons.pencil,
           ),
-        if (!cohort.started && can(role, AppAction.clusterGroupsActivate))
+        if (!readOnly &&
+            !cohort.started &&
+            can(role, AppAction.clusterGroupsActivate))
           AppMenuItem(
             value: _CohortAction.activate,
             label: l10n.clustersCohortActivate,
             icon: LucideIcons.play,
           ),
-        if (can(role, AppAction.clusterGroupsDelete))
+        if (history) auditHistoryMenuItem(l10n, _CohortAction.history),
+        if (!readOnly && can(role, AppAction.clusterGroupsDelete))
           AppMenuItem(
             value: _CohortAction.delete,
             label: l10n.clustersCohortDelete,
@@ -63,6 +71,13 @@ class CohortMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _CohortAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'ClusterGroup',
+          entityId: cohort.id,
+          title: cohort.name,
+        );
       case _CohortAction.edit:
         await CohortEditSheet.show(context, cohort);
       case _CohortAction.activate:

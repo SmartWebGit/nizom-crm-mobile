@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employee_actions.dart';
@@ -18,7 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _EmployeeAction { edit, photo, delete }
+enum _EmployeeAction { edit, photo, delete, history }
 
 /// The "⋯" of an employee's card: edit, change the photo and delete. Only for
 /// those who may, and not while the branch's subscription is paused (then the button says why).
@@ -41,16 +43,19 @@ class EmployeeMoreButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_deleting.contains(employee.id)) return;
     final l10n = context.l10n;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final readOnly = ref.read(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (readOnly && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final role = ref.read(currentRoleProvider);
     final action = await showAppMenu<_EmployeeAction>(
       context,
       items: [
-        if (can(role, AppAction.employeesEdit)) ...[
+        if (!readOnly && can(role, AppAction.employeesEdit)) ...[
           AppMenuItem(
             value: _EmployeeAction.edit,
             label: l10n.employeeEditAction,
@@ -62,7 +67,8 @@ class EmployeeMoreButton extends ConsumerWidget {
             icon: LucideIcons.camera,
           ),
         ],
-        if (can(role, AppAction.employeesDelete))
+        if (history) auditHistoryMenuItem(l10n, _EmployeeAction.history),
+        if (!readOnly && can(role, AppAction.employeesDelete))
           AppMenuItem(
             value: _EmployeeAction.delete,
             label: l10n.employeeDeleteAction,
@@ -73,6 +79,13 @@ class EmployeeMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _EmployeeAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'User',
+          entityId: employee.id,
+          title: employee.fullName,
+        );
       case _EmployeeAction.edit:
         await EmployeeFormSheet.edit(context, employee);
       case _EmployeeAction.photo:

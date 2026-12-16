@@ -91,10 +91,12 @@ void main() {
         pageSize: 20,
         name: 'Анг',
         status: GroupStatus.inactive,
+        durationInMonth: 6,
         centerId: 3,
       );
       final request = adapter.requests.single;
       expect(request.path, '/Course/filter');
+      expect(request.queryParameters['durationInMonth'], 6);
       expect(request.queryParameters['name'], 'Анг');
       expect(request.queryParameters['status'], 1);
       expect(request.queryParameters['centerId'], 3);
@@ -217,6 +219,24 @@ void main() {
       expect(find.textContaining('6 месяцев'), findsWidgets);
       expect(find.text('Неактивен'), findsOneWidget);
       expect(find.byTooltip('Новый курс'), findsOneWidget);
+    });
+
+    testWidgets('the length filter asks the server for that many months', (
+      tester,
+    ) async {
+      final adapter = await pump(tester, const CoursesScreen());
+      expect(
+        adapter.requests.last.queryParameters.containsKey('durationInMonth'),
+        isFalse,
+      );
+
+      await tester.tap(find.text('Длительность'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('6 месяцев').last);
+      await tester.pumpAndSettle();
+
+      expect(adapter.requests.last.path, '/Course/filter');
+      expect(adapter.requests.last.queryParameters['durationInMonth'], 6);
     });
 
     testWidgets('the card shows the facts and the groups', (tester) async {
