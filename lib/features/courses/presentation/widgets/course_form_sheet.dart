@@ -11,6 +11,8 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_form.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_actions.dart';
+import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_image_field.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -56,6 +58,7 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
     text: widget.course?.description,
   );
   late GroupStatus _status = widget.course?.status ?? GroupStatus.active;
+  PickedFile? _image;
 
   /// 450.0 from the server reads "450" in the field.
   static String? _priceText(Course? course) {
@@ -84,6 +87,7 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
       durationInMonth: months,
       price: price,
       status: _status,
+      image: _image,
     );
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -189,6 +193,15 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
                 ),
               ],
               onChanged: (_) => clearSubmitError(),
+            ),
+            gap,
+            CourseImageField(
+              value: _image,
+              enabled: enabled,
+              onChanged: (file) {
+                setState(() => _image = file);
+                clearSubmitError();
+              },
             ),
             gap,
             AppChoiceChips<GroupStatus>(

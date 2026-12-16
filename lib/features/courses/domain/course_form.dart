@@ -1,7 +1,9 @@
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 
 /// What the course form sends (`POST` and `PUT /api/Course`, `multipart/form-data`). The picture
-/// of the course is not sent: without `ImageFile` the server keeps the one it has.
+/// of the course goes as `ImageFile` only when one was picked: without it the server keeps the
+/// one it has.
 class CourseForm {
   const CourseForm({
     required this.name,
@@ -9,6 +11,7 @@ class CourseForm {
     required this.durationInMonth,
     required this.price,
     required this.status,
+    this.image,
   });
 
   final String name;
@@ -16,6 +19,9 @@ class CourseForm {
   final int durationInMonth;
   final num price;
   final GroupStatus status;
+
+  /// The picked picture; `null` keeps the course's own.
+  final PickedFile? image;
 
   /// The form fields. An edit carries the course [id] and its [centerId] (the server answers 403
   /// to an Admin or a Manager without it); a SuperAdmin's new course names its branch too.

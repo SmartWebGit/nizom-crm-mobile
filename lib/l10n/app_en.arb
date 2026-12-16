@@ -1121,7 +1121,6 @@
   "mentorDocumentNone": "Not uploaded",
   "mentorDocumentOpen": "Open the document",
   "mentorDocumentUpload": "Upload a document",
-  "mentorDocumentScan": "Take or pick a photo of the document",
   "mentorDocumentSaved": "The document is saved",
   "mentorDocumentError": "Could not upload the document",
   "mentorDocumentOpenError": "Could not open the document",
@@ -2043,5 +2042,12 @@
   "auditLoginsFailedOnly": "Failed only",
   "auditLoginsFilterResult": "Result",
   "auditLoginsUnknown": "Unknown login",
-  "auditLoginsLogin": "Login: {login}"
+  "auditLoginsLogin": "Login: {login}",
+  "filePickTooLarge": "The file is larger than {mb} MB",
+  "filePickFailed": "Could not read the file. Pick another one",
+  "courseImageLabel": "Picture",
+  "courseImageNone": "Not picked, the current one stays",
+  "courseImagePick": "Pick",
+  "courseImageRemove": "Remove",
+  "mentorDocumentUploading": "Uploading the document…"
 }
