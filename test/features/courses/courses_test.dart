@@ -15,9 +15,11 @@ import 'package:nizom_crm_mobile/features/courses/domain/course_form.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/screens/course_screen.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/screens/courses_screen.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_form_sheet.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
+import '../../support/fake_file_picker.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
 
@@ -143,6 +145,7 @@ void main() {
       final fields = Map.fromEntries((request.data as FormData).fields);
       expect(fields['Id'], '9');
       expect(fields['CenterId'], '3');
+      expect((request.data as FormData).files, isEmpty);
     });
   });
 
@@ -151,6 +154,7 @@ void main() {
       WidgetTester tester,
       Widget child, {
       Role role = Role.manager,
+      FakeFilePicker? picker,
     }) async {
       final adapter = FakeHttpAdapter((options) async {
         if (options.path == '/Course/filter') {
@@ -196,6 +200,7 @@ void main() {
           isReadOnlyProvider.overrideWithValue(false),
           currentRoleProvider.overrideWithValue(role),
           effectiveCenterIdProvider.overrideWithValue(3),
+          if (picker != null) appFilePickerProvider.overrideWithValue(picker),
         ],
       );
       await tester.pumpAndSettle();
@@ -220,6 +225,41 @@ void main() {
       expect(find.text('Уровни A1–B1'), findsOneWidget);
       expect(find.text('English A1 — утро'), findsOneWidget);
       expect(find.byTooltip('Действия с курсом'), findsOneWidget);
+    });
+
+    testWidgets('a picked picture goes as ImageFile, none keeps the old one', (
+      tester,
+    ) async {
+      final picker = FakeFilePicker(file: FakeFilePicker.pdf('cover.png'));
+      final adapter = await pump(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => CourseFormSheet.create(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        picker: picker,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final fields = find.byType(AppTextField);
+      await tester.enterText(fields.at(0), 'Математика');
+      await tester.enterText(fields.at(1), '9');
+      await tester.enterText(fields.at(2), '300');
+      await tester.ensureVisible(find.text('Выбрать'));
+      await tester.tap(find.text('Выбрать'));
+      await tester.pumpAndSettle();
+      expect(picker.asked.single, AppFilePicker.imageExtensions);
+      expect(find.text('cover.png'), findsOneWidget);
+      await tester.tap(find.widgetWithText(AppButton, 'Добавить курс'));
+      await tester.pumpAndSettle();
+      final post = adapter.requests.singleWhere((r) => r.method == 'POST');
+      final files = (post.data as FormData).files;
+      expect(files.single.key, 'ImageFile');
+      expect(files.single.value.filename, 'cover.png');
     });
 
     testWidgets('a new course is sent with its fields', (tester) async {

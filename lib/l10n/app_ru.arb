@@ -4151,10 +4151,6 @@
   "@mentorDocumentUpload": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
   },
-  "mentorDocumentScan": "Снять или выбрать фото документа",
-  "@mentorDocumentScan": {
-    "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
-  },
   "mentorDocumentSaved": "Документ сохранён",
   "@mentorDocumentSaved": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
@@ -8446,5 +8442,38 @@
         "type": "String"
       }
     }
+  },
+  "filePickTooLarge": "Файл больше {mb} МБ",
+  "@filePickTooLarge": {
+    "description": "File chooser messages and the course picture field",
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "filePickFailed": "Не удалось прочитать файл. Выберите другой",
+  "@filePickFailed": {
+    "description": "File chooser messages and the course picture field"
+  },
+  "courseImageLabel": "Картинка",
+  "@courseImageLabel": {
+    "description": "File chooser messages and the course picture field"
+  },
+  "courseImageNone": "Не выбрана, останется прежняя",
+  "@courseImageNone": {
+    "description": "File chooser messages and the course picture field"
+  },
+  "courseImagePick": "Выбрать",
+  "@courseImagePick": {
+    "description": "File chooser messages and the course picture field"
+  },
+  "courseImageRemove": "Убрать",
+  "@courseImageRemove": {
+    "description": "File chooser messages and the course picture field"
+  },
+  "mentorDocumentUploading": "Загружаем документ…",
+  "@mentorDocumentUploading": {
+    "description": "File chooser messages and the course picture field"
   }
 }

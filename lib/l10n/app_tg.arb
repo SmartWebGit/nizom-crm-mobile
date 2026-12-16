@@ -1100,7 +1100,6 @@
   "mentorDocumentNone": "Бор нашудааст",
   "mentorDocumentOpen": "Кушодани ҳуҷҷат",
   "mentorDocumentUpload": "Бор кардани ҳуҷҷат",
-  "mentorDocumentScan": "Сурати ҳуҷҷатро гиред ё интихоб кунед",
   "mentorDocumentSaved": "Ҳуҷҷат захира шуд",
   "mentorDocumentError": "Ҳуҷҷат бор нашуд",
   "mentorDocumentOpenError": "Ҳуҷҷат кушода нашуд",
@@ -2022,5 +2021,12 @@
   "auditLoginsFailedOnly": "Танҳо ноком",
   "auditLoginsFilterResult": "Натиҷа",
   "auditLoginsUnknown": "Логини номаълум",
-  "auditLoginsLogin": "Логин: {login}"
+  "auditLoginsLogin": "Логин: {login}",
+  "filePickTooLarge": "Файл аз {mb} МБ калон аст",
+  "filePickFailed": "Файлро хондан натавонист. Дигареро интихоб кунед",
+  "courseImageLabel": "Тасвир",
+  "courseImageNone": "Интихоб нашудааст, пештара мемонад",
+  "courseImagePick": "Интихоб кардан",
+  "courseImageRemove": "Нест кардан",
+  "mentorDocumentUploading": "Ҳуҷҷат бор мешавад…"
 }
