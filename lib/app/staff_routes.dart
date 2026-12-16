@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/app/staff_settings_routes.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
@@ -277,4 +278,5 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
       ),
     ],
   ),
+  ...staffSettingsRoutes(root),
 ];

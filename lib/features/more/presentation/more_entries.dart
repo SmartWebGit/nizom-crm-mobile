@@ -197,6 +197,55 @@ final List<MoreEntry> moreEntries = [
     tone: AppTone.info,
     label: (l10n) => l10n.dashboardScheduleTitle,
   ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.smsTemplates,
+    icon: LucideIcons.messageSquareText,
+    tone: AppTone.info,
+    label: (l10n) => l10n.smsTemplatesTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.sms,
+    icon: LucideIcons.send,
+    tone: AppTone.success,
+    label: (l10n) => l10n.smsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.notificationSettings,
+    icon: LucideIcons.bellRing,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.settingsNotificationsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.printers,
+    icon: LucideIcons.printer,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.settingsPrintersTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.audit,
+    icon: LucideIcons.history,
+    tone: AppTone.info,
+    label: (l10n) => l10n.auditTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.exportLogs,
+    icon: LucideIcons.fileDown,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.auditExportTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.loginLog,
+    icon: LucideIcons.logIn,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.auditLoginsTitle,
+  ),
 ];
 
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.

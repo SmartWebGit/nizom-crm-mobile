@@ -6862,5 +6862,1597 @@
   "clustersTransferNoOther": "Других групп кластеров нет",
   "@clustersTransferNoOther": {
     "description": "Clusters for staff: cluster groups"
+  },
+  "smsTemplatesTitle": "SMS-шаблоны",
+  "@smsTemplatesTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTitle": "SMS и рассылки",
+  "@smsTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsPickBranch": "Чтобы отправить рассылку или изменить ограничения, выберите филиал в профиле",
+  "@smsPickBranch": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsStatusSent": "Отправлено",
+  "@smsStatusSent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsStatusFailed": "Ошибка",
+  "@smsStatusFailed": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsStatusBlocked": "Нет баланса",
+  "@smsStatusBlocked": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsStatusQueued": "В очереди",
+  "@smsStatusQueued": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsStatusSkipped": "Пропущено",
+  "@smsStatusSkipped": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryPending": "В пути",
+  "@smsDeliveryPending": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryDelivered": "Доставлено",
+  "@smsDeliveryDelivered": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryUndelivered": "Не доставлено",
+  "@smsDeliveryUndelivered": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryExpired": "Истёк срок",
+  "@smsDeliveryExpired": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryUnknown": "Неизвестно",
+  "@smsDeliveryUnknown": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSourceAuto": "Автоматически",
+  "@smsSourceAuto": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSourceManual": "Вручную",
+  "@smsSourceManual": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSourceBulk": "Рассылка",
+  "@smsSourceBulk": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSourceTest": "Тест шаблона",
+  "@smsSourceTest": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonNoPhone": "Не отправлено: у получателя нет номера телефона",
+  "@smsReasonNoPhone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonEventDisabled": "Не отправлено: это SMS выключено в SMS-шаблонах филиала",
+  "@smsReasonEventDisabled": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonLegacyFlagOff": "Не отправлено: SMS об оплате выключены в настройках филиала",
+  "@smsReasonLegacyFlagOff": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonInvalidPhone": "Не отправлено: номер телефона указан неверно",
+  "@smsReasonInvalidPhone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonCancelled": "Не отправлено: рассылку отменили",
+  "@smsReasonCancelled": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonDemoCenter": "Не отправлено: в демо-филиале SMS не уходят",
+  "@smsReasonDemoCenter": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonBlocked": "Не отправлено: закончился SMS-баланс филиала",
+  "@smsReasonBlocked": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonFailed": "Оператор не принял SMS, списанное вернулось на баланс",
+  "@smsReasonFailed": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsReasonQueued": "Ждёт отправки",
+  "@smsReasonQueued": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryWhyPending": "Отправлено, ждём подтверждения доставки от оператора",
+  "@smsDeliveryWhyPending": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryWhyUndelivered": "Оператор не смог доставить SMS: номер не существует, отключён или в телефоне нет места. Проверьте номер. SMS всё равно списана: оператор берёт плату за отправку.",
+  "@smsDeliveryWhyUndelivered": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryWhyExpired": "Истёк срок доставки: телефон был выключен или вне сети. SMS всё равно списана.",
+  "@smsDeliveryWhyExpired": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsDeliveryWhyUnknown": "Оператор так и не сообщил, доставлена ли SMS. SMS всё равно списана.",
+  "@smsDeliveryWhyUnknown": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientPhoneNumber": "Номер из списка",
+  "@smsRecipientPhoneNumber": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientStudent": "Ученик",
+  "@smsRecipientStudent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientMentor": "Ментор",
+  "@smsRecipientMentor": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientEmployee": "Сотрудник",
+  "@smsRecipientEmployee": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientCenterContact": "Номер филиала",
+  "@smsRecipientCenterContact": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientUser": "Пользователь",
+  "@smsRecipientUser": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientGuardian": "Родитель",
+  "@smsRecipientGuardian": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignStatusQueued": "В очереди",
+  "@smsCampaignStatusQueued": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignStatusSending": "Отправляется",
+  "@smsCampaignStatusSending": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignStatusCompleted": "Завершена",
+  "@smsCampaignStatusCompleted": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignStatusCancelled": "Отменена",
+  "@smsCampaignStatusCancelled": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignStatusScheduled": "Запланирована",
+  "@smsCampaignStatusScheduled": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceAllStudents": "Все ученики",
+  "@smsAudienceAllStudents": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceGroups": "Группы",
+  "@smsAudienceGroups": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceClusterGroups": "Когорты кластера",
+  "@smsAudienceClusterGroups": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceStudents": "Выбранные ученики",
+  "@smsAudienceStudents": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceDebtors": "Должники",
+  "@smsAudienceDebtors": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceEmployees": "Сотрудники",
+  "@smsAudienceEmployees": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudienceMentors": "Менторы",
+  "@smsAudienceMentors": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsAudiencePhoneNumbers": "Список номеров",
+  "@smsAudiencePhoneNumbers": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientsStudents": "Ученикам",
+  "@smsRecipientsStudents": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientsGuardians": "Родителям",
+  "@smsRecipientsGuardians": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsRecipientsBoth": "Ученикам и родителям",
+  "@smsRecipientsBoth": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventMentorWelcome": "Приветствие ментору",
+  "@smsEventMentorWelcome": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventMentorWelcomeHint": "Создан новый ментор: логин и пароль",
+  "@smsEventMentorWelcomeHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventStudentWelcome": "Приветствие ученику",
+  "@smsEventStudentWelcome": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventStudentWelcomeHint": "Создан новый ученик и его кошелёк",
+  "@smsEventStudentWelcomeHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventEmployeeWelcome": "Приветствие сотруднику",
+  "@smsEventEmployeeWelcome": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventEmployeeWelcomeHint": "Создан новый сотрудник: логин и пароль",
+  "@smsEventEmployeeWelcomeHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventOtp": "Код подтверждения",
+  "@smsEventOtp": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventOtpHint": "Запрошен код для сброса пароля",
+  "@smsEventOtpHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventTaskCriticalReminder": "Срочная задача",
+  "@smsEventTaskCriticalReminder": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventTaskCriticalReminderHint": "Назначена или просрочена срочная задача",
+  "@smsEventTaskCriticalReminderHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletTopUp": "Пополнение кошелька",
+  "@smsEventWalletTopUp": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletTopUpHint": "Деньги внесены на кошелёк ученика",
+  "@smsEventWalletTopUpHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletCharge": "Списание за группу",
+  "@smsEventWalletCharge": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletChargeHint": "С кошелька списана оплата за группу",
+  "@smsEventWalletChargeHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletInsufficientFunds": "Не хватает денег",
+  "@smsEventWalletInsufficientFunds": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletInsufficientFundsHint": "На кошельке не хватает на оплату группы",
+  "@smsEventWalletInsufficientFundsHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletCodeBackfill": "Код кошелька",
+  "@smsEventWalletCodeBackfill": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletCodeBackfillHint": "Старым ученикам выданы коды кошельков",
+  "@smsEventWalletCodeBackfillHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventTariffAssigned": "Тариф выставлен",
+  "@smsEventTariffAssigned": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventTariffAssignedHint": "Филиалу выставлен или продлён тариф",
+  "@smsEventTariffAssignedHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSubscriptionGraceStarted": "Подписка истекла",
+  "@smsEventSubscriptionGraceStarted": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSubscriptionGraceStartedHint": "Срок подписки истёк, идут льготные дни",
+  "@smsEventSubscriptionGraceStartedHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSubscriptionReadOnly": "Только просмотр",
+  "@smsEventSubscriptionReadOnly": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSubscriptionReadOnlyHint": "Льготные дни прошли, данные нельзя менять",
+  "@smsEventSubscriptionReadOnlyHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSmsBalanceLow": "SMS заканчиваются",
+  "@smsEventSmsBalanceLow": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSmsBalanceLowHint": "SMS-баланс опустился ниже порога",
+  "@smsEventSmsBalanceLowHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSmsBalanceExhausted": "SMS закончились",
+  "@smsEventSmsBalanceExhausted": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSmsBalanceExhaustedHint": "SMS-баланс исчерпан, отправка стоит",
+  "@smsEventSmsBalanceExhaustedHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSubscriptionResumed": "Доступ восстановлен",
+  "@smsEventSubscriptionResumed": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventSubscriptionResumedHint": "Филиал снова может менять данные",
+  "@smsEventSubscriptionResumedHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventCustom": "Своё сообщение",
+  "@smsEventCustom": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventCustomHint": "Отправка вручную или рассылка",
+  "@smsEventCustomHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletWithdraw": "Возврат денег",
+  "@smsEventWalletWithdraw": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletWithdrawHint": "Деньги с кошелька вернули клиенту",
+  "@smsEventWalletWithdrawHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletReversal": "Отмена оплаты",
+  "@smsEventWalletReversal": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventWalletReversalHint": "Оплату отменили",
+  "@smsEventWalletReversalHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventPayrollPaid": "Выплата зарплаты",
+  "@smsEventPayrollPaid": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsEventPayrollPaidHint": "Ментору или сотруднику выдали зарплату",
+  "@smsEventPayrollPaidHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsPlaceholder": "{name, select, full_name{Имя} username{Логин} password{Пароль} wallet_code{Код кошелька} filial_name{Филиал} code{Код} prefix{Префикс} task_title{Задача} due_date{Срок} amount{Сумма} balance{Баланс} group_name{Группа} missing_amount{Не хватает} receipt_link{Ссылка на чек} period{Месяц} debt_amount{Долг} other{{name}}}",
+  "@smsPlaceholder": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smsTemplatesHint": "Текст автоматического SMS для каждого события. Пока свой текст не задан, уходит стандартный.",
+  "@smsTemplatesHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplatesLanguageHint": "Свой текст хранится для каждого языка. SMS уходят на языке филиала.",
+  "@smsTemplatesLanguageHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplatesAllBranches": "Выбраны все филиалы: переключатель меняет событие сразу во всех. Текст и тест — в выбранном филиале (профиль).",
+  "@smsTemplatesAllBranches": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplatesEnabledIn": "вкл. в {enabled} из {total}",
+  "@smsTemplatesEnabledIn": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "enabled": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "smsTemplateCustom": "Свой текст",
+  "@smsTemplateCustom": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateOn": "Событие включено",
+  "@smsTemplateOn": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateOff": "Событие выключено",
+  "@smsTemplateOff": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateToggleError": "Не удалось переключить событие",
+  "@smsTemplateToggleError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateCashDeskLocked": "Выключить SMS об оплатах, возвратах и зарплате может только управляющий: по ним клиент проверяет кассу.",
+  "@smsTemplateCashDeskLocked": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateAllOnTitle": "Включить во всех филиалах?",
+  "@smsTemplateAllOnTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateAllOffTitle": "Выключить во всех филиалах?",
+  "@smsTemplateAllOffTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateAllMessage": "Настройка этого события в каждом филиале заменится.",
+  "@smsTemplateAllMessage": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateAllOn": "Включить везде",
+  "@smsTemplateAllOn": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateAllOff": "Выключить везде",
+  "@smsTemplateAllOff": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateText": "Текст SMS",
+  "@smsTemplateText": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateStandard": "Стандартный текст",
+  "@smsTemplateStandard": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateInsertHint": "Нажмите, чтобы вставить в текст",
+  "@smsTemplateInsertHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateCounter": "{chars} симв. · {parts} SMS",
+  "@smsTemplateCounter": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "chars": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "smsTemplateSegmentHint": "1 SMS — 70 символов кириллицей или 160 латиницей; в длинном сообщении — 67 и 153 на часть.",
+  "@smsTemplateSegmentHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateReceiptHint": "Не удаляйте {link}: по этой ссылке клиент проверяет оплату.",
+  "@smsTemplateReceiptHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "smsTemplateReceiptMissing": "Верните {link} в текст: без ссылки на чек текст не сохранится.",
+  "@smsTemplateReceiptMissing": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "smsTemplateSave": "Сохранить",
+  "@smsTemplateSave": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateSaved": "Текст сохранён",
+  "@smsTemplateSaved": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateSaveError": "Не удалось сохранить текст",
+  "@smsTemplateSaveError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateReset": "Вернуть стандартный",
+  "@smsTemplateReset": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateResetTitle": "Вернуть стандартный текст?",
+  "@smsTemplateResetTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateResetMessage": "Ваш текст на этом языке удалится, SMS снова пойдут со стандартным.",
+  "@smsTemplateResetMessage": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateResetDone": "Стандартный текст возвращён",
+  "@smsTemplateResetDone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateResetError": "Не удалось вернуть стандартный текст",
+  "@smsTemplateResetError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplateTest": "Тестовое SMS",
+  "@smsTemplateTest": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTestHint": "Уйдёт на этот номер на языке филиала, даже если событие выключено. Списывается с SMS-баланса.",
+  "@smsTestHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTestPhone": "Номер телефона",
+  "@smsTestPhone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTestSend": "Отправить",
+  "@smsTestSend": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTestSent": "Тестовое SMS в очереди",
+  "@smsTestSent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTestError": "Не удалось отправить тестовое SMS",
+  "@smsTestError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTemplatesEmpty": "Событий для SMS нет",
+  "@smsTemplatesEmpty": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTabLog": "Журнал",
+  "@smsTabLog": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsTabCampaigns": "Рассылки",
+  "@smsTabCampaigns": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsNewCampaign": "Новая рассылка",
+  "@smsNewCampaign": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsTitle": "Ограничения рассылок",
+  "@smsLimitsTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSearchHint": "Телефон или имя получателя",
+  "@smsSearchHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsFilterStatus": "Статус",
+  "@smsFilterStatus": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsFilterDelivery": "Доставка",
+  "@smsFilterDelivery": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsFilterSource": "Источник",
+  "@smsFilterSource": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsFilterEvent": "Событие",
+  "@smsFilterEvent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsFilterCampaign": "Одна рассылка",
+  "@smsFilterCampaign": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogEmpty": "SMS за этот период нет",
+  "@smsLogEmpty": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignsEmpty": "Рассылок за этот период нет",
+  "@smsCampaignsEmpty": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryTotal": "Всего",
+  "@smsSummaryTotal": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummarySent": "Отправлено",
+  "@smsSummarySent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryDelivered": "Доставлено",
+  "@smsSummaryDelivered": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryNotSent": "Не ушло",
+  "@smsSummaryNotSent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryCharged": "Списано SMS",
+  "@smsSummaryCharged": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryBalance": "SMS-баланс",
+  "@smsSummaryBalance": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryDaysLeft": "{count, plural, one{хватит примерно на {count} день} few{хватит примерно на {count} дня} many{хватит примерно на {count} дней} other{хватит примерно на {count} дня}}",
+  "@smsSummaryDaysLeft": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsSummaryLow": "Баланс ниже порога: пополните, чтобы SMS не перестали уходить.",
+  "@smsSummaryLow": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsSummaryBlocked": "{count, plural, one{{count} SMS не ушла: закончился SMS-баланс. Обратитесь в NIZOM.} few{{count} SMS не ушли: закончился SMS-баланс. Обратитесь в NIZOM.} many{{count} SMS не ушли: закончился SMS-баланс. Обратитесь в NIZOM.} other{{count} SMS не ушли: закончился SMS-баланс. Обратитесь в NIZOM.}}",
+  "@smsSummaryBlocked": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsLogPhone": "Телефон",
+  "@smsLogPhone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogEvent": "Событие",
+  "@smsLogEvent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogSource": "Источник",
+  "@smsLogSource": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogCreated": "Создано",
+  "@smsLogCreated": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogSentAt": "Отправлено",
+  "@smsLogSentAt": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogDeliveredAt": "Доставлено",
+  "@smsLogDeliveredAt": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogParts": "Частей: {parts} · списано: {charged}",
+  "@smsLogParts": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "parts": {
+        "type": "int"
+      },
+      "charged": {
+        "type": "int"
+      }
+    }
+  },
+  "smsLogInitiatedBy": "Отправил",
+  "@smsLogInitiatedBy": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogRelated": "Относится к",
+  "@smsLogRelated": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogText": "Текст",
+  "@smsLogText": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogNoPhone": "Без номера",
+  "@smsLogNoPhone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLogResendOf": "Повтор другой SMS",
+  "@smsLogResendOf": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsResend": "Отправить заново",
+  "@smsResend": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsResendTitle": "Отправить SMS заново?",
+  "@smsResendTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsResendMessage": "{count, plural, one{Тот же текст на тот же номер. С SMS-баланса филиала спишется {count} SMS.} few{Тот же текст на тот же номер. С SMS-баланса филиала спишутся {count} SMS.} many{Тот же текст на тот же номер. С SMS-баланса филиала спишутся {count} SMS.} other{Тот же текст на тот же номер. С SMS-баланса филиала спишутся {count} SMS.}}",
+  "@smsResendMessage": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsResendDone": "SMS поставлена в очередь",
+  "@smsResendDone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsResendError": "Не удалось отправить SMS заново",
+  "@smsResendError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignProgress": "Обработано {done} из {total}",
+  "@smsCampaignProgress": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "smsCampaignScheduledFor": "Уйдёт {at}",
+  "@smsCampaignScheduledFor": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "smsCampaignTitle": "Рассылка",
+  "@smsCampaignTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignAudience": "Кому",
+  "@smsCampaignAudience": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignRecipients": "Получателей",
+  "@smsCampaignRecipients": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignBy": "Отправил",
+  "@smsCampaignBy": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignShowSms": "Показать SMS рассылки",
+  "@smsCampaignShowSms": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignRepeat": "Повторить рассылку",
+  "@smsCampaignRepeat": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignCancel": "Отменить рассылку",
+  "@smsCampaignCancel": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignCancelTitle": "Отменить рассылку?",
+  "@smsCampaignCancelTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignCancelMessage": "Неотправленные SMS не уйдут, их стоимость вернётся на баланс. Уже отправленные останутся.",
+  "@smsCampaignCancelMessage": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignCancelled": "Рассылка отменена",
+  "@smsCampaignCancelled": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignCancelError": "Не удалось отменить рассылку",
+  "@smsCampaignCancelError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsCampaignCancelledBy": "Отменил(а): {name}",
+  "@smsCampaignCancelledBy": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smsCampaignKeep": "Не отменять",
+  "@smsCampaignKeep": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeType": "Получатели",
+  "@smsComposeType": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePickGroups": "Выберите группы",
+  "@smsComposePickGroups": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePickClusterGroups": "Выберите когорты",
+  "@smsComposePickClusterGroups": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePickStudents": "Выберите учеников",
+  "@smsComposePickStudents": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePicked": "{count, plural, one{Выбрана {count}} few{Выбрано {count}} many{Выбрано {count}} other{Выбрано {count}}}",
+  "@smsComposePicked": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeNothingPicked": "Ещё никого не выбрали",
+  "@smsComposeNothingPicked": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSearchGroups": "Название группы",
+  "@smsComposeSearchGroups": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSearchStudents": "Имя или телефон ученика",
+  "@smsComposeSearchStudents": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePhones": "Номера телефонов",
+  "@smsComposePhones": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePhonesHint": "По одному на строку или через запятую, до 500",
+  "@smsComposePhonesHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSendTo": "Кому из них",
+  "@smsComposeSendTo": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeOnlyActive": "Только тем, кто учится сейчас",
+  "@smsComposeOnlyActive": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeTextHint": "Например: Салом! Завтра занятия в 16:00.",
+  "@smsComposeTextHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeLater": "Отправить позже",
+  "@smsComposeLater": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeDate": "Дата",
+  "@smsComposeDate": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeTime": "Время",
+  "@smsComposeTime": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSummary": "Итог",
+  "@smsComposeSummary": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeRecipients": "Получат",
+  "@smsComposeRecipients": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSkipped": "Без номера: {noPhone} · неверный номер: {invalid}",
+  "@smsComposeSkipped": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "noPhone": {
+        "type": "int"
+      },
+      "invalid": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeExcluded": "Не войдут: повторы {duplicates} · не учатся {inactive}",
+  "@smsComposeExcluded": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "duplicates": {
+        "type": "int"
+      },
+      "inactive": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeCost": "Спишется SMS",
+  "@smsComposeCost": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeCostValue": "{total} (по {per} на получателя)",
+  "@smsComposeCostValue": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "per": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeBalance": "Баланс филиала",
+  "@smsComposeBalance": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeBalanceValue": "{before} → {after} SMS",
+  "@smsComposeBalanceValue": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeFree": "Бесплатно для филиала",
+  "@smsComposeFree": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSamples": "Как увидят получатели",
+  "@smsComposeSamples": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSend": "Отправить",
+  "@smsComposeSend": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSchedule": "Запланировать",
+  "@smsComposeSchedule": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeConfirmTitle": "Отправить рассылку?",
+  "@smsComposeConfirmTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeConfirmMessage": "Получат: {recipients}. Спишется SMS: {parts}. Отменить можно, пока рассылка идёт.",
+  "@smsComposeConfirmMessage": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "recipients": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeConfirmScheduleTitle": "Запланировать рассылку?",
+  "@smsComposeConfirmScheduleTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeConfirmScheduleMessage": "Уйдёт {at}. Получат: {recipients}. SMS резервируются сразу: {parts}. До отправки рассылку можно отменить.",
+  "@smsComposeConfirmScheduleMessage": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "recipients": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "smsComposeSent": "Рассылка запущена",
+  "@smsComposeSent": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeScheduled": "Рассылка запланирована",
+  "@smsComposeScheduled": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeError": "Не удалось создать рассылку",
+  "@smsComposeError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposePreviewError": "Не удалось посчитать рассылку. Попробуйте чуть позже.",
+  "@smsComposePreviewError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeQuietSuggest": "Отправить в {time}",
+  "@smsComposeQuietSuggest": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "smsComposeSkipNoPhone": "Нет номера",
+  "@smsComposeSkipNoPhone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeSkipInvalid": "Неверный номер",
+  "@smsComposeSkipInvalid": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeLeaveTitle": "Выйти без отправки?",
+  "@smsComposeLeaveTitle": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsHint": "Действуют на рассылки сотрудников филиала.",
+  "@smsLimitsHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsReadOnly": "Ограничения настраивает сам филиал. На ваши рассылки они не действуют.",
+  "@smsLimitsReadOnly": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsDaily": "Дневной лимит SMS",
+  "@smsLimitsDaily": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsDailyHint": "Пусто — без лимита",
+  "@smsLimitsDailyHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsDailyError": "Больше нуля или пусто",
+  "@smsLimitsDailyError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsMaxParts": "Максимум SMS на получателя",
+  "@smsLimitsMaxParts": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsMaxPartsError": "От 1 до 10",
+  "@smsLimitsMaxPartsError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsQuiet": "Тихие часы",
+  "@smsLimitsQuiet": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsQuietHint": "По времени Душанбе: рассылки в эти часы не уходят. Можно через полночь, например 21:00–08:00.",
+  "@smsLimitsQuietHint": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsQuietFrom": "С",
+  "@smsLimitsQuietFrom": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsQuietTo": "До",
+  "@smsLimitsQuietTo": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsQuietSame": "Начало и конец совпадают",
+  "@smsLimitsQuietSame": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsSave": "Сохранить",
+  "@smsLimitsSave": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsSaved": "Ограничения сохранены",
+  "@smsLimitsSaved": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsError": "Не удалось сохранить ограничения",
+  "@smsLimitsError": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsLimitsNone": "Без ограничений",
+  "@smsLimitsNone": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "smsComposeLeave": "Выйти",
+  "@smsComposeLeave": {
+    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  },
+  "settingsPickBranch": "Выберите филиал в профиле, чтобы открыть его настройки",
+  "@settingsPickBranch": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationsTitle": "Уведомления филиала",
+  "@settingsNotificationsTitle": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationsHint": "Выключенное уведомление не получит никто в филиале. Обязательные выключить нельзя.",
+  "@settingsNotificationsHint": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationsMandatory": "Обязательное",
+  "@settingsNotificationsMandatory": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationsMandatoryLocked": "Это уведомление обязательное: его нельзя выключить.",
+  "@settingsNotificationsMandatoryLocked": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationOn": "Уведомление включено",
+  "@settingsNotificationOn": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationOff": "Уведомление выключено",
+  "@settingsNotificationOff": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationError": "Не удалось изменить настройку",
+  "@settingsNotificationError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsNotificationsEmpty": "Настроек уведомлений нет",
+  "@settingsNotificationsEmpty": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrintersTitle": "Принтеры чеков",
+  "@settingsPrintersTitle": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrintersHint": "Чеки печатает программа «Nizom Печать» на компьютере с принтером. Установить её можно с компьютера, в веб-версии CRM.",
+  "@settingsPrintersHint": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrintersSection": "Принтеры",
+  "@settingsPrintersSection": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrintersEmpty": "Принтер ещё не подключён: чеки печататься не будут",
+  "@settingsPrintersEmpty": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterOnline": "На связи",
+  "@settingsPrinterOnline": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterOffline": "Не на связи",
+  "@settingsPrinterOffline": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterLastSeen": "Был на связи {at}",
+  "@settingsPrinterLastSeen": {
+    "description": "Settings: branch notifications and receipt printers",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrinterVersion": "Версия {version}",
+  "@settingsPrinterVersion": {
+    "description": "Settings: branch notifications and receipt printers",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrinterWindows": "Принтер в Windows: {name}",
+  "@settingsPrinterWindows": {
+    "description": "Settings: branch notifications and receipt printers",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrinterAdd": "Подключить принтер",
+  "@settingsPrinterAdd": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterCodeTitle": "Код для подключения",
+  "@settingsPrinterCodeTitle": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterCodeHint": "Введите этот код в программе «Nizom Печать» на компьютере с принтером. Код одноразовый.",
+  "@settingsPrinterCodeHint": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterCodeExpires": "Действует до {at}",
+  "@settingsPrinterCodeExpires": {
+    "description": "Settings: branch notifications and receipt printers",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrinterCodeError": "Не удалось получить код",
+  "@settingsPrinterCodeError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterName": "Название",
+  "@settingsPrinterName": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterRename": "Сохранить название",
+  "@settingsPrinterRename": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterRenamed": "Название сохранено",
+  "@settingsPrinterRenamed": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterRenameError": "Не удалось сохранить название",
+  "@settingsPrinterRenameError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterTest": "Пробный чек",
+  "@settingsPrinterTest": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterTestSent": "Пробный чек отправлен на печать",
+  "@settingsPrinterTestSent": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterTestError": "Не удалось отправить пробный чек",
+  "@settingsPrinterTestError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterDisconnect": "Отключить принтер",
+  "@settingsPrinterDisconnect": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterDisconnectTitle": "Отключить принтер?",
+  "@settingsPrinterDisconnectTitle": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterDisconnectMessage": "Программа на этом компьютере перестанет получать чеки. Подключить снова можно новым кодом.",
+  "@settingsPrinterDisconnectMessage": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterDisconnected": "Принтер отключён",
+  "@settingsPrinterDisconnected": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsPrinterDisconnectError": "Не удалось отключить принтер",
+  "@settingsPrinterDisconnectError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptTitle": "Настройки чека",
+  "@settingsReceiptTitle": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptOn": "Печать чеков включена",
+  "@settingsReceiptOn": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptOff": "Печать чеков выключена",
+  "@settingsReceiptOff": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptEnabled": "Печатать чеки",
+  "@settingsReceiptEnabled": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptPaper": "Ширина бумаги",
+  "@settingsReceiptPaper": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptPaperMm": "{mm} мм",
+  "@settingsReceiptPaperMm": {
+    "description": "Settings: branch notifications and receipt printers",
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReceiptHeader": "Заголовок",
+  "@settingsReceiptHeader": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptCompany": "Название организации",
+  "@settingsReceiptCompany": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptAddress1": "Адрес, строка 1",
+  "@settingsReceiptAddress1": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptAddress2": "Адрес, строка 2",
+  "@settingsReceiptAddress2": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptPhone": "Телефон",
+  "@settingsReceiptPhone": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptTaxNumber": "ИНН",
+  "@settingsReceiptTaxNumber": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptRma": "РМА",
+  "@settingsReceiptRma": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptRsb": "РСБ",
+  "@settingsReceiptRsb": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptExtra": "Строка под реквизитами",
+  "@settingsReceiptExtra": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptCashier": "Подпись к кассиру",
+  "@settingsReceiptCashier": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptFooter": "Текст внизу чека",
+  "@settingsReceiptFooter": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptDefaultHint": "Пустое поле — значение по умолчанию или из карточки филиала. Подписи чека — на языке филиала, ваши тексты печатаются как введены.",
+  "@settingsReceiptDefaultHint": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptPreview": "Показать чек",
+  "@settingsReceiptPreview": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptPreviewError": "Не удалось нарисовать чек",
+  "@settingsReceiptPreviewError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptSave": "Сохранить",
+  "@settingsReceiptSave": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptSaved": "Настройки чека сохранены",
+  "@settingsReceiptSaved": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "settingsReceiptError": "Не удалось сохранить настройки чека",
+  "@settingsReceiptError": {
+    "description": "Settings: branch notifications and receipt printers"
+  },
+  "auditEntity": "{type, select, Student{Ученик} User{Учётная запись} StudentGuardian{Родитель ученика} StudentGroup{Ученик в группе} Group{Группа} Course{Курс} Classroom{Аудитория} Mentor{Ментор} StudentAccount{Кошелёк ученика} AccountLog{Операция кошелька} Transaction{Транзакция} Payment{Платёж} StudentBillingCycle{Начисление} FinanceLedgerEntry{Финансовая проводка} StudentGroupDiscount{Скидка} Expense{Расход} PayrollRecord{Зарплата} Advance{Аванс} UserRoles{Роль пользователя} StudentClusterGroup{Ученик в когорте} StudentClusterGroupDiscount{Скидка в когорте} Center{Филиал} Cluster{Кластер} ClusterGroup{Когорта} Schedule{Расписание} Journal{Журнал} Lesson{Урок} JournalEntry{Отметка в журнале} PayrollContract{Договор} PayrollAdjustment{Корректировка зарплаты} WorkLog{Учёт часов} Candidate{Кандидат} Lead{Лид} TaskItem{Задача} ReceiptAgent{Принтер чеков} Subject{Предмет} CenterReceiptSettings{Настройки чека филиала} CenterSmsBalance{SMS-баланс филиала} CenterSmsCampaignSettings{Настройки SMS-рассылок} CenterSmsEventSetting{Автоматическое SMS} CenterSmsTemplate{Текст SMS филиала} CenterSubscriptionStatusChange{Смена статуса подписки} CenterTariffAssignment{Тариф филиала} ClusterSubject{Предмет кластера} FinanceReconciliationIssue{Расхождение в деньгах} FinancialPeriod{Финансовый период} GroupLessonDate{Дата урока подгруппы} GroupLessonPlan{План уроков группы} MentorGroup{Ментор в группе} MentorSubject{Предмет ментора} MonthlyFinancialSummary{Финансовый итог месяца} ReceiptComplaint{Жалоба на чек} RoleClaims{Право роли} Roles{Роль} StudentClusterBillingCycle{Начисление по когорте} TaskAttachment{Файл задачи} TaskComment{Комментарий к задаче} UserClaims{Право пользователя} UserLogins{Внешний вход} other{{type}}}",
+  "@auditEntity": {
+    "description": "Audit: labels of records, fields, values, exports and logins (from the web's audit locales)",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "auditField": "{field, select, FullName{ФИО} PhoneNumber{Телефон} Email{Почта} Address{Адрес} Birthday{Дата рождения} Gender{Пол} ActiveStatus{Статус} PaymentStatus{Статус оплаты} Relation{Родство} Balance{Баланс} Amount{Сумма} IsDeleted{Удалено} Status{Статус} Discount{Скидка} Comment{Комментарий} Note{Примечание} Description{Описание} Name{Название} Price{Цена} StartDate{Дата начала} EndDate{Дата окончания} JoinedDate{Дата зачисления} LeftDate{Дата ухода} UserName{Логин} PasswordHash{Пароль} CenterId{Филиал} GroupId{Группа} StudentId{Ученик} MentorId{Ментор} CourseId{Курс} ClassroomId{Аудитория} UserId{Пользователь} RoleId{Роль} ProfileImage{Фото} Document{Документ} Grade{Оценка} BonusPoints{Бонус} AttendanceStatus{Посещаемость} Topic{Тема} Homework{Домашнее задание} LessonType{Тип урока} LessonDate{Дата урока} LessonStartTime{Начало урока} LessonEndTime{Конец урока} LessonDays{Дни занятий} StartTime{Начало} EndTime{Конец} DayOfWeek{День недели} Capacity{Вместимость} IsActive{Активен} DurationInMonth{Длительность, мес.} DurationMonth{Длительность, мес.} CourseName{Курс} Experience{Стаж} Age{Возраст} ParentPhoneNumber{Телефон родителя} PreferredTime{Удобное время} KnowledgeLevel{Уровень знаний} Notes{Заметки} PaymentMethod{Способ оплаты} Type{Тип} Category{Категория} Title{Название} PrinterName{Принтер} Version{Версия} SalaryType{Тип зарплаты} FixedAmount{Оклад} Percentage{Процент} HourlyRate{Ставка в час} IsReversed{Отменено} ReversalReason{Причина отмены} ClusterGroupId{Когорта} ClusterId{Кластер} SubjectId{Предмет} AccountId{Кошелёк} PerformedByName{Кто провёл} PerformedByUserId{Кто провёл} PublicCode{Код онлайн-чека} ReversedByTransactionId{Отменена операцией} EmployeeUserId{Сотрудник} GivenByName{Кто выдал} GivenByUserId{Кто выдал} GivenDate{Дата выдачи} PayrollRecordId{Зарплата} Reason{Причина} TargetMonth{Месяц зарплаты} TargetYear{Год зарплаты} HowFoundUs{Откуда узнал} LessonTime{Удобное время занятий} ContactPhone{Контактный телефон} ManagerId{Менеджер филиала} MonthlyIncome{Доход за месяц} MonthlyPaymentReminderSmsEnabled{SMS-напоминание об оплате} StudentCapacity{Вместимость} SubscriptionExpiresAt{Подписка до} SubscriptionGraceUntil{Льготный период до} SubscriptionStartsAt{Подписка с} SubscriptionStatus{Статус подписки} YearlyIncome{Доход за год} AdditionalInfo{Доп. текст на чеке} AddressLine1{Адрес} AddressLine2{Адрес (строка 2)} CashierLabel{Подпись кассира} CompanyName{Название организации} FooterText{Текст внизу чека} HeaderTitle{Заголовок чека} IsEnabled{Включено} PaperWidthMm{Ширина бумаги, мм} Rma{РМА} Rsb{РСБ} TaxNumber{ИНН} LowThreshold{Порог «мало SMS»} DailySmsLimit{Лимит SMS в день} MaxPartsPerMessage{Макс. частей в SMS} QuietHoursEnd{Тихие часы: конец} QuietHoursStart{Тихие часы: начало} UpdatedByUserId{Кто изменил} EventType{Событие} Body{Текст SMS} ChangedByUserId{Кто сменил} FromStatus{Было} ToStatus{Стало} ExpiresAt{Действует до} PeriodMonths{Срок, мес.} SetByUserId{Кто назначил} SmsGranted{Начислено SMS} StartsAt{Действует с} StudentLimit{Лимит учеников} ImagePath{Картинка} Image{Картинка} PhotoPath{Фото} Started{Активирована} ExpenseDate{Дата расхода} Month{Месяц} Year{Год} AccountLogId{Операция кошелька} BusinessDate{День} BusinessMonth{Месяц} BusinessYear{Год} CreatedByUserId{Кто провёл} EntryType{Доход или расход} ExpenseId{Расход} IsReversal{Отмена записи} OccurredAt{Когда произошло} PaymentId{Оплата} ReversesLedgerEntryId{Отменяет запись} SourceId{Запись-источник} SourceType{Откуда запись} TransactionId{Ручной доход/расход} Code{Код} DetectedAt{Когда найдено} Message{Описание} Severity{Важность} ClosedByUserId{Кто закрыл} ClosedDate{Когда закрыт} IsClosed{Месяц закрыт} NetBalance{Итог} TotalExpense{Расходы за месяц} TotalIncome{Доходы за месяц} CurrentWeek{Текущая неделя} HasWeeklyExam{Еженедельный экзамен} LessonInWeek{Уроков в неделю} TotalWeeks{Всего недель} UseExplicitLessonDates{Расписание по датам} UseNewBillingModel{Оплата через кошелёк} Date{Дата} ContentType{Тип файла} FilePath{Файл} FileSize{Размер файла} OriginalFileName{Имя файла} UploadedByUserId{Кто загрузил} WeekEndDate{Конец периода} WeekNumber{Номер периода} WeekStartDate{Начало периода} CommentAuthorId{Автор комментария} CommentAuthorName{Автор комментария} CommentCategory{Вид комментария} EntryDate{Дата клетки} JournalId{Журнал} LessonNumber{Номер урока} BirthDate{Дата рождения} Course{Курс} OccupationStatus{Кем работает / учится} RegisterForMonth{На какой месяц} UtmSource{Источник рекламы} GeneratedDate{Когда посчитан} NetProfit{Прибыль} DiscountAmount{Скидка} OriginalAmount{Сумма до скидки} PaymentDate{Дата оплаты} ReceiptNumber{Номер чека} CreatedByUserName{Кто провёл} AmountPerGroup{Сумма за группу} EffectiveFrom{Действует с} EffectiveTo{Действует до} StudentPercentage{Процент от оплат} AdvanceDeduction{Вычет авансов} ApprovedByUserId{Кто утвердил} ApprovedDate{Когда утверждена} BonusAmount{Премия} BonusReason{Причина премии} FineAmount{Штраф} FineReason{Причина штрафа} GrossAmount{Начислено всего} HourlyAmount{За часы} NetAmount{К выплате} PaidDate{Когда выплачена} PerGroupAmount{За группы} PercentageAmount{Процент от оплат} PercentageRate{Процент} TotalGroup{Групп за месяц} TotalHours{Часов за месяц} TotalStudentPayments{Оплаты учеников} AppVersion{Версия программы} MachineName{Имя компьютера} PairedByUserId{Кто подключил} TokenHash{Ключ программы} ResolutionNote{Как решили} ResolvedAt{Когда решили} ResolvedByName{Кто решил} ResolvedByUserId{Кто решил} Text{Текст} ClaimType{Тип права} ClaimValue{Значение права} IsGeneratedFromGroup{Создано из расписания группы} IsRecurring{Каждую неделю} LastPaymentDate{Последняя оплата} NextPaymentDueDate{Следующая оплата до} TotalPaid{Всего оплачено} AccountCode{Код кошелька} BillingPeriodEnd{Конец месяца оплаты} BillingPeriodStart{Начало месяца оплаты} DueDate{Срок оплаты} VoidedByAccountLogId{Отменено операцией} IsLeft{Ушёл} JoinDate{Дата записи} LeaveDate{Дата ухода} LeftReason{Причина ухода} LockedPrice{Цена} FileName{Имя файла} SizeBytes{Размер} TaskId{Задача} IsSystem{Системный} ApprovalRequired{Нужна проверка} AssignedByUserId{Кто поставил} AssignedToUserId{Исполнитель} CancelReason{Причина отмены} CancelledAt{Когда отменена} CompletedAt{Когда выполнена} CompletedByUserId{Кто выполнил} ExpectedResult{Ожидаемый результат} LastStatusChangedAt{Смена статуса} Priority{Приоритет} ReturnedAt{Когда возвращена} ReviewedByUserId{Кто проверил} Reference{Номер документа} TransactionDate{Дата} DocumentPath{Документ} EmailConfirmed{Почта подтверждена} EmailNotificationsEnabled{Уведомления на почту} PhoneNumberConfirmed{Телефон подтверждён} ProfileImagePath{Фото профиля} Salary{Оклад} TelegramChatId{Чат Telegram} TelegramNotificationsEnabled{Уведомления в Telegram} TwoFactorEnabled{Двухфакторный вход} LoginProvider{Внешний сервис} ProviderKey{Ключ сервиса} ProviderDisplayName{Название сервиса} Hours{Часы} WorkDate{Дата работы} other{{field}}}",
+  "@auditField": {
+    "description": "Audit: labels of records, fields, values, exports and logins (from the web's audit locales)",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "auditEnum": "{key, select, ActiveStatus_Active{Активен} ActiveStatus_Inactive{Неактивен} ActiveStatus_Completed{Завершён} AdjustmentType_Bonus{Премия} AdjustmentType_Fine{Штраф} AdjustmentType_Advance{Аванс} AdvanceStatus_Pending{Ещё не вычтен} AdvanceStatus_Deducted{Вычтен из зарплаты} AdvanceStatus_Cancelled{Отменён} AttendanceStatus_Present{Был} AttendanceStatus_Absent{Не был} AttendanceStatus_Late{Опоздал} AttendanceStatus_Excused{Уважительная причина} BillingCycleStatus_Pending{Не оплачено} BillingCycleStatus_Paid{Оплачено} BillingCycleStatus_Voided{Отменено} CandidateStatus_New{Новый} CandidateStatus_Contacted{Связались} CandidateStatus_Trial{Пробный урок} CandidateStatus_Converted{Стал учеником} CandidateStatus_Rejected{Отказ} CenterSubscriptionStatus_Active{Подписка действует} CenterSubscriptionStatus_Grace{Льготный период} CenterSubscriptionStatus_ReadOnly{Только просмотр} CommentCategory_General{Общий} CommentCategory_Positive{Похвала} CommentCategory_Warning{Предупреждение} CommentCategory_Behavior{Поведение} CommentCategory_Homework{Домашнее задание} CommentCategory_Participation{Активность на уроке} DayOfWeek_Sunday{Воскресенье} DayOfWeek_Monday{Понедельник} DayOfWeek_Tuesday{Вторник} DayOfWeek_Wednesday{Среда} DayOfWeek_Thursday{Четверг} DayOfWeek_Friday{Пятница} DayOfWeek_Saturday{Суббота} ExpenseCategory_Salary{Зарплата} ExpenseCategory_Rent{Аренда} ExpenseCategory_Utilities{Коммунальные} ExpenseCategory_Internet{Интернет} ExpenseCategory_Equipment{Оборудование} ExpenseCategory_Maintenance{Ремонт} ExpenseCategory_Marketing{Реклама} ExpenseCategory_Tax{Налоги} ExpenseCategory_Refund{Возврат денег} ExpenseCategory_Other{Другое} FinanceLedgerEntryType_Income{Доход} FinanceLedgerEntryType_Expense{Расход} FinanceLedgerSourceType_TopUp{Пополнение кошелька} FinanceLedgerSourceType_Withdrawal{Вывод с кошелька} FinanceLedgerSourceType_ManualTransaction{Ручной доход/расход} FinanceLedgerSourceType_Payroll{Зарплата} FinanceLedgerSourceType_Expense{Расход} FinanceLedgerSourceType_Reversal{Отмена операции} FinanceLedgerSourceType_DiscountAdjustment{Корректировка скидки} FinanceLedgerSourceType_Backfill{Перенос старых данных} FinanceReconciliationSeverity_Info{Информация} FinanceReconciliationSeverity_Warning{Предупреждение} FinanceReconciliationSeverity_Critical{Критично} Gender_Male{Мужской} Gender_Female{Женский} GroupLessonPlanStatus_Active{Действует} GroupLessonPlanStatus_Archived{В архиве} GroupLessonPlanStatus_Rejected{Отклонён} GuardianRelation_Father{Отец} GuardianRelation_Mother{Мать} GuardianRelation_Grandfather{Дедушка} GuardianRelation_Grandmother{Бабушка} GuardianRelation_Brother{Брат} GuardianRelation_Sister{Сестра} GuardianRelation_Uncle{Дядя} GuardianRelation_Aunt{Тётя} GuardianRelation_Other{Другое} KnowledgeLevel_Beginner{Начальный} KnowledgeLevel_Intermediate{Средний} KnowledgeLevel_Advanced{Продвинутый} LessonType_Regular{Обычный урок} LessonType_Exam{Экзамен} LessonType_Test{Тест} LessonType_Practice{Практика} OccupationStatus_Student{Учится} OccupationStatus_Mentor{Учитель} OccupationStatus_SMM{SMM} OccupationStatus_Programmer{Программист} OccupationStatus_Administrator{Администратор} OccupationStatus_Methodologist{Методист} OccupationStatus_Curator{Куратор} OccupationStatus_HRManager{HR-менеджер} OccupationStatus_Marketer{Маркетолог} OccupationStatus_Designer{Дизайнер} OccupationStatus_Security{Охрана} OccupationStatus_Support{Поддержка} OccupationStatus_Financier{Финансист} OccupationStatus_Cleaner{Уборка} OccupationStatus_Other{Другое} PaymentMethod_Cash{Наличные} PaymentMethod_CreditCard{Карта} PaymentMethod_BankTransfer{Банковский перевод} PaymentMethod_MobilePayment{Онлайн} PaymentMethod_Other{Другое} PaymentStatus_Failed{Не оплачено} PaymentStatus_Completed{Оплачено} PaymentStatus_Paid{Оплачено} PaymentStatus_Pending{Ожидает оплаты} PayrollStatus_Draft{Черновик} PayrollStatus_Calculated{Рассчитана} PayrollStatus_Approved{Утверждена} PayrollStatus_Paid{Выплачена} PayrollStatus_Cancelled{Отменена} PreferredTime_Morning{Утро} PreferredTime_Afternoon{День} PreferredTime_Evening{Вечер} ReceiptComplaintStatus_New{Новая} ReceiptComplaintStatus_Resolved{Решена} SalaryType_Fixed{Оклад} SalaryType_Hourly{Почасовая} SalaryType_Percentage{Процент от оплат} SalaryType_Mixed{Смешанная} SalaryType_PerGroup{За группу} SmsEventType_MentorWelcome{Приветствие ментора} SmsEventType_StudentWelcome{Приветствие ученика} SmsEventType_EmployeeWelcome{Приветствие сотрудника} SmsEventType_Otp{Код входа} SmsEventType_TaskCriticalReminder{Срочная задача} SmsEventType_WalletTopUp{Пополнение кошелька} SmsEventType_WalletCharge{Списание с кошелька} SmsEventType_WalletInsufficientFunds{Не хватает денег} SmsEventType_WalletCodeBackfill{Код кошелька} SmsEventType_TariffAssigned{Назначен тариф} SmsEventType_SubscriptionGraceStarted{Льготный период} SmsEventType_SubscriptionReadOnly{Подписка истекла} SmsEventType_SmsBalanceLow{Заканчиваются SMS} SmsEventType_SmsBalanceExhausted{SMS закончились} SmsEventType_SubscriptionResumed{Подписка возобновлена} SmsEventType_Custom{Своя рассылка} SmsEventType_WalletWithdraw{Вывод с кошелька} SmsEventType_WalletReversal{Отмена операции} TaskCategory_Finance{Финансы} TaskCategory_Sales{Продажи} TaskCategory_Journal{Журнал} TaskCategory_Teachers{Менторы} TaskCategory_Documentation{Документы} TaskCategory_Marketing{Маркетинг} TaskCategory_Technical{Техника} TaskCategory_Operations{Работа филиала} TaskCategory_Other{Другое} TaskPriority_Low{Низкий} TaskPriority_Medium{Средний} TaskPriority_High{Высокий} TaskPriority_Critical{Срочный} TaskStatus_New{Новая} TaskStatus_InProgress{В работе} TaskStatus_Submitted{На проверке} TaskStatus_Returned{На доработке} TaskStatus_Completed{Выполнена} TaskStatus_Cancelled{Отменена} TransactionCategory_StudentPayment{Оплата ученика} TransactionCategory_Grant{Грант} TransactionCategory_DonorFunding{Спонсорские} TransactionCategory_ServiceIncome{Доход от услуг} TransactionCategory_DiscountAdjustment{Корректировка скидки} TransactionCategory_OtherIncome{Прочий доход} TransactionCategory_MentorSalary{Зарплата ментора} TransactionCategory_EmployeeSalary{Зарплата сотрудника} TransactionCategory_Rent{Аренда} TransactionCategory_Utilities{Коммунальные} TransactionCategory_EducationalMaterials{Учебные материалы} TransactionCategory_Marketing{Реклама} TransactionCategory_Maintenance{Ремонт} TransactionCategory_Transport{Транспорт} TransactionCategory_SalaryAdvance{Аванс} TransactionCategory_OtherExpense{Прочий расход} TransactionType_Income{Доход} TransactionType_Expense{Расход} AccountLogType_TopUp{Пополнение} AccountLogType_MonthlyCharge{Списание за месяц} AccountLogType_ClusterMonthlyCharge{Списание за месяц (когорта)} AccountLogType_Withdraw{Вывод денег} AccountLogType_Discount{Перерасчёт скидки} AccountLogType_ClusterDiscount{Перерасчёт скидки (когорта)} AccountLogType_Refund{Возврат} AccountLogType_Adjustment{Корректировка} other{{key}}}",
+  "@auditEnum": {
+    "description": "Audit: labels of records, fields, values, exports and logins (from the web's audit locales)",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "auditExportType": "{type, select, students{Студенты} employees{Сотрудники} mentors{Менторы} candidates{Кандидаты} payroll{Зарплата} debts{Должники} income{Доходы} expenses{Расходы} attendance{Посещаемость} journal{Журнал} cluster_journal{Журнал кластера} timesheet{Табель} payment_status{Состояние оплат} finance_dynamics{Динамика финансов} cash_operations{Операции кассы} cash_without_receipt{Операции без чека} cash_corrections{Отмены и исправления} cash_sms_problems{Недошедшие SMS} cash_expenses{Расходы кассы} cash_attending_not_paying{Ходят, но не платят} cash_charge_anomalies{Ошибки списаний} receipt_complaints{Жалобы с онлайн-чека} debt_write_offs{Журнал списаний} other{{type}}}",
+  "@auditExportType": {
+    "description": "Audit: labels of records, fields, values, exports and logins (from the web's audit locales)",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLoginResult": "{result, select, Success{Вход} WrongPassword{Неверный пароль} UnknownUser{Нет такого логина} DeletedUser{Учётная запись удалена} Inactive{Учётная запись выключена} LockedNow{Заблокирован на 15 минут} LockedOut{Попытка во время блокировки} CodeRequested{Запрос SMS-кода (родитель)} RefreshTokenReused{Повтор старого токена — вход отозван} RefreshTokenReissued{Повторное обновление сессии} PwdChangeWrongOld{Смена пароля: неверный старый} PwdChangeLockedNow{Смена пароля: заблокирован на 15 минут} PwdChangeLockedOut{Смена пароля во время блокировки} other{{result}}}",
+  "@auditLoginResult": {
+    "description": "Audit: labels of records, fields, values, exports and logins (from the web's audit locales)",
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "auditTitle": "История изменений",
+  "@auditTitle": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditHint": "Кто из сотрудников что добавил, изменил или удалил. Время — по Душанбе. Нажмите на строку, чтобы увидеть все поля.",
+  "@auditHint": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditSystemName": "Система",
+  "@auditSystemName": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditEmpty": "За этот период изменений нет",
+  "@auditEmpty": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditActionCreated": "Создано",
+  "@auditActionCreated": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditActionUpdated": "Изменено",
+  "@auditActionUpdated": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditActionSoftDeleted": "Удалено",
+  "@auditActionSoftDeleted": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditActionDeleted": "Удалено из базы",
+  "@auditActionDeleted": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditActionRestored": "Восстановлено",
+  "@auditActionRestored": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditFilterAction": "Действие",
+  "@auditFilterAction": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditFilterEntity": "Что меняли",
+  "@auditFilterEntity": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditValueYes": "да",
+  "@auditValueYes": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditValueNo": "нет",
+  "@auditValueNo": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditValueHidden": "скрыто",
+  "@auditValueHidden": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditFileAdded": "добавлено",
+  "@auditFileAdded": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditFileRemoved": "удалено",
+  "@auditFileRemoved": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditFileUpdated": "обновлено",
+  "@auditFileUpdated": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditMoreChanges": "{count, plural, one{и ещё {count} поле} few{и ещё {count} поля} many{и ещё {count} полей} other{и ещё {count} поля}}",
+  "@auditMoreChanges": {
+    "description": "Audit: change history, export log, login log",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auditOwner": "Чья запись: {name}",
+  "@auditOwner": {
+    "description": "Audit: change history, export log, login log",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditRecordsTitle": "Что изменилось",
+  "@auditRecordsTitle": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditNoFields": "Поля не менялись",
+  "@auditNoFields": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditIp": "IP-адрес",
+  "@auditIp": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditWhen": "Когда",
+  "@auditWhen": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditWho": "Кто",
+  "@auditWho": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditBranch": "Филиал",
+  "@auditBranch": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditOpenCard": "Открыть карточку",
+  "@auditOpenCard": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditDetailError": "Не удалось загрузить все записи действия",
+  "@auditDetailError": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportTitle": "Журнал выгрузок",
+  "@auditExportTitle": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportHint": "Кто, когда и что выгрузил в Excel или PDF: сколько строк и столбцов. Время — по Душанбе.",
+  "@auditExportHint": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportEmpty": "За этот период выгрузок нет",
+  "@auditExportEmpty": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportFilterType": "Что выгружали",
+  "@auditExportFilterType": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportReportExcel": "Отчёт (Excel)",
+  "@auditExportReportExcel": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportReportPdf": "Отчёт (PDF)",
+  "@auditExportReportPdf": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportAnalytics": "Аналитика (PDF)",
+  "@auditExportAnalytics": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportRows": "{count, plural, one{{count} строка} few{{count} строки} many{{count} строк} other{{count} строки}}",
+  "@auditExportRows": {
+    "description": "Audit: change history, export log, login log",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auditExportColumns": "{count, plural, one{{count} столбец} few{{count} столбца} many{{count} столбцов} other{{count} столбца}}",
+  "@auditExportColumns": {
+    "description": "Audit: change history, export log, login log",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auditExportDeletedUser": "Пользователь удалён",
+  "@auditExportDeletedUser": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditExportAllBranches": "Все филиалы",
+  "@auditExportAllBranches": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsTitle": "Журнал входов",
+  "@auditLoginsTitle": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsHint": "Каждая попытка входа: кто, когда, откуда и чем закончилась. Время — по Душанбе.",
+  "@auditLoginsHint": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsEmpty": "За этот период входов нет",
+  "@auditLoginsEmpty": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsFailedOnly": "Только неудачные",
+  "@auditLoginsFailedOnly": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsFilterResult": "Результат",
+  "@auditLoginsFilterResult": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsUnknown": "Неизвестный логин",
+  "@auditLoginsUnknown": {
+    "description": "Audit: change history, export log, login log"
+  },
+  "auditLoginsLogin": "Логин: {login}",
+  "@auditLoginsLogin": {
+    "description": "Audit: change history, export log, login log",
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
   }
 }
