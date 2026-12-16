@@ -11,6 +11,8 @@ import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final deskRepositoryProvider = Provider<DeskRepository>(
@@ -88,18 +90,22 @@ class DeskRepository {
     });
   }
 
-  /// `GET /api/Dashboard/debts` for this month by Dushanbe: one page and the month's totals.
+  /// `GET /api/Dashboard/debts` for [month] (this month by Dushanbe without it): one page and the
+  /// month's totals. [centerId] only for the SuperAdmin, whose request must name a branch.
   Future<({DebtSummary summary, PaginatedResponse<DebtRow> page})> debts({
     required int pageNumber,
     required int pageSize,
+    DateTime? month,
+    int? centerId,
   }) {
     return guardApi(() async {
-      final now = dushanbeNow();
+      final of = month ?? dushanbeNow();
       final response = await _dio.get<JsonObject>(
         '/Dashboard/debts',
         queryParameters: {
-          'year': now.year,
-          'month': now.month,
+          'year': of.year,
+          'month': of.month,
+          'centerId': ?centerId,
           'pageNumber': pageNumber,
           'pageSize': pageSize,
         },
@@ -116,6 +122,25 @@ class DeskRepository {
       );
     });
   }
+
+  /// `POST /api/Export/debts`: every debtor of [month] with the month's totals in the file header.
+  Future<ExcelFile> exportDebts({
+    required DateTime month,
+    int? centerId,
+  }) => downloadExcel(
+    _dio,
+    '/Export/debts',
+    body: {
+      'filter': {
+        'year': month.year,
+        'month': month.month,
+        'centerId': ?centerId,
+      },
+      'columns': const <String>[],
+    },
+    fallbackName:
+        'debts_${month.year}-${month.month.toString().padLeft(2, '0')}.xlsx',
+  );
 
   /// `GET /api/Dashboard/upcoming-payments`: due in the next 7 days (today is already a debt).
   Future<({num totalAmount, PaginatedResponse<UpcomingPayment> page})>

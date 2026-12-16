@@ -216,4 +216,37 @@ void main() {
     expect(debts.page.data, isEmpty);
     expect(debts.summary.uniqueDebtors, 0);
   });
+
+  test('debts of another month: its year, month and branch', () async {
+    final adapter = FakeHttpAdapter.json({
+      'statusCode': 200,
+      'data': {'summary': {}, 'items': []},
+    });
+
+    await DeskRepository(fakeDio(adapter)).debts(
+      pageNumber: 2,
+      pageSize: 12,
+      month: DateTime(2026, 10),
+      centerId: 3,
+    );
+
+    final query = adapter.requests.single.queryParameters;
+    expect(query['year'], 2026);
+    expect(query['month'], 10);
+    expect(query['centerId'], 3);
+    expect(query['pageNumber'], 2);
+  });
+
+  test('Excel of the debtors: the chosen month, default columns', () async {
+    final adapter = FakeHttpAdapter.json({});
+
+    await DeskRepository(fakeDio(adapter))
+        .exportDebts(month: DateTime(2026, 10));
+
+    final request = adapter.requests.single;
+    expect(request.method, 'POST');
+    expect(request.path, '/Export/debts');
+    expect((request.data as Map)['filter'], {'year': 2026, 'month': 10});
+    expect((request.data as Map)['columns'], isEmpty);
+  });
 }
