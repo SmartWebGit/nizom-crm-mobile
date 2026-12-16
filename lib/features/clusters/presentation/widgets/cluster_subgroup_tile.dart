@@ -12,18 +12,23 @@ import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 
 /// One group of the cluster (DESIGN.md, "Кластер"): an own one is the "selected" row with the
 /// "Mine" badge and a chevron, somebody else's is a muted dashed row with a lock. One that was
-/// never activated has no journal: a tap says so instead of opening it.
+/// never activated has no journal: a tap says so instead of opening it. For the staff a tap opens
+/// their menu of the subgroup ([onStaffTap]).
 class ClusterSubgroupTile extends StatelessWidget {
   const ClusterSubgroupTile({
     super.key,
     required this.subgroup,
     required this.owner,
     required this.onOpen,
+    this.onStaffTap,
   });
 
   final ClusterSubgroup subgroup;
   final SubgroupOwner owner;
   final VoidCallback onOpen;
+
+  /// The staff's menu of the subgroup: a tap opens it instead, also on one not activated.
+  final VoidCallback? onStaffTap;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +53,22 @@ class ClusterSubgroupTile extends StatelessWidget {
               color: scheme.onSurfaceVariant,
               semanticLabel: l10n.clusterLocked,
             ),
+          ),
+        ),
+      );
+    }
+
+    final staffTap = onStaffTap;
+    if (staffTap != null) {
+      return AppTile.custom(
+        onTap: staffTap,
+        child: ClusterSubgroupTileBody(
+          subgroup: subgroup,
+          owner: owner,
+          trailing: Icon(
+            LucideIcons.ellipsisVertical,
+            color: scheme.onSurfaceVariant,
+            size: 22,
           ),
         ),
       );

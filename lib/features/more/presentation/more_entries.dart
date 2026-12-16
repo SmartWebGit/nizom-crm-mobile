@@ -121,6 +121,20 @@ final List<MoreEntry> moreEntries = [
     label: (l10n) => l10n.classroomsTitle,
   ),
   MoreEntry(
+    section: MoreSection.study,
+    path: AppRoutes.cohorts,
+    icon: LucideIcons.layers,
+    tone: AppTone.info,
+    label: (l10n) => l10n.clustersCohortsTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.study,
+    path: AppRoutes.clusters,
+    icon: LucideIcons.libraryBig,
+    tone: AppTone.success,
+    label: (l10n) => l10n.clustersCatalogTitle,
+  ),
+  MoreEntry(
     section: MoreSection.reports,
     path: AppRoutes.financeMonth,
     icon: LucideIcons.chartColumn,

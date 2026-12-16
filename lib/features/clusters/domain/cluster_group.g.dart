@@ -11,6 +11,9 @@ _ClusterGroup _$ClusterGroupFromJson(Map<String, dynamic> json) =>
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? '',
       clusterName: json['clusterName'] as String? ?? '',
+      clusterId: (json['clusterId'] as num?)?.toInt() ?? 0,
+      description: json['description'] as String?,
+      started: json['started'] as bool? ?? false,
       studentCount: (json['studentCount'] as num?)?.toInt() ?? 0,
       subgroupCount:
           (_readSubgroupCount(json, 'subgroupCount') as num?)?.toInt() ?? 0,

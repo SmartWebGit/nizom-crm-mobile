@@ -34,6 +34,11 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/courses/:id': {Role.superAdmin, Role.admin, Role.manager},
   // One classroom's card with its day (GET /api/Classroom/{id}/schedule), from "Classrooms".
   '/auditoriums/:id': {Role.superAdmin, Role.admin, Role.manager},
+  // The branch's cluster groups for the staff: `/cluster-groups` is the mentor's tab of the bar, so
+  // the staff get their own paths (the web's `/cluster-groups*` links are sent here).
+  '/cohorts': {Role.superAdmin, Role.admin, Role.manager},
+  '/cohorts/create': {Role.superAdmin, Role.admin, Role.manager},
+  '/cohorts/:id': {Role.superAdmin, Role.admin, Role.manager},
   // The staff's "More" tab: links to the branch's screens, each with its own rule.
   '/more': {Role.superAdmin, Role.admin, Role.manager},
 };

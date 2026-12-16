@@ -22,11 +22,15 @@ class GroupLeaveSheet extends ConsumerStatefulWidget {
     required this.groupId,
     required this.studentId,
     required this.studentName,
+    this.send,
   });
 
   final int groupId;
   final int studentId;
   final String studentName;
+
+  /// Sends the reason somewhere else than the ordinary group (a cluster group's student).
+  final Future<void> Function(String reason)? send;
 
   static const reasonMax = 200;
 
@@ -35,12 +39,14 @@ class GroupLeaveSheet extends ConsumerStatefulWidget {
     required int groupId,
     required int studentId,
     required String studentName,
+    Future<void> Function(String reason)? send,
   }) => showAppSheet<bool>(
     context,
     builder: (_) => GroupLeaveSheet(
       groupId: groupId,
       studentId: studentId,
       studentName: studentName,
+      send: send,
     ),
   );
 
@@ -69,7 +75,12 @@ class _GroupLeaveSheetState extends ConsumerState<GroupLeaveSheet>
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(groupMemberActionsProvider);
     await submitAndClose(() async {
-      await actions.leave(widget.groupId, widget.studentId, reason);
+      final send = widget.send;
+      if (send != null) {
+        await send(reason);
+      } else {
+        await actions.leave(widget.groupId, widget.studentId, reason);
+      }
       messenger.showSuccess(l10n.groupLeft);
     });
   }

@@ -115,7 +115,7 @@ lib/
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |
 | courses, auditoriums, subjects, unmarked | курсы (список, карточка с доходом месяца и группами, форма), аудитории (список, карточка с занятостью дня, форма), предметы, не отмеченные уроки филиала с отметкой «проведён» пачкой (`features/courses`, `features/classrooms`, `features/subjects`, `features/unmarked`) | 4 |
 | settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
-| clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
+| clusters, cluster-groups | программы с подгруппами, их журнал (`features/clusters`): у ментора свои кластеры (вкладка); у Admin и Manager справочник кластеров (список, карточка, форма, меню предметов), все группы кластеров филиала (`/cohorts`), создание с подгруппами, правка группы и подгрупп (менторы, аудитория, даты), запуск, ученики (добавить, перевести, «ушёл», вернуть) | 3 (cluster-groups), 5 (clusters) |
 | cash-control, notifications | контроль кассы (Manager, `features/finance`), колокольчик (все роли) | 4–5 |
 | my-salary | зарплата ментора | 4 |
 | timesheet | табель | 5 |

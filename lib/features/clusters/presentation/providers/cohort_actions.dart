@@ -1,0 +1,156 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
+import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
+import 'package:nizom_crm_mobile/features/groups/data/group_activation_repository.dart';
+
+final cohortActionsProvider = Provider<CohortActions>(CohortActions.new);
+
+/// What the staff do with a cluster group: create, change, activate and delete it, its subgroups
+/// (teachers, classroom, dates) and its students. After each, what shows the group reloads here.
+class CohortActions {
+  CohortActions(this._ref);
+
+  final Ref _ref;
+
+  CohortsRepository get _repository => _ref.read(cohortsRepositoryProvider);
+
+  Future<void> create(CohortForm form) async {
+    await _repository.create(form);
+    _reloadLists();
+  }
+
+  Future<void> update(int id, CohortEdit edit) async {
+    await _repository.update(id, edit);
+    _reload(id);
+  }
+
+  Future<void> delete(int id) async {
+    await _repository.delete(id);
+    _reloadLists();
+  }
+
+  /// Returns the server's account of the charges, if it sent one.
+  Future<String?> activate(int id) async {
+    final message = await _repository.activate(id);
+    _reload(id);
+    _ref.invalidate(cohortStudentsProvider(id));
+    return message;
+  }
+
+  Future<void> addSubgroup(
+    int cohortId,
+    SubgroupDraft draft, {
+    bool confirmMentorConflict = false,
+  }) async {
+    await _repository.addSubgroup(
+      cohortId,
+      draft,
+      confirmMentorConflict: confirmMentorConflict,
+    );
+    _reload(cohortId);
+  }
+
+  /// The team first (its first becomes the main teacher), then the name and the classroom.
+  Future<void> updateSubgroup(
+    int cohortId,
+    int subgroupId, {
+    required SubgroupEdit edit,
+    List<int>? mentorIds,
+    bool confirmMentorConflict = false,
+  }) async {
+    if (mentorIds != null) {
+      await _repository.setMentors(
+        cohortId,
+        subgroupId,
+        mentorIds,
+        confirmMentorConflict: confirmMentorConflict,
+      );
+    }
+    await _repository.updateSubgroup(
+      cohortId,
+      subgroupId,
+      edit,
+      confirmMentorConflict: confirmMentorConflict,
+    );
+    _reload(cohortId);
+  }
+
+  Future<void> deleteSubgroup(int cohortId, int subgroupId) async {
+    await _repository.deleteSubgroup(cohortId, subgroupId);
+    _reload(cohortId);
+  }
+
+  Future<void> setLessonDates(
+    int cohortId,
+    int subgroupId, {
+    required Set<DateTime> dates,
+    required TimeOfDay start,
+    required TimeOfDay end,
+    bool confirmMentorConflict = false,
+  }) async {
+    await _repository.setLessonDates(
+      cohortId,
+      subgroupId,
+      dates: dates,
+      start: start,
+      end: end,
+      confirmMentorConflict: confirmMentorConflict,
+    );
+    _reload(cohortId);
+    _ref.invalidate(subgroupScheduleProvider((cohortId, subgroupId)));
+  }
+
+  /// A subgroup added after the group was activated starts on its own.
+  Future<void> activateSubgroup(int cohortId, int subgroupId) async {
+    await _ref.read(groupActivationRepositoryProvider).activate(subgroupId);
+    _reload(cohortId);
+  }
+
+  Future<CohortStudentsAdded> addStudents(
+    int cohortId,
+    List<int> studentIds,
+  ) async {
+    final result = await _repository.addStudents(cohortId, studentIds);
+    _reloadStudents(cohortId);
+    return result;
+  }
+
+  Future<void> leave(int cohortId, int studentId, String reason) async {
+    await _repository.leave(cohortId, studentId, reason);
+    _reloadStudents(cohortId);
+  }
+
+  Future<void> transfer(int fromCohortId, int toCohortId, int studentId) async {
+    await _repository.transfer(
+      fromCohortId: fromCohortId,
+      toCohortId: toCohortId,
+      studentIds: [studentId],
+    );
+    _reloadStudents(fromCohortId);
+    _reloadStudents(toCohortId);
+  }
+
+  void _reloadLists() => _ref
+    ..invalidate(clusterGroupsListProvider)
+    ..invalidate(clusterCohortsProvider)
+    ..invalidate(cohortOptionsProvider);
+
+  void _reload(int id) {
+    _reloadLists();
+    _ref.invalidate(clusterGroupDetailProvider(id));
+  }
+
+  void _reloadStudents(int id) {
+    _reload(id);
+    _ref
+      ..invalidate(cohortStudentsProvider(id))
+      ..invalidate(cohortLeftStudentsProvider(id));
+  }
+}

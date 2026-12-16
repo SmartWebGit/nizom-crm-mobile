@@ -33,6 +33,24 @@ abstract final class AppRoutes {
   /// One cluster group with its subjects.
   static String clusterGroup(int id) => '$clusterGroups/$id';
 
+  /// The clusters themselves, the programs (from "More"), and one cluster's card.
+  static const clusters = '/clusters';
+  static String cluster(int id) => '$clusters/$id';
+
+  /// The branch's cluster groups for the staff (from "More"). Mobile only: `/cluster-groups` is the
+  /// mentor's tab, so the staff's links to it are sent here (`staffClusterPath`).
+  static const cohorts = '/cohorts';
+  static const cohortCreate = '$cohorts/create';
+  static String cohort(int id) => '$cohorts/$id';
+
+  /// The form of a new cluster group, with [clusterId] picked when it comes from a cluster's card.
+  static String cohortCreateFor(int? clusterId) => clusterId == null
+      ? cohortCreate
+      : Uri(
+          path: cohortCreate,
+          queryParameters: {'clusterId': '$clusterId'},
+        ).toString();
+
   static const students = '/students';
 
   /// One student's card for the branch's staff (from "Students" and the staff home).

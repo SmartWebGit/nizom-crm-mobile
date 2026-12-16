@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/app/app_shell.dart';
 import 'package:nizom_crm_mobile/app/staff_routes.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/navigation/staff_cluster_path.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
@@ -77,6 +78,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           location == AppRoutes.language) {
         return AppRoutes.home;
       }
+      final staffPath = staffClusterPath(session.user.role, location);
+      if (staffPath != null) return staffPath;
       if (!canAccessPath(session.user.role, location)) {
         return AppRoutes.home;
       }

@@ -5,6 +5,11 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/screens/classroom_screen.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/screens/classrooms_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_create_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/clusters_screen.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/screens/staff_cluster_groups_screen.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/screens/course_screen.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/screens/courses_screen.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/screens/dashboard_finance_screen.dart';
@@ -234,5 +239,42 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     path: AppRoutes.dashboardSchedule,
     parentNavigatorKey: root,
     builder: (_, _) => const DashboardScheduleScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.clusters,
+    parentNavigatorKey: root,
+    builder: (_, _) => const ClustersScreen(),
+    routes: [
+      GoRoute(
+        path: ':id',
+        parentNavigatorKey: root,
+        builder: (_, state) => ClusterScreen(
+          clusterId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
+  ),
+  // The mentor's cluster groups live in the shell (`/cluster-groups`); the staff's on these
+  // paths, where the router also sends the web's `/cluster-groups/...` links for them.
+  GoRoute(
+    path: AppRoutes.cohorts,
+    parentNavigatorKey: root,
+    builder: (_, _) => const StaffClusterGroupsScreen(),
+    routes: [
+      GoRoute(
+        path: 'create',
+        parentNavigatorKey: root,
+        builder: (_, state) => ClusterGroupCreateScreen(
+          clusterId: int.tryParse(state.uri.queryParameters['clusterId'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        parentNavigatorKey: root,
+        builder: (_, state) => ClusterGroupScreen(
+          clusterGroupId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
+    ],
   ),
 ];

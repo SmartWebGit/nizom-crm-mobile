@@ -6280,5 +6280,587 @@
   "dashboardStatConflicts": "Накладок",
   "@dashboardStatConflicts": {
     "description": "Dashboard tabs: finance, trends, journal, topics, rooms"
+  },
+  "clustersCatalogTitle": "Кластеры",
+  "@clustersCatalogTitle": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCohortsTitle": "Группы кластеров",
+  "@clustersCohortsTitle": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCatalogSearch": "Название кластера",
+  "@clustersCatalogSearch": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCatalogEmpty": "Кластеров нет",
+  "@clustersCatalogEmpty": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersMonths": "{count, plural, one{{count} мес.} few{{count} мес.} many{{count} мес.} other{{count} мес.}}",
+  "@clustersMonths": {
+    "description": "Clusters for staff: catalog",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersSubjectsCount": "{count, plural, one{{count} предмет} few{{count} предмета} many{{count} предметов} other{{count} предмета}}",
+  "@clustersSubjectsCount": {
+    "description": "Clusters for staff: catalog",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersCreateTitle": "Новый кластер",
+  "@clustersCreateTitle": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersEditTitle": "Изменить кластер",
+  "@clustersEditTitle": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormNameHint": "Например: Подготовка к НЦТ",
+  "@clustersFormNameHint": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormNameMissing": "Введите название кластера",
+  "@clustersFormNameMissing": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormDuration": "Длительность, мес.",
+  "@clustersFormDuration": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormDurationInvalid": "Укажите число месяцев, от 1",
+  "@clustersFormDurationInvalid": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormPrice": "Цена в месяц, TJS",
+  "@clustersFormPrice": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormPriceInvalid": "Укажите цену: 0 или больше",
+  "@clustersFormPriceInvalid": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormSubjects": "Предметы",
+  "@clustersFormSubjects": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFormSubjectsHint": "Можно добавить и потом, на карточке кластера",
+  "@clustersFormSubjectsHint": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCreateSubmit": "Создать кластер",
+  "@clustersCreateSubmit": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCreated": "Кластер создан",
+  "@clustersCreated": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSaved": "Кластер сохранён",
+  "@clustersSaved": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCreateError": "Не удалось создать кластер",
+  "@clustersCreateError": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersEditError": "Не удалось сохранить кластер",
+  "@clustersEditError": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersNoBranch": "Выберите филиал в профиле, чтобы добавить кластер",
+  "@clustersNoBranch": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersMoreActions": "Действия с кластером",
+  "@clustersMoreActions": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersEditAction": "Изменить",
+  "@clustersEditAction": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersDeleteAction": "Удалить кластер",
+  "@clustersDeleteAction": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersDeleteConfirm": "Удалить кластер?",
+  "@clustersDeleteConfirm": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersDeleteMessage": "«{name}» и все его группы будут удалены.",
+  "@clustersDeleteMessage": {
+    "description": "Clusters for staff: catalog",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersDeleted": "Кластер удалён",
+  "@clustersDeleted": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersDeleteError": "Не удалось удалить кластер",
+  "@clustersDeleteError": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFactDuration": "Длительность",
+  "@clustersFactDuration": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFactPrice": "Цена в месяц",
+  "@clustersFactPrice": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFactSubjects": "Предметов",
+  "@clustersFactSubjects": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectsTitle": "Меню предметов",
+  "@clustersSubjectsTitle": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectsHint": "Из этих предметов собираются подгруппы групп кластера",
+  "@clustersSubjectsHint": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersNoSubjects": "В меню пока нет предметов",
+  "@clustersNoSubjects": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectLocked": "По предмету уже есть подгруппа — убрать нельзя",
+  "@clustersSubjectLocked": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectAdd": "Добавить предмет",
+  "@clustersSubjectAdd": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectRemove": "Убрать из меню",
+  "@clustersSubjectRemove": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectRemoveConfirm": "Убрать предмет из меню?",
+  "@clustersSubjectRemoveConfirm": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectRemoveMessage": "«{name}» уйдёт из меню кластера.",
+  "@clustersSubjectRemoveMessage": {
+    "description": "Clusters for staff: catalog",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersSubjectRemoved": "Предмет убран из меню",
+  "@clustersSubjectRemoved": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectRemoveError": "Не удалось убрать предмет",
+  "@clustersSubjectRemoveError": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectFromCatalog": "Из каталога",
+  "@clustersSubjectFromCatalog": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectNew": "Новый предмет",
+  "@clustersSubjectNew": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectPick": "Предмет",
+  "@clustersSubjectPick": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectNewHint": "Например: Биология",
+  "@clustersSubjectNewHint": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectMissing": "Выберите или впишите предмет",
+  "@clustersSubjectMissing": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectAdded": "Предмет добавлен в меню",
+  "@clustersSubjectAdded": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersSubjectAddError": "Не удалось добавить предмет",
+  "@clustersSubjectAddError": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCohortsOfCluster": "Группы этого кластера",
+  "@clustersCohortsOfCluster": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersNoCohorts": "У кластера пока нет групп",
+  "@clustersNoCohorts": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFilterCluster": "Кластер",
+  "@clustersFilterCluster": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersFilterAll": "Все кластеры",
+  "@clustersFilterAll": {
+    "description": "Clusters for staff: catalog"
+  },
+  "clustersCohortMore": "Действия с группой",
+  "@clustersCohortMore": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortEdit": "Изменить группу",
+  "@clustersCohortEdit": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortActivate": "Запустить группу",
+  "@clustersCohortActivate": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortActivateTitle": "Запустить группу кластера?",
+  "@clustersCohortActivateTitle": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortActivateMessage": "С кошельков учеников спишется оплата за первый месяц, начнутся журналы подгрупп.",
+  "@clustersCohortActivateMessage": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortActivated": "Группа запущена",
+  "@clustersCohortActivated": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortActivateError": "Не удалось запустить группу",
+  "@clustersCohortActivateError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortDelete": "Удалить группу",
+  "@clustersCohortDelete": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortDeleteConfirm": "Удалить группу кластера?",
+  "@clustersCohortDeleteConfirm": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortDeleteMessage": "«{name}» и все её подгруппы будут удалены.",
+  "@clustersCohortDeleteMessage": {
+    "description": "Clusters for staff: cluster groups",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersCohortDeleted": "Группа кластера удалена",
+  "@clustersCohortDeleted": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortDeleteError": "Не удалось удалить группу",
+  "@clustersCohortDeleteError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersFactLaunch": "Запуск",
+  "@clustersFactLaunch": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersLaunched": "Запущена",
+  "@clustersLaunched": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersNotLaunched": "Не запущена",
+  "@clustersNotLaunched": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortCreateTitle": "Новая группа кластера",
+  "@clustersCohortCreateTitle": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortEditTitle": "Изменить группу кластера",
+  "@clustersCohortEditTitle": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortNameHint": "Например: НЦТ-2027 утро",
+  "@clustersCohortNameHint": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortNameMissing": "Введите название группы",
+  "@clustersCohortNameMissing": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortClusterMissing": "Выберите кластер",
+  "@clustersCohortClusterMissing": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortStart": "Дата начала",
+  "@clustersCohortStart": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortEnd": "Дата окончания",
+  "@clustersCohortEnd": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortStartHint": "Пусто — начнётся завтра",
+  "@clustersCohortStartHint": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortTermInvalid": "Дата окончания должна быть позже начала",
+  "@clustersCohortTermInvalid": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortSubgroups": "Подгруппы",
+  "@clustersCohortSubgroups": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortSubgroupsHint": "Каждая подгруппа — свой предмет: ментор, аудитория, время и даты занятий",
+  "@clustersCohortSubgroupsHint": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortPickClusterFirst": "Сначала выберите кластер: подгруппы берутся из его предметов",
+  "@clustersCohortPickClusterFirst": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortNoSubgroups": "Добавьте хотя бы одну подгруппу",
+  "@clustersCohortNoSubgroups": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortSubgroupIncomplete": "Заполните ментора, время и даты",
+  "@clustersCohortSubgroupIncomplete": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortCreateSubmit": "Создать группу",
+  "@clustersCohortCreateSubmit": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortCreated": "Группа кластера создана",
+  "@clustersCohortCreated": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortCreateError": "Не удалось создать группу кластера",
+  "@clustersCohortCreateError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortSaved": "Группа сохранена",
+  "@clustersCohortSaved": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersCohortEditError": "Не удалось сохранить группу",
+  "@clustersCohortEditError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupAdd": "Добавить подгруппу",
+  "@clustersSubgroupAdd": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupNoFreeSubjects": "Все предметы кластера уже заняты — добавьте предмет в меню кластера",
+  "@clustersSubgroupNoFreeSubjects": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupSubjectMissing": "Выберите предмет",
+  "@clustersSubgroupSubjectMissing": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDates": "Даты занятий",
+  "@clustersSubgroupDates": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDatesCount": "{count, plural, one{{count} дата} few{{count} даты} many{{count} дат} other{{count} даты}}",
+  "@clustersSubgroupDatesCount": {
+    "description": "Clusters for staff: cluster groups",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersSubgroupDatesNone": "Даты не выбраны",
+  "@clustersSubgroupDatesNone": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDatesMissing": "Выберите хотя бы одну дату",
+  "@clustersSubgroupDatesMissing": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupAdded": "Подгруппа добавлена",
+  "@clustersSubgroupAdded": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupAddError": "Не удалось добавить подгруппу",
+  "@clustersSubgroupAddError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupOpen": "Открыть группу и журнал",
+  "@clustersSubgroupOpen": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupEdit": "Название, менторы, аудитория",
+  "@clustersSubgroupEdit": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupActivate": "Активировать подгруппу",
+  "@clustersSubgroupActivate": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupActivated": "Подгруппа активирована",
+  "@clustersSubgroupActivated": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupActivateError": "Не удалось активировать подгруппу",
+  "@clustersSubgroupActivateError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDelete": "Удалить подгруппу",
+  "@clustersSubgroupDelete": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDeleteConfirm": "Удалить подгруппу?",
+  "@clustersSubgroupDeleteConfirm": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDeleteMessage": "«{name}» будет удалена. Журнал и история занятий сохранятся.",
+  "@clustersSubgroupDeleteMessage": {
+    "description": "Clusters for staff: cluster groups",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersSubgroupDeleted": "Подгруппа удалена",
+  "@clustersSubgroupDeleted": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupDeleteError": "Не удалось удалить подгруппу",
+  "@clustersSubgroupDeleteError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupEditTitle": "Изменить подгруппу",
+  "@clustersSubgroupEditTitle": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupMentors": "Менторы",
+  "@clustersSubgroupMentors": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupMentorsHint": "Первый в списке — основной. Будущие уроки убранных перейдут оставшимся",
+  "@clustersSubgroupMentorsHint": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupMentorMain": "Основной",
+  "@clustersSubgroupMentorMain": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupMakeMain": "Сделать основным",
+  "@clustersSubgroupMakeMain": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupMentorsMissing": "Нужен хотя бы один ментор",
+  "@clustersSubgroupMentorsMissing": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupSaved": "Подгруппа сохранена",
+  "@clustersSubgroupSaved": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersSubgroupEditError": "Не удалось сохранить подгруппу",
+  "@clustersSubgroupEditError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersDatesHint": "Меняются даты с завтрашнего дня; прошедшие уроки остаются в журнале",
+  "@clustersDatesHint": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersDatesDone": "Готово · {count}",
+  "@clustersDatesDone": {
+    "description": "Clusters for staff: cluster groups",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersDatesSaved": "Даты занятий сохранены",
+  "@clustersDatesSaved": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersDatesError": "Не удалось сохранить даты",
+  "@clustersDatesError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersStudentsEmpty": "В группе пока нет учеников",
+  "@clustersStudentsEmpty": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersStudentsAdded": "{count, plural, one{Добавлен {count} ученик} few{Добавлено {count} ученика} many{Добавлено {count} учеников} other{Добавлено {count} ученика}}",
+  "@clustersStudentsAdded": {
+    "description": "Clusters for staff: cluster groups",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersStudentsAddedDebtors": "{count, plural, one{У {count} ученика не хватило денег на оплату — он в должниках} few{У {count} учеников не хватило денег на оплату — они в должниках} many{У {count} учеников не хватило денег на оплату — они в должниках} other{У {count} ученика не хватило денег на оплату — они в должниках}}",
+  "@clustersStudentsAddedDebtors": {
+    "description": "Clusters for staff: cluster groups",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersStudentOpen": "Открыть карточку",
+  "@clustersStudentOpen": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersStudentTransfer": "Перевести в другую группу",
+  "@clustersStudentTransfer": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersLeftTitle": "Ушедшие",
+  "@clustersLeftTitle": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersStudentRestore": "Вернуть в группу",
+  "@clustersStudentRestore": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersStudentRestored": "Ученик возвращён в группу",
+  "@clustersStudentRestored": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersStudentRestoreError": "Не удалось вернуть ученика",
+  "@clustersStudentRestoreError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersTransferTitle": "Перевод в другую группу",
+  "@clustersTransferTitle": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersTransferTarget": "Новая группа кластера",
+  "@clustersTransferTarget": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersTransferSubmit": "Перевести",
+  "@clustersTransferSubmit": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersTransferred": "Ученик переведён",
+  "@clustersTransferred": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersTransferError": "Не удалось перевести ученика",
+  "@clustersTransferError": {
+    "description": "Clusters for staff: cluster groups"
+  },
+  "clustersTransferNoOther": "Других групп кластеров нет",
+  "@clustersTransferNoOther": {
+    "description": "Clusters for staff: cluster groups"
   }
 }
