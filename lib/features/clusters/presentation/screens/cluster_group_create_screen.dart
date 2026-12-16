@@ -14,12 +14,14 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_pick_select.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_drafts_block.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 
 /// "New cluster group" (the web's `/cluster-groups/create`): the name, the cluster, the term and a
 /// description, then a subgroup per subject of the cluster with its mentor, classroom, time and
@@ -42,6 +44,7 @@ class _ClusterGroupCreateScreenState
   late int? _clusterId = widget.clusterId;
   DateTime? _start;
   DateTime? _end;
+  PickedFile? _image;
 
   /// `null` until the subgroups are touched: then one per subject of the cluster.
   List<SubgroupDraft>? _drafts;
@@ -98,6 +101,7 @@ class _ClusterGroupCreateScreenState
               startDate: _start,
               endDate: _end,
               subgroups: drafts,
+              image: _image,
             ),
           );
       messenger.showSuccess(l10n.clustersCohortCreated);
@@ -192,6 +196,16 @@ class _ClusterGroupCreateScreenState
                 ? null
                 : l10n.clustersCohortTermInvalid,
             onChanged: (day) => _edit(() => _end = day),
+          ),
+          gap,
+          PickedImageField(
+            label: l10n.courseImageLabel,
+            emptyText: l10n.clustersImageNone,
+            pickText: l10n.courseImagePick,
+            removeText: l10n.courseImageRemove,
+            value: _image,
+            enabled: enabled,
+            onChanged: (file) => _edit(() => _image = file),
           ),
           gap,
           AppTextField(

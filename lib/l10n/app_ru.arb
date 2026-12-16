@@ -8475,5 +8475,9 @@
   "mentorDocumentUploading": "Загружаем документ…",
   "@mentorDocumentUploading": {
     "description": "File chooser messages and the course picture field"
-  }
+  },
+	"clustersImageNone": "Не выбрана",
+	"@clustersImageNone": {"description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"},
+	"clustersImageKeep": "Не выбрана, останется прежняя",
+	"@clustersImageKeep": {"description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"}
 }

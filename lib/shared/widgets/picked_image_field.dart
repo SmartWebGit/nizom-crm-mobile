@@ -8,16 +8,25 @@ import 'package:nizom_crm_mobile/shared/files/file_pick_message.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
-/// The course picture in the course form: the name of the picked file and "Pick" / "Remove".
-/// Nothing picked means the course keeps the picture it has (or stays without one).
-class CourseImageField extends ConsumerWidget {
-  const CourseImageField({
+/// A picture in a form (course, cluster, cluster group, subgroup): the name of the picked file and
+/// "Pick" / "Remove". Nothing picked means the record keeps the picture it has (or stays without
+/// one), what [emptyText] says. The texts come from the caller, each form words them its own way.
+class PickedImageField extends ConsumerWidget {
+  const PickedImageField({
     super.key,
+    required this.label,
+    required this.emptyText,
+    required this.pickText,
+    required this.removeText,
     required this.value,
     required this.onChanged,
     this.enabled = true,
   });
 
+  final String label;
+  final String emptyText;
+  final String pickText;
+  final String removeText;
   final PickedFile? value;
   final ValueChanged<PickedFile?> onChanged;
   final bool enabled;
@@ -40,16 +49,15 @@ class CourseImageField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
     final picked = value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.courseImageLabel, style: theme.textTheme.labelLarge),
+        Text(label, style: theme.textTheme.labelLarge),
         const SizedBox(height: AppSpacing.s1h),
         Text(
-          picked?.name ?? l10n.courseImageNone,
+          picked?.name ?? emptyText,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -60,7 +68,7 @@ class CourseImageField extends ConsumerWidget {
         Row(
           children: [
             AppButton(
-              label: l10n.courseImagePick,
+              label: pickText,
               icon: LucideIcons.image,
               variant: AppButtonVariant.outline,
               size: AppButtonSize.small,
@@ -70,7 +78,7 @@ class CourseImageField extends ConsumerWidget {
             if (picked != null) ...[
               const SizedBox(width: AppSpacing.s2),
               AppButton(
-                label: l10n.courseImageRemove,
+                label: removeText,
                 variant: AppButtonVariant.text,
                 size: AppButtonSize.small,
                 expanded: false,

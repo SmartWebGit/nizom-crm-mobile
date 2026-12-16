@@ -2049,5 +2049,7 @@
   "courseImageNone": "Not picked, the current one stays",
   "courseImagePick": "Pick",
   "courseImageRemove": "Remove",
-  "mentorDocumentUploading": "Uploading the document…"
+  "mentorDocumentUploading": "Uploading the document…",
+	"clustersImageNone": "Not picked",
+	"clustersImageKeep": "Not picked, the current one stays"
 }

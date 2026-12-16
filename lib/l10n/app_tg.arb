@@ -2028,5 +2028,7 @@
   "courseImageNone": "Интихоб нашудааст, пештара мемонад",
   "courseImagePick": "Интихоб кардан",
   "courseImageRemove": "Бардоштан",
-  "mentorDocumentUploading": "Ҳуҷҷат бор мешавад…"
+  "mentorDocumentUploading": "Ҳуҷҷат бор мешавад…",
+	"clustersImageNone": "Интихоб нашудааст",
+	"clustersImageKeep": "Интихоб нашудааст, пештара мемонад"
 }

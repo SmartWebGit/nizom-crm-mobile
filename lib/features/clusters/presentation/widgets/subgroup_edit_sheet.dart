@@ -11,12 +11,14 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_mentor_team.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_classroom_select.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
 
 /// "Edit subgroup": the name, the classroom and the mentor team (the first is the main one). The
@@ -48,6 +50,7 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
   late final _name = TextEditingController(text: widget.subgroup.name);
   late int? _classroomId = widget.subgroup.classroomId;
   late List<GroupMentor> _team = [...widget.subgroup.mentors];
+  PickedFile? _image;
   bool _tried = false;
   bool _busy = false;
   Object? _error;
@@ -83,6 +86,7 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
       mainMentorId: _team.first.id,
       classroomId: _classroomId,
       description: widget.subgroup.description ?? '',
+      image: _image,
     );
     final mentorIds = _teamChanged
         ? [for (final mentor in _team) mentor.id]
@@ -144,6 +148,16 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
             value: _classroomId,
             enabled: enabled,
             onChanged: (id) => _edit(() => _classroomId = id),
+          ),
+          gap,
+          PickedImageField(
+            label: l10n.courseImageLabel,
+            emptyText: l10n.clustersImageKeep,
+            pickText: l10n.courseImagePick,
+            removeText: l10n.courseImageRemove,
+            value: _image,
+            enabled: enabled,
+            onChanged: (file) => _edit(() => _image = file),
           ),
           const SizedBox(height: AppSpacing.s4),
           SubgroupMentorTeam(

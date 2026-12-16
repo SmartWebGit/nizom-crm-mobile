@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -19,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 
 /// "Edit cluster group": the name, the status, the term and a description. The subgroups are
@@ -47,6 +49,7 @@ class _CohortEditSheetState extends ConsumerState<CohortEditSheet>
   late GroupStatus? _status = widget.cohort.status;
   late DateTime? _start = widget.cohort.startDate;
   late DateTime? _end = widget.cohort.endDate;
+  PickedFile? _image;
   bool _tried = false;
 
   @override
@@ -76,6 +79,7 @@ class _CohortEditSheetState extends ConsumerState<CohortEditSheet>
           status: status,
           startDate: _start,
           endDate: _end,
+          image: _image,
         ),
       );
       messenger.showSuccess(l10n.clustersCohortSaved);
@@ -145,6 +149,19 @@ class _CohortEditSheetState extends ConsumerState<CohortEditSheet>
                 : l10n.clustersCohortTermInvalid,
             onChanged: (day) {
               _end = day;
+              clearSubmitError();
+            },
+          ),
+          gap,
+          PickedImageField(
+            label: l10n.courseImageLabel,
+            emptyText: l10n.clustersImageKeep,
+            pickText: l10n.courseImagePick,
+            removeText: l10n.courseImageRemove,
+            value: _image,
+            enabled: enabled,
+            onChanged: (file) {
+              setState(() => _image = file);
               clearSubmitError();
             },
           ),
