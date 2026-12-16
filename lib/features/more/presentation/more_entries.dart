@@ -127,6 +127,27 @@ final List<MoreEntry> moreEntries = [
     tone: AppTone.neutral,
     label: (l10n) => l10n.settingsPrintersTitle,
   ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.audit,
+    icon: LucideIcons.history,
+    tone: AppTone.info,
+    label: (l10n) => l10n.auditTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.exportLogs,
+    icon: LucideIcons.fileDown,
+    tone: AppTone.neutral,
+    label: (l10n) => l10n.auditExportTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.settings,
+    path: AppRoutes.loginLog,
+    icon: LucideIcons.logIn,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.auditLoginsTitle,
+  ),
 ];
 
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.

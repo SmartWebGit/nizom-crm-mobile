@@ -2,6 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/screens/audit_screen.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/screens/export_logs_screen.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/screens/login_log_screen.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
@@ -161,5 +164,20 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     path: AppRoutes.printers,
     parentNavigatorKey: root,
     builder: (_, _) => const PrintersScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.audit,
+    parentNavigatorKey: root,
+    builder: (_, _) => const AuditScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.exportLogs,
+    parentNavigatorKey: root,
+    builder: (_, _) => const ExportLogsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.loginLog,
+    parentNavigatorKey: root,
+    builder: (_, _) => const LoginLogScreen(),
   ),
 ];
