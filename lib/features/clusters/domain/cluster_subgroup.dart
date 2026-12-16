@@ -16,14 +16,20 @@ abstract class ClusterSubgroup with _$ClusterSubgroup {
     @JsonKey(defaultValue: 0) required int groupId,
     @JsonKey(defaultValue: '') required String name,
     @JsonKey(defaultValue: '') required String subjectName,
+    @JsonKey(defaultValue: 0) required int subjectId,
 
     /// All the teachers, the main one first (`nizom-docs/api/clusters.md` §11).
     @JsonKey(readValue: _readMentors) @Default([]) List<GroupMentor> mentors,
+    int? classroomId,
     String? classroomName,
+
+    /// Kept by the staff's edit form, which would clear it if not sent back.
+    String? description,
     @JsonKey(fromJson: _parseLessonDays) @Default({}) Set<Weekday> lessonDays,
 
     /// As the server sends it, `HH:mm:ss`.
     String? lessonStartTime,
+    String? lessonEndTime,
 
     /// The lessons stand on picked dates, not on days of the week.
     @JsonKey(name: 'useExplicitLessonDates') @Default(false) bool byDates,

@@ -29,6 +29,7 @@ class ClusterGroupsListNotifier extends PagedNotifier<ClusterGroup> {
           pageSize: pageSize,
           name: filter.search,
           status: filter.status,
+          clusterId: filter.clusterId,
           centerId: ref.read(centerIdFilterProvider),
         );
   }

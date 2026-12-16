@@ -6,10 +6,11 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_attention_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 /// Past lessons of the branch nobody marked held (the teacher is not paid for them until someone
 /// does), newest first. Lessons older than a week only staff may mark, so this block is theirs.
-/// A row opens the group's journal; the rest are counted under the rows.
+/// A row opens the group's journal; "All unmarked" opens the whole list with its filters.
 class DeskUnmarkedBlock extends StatelessWidget {
   const DeskUnmarkedBlock({super.key, required this.unmarked});
 
@@ -18,7 +19,6 @@ class DeskUnmarkedBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final notListed = unmarked.total - unmarked.lessons.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,10 +33,13 @@ class DeskUnmarkedBlock extends StatelessWidget {
             ),
           ),
         if (notListed > 0)
-          Text(
-            l10n.todayAttentionMore(notListed),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.s1),
+            child: AppButton(
+              label: l10n.unmarkedAll(unmarked.total),
+              variant: AppButtonVariant.outline,
+              size: AppButtonSize.medium,
+              onPressed: () => context.push(AppRoutes.unmarkedLessons),
             ),
           ),
       ],

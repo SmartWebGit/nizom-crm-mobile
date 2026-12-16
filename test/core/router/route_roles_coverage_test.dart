@@ -46,8 +46,17 @@ void main() {
     container.read(routerProvider).configuration.routes,
   );
 
+  // A web rule ending in `/*` (`/dashboard/*`) gates every path under it.
+  bool underWildcard(String path) => routeRoles.keys.any(
+    (rule) =>
+        rule.endsWith('/*') &&
+        path.startsWith(rule.substring(0, rule.length - 1)),
+  );
+
   bool gated(String path) =>
-      routeRoles.containsKey(path) || mobileRouteRoles.containsKey(path);
+      routeRoles.containsKey(path) ||
+      mobileRouteRoles.containsKey(path) ||
+      underWildcard(path);
 
   test('the walk finds the routes', () {
     expect(

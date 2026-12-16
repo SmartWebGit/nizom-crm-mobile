@@ -18,6 +18,13 @@ abstract class ClusterGroup with _$ClusterGroup {
 
     /// The program the group studies by.
     @JsonKey(defaultValue: '') required String clusterName,
+
+    /// The program's id, for the staff (the subjects of a new subgroup come from it).
+    @JsonKey(defaultValue: 0) required int clusterId,
+    String? description,
+
+    /// Activated: the students were charged and the journals of its subgroups began.
+    @Default(false) bool started,
     @JsonKey(defaultValue: 0) required int studentCount,
 
     /// Known even when the list comes without [subgroups].

@@ -25,15 +25,43 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
 /// they pay for the first period (`group-activation.md` §8.1). A billing start the server would
 /// refuse is said before the button.
 class GroupActivateSheet extends ConsumerStatefulWidget {
-  const GroupActivateSheet({super.key, required this.group});
+  const GroupActivateSheet({
+    super.key,
+    required this.groupId,
+    required this.title,
+    this.onActivated,
+  });
 
-  final Group group;
+  final int groupId;
+
+  /// The group's name under the sheet's title.
+  final String title;
+
+  /// Called after the group started, to reload the screen it was started from (a cluster's
+  /// subgroup lives in its cohort's data).
+  final VoidCallback? onActivated;
 
   static Future<void> show(BuildContext context, Group group) =>
       showAppSheet<bool>(
         context,
-        builder: (_) => GroupActivateSheet(group: group),
+        builder: (_) =>
+            GroupActivateSheet(groupId: group.id, title: group.name),
       );
+
+  /// The same sheet for a subgroup of a cluster group, which is a group of its own.
+  static Future<void> showSubgroup(
+    BuildContext context, {
+    required int groupId,
+    required String title,
+    required VoidCallback onActivated,
+  }) => showAppSheet<bool>(
+    context,
+    builder: (_) => GroupActivateSheet(
+      groupId: groupId,
+      title: title,
+      onActivated: onActivated,
+    ),
+  );
 
   @override
   ConsumerState<GroupActivateSheet> createState() => _GroupActivateSheetState();
@@ -53,12 +81,13 @@ class _GroupActivateSheetState extends ConsumerState<GroupActivateSheet>
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final groupId = widget.group.id;
+    final groupId = widget.groupId;
     await submitAndClose(() async {
       try {
         final charged = await ref
             .read(groupActionsProvider)
             .activate(groupId, firstPeriod: _firstPeriod);
+        widget.onActivated?.call();
         if (charged) {
           messenger.showSuccess(l10n.groupActivated);
         } else {
@@ -78,7 +107,7 @@ class _GroupActivateSheetState extends ConsumerState<GroupActivateSheet>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final groupId = widget.group.id;
+    final groupId = widget.groupId;
     final preview = ref.watch(activationPreviewProvider(groupId));
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
@@ -86,7 +115,7 @@ class _GroupActivateSheetState extends ConsumerState<GroupActivateSheet>
 
     return AppSheetFrame(
       title: l10n.groupActivateTitle,
-      subtitle: widget.group.name,
+      subtitle: widget.title,
       child: preview.when(
         loading: () => const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -10,11 +10,13 @@ import 'package:nizom_crm_mobile/features/more/presentation/screens/more_screen.
 import '../../support/test_app.dart';
 
 void main() {
-  test('the staff see money, people and reports; a mentor sees nothing', () {
+  test('the staff see money, people, study, reports and settings; a mentor sees nothing', () {
     expect(visibleMoreEntries(Role.manager).keys, [
       MoreSection.money,
       MoreSection.people,
+      MoreSection.study,
       MoreSection.reports,
+      MoreSection.settings,
     ]);
     expect(visibleMoreEntries(Role.mentor), isEmpty);
     expect(visibleMoreEntries(Role.student), isEmpty);
@@ -41,6 +43,25 @@ void main() {
     }
   });
 
+  test('courses, subjects, classrooms and unmarked lessons are in "Study" '
+      'for Admin and Manager', () {
+    for (final role in [Role.admin, Role.manager]) {
+      final paths = [
+        for (final entry in visibleMoreEntries(role)[MoreSection.study]!)
+          entry.path,
+      ];
+      expect(
+        paths,
+        containsAll([
+          AppRoutes.courses,
+          AppRoutes.subjects,
+          AppRoutes.classrooms,
+          AppRoutes.unmarkedLessons,
+        ]),
+      );
+    }
+  });
+
   testWidgets('groups the screens under their sections', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -58,6 +79,7 @@ void main() {
     expect(find.text('Менторы'), findsOneWidget);
     expect(find.text('Сотрудники'), findsOneWidget);
     expect(find.text('Заявки'), findsOneWidget);
-    expect(find.text('Настройки'), findsNothing);
+    expect(find.text('Настройки'), findsOneWidget);
+    expect(find.text('SMS-шаблоны'), findsOneWidget);
   });
 }
