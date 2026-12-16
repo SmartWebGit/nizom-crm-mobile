@@ -112,7 +112,8 @@ lib/
 | payroll_contracts | версии договора зарплаты ментора и сотрудника (список на карточке, шторка версии, составляющие) | 4 |
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |
 | courses, auditoriums | справочники; пока только список аудиторий для формы группы (`features/classrooms`) | 4 |
-| settings (SMS шаблоны/логи) | | 5 (скорее остаётся в вебе) |
+| sms, settings | SMS-шаблоны, все SMS и рассылки, новая рассылка (`features/sms`); уведомления филиала, принтеры чеков и настройки чека (`features/settings`) | 5 |
+| audit | журналы только для чтения: история изменений по действиям, журнал выгрузок, журнал входов (Manager, SuperAdmin; `features/audit`) | 5 |
 | clusters, cluster-groups | программы с подгруппами, их журнал (у ментора чтение готово: `features/clusters`) | 3 (cluster-groups), 5 (clusters) |
 | cash-control, notifications | контроль кассы (Manager, `features/finance`), колокольчик (все роли) | 4–5 |
 | my-salary | зарплата ментора | 4 |
