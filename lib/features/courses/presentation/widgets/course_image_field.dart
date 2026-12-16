@@ -32,7 +32,7 @@ class CourseImageField extends ConsumerWidget {
             extensions: AppFilePicker.imageExtensions,
             maxMegabytes: AppFilePicker.imageMaxMegabytes,
           );
-      if (file != null) onChanged(file);
+      if (file != null && context.mounted) onChanged(file);
     } on FilePickException catch (error) {
       messenger.showWarning(filePickMessage(l10n, error));
     }

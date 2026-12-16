@@ -120,27 +120,22 @@ class MentorMoreButton extends ConsumerWidget {
   /// The teacher's document (pdf, doc, docx or a picture, up to 50 MB) from the phone's files; it
   /// goes to the server at once and the old file is replaced.
   Future<void> _uploadDocument(BuildContext context, WidgetRef ref) async {
-    if (_uploading.contains(mentor.id)) return;
+    if (!_uploading.add(mentor.id)) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(mentorActionsProvider);
-    final PickedFile? file;
+    final picker = ref.read(appFilePickerProvider);
     try {
-      file = await ref
-          .read(appFilePickerProvider)
-          .pick(
-            extensions: AppFilePicker.documentExtensions,
-            maxMegabytes: AppFilePicker.documentMaxMegabytes,
-          );
-    } on FilePickException catch (error) {
-      messenger.showWarning(filePickMessage(l10n, error));
-      return;
-    }
-    if (file == null || !_uploading.add(mentor.id)) return;
-    messenger.showInfo(l10n.mentorDocumentUploading);
-    try {
+      final file = await picker.pick(
+        extensions: AppFilePicker.documentExtensions,
+        maxMegabytes: AppFilePicker.documentMaxMegabytes,
+      );
+      if (file == null) return;
+      messenger.showInfo(l10n.mentorDocumentUploading);
       await actions.updateDocument(mentor.id, file.bytes, file.name);
       messenger.showSuccess(l10n.mentorDocumentSaved);
+    } on FilePickException catch (error) {
+      messenger.showWarning(filePickMessage(l10n, error));
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.mentorDocumentError),
