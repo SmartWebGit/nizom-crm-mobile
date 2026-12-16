@@ -12,6 +12,8 @@ import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_actions.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentor_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
+import 'package:nizom_crm_mobile/shared/files/file_pick_message.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -35,6 +37,9 @@ class MentorMoreButton extends ConsumerWidget {
 
   /// Mentors being deleted: the menu stays shut until the server answers.
   static final _deleting = <int>{};
+
+  /// Mentors whose document is on its way.
+  static final _uploading = <int>{};
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_deleting.contains(mentor.id)) return;
@@ -87,13 +92,7 @@ class MentorMoreButton extends ConsumerWidget {
           send: ref.read(mentorActionsProvider).updatePhoto,
         );
       case _MentorAction.document:
-        await _upload(
-          context,
-          ref,
-          title: l10n.mentorDocumentScan,
-          saved: l10n.mentorDocumentSaved,
-          send: ref.read(mentorActionsProvider).updateDocument,
-        );
+        await _uploadDocument(context, ref);
       case _MentorAction.delete:
         await _delete(context, ref);
     }
@@ -116,6 +115,34 @@ class MentorMoreButton extends ConsumerWidget {
       upload: (bytes, fileName) => send(mentor.id, bytes, fileName),
     );
     if (updated) messenger.showSuccess(saved);
+  }
+
+  /// The teacher's document (pdf, doc, docx or a picture, up to 50 MB) from the phone's files; it
+  /// goes to the server at once and the old file is replaced.
+  Future<void> _uploadDocument(BuildContext context, WidgetRef ref) async {
+    if (!_uploading.add(mentor.id)) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final actions = ref.read(mentorActionsProvider);
+    final picker = ref.read(appFilePickerProvider);
+    try {
+      final file = await picker.pick(
+        extensions: AppFilePicker.documentExtensions,
+        maxMegabytes: AppFilePicker.documentMaxMegabytes,
+      );
+      if (file == null) return;
+      messenger.showInfo(l10n.mentorDocumentUploading);
+      await actions.updateDocument(mentor.id, file.bytes, file.name);
+      messenger.showSuccess(l10n.mentorDocumentSaved);
+    } on FilePickException catch (error) {
+      messenger.showWarning(filePickMessage(l10n, error));
+    } on Object catch (error) {
+      messenger.showError(
+        formReasonMessage(l10n, error, fallback: l10n.mentorDocumentError),
+      );
+    } finally {
+      _uploading.remove(mentor.id);
+    }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {

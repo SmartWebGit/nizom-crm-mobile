@@ -103,7 +103,7 @@ class CoursesRepository {
     return guardApi(() async {
       await _dio.post<JsonObject>(
         '/Course',
-        data: FormData()..fields.addAll(form.toFields(centerId: centerId)),
+        data: _formData(form, centerId: centerId),
       );
     });
   }
@@ -114,10 +114,22 @@ class CoursesRepository {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         '/Course',
-        data: FormData()
-          ..fields.addAll(form.toFields(id: id, centerId: centerId)),
+        data: _formData(form, id: id, centerId: centerId),
       );
     });
+  }
+
+  static FormData _formData(CourseForm form, {int? id, int? centerId}) {
+    final image = form.image;
+    return FormData()
+      ..fields.addAll(form.toFields(id: id, centerId: centerId))
+      ..files.addAll([
+        if (image != null)
+          MapEntry(
+            'ImageFile',
+            MultipartFile.fromBytes(image.bytes, filename: image.name),
+          ),
+      ]);
   }
 
   /// `DELETE /api/Course/{id}`: refused (400) while the course has any group, finished ones too.
