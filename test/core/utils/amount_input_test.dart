@@ -31,6 +31,28 @@ void main() {
       expect(type('', '1234.5678').text, '1 234.5678');
     });
 
+    test('a pasted sum keeps only its decimal separator', () {
+      expect(type('', '1,500.50').text, '1 500.50');
+      expect(type('', '1.500.000').text, '1 500 000');
+      expect(type('', '1 500,5').text, '1 500,5');
+    });
+
+    test('Delete before a group space deletes the digit after it', () {
+      // "1| 500": Delete removes the space.
+      final value = formatter.formatEditUpdate(
+        const TextEditingValue(
+          text: '1 500',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+        const TextEditingValue(
+          text: '1500',
+          selection: TextSelection.collapsed(offset: 1),
+        ),
+      );
+      expect(value.text, '100');
+      expect(value.selection.extentOffset, 1);
+    });
+
     test('drops letters and other signs', () {
       expect(type('', '12a3-4').text, '1 234');
     });

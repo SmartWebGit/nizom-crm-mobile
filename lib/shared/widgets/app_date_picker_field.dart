@@ -118,7 +118,7 @@ class AppDatePickerField extends StatelessWidget {
         canClear: onCleared != null && !empty,
       ),
     );
-    if (picked == null) return;
+    if (picked == null || !context.mounted) return;
     final day = picked.value;
     if (day == null) {
       onCleared?.call();

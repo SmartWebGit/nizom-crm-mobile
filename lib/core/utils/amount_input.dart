@@ -34,7 +34,8 @@ String formatAmountInput(num value) {
 
 /// Keeps a sum field readable while typing: only digits and one decimal separator (`,` or `.`, as
 /// typed) get in, and the whole part is grouped by thousands. The caret stays after the same digit;
-/// deleting a space deletes the digit before it.
+/// deleting a space deletes the digit next to it. A pasted `1,500.50` or `1.500.000` keeps only the
+/// decimal separator: the last one when both kinds are there, none when one kind repeats.
 class AmountInputFormatter extends TextInputFormatter {
   const AmountInputFormatter();
 
@@ -43,35 +44,51 @@ class AmountInputFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
+    final old = oldValue.text;
     var text = newValue.text;
     var caret = newValue.selection.isValid
         ? newValue.selection.extentOffset
         : text.length;
 
-    // Backspace right after a group space: take the digit before it, as the person meant.
-    final removed = oldValue.text.length - text.length;
-    if (removed == 1 &&
-        caret > 0 &&
-        caret < oldValue.text.length &&
-        oldValue.text[caret] == _thousands &&
-        text ==
-            oldValue.text.substring(0, caret) +
-                oldValue.text.substring(caret + 1)) {
-      text = text.substring(0, caret - 1) + text.substring(caret);
-      caret--;
+    // One group space deleted: the person meant the digit next to it. Backspace (the caret was
+    // after the space) takes the digit before it, Delete (the caret stays) the digit after it.
+    final oldCaret = oldValue.selection.isValid
+        ? oldValue.selection.extentOffset
+        : -1;
+    if (old.length - text.length == 1 &&
+        caret < old.length &&
+        old[caret] == _thousands &&
+        text == old.substring(0, caret) + old.substring(caret + 1)) {
+      if (oldCaret == caret + 1 && caret > 0) {
+        text = text.substring(0, caret - 1) + text.substring(caret);
+        caret--;
+      } else if (oldCaret == caret && caret < text.length) {
+        text = text.substring(0, caret) + text.substring(caret + 1);
+      }
     }
 
-    // Only digits and the first separator; count what stays before the caret.
+    final separators = [
+      for (var i = 0; i < text.length; i++)
+        if (text[i] == ',' || text[i] == '.') i,
+    ];
+    // A second separator typed by hand changes nothing.
+    if (separators.length > 1 && text.length - old.length == 1) return oldValue;
+    final keep = switch (separators) {
+      [] => -1,
+      [final only] => only,
+      _ when {for (final i in separators) text[i]}.length > 1 =>
+        separators.last,
+      _ => -1,
+    };
+
+    // Only digits and the kept separator; count what stays before the caret.
     final clean = StringBuffer();
-    var separator = false;
     var keptBeforeCaret = 0;
     for (var i = 0; i < text.length; i++) {
-      final char = text[i];
-      final digit = char.codeUnitAt(0) >= 0x30 && char.codeUnitAt(0) <= 0x39;
-      final isSeparator = (char == ',' || char == '.') && !separator;
-      if (!digit && !isSeparator) continue;
-      if (isSeparator) separator = true;
-      clean.write(char);
+      final unit = text.codeUnitAt(i);
+      final digit = unit >= 0x30 && unit <= 0x39;
+      if (!digit && i != keep) continue;
+      clean.write(text[i]);
       if (i < caret) keptBeforeCaret++;
     }
 

@@ -155,6 +155,10 @@ class _EdgePressableState extends State<EdgePressable>
 
   void _release() {
     _down = false;
+    if (!_enabled) {
+      _press.value = 0;
+      return;
+    }
     if (AppMotion.reduced(context)) {
       _press.value = 0;
       return;
@@ -226,8 +230,10 @@ class _EdgePressableState extends State<EdgePressable>
         onLongPressStart: widget.repeatOnHold && widget.onTap != null
             ? _startRepeat
             : null,
-        onLongPressEnd: widget.repeatOnHold ? (_) => _endRepeat() : null,
-        onLongPressCancel: widget.repeatOnHold ? _endRepeat : null,
+        onLongPressEnd: widget.repeatOnHold && _enabled
+            ? (_) => _endRepeat()
+            : null,
+        onLongPressCancel: widget.repeatOnHold && _enabled ? _endRepeat : null,
         child: body,
       ),
     );

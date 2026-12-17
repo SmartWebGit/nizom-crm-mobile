@@ -45,6 +45,26 @@ void main() {
     expect(value, 5);
   });
 
+  testWidgets('holding a key that is off at the edge does nothing', (
+    tester,
+  ) async {
+    var value = 24;
+    await pumpApp(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => AppStepper(
+          value: value,
+          max: 24,
+          onChanged: (next) => setState(() => value = next),
+        ),
+      ),
+    );
+
+    await hold(tester, find.byIcon(LucideIcons.plus), 3);
+    expect(value, 24);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the repeat stops at the end of the range', (tester) async {
     var value = 22;
     await pumpApp(

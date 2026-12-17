@@ -128,6 +128,8 @@ class AppPeriodStepper extends StatelessWidget {
               showToday: true,
             ),
     );
+    // The screen may be gone by now (back, a role switch): its callback must not run then.
+    if (!context.mounted) return;
     final period = picked?.value;
     if (period == null || _period(period) == current) return;
     onChanged(_period(period));

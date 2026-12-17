@@ -15,11 +15,7 @@ const num topUpMaxAmount = 50000;
 
 /// Reads the sum the way people type it on a phone: `250`, `250.5`, `250,50`, spaces between
 /// thousands. `null` when it is not a sum.
-num? parseTopUpAmount(String raw) {
-  final text = raw.replaceAll(RegExp(r'\s'), '').replaceAll(',', '.');
-  if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(text)) return null;
-  return num.parse(text);
-}
+num? parseTopUpAmount(String raw) => parseAmountInput(raw);
 
 /// What stops the server from taking [raw] (`validation.md` §3.1), or `null` when it is fine.
 /// [max] is the most the operation takes: a top-up's limit by default, the balance for a refund.
