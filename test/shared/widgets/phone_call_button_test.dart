@@ -65,7 +65,7 @@ void main() {
     expect(copied, '+992900000123');
     expect(
       find.text(
-        'Позвонить не получилось. Номер ${formatPhone('+992900000123')} '
+        'Не удалось позвонить. Номер ${formatPhone('+992900000123')} '
         'скопирован',
       ),
       findsOneWidget,

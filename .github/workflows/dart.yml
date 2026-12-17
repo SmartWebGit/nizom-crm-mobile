@@ -59,8 +59,11 @@ jobs:
       - name: Tajik review tool tests
         run: python3 tool/test_tg_review.py
 
-      - name: Translations (same keys in ru, en, tg)
+      - name: Translations (same keys in ru, en, tg; glossary terms)
         run: python3 tool/check_l10n.py
+
+      - name: Translation check tests
+        run: python3 tool/test_check_l10n.py
 
       - name: Analyze project source (infos count too)
         run: flutter analyze --fatal-infos
