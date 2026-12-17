@@ -44,7 +44,7 @@ description: Adds one or more UI strings to all three ARB files of Nizom CRM Mob
      ```
      python tool/check_l10n.py
      ```
-     На Linux `python3` вместо `python`. Печатает `l10n check: ok (<число> keys …)`: ключи совпадают. Иначе называет каждый недостающий ключ и файл. Тот же скрипт гоняет CI.
+     На Linux `python3` вместо `python`. Печатает `l10n check: ok (<число> keys …)`: ключи совпадают и нет слов, которые глоссарий заменил (учитель, омӯзгор, till, «...»). Иначе называет ключ, файл и нужное слово. Тот же скрипт гоняет CI.
    - Используй строку в коде через `context.l10n` (как в соседних экранах, например `context.l10n.appName`), а не через `Text('...')`.
 7. Прогони `/check`.
 
