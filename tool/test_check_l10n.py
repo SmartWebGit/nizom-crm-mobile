@@ -57,6 +57,12 @@ class GlossaryTests(unittest.TestCase):
         data = arb({'e': 'x'}, {'e': 'x'}, {'e': 'Гурӯҳро нест кардан муяссар нашуд'})
         self.assertEqual(cl.glossary_problems(data), [])
 
+    def test_example_hint_needs_a_colon(self):
+        data = arb({'h': 'Например, 6'}, {'h': 'E.g. Biology'}, {'h': 'Масалан, 6'})
+        self.assertEqual(len(cl.glossary_problems(data)), 3)
+        data = arb({'h': 'Например: 6'}, {'h': 'For example: 6'}, {'h': 'Масалан: 6'})
+        self.assertEqual(cl.glossary_problems(data), [])
+
     def test_three_dots_are_reported(self):
         data = arb({'s': 'Поиск...'}, {'s': 'Search…'}, {'s': 'Ҷустуҷӯ…'})
         problems = cl.glossary_problems(data)
