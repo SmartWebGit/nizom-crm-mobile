@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.dart';
 import 'package:nizom_crm_mobile/features/employees/data/employees_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/data/finance_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter_options.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
@@ -81,6 +83,41 @@ void main() {
     expect(query['preferredTime'], PreferredTime.evening.value);
     expect(query['knowledgeLevel'], KnowledgeLevel.advanced.value);
   });
+
+  test('forgiven debts: group', () async {
+    final adapter = FakeHttpAdapter.json({'data': <Object>[]});
+    await DebtWriteOffsRepository(fakeDio(adapter))
+        .page(pageNumber: 1, pageSize: 20, groupId: 46);
+    expect(adapter.requests.single.queryParameters['groupId'], 46);
+  });
+
+  test(
+    'cash control: the cashier narrows operations and corrections',
+    () async {
+      final adapter = FakeHttpAdapter.json({'data': <Object>[]});
+      final repository = CashControlRepository(fakeDio(adapter));
+      final from = DateTime(2026, 12, 1);
+      final to = DateTime(2026, 12, 17);
+      await repository.operations(
+        from: from,
+        to: to,
+        pageNumber: 1,
+        pageSize: 20,
+        cashierId: 2,
+      );
+      await repository.corrections(
+        from: from,
+        to: to,
+        pageNumber: 1,
+        pageSize: 20,
+        cashierId: 2,
+      );
+      expect(
+        [for (final r in adapter.requests) r.queryParameters['cashierId']],
+        [2, 2],
+      );
+    },
+  );
 
   test('income: cashier, kind and category, and the chips\' choices', () async {
     final adapter = FakeHttpAdapter.json({

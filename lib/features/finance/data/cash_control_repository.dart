@@ -46,6 +46,7 @@ class CashControlRepository {
     required int pageNumber,
     required int pageSize,
     bool withoutReceipt = false,
+    int? cashierId,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -56,6 +57,7 @@ class CashControlRepository {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
           if (withoutReceipt) 'withoutReceipt': true,
+          'cashierId': ?cashierId,
         },
       );
       return response.page(CashOperation.fromJson);
@@ -68,6 +70,7 @@ class CashControlRepository {
     required DateTime to,
     required int pageNumber,
     required int pageSize,
+    int? cashierId,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -77,6 +80,7 @@ class CashControlRepository {
           ..._period(from, to, centerId),
           'pageNumber': pageNumber,
           'pageSize': pageSize,
+          'cashierId': ?cashierId,
         },
       );
       return response.page(CashCorrection.fromJson);
