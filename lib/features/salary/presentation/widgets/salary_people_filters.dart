@@ -22,6 +22,8 @@ class SalaryPeopleFilters extends ConsumerWidget {
     return AppFilterBar(
       inset: false,
       searchHint: l10n.salarySearchHint,
+      // The block is rebuilt after a reload: the field comes back with what was typed.
+      searchInitial: ref.read(salarySearchProvider) ?? '',
       onSearch: ref.read(salarySearchProvider.notifier).set,
       onReset: level != null || status != null
           ? () {

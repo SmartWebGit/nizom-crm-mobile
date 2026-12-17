@@ -21,8 +21,12 @@ class CashFlowFilterController extends Notifier<CashFlowFilter> {
   @override
   CashFlowFilter build() => const CashFlowFilter();
 
-  void setPeriod(FinancePeriod period) =>
-      state = state.copyWith(period: period);
+  /// Another period has other cashiers, kinds and categories, so their chips are cleared.
+  void setPeriod(FinancePeriod period) => state = CashFlowFilter(
+    period: period,
+    search: state.search,
+    method: state.method,
+  );
 
   void setSearch(String value) => state = state.copyWith(search: value.trim());
 
