@@ -8475,5 +8475,29 @@
   "mentorDocumentUploading": "Загружаем документ…",
   "@mentorDocumentUploading": {
     "description": "File chooser messages and the course picture field"
-  }
+  },
+	"clustersImageNone": "Не выбрана",
+	"@clustersImageNone": {"description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"},
+	"clustersImageKeep": "Не выбрана, останется прежняя",
+	"@clustersImageKeep": {"description": "Picture of a cluster, cluster group or subgroup in their forms (2026-12-16)"},
+	"auditHistoryAction": "История",
+	"@auditHistoryAction": {"description": "Per-record change history from a card's menu (2026-12-16)"},
+	"auditHistoryTitle": "История записи",
+	"@auditHistoryTitle": {"description": "Per-record change history from a card's menu (2026-12-16)"},
+	"auditHistoryEmpty": "Изменений ещё не было",
+	"@auditHistoryEmpty": {"description": "Per-record change history from a card's menu (2026-12-16)"},
+	"auditHistoryMore": "Показать ещё",
+	"@auditHistoryMore": {"description": "Per-record change history from a card's menu (2026-12-16)"},
+	"coursesFilterDuration": "Длительность",
+	"@coursesFilterDuration": {"description": "Courses list: filter by length in months (2026-12-16)"},
+	"auditFilterUser": "Сотрудник",
+	"@auditFilterUser": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
+	"auditOnlyThisUser": "Только этот сотрудник",
+	"@auditOnlyThisUser": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
+	"auditOnlyThisIp": "Всё с этого IP-адреса",
+	"@auditOnlyThisIp": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
+	"auditLoginsLoginLabel": "Логин",
+	"@auditLoginsLoginLabel": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"},
+	"auditLoginsDevice": "Устройство",
+	"@auditLoginsDevice": {"description": "Audit: narrow the journals to one employee or one IP address (2026-12-16)"}
 }

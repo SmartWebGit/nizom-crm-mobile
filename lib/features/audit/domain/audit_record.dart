@@ -70,6 +70,9 @@ class AuditRecord {
     this.ownerName,
     this.action,
     this.changes = const [],
+    this.occurredAt,
+    this.userName,
+    this.ipAddress,
   });
 
   factory AuditRecord.fromJson(Map<String, dynamic> json) {
@@ -84,6 +87,9 @@ class AuditRecord {
       ownerId: looseInt(owner?['id']),
       ownerName: nonEmptyString(owner?['name']),
       action: AuditActionKind.parse(json['action']),
+      occurredAt: parseDate(json['occurredAt']),
+      userName: nonEmptyString(json['userName']),
+      ipAddress: nonEmptyString(json['ipAddress']),
       changes: [
         if (changes is List)
           for (final change in changes)
@@ -105,6 +111,14 @@ class AuditRecord {
   final String? ownerName;
   final AuditActionKind? action;
   final List<AuditChange> changes;
+
+  /// When, who and from where: filled by the history of one record (`GET /Audit/{type}/{id}`),
+  /// where each record stands alone; inside an action these are the action's own.
+  final DateTime? occurredAt;
+
+  /// `null` — the system (a night job) or an action without a sign-in.
+  final String? userName;
+  final String? ipAddress;
 }
 
 /// One action of an employee: several records saved together (`GET /api/Audit/actions`).
@@ -113,6 +127,7 @@ class AuditAction {
     required this.id,
     required this.primary,
     this.occurredAt,
+    this.userId,
     this.userName,
     this.centerName,
     this.ipAddress,
@@ -127,6 +142,7 @@ class AuditAction {
     return AuditAction(
       id: json['id']?.toString() ?? '',
       occurredAt: parseDate(json['occurredAt']),
+      userId: looseInt(json['userId']),
       userName: nonEmptyString(json['userName']),
       centerName: nonEmptyString(json['centerName']),
       ipAddress: nonEmptyString(json['ipAddress']),
@@ -145,7 +161,8 @@ class AuditAction {
   final String id;
   final DateTime? occurredAt;
 
-  /// `null` — the system (a night job) or an action without a sign-in.
+  /// `null` together with [userName]: the system or an action without a sign-in.
+  final int? userId;
   final String? userName;
   final String? centerName;
   final String? ipAddress;

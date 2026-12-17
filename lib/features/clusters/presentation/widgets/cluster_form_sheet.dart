@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_subject_pills.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
@@ -20,6 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 
 /// "New cluster" and "Edit cluster": the name, the status, the length in months, the monthly price,
@@ -62,6 +64,7 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
       ? GroupStatus.active
       : widget.cluster!.status;
   final _subjects = <int>{};
+  PickedFile? _image;
   bool _tried = false;
 
   @override
@@ -88,6 +91,7 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
       price: price,
       status: status,
       subjectIds: cluster == null ? _subjects.toList() : null,
+      image: _image,
     );
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -201,6 +205,21 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
                 },
               ),
             ],
+            gap,
+            PickedImageField(
+              label: l10n.courseImageLabel,
+              emptyText: isNew
+                  ? l10n.clustersImageNone
+                  : l10n.clustersImageKeep,
+              pickText: l10n.courseImagePick,
+              removeText: l10n.courseImageRemove,
+              value: _image,
+              enabled: enabled,
+              onChanged: (file) {
+                setState(() => _image = file);
+                clearSubmitError();
+              },
+            ),
             gap,
             AppTextField(
               controller: _description,

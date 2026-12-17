@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/form_data_with_image.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/named_item.dart';
@@ -41,7 +42,11 @@ class CohortsRepository {
     return guardApi(() async {
       await _dio.post<JsonObject>(
         '/ClusterGroup',
-        data: FormData()..fields.addAll(form.toFields()),
+        data: formDataWithImage(
+          form.toFields(),
+          imageKey: 'image',
+          image: form.image,
+        ),
       );
     });
   }
@@ -51,7 +56,11 @@ class CohortsRepository {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         '/ClusterGroup',
-        data: FormData()..fields.addAll(edit.toFields(id)),
+        data: formDataWithImage(
+          edit.toFields(id),
+          imageKey: 'image',
+          image: edit.image,
+        ),
       );
     });
   }
@@ -103,10 +112,11 @@ class CohortsRepository {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         _subgroup(cohortId, subgroupId),
-        data: FormData()
-          ..fields.addAll(
-            edit.toFields(confirmConflicts: confirmMentorConflict),
-          ),
+        data: formDataWithImage(
+          edit.toFields(confirmConflicts: confirmMentorConflict),
+          imageKey: 'Image',
+          image: edit.image,
+        ),
       );
     });
   }

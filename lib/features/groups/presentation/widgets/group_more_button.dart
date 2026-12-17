@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
@@ -32,6 +34,7 @@ enum GroupLifeAction {
   mentors,
   image,
   delete,
+  history,
 }
 
 /// The steps [role] may take on [group] now (`group-activation.md`): a group not yet started is
@@ -113,6 +116,7 @@ class GroupMoreButton extends ConsumerWidget {
         icon: LucideIcons.trash2,
         danger: true,
       ),
+      GroupLifeAction.history => auditHistoryMenuItem(l10n, action),
     };
   }
 
@@ -122,18 +126,36 @@ class GroupMoreButton extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_busy.contains(group.id)) return;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (ref.read(isReadOnlyProvider) && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(context.l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final actions = groupLifeActions(ref.read(currentRoleProvider), group);
+    final actions = ref.read(isReadOnlyProvider)
+        ? <GroupLifeAction>[]
+        : groupLifeActions(role, group);
     final action = await showAppMenu<GroupLifeAction>(
       context,
-      items: [for (final action in actions) _item(context, action)],
+      items: [
+        for (final action in actions)
+          if (action != GroupLifeAction.delete) _item(context, action),
+        if (history) _item(context, GroupLifeAction.history),
+        if (actions.contains(GroupLifeAction.delete))
+          _item(context, GroupLifeAction.delete),
+      ],
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case GroupLifeAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'Group',
+          entityId: group.id,
+          title: group.name,
+        );
       case GroupLifeAction.activate:
         await GroupActivateSheet.show(context, group);
       case GroupLifeAction.extend:

@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/desk/data/desk_repository.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/cash_day.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_attendance.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/home/data/mentor_today_repository.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
@@ -55,19 +58,69 @@ final deskUpcomingProvider =
           .upcomingPayments(pageNumber: 1, pageSize: deskPreviewRows),
     );
 
-/// Every debt row of the month, page by page ("All debtors").
+/// The month "Debtors" shows: this month by Dushanbe at first, never past it (the stepper of the
+/// month report, a state of its own).
+final debtorsMonthProvider =
+    NotifierProvider.autoDispose<ReportMonthController, DateTime>(
+      ReportMonthController.new,
+    );
+
+/// The totals of the list's first page and the month and branch they were asked for.
+typedef _DebtSummaryOf = ({DateTime month, int? centerId, DebtSummary summary});
+
+/// Filled by [DebtorsNotifier] from its first page, so the totals and the rows come from one
+/// answer (one request, never out of step). Read it through [debtorsSummaryProvider].
+class _DebtSummaryStore extends Notifier<_DebtSummaryOf?> {
+  @override
+  _DebtSummaryOf? build() => null;
+
+  void set(DateTime month, int? centerId, DebtSummary summary) =>
+      state = (month: month, centerId: centerId, summary: summary);
+}
+
+final _debtSummaryStore =
+    NotifierProvider.autoDispose<_DebtSummaryStore, _DebtSummaryOf?>(
+      _DebtSummaryStore.new,
+    );
+
+/// The chosen month's totals (how many owe and how much), for the title of "Debtors"; `null`
+/// while the month or branch shown is not the one they were counted for.
+final debtorsSummaryProvider = Provider.autoDispose<DebtSummary?>((ref) {
+  final saved = ref.watch(_debtSummaryStore);
+  final current =
+      saved != null &&
+      saved.month == ref.watch(debtorsMonthProvider) &&
+      saved.centerId == ref.watch(centerIdFilterProvider);
+  return current ? saved.summary : null;
+});
+
+/// Every debt row of the chosen month, page by page ("All debtors").
 class DebtorsNotifier extends PagedNotifier<DebtRow> {
   @override
-  Future<PagedState<DebtRow>> build() => loadFirstPage();
+  Future<PagedState<DebtRow>> build() {
+    ref.watch(debtorsMonthProvider); // another month reloads from page 1
+    ref.watch(centerIdFilterProvider);
+    return loadFirstPage();
+  }
 
   @override
   Future<PaginatedResponse<DebtRow>> fetchPage(
     int pageNumber,
     int pageSize,
   ) async {
+    final month = ref.read(debtorsMonthProvider);
+    final centerId = ref.read(centerIdFilterProvider);
     final result = await ref
         .read(deskRepositoryProvider)
-        .debts(pageNumber: pageNumber, pageSize: pageSize);
+        .debts(
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          month: month,
+          centerId: centerId,
+        );
+    if (pageNumber == 1 && ref.mounted) {
+      ref.read(_debtSummaryStore.notifier).set(month, centerId, result.summary);
+    }
     return result.page;
   }
 }
@@ -99,3 +152,14 @@ final upcomingPaymentsProvider =
       UpcomingPaymentsNotifier,
       PagedState<UpcomingPayment>
     >(UpcomingPaymentsNotifier.new);
+
+/// The Excel file of the debtors on screen: the chosen month's every debtor.
+final exportDebtorsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) =>
+      () => ref
+          .read(deskRepositoryProvider)
+          .exportDebts(
+            month: ref.read(debtorsMonthProvider),
+            centerId: ref.read(centerIdFilterProvider),
+          ),
+);

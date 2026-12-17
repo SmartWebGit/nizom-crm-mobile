@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/audit/presentation/audit_labels.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/providers/audit_providers.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_journal_scaffold.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/login_log_row.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/login_log_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -39,6 +40,20 @@ class LoginLogScreen extends ConsumerWidget {
       period: filter.period,
       onPeriod: notifier.setPeriod,
       filters: [
+        if (ref.watch(auditLoginUserProvider) case final user?)
+          FilterOptionChip<int>(
+            title: l10n.auditFilterUser,
+            value: user.value,
+            options: [FilterOption(value: user.value, label: user.label)],
+            onChanged: (_) => ref.read(auditLoginUserProvider.notifier).clear(),
+          ),
+        if (ref.watch(auditLoginIpProvider) case final ip?)
+          FilterOptionChip<String>(
+            title: l10n.auditIp,
+            value: ip.value,
+            options: [FilterOption(value: ip.value, label: ip.label)],
+            onChanged: (_) => ref.read(auditLoginIpProvider.notifier).clear(),
+          ),
         FilterOptionChip<bool>(
           title: l10n.auditLoginsFailedOnly,
           value: ref.watch(auditFailedOnlyProvider).value,
@@ -65,8 +80,11 @@ class LoginLogScreen extends ConsumerWidget {
         placeholder: _skeletonLogin,
         onRefresh: () => ref.refresh(loginLogsProvider.future),
         onLoadMore: () => ref.read(loginLogsProvider.notifier).loadMore(),
-        itemBuilder: (context, log) =>
-            LoginLogRow(log: log, showBranch: showBranch),
+        itemBuilder: (context, log) => LoginLogRow(
+          log: log,
+          showBranch: showBranch,
+          onTap: () => LoginLogSheet.show(context, log),
+        ),
       ),
     );
   }

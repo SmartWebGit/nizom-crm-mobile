@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/form_data_with_image.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/named_item.dart';
@@ -21,6 +22,9 @@ class ClustersRepository {
   final Dio _dio;
 
   static const _notFound = ApiException(kind: ApiErrorKind.notFound);
+
+  /// The form-data key of the cluster's picture, as the web writes it.
+  static const _imageKey = 'imageFile';
 
   /// `GET /api/Cluster/filter`: a page of the branch's clusters.
   Future<PaginatedResponse<Cluster>> getPage({
@@ -69,7 +73,11 @@ class ClustersRepository {
     return guardApi(() async {
       await _dio.post<JsonObject>(
         '/Cluster',
-        data: FormData()..fields.addAll(form.toFields(centerId: centerId)),
+        data: formDataWithImage(
+          form.toFields(centerId: centerId),
+          imageKey: _imageKey,
+          image: form.image,
+        ),
       );
     });
   }
@@ -79,8 +87,11 @@ class ClustersRepository {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         '/Cluster',
-        data: FormData()
-          ..fields.addAll(form.toFields(id: id, centerId: centerId)),
+        data: formDataWithImage(
+          form.toFields(id: id, centerId: centerId),
+          imageKey: _imageKey,
+          image: form.image,
+        ),
       );
     });
   }

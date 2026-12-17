@@ -8,10 +8,16 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// One sign-in attempt: who (or the login typed), when, from where and the device, the result.
 class LoginLogRow extends StatelessWidget {
-  const LoginLogRow({super.key, required this.log, this.showBranch = false});
+  const LoginLogRow({
+    super.key,
+    required this.log,
+    this.showBranch = false,
+    this.onTap,
+  });
 
   final LoginLog log;
   final bool showBranch;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +43,7 @@ class LoginLogRow extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: StatusBadge(label: result.label(l10n), tone: result.tone),
             ),
+      onTap: onTap,
     );
   }
 }

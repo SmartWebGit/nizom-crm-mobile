@@ -62,9 +62,19 @@ void main() {
   testWidgets('a paused subscription says why instead of the menu', (
     tester,
   ) async {
-    await _pump(tester, role: Role.manager, readOnly: true);
+    await _pump(tester, role: Role.admin, readOnly: true);
 
     expect(find.text(_l10n.studentEditAction), findsNothing);
     expect(find.text(_l10n.subscriptionReadOnlyBanner), findsOneWidget);
+  });
+
+  testWidgets('a paused subscription leaves the manager only the history', (
+    tester,
+  ) async {
+    await _pump(tester, role: Role.manager, readOnly: true);
+
+    expect(find.text(_l10n.studentEditAction), findsNothing);
+    expect(find.text(_l10n.studentDeleteAction), findsNothing);
+    expect(find.text(_l10n.auditHistoryAction), findsOneWidget);
   });
 }

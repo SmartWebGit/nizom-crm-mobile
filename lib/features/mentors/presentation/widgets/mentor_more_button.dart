@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_actions.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentor_form_sheet.dart';
@@ -19,7 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _MentorAction { edit, photo, document, delete }
+enum _MentorAction { edit, photo, document, delete, history }
 
 /// The "⋯" of a teacher's card: edit, change the photo, upload the document and delete. Only for
 /// those who may, and not while the branch's subscription is paused (then the button says why).
@@ -44,16 +46,19 @@ class MentorMoreButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     if (_deleting.contains(mentor.id)) return;
     final l10n = context.l10n;
-    if (ref.read(isReadOnlyProvider)) {
+    final role = ref.read(currentRoleProvider);
+    final readOnly = ref.read(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    // A paused subscription shuts every change, but the history is only read.
+    if (readOnly && !history) {
       ScaffoldMessenger.of(context)
           .showWarning(l10n.subscriptionReadOnlyBanner);
       return;
     }
-    final role = ref.read(currentRoleProvider);
     final action = await showAppMenu<_MentorAction>(
       context,
       items: [
-        if (can(role, AppAction.mentorsEdit)) ...[
+        if (!readOnly && can(role, AppAction.mentorsEdit)) ...[
           AppMenuItem(
             value: _MentorAction.edit,
             label: l10n.mentorEditAction,
@@ -70,7 +75,8 @@ class MentorMoreButton extends ConsumerWidget {
             icon: LucideIcons.fileUp,
           ),
         ],
-        if (can(role, AppAction.mentorsDelete))
+        if (history) auditHistoryMenuItem(l10n, _MentorAction.history),
+        if (!readOnly && can(role, AppAction.mentorsDelete))
           AppMenuItem(
             value: _MentorAction.delete,
             label: l10n.mentorDeleteAction,
@@ -81,6 +87,13 @@ class MentorMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _MentorAction.history:
+        await AuditHistorySheet.show(
+          context,
+          entityType: 'Mentor',
+          entityId: mentor.id,
+          title: mentor.fullName,
+        );
       case _MentorAction.edit:
         await MentorFormSheet.edit(context, mentor);
       case _MentorAction.photo:

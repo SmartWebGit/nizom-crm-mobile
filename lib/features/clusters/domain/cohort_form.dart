@@ -1,6 +1,7 @@
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 
 /// A new cluster group with all its subgroups in one request: `POST /api/ClusterGroup`
 /// (form-data, keys as the web's `appendToFormData` writes them).
@@ -12,11 +13,15 @@ class CohortForm {
     this.description = '',
     this.startDate,
     this.endDate,
+    this.image,
   });
 
   final String name;
   final String description;
   final int clusterId;
+
+  /// The picked picture, sent as `image` (the web's field); `null` leaves the group without one.
+  final PickedFile? image;
 
   /// Empty: the server starts it tomorrow.
   final DateTime? startDate;
@@ -44,7 +49,11 @@ class CohortEdit {
     this.description = '',
     this.startDate,
     this.endDate,
+    this.image,
   });
+
+  /// The picked picture, sent as `image`; `null` keeps the group's own.
+  final PickedFile? image;
 
   final String name;
   final String description;
@@ -73,7 +82,11 @@ class SubgroupEdit {
     required this.mainMentorId,
     this.classroomId,
     this.description = '',
+    this.image,
   });
+
+  /// The picked picture, sent as `Image` (`api/clusters.md` §13.3); `null` keeps the subgroup's own.
+  final PickedFile? image;
 
   final String name;
   final int mainMentorId;

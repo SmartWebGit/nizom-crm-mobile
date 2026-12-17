@@ -34,6 +34,24 @@ final coursesStatusProvider =
       CoursesStatusFilter.new,
     );
 
+/// The lengths the filter offers, in months (a course is a whole number of them, `CourseFormRules`
+/// allows up to 60).
+const coursesDurationOptions = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 18, 24];
+
+/// The length filter above the courses, in whole months (the server matches it exactly); `null` is
+/// "All".
+class CoursesDurationFilter extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void set(int? months) => state = months;
+}
+
+final coursesDurationProvider =
+    NotifierProvider.autoDispose<CoursesDurationFilter, int?>(
+      CoursesDurationFilter.new,
+    );
+
 /// The branch's courses page by page; reloads from page 1 when the search, the status or a
 /// SuperAdmin's branch changes.
 class CoursesNotifier extends PagedNotifier<Course> {
@@ -42,6 +60,7 @@ class CoursesNotifier extends PagedNotifier<Course> {
     ref
       ..watch(coursesSearchProvider)
       ..watch(coursesStatusProvider)
+      ..watch(coursesDurationProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -55,6 +74,7 @@ class CoursesNotifier extends PagedNotifier<Course> {
           pageSize: pageSize,
           name: ref.read(coursesSearchProvider),
           status: ref.read(coursesStatusProvider),
+          durationInMonth: ref.read(coursesDurationProvider),
           centerId: ref.read(centerIdFilterProvider),
         );
   }

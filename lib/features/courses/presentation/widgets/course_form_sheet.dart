@@ -11,7 +11,6 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_form.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_actions.dart';
-import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_image_field.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
@@ -21,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 
 /// "New course" and "Edit course": the name, the months, the price a month, the description and
@@ -195,7 +195,11 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
               onChanged: (_) => clearSubmitError(),
             ),
             gap,
-            CourseImageField(
+            PickedImageField(
+              label: l10n.courseImageLabel,
+              emptyText: l10n.courseImageNone,
+              pickText: l10n.courseImagePick,
+              removeText: l10n.courseImageRemove,
               value: _image,
               enabled: enabled,
               onChanged: (file) {

@@ -37,6 +37,7 @@ class CoursesRepository {
     required int pageSize,
     String name = '',
     GroupStatus? status,
+    int? durationInMonth,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -47,6 +48,7 @@ class CoursesRepository {
           'pageSize': pageSize,
           if (name.isNotEmpty) 'name': name,
           'status': ?status?.value,
+          'durationInMonth': ?durationInMonth,
           'centerId': ?centerId,
         },
       );
