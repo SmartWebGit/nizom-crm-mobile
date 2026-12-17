@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_period_chip.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 
 /// The frame of a read-only journal: the title, a hint, the period with the [filters] in one row
 /// that scrolls sideways, and the [list] below.
@@ -27,19 +28,16 @@ class AuditJournalScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        leadingWidth: AppBackButton.width,
-        title: Text(title),
-      ),
-      body: Column(
+    return AppListScreen(
+      title: title,
+      // The hint can take two lines, so it stands above the chips, not under the title.
+      filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenH,
-              AppSpacing.s2,
+              0,
               AppSpacing.screenH,
               AppSpacing.s2,
             ),
@@ -50,25 +48,20 @@ class AuditJournalScaffold extends StatelessWidget {
               ),
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-            child: Row(
-              spacing: AppSpacing.s2,
-              children: [
-                FinancePeriodChip(
-                  value: period,
-                  onChanged: (value) {
-                    if (value != null) onPeriod(value);
-                  },
-                ),
-                ...filters,
-              ],
-            ),
+          AppFilterBar(
+            chips: [
+              FinancePeriodChip(
+                value: period,
+                onChanged: (value) {
+                  if (value != null) onPeriod(value);
+                },
+              ),
+              ...filters,
+            ],
           ),
-          Expanded(child: list),
         ],
       ),
+      list: list,
     );
   }
 }

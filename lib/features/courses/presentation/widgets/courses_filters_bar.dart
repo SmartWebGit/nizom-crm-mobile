@@ -4,8 +4,8 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/courses_providers.dart';
-import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 
 /// The search by name above the courses and the status ("All" clears it), as the web's filters.
 class CoursesFiltersBar extends ConsumerWidget {
