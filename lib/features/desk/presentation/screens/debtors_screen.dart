@@ -7,14 +7,13 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/debt_person_row.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 /// A made-up row for the first-load skeleton: only the shape of its texts is drawn.
@@ -37,7 +36,6 @@ class DebtorsScreen extends ConsumerWidget {
     final summary = ref.watch(debtorsSummaryProvider);
     final month = ref.watch(debtorsMonthProvider);
     final months = ref.read(debtorsMonthProvider.notifier);
-    final now = dushanbeNow();
     final role = ref.watch(currentRoleProvider);
     // A SuperAdmin's file is of one branch (`centerId` is required): no button on "all branches".
     final canExport =
@@ -55,12 +53,7 @@ class DebtorsScreen extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-            child: FinanceStepperHeader(
-              label: formatMonthYear(l10n, month.month, month.year),
-              onBack: () => months.shift(-1),
-              onForward: () => months.shift(1),
-              canGoForward: month.year != now.year || month.month != now.month,
-            ),
+            child: AppPeriodStepper.month(value: month, onChanged: months.pick),
           ),
           if (canExport)
             Padding(

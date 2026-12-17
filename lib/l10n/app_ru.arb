@@ -518,8 +518,6 @@
   "studentMentorCommentsTitle": "Комментарии менторов",
   "studentProfileAndGuardiansTitle": "Анкета и родители",
   "journalTitle": "Журнал",
-  "journalPreviousMonth": "Предыдущий месяц",
-  "journalNextMonth": "Следующий месяц",
   "journalTopic": "Тема урока",
   "@journalTopic": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."

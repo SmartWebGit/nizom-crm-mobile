@@ -68,6 +68,9 @@ class ClassroomDayController extends Notifier<DateTime> {
   void shift(int days) =>
       state = DateTime(state.year, state.month, state.day + days);
 
+  /// Any day, before or after today.
+  void pick(DateTime day) => state = DateTime(day.year, day.month, day.day);
+
   /// Whether [state] is today by Dushanbe.
   bool get isToday => state == build();
 }

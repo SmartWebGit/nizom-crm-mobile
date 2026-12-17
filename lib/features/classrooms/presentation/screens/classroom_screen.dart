@@ -4,17 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/classrooms/domain/classroom.dart';
 import 'package:nizom_crm_mobile/features/classrooms/domain/classroom_slot.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/providers/classrooms_providers.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/widgets/classroom_day_slots.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/widgets/classroom_more_button.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_block_skeleton.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -110,13 +109,10 @@ class ClassroomScreen extends ConsumerWidget {
               sectionGap,
               SectionDivider(label: l10n.classroomsDaySchedule),
               gap,
-              FinanceStepperHeader(
-                label: dayController.isToday
-                    ? l10n.periodToday
-                    : formatDayGroup(l10n, day),
-                onBack: () => dayController.shift(-1),
-                onForward: () => dayController.shift(1),
-                canGoForward: true,
+              AppPeriodStepper.day(
+                value: day,
+                onChanged: dayController.pick,
+                future: true,
               ),
               gap,
               AsyncBlock<List<ClassroomSlot>>(

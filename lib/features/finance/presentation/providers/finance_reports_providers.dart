@@ -15,8 +15,12 @@ class CashDayController extends Notifier<DateTime> {
   }
 
   /// A day before or after; never past today.
-  void shift(int days) {
-    final next = DateTime(state.year, state.month, state.day + days);
+  void shift(int days) =>
+      pick(DateTime(state.year, state.month, state.day + days));
+
+  /// Any day up to today.
+  void pick(DateTime day) {
+    final next = DateTime(day.year, day.month, day.day);
     if (!next.isAfter(build())) state = next;
   }
 }
@@ -47,8 +51,11 @@ class ReportMonthController extends Notifier<DateTime> {
   }
 
   /// A month before or after; never past this one.
-  void shift(int months) {
-    final next = DateTime(state.year, state.month + months);
+  void shift(int months) => pick(DateTime(state.year, state.month + months));
+
+  /// Any month up to this one ([month] may be any day of it).
+  void pick(DateTime month) {
+    final next = DateTime(month.year, month.month);
     if (!next.isAfter(build())) state = next;
   }
 }

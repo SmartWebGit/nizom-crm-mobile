@@ -7,7 +7,6 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/dashboard/domain/course_income.dart';
 import 'package:nizom_crm_mobile/features/dashboard/domain/money_day.dart';
 import 'package:nizom_crm_mobile/features/dashboard/domain/payment_status.dart';
@@ -16,9 +15,9 @@ import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/course_
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/money_days_block.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/payment_status_card.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_period_chip.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
@@ -50,7 +49,6 @@ class DashboardFinanceScreen extends ConsumerWidget {
     final withSalary = can(role, AppAction.salaryView);
     final month = ref.watch(dashboardMonthProvider);
     final monthController = ref.read(dashboardMonthProvider.notifier);
-    final now = dushanbeNow();
     final actions = ref.read(dashboardActionsProvider);
     const gap = SizedBox(height: AppSpacing.s2);
 
@@ -95,11 +93,9 @@ class DashboardFinanceScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.s4),
             SectionDivider(label: l10n.dashboardMonthSection),
             gap,
-            FinanceStepperHeader(
-              label: formatMonthYear(l10n, month.month, month.year),
-              onBack: () => monthController.shift(-1),
-              onForward: () => monthController.shift(1),
-              canGoForward: month.year != now.year || month.month != now.month,
+            AppPeriodStepper.month(
+              value: month,
+              onChanged: monthController.pick,
             ),
             if (canExport) ...[
               gap,
