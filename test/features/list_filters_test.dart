@@ -96,7 +96,7 @@ void main() {
     () async {
       final adapter = FakeHttpAdapter.json({'data': <Object>[]});
       final repository = CashControlRepository(fakeDio(adapter));
-      final from = DateTime(2026, 12, 1);
+      final from = DateTime(2026, 12);
       final to = DateTime(2026, 12, 17);
       await repository.operations(
         from: from,
