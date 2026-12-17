@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_corr
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_operation_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_period_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
@@ -85,6 +86,55 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
     };
   }
 
+  Widget _filters() {
+    final l10n = context.l10n;
+    final listTab = _tab != _CashTab.summary;
+    final cashier = ref.watch(cashControlCashierProvider);
+    final withoutReceipt = ref.watch(cashWithoutReceiptProvider);
+    final cashiers =
+        ref.watch(cashControlSummaryProvider).value?.cashiers ??
+        const <CashierTotals>[];
+    final isSet = cashier != null || withoutReceipt;
+    return AppFilterBar(
+      onReset: listTab && isSet
+          ? () {
+              ref.read(cashControlCashierProvider.notifier).set(null);
+              ref.read(cashWithoutReceiptProvider.notifier).set(false);
+            }
+          : null,
+      chips: [
+        FinancePeriodChip(
+          value: ref.watch(cashControlPeriodProvider),
+          onChanged: (period) {
+            if (period != null) {
+              ref.read(cashControlPeriodProvider.notifier).set(period);
+            }
+          },
+        ),
+        if (listTab)
+          FilterOptionChip<int>(
+            title: l10n.cashCashierFilter,
+            value: cashier,
+            options: [
+              for (final row in cashiers)
+                if (row.userId != null && row.name != null)
+                  FilterOption(value: row.userId!, label: row.name!),
+            ],
+            onChanged: ref.read(cashControlCashierProvider.notifier).set,
+          ),
+        if (_tab == _CashTab.operations)
+          FilterOptionChip<bool>(
+            title: l10n.cashFilterReceipt,
+            value: withoutReceipt ? true : null,
+            options: [FilterOption(value: true, label: l10n.cashNoReceipt)],
+            onChanged: (value) => ref
+                .read(cashWithoutReceiptProvider.notifier)
+                .set(value ?? false),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -98,34 +148,7 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: AppSpacing.s2),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-            child: Wrap(
-              spacing: AppSpacing.s2,
-              runSpacing: AppSpacing.s2,
-              children: [
-                FinancePeriodChip(
-                  value: ref.watch(cashControlPeriodProvider),
-                  onChanged: (period) {
-                    if (period != null) {
-                      ref.read(cashControlPeriodProvider.notifier).set(period);
-                    }
-                  },
-                ),
-                if (_tab == _CashTab.operations)
-                  FilterOptionChip<bool>(
-                    title: l10n.cashFilterReceipt,
-                    value: ref.watch(cashWithoutReceiptProvider) ? true : null,
-                    options: [
-                      FilterOption(value: true, label: l10n.cashNoReceipt),
-                    ],
-                    onChanged: (value) => ref
-                        .read(cashWithoutReceiptProvider.notifier)
-                        .set(value ?? false),
-                  ),
-              ],
-            ),
-          ),
+          _filters(),
           const SizedBox(height: AppSpacing.s3),
           Expanded(
             child: Padding(

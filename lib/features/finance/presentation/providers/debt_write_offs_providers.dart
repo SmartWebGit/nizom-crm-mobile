@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repositor
 import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
@@ -20,12 +21,28 @@ final debtWriteOffsPeriodProvider =
       DebtWriteOffsPeriod.new,
     );
 
+/// The group whose forgiven debts are shown; `null` = all groups. A group belongs to a branch,
+/// so a new branch clears it.
+class DebtWriteOffsGroup extends FilterValue<int> {
+  @override
+  int? build() {
+    ref.watch(centerIdFilterProvider);
+    return null;
+  }
+}
+
+final debtWriteOffsGroupProvider =
+    NotifierProvider.autoDispose<DebtWriteOffsGroup, int?>(
+      DebtWriteOffsGroup.new,
+    );
+
 /// The forgiven debts of the branch page by page, newest first.
 class DebtWriteOffsNotifier extends PagedNotifier<DebtWriteOff> {
   @override
   Future<PagedState<DebtWriteOff>> build() {
     ref
       ..watch(debtWriteOffsPeriodProvider)
+      ..watch(debtWriteOffsGroupProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -43,6 +60,7 @@ class DebtWriteOffsNotifier extends PagedNotifier<DebtWriteOff> {
           pageSize: pageSize,
           from: range?.from,
           to: range?.to,
+          groupId: ref.read(debtWriteOffsGroupProvider),
           centerId: ref.read(centerIdFilterProvider),
         );
   }

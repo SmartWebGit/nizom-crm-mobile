@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.d
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
@@ -33,6 +34,23 @@ final cashControlSummaryProvider =
           );
     });
 
+/// The cashier (`userId` of the summary) whose operations and corrections are shown; `null` = all.
+/// The summary lists the cashiers of one branch and period, so a new one of either clears it.
+class CashControlCashier extends FilterValue<int> {
+  @override
+  int? build() {
+    ref
+      ..watch(cashControlPeriodProvider)
+      ..watch(centerIdFilterProvider);
+    return null;
+  }
+}
+
+final cashControlCashierProvider =
+    NotifierProvider.autoDispose<CashControlCashier, int?>(
+      CashControlCashier.new,
+    );
+
 /// Show only the top-ups and refunds without a printed receipt.
 class CashWithoutReceipt extends Notifier<bool> {
   @override
@@ -53,6 +71,7 @@ class CashOperationsNotifier extends PagedNotifier<CashOperation> {
     ref
       ..watch(cashControlPeriodProvider)
       ..watch(cashWithoutReceiptProvider)
+      ..watch(cashControlCashierProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -71,6 +90,7 @@ class CashOperationsNotifier extends PagedNotifier<CashOperation> {
           pageNumber: pageNumber,
           pageSize: pageSize,
           withoutReceipt: ref.read(cashWithoutReceiptProvider),
+          cashierId: ref.read(cashControlCashierProvider),
           centerId: ref.read(centerIdFilterProvider),
         );
   }
@@ -88,6 +108,7 @@ class CashCorrectionsNotifier extends PagedNotifier<CashCorrection> {
   Future<PagedState<CashCorrection>> build() {
     ref
       ..watch(cashControlPeriodProvider)
+      ..watch(cashControlCashierProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -105,6 +126,7 @@ class CashCorrectionsNotifier extends PagedNotifier<CashCorrection> {
           to: range.to,
           pageNumber: pageNumber,
           pageSize: pageSize,
+          cashierId: ref.read(cashControlCashierProvider),
           centerId: ref.read(centerIdFilterProvider),
         );
   }

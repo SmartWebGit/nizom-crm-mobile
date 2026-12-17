@@ -13,6 +13,17 @@ final groupOptionsProvider = FutureProvider.autoDispose<List<GroupOption>>(
       .getOptions(centerId: ref.watch(centerIdFilterProvider)),
 );
 
+/// The branch's course groups of every status, to filter a journal by (finished ones included).
+final anyStatusGroupOptionsProvider =
+    FutureProvider.autoDispose<List<GroupOption>>(
+      (ref) => ref
+          .watch(groupsRepositoryProvider)
+          .getOptions(
+            centerId: ref.watch(centerIdFilterProvider),
+            anyStatus: true,
+          ),
+    );
+
 /// The branch's students matching a search, for adding to a group: the first page is enough, a
 /// longer list is narrowed by typing.
 final studentPickProvider = FutureProvider.autoDispose

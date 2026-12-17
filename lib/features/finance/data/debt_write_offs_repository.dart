@@ -24,6 +24,7 @@ class DebtWriteOffsRepository {
     DateTime? from,
     DateTime? to,
     int? studentId,
+    int? groupId,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -35,6 +36,7 @@ class DebtWriteOffsRepository {
           if (from != null) 'from': formatApiDate(from),
           if (to != null) 'to': formatApiDate(to),
           'studentId': ?studentId,
+          'groupId': ?groupId,
           'centerId': ?centerId,
         },
       );
