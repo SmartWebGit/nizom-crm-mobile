@@ -35,8 +35,21 @@ final cashControlSummaryProvider =
     });
 
 /// The cashier (`userId` of the summary) whose operations and corrections are shown; `null` = all.
+/// The summary lists the cashiers of one branch and period, so a new one of either clears it.
+class CashControlCashier extends FilterValue<int> {
+  @override
+  int? build() {
+    ref
+      ..watch(cashControlPeriodProvider)
+      ..watch(centerIdFilterProvider);
+    return null;
+  }
+}
+
 final cashControlCashierProvider =
-    NotifierProvider.autoDispose<FilterValue<int>, int?>(FilterValue.new);
+    NotifierProvider.autoDispose<CashControlCashier, int?>(
+      CashControlCashier.new,
+    );
 
 /// Show only the top-ups and refunds without a printed receipt.
 class CashWithoutReceipt extends Notifier<bool> {

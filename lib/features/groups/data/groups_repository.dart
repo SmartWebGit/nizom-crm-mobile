@@ -111,15 +111,19 @@ class GroupsRepository {
 
   /// Running course groups of the branch to put a student in (`GET /api/Group/paginated`,
   /// `Status=0`, one page of the most the server gives). Not-started and finished groups, and
-  /// cluster subgroups, are left out, as on the web.
-  Future<List<GroupOption>> getOptions({int? centerId}) {
+  /// cluster subgroups, are left out, as on the web. With [anyStatus] the groups of every
+  /// status come (for a journal that also has finished groups).
+  Future<List<GroupOption>> getOptions({
+    int? centerId,
+    bool anyStatus = false,
+  }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
         '/Group/paginated',
         queryParameters: {
           'pageNumber': 1,
           'pageSize': optionsPageSize,
-          'Status': GroupStatus.active.value,
+          if (!anyStatus) 'Status': GroupStatus.active.value,
           'CenterId': ?centerId,
         },
       );

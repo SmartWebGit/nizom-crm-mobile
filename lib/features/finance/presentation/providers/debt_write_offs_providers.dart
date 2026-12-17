@@ -21,9 +21,20 @@ final debtWriteOffsPeriodProvider =
       DebtWriteOffsPeriod.new,
     );
 
-/// The group whose forgiven debts are shown; `null` = all groups.
+/// The group whose forgiven debts are shown; `null` = all groups. A group belongs to a branch,
+/// so a new branch clears it.
+class DebtWriteOffsGroup extends FilterValue<int> {
+  @override
+  int? build() {
+    ref.watch(centerIdFilterProvider);
+    return null;
+  }
+}
+
 final debtWriteOffsGroupProvider =
-    NotifierProvider.autoDispose<FilterValue<int>, int?>(FilterValue.new);
+    NotifierProvider.autoDispose<DebtWriteOffsGroup, int?>(
+      DebtWriteOffsGroup.new,
+    );
 
 /// The forgiven debts of the branch page by page, newest first.
 class DebtWriteOffsNotifier extends PagedNotifier<DebtWriteOff> {

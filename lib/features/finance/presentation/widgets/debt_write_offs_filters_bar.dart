@@ -19,7 +19,7 @@ class DebtWriteOffsFiltersBar extends ConsumerWidget {
     final period = ref.watch(debtWriteOffsPeriodProvider);
     final groupId = ref.watch(debtWriteOffsGroupProvider);
     final groups =
-        ref.watch(groupOptionsProvider).value ?? const <GroupOption>[];
+        ref.watch(anyStatusGroupOptionsProvider).value ?? const <GroupOption>[];
     return AppFilterBar(
       onReset: period != null || groupId != null
           ? () {

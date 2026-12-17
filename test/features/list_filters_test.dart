@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
@@ -13,6 +14,9 @@ import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.d
 import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/data/finance_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter_options.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
+import 'package:nizom_crm_mobile/features/groups/data/groups_repository.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
@@ -118,6 +122,27 @@ void main() {
       );
     },
   );
+
+  test('group choices of any status leave the status out', () async {
+    final adapter = FakeHttpAdapter.json({'data': <Object>[]});
+    final repository = GroupsRepository(fakeDio(adapter));
+    await repository.getOptions();
+    await repository.getOptions(anyStatus: true);
+    expect(adapter.requests[0].queryParameters['Status'], 0);
+    expect(adapter.requests[1].queryParameters.containsKey('Status'), isFalse);
+  });
+
+  test('a new period clears the cashier of the cash control', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.listen(cashControlCashierProvider, (_, _) {});
+    container.read(cashControlCashierProvider.notifier).set(2);
+    expect(container.read(cashControlCashierProvider), 2);
+    container
+        .read(cashControlPeriodProvider.notifier)
+        .set(FinancePeriod.lastMonth);
+    expect(container.read(cashControlCashierProvider), isNull);
+  });
 
   test('income: cashier, kind and category, and the chips\' choices', () async {
     final adapter = FakeHttpAdapter.json({
