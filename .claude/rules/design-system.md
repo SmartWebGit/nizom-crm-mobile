@@ -46,7 +46,9 @@ paths:
 | поле | `AppTextField` (подпись над полем, ошибка под полем) |
 | режим просмотра, язык, тема, год | `AppSegmented` (2–4 пункта) |
 | разделы экрана («Активные / Завершённые», «Все / Непрочитанные») | `FolderTabs` |
-| число ± (бонус) | `AppStepper` |
+| число ± (бонус, срок; удержание повторяет шаг) | `AppStepper` |
+| период отчёта «‹ месяц ›», «‹ день ›» (нажатие на подпись открывает календарь) | `AppPeriodStepper.month` / `.day` |
+| поле суммы («1 500 000» при наборе) | `AppTextField` + `inputFormatters: [AmountInputFormatter()]`, разбор `parseAmountInput` (`lib/core/utils/amount_input.dart`) |
 | оценка «− 8 +» в строке | `GradeStepper` |
 | заголовок группы строк («Уроки сегодня») | `SectionDivider` |
 | сообщение после действия | `messenger.showSuccess(...)` / `showError(errorMessage(l10n, e))` / `showInfo(...)` / `showWarning(...)` (`AppToast`, появляется над пальцем, висит 2 с). `final messenger = ScaffoldMessenger.of(context);` читать **до** `await`; в обычном нажатии хватит `ScaffoldMessenger.of(context).showWarning(...)` |
@@ -60,7 +62,7 @@ paths:
 | список с пагинацией | `PagedListView` + `PagedNotifier`; `placeholder:` (выдуманный элемент) — первая загрузка рисует настоящую строку скелетоном |
 | экран-список (шапка с числом и «+», фильтры, список) | `AppListScreen(title:, subtitle:, onAdd:, filters:, list:)`, у списка `padding: AppListScreen.listPadding` |
 | фильтры над списком | `AppFilterBar(searchHint:, onSearch:, fields:, chips: [FilterOptionChip…], onReset:)`: каждое поле фильтра веба — чип; значение чипа — `FilterValue<T>` (`lib/shared/pagination/filter_value.dart`) или класс фильтра фичи |
-| форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField`, `AppTimePickerField` |
+| форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField` (день рождения — `.birthday`; необязательная дата — `onCleared`), `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
 | новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`lib/app/section_refresh.dart`) |
 

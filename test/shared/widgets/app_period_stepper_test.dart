@@ -138,7 +138,7 @@ void main() {
 
       controller.pick(DateTime(2024, 5, 17));
       expect(container.read(reportMonthProvider), DateTime(2024, 5));
-      controller.pick(DateTime(now.year + 1, 1));
+      controller.pick(DateTime(now.year + 1, 2));
       expect(container.read(reportMonthProvider), DateTime(2024, 5));
     });
 
