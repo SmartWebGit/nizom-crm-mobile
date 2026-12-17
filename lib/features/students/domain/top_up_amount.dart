@@ -1,3 +1,5 @@
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
+
 /// What is wrong with the typed sum of a top-up, for the hint under the field.
 enum TopUpAmountProblem {
   empty,
@@ -35,8 +37,6 @@ TopUpAmountProblem? topUpAmountProblem(String raw, {num max = topUpMaxAmount}) {
   return null;
 }
 
-/// [value] as typed into the sum field: `450`, `450,5` (two decimals at most, no thousands).
-String topUpAmountText(num value) {
-  final fixed = value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-  return fixed.replaceAll('.', ',');
-}
+/// [value] as typed into the sum field: `450`, `1 450,5` (two decimals at most).
+String topUpAmountText(num value) =>
+    formatAmountInput(num.parse(value.toStringAsFixed(2)));

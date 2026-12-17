@@ -26,5 +26,6 @@ void main() {
     expect(topUpAmountText(400), '400');
     expect(topUpAmountText(450.5), '450,5');
     expect(topUpAmountText(450.25), '450,25');
+    expect(topUpAmountText(12500.5), '12 500,5');
   });
 }

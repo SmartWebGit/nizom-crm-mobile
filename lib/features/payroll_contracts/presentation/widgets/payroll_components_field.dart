@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_component_kind.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_component_kind_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
@@ -61,9 +61,7 @@ class PayrollComponentsField extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
+              inputFormatters: [const AmountInputFormatter()],
               enabled: enabled,
               onChanged: (_) => onEdited(),
               validator: (value) =>

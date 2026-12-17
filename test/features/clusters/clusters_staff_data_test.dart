@@ -138,6 +138,7 @@ void main() {
         expect(fields['centerId'], '5');
         expect(fields['subjectIds[1]'], '4');
         expect(ClusterFormRules.parsePrice('12,5'), 12.5);
+        expect(ClusterFormRules.parsePrice('1 500 000'), 1500000);
         expect(ClusterFormRules.parseDuration('0'), isNull);
         expect(
           CohortFormRules.validTerm(DateTime(2027, 2), DateTime(2027)),

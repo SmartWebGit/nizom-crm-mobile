@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/amount_problem_message.dart';
@@ -160,9 +161,7 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-              ],
+              inputFormatters: [const AmountInputFormatter()],
               enabled: enabled,
               textInputAction: TextInputAction.next,
               onChanged: (_) => _formChanged(),

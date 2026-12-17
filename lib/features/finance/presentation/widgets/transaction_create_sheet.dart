@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/transaction_draft.dart';
@@ -209,9 +210,7 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-              ],
+              inputFormatters: [const AmountInputFormatter()],
               enabled: enabled,
               onChanged: (_) => _formChanged(),
               validator: (value) => _amountError(l10n, value),

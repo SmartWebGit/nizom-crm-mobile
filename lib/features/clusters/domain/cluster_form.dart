@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 
 /// What the cluster form sends to `POST /api/Cluster` and `PUT /api/Cluster` (form-data, as the
@@ -52,9 +53,9 @@ abstract final class ClusterFormRules {
     return value == null || value < 1 ? null : value;
   }
 
-  /// A price of zero or more; a comma counts as the decimal point.
+  /// A price of zero or more; a comma counts as the decimal point, spaces between thousands.
   static num? parsePrice(String text) {
-    final value = num.tryParse(text.trim().replaceAll(',', '.'));
+    final value = parseAmountInput(text);
     return value == null || value < 0 ? null : value;
   }
 }

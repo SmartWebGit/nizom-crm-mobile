@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
@@ -73,7 +74,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
       final controller = _rates[item.kind];
       if (controller == null) continue;
       _selected.add(item.kind);
-      controller.text = _plain(item.rate);
+      controller.text = formatAmountInput(item.rate);
       if (item.kind.hasWorkedDaysMode) _byWorkedDays = item.fixedByWorkedDays;
     }
   }
@@ -86,10 +87,6 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     _description.dispose();
     super.dispose();
   }
-
-  /// `2000`, not `2000.0`.
-  static String _plain(double rate) =>
-      rate % 1 == 0 ? rate.toInt().toString() : rate.toString();
 
   void _edit(VoidCallback change) {
     setState(change);

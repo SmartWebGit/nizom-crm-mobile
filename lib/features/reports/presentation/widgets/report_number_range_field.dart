@@ -1,7 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
@@ -30,12 +30,12 @@ class _ReportNumberRangeFieldState extends State<ReportNumberRangeField> {
 
   String _text(String end) {
     final number = looseNum(widget.value?[end]);
-    return number == null ? '' : '$number';
+    return number == null ? '' : formatAmountInput(number);
   }
 
   void _changed() => widget.onChanged({
-    'min': num.tryParse(_min.text.trim().replaceAll(',', '.')),
-    'max': num.tryParse(_max.text.trim().replaceAll(',', '.')),
+    'min': parseAmountInput(_min.text),
+    'max': parseAmountInput(_max.text),
   });
 
   @override
@@ -49,7 +49,7 @@ class _ReportNumberRangeFieldState extends State<ReportNumberRangeField> {
     controller: controller,
     label: label,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+    inputFormatters: [const AmountInputFormatter()],
     onChanged: (_) => _changed(),
   );
 
