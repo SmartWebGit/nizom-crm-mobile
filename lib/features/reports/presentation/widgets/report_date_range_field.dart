@@ -20,8 +20,8 @@ class ReportDateRangeField extends StatelessWidget {
   final Map<String, Object?>? value;
   final ValueChanged<Map<String, Object?>> onChanged;
 
-  void _set(String end, DateTime date) =>
-      onChanged({...?value, end: formatApiDate(date)});
+  void _set(String end, DateTime? date) =>
+      onChanged({...?value, end: date == null ? null : formatApiDate(date)});
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +35,7 @@ class ReportDateRangeField extends StatelessWidget {
               label: l10n.reportsFrom,
               value: parseDate(value?['from']),
               onChanged: (date) => _set('from', date),
+              onCleared: () => _set('from', null),
             ),
           ),
           const SizedBox(width: AppSpacing.s2),
@@ -43,6 +44,7 @@ class ReportDateRangeField extends StatelessWidget {
               label: l10n.reportsTo,
               value: parseDate(value?['to']),
               onChanged: (date) => _set('to', date),
+              onCleared: () => _set('to', null),
             ),
           ),
         ],
