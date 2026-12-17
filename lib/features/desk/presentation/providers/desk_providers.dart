@@ -65,19 +65,33 @@ final debtorsMonthProvider =
       ReportMonthController.new,
     );
 
-/// The chosen month's totals (how many owe and how much), for the title of "Debtors".
-final debtorsSummaryProvider = FutureProvider.autoDispose<DebtSummary>((
-  ref,
-) async {
-  final result = await ref
-      .watch(deskRepositoryProvider)
-      .debts(
-        pageNumber: 1,
-        pageSize: 1,
-        month: ref.watch(debtorsMonthProvider),
-        centerId: ref.watch(centerIdFilterProvider),
-      );
-  return result.summary;
+/// The totals of the list's first page and the month and branch they were asked for.
+typedef _DebtSummaryOf = ({DateTime month, int? centerId, DebtSummary summary});
+
+/// Filled by [DebtorsNotifier] from its first page, so the totals and the rows come from one
+/// answer (one request, never out of step). Read it through [debtorsSummaryProvider].
+class _DebtSummaryStore extends Notifier<_DebtSummaryOf?> {
+  @override
+  _DebtSummaryOf? build() => null;
+
+  void set(DateTime month, int? centerId, DebtSummary summary) =>
+      state = (month: month, centerId: centerId, summary: summary);
+}
+
+final _debtSummaryStore =
+    NotifierProvider.autoDispose<_DebtSummaryStore, _DebtSummaryOf?>(
+      _DebtSummaryStore.new,
+    );
+
+/// The chosen month's totals (how many owe and how much), for the title of "Debtors"; `null`
+/// while the month or branch shown is not the one they were counted for.
+final debtorsSummaryProvider = Provider.autoDispose<DebtSummary?>((ref) {
+  final saved = ref.watch(_debtSummaryStore);
+  final current =
+      saved != null &&
+      saved.month == ref.watch(debtorsMonthProvider) &&
+      saved.centerId == ref.watch(centerIdFilterProvider);
+  return current ? saved.summary : null;
 });
 
 /// Every debt row of the chosen month, page by page ("All debtors").
@@ -94,14 +108,19 @@ class DebtorsNotifier extends PagedNotifier<DebtRow> {
     int pageNumber,
     int pageSize,
   ) async {
+    final month = ref.read(debtorsMonthProvider);
+    final centerId = ref.read(centerIdFilterProvider);
     final result = await ref
         .read(deskRepositoryProvider)
         .debts(
           pageNumber: pageNumber,
           pageSize: pageSize,
-          month: ref.read(debtorsMonthProvider),
-          centerId: ref.read(centerIdFilterProvider),
+          month: month,
+          centerId: centerId,
         );
+    if (pageNumber == 1 && ref.mounted) {
+      ref.read(_debtSummaryStore.notifier).set(month, centerId, result.summary);
+    }
     return result.page;
   }
 }

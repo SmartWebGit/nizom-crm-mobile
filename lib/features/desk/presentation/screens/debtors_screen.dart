@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -32,14 +34,15 @@ class DebtorsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final summary = ref.watch(debtorsSummaryProvider).value;
+    final summary = ref.watch(debtorsSummaryProvider);
     final month = ref.watch(debtorsMonthProvider);
     final months = ref.read(debtorsMonthProvider.notifier);
     final now = dushanbeNow();
-    final canExport = can(
-      ref.watch(currentRoleProvider),
-      AppAction.debtsExport,
-    );
+    final role = ref.watch(currentRoleProvider);
+    // A SuperAdmin's file is of one branch (`centerId` is required): no button on "all branches".
+    final canExport =
+        can(role, AppAction.debtsExport) &&
+        !(role == Role.superAdmin && ref.watch(centerIdFilterProvider) == null);
 
     return Scaffold(
       appBar: AppBar(
@@ -102,10 +105,7 @@ class DebtorsScreen extends ConsumerWidget {
               separatorHeight: AppSpacing.s1h,
               emptyMessage: l10n.deskNoDebts,
               placeholder: _skeletonRow,
-              onRefresh: () {
-                ref.invalidate(debtorsSummaryProvider);
-                return ref.refresh(debtorsProvider.future);
-              },
+              onRefresh: () => ref.refresh(debtorsProvider.future),
               onLoadMore: () => ref.read(debtorsProvider.notifier).loadMore(),
               itemBuilder: (context, row) => DebtPersonRow(row: row),
             ),

@@ -10,7 +10,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// "History" of one record (a student, a group, a teacher, an employee...): every change ever made
 /// to it, newest first, 20 at a time. Manager and SuperAdmin only (`AppAction.auditView`), so the
@@ -52,7 +52,7 @@ class AuditHistorySheet extends ConsumerWidget {
         onRetry: () => ref.invalidate(provider),
         isEmpty: (page) => page.items.isEmpty,
         emptyMessage: l10n.auditHistoryEmpty,
-        loading: const SkeletonBox(height: 160),
+        loading: const SkeletonTileList(avatar: false),
         data: (page) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +67,10 @@ class AuditHistorySheet extends ConsumerWidget {
             ],
             if (page.hasNextPage)
               AppButton(
-                label: l10n.auditHistoryMore,
+                // After a failed page the same key tries it again.
+                label: page.loadMoreError != null
+                    ? l10n.retry
+                    : l10n.auditHistoryMore,
                 variant: AppButtonVariant.outline,
                 loading: page.isLoadingMore,
                 onPressed: () => ref.read(provider.notifier).loadMore(),
