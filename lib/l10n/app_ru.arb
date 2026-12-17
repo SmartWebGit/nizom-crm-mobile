@@ -2136,7 +2136,7 @@
   "@phoneCallTooltip": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11)."
   },
-  "phoneCallFailedCopied": "Позвонить не получилось. Номер {phone} скопирован",
+  "phoneCallFailedCopied": "Не удалось позвонить. Номер {phone} скопирован",
   "@phoneCallFailedCopied": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11).",
     "placeholders": {
