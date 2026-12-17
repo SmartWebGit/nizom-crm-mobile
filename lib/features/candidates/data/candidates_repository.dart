@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/candidate_status.dart';
+import 'package:nizom_crm_mobile/core/enums/knowledge_level.dart';
 import 'package:nizom_crm_mobile/core/enums/preferred_time.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
@@ -26,6 +27,9 @@ class CandidatesRepository {
     CandidateStatus? status,
     String search = '',
     int? centerId,
+    int? courseId,
+    PreferredTime? preferredTime,
+    KnowledgeLevel? knowledgeLevel,
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
@@ -36,6 +40,9 @@ class CandidatesRepository {
           'status': ?status?.value,
           if (search.isNotEmpty) 'fullName': search,
           'centerId': ?centerId,
+          'courseId': ?courseId,
+          'preferredTime': ?preferredTime?.value,
+          'knowledgeLevel': ?knowledgeLevel?.value,
         },
       );
       return response.page(Candidate.fromJson);

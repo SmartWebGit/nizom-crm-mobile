@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_form.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
+import 'package:nizom_crm_mobile/features/students/domain/students_filter.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final studentsRepositoryProvider = Provider<StudentsRepository>(
@@ -27,6 +28,7 @@ class StudentsRepository {
     required int pageSize,
     String search = '',
     int? centerId,
+    StudentsFilter filter = const StudentsFilter(),
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
@@ -36,6 +38,11 @@ class StudentsRepository {
           'pageSize': pageSize,
           if (search.isNotEmpty) 'search': search,
           'centerId': ?centerId,
+          'active': ?filter.status?.value,
+          'paymentStatus': ?filter.payment?.value,
+          'groupId': ?filter.groupId,
+          'courseId': ?filter.courseId,
+          'gender': ?filter.gender?.value,
         },
       );
       return response.page(StudentListItem.fromJson);

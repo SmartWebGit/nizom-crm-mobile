@@ -2,11 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
+import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter_options.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_report.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
@@ -38,6 +40,9 @@ class FinanceRepository {
     List<PaymentMethod> methods = const [],
     bool unknownMethod = false,
     int? centerId,
+    int? cashierId,
+    String? kind,
+    TransactionCategory? category,
   }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
@@ -53,11 +58,15 @@ class FinanceRepository {
             'paymentMethod': [for (final m in methods) m.value],
           if (unknownMethod) 'unknownPaymentMethod': true,
           'centerId': ?centerId,
+          'performedByUserId': ?cashierId,
+          'typeKey': ?kind,
+          'category': ?category?.value,
         },
         options: Options(listFormat: ListFormat.multi),
       );
       return CashFlowReport(
         totals: response.dataObject(CashFlowTotals.fromJson),
+        options: response.dataObject(CashFlowFilterOptions.fromJson),
         rows: response.pageIn('transactions', CashFlowRow.fromJson),
       );
     });

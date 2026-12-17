@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
@@ -17,13 +19,18 @@ class MentorsSearch extends Notifier<String> {
 final mentorsSearchProvider =
     NotifierProvider.autoDispose<MentorsSearch, String>(MentorsSearch.new);
 
-/// The branch's teachers page by page; reloads from page 1 when the search or a SuperAdmin's
-/// branch changes.
+/// The gender chip above the teachers (the web's filter); `null` = all.
+final mentorsGenderProvider =
+    NotifierProvider.autoDispose<FilterValue<Gender>, Gender?>(FilterValue.new);
+
+/// The branch's teachers page by page; reloads from page 1 when the search, the chip or a
+/// SuperAdmin's branch changes.
 class MentorsNotifier extends PagedNotifier<MentorProfile> {
   @override
   Future<PagedState<MentorProfile>> build() {
     ref
       ..watch(mentorsSearchProvider)
+      ..watch(mentorsGenderProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -40,6 +47,7 @@ class MentorsNotifier extends PagedNotifier<MentorProfile> {
           pageSize: pageSize,
           search: ref.read(mentorsSearchProvider),
           centerId: ref.read(centerIdFilterProvider),
+          gender: ref.read(mentorsGenderProvider),
         );
   }
 }

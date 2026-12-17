@@ -1,0 +1,56 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/salary_labels.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
+
+/// The search by name and the chips above the month's people, as the web's month closing:
+/// level ("Needs fixing" first) and status.
+class SalaryPeopleFilters extends ConsumerWidget {
+  const SalaryPeopleFilters({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final level = ref.watch(salaryLevelFilterProvider);
+    final status = ref.watch(salaryStatusFilterProvider);
+
+    return AppFilterBar(
+      inset: false,
+      searchHint: l10n.salarySearchHint,
+      // The block is rebuilt after a reload: the field comes back with what was typed.
+      searchInitial: ref.read(salarySearchProvider) ?? '',
+      onSearch: ref.read(salarySearchProvider.notifier).set,
+      onReset: level != null || status != null
+          ? () {
+              ref.read(salaryLevelFilterProvider.notifier).set(null);
+              ref.read(salaryStatusFilterProvider.notifier).set(null);
+            }
+          : null,
+      chips: [
+        FilterOptionChip<PayrollCloseLevel>(
+          title: l10n.salaryLevelFilter,
+          value: level,
+          options: [
+            for (final value in PayrollCloseLevel.values.reversed)
+              FilterOption(value: value, label: value.label(l10n)),
+          ],
+          onChanged: ref.read(salaryLevelFilterProvider.notifier).set,
+        ),
+        FilterOptionChip<SalaryRowStatus>(
+          title: l10n.filterStatus,
+          value: status,
+          options: [
+            for (final value in SalaryRowStatus.values)
+              FilterOption(value: value, label: value.label(l10n)),
+          ],
+          onChanged: ref.read(salaryStatusFilterProvider.notifier).set,
+        ),
+      ],
+    );
+  }
+}
