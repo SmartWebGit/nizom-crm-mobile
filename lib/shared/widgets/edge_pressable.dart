@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
@@ -10,6 +12,9 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 /// The edge is part of the layout (the widget is [edgeHeight] taller than its face), so a list or a
 /// card never clips it. `onTap == null` draws the face as given and ignores taps: the caller picks
 /// the disabled colors.
+///
+/// With [repeatOnHold] (a stepper key) holding the key repeats [onTap] with a tick each time, faster
+/// after a few steps ([AppMotion.holdRepeat]); the face stays down until the finger lets go.
 class EdgePressable extends StatefulWidget {
   const EdgePressable({
     super.key,
@@ -26,7 +31,11 @@ class EdgePressable extends StatefulWidget {
     this.semanticsButton = true,
     this.selected,
     this.semanticLabel,
-  });
+    this.repeatOnHold = false,
+  }) : assert(
+         !repeatOnHold || onLongPress == null,
+         'A key that repeats on hold has no long press of its own',
+       );
 
   final Widget child;
 
@@ -58,6 +67,9 @@ class EdgePressable extends StatefulWidget {
   /// Replaces the text inside for screen readers (an icon-only key).
   final String? semanticLabel;
 
+  /// Holding repeats [onTap] (the "−" and "+" of a stepper).
+  final bool repeatOnHold;
+
   @override
   State<EdgePressable> createState() => _EdgePressableState();
 }
@@ -72,6 +84,10 @@ class _EdgePressableState extends State<EdgePressable>
   /// The finger is still down: a quick tap plays the whole press before going back up.
   bool _down = false;
 
+  /// The next step while a [EdgePressable.repeatOnHold] key is held.
+  Timer? _repeat;
+  int _repeated = 0;
+
   Duration get _duration => widget.edgeHeight >= AppSizes.edge
       ? AppMotion.press
       : AppMotion.pressTile;
@@ -82,22 +98,59 @@ class _EdgePressableState extends State<EdgePressable>
   void didUpdateWidget(EdgePressable oldWidget) {
     super.didUpdateWidget(oldWidget);
     _press.duration = _duration;
+    if (widget.onTap == null) _stopRepeat();
     if (!_enabled && _press.value != 0) _press.value = 0;
   }
 
   @override
   void dispose() {
+    _stopRepeat();
     _press.dispose();
     super.dispose();
   }
 
-  void _onTapDown(TapDownDetails _) {
+  void _onTapDown(TapDownDetails _) => _pressDown();
+
+  void _pressDown() {
     _down = true;
     if (AppMotion.reduced(context)) {
       _press.value = 1;
     } else {
       _press.forward();
     }
+  }
+
+  /// The long press won: the tap is cancelled (no extra step when the finger lets go), the face
+  /// goes back down and the steps begin.
+  void _startRepeat(LongPressStartDetails _) {
+    _pressDown();
+    _repeated = 0;
+    _repeatStep();
+  }
+
+  void _repeatStep() {
+    if (!mounted || widget.onTap == null) {
+      _stopRepeat();
+      return;
+    }
+    _onTap();
+    _repeated++;
+    _repeat = Timer(
+      _repeated < AppMotion.holdRepeatFastAfter
+          ? AppMotion.holdRepeat
+          : AppMotion.holdRepeatFast,
+      _repeatStep,
+    );
+  }
+
+  void _stopRepeat() {
+    _repeat?.cancel();
+    _repeat = null;
+  }
+
+  void _endRepeat() {
+    _stopRepeat();
+    _release();
   }
 
   void _release() {
@@ -170,6 +223,11 @@ class _EdgePressableState extends State<EdgePressable>
         onTapCancel: _enabled ? _release : null,
         onTap: widget.onTap == null ? null : _onTap,
         onLongPress: widget.onLongPress == null ? null : _onLongPress,
+        onLongPressStart: widget.repeatOnHold && widget.onTap != null
+            ? _startRepeat
+            : null,
+        onLongPressEnd: widget.repeatOnHold ? (_) => _endRepeat() : null,
+        onLongPressCancel: widget.repeatOnHold ? _endRepeat : null,
         child: body,
       ),
     );
