@@ -17,7 +17,7 @@
   "@authPasswordHint": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
-  "authUsernamePlaceholder": "Введите логин",
+  "authUsernamePlaceholder": "Например: 992900000123",
   "authPasswordPlaceholder": "••••••••",
   "authForgotPassword": "Забыли пароль?",
   "authNeedHelp": "Нужна помощь?",
@@ -92,7 +92,7 @@
   },
   "forgotUsernameDescription": "Введите логин, email или телефон — пришлём код по SMS.",
   "forgotUsernameLabel": "Логин, email или телефон",
-  "forgotUsernamePlaceholder": "Введите логин, email или телефон",
+  "forgotUsernamePlaceholder": "Например: 992900000123",
   "forgotSendCode": "Отправить код",
   "@forgotSendCode": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
@@ -524,9 +524,9 @@
   "@journalTopic": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
-  "journalTopicHint": "Введите тему урока",
+  "journalTopicHint": "Например: Present Simple",
   "journalHomework": "Домашнее задание",
-  "journalHomeworkHint": "Введите домашнее задание",
+  "journalHomeworkHint": "Например: упражнения 3–5 на стр. 24",
   "journalTeacher": "Ментор: {name}",
   "@journalTeacher": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03).",
@@ -3175,7 +3175,7 @@
   "@groupAddStudents": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
-  "groupAddStudentsSearch": "Имя или телефон",
+  "groupAddStudentsSearch": "Поиск по имени или телефону",
   "@groupAddStudentsSearch": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
@@ -3492,7 +3492,7 @@
   "@periodForward": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
-  "cashSearchHint": "Имя, код кошелька или чека",
+  "cashSearchHint": "Поиск по имени, коду кошелька или чека",
   "@cashSearchHint": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
@@ -4179,7 +4179,7 @@
   "@mentorFormNameHint": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
   },
-  "mentorFormExperienceHint": "Сколько лет работает",
+  "mentorFormExperienceHint": "Например: 5",
   "@mentorFormExperienceHint": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
   },
@@ -4289,7 +4289,7 @@
   "@employeeFormAddressInvalid": {
     "description": "Employees (staff logins) of the branch for Admin/Manager (2026-12-12)."
   },
-  "employeeFormExperienceHint": "Сколько лет работает",
+  "employeeFormExperienceHint": "Например: 5",
   "@employeeFormExperienceHint": {
     "description": "Employees (staff logins) of the branch for Admin/Manager (2026-12-12)."
   },
@@ -5448,7 +5448,7 @@
   "@coursesFieldName": {
     "description": "Study and catalogs for Admin/Manager: courses (2026-12-15)."
   },
-  "coursesFieldNameHint": "Например, Английский A1",
+  "coursesFieldNameHint": "Например: Английский A1",
   "@coursesFieldNameHint": {
     "description": "Study and catalogs for Admin/Manager: courses (2026-12-15)."
   },
@@ -5460,7 +5460,7 @@
   "@coursesFieldMonths": {
     "description": "Study and catalogs for Admin/Manager: courses (2026-12-15)."
   },
-  "coursesFieldMonthsHint": "Например, 6",
+  "coursesFieldMonthsHint": "Например: 6",
   "@coursesFieldMonthsHint": {
     "description": "Study and catalogs for Admin/Manager: courses (2026-12-15)."
   },
@@ -5592,7 +5592,7 @@
   "@subjectsFieldName": {
     "description": "Study and catalogs for Admin/Manager: subjects (2026-12-15)."
   },
-  "subjectsFieldNameHint": "Например, Математика",
+  "subjectsFieldNameHint": "Например: Математика",
   "@subjectsFieldNameHint": {
     "description": "Study and catalogs for Admin/Manager: subjects (2026-12-15)."
   },
@@ -5682,7 +5682,7 @@
   "@classroomsFieldName": {
     "description": "Study and catalogs for Admin/Manager: classrooms (2026-12-15)."
   },
-  "classroomsFieldNameHint": "Например, Аудитория 204",
+  "classroomsFieldNameHint": "Например: Аудитория 204",
   "@classroomsFieldNameHint": {
     "description": "Study and catalogs for Admin/Manager: classrooms (2026-12-15)."
   },
@@ -5702,7 +5702,7 @@
   "@classroomsFieldDescription": {
     "description": "Study and catalogs for Admin/Manager: classrooms (2026-12-15)."
   },
-  "classroomsFieldDescriptionHint": "Например, проектор, доска",
+  "classroomsFieldDescriptionHint": "Например: проектор, доска",
   "@classroomsFieldDescriptionHint": {
     "description": "Study and catalogs for Admin/Manager: classrooms (2026-12-15)."
   },
@@ -6281,7 +6281,7 @@
   "@clustersCohortsTitle": {
     "description": "Clusters for staff: catalog"
   },
-  "clustersCatalogSearch": "Название кластера",
+  "clustersCatalogSearch": "Поиск по названию",
   "@clustersCatalogSearch": {
     "description": "Clusters for staff: catalog"
   },
@@ -7406,7 +7406,7 @@
   "@smsLimitsTitle": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsSearchHint": "Телефон или имя получателя",
+  "smsSearchHint": "Поиск по телефону или имени",
   "@smsSearchHint": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
