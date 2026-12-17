@@ -234,8 +234,7 @@ void main() {
 
       await _signIn(tester);
 
-      // In Russian the placeholder and the error say the same words: two texts.
-      expect(find.text(_l10n.validationUsernameRequired), findsNWidgets(2));
+      expect(find.text(_l10n.validationUsernameRequired), findsOneWidget);
       expect(find.text(_l10n.validationPasswordRequired), findsOneWidget);
       expect(auth.logins, 0);
     });
@@ -246,13 +245,13 @@ void main() {
       await _pumpLogin(tester);
 
       await _signIn(tester);
-      expect(find.text(_l10n.validationUsernameRequired), findsNWidgets(2));
+      expect(find.text(_l10n.validationUsernameRequired), findsOneWidget);
 
-      // Entering username immediately clears the username error live (only the placeholder remains)
+      // Entering username immediately clears the username error live
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'ivan');
       await tester.pump();
-      expect(find.text(_l10n.validationUsernameRequired), findsOneWidget);
+      expect(find.text(_l10n.validationUsernameRequired), findsNothing);
       expect(find.text(_l10n.validationPasswordRequired), findsOneWidget);
 
       // Entering password immediately clears password error live
