@@ -234,5 +234,34 @@ void main() {
         expect(focused(), isFalse);
       },
     );
+
+    testWidgets(
+      'tells screen readers it is expanded while its picker is open',
+      (tester) async {
+        final sheet = Completer<void>();
+        await tester.pumpWidget(
+          testApp(
+            AppPickerField(
+              label: 'Date',
+              icon: LucideIcons.calendar,
+              onTap: () => sheet.future,
+            ),
+          ),
+        );
+        Finder expanded(bool value) => find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics && widget.properties.expanded == value,
+        );
+
+        expect(expanded(false), findsOneWidget);
+        await tester.tap(find.byType(InputDecorator));
+        await tester.pump();
+        expect(expanded(true), findsOneWidget);
+
+        sheet.complete();
+        await tester.pumpAndSettle();
+        expect(expanded(false), findsOneWidget);
+      },
+    );
   });
 }

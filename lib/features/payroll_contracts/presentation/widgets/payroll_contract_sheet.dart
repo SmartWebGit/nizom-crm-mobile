@@ -15,9 +15,8 @@ import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/provide
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_components_field.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
@@ -89,6 +88,13 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     super.dispose();
   }
 
+  /// The latest day the calendar offers: five years ahead, or the end the contract already has.
+  DateTime get _latestDay {
+    final limit = DateTime(parseDate(dushanbeToday())!.year + 5, 12, 31);
+    final end = _to ?? _from;
+    return end.isAfter(limit) ? end : limit;
+  }
+
   void _edit(VoidCallback change) {
     setState(change);
     clearSubmitError();
@@ -157,7 +163,6 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     final enabled = !submitting && !isReadOnly;
     final error = submitError;
     final theme = Theme.of(context);
-    final periodBroken = !PayrollContractRules.validPeriod(_from, _to);
     const gap = SizedBox(height: AppSpacing.s3);
 
     return AppSheetFrame(
@@ -170,36 +175,19 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppDatePickerField(
-              label: l10n.payrollFrom,
-              value: _from,
-              maxDate: DateTime(_from.year + 5, 12, 31),
+            // From is required, the end may stay empty ("no end"): one calendar for both.
+            AppDateRangeField(
+              label: l10n.payrollTerm,
+              from: _from,
+              to: _to,
+              openEnd: true,
+              maxDate: _latestDay,
               enabled: enabled,
-              onChanged: (day) => _edit(() => _from = day),
+              onChanged: (from, to) => _edit(() {
+                _from = from;
+                _to = to;
+              }),
             ),
-            gap,
-            AppSegmented<bool>(
-              segments: [
-                AppSegment(value: false, label: l10n.payrollOpenEnded),
-                AppSegment(value: true, label: l10n.payrollUntilDate),
-              ],
-              selected: _to != null,
-              onChanged: enabled
-                  ? (until) => _edit(() => _to = until ? _from : null)
-                  : (_) {},
-            ),
-            if (_to case final to?) ...[
-              gap,
-              AppDatePickerField(
-                label: l10n.payrollTo,
-                value: to,
-                minDate: _from,
-                maxDate: DateTime(_from.year + 5, 12, 31),
-                enabled: enabled,
-                errorText: periodBroken ? l10n.payrollPeriodInvalid : null,
-                onChanged: (day) => _edit(() => _to = day),
-              ),
-            ],
             gap,
             Text(l10n.payrollComponents, style: theme.textTheme.titleSmall),
             const SizedBox(height: AppSpacing.s2),

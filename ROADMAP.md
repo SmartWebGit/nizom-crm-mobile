@@ -126,7 +126,7 @@
 - [ ] Подпись Android, сборка appbundle, внутреннее тестирование в Google Play
 - [ ] iOS: сборка, TestFlight, ревью App Store (iOS ни разу не собирали, а в проекте есть нативные пакеты: Sentry, SQLite, share_plus)
 - [ ] Push на iOS (APNs-ключ в Firebase, сборка на Mac); на Android готово
-- [ ] Передать репозиторий из личного аккаунта в организацию `SmartWebGit`
+- [x] Передать репозиторий из личного аккаунта в организацию `SmartWebGit`
 
 ## Чек-лист готовности модуля (Definition of Done)
 

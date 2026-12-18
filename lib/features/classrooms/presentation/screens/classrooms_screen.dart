@@ -51,6 +51,7 @@ class ClassroomsScreen extends ConsumerWidget {
         placeholder: _skeletonClassroom,
         onRefresh: () => ref.refresh(classroomsProvider.future),
         onLoadMore: () => ref.read(classroomsProvider.notifier).loadMore(),
+        itemKey: (item) => item.id,
         itemBuilder: (context, classroom) => ClassroomListRow(
           classroom: classroom,
           skeleton: identical(classroom, _skeletonClassroom),

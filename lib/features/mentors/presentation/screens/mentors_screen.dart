@@ -47,6 +47,7 @@ class MentorsScreen extends ConsumerWidget {
         placeholder: _skeletonMentor,
         onRefresh: () => ref.refresh(mentorsProvider.future),
         onLoadMore: () => ref.read(mentorsProvider.notifier).loadMore(),
+        itemKey: (item) => item.id,
         itemBuilder: (context, mentor) => MentorListRow(
           mentor: mentor,
           skeleton: identical(mentor, _skeletonMentor),

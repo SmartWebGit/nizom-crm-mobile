@@ -40,6 +40,7 @@ class DebtWriteOffsScreen extends ConsumerWidget {
         placeholder: _skeletonWriteOff,
         onRefresh: () => ref.refresh(debtWriteOffsProvider.future),
         onLoadMore: () => ref.read(debtWriteOffsProvider.notifier).loadMore(),
+        itemKey: (item) => item.id,
         itemBuilder: (context, writeOff) {
           final studentId = writeOff.studentId;
           return DebtWriteOffRow(

@@ -127,6 +127,7 @@ class StaffClusterGroupsScreen extends ConsumerWidget {
                       ref.refresh(clusterGroupsListProvider.future),
                   onLoadMore: () =>
                       ref.read(clusterGroupsListProvider.notifier).loadMore(),
+                  itemKey: (item) => item.id,
                   itemBuilder: (context, cohort) => ClusterGroupCard(
                     cluster: cohort,
                     onTap: () => context.push(AppRoutes.cohort(cohort.id)),
