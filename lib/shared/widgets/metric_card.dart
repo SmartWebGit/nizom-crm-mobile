@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_rolling_text.dart';
 
 /// KPI tile: a caption, a big number and an optional icon (the web's `StatCard`).
 ///
@@ -48,7 +49,10 @@ class MetricCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(value, style: theme.textTheme.headlineSmall),
+                  child: AppRollingText(
+                    value,
+                    style: theme.textTheme.headlineSmall,
+                  ),
                 ),
               ),
               if (icon != null) ...[

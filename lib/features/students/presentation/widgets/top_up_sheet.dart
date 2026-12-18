@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/amount_problem_message.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
@@ -104,7 +105,7 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateForm(_formKey)) return;
     final amount = parseTopUpAmount(_amount.text);
     if (amount == null) return;
     final l10n = context.l10n;

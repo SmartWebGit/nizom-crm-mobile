@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/monthly
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
@@ -51,7 +52,7 @@ class _DashboardTrendsScreenState extends ConsumerState<DashboardTrendsScreen> {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.dashboardTrendsTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(monthlyTrendsProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

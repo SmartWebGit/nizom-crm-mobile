@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_unspecified.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_covers_due.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_rolling_text.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// The top of the wallet screen: blue with an edge, like the person's card on the profile. The
@@ -53,7 +54,7 @@ class StudentWalletHero extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: onFace),
             ),
             const SizedBox(height: AppSpacing.s1),
-            Text(
+            AppRollingText(
               account == null
                   ? profileUnspecifiedLabel(
                       l10n,

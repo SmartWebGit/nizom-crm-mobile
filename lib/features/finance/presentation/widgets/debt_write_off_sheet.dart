@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
@@ -93,7 +94,7 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
   Future<void> _submit() async {
     final cycleId = _cycleId;
     setState(() => _cycleMissing = cycleId == null);
-    if (!_formKey.currentState!.validate() || cycleId == null) return;
+    if (!validateForm(_formKey) || cycleId == null) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     await submitAndClose(() async {

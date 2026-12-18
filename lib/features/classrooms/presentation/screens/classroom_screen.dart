@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_b
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -90,7 +91,7 @@ class ClassroomScreen extends ConsumerWidget {
             ProfileBlockSkeleton(lines: 3),
           ],
         ),
-        data: (classroom) => RefreshIndicator(
+        data: (classroom) => AppRefresh(
           onRefresh: () => _refresh(ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),

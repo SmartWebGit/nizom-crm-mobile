@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_d
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_wallet_hero.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_recent_logs_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -47,7 +48,7 @@ class StudentWalletScreen extends ConsumerWidget {
       ),
       body: id == null
           ? EmptyState(message: l10n.walletHistoryEmpty)
-          : RefreshIndicator(
+          : AppRefresh(
               onRefresh: () => _refresh(ref, id),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),

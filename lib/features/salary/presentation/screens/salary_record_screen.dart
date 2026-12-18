@@ -22,6 +22,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_rec
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -68,7 +69,7 @@ class SalaryRecordScreen extends ConsumerWidget {
             ProfileBlockSkeleton(lines: 4),
           ],
         ),
-        data: (record) => RefreshIndicator(
+        data: (record) => AppRefresh(
           onRefresh: () => _refresh(ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),

@@ -26,6 +26,7 @@ import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_header
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_block_skeleton.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
@@ -79,7 +80,7 @@ class StaffHomeView extends ConsumerWidget {
         ? ref.watch(deskNewCandidatesProvider).value
         : null;
 
-    return RefreshIndicator(
+    return AppRefresh(
       onRefresh: () => _refresh(ref),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

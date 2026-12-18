@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timeshe
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_person_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -40,7 +41,7 @@ class TimesheetScreen extends ConsumerWidget {
       ),
       body: ref.watch(timesheetNeedsBranchProvider)
           ? EmptyState(message: l10n.timesheetPickBranch)
-          : RefreshIndicator(
+          : AppRefresh(
               onRefresh: () async {
                 ref.invalidate(timesheetProvider);
                 try {

@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/subjects/domain/subject.dart';
 import 'package:nizom_crm_mobile/features/subjects/presentation/providers/subjects_providers.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -48,7 +49,7 @@ class _SubjectFormSheetState extends ConsumerState<SubjectFormSheet>
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!validateForm(_formKey)) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final subject = widget.subject;

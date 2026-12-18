@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 
 /// "Quiet hours" with a switch and two times; off — no quiet hours (both `null`).
@@ -38,7 +39,7 @@ class SmsQuietHoursField extends StatelessWidget {
                 style: theme.textTheme.titleSmall,
               ),
             ),
-            Switch(
+            AppSwitch(
               value: on,
               onChanged: enabled
                   ? (value) => value

@@ -17,6 +17,7 @@ class AppSlideSwitcher<T extends Comparable<dynamic>> extends StatefulWidget {
     this.shift = 0.25,
     this.clip = false,
     this.group,
+    this.alignment = Alignment.center,
   });
 
   /// What [child] shows; a new value starts the slide.
@@ -33,6 +34,9 @@ class AppSlideSwitcher<T extends Comparable<dynamic>> extends StatefulWidget {
   /// What kind of [value] this is (the calendar's month or year). When it changes the children only
   /// cross-fade: a month and a year are not steps of one another.
   final Object? group;
+
+  /// Where a narrower child sits while the two overlap (a right-aligned sum: [Alignment.centerRight]).
+  final AlignmentGeometry alignment;
 
   @override
   State<AppSlideSwitcher<T>> createState() => _AppSlideSwitcherState<T>();
@@ -63,21 +67,25 @@ class _AppSlideSwitcherState<T extends Comparable<dynamic>>
       switchInCurve: AppMotion.curve,
       switchOutCurve: AppMotion.exitCurve,
       layoutBuilder: (current, previous) =>
-          Stack(alignment: Alignment.center, children: [...previous, ?current]),
+          Stack(alignment: widget.alignment, children: [...previous, ?current]),
       // A new builder on every build: the leaving child is rebuilt with the latest direction.
       transitionBuilder: (child, animation) {
         final sign = (child.key == key ? _direction : -_direction) * 1.0;
         final from = widget.axis == Axis.horizontal
             ? Offset(sign * widget.shift, 0)
             : Offset(0, sign * widget.shift);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: from,
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
+        // The leaving child is not read out twice by TalkBack.
+        return ExcludeSemantics(
+          excluding: child.key != key,
+          child: FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: from,
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
           ),
         );
       },

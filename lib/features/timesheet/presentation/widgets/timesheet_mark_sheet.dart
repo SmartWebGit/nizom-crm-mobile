@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
@@ -81,7 +82,7 @@ class _TimesheetMarkSheetState extends ConsumerState<TimesheetMarkSheet>
       _dates.isNotEmpty && _dates.length <= TimesheetRules.maxDates;
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || !_rangeValid) return;
+    if (!validateForm(_formKey) || !_rangeValid) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(timesheetActionsProvider);

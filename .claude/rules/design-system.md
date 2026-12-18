@@ -50,6 +50,11 @@ paths:
 | период отчёта «‹ месяц ›», «‹ день ›» (нажатие на подпись открывает календарь) | `AppPeriodStepper.month` / `.day` |
 | поле суммы («1 500 000» при наборе) | `AppTextField` + `inputFormatters: [AmountInputFormatter()]`, разбор `parseAmountInput` (`lib/core/utils/amount_input.dart`) |
 | оценка «− 8 +» в строке | `GradeStepper` |
+| вкл/выкл настройки | `AppSwitch` (тик и звук `select`), не голый `Switch` |
+| потянуть вниз — обновить | `AppRefresh(onRefresh:, child:)`, не голый `RefreshIndicator` |
+| итог, который меняется (сумма за период, баланс) | `AppRollingText` (уже внутри `MetricCard`, `FinanceLine`) |
+| проверка формы по «Сохранить» | `if (!validateForm(_formKey)) return;` (`lib/shared/forms/validate_form.dart`): поля трясутся, вибро и звук ошибки |
+| блок, который появляется и пропадает (плашка, строка ошибки) | `AppReveal(child: условие ? блок : null)` |
 | заголовок группы строк («Уроки сегодня») | `SectionDivider` |
 | сообщение после действия | `messenger.showSuccess(...)` / `showError(errorMessage(l10n, e))` / `showInfo(...)` / `showWarning(...)` (`AppToast`, появляется над пальцем, висит 2 с). `final messenger = ScaffoldMessenger.of(context);` читать **до** `await`; в обычном нажатии хватит `ScaffoldMessenger.of(context).showWarning(...)` |
 | «Вы уверены?» | `showConfirmDialog(..., tone: AppTone.error)` (или `danger: true`); тон тот же `AppTone`, что у бейджей и тостов |

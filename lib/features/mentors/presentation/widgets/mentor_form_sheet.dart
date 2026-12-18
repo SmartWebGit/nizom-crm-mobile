@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_actions.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
@@ -81,7 +82,7 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
 
   Future<void> _submit(int? centerId) async {
     setState(() => _tried = true);
-    final valid = _formKey.currentState?.validate() ?? false;
+    final valid = validateForm(_formKey);
     final gender = _gender;
     // An edit sends the whole form: without a status the server would reset it to "active".
     final statusMissing = widget.mentor != null && _status == null;

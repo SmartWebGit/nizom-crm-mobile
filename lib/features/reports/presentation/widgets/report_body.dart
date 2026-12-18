@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_controls_bar.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_row_card.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_summary_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_footer.dart';
@@ -74,7 +75,7 @@ class ReportBody extends ConsumerWidget {
         }
         return false;
       },
-      child: RefreshIndicator(
+      child: AppRefresh(
         onRefresh: () => ref.refresh(reportFirstPageProvider(link).future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

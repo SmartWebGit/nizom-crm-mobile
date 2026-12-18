@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/payslip_body.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
@@ -92,7 +93,7 @@ class _PayslipScreenState extends ConsumerState<PayslipScreen> {
               ),
             ],
           ),
-          data: (data) => RefreshIndicator(
+          data: (data) => AppRefresh(
             onRefresh: () =>
                 ref.refresh(mentorPayslipProvider(widget.recordId).future),
             child: PayslipBody(payslip: data),

@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/settings/domain/notification_setting.d
 import 'package:nizom_crm_mobile/features/settings/presentation/providers/settings_providers.dart';
 import 'package:nizom_crm_mobile/features/settings/presentation/widgets/notification_setting_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
@@ -45,7 +46,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
               message: l10n.settingsPickBranch,
               icon: LucideIcons.building2,
             )
-          : RefreshIndicator(
+          : AppRefresh(
               onRefresh: () async {
                 ref.invalidate(notificationSettingsProvider);
                 try {

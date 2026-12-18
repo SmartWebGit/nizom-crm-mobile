@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 /// Meaning of a badge. Same values as [AppTone]; the name stays for the enum extensions that
@@ -43,7 +44,10 @@ class StatusBadge extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: soft.foreground, fontWeight: FontWeight.w700);
 
-    return Container(
+    // A status that changes in place (paid, lesson started) blends into its new tone.
+    return AnimatedContainer(
+      duration: AppMotion.resolve(context, AppMotion.base),
+      curve: AppMotion.curve,
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
       decoration: BoxDecoration(

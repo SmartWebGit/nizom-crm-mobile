@@ -46,11 +46,10 @@ class AppShakeState extends State<AppShake>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _offset,
-      builder: (context, child) {
-        final dx = _offset.value;
-        if (dx == 0.0) return child!;
-        return Transform.translate(offset: Offset(dx, 0), child: child);
-      },
+      // Always the same Transform: swapping it in and out would rebuild the child from scratch and
+      // a form field would lose the error text it just got.
+      builder: (context, child) =>
+          Transform.translate(offset: Offset(_offset.value, 0), child: child),
       child: widget.child,
     );
   }

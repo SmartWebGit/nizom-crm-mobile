@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_template.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_templates_providers.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
@@ -68,7 +69,7 @@ class _SmsTemplateSwitchState extends ConsumerState<SmsTemplateSwitch> {
 
   @override
   Widget build(BuildContext context) {
-    return Switch(
+    return AppSwitch(
       value: widget.template.isEnabled,
       onChanged: _busy ? null : _change,
     );

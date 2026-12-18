@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_tot
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_without_contract.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -90,7 +91,7 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
       ),
       body: needsBranch
           ? EmptyState(message: l10n.salaryPickBranch)
-          : RefreshIndicator(
+          : AppRefresh(
               onRefresh: () async {
                 ref.invalidate(salaryCloseProvider);
                 try {

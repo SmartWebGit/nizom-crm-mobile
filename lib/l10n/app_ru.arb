@@ -2790,6 +2790,7 @@
   "@optionsSearchHint": {
     "description": "The picker sheet of every select and filter (2026-12-11)."
   },
+  "searchClear": "Очистить поиск",
   "optionsNothingFound": "Ничего не найдено",
   "@optionsNothingFound": {
     "description": "The picker sheet of every select and filter (2026-12-11)."
