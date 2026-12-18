@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 /// - an ordinary key: grey with an edge; [alert] paints the text red (Sundays);
 /// - [current] (today, this month, this year): soft blue with a blue border;
 /// - [selected]: blue key, white text;
+/// - [inRange] (a day between the ends of a range): soft blue key, blue text, no border;
 /// - disabled (outside the allowed range): no key, a faded text that cannot be tapped.
 ///
 /// A tap ticks and plays the "select" sound.
@@ -21,6 +22,7 @@ class AppCalendarKey extends StatelessWidget {
     required this.current,
     required this.onTap,
     this.alert = false,
+    this.inRange = false,
   });
 
   final String text;
@@ -31,6 +33,9 @@ class AppCalendarKey extends StatelessWidget {
   final bool selected;
   final bool current;
   final bool alert;
+
+  /// Between the two ends of a picked range (the ends themselves are [selected]).
+  final bool inRange;
   final VoidCallback onTap;
 
   /// The face of the key: with its 2 px edge the key is 44, the smallest tap area.
@@ -72,6 +77,8 @@ class AppCalendarKey extends StatelessWidget {
             colors.selectedBorder,
             colors.primaryText,
           )
+        : inRange
+        ? (colors.primarySoft, colors.selectedBorder, null, colors.primaryText)
         : (
             colors.secondaryFill,
             colors.secondaryEdge,
@@ -99,7 +106,7 @@ class AppCalendarKey extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: textStyle?.copyWith(
               color: color,
-              fontWeight: selected || current
+              fontWeight: selected || current || inRange
                   ? FontWeight.w800
                   : FontWeight.w700,
             ),

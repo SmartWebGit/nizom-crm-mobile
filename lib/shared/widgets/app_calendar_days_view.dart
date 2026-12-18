@@ -15,6 +15,7 @@ class AppCalendarDaysView extends StatelessWidget {
     required this.isEnabled,
     required this.isSelected,
     required this.onPicked,
+    this.isInRange,
   });
 
   /// The first day of the month on screen.
@@ -22,6 +23,9 @@ class AppCalendarDaysView extends StatelessWidget {
   final bool Function(DateTime day) isEnabled;
   final bool Function(DateTime day) isSelected;
   final ValueChanged<DateTime> onPicked;
+
+  /// For a range: whether [day] lies between its two ends.
+  final bool Function(DateTime day)? isInRange;
 
   /// Gap around each day key (2 on every side: 4 between keys).
   static const double _gap = AppSpacing.s1 / 2;
@@ -84,6 +88,7 @@ class AppCalendarDaysView extends StatelessWidget {
                                     day: day,
                                     enabled: isEnabled(day),
                                     selected: isSelected(day),
+                                    inRange: isInRange?.call(day) ?? false,
                                     today:
                                         day.year == now.year &&
                                         day.month == now.month &&

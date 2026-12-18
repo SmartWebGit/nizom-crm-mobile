@@ -17,7 +17,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -178,25 +178,24 @@ class _ClusterGroupCreateScreenState
             }),
           ),
           gap,
-          AppDatePickerField(
-            label: l10n.clustersCohortStart,
+          AppDateRangeField(
+            label: l10n.clustersCohortTerm,
             hint: l10n.clustersCohortStartHint,
-            value: _start,
-            enabled: enabled,
-            onChanged: (day) => _edit(() => _start = day),
-          ),
-          gap,
-          AppDatePickerField(
-            label: l10n.clustersCohortEnd,
-            hint: l10n.fieldOptional,
-            value: _end,
-            minDate: _start,
+            from: _start,
+            to: _end,
+            openEnd: true,
             enabled: enabled,
             errorText: CohortFormRules.validTerm(_start, _end)
                 ? null
                 : l10n.clustersCohortTermInvalid,
-            onChanged: (day) => _edit(() => _end = day),
-            onCleared: () => _edit(() => _end = null),
+            onChanged: (start, end) => _edit(() {
+              _start = start;
+              _end = end;
+            }),
+            onCleared: () => _edit(() {
+              _start = null;
+              _end = null;
+            }),
           ),
           gap,
           PickedImageField(

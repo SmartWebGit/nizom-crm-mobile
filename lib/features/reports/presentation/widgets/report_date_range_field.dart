@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 
-/// A filter of dates «from — to» (registration, birthday): `{ from, to }`, either end may be empty.
+/// A filter of dates «from — to» (registration, birthday) in one calendar: `{ from, to }`, either
+/// end may be empty.
 class ReportDateRangeField extends StatelessWidget {
   const ReportDateRangeField({
     super.key,
@@ -20,35 +18,17 @@ class ReportDateRangeField extends StatelessWidget {
   final Map<String, Object?>? value;
   final ValueChanged<Map<String, Object?>> onChanged;
 
-  void _set(String end, DateTime? date) =>
-      onChanged({...?value, end: date == null ? null : formatApiDate(date)});
-
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AppLabeledField(
-      label: label,
-      child: Row(
-        children: [
-          Expanded(
-            child: AppDatePickerField(
-              label: l10n.reportsFrom,
-              value: parseDate(value?['from']),
-              onChanged: (date) => _set('from', date),
-              onCleared: () => _set('from', null),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s2),
-          Expanded(
-            child: AppDatePickerField(
-              label: l10n.reportsTo,
-              value: parseDate(value?['to']),
-              onChanged: (date) => _set('to', date),
-              onCleared: () => _set('to', null),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppDateRangeField(
+    label: label,
+    from: parseDate(value?['from']),
+    to: parseDate(value?['to']),
+    openEnd: true,
+    onChanged: (from, to) => onChanged({
+      ...?value,
+      'from': formatApiDate(from),
+      'to': to == null ? null : formatApiDate(to),
+    }),
+    onCleared: () => onChanged({...?value, 'from': null, 'to': null}),
+  );
 }

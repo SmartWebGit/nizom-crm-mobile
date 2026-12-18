@@ -10,7 +10,7 @@ import 'package:nizom_crm_mobile/features/reports/domain/report_query.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
@@ -94,20 +94,13 @@ class _ReportPeriodSheetState extends State<ReportPeriodSheet> {
       }),
     ),
     const SizedBox(height: AppSpacing.s3),
-    AppDatePickerField(
-      label: l10n.reportsFrom,
-      value: _draft.from,
-      onChanged: (date) =>
-          setState(() => _draft = _draft.withPeriod(from: date, to: _draft.to)),
-    ),
-    const SizedBox(height: AppSpacing.s3),
-    AppDatePickerField(
-      label: l10n.reportsTo,
-      value: _draft.to,
+    AppDateRangeField(
+      label: l10n.dateRangeDays,
+      from: _draft.from,
+      to: _draft.to,
       errorText: error,
-      onChanged: (date) => setState(
-        () => _draft = _draft.withPeriod(from: _draft.from, to: date),
-      ),
+      onChanged: (from, to) =>
+          setState(() => _draft = _draft.withPeriod(from: from, to: to)),
     ),
   ];
 

@@ -1851,14 +1851,6 @@
   "@journalExportHint": {
     "description": "From the web (journal.json / common.json)."
   },
-  "journalExportFrom": "От",
-  "@journalExportFrom": {
-    "description": "From the web (journal.json / common.json)."
-  },
-  "journalExportTo": "До",
-  "@journalExportTo": {
-    "description": "From the web (journal.json / common.json)."
-  },
   "journalExportButton": "Экспорт",
   "@journalExportButton": {
     "description": "From the web (journal.json / common.json)."
@@ -3533,6 +3525,73 @@
   "calendarClearDate": "Убрать дату",
   "@calendarClearDate": {
     "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarPickStart": "Выберите первый день",
+  "@calendarPickStart": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18)."
+  },
+  "calendarPickEnd": "С {from}. Выберите последний день",
+  "@calendarPickEnd": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarPickEndOptional": "С {from}. Выберите последний день или нажмите «Готово»",
+  "@calendarPickEndOptional": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarRangeDays": "{from} — {to} · {count, plural, one{{count} день} few{{count} дня} many{{count} дней} other{{count} дня}}",
+  "@calendarRangeDays": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarClearDates": "Убрать даты",
+  "@calendarClearDates": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18)."
+  },
+  "dateRangeFromOnly": "с {date}",
+  "@dateRangeFromOnly": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dateRangeToOnly": "по {date}",
+  "@dateRangeToOnly": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dateRangeDays": "Даты",
+  "@dateRangeDays": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18)."
+  },
+  "clustersCohortTerm": "Даты начала и окончания",
+  "@clustersCohortTerm": {
+    "description": "Date range picker: one calendar for «from — to» (2026-12-18)."
   },
   "cashSearchHint": "Поиск по имени, коду кошелька или чека",
   "@cashSearchHint": {
@@ -5270,14 +5329,6 @@
   "@timesheetMarkAction": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetMarkFrom": "С даты",
-  "@timesheetMarkFrom": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetMarkTo": "По дату",
-  "@timesheetMarkTo": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
   "timesheetMarkStatus": "Что отметить",
   "@timesheetMarkStatus": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -5840,14 +5891,6 @@
   "@unmarkedPickBranch": {
     "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
   },
-  "unmarkedFrom": "С",
-  "@unmarkedFrom": {
-    "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
-  },
-  "unmarkedTo": "По",
-  "@unmarkedTo": {
-    "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
-  },
   "unmarkedFromHint": "1-е прошлого месяца",
   "@unmarkedFromHint": {
     "description": "Study and catalogs for Admin/Manager: unmarked (2026-12-15)."
@@ -5974,14 +6017,6 @@
   },
   "reportsNo": "Нет",
   "@reportsNo": {
-    "description": "Reports: list, one report, analytics, needs attention"
-  },
-  "reportsFrom": "С",
-  "@reportsFrom": {
-    "description": "Reports: list, one report, analytics, needs attention"
-  },
-  "reportsTo": "По",
-  "@reportsTo": {
     "description": "Reports: list, one report, analytics, needs attention"
   },
   "reportsMin": "От",
@@ -6630,14 +6665,6 @@
   },
   "clustersCohortClusterMissing": "Выберите кластер",
   "@clustersCohortClusterMissing": {
-    "description": "Clusters for staff: cluster groups"
-  },
-  "clustersCohortStart": "Дата начала",
-  "@clustersCohortStart": {
-    "description": "Clusters for staff: cluster groups"
-  },
-  "clustersCohortEnd": "Дата окончания",
-  "@clustersCohortEnd": {
     "description": "Clusters for staff: cluster groups"
   },
   "clustersCohortStartHint": "Пусто — начнётся завтра",

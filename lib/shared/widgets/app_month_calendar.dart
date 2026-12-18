@@ -38,6 +38,7 @@ class AppMonthCalendar extends StatefulWidget {
     this.startView,
     this.pickMonth = false,
     this.isMonthEnabled,
+    this.isInRange,
   }) : assert(
          !pickMonth || startView != AppCalendarView.days,
          'A month picker has no days to start with',
@@ -69,6 +70,9 @@ class AppMonthCalendar extends StatefulWidget {
   /// journal offers only months with lessons).
   final bool Function(DateTime month)? isMonthEnabled;
 
+  /// For a range: whether a day lies between its two ends (the ends are [isSelected]).
+  final bool Function(DateTime day)? isInRange;
+
   @override
   State<AppMonthCalendar> createState() => _AppMonthCalendarState();
 }
@@ -99,16 +103,11 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
     return month;
   }
 
-  bool _isDayEnabled(DateTime day) {
-    final d = DateTime(day.year, day.month, day.day);
-    final first = DateTime(
-      widget.first.year,
-      widget.first.month,
-      widget.first.day,
-    );
-    final last = DateTime(widget.last.year, widget.last.month, widget.last.day);
-    return !d.isBefore(first) && !d.isAfter(last);
-  }
+  static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  bool _isDayEnabled(DateTime day) =>
+      !_dayOf(day).isBefore(_dayOf(widget.first)) &&
+      !_dayOf(day).isAfter(_dayOf(widget.last));
 
   bool _isDaySelected(DateTime day) {
     final many = widget.isSelected;
@@ -242,6 +241,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
         month: _month,
         isEnabled: _isDayEnabled,
         isSelected: _isDaySelected,
+        isInRange: widget.isInRange,
         onPicked: widget.onPicked,
       ),
       AppCalendarView.months => AppCalendarMonthsView(
