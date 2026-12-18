@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
@@ -120,7 +121,7 @@ class _ReceiptSettingsSheetState extends ConsumerState<ReceiptSettingsSheet>
           Row(
             children: [
               Expanded(child: Text(l10n.settingsReceiptEnabled)),
-              Switch(
+              AppSwitch(
                 value: _enabled,
                 onChanged: enabled
                     ? (value) {

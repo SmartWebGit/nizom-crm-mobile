@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_p
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
@@ -58,7 +59,7 @@ class DashboardFinanceScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.dashboardFinanceTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => _refresh(ref),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

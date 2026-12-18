@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/courses/domain/course.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_form.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_actions.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -77,7 +78,7 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
   }
 
   Future<void> _submit(int? centerId) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!validateForm(_formKey)) return;
     final months = CourseFormRules.parseDuration(_months.text);
     final price = CourseFormRules.parsePrice(_price.text);
     if (months == null || price == null) return;

@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contr
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/salary_labels.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -53,7 +54,7 @@ class _SalaryAdjustmentSheetState extends ConsumerState<SalaryAdjustmentSheet>
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateForm(_formKey)) return;
     final amount = PayrollContractRules.parseRate(_amount.text)!;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

@@ -22,6 +22,8 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_s
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_title.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_unmarked_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/leave_guard_scope.dart';
 import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 
@@ -115,7 +117,7 @@ class GroupJournalScreen extends ConsumerWidget {
                 JournalUnmarkedButton(groupId: groupId),
             ],
           ),
-          body: RefreshIndicator(
+          body: AppRefresh(
             onRefresh: () => _refresh(ref),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -126,19 +128,28 @@ class GroupJournalScreen extends ConsumerWidget {
                 AppSpacing.s5,
               ),
               children: [
-                // A student only reads: no queue of marks, the journal just waits for the network.
-                if (viewer && offline) ...[
-                  OfflineBanner(message: context.l10n.journalOfflineViewer),
-                  const SizedBox(height: AppSpacing.s2),
-                ] else if (!viewer && (offline || queued)) ...[
-                  OfflineBanner(
-                    message: offline
-                        ? context.l10n.journalOffline
-                        : context.l10n.journalSavedLater,
-                    hint: isDay ? context.l10n.journalQueueWaiting : null,
-                  ),
-                  const SizedBox(height: AppSpacing.s2),
-                ],
+                // Slides open when the network goes and closes when it is back.
+                AppReveal(
+                  child: switch ((viewer, offline || queued)) {
+                    // A student only reads: no queue of marks, the journal waits for the network.
+                    (true, _) when offline => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s2),
+                      child: OfflineBanner(
+                        message: context.l10n.journalOfflineViewer,
+                      ),
+                    ),
+                    (false, true) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s2),
+                      child: OfflineBanner(
+                        message: offline
+                            ? context.l10n.journalOffline
+                            : context.l10n.journalSavedLater,
+                        hint: isDay ? context.l10n.journalQueueWaiting : null,
+                      ),
+                    ),
+                    _ => null,
+                  },
+                ),
                 if (isDay) ...[
                   JournalDayNav(groupId: groupId),
                   const SizedBox(height: AppSpacing.s3),

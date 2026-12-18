@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_skeletonizer.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -108,7 +109,7 @@ class PagedListView<T> extends StatelessWidget {
 
     return AppStateFade(
       state: data.items.isEmpty ? 'empty' : 'list',
-      child: RefreshIndicator(
+      child: AppRefresh(
         onRefresh: onRefresh,
         child: data.items.isEmpty
             ? ListView(

@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/amount_problem_message.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -108,7 +109,7 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
   Future<void> _submit() async {
     final category = _category;
     setState(() => _categoryMissing = category == null);
-    if (!_formKey.currentState!.validate() || category == null) return;
+    if (!validateForm(_formKey) || category == null) return;
     final amount = parseTopUpAmount(_amount.text);
     if (amount == null) return;
     final l10n = context.l10n;

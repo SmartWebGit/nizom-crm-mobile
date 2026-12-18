@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -79,7 +80,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
       );
 
   Future<void> _submit() async {
-    if (!_canSave(context.l10n) || !_formKey.currentState!.validate()) return;
+    if (!_canSave(context.l10n) || !validateForm(_formKey)) return;
     await submitAndClose(
       () => ref
           .read(profileAccountActionsProvider)

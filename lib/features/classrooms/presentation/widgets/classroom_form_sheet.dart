@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/classrooms/domain/classroom.dart';
 import 'package:nizom_crm_mobile/features/classrooms/domain/classroom_form.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/providers/classroom_actions.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -62,7 +63,7 @@ class _ClassroomFormSheetState extends ConsumerState<ClassroomFormSheet>
   }
 
   Future<void> _submit(int? centerId) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!validateForm(_formKey)) return;
     final form = ClassroomForm(
       name: _name.text,
       description: _description.text,

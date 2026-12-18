@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
+import 'package:nizom_crm_mobile/shared/widgets/fade_in_on_appear.dart';
 
 /// Search box that reports the text only after the user stops typing (so a list does not reload on
 /// every letter). Same job as the web's `useDebounce` on the search input.
@@ -45,6 +48,7 @@ class _SearchFieldState extends State<SearchField> {
   }
 
   void _clear() {
+    AppHaptics.tick();
     _controller.clear();
     _timer?.cancel();
     widget.onChanged('');
@@ -64,7 +68,14 @@ class _SearchFieldState extends State<SearchField> {
         prefixIcon: const Icon(LucideIcons.search),
         suffixIcon: _controller.text.isEmpty
             ? null
-            : IconButton(icon: const Icon(LucideIcons.x), onPressed: _clear),
+            // Fades in with the first letter instead of popping up.
+            : FadeInOnAppear(
+                child: IconButton(
+                  icon: const Icon(LucideIcons.x),
+                  tooltip: context.l10n.searchClear,
+                  onPressed: _clear,
+                ),
+              ),
       ),
     );
   }

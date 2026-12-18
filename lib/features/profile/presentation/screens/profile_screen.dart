@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_v
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_personal_info_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/subscription_readonly_banner.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
@@ -99,7 +100,7 @@ class ProfileScreen extends ConsumerWidget {
     final isStudent = role == Role.student;
     final centerLabel = user == null ? null : _centerLabel(context, ref, user);
 
-    return RefreshIndicator(
+    return AppRefresh(
       onRefresh: () => _refresh(ref),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

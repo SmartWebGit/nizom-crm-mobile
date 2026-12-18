@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_texts.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_mentor_picker.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
@@ -83,7 +84,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
 
   Future<void> _submit() async {
     if (_busy || _endBeforeStart) return;
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (!validateForm(_form)) return;
 
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

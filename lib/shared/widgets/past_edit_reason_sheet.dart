@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
@@ -59,7 +60,7 @@ class _PastEditReasonSheetState extends State<PastEditReasonSheet> {
   }
 
   void _confirm() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!validateForm(_formKey)) return;
     Navigator.of(context).pop(_controller.text.trim());
   }
 

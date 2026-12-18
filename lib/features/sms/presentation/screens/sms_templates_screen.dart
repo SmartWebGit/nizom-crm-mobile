@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_templat
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_note.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_template_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -46,7 +47,7 @@ class SmsTemplatesScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.smsTemplatesTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => _refresh(ref),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

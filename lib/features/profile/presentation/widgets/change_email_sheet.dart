@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -75,7 +76,7 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet>
   }
 
   Future<void> _submit() async {
-    if (!_canSave || !_formKey.currentState!.validate()) return;
+    if (!_canSave || !validateForm(_formKey)) return;
     await submitAndClose(
       () => ref
           .read(profileAccountActionsProvider)

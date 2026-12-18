@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_s
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_staff_menu.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 
 /// The cluster (DESIGN.md, "Кластер"): the back tile and the status badge on top; the name with
@@ -66,7 +67,7 @@ class ClusterGroupScreen extends ConsumerWidget {
           if (staff && data != null) CohortMoreButton(cohort: data),
         ],
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => _refresh(ref, staff: staff),
         child: AsyncValueView(
           value: cluster,

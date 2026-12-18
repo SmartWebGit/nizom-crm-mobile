@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_rolling_text.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// Green card with an edge: "Выплачено за 2026 · 19 660 TJS" and "Месяцев 6" on the right.
@@ -52,7 +53,7 @@ class SalaryYearCard extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(
+                    child: AppRollingText(
                       formatTjs(paid),
                       style: textTheme.headlineMedium?.copyWith(color: onFace),
                     ),
@@ -70,8 +71,9 @@ class SalaryYearCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
+                AppRollingText(
                   '$months',
+                  alignment: Alignment.centerRight,
                   style: textTheme.headlineSmall?.copyWith(color: onFace),
                 ),
               ],

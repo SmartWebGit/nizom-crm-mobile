@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/analytics_chart_block.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/analytics_figure_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
@@ -36,7 +37,7 @@ class ReportAnalyticsScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.reportsAnalyticsTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(reportAnalyticsProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

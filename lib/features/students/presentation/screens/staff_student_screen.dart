@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_st
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_more_button.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_top_up_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -77,7 +78,7 @@ class StaffStudentScreen extends ConsumerWidget {
             ProfileBlockSkeleton(lines: 3),
           ],
         ),
-        data: (student) => RefreshIndicator(
+        data: (student) => AppRefresh(
           onRefresh: () => _refresh(ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),

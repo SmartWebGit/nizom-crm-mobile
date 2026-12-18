@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employee_actions.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -89,7 +90,7 @@ class _EmployeeFormSheetState extends ConsumerState<EmployeeFormSheet>
 
   Future<void> _submit(int? centerId) async {
     setState(() => _tried = true);
-    final valid = _formKey.currentState?.validate() ?? false;
+    final valid = validateForm(_formKey);
     final gender = _gender;
     // An edit sends the whole form: without a status the server would reset it to "active".
     final statusMissing = widget.employee != null && _status == null;

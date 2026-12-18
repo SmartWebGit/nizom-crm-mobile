@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/day_att
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/group_attendance_card.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
@@ -41,7 +42,7 @@ class DashboardJournalScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.dashboardJournalTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(groupAttendanceProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

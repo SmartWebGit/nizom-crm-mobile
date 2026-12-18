@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/sms/presentation/sms_labels.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_pick_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
@@ -108,7 +109,7 @@ class SmsAudienceFields extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(l10n.smsComposeOnlyActive)),
-              Switch(
+              AppSwitch(
                 value: draft.onlyActive,
                 onChanged: enabled
                     ? (value) =>
