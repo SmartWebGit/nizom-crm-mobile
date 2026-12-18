@@ -51,6 +51,7 @@ class CandidatesScreen extends ConsumerWidget {
         placeholder: _skeletonCandidate,
         onRefresh: () => ref.refresh(candidatesProvider.future),
         onLoadMore: () => ref.read(candidatesProvider.notifier).loadMore(),
+        itemKey: (item) => item.id,
         itemBuilder: (context, candidate) => CandidateRow(
           candidate: candidate,
           onTap: () => CandidateSheet.show(context, candidate),

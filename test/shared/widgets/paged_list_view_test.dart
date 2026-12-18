@@ -118,4 +118,99 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text(AppLocalizationsRu().retry), findsNothing);
   });
+
+  group('rows coming and going (itemKey)', () {
+    PagedState<String> rows(List<String> items) => PagedState(
+      items: items,
+      pageNumber: 1,
+      totalPages: 1,
+      totalRecords: items.length,
+    );
+
+    Widget keyed(List<String> items) => PagedListView<String>(
+      value: AsyncData(rows(items)),
+      itemKey: (item) => item,
+      onRefresh: () async {},
+      onLoadMore: () {},
+      itemBuilder: (context, item) => SizedBox(height: 80, child: Text(item)),
+    );
+
+    // The first row is above the second: its top edge tells how far the rows moved.
+    double top(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text)).dy;
+
+    testWidgets('a deleted row closes smoothly, the rows under it follow', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(keyed(['a', 'b', 'c']), scaffold: false));
+      await tester.pumpAndSettle();
+      final cBefore = top(tester, 'c');
+
+      await tester.pumpWidget(testApp(keyed(['a', 'c']), scaffold: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+
+      // Still there, fading, and "c" has not jumped the whole way yet.
+      expect(find.text('b'), findsOneWidget);
+      expect(top(tester, 'c'), lessThan(cBefore));
+      expect(top(tester, 'c'), greaterThan(cBefore - 92));
+
+      await tester.pumpAndSettle();
+      expect(find.text('b'), findsNothing);
+      expect(top(tester, 'c'), cBefore - 92);
+    });
+
+    testWidgets('a row put in the middle grows in', (tester) async {
+      await tester.pumpWidget(testApp(keyed(['a', 'c']), scaffold: false));
+      await tester.pumpAndSettle();
+      final cBefore = top(tester, 'c');
+
+      await tester.pumpWidget(testApp(keyed(['a', 'b', 'c']), scaffold: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+
+      expect(find.text('b'), findsOneWidget);
+      expect(top(tester, 'c'), greaterThan(cBefore));
+      expect(top(tester, 'c'), lessThan(cBefore + 92));
+
+      await tester.pumpAndSettle();
+      expect(top(tester, 'c'), cBefore + 92);
+    });
+
+    testWidgets('a next page is not animated, and nor is a new filter', (
+      tester,
+    ) async {
+      await tester.pumpWidget(testApp(keyed(['a', 'b']), scaffold: false));
+      await tester.pumpAndSettle();
+      final bBefore = top(tester, 'b');
+
+      await tester.pumpWidget(
+        testApp(keyed(['a', 'b', 'c', 'd']), scaffold: false),
+      );
+      await tester.pump();
+      expect(top(tester, 'b'), bBefore);
+      expect(top(tester, 'd'), top(tester, 'c') + 92);
+
+      // Nothing of the old list is left: swapped at once, no closing rows.
+      await tester.pumpWidget(testApp(keyed(['x', 'y']), scaffold: false));
+      await tester.pump();
+      expect(find.text('a'), findsNothing);
+      expect(find.text('x'), findsOneWidget);
+    });
+
+    testWidgets('without itemKey a deleted row goes at once', (tester) async {
+      Widget plain(List<String> items) => PagedListView<String>(
+        value: AsyncData(rows(items)),
+        onRefresh: () async {},
+        onLoadMore: () {},
+        itemBuilder: (context, item) => SizedBox(height: 80, child: Text(item)),
+      );
+      await tester.pumpWidget(testApp(plain(['a', 'b', 'c']), scaffold: false));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(testApp(plain(['a', 'c']), scaffold: false));
+      await tester.pump();
+      expect(find.text('b'), findsNothing);
+    });
+  });
 }

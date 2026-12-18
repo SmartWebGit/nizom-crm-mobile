@@ -106,6 +106,7 @@ class ClustersScreen extends ConsumerWidget {
                   onRefresh: () => ref.refresh(clustersListProvider.future),
                   onLoadMore: () =>
                       ref.read(clustersListProvider.notifier).loadMore(),
+                  itemKey: (item) => item.id,
                   itemBuilder: (context, cluster) => ClusterListRow(
                     cluster: cluster,
                     skeleton: identical(cluster, _skeletonCluster),

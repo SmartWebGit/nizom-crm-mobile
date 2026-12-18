@@ -84,6 +84,7 @@ class StudentsScreen extends ConsumerWidget {
             placeholder: _skeletonStudent,
             onRefresh: () => ref.refresh(myStudentsProvider.future),
             onLoadMore: () => ref.read(myStudentsProvider.notifier).loadMore(),
+            itemKey: (item) => item.id,
             itemBuilder: (context, student) => StudentListRow(
               student: student,
               skeleton: identical(student, _skeletonStudent),
