@@ -46,8 +46,16 @@ class _AppRowPresenceState extends State<AppRowPresence>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_started && widget.appearing) {
-      _started = true;
+    if (_started) return;
+    _started = true;
+    if (widget.leaving) {
+      // Built for the first time already leaving (it was below the screen): nothing to close,
+      // it only has to be dropped.
+      _animation = kAlwaysDismissedAnimation;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onGone?.call();
+      });
+    } else if (widget.appearing) {
       _run(from: 0, forward: true);
     }
   }
@@ -57,6 +65,9 @@ class _AppRowPresenceState extends State<AppRowPresence>
     super.didUpdateWidget(oldWidget);
     if (widget.leaving && !oldWidget.leaving) {
       _run(from: _controller?.value ?? 1, forward: false);
+    } else if (!widget.leaving && oldWidget.leaving) {
+      // The row came back (a delete that was undone): open it again.
+      _run(from: _controller?.value ?? 0, forward: true);
     }
   }
 
@@ -110,7 +121,11 @@ class _AppRowPresenceState extends State<AppRowPresence>
           child: Align(
             alignment: Alignment.topCenter,
             heightFactor: t,
-            child: Opacity(opacity: t, child: child),
+            // Full width, as a list gives it: Align would let a narrow row shrink and centre.
+            child: Opacity(
+              opacity: t,
+              child: SizedBox(width: double.infinity, child: child),
+            ),
           ),
         );
       },

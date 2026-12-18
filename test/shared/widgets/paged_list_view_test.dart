@@ -212,5 +212,102 @@ void main() {
       await tester.pump();
       expect(find.text('b'), findsNothing);
     });
+
+    testWidgets('rows keep their state when the rows above them go', (
+      tester,
+    ) async {
+      var built = 0;
+      Widget stateful(List<String> items) => PagedListView<String>(
+        value: AsyncData(rows(items)),
+        itemKey: (item) => item,
+        onRefresh: () async {},
+        onLoadMore: () {},
+        itemBuilder: (context, item) => _Counted(item, onInit: () => built++),
+      );
+      await tester.pumpWidget(
+        testApp(stateful(['a', 'b', 'c']), scaffold: false),
+      );
+      await tester.pumpAndSettle();
+      expect(built, 3);
+
+      await tester.pumpWidget(testApp(stateful(['b', 'c']), scaffold: false));
+      await tester.pumpAndSettle();
+      expect(find.text('a'), findsNothing);
+      // "b" and "c" moved up one place, they were not built again.
+      expect(built, 3);
+    });
+
+    testWidgets('two rows deleted one after the other close in place', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(keyed(['a', 'b', 'c', 'd']), scaffold: false),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(testApp(keyed(['a', 'b', 'd']), scaffold: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pumpWidget(testApp(keyed(['a', 'd']), scaffold: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+
+      final order = ['a', 'b', 'c', 'd'].map((t) => top(tester, t)).toList();
+      expect(order, [...order]..sort());
+      await tester.pumpAndSettle();
+      expect(find.text('b'), findsNothing);
+      expect(find.text('c'), findsNothing);
+    });
+
+    testWidgets('a row keeps the full width of the list while it grows', (
+      tester,
+    ) async {
+      Widget framed(List<String> items) => PagedListView<String>(
+        value: AsyncData(rows(items)),
+        itemKey: (item) => item,
+        onRefresh: () async {},
+        onLoadMore: () {},
+        itemBuilder: (context, item) => Container(
+          height: 80,
+          decoration: BoxDecoration(border: Border.all()),
+          child: Text(item),
+        ),
+      );
+      await tester.pumpWidget(testApp(framed(['a', 'c']), scaffold: false));
+      await tester.pumpAndSettle();
+      final width = tester.getSize(find.byType(Container).first).width;
+
+      await tester.pumpWidget(
+        testApp(framed(['a', 'b', 'c']), scaffold: false),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      for (final box in tester.widgetList<Container>(find.byType(Container))) {
+        expect(tester.getSize(find.byWidget(box)).width, width);
+      }
+    });
   });
+}
+
+/// A row that counts how many times its state was created.
+class _Counted extends StatefulWidget {
+  const _Counted(this.text, {required this.onInit});
+
+  final String text;
+  final VoidCallback onInit;
+
+  @override
+  State<_Counted> createState() => _CountedState();
+}
+
+class _CountedState extends State<_Counted> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(height: 80, child: Text(widget.text));
 }

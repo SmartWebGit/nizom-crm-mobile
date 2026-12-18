@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_footer.dart';
+import 'package:nizom_crm_mobile/shared/widgets/paged_row_tracker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// One list for every paginated screen: skeleton on first load, pull-to-refresh, endless scroll
@@ -81,16 +82,7 @@ class PagedListView<T> extends StatefulWidget {
 }
 
 class _PagedListViewState<T> extends State<PagedListView<T>> {
-  /// A change this small is one person's action (a delete, a new row); a bigger one is the list
-  /// being replaced and swaps at once.
-  static const _maxAnimatedChanges = 3;
-
-  /// Rows that left the list and are closing, in the order they had: the row and the key of the
-  /// row that stood above it (`null`: it was the first).
-  final Map<Object, ({T item, Object? above})> _leaving = {};
-
-  /// Keys of the rows that were put in and are growing in.
-  final Set<Object> _arriving = {};
+  final _tracker = PagedRowTracker<T>();
 
   Object Function(T item)? get _key => widget.itemKey;
 
@@ -101,64 +93,14 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     final before = oldWidget.value.value?.items;
     final key = _key;
     if (data == null || key == null || before == null || before.isEmpty) {
-      _leaving.clear();
-      _arriving.clear();
+      _tracker.reset();
       return;
     }
-    if (!identical(data.items, before)) _track(key, before, data.items);
-  }
-
-  /// Compares the rows before and after and decides which ones close and which ones grow.
-  void _track(Object Function(T) key, List<T> before, List<T> after) {
-    final beforeKeys = [for (final item in before) key(item)];
-    final afterKeys = [for (final item in after) key(item)];
-    final kept = afterKeys.toSet().intersection(beforeKeys.toSet());
-    final gone = [
-      for (var i = 0; i < before.length; i++)
-        if (!afterKeys.contains(beforeKeys[i])) i,
-    ];
-    // The rows after the last old one are the next page, not new rows.
-    final lastKept = afterKeys.lastIndexWhere(kept.contains);
-    final fresh = [
-      for (var i = 0; i < lastKept; i++)
-        if (!beforeKeys.contains(afterKeys[i])) afterKeys[i],
-    ];
-    if (gone.isEmpty && fresh.isEmpty) return;
-    if (kept.isEmpty ||
-        gone.length > _maxAnimatedChanges ||
-        fresh.length > _maxAnimatedChanges) {
-      _leaving.clear();
-      _arriving.clear();
-      return;
-    }
-    for (final i in gone) {
-      _leaving[beforeKeys[i]] = (
-        item: before[i],
-        above: i == 0 ? null : beforeKeys[i - 1],
-      );
-    }
-    _arriving.addAll(fresh);
-  }
-
-  /// The rows to draw: the real ones, with the closing ones back where they were.
-  List<T> _rows(List<T> items) {
-    final key = _key;
-    if (key == null || _leaving.isEmpty) return items;
-    final rows = [...items];
-    final keys = [for (final item in items) key(item)];
-    _leaving.removeWhere((id, _) => keys.contains(id));
-    for (final entry in _leaving.entries) {
-      final above = entry.value.above;
-      final at = above == null ? 0 : keys.indexOf(above) + 1;
-      rows.insert(at, entry.value.item);
-      keys.insert(at, entry.key);
-    }
-    return rows;
+    if (!identical(data.items, before)) _tracker.track(key, before, data.items);
   }
 
   void _gone(Object id) {
-    if (!mounted || _leaving.remove(id) == null) return;
-    setState(() {});
+    if (mounted && _tracker.drop(id)) setState(() {});
   }
 
   Widget _loading(BuildContext context) {
@@ -196,12 +138,22 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     final id = key(item);
     return AppRowPresence(
       key: ValueKey(id),
-      appearing: _arriving.contains(id),
-      leaving: _leaving.containsKey(id),
-      onAppeared: () => _arriving.remove(id),
+      appearing: _tracker.isArriving(id),
+      leaving: _tracker.isLeaving(id),
+      onAppeared: () => _tracker.arrived(id),
       onGone: () => _gone(id),
       child: row,
     );
+  }
+
+  /// Where a row went after the list shifted, by the key [_row] gave it, so that its state (an open
+  /// menu, a pressed key) follows it. The gaps have their own keys and are found by the package.
+  ChildIndexGetter? _indexOfRow(List<T> rows) {
+    final key = _key;
+    if (key == null) return null;
+    final indexes = {for (var i = 0; i < rows.length; i++) key(rows[i]): i};
+    return (rowKey) =>
+        rowKey is ValueKey<Object> ? indexes[rowKey.value] : null;
   }
 
   Widget _separator(BuildContext context, List<T> rows, int index) {
@@ -212,8 +164,8 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     final id = key(rows[index]);
     return AppRowPresence(
       key: ValueKey(('gap', id)),
-      appearing: _arriving.contains(id),
-      leaving: _leaving.containsKey(id),
+      appearing: _tracker.isArriving(id),
+      leaving: _tracker.isLeaving(id),
       child: gap,
     );
   }
@@ -222,7 +174,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   Widget build(BuildContext context) {
     final value = widget.value;
     final data = value.value;
-    final rows = data == null ? <T>[] : _rows(data.items);
+    final rows = data == null ? <T>[] : _tracker.rows(_key, data.items);
 
     if (data == null) {
       final (state, child) = value.when(
@@ -273,6 +225,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
                         _separator(context, rows, index),
                     builderDelegate: PagedChildBuilderDelegate<T>(
                       invisibleItemsThreshold: PagedListView._prefetchRows,
+                      findChildIndexCallback: _indexOfRow(rows),
                       itemBuilder: _row,
                       newPageProgressIndicatorBuilder: (_) => PagedListFooter(
                         data: data,
