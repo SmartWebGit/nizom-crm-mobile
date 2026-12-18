@@ -48,20 +48,38 @@ class _AppSlideSwitcherState<T extends Comparable<dynamic>>
   /// [AppSlideSwitcher.group], no slide.
   int _direction = 1;
 
+  /// The way each leaving child goes, fixed when it leaves. Without it a second change while the
+  /// first still plays (a step, then a jump back) would turn the first leaving child around.
+  final Map<Key, int> _exits = {};
+
+  /// How many leaving children are remembered; older ones are long gone from the screen.
+  static const int _exitsKept = 6;
+
+  static Key _keyOf(Object? group, Object? value) =>
+      ValueKey<(Object?, Object?)>((group, value));
+
   @override
   void didUpdateWidget(AppSlideSwitcher<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final changed =
+        widget.group != oldWidget.group || widget.value != oldWidget.value;
     if (widget.group != oldWidget.group) {
       _direction = 0;
     } else if (widget.value != oldWidget.value) {
       _direction = widget.value.compareTo(oldWidget.value) >= 0 ? 1 : -1;
+    }
+    if (!changed) return;
+    _exits.remove(_keyOf(widget.group, widget.value));
+    _exits[_keyOf(oldWidget.group, oldWidget.value)] = -_direction;
+    while (_exits.length > _exitsKept) {
+      _exits.remove(_exits.keys.first);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     // The group is part of the key: a new group swaps the child even with an equal value.
-    final key = ValueKey<(Object?, T)>((widget.group, widget.value));
+    final key = _keyOf(widget.group, widget.value);
     final switcher = AnimatedSwitcher(
       duration: AppMotion.resolve(context, AppMotion.base),
       switchInCurve: AppMotion.curve,
@@ -70,7 +88,11 @@ class _AppSlideSwitcherState<T extends Comparable<dynamic>>
           Stack(alignment: widget.alignment, children: [...previous, ?current]),
       // A new builder on every build: the leaving child is rebuilt with the latest direction.
       transitionBuilder: (child, animation) {
-        final sign = (child.key == key ? _direction : -_direction) * 1.0;
+        final sign =
+            (child.key == key
+                ? _direction
+                : (_exits[child.key] ?? -_direction)) *
+            1.0;
         final from = widget.axis == Axis.horizontal
             ? Offset(sign * widget.shift, 0)
             : Offset(0, sign * widget.shift);
