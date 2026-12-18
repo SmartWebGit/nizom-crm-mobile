@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_form.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_actions.dart';
@@ -60,11 +61,10 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
   late GroupStatus _status = widget.course?.status ?? GroupStatus.active;
   PickedFile? _image;
 
-  /// 450.0 from the server reads "450" in the field.
+  /// 1500.0 from the server reads "1 500" in the field.
   static String? _priceText(Course? course) {
     final price = course?.price;
-    if (price == null) return null;
-    return price == price.truncate() ? '${price.truncate()}' : '$price';
+    return price == null ? null : formatAmountInput(price);
   }
 
   @override
@@ -171,6 +171,7 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              inputFormatters: const [AmountInputFormatter()],
               enabled: enabled,
               textInputAction: TextInputAction.next,
               onChanged: (_) => clearSubmitError(),

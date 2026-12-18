@@ -196,6 +196,7 @@ class _ClusterGroupCreateScreenState
                 ? null
                 : l10n.clustersCohortTermInvalid,
             onChanged: (day) => _edit(() => _end = day),
+            onCleared: () => _edit(() => _end = null),
           ),
           gap,
           PickedImageField(

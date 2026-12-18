@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 
 /// What the course form sends (`POST` and `PUT /api/Course`, `multipart/form-data`). The picture
@@ -59,9 +60,7 @@ abstract final class CourseFormRules {
   /// A price typed with a comma or a dot, spaces allowed; 0 is a free course. `null` for anything
   /// else.
   static num? parsePrice(String raw) {
-    final price = num.tryParse(
-      raw.trim().replaceAll(' ', '').replaceAll(',', '.'),
-    );
+    final price = parseAmountInput(raw);
     if (price == null || price < 0 || price > priceMax) return null;
     return price;
   }

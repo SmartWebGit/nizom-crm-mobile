@@ -1,14 +1,21 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 
-/// The face of a field that opens a picker on tap (a date, a time): label above, the value inside,
-/// an icon on the right. It holds no state and picks nothing itself: [AppDatePickerField] and
-/// [AppTimePickerField] pass [onTap] that opens their own dialog.
+/// The face of a field that opens a picker on tap (a date, a time, a list): label above, the value
+/// inside, an icon on the right. It picks nothing itself: [AppDatePickerField],
+/// [AppTimePickerField] and `AppSelect` pass [onTap] that opens their own sheet and completes when
+/// it closes.
 ///
-/// Empty ([text] is `null` or empty) it shows [hint] as the placeholder.
-class AppPickerField extends StatelessWidget {
+/// While that sheet is open the field looks focused (blue border and ring, like a text field being
+/// typed into), so it is clear which field is being filled, and a second tap opens nothing. With
+/// [turnIcon] the icon (a "▾") turns over while open. No Material ripple: the sheet that slides up
+/// is the answer to the tap.
+///
+/// Empty ([text] is `null` or empty) it shows [hint] as the placeholder. With [labelAbove] off the
+/// label sits inside and floats onto the border once a value is picked.
+class AppPickerField extends StatefulWidget {
   const AppPickerField({
     super.key,
     required this.label,
@@ -18,6 +25,8 @@ class AppPickerField extends StatelessWidget {
     this.hint,
     this.errorText,
     this.enabled = true,
+    this.labelAbove = true,
+    this.turnIcon = false,
   });
 
   final String label;
@@ -28,38 +37,75 @@ class AppPickerField extends StatelessWidget {
   final String? hint;
   final String? errorText;
 
-  /// Opens the picker. Not called while the field is disabled.
-  final VoidCallback onTap;
+  /// Opens the picker and completes when it is closed. Not called while the field is disabled or
+  /// its picker is already open.
+  final Future<void> Function() onTap;
   final bool enabled;
+  final bool labelAbove;
+  final bool turnIcon;
+
+  @override
+  State<AppPickerField> createState() => _AppPickerFieldState();
+}
+
+class _AppPickerFieldState extends State<AppPickerField> {
+  bool _open = false;
+
+  Future<void> _tap() async {
+    if (_open) return;
+    setState(() => _open = true);
+    try {
+      await widget.onTap();
+    } finally {
+      if (mounted) setState(() => _open = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final enabled = widget.enabled;
+    final text = widget.text ?? '';
     final textColor = enabled
         ? theme.colorScheme.onSurface
         : theme.colorScheme.onSurfaceVariant;
 
-    final field = InkWell(
-      borderRadius: AppRadius.mdBorder,
-      onTap: enabled ? onTap : null,
-      child: InputDecorator(
-        isEmpty: (text ?? '').isEmpty,
-        decoration: appFieldDecoration(
-          context,
-          hint: hint,
-          errorText: errorText,
-          enabled: enabled,
-          suffixIcon: Icon(icon),
-        ),
-        child: Text(
-          text ?? '',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
+    final icon = Icon(widget.icon);
+    final field = Semantics(
+      button: true,
+      enabled: enabled,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? _tap : null,
+        child: InputDecorator(
+          isEmpty: text.isEmpty,
+          isFocused: _open,
+          decoration: appFieldDecoration(
+            context,
+            label: widget.labelAbove ? null : widget.label,
+            hint: widget.hint,
+            errorText: widget.errorText,
+            enabled: enabled,
+            suffixIcon: widget.turnIcon
+                ? AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: AppMotion.resolve(context, AppMotion.base),
+                    curve: AppMotion.curve,
+                    child: icon,
+                  )
+                : icon,
+          ),
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
+          ),
         ),
       ),
     );
 
-    return AppLabeledField(label: label, enabled: enabled, child: field);
+    if (!widget.labelAbove) return field;
+    return AppLabeledField(label: widget.label, enabled: enabled, child: field);
   }
 }

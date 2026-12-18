@@ -1,18 +1,31 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekday_label.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_days_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_months_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_years_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_header.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_zoom_switcher.dart';
 
-/// Month calendar for picking one day: "‹ November 2026 ›" with outline key buttons, then the days as
-/// keys of the tactile kit ([AppCalendarDayCell]). Sundays are red, the picked day is a blue key,
-/// today a soft blue one. Days outside [first]..[last] are shown faded and cannot be tapped.
+/// What [AppMonthCalendar] shows: the days of a month, the months of a year or the years.
+enum AppCalendarView { days, months, years }
+
+/// Calendar for picking a day (or, with [pickMonth], a month) in three taps: a year, a month, a
+/// day. The header "‹ November 2026 ▾ ›" steps a month; a tap on the month opens the twelve months
+/// of the year ("‹ 2026 ▾ ›" steps a year), a tap on the year opens the years. Picking a year
+/// shows its months, picking a month shows its days.
+///
+/// The keys are those of the tactile kit ([AppCalendarDayCell]): Sundays are red, the picked day is
+/// blue, today soft blue; what is outside [first]..[last] is faded and cannot be tapped. A swipe
+/// to the side turns the month (or the year); every view has the same height, so the sheet does
+/// not jump. Turning ticks and plays "swipe", a picked key plays "select".
 ///
 /// One tap on an enabled day calls [onPicked] with that day (no time, no zone). The widget holds
-/// only which month is on screen; the caller keeps the picked day (or days, with [isSelected]).
+/// only what is on screen; the caller keeps the picked day (or days, with [isSelected]).
 class AppMonthCalendar extends StatefulWidget {
   const AppMonthCalendar({
     super.key,
@@ -22,7 +35,13 @@ class AppMonthCalendar extends StatefulWidget {
     required this.onPicked,
     this.selected,
     this.isSelected,
-  });
+    this.startView,
+    this.pickMonth = false,
+    this.isMonthEnabled,
+  }) : assert(
+         !pickMonth || startView != AppCalendarView.days,
+         'A month picker has no days to start with',
+       );
 
   /// Month shown first (its day is not picked by itself).
   final DateTime initial;
@@ -31,7 +50,7 @@ class AppMonthCalendar extends StatefulWidget {
   final DateTime first;
   final DateTime last;
 
-  /// The day that is filled in now, if any.
+  /// The day (or month) that is filled in now, if any.
   final DateTime? selected;
 
   /// For picking several days: whether [day] is filled in. When given, it is asked instead of
@@ -39,24 +58,48 @@ class AppMonthCalendar extends StatefulWidget {
   final bool Function(DateTime day)? isSelected;
   final ValueChanged<DateTime> onPicked;
 
+  /// The view to open with: the days (default), or the years for a birthday. A month picker opens
+  /// with the months.
+  final AppCalendarView? startView;
+
+  /// Pick a month, not a day: [onPicked] gets the first day of the month.
+  final bool pickMonth;
+
+  /// For a month picker: whether a month (its first day) may be picked, on top of the range (the
+  /// journal offers only months with lessons).
+  final bool Function(DateTime month)? isMonthEnabled;
+
   @override
   State<AppMonthCalendar> createState() => _AppMonthCalendarState();
 }
 
 class _AppMonthCalendarState extends State<AppMonthCalendar> {
-  /// Gap around each day key (2 on every side: 4 between keys).
-  static const double _gap = AppSpacing.s1 / 2;
+  late DateTime _month = _clampMonth(
+    DateTime(widget.initial.year, widget.initial.month),
+  );
+  late AppCalendarView _view =
+      widget.startView ??
+      (widget.pickMonth ? AppCalendarView.months : AppCalendarView.days);
 
-  /// An empty cell before the 1st: as tall as a day key with its edge.
-  static const double _cellHeight =
-      AppCalendarDayCell.keyHeight + AppSizes.edgeTile;
+  /// How far the finger went sideways in the current swipe.
+  double _drag = 0;
 
-  late DateTime _month = DateTime(widget.initial.year, widget.initial.month);
+  /// A swipe this long (or this fast) turns the page.
+  static const double _swipeDistance = 48;
+  static const double _swipeVelocity = 300;
 
   DateTime get _firstMonth => DateTime(widget.first.year, widget.first.month);
   DateTime get _lastMonth => DateTime(widget.last.year, widget.last.month);
 
-  bool _isEnabled(DateTime day) {
+  DateTime _clampMonth(DateTime month) {
+    final first = DateTime(widget.first.year, widget.first.month);
+    final last = DateTime(widget.last.year, widget.last.month);
+    if (month.isBefore(first)) return first;
+    if (month.isAfter(last)) return last;
+    return month;
+  }
+
+  bool _isDayEnabled(DateTime day) {
     final d = DateTime(day.year, day.month, day.day);
     final first = DateTime(
       widget.first.year,
@@ -67,106 +110,190 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
     return !d.isBefore(first) && !d.isAfter(last);
   }
 
-  bool _isSelected(DateTime day) {
+  bool _isDaySelected(DateTime day) {
     final many = widget.isSelected;
     if (many != null) return many(day);
     final one = widget.selected;
-    return one != null && _sameDay(one, day);
+    return one != null &&
+        one.year == day.year &&
+        one.month == day.month &&
+        one.day == day.day;
   }
 
-  void _shift(int months) {
-    setState(() => _month = DateTime(_month.year, _month.month + months));
+  bool _isMonthEnabled(DateTime month) =>
+      !month.isBefore(_firstMonth) &&
+      !month.isAfter(_lastMonth) &&
+      (widget.isMonthEnabled?.call(month) ?? true);
+
+  bool _isYearEnabled(int year) {
+    if (year < widget.first.year || year > widget.last.year) return false;
+    if (widget.isMonthEnabled == null) return true;
+    for (var month = 1; month <= 12; month++) {
+      if (_isMonthEnabled(DateTime(year, month))) return true;
+    }
+    return false;
   }
+
+  /// The page [direction] (-1 back, 1 forward) of the view, or `null` past the range.
+  DateTime? _pageFrom(int direction) {
+    final next = switch (_view) {
+      AppCalendarView.days => DateTime(_month.year, _month.month + direction),
+      AppCalendarView.months => DateTime(_month.year + direction, _month.month),
+      AppCalendarView.years => null,
+    };
+    if (next == null) return null;
+    if (_view == AppCalendarView.months) {
+      return _isYearEnabled(next.year) ? _clampMonth(next) : null;
+    }
+    return next.isBefore(_firstMonth) || next.isAfter(_lastMonth) ? null : next;
+  }
+
+  void _turn(int direction) {
+    final next = _pageFrom(direction);
+    if (next == null) return;
+    AppSounds.swipe();
+    setState(() => _month = next);
+  }
+
+  void _onSwipeEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    final distance = _drag;
+    _drag = 0;
+    final towards = velocity.abs() >= _swipeVelocity ? velocity : distance;
+    if (velocity.abs() < _swipeVelocity && distance.abs() < _swipeDistance) {
+      return;
+    }
+    // The finger moves left: the next page comes from the right.
+    final direction = towards < 0 ? 1 : -1;
+    if (_pageFrom(direction) == null) return;
+    AppHaptics.tick();
+    _turn(direction);
+  }
+
+  void _onTitleTap() => setState(() {
+    _view = switch (_view) {
+      AppCalendarView.days => AppCalendarView.months,
+      AppCalendarView.months => AppCalendarView.years,
+      AppCalendarView.years => AppCalendarView.months,
+    };
+  });
+
+  void _pickMonth(DateTime month) {
+    if (widget.pickMonth) {
+      widget.onPicked(month);
+      return;
+    }
+    setState(() {
+      _month = month;
+      _view = AppCalendarView.days;
+    });
+  }
+
+  void _pickYear(int year) => setState(() {
+    var month = _clampMonth(DateTime(year, _month.month));
+    // A month picker with gaps (the journal): land on a month that can be picked.
+    if (!_isMonthEnabled(month)) {
+      for (var m = 1; m <= 12; m++) {
+        if (_isMonthEnabled(DateTime(year, m))) {
+          month = DateTime(year, m);
+          break;
+        }
+      }
+    }
+    _month = month;
+    _view = AppCalendarView.months;
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final material = MaterialLocalizations.of(context);
-    final theme = Theme.of(context);
-    final canPrev = _month.isAfter(_firstMonth);
-    final canNext = _month.isBefore(_lastMonth);
+    final selected = widget.selected;
+    final years = _view == AppCalendarView.years;
+
+    final (
+      String title,
+      String action,
+      String previous,
+      String next,
+    ) = switch (_view) {
+      AppCalendarView.days => (
+        formatMonthYear(l10n, _month.month, _month.year),
+        l10n.calendarChooseMonthYear,
+        material.previousMonthTooltip,
+        material.nextMonthTooltip,
+      ),
+      AppCalendarView.months => (
+        '${_month.year}',
+        l10n.calendarChooseYear,
+        l10n.calendarPreviousYear,
+        l10n.calendarNextYear,
+      ),
+      AppCalendarView.years => (
+        l10n.calendarPickYear,
+        l10n.calendarChooseMonth,
+        l10n.calendarPreviousYear,
+        l10n.calendarNextYear,
+      ),
+    };
+
+    final body = switch (_view) {
+      AppCalendarView.days => AppCalendarDaysView(
+        month: _month,
+        isEnabled: _isDayEnabled,
+        isSelected: _isDaySelected,
+        onPicked: widget.onPicked,
+      ),
+      AppCalendarView.months => AppCalendarMonthsView(
+        year: _month.year,
+        isEnabled: _isMonthEnabled,
+        selected: selected == null
+            ? null
+            : DateTime(selected.year, selected.month),
+        onPicked: _pickMonth,
+      ),
+      AppCalendarView.years => AppCalendarYearsView(
+        first: widget.first.year,
+        last: widget.last.year,
+        anchor: _month.year,
+        isEnabled: _isYearEnabled,
+        selected: selected?.year,
+        onPicked: _pickYear,
+      ),
+    };
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            AppIconButton(
-              tooltip: material.previousMonthTooltip,
-              icon: LucideIcons.chevronLeft,
-              onPressed: canPrev ? () => _shift(-1) : null,
-            ),
-            Expanded(
-              child: Text(
-                formatMonthYear(l10n, _month.month, _month.year),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium,
-              ),
-            ),
-            AppIconButton(
-              tooltip: material.nextMonthTooltip,
-              icon: LucideIcons.chevronRight,
-              onPressed: canNext ? () => _shift(1) : null,
-            ),
-          ],
+        AppPeriodHeader<num>(
+          title: title,
+          // Days by month, months by year; the years have no steps.
+          titleValue: _view == AppCalendarView.days
+              ? _month.year * 12 + _month.month
+              : _month.year,
+          titleGroup: _view,
+          titleAction: action,
+          titleIcon: years ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+          onTitleTap: _onTitleTap,
+          onPrevious: _pageFrom(-1) == null ? null : () => _turn(-1),
+          onNext: _pageFrom(1) == null ? null : () => _turn(1),
+          previousTooltip: previous,
+          nextTooltip: next,
+          showArrows: !years,
         ),
         const SizedBox(height: AppSpacing.s3),
-        Row(
-          children: [
-            for (var column = 0; column < 7; column++)
-              Expanded(
-                child: AppCalendarWeekdayLabel(
-                  // narrowWeekdays starts on Sunday; the first column is the locale's first day.
-                  text:
-                      material.narrowWeekdays[(material.firstDayOfWeekIndex +
-                              column) %
-                          7],
-                  isSunday: (material.firstDayOfWeekIndex + column) % 7 == 0,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.s1),
-        for (final week in _weeks(material.firstDayOfWeekIndex))
-          Row(
-            children: [
-              for (final day in week)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(_gap),
-                    child: day == null
-                        ? const SizedBox(height: _cellHeight)
-                        : AppCalendarDayCell(
-                            day: day,
-                            enabled: _isEnabled(day),
-                            selected: _isSelected(day),
-                            today: _sameDay(dushanbeNow(), day),
-                            label: material.formatFullDate(day),
-                            onTap: () => widget.onPicked(day),
-                          ),
-                  ),
-                ),
-            ],
+        GestureDetector(
+          onHorizontalDragStart: years ? null : (_) => _drag = 0,
+          onHorizontalDragUpdate: years
+              ? null
+              : (details) => _drag += details.primaryDelta ?? 0,
+          onHorizontalDragEnd: years ? null : _onSwipeEnd,
+          child: SizedBox(
+            height: AppCalendarDaysView.height,
+            child: AppZoomSwitcher(state: _view, child: body),
           ),
+        ),
       ],
     );
   }
-
-  /// Weeks of the shown month, each a list of seven cells (`null` = empty cell before the 1st).
-  List<List<DateTime?>> _weeks(int firstDayOfWeek) {
-    final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
-    final leading = (_month.weekday % 7 - firstDayOfWeek + 7) % 7;
-    final cells = <DateTime?>[
-      for (var i = 0; i < leading; i++) null,
-      for (var d = 1; d <= daysInMonth; d++)
-        DateTime(_month.year, _month.month, d),
-    ];
-    while (cells.length % 7 != 0) {
-      cells.add(null);
-    }
-    return [for (var i = 0; i < cells.length; i += 7) cells.sublist(i, i + 7)];
-  }
-
-  static bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
 }

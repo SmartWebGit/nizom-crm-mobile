@@ -518,8 +518,6 @@
   "studentMentorCommentsTitle": "Комментарии менторов",
   "studentProfileAndGuardiansTitle": "Анкета и родители",
   "journalTitle": "Журнал",
-  "journalPreviousMonth": "Предыдущий месяц",
-  "journalNextMonth": "Следующий месяц",
   "journalTopic": "Тема урока",
   "@journalTopic": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
@@ -3491,6 +3489,50 @@
   "periodForward": "Вперёд",
   "@periodForward": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
+  },
+  "calendarChooseMonthYear": "Выбрать месяц и год",
+  "@calendarChooseMonthYear": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarChooseMonth": "Выбрать месяц",
+  "@calendarChooseMonth": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarChooseYear": "Выбрать год",
+  "@calendarChooseYear": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarChooseDay": "Выбрать день",
+  "@calendarChooseDay": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarPreviousYear": "Предыдущий год",
+  "@calendarPreviousYear": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarNextYear": "Следующий год",
+  "@calendarNextYear": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarPickYear": "Выберите год",
+  "@calendarPickYear": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarPickMonth": "Выберите месяц",
+  "@calendarPickMonth": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarPickDay": "Выберите день",
+  "@calendarPickDay": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarToday": "Сегодня",
+  "@calendarToday": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
+  },
+  "calendarClearDate": "Убрать дату",
+  "@calendarClearDate": {
+    "description": "Calendar and period pickers: header, year and month views, sheet buttons (2026-12-17)."
   },
   "cashSearchHint": "Поиск по имени, коду кошелька или чека",
   "@cashSearchHint": {

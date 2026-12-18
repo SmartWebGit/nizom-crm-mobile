@@ -4,15 +4,14 @@ import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_report.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/daily_cash_block.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
@@ -27,7 +26,6 @@ class DailyCashScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final day = ref.watch(cashDayProvider);
     final controller = ref.read(cashDayProvider.notifier);
-    final today = isDushanbeToday(day);
     final income = ref.watch(dailyCashProvider(CashFlowType.income));
     final expense = ref.watch(dailyCashProvider(CashFlowType.expense));
     final writtenOff = income.value?.totals.writtenOffAmount ?? 0;
@@ -62,12 +60,7 @@ class DailyCashScreen extends ConsumerWidget {
         child: ListView(
           padding: context.screenPadding,
           children: [
-            FinanceStepperHeader(
-              label: today ? l10n.periodToday : formatDate(day),
-              onBack: () => controller.shift(-1),
-              onForward: () => controller.shift(1),
-              canGoForward: !today,
-            ),
+            AppPeriodStepper.day(value: day, onChanged: controller.pick),
             const SizedBox(height: AppSpacing.s4),
             SectionDivider(label: l10n.financeIncomeTitle),
             const SizedBox(height: AppSpacing.s2),

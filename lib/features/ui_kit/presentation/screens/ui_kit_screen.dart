@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_buttons_section.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_controls_section.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_feedback_section.dart';
+import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_pickers_section.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_rows_section.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_splash_section.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_states_section.dart';
@@ -34,6 +35,8 @@ class _UiKitScreenState extends State<UiKitScreen> {
           KitButtonsSection(),
           SizedBox(height: AppSpacing.s5),
           KitControlsSection(),
+          SizedBox(height: AppSpacing.s5),
+          KitPickersSection(),
           SizedBox(height: AppSpacing.s5),
           KitRowsSection(),
           SizedBox(height: AppSpacing.s5),

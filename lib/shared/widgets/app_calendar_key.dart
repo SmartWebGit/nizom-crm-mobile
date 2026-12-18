@@ -1,0 +1,111 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
+
+/// One key of the calendar (a day, a month, a year), drawn like a journal status key:
+/// - an ordinary key: grey with an edge; [alert] paints the text red (Sundays);
+/// - [current] (today, this month, this year): soft blue with a blue border;
+/// - [selected]: blue key, white text;
+/// - disabled (outside the allowed range): no key, a faded text that cannot be tapped.
+///
+/// A tap ticks and plays the "select" sound.
+class AppCalendarKey extends StatelessWidget {
+  const AppCalendarKey({
+    super.key,
+    required this.text,
+    required this.semanticLabel,
+    required this.enabled,
+    required this.selected,
+    required this.current,
+    required this.onTap,
+    this.alert = false,
+  });
+
+  final String text;
+
+  /// What a screen reader says (the full date, "March 2026").
+  final String semanticLabel;
+  final bool enabled;
+  final bool selected;
+  final bool current;
+  final bool alert;
+  final VoidCallback onTap;
+
+  /// The face of the key: with its 2 px edge the key is 44, the smallest tap area.
+  static const double faceHeight = AppSizes.minTouch - AppSizes.edgeTile;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = context.appColors;
+    final textStyle = theme.textTheme.titleSmall;
+
+    if (!enabled) {
+      return Semantics(
+        enabled: false,
+        label: semanticLabel,
+        excludeSemantics: true,
+        child: SizedBox(
+          height: faceHeight + AppSizes.edgeTile,
+          child: Center(
+            child: Text(
+              text,
+              maxLines: 1,
+              style: textStyle?.copyWith(
+                color: colors.onDisabled,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final (Color face, Color edge, Color? border, Color color) = selected
+        ? (colors.primaryFill, colors.primaryEdge, null, colors.onSuccess)
+        : current
+        ? (
+            colors.primarySoft,
+            colors.selectedBorder,
+            colors.selectedBorder,
+            colors.primaryText,
+          )
+        : (
+            colors.secondaryFill,
+            colors.secondaryEdge,
+            null,
+            alert ? colors.errorText : theme.colorScheme.onSurface,
+          );
+
+    return EdgePressable(
+      onTap: () {
+        AppSounds.select();
+        onTap();
+      },
+      face: face,
+      edge: edge,
+      border: border,
+      borderRadius: AppRadius.keyBorder,
+      selected: selected,
+      semanticLabel: semanticLabel,
+      child: SizedBox(
+        height: faceHeight,
+        child: Center(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textStyle?.copyWith(
+              color: color,
+              fontWeight: selected || current
+                  ? FontWeight.w800
+                  : FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

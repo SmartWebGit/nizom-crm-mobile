@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/enums/payroll_component_kind.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract.dart';
 
@@ -60,9 +61,8 @@ abstract final class PayrollContractRules {
   static const rateMax = 10000000.0;
   static const descriptionMax = 1000;
 
-  /// A rate typed with a comma or a dot; `null` for anything else.
-  static double? parseRate(String raw) =>
-      double.tryParse(raw.trim().replaceAll(',', '.'));
+  /// A rate typed with a comma or a dot, spaces between thousands; `null` for anything else.
+  static double? parseRate(String raw) => parseAmountInput(raw)?.toDouble();
 
   /// A rate the server takes for [kind]: above 0, up to 10 000 000, a share up to 100.
   static bool validRate(PayrollComponentKind kind, String raw) {

@@ -126,6 +126,7 @@ class _GradeStepperState extends State<GradeStepper> {
         edge: enabled ? edge : colors.secondaryEdge,
         borderRadius: AppRadius.keyBorder,
         semanticLabel: label,
+        repeatOnHold: true,
         child: SizedBox(
           width: GradeStepper.keyWidth,
           height: GradeStepper.height - AppSizes.edgeTile,

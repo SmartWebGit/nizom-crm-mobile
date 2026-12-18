@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_month_calendar.dart';
 
@@ -101,5 +102,97 @@ void main() {
     final red = AppTheme.light.extension<AppColors>()!.errorText;
     expect(sunday.style?.color, red);
     expect(monday.style?.color, isNot(red));
+  });
+
+  testWidgets('a birthday opens with the years; three taps pick the day', (
+    tester,
+  ) async {
+    final year = dushanbeNow().year - 20;
+    DateTime? picked;
+    await tester.pumpWidget(
+      testApp(
+        AppDatePickerField.birthday(
+          label: 'Дата рождения',
+          value: null,
+          onChanged: (day) => picked = day,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(InputDecorator));
+    await tester.pumpAndSettle();
+    expect(find.text('Выберите год'), findsOneWidget);
+
+    await tester.tap(find.text('$year'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Март'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('14'));
+    await tester.pumpAndSettle();
+
+    expect(picked, DateTime(year, 3, 14));
+  });
+
+  testWidgets('a day years back is offered without minDate', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        AppDatePickerField(
+          label: 'Дата',
+          value: DateTime(2010, 5, 7),
+          onChanged: (_) {},
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('07.05.2010'));
+    await tester.pumpAndSettle();
+    expect(find.text('Май 2010'), findsOneWidget);
+  });
+
+  testWidgets('"Clear date" empties an optional date; "Today" picks today', (
+    tester,
+  ) async {
+    var cleared = false;
+    DateTime? picked;
+    await tester.pumpWidget(
+      testApp(
+        AppDatePickerField(
+          label: 'Дата',
+          value: DateTime(2026, 1, 5),
+          minDate: DateTime(2026),
+          maxDate: DateTime(2030),
+          onChanged: (day) => picked = day,
+          onCleared: () => cleared = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('05.01.2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Убрать дату'));
+    await tester.pumpAndSettle();
+    expect(cleared, isTrue);
+    expect(find.byType(BottomSheet), findsNothing);
+
+    await tester.tap(find.text('05.01.2026'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Сегодня'));
+    await tester.pumpAndSettle();
+    expect(picked, parseDate(dushanbeToday()));
+  });
+
+  testWidgets('without onCleared there is no "Clear date"', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        AppDatePickerField(
+          label: 'Дата',
+          value: DateTime(2026, 1, 5),
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.tap(find.text('05.01.2026'));
+    await tester.pumpAndSettle();
+    expect(find.text('Убрать дату'), findsNothing);
   });
 }

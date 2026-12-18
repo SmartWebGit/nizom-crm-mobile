@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
@@ -45,17 +45,12 @@ class GroupDiscountSheet extends ConsumerStatefulWidget {
 class _GroupDiscountSheetState extends ConsumerState<GroupDiscountSheet>
     with SheetSubmit<GroupDiscountSheet> {
   late final _amount = TextEditingController(
-    text: _plain(widget.student.discountAmount),
+    text: switch (widget.student.discountAmount) {
+      final amount? => formatAmountInput(amount),
+      null => '',
+    },
   );
   bool _tried = false;
-
-  /// `100` rather than `100.0`; empty without a discount.
-  static String _plain(num? amount) {
-    if (amount == null) return '';
-    return amount == amount.roundToDouble()
-        ? '${amount.toInt()}'
-        : amount.toString();
-  }
 
   @override
   void dispose() {
@@ -119,9 +114,7 @@ class _GroupDiscountSheetState extends ConsumerState<GroupDiscountSheet>
             label: l10n.groupDiscountAmount,
             hint: '0',
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\s]')),
-            ],
+            inputFormatters: [const AmountInputFormatter()],
             enabled: enabled,
             hasError: invalid,
             onChanged: (_) => clearSubmitError(),

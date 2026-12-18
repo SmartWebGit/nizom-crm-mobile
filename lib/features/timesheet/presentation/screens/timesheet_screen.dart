@@ -5,15 +5,14 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_confirm_card.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_holidays_section.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_person_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -32,8 +31,6 @@ class TimesheetScreen extends ConsumerWidget {
     const gap = SizedBox(height: AppSpacing.s2);
     final month = ref.watch(reportMonthProvider);
     final controller = ref.read(reportMonthProvider.notifier);
-    final now = dushanbeNow();
-    final isThisMonth = month.year == now.year && month.month == now.month;
 
     return Scaffold(
       appBar: AppBar(
@@ -56,11 +53,9 @@ class TimesheetScreen extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: context.screenPadding,
                 children: [
-                  FinanceStepperHeader(
-                    label: formatMonthYear(l10n, month.month, month.year),
-                    onBack: () => controller.shift(-1),
-                    onForward: () => controller.shift(1),
-                    canGoForward: !isThisMonth,
+                  AppPeriodStepper.month(
+                    value: month,
+                    onChanged: controller.pick,
                   ),
                   sectionGap,
                   AsyncValueView<TimesheetMonth>(
