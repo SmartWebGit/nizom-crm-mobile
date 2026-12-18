@@ -4569,24 +4569,8 @@
   "@payrollEditTitle": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
-  "payrollFrom": "Действует с",
-  "@payrollFrom": {
-    "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
-  },
-  "payrollTo": "Действует по",
-  "@payrollTo": {
-    "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
-  },
-  "payrollOpenEnded": "Без конца",
-  "@payrollOpenEnded": {
-    "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
-  },
-  "payrollUntilDate": "До даты",
-  "@payrollUntilDate": {
-    "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
-  },
-  "payrollPeriodInvalid": "Конец раньше начала",
-  "@payrollPeriodInvalid": {
+  "payrollTerm": "Срок действия",
+  "@payrollTerm": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
   "payrollComponents": "За что платим",
