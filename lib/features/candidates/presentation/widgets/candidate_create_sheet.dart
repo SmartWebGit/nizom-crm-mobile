@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/candidates/domain/candidate_form_rules
 import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidate_actions.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_option.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_options_provider.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -60,7 +61,7 @@ class _CandidateCreateSheetState extends ConsumerState<CandidateCreateSheet>
   }
 
   Future<void> _submit(int centerId) async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateForm(_formKey)) return;
     final age = CandidateFormRules.age(_age.text);
     if (age == null) return;
     final l10n = context.l10n;

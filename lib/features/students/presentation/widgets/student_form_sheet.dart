@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/features/students/domain/student_form.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/guardian_draft.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_actions.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_guardians_field.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
@@ -100,7 +101,7 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
 
   Future<void> _submit(int? centerId) async {
     setState(() => _tried = true);
-    final valid = _formKey.currentState?.validate() ?? false;
+    final valid = validateForm(_formKey);
     final gender = _gender;
     // An edit sends the whole form: without a status the server would reset it to "active".
     final statusMissing = widget.student != null && _status == null;

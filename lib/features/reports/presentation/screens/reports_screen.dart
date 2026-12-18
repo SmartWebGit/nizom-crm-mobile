@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_entry_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
@@ -44,7 +45,7 @@ class ReportsScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.reportsTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(reportsCatalogProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

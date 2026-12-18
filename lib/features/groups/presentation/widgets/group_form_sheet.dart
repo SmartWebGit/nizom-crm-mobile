@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_days
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentor_select.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_time_row.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -91,7 +92,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
 
   /// The form as the server takes it, or `null` while something is missing or wrong.
   GroupForm? _readForm() {
-    final valid = _formKey.currentState?.validate() ?? false;
+    final valid = validateForm(_formKey);
     final courseId = _courseId;
     final mentorId = _mentorId;
     final start = _start;

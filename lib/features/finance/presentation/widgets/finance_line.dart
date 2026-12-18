@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_rolling_text.dart';
 
 /// One figure of a report: its name on the left, the value on the right; [strong] for a total.
 class FinanceLine extends StatelessWidget {
@@ -36,8 +37,9 @@ class FinanceLine extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s3),
-          Text(
+          AppRollingText(
             value,
+            alignment: Alignment.centerRight,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
               color: color,

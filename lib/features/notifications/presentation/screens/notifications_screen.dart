@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/notifications/presentation/providers/n
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/notification_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
@@ -85,7 +86,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
+        child: AppRefresh(
           onRefresh: () {
             ref.invalidate(unreadNotificationsCountProvider);
             return ref.refresh(notificationsProvider(_unreadOnly).future);

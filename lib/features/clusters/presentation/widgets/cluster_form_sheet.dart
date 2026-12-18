@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_subject_pills.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
@@ -81,7 +82,7 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
 
   Future<void> _submit(int? centerId) async {
     setState(() => _tried = true);
-    final valid = _formKey.currentState?.validate() ?? false;
+    final valid = validateForm(_formKey);
     final duration = ClusterFormRules.parseDuration(_duration.text);
     final price = ClusterFormRules.parsePrice(_price.text);
     final status = _status;

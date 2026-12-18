@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/features/student/presentation/providers/student
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_next_lesson_card.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_recent_lesson_row.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_wallet_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -59,7 +60,7 @@ class StudentHomeView extends ConsumerWidget {
     final now = dushanbeNow();
     void openSchedule() => context.go(AppRoutes.studentSchedule);
 
-    return RefreshIndicator(
+    return AppRefresh(
       onRefresh: () => _refresh(ref),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

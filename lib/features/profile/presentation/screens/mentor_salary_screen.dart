@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/salary_month_row.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/salary_year_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
@@ -45,7 +46,7 @@ class _MentorSalaryScreenState extends ConsumerState<MentorSalaryScreen> {
       body: SafeArea(
         top: !canPop,
         bottom: false,
-        child: RefreshIndicator(
+        child: AppRefresh(
           onRefresh: () async {
             ref.invalidate(mentorPayrollProvider(null));
             await ref.read(mentorPayrollProvider(null).future);

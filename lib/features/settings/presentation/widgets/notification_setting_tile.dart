@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/features/settings/domain/notification_setting.dart';
 import 'package:nizom_crm_mobile/features/settings/presentation/providers/settings_providers.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
@@ -72,7 +73,7 @@ class _NotificationSettingTileState
               tone: AppTone.info,
             )
           : null,
-      trailing: Switch(
+      trailing: AppSwitch(
         value: setting.isEnabled,
         onChanged: _busy ? null : _change,
       ),

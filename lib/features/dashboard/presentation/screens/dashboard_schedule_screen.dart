@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/classro
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/dashboard_day_header.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/timeline_stats_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
@@ -28,7 +29,7 @@ class DashboardScheduleScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.dashboardScheduleTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(classroomTimelineProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

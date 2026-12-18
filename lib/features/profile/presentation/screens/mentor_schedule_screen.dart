@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_schedule_title.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/schedule_day_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
@@ -41,7 +42,7 @@ class MentorScheduleScreen extends ConsumerWidget {
         leading: const AppBackButton(),
         leadingWidth: AppBackButton.width,
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => _refresh(ref),
         child: ListView(
           padding: context.screenPadding,

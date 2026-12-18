@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_grade.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_header.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
@@ -187,7 +188,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
   );
 
   Future<void> _done() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!validateForm(_formKey)) return;
     final result = _collect();
     final save = widget.onSave;
     if (save == null) {

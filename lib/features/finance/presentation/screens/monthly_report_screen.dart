@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/monthly_report_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
 
@@ -27,7 +28,7 @@ class MonthlyReportScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.financeMonthTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(monthlyReportProvider.future),
         child: ListView(
           padding: context.screenPadding,

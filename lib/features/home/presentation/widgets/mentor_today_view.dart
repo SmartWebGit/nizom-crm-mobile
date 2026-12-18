@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_hero_c
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_lesson_row.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
@@ -72,7 +73,7 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
       data: (data) => _content(context, data),
     );
 
-    return RefreshIndicator(
+    return AppRefresh(
       onRefresh: refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),

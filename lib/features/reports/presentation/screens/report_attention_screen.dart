@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/reports/domain/attention_item.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/report_value_format.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
@@ -32,7 +33,7 @@ class ReportAttentionScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.reportsAttentionTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(attentionProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

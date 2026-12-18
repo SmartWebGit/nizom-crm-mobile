@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 
 /// "Send later": a switch, then the day and the time by Dushanbe (up to 30 days ahead, as the
@@ -40,7 +41,7 @@ class SmsScheduleFields extends StatelessWidget {
         Row(
           children: [
             Expanded(child: Text(l10n.smsComposeLater)),
-            Switch(
+            AppSwitch(
               value: at != null,
               onChanged: enabled
                   ? (on) => onChanged(

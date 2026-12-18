@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_settings.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_providers.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_quiet_hours_field.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -58,7 +59,7 @@ class _SmsLimitsSheetState extends ConsumerState<SmsLimitsSheet>
   }
 
   Future<void> _save() async {
-    final valid = _form.currentState?.validate() ?? false;
+    final valid = validateForm(_form);
     if (!valid || (_quietFrom != null && _quietFrom == _quietTo)) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

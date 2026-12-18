@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timeshe
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_summary_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -45,7 +46,7 @@ class TimesheetPersonScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(person?.fullName ?? l10n.timesheetTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () async {
           ref.invalidate(timesheetProvider);
           try {

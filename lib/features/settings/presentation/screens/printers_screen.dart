@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/settings/presentation/widgets/receipt_
 import 'package:nizom_crm_mobile/features/settings/presentation/widgets/receipt_settings_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
@@ -80,7 +81,7 @@ class _PrintersScreenState extends ConsumerState<PrintersScreen> {
               message: l10n.settingsPickBranch,
               icon: LucideIcons.building2,
             )
-          : RefreshIndicator(
+          : AppRefresh(
               onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),

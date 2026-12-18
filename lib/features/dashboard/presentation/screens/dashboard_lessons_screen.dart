@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/day_les
 import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/lesson_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
@@ -45,7 +46,7 @@ class DashboardLessonsScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.dashboardLessonsTitle),
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => ref.refresh(dashboardLessonsProvider.future),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

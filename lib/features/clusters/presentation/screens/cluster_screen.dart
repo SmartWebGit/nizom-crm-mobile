@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_more_button.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_subjects_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 
 /// One cluster's card for the staff: the status and the name, the facts (length, price, subjects),
@@ -37,7 +38,7 @@ class ClusterScreen extends ConsumerWidget {
             ClusterMoreButton(cluster: loaded),
         ],
       ),
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () => _refresh(ref),
         child: AsyncValueView(
           value: cluster,

@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
+import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
 /// Canvas sheet "Поля и переключатели": fields, a select, the filter bar, segment, day keys, switch, stepper,
@@ -123,7 +126,7 @@ class _KitControlsSectionState extends State<KitControlsSection> {
         Row(
           children: [
             Expanded(child: Text('Switch', style: textTheme.labelMedium)),
-            Switch(
+            AppSwitch(
               value: _switch,
               onChanged: (value) => setState(() => _switch = value),
             ),
@@ -138,6 +141,11 @@ class _KitControlsSectionState extends State<KitControlsSection> {
               onChanged: (value) => setState(() => _bonus = value),
             ),
           ],
+        ),
+        // The figure rolls up and down with the stepper above.
+        MetricCard(
+          label: 'MetricCard · rolling',
+          value: formatTjs(_bonus * 1500),
         ),
         Row(
           children: [

@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/subjects/presentation/widgets/subject_
 import 'package:nizom_crm_mobile/features/subjects/presentation/widgets/subject_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
@@ -64,7 +65,7 @@ class SubjectsScreen extends ConsumerWidget {
           padding: context.screenPadding,
           children: const [SkeletonTileList(itemCount: 6, avatar: false)],
         ),
-        data: (subjects) => RefreshIndicator(
+        data: (subjects) => AppRefresh(
           onRefresh: () => ref.refresh(subjectsProvider.future),
           child: subjects.isEmpty
               ? ListView(
