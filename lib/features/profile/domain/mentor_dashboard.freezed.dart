@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MentorDashboardStats {
 
- int get totalStudents; int get activeGroups; int get completedLessons; double? get averageRating;
+ int get totalStudents; int get activeGroups; int get completedLessons;
 /// Create a copy of MentorDashboardStats
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +28,20 @@ $MentorDashboardStatsCopyWith<MentorDashboardStats> get copyWith => _$MentorDash
 @override
 bool operator ==(Object other) {
   final _this = this as MentorDashboardStats;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MentorDashboardStats&&(identical(other.totalStudents, _this.totalStudents) || other.totalStudents == _this.totalStudents)&&(identical(other.activeGroups, _this.activeGroups) || other.activeGroups == _this.activeGroups)&&(identical(other.completedLessons, _this.completedLessons) || other.completedLessons == _this.completedLessons)&&(identical(other.averageRating, _this.averageRating) || other.averageRating == _this.averageRating));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MentorDashboardStats&&(identical(other.totalStudents, _this.totalStudents) || other.totalStudents == _this.totalStudents)&&(identical(other.activeGroups, _this.activeGroups) || other.activeGroups == _this.activeGroups)&&(identical(other.completedLessons, _this.completedLessons) || other.completedLessons == _this.completedLessons));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MentorDashboardStats;
-  return Object.hash(runtimeType,_this.totalStudents,_this.activeGroups,_this.completedLessons,_this.averageRating);
+  return Object.hash(runtimeType,_this.totalStudents,_this.activeGroups,_this.completedLessons);
 }
 
 @override
 String toString() {
   final _this = this as MentorDashboardStats;
-  return 'MentorDashboardStats(totalStudents: ${_this.totalStudents}, activeGroups: ${_this.activeGroups}, completedLessons: ${_this.completedLessons}, averageRating: ${_this.averageRating})';
+  return 'MentorDashboardStats(totalStudents: ${_this.totalStudents}, activeGroups: ${_this.activeGroups}, completedLessons: ${_this.completedLessons})';
 }
 
 
@@ -52,7 +52,7 @@ abstract mixin class $MentorDashboardStatsCopyWith<$Res>  {
   factory $MentorDashboardStatsCopyWith(MentorDashboardStats value, $Res Function(MentorDashboardStats) _then) = _$MentorDashboardStatsCopyWithImpl;
 @useResult
 $Res call({
- int totalStudents, int activeGroups, int completedLessons, double? averageRating
+ int totalStudents, int activeGroups, int completedLessons
 });
 
 
@@ -69,13 +69,12 @@ class _$MentorDashboardStatsCopyWithImpl<$Res>
 
 /// Create a copy of MentorDashboardStats
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? totalStudents = null,Object? activeGroups = null,Object? completedLessons = null,Object? averageRating = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? totalStudents = null,Object? activeGroups = null,Object? completedLessons = null,}) {
   return _then(MentorDashboardStats(
 totalStudents: null == totalStudents ? _self.totalStudents : totalStudents // ignore: cast_nullable_to_non_nullable
 as int,activeGroups: null == activeGroups ? _self.activeGroups : activeGroups // ignore: cast_nullable_to_non_nullable
 as int,completedLessons: null == completedLessons ? _self.completedLessons : completedLessons // ignore: cast_nullable_to_non_nullable
-as int,averageRating: freezed == averageRating ? _self.averageRating : averageRating // ignore: cast_nullable_to_non_nullable
-as double?,
+as int,
   ));
 }
 
@@ -160,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalStudents,  int activeGroups,  int completedLessons,  double? averageRating)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalStudents,  int activeGroups,  int completedLessons)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MentorDashboardStats() when $default != null:
-return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons,_that.averageRating);case _:
+return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons);case _:
   return orElse();
 
 }
@@ -181,10 +180,10 @@ return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalStudents,  int activeGroups,  int completedLessons,  double? averageRating)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalStudents,  int activeGroups,  int completedLessons)  $default,) {final _that = this;
 switch (_that) {
 case _MentorDashboardStats():
-return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons,_that.averageRating);case _:
+return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +200,10 @@ return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalStudents,  int activeGroups,  int completedLessons,  double? averageRating)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalStudents,  int activeGroups,  int completedLessons)?  $default,) {final _that = this;
 switch (_that) {
 case _MentorDashboardStats() when $default != null:
-return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons,_that.averageRating);case _:
+return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons);case _:
   return null;
 
 }
@@ -216,13 +215,12 @@ return $default(_that.totalStudents,_that.activeGroups,_that.completedLessons,_t
 @JsonSerializable(createToJson: false)
 
 class _MentorDashboardStats implements MentorDashboardStats {
-  const _MentorDashboardStats({this.totalStudents = 0, this.activeGroups = 0, this.completedLessons = 0, this.averageRating});
+  const _MentorDashboardStats({this.totalStudents = 0, this.activeGroups = 0, this.completedLessons = 0});
   factory _MentorDashboardStats.fromJson(Map<String, dynamic> json) => _$MentorDashboardStatsFromJson(json);
 
 @override@JsonKey() final  int totalStudents;
 @override@JsonKey() final  int activeGroups;
 @override@JsonKey() final  int completedLessons;
-@override final  double? averageRating;
 
 /// Create a copy of MentorDashboardStats
 /// with the given fields replaced by the non-null parameter values.
@@ -234,18 +232,18 @@ _$MentorDashboardStatsCopyWith<_MentorDashboardStats> get copyWith => __$MentorD
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MentorDashboardStats&&(identical(other.totalStudents, totalStudents) || other.totalStudents == totalStudents)&&(identical(other.activeGroups, activeGroups) || other.activeGroups == activeGroups)&&(identical(other.completedLessons, completedLessons) || other.completedLessons == completedLessons)&&(identical(other.averageRating, averageRating) || other.averageRating == averageRating));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MentorDashboardStats&&(identical(other.totalStudents, totalStudents) || other.totalStudents == totalStudents)&&(identical(other.activeGroups, activeGroups) || other.activeGroups == activeGroups)&&(identical(other.completedLessons, completedLessons) || other.completedLessons == completedLessons));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,totalStudents,activeGroups,completedLessons,averageRating);
+    return Object.hash(runtimeType,totalStudents,activeGroups,completedLessons);
 }
 
 @override
 String toString() {
-    return 'MentorDashboardStats(totalStudents: $totalStudents, activeGroups: $activeGroups, completedLessons: $completedLessons, averageRating: $averageRating)';
+    return 'MentorDashboardStats(totalStudents: $totalStudents, activeGroups: $activeGroups, completedLessons: $completedLessons)';
 }
 
 
@@ -256,7 +254,7 @@ abstract mixin class _$MentorDashboardStatsCopyWith<$Res> implements $MentorDash
   factory _$MentorDashboardStatsCopyWith(_MentorDashboardStats value, $Res Function(_MentorDashboardStats) _then) = __$MentorDashboardStatsCopyWithImpl;
 @override @useResult
 $Res call({
- int totalStudents, int activeGroups, int completedLessons, double? averageRating
+ int totalStudents, int activeGroups, int completedLessons
 });
 
 
@@ -273,13 +271,12 @@ class __$MentorDashboardStatsCopyWithImpl<$Res>
 
 /// Create a copy of MentorDashboardStats
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? totalStudents = null,Object? activeGroups = null,Object? completedLessons = null,Object? averageRating = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? totalStudents = null,Object? activeGroups = null,Object? completedLessons = null,}) {
   return _then(_MentorDashboardStats(
 totalStudents: null == totalStudents ? _self.totalStudents : totalStudents // ignore: cast_nullable_to_non_nullable
 as int,activeGroups: null == activeGroups ? _self.activeGroups : activeGroups // ignore: cast_nullable_to_non_nullable
 as int,completedLessons: null == completedLessons ? _self.completedLessons : completedLessons // ignore: cast_nullable_to_non_nullable
-as int,averageRating: freezed == averageRating ? _self.averageRating : averageRating // ignore: cast_nullable_to_non_nullable
-as double?,
+as int,
   ));
 }
 

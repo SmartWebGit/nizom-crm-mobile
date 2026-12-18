@@ -13,7 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// The mentor's three numbers under the card: active groups, students, lessons passed, in the three
 /// colors of the counters on Today. The server counts students and lessons with the finished groups.
-/// There is no rating (`averageRating` is always null). When the numbers do not load the block is
+/// There is no rating (the server dropped the field). When the numbers do not load the block is
 /// not drawn. Groups lead to the groups tab, students to "My students"; lessons have no list in the
 /// API, so their tile says in a popover what is counted.
 class ProfileMentorStats extends ConsumerWidget {

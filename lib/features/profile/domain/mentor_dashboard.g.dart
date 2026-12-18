@@ -12,7 +12,6 @@ _MentorDashboardStats _$MentorDashboardStatsFromJson(
   totalStudents: (json['totalStudents'] as num?)?.toInt() ?? 0,
   activeGroups: (json['activeGroups'] as num?)?.toInt() ?? 0,
   completedLessons: (json['completedLessons'] as num?)?.toInt() ?? 0,
-  averageRating: (json['averageRating'] as num?)?.toDouble(),
 );
 
 _MentorDashboardGroup _$MentorDashboardGroupFromJson(

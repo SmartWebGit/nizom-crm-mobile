@@ -39,7 +39,7 @@
 Ждёт других:
 
 - [ ] Описание ответов `ClusterGroup/filter` и `ClusterGroup/{id}` в `nizom-docs` (`tasks/2026-12-09-cluster-group-responses.md`)
-- [ ] Рейтинг ментора: `averageRating` всегда `null` (`tasks/2026-12-09-mentor-average-rating.md`)
+- [x] Рейтинг ментора не нужен: сервер убрал поле `averageRating`, из модели оно тоже убрано (`tasks/2026-12-09-mentor-average-rating.md`)
 
 ## Этапы
 
