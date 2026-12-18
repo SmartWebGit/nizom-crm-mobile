@@ -32,6 +32,7 @@ class UnmarkedFiltersBar extends ConsumerWidget {
         from: filter.from,
         to: filter.to,
         maxDate: yesterday,
+        openEnd: true,
         onChanged: (from, to) =>
             controller.set(filter.withFrom(from).withTo(to)),
         onCleared: () => controller.set(filter.withFrom(null).withTo(null)),

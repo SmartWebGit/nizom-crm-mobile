@@ -51,8 +51,14 @@ class AppDateRangeSheet extends StatefulWidget {
 }
 
 class _AppDateRangeSheetState extends State<AppDateRangeSheet> {
-  late DateTime? _from = widget.from;
-  late DateTime? _to = widget.to;
+  // An end outside first..last (an old filter) is not offered back.
+  late DateTime? _from = _fits(widget.from);
+  late DateTime? _to = _from == null ? null : _fits(widget.to);
+
+  DateTime? _fits(DateTime? day) =>
+      day == null || day.isBefore(widget.first) || day.isAfter(widget.last)
+      ? null
+      : day;
 
   static bool _same(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
@@ -61,6 +67,9 @@ class _AppDateRangeSheetState extends State<AppDateRangeSheet> {
     final from = _from;
     if (from == null || _to != null || day.isBefore(from)) {
       _from = day;
+      _to = null;
+    } else if (widget.openEnd && _same(day, from)) {
+      // The start again: no end (a cohort without an end date).
       _to = null;
     } else {
       _to = day;
@@ -102,7 +111,13 @@ class _AppDateRangeSheetState extends State<AppDateRangeSheet> {
     return l10n.calendarRangeDays(
       formatDate(from),
       formatDate(to),
-      to.difference(from).inDays + 1,
+      // Counted on UTC days: a summer-time switch does not lose a day.
+      DateTime.utc(
+            to.year,
+            to.month,
+            to.day,
+          ).difference(DateTime.utc(from.year, from.month, from.day)).inDays +
+          1,
     );
   }
 

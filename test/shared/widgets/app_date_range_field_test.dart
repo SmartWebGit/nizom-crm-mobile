@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 
@@ -138,5 +139,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(cleared, isTrue);
     expect((from, to), (null, null));
+  });
+
+  testWidgets('with openEnd the start tapped again means no end', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(field(openEnd: true)));
+    await open(tester);
+    await tapDay(tester, '6');
+    await tapDay(tester, '6');
+    await tester.tap(find.text('Готово'));
+    await tester.pumpAndSettle();
+    expect((from, to), (DateTime(2025, 3, 6), null));
+  });
+
+  testWidgets('an old end outside the allowed days is not offered back', (
+    tester,
+  ) async {
+    from = DateTime(2025, 2, 20);
+    to = DateTime(2025, 3, 4);
+    await tester.pumpWidget(testApp(field()));
+    await open(tester);
+    expect(find.text('Выберите первый день'), findsOneWidget);
+    final done = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Готово'),
+    );
+    expect(done.onPressed, isNull);
   });
 }

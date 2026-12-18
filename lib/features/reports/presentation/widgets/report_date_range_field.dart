@@ -23,6 +23,7 @@ class ReportDateRangeField extends StatelessWidget {
     label: label,
     from: parseDate(value?['from']),
     to: parseDate(value?['to']),
+    openEnd: true,
     onChanged: (from, to) => onChanged({
       ...?value,
       'from': formatApiDate(from),
