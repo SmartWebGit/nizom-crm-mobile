@@ -13,7 +13,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -128,31 +128,18 @@ class _CohortEditSheetState extends ConsumerState<CohortEditSheet>
             missingText: l10n.studentFormStatusMissing,
           ),
           gap,
-          AppDatePickerField(
-            label: l10n.clustersCohortStart,
-            value: _start,
-            enabled: enabled,
-            onChanged: (day) {
-              _start = day;
-              clearSubmitError();
-            },
-          ),
-          gap,
-          AppDatePickerField(
-            label: l10n.clustersCohortEnd,
-            hint: l10n.fieldOptional,
-            value: _end,
-            minDate: _start,
+          AppDateRangeField(
+            label: l10n.clustersCohortTerm,
+            from: _start,
+            to: _end,
+            openEnd: true,
             enabled: enabled,
             errorText: CohortFormRules.validTerm(_start, _end)
                 ? null
                 : l10n.clustersCohortTermInvalid,
-            onChanged: (day) {
-              _end = day;
-              clearSubmitError();
-            },
-            onCleared: () {
-              _end = null;
+            onChanged: (start, end) {
+              _start = start;
+              _end = end;
               clearSubmitError();
             },
           ),

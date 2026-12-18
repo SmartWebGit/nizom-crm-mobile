@@ -12,7 +12,7 @@ import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart'
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -128,39 +128,20 @@ class _TimesheetMarkSheetState extends ConsumerState<TimesheetMarkSheet>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: AppDatePickerField(
-                    label: l10n.timesheetMarkFrom,
-                    value: _from,
-                    minDate: first,
-                    maxDate: last,
-                    enabled: enabled,
-                    onChanged: (day) => _edited(() {
-                      _from = day;
-                      if (_to.isBefore(day)) _to = day;
-                    }),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s2),
-                Expanded(
-                  child: AppDatePickerField(
-                    label: l10n.timesheetMarkTo,
-                    value: _to,
-                    minDate: first,
-                    maxDate: last,
-                    enabled: enabled,
-                    errorText: _rangeValid
-                        ? null
-                        : l10n.timesheetMarkRangeInvalid(
-                            TimesheetRules.maxDates,
-                          ),
-                    onChanged: (day) => _edited(() => _to = day),
-                  ),
-                ),
-              ],
+            AppDateRangeField(
+              label: l10n.periodTitle,
+              from: _from,
+              to: _to,
+              minDate: first,
+              maxDate: last,
+              enabled: enabled,
+              errorText: _rangeValid
+                  ? null
+                  : l10n.timesheetMarkRangeInvalid(TimesheetRules.maxDates),
+              onChanged: (from, to) => _edited(() {
+                _from = from;
+                _to = to ?? from;
+              }),
             ),
             gap,
             AppChoiceChips<_Mode>(

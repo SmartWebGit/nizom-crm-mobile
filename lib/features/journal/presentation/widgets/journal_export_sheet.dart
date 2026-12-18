@@ -4,13 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_export_period.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -103,25 +102,13 @@ class _JournalExportSheetState extends ConsumerState<JournalExportSheet> {
         loading: _busy,
         onPressed: _busy || error != null ? null : _export,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppDatePickerField(
-            label: l10n.journalExportFrom,
-            value: _period.from,
-            onChanged: (date) =>
-                setState(() => _period = _period.copyWith(from: date)),
-          ),
-          const SizedBox(height: AppSpacing.s3),
-          AppDatePickerField(
-            label: l10n.journalExportTo,
-            value: _period.to,
-            errorText: error,
-            onChanged: (date) =>
-                setState(() => _period = _period.copyWith(to: date)),
-          ),
-        ],
+      child: AppDateRangeField(
+        label: l10n.periodTitle,
+        from: _period.from,
+        to: _period.to,
+        errorText: error,
+        onChanged: (from, to) =>
+            setState(() => _period = _period.copyWith(from: from, to: to)),
       ),
     );
   }
