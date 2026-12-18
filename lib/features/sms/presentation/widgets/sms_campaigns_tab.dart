@@ -43,6 +43,7 @@ class SmsCampaignsTab extends ConsumerWidget {
       placeholder: _skeletonCampaign,
       onRefresh: () => ref.refresh(smsCampaignsProvider.future),
       onLoadMore: () => ref.read(smsCampaignsProvider.notifier).loadMore(),
+      itemKey: (item) => item.id,
       itemBuilder: (context, campaign) => SmsCampaignRow(
         campaign: campaign,
         onTap: () => _open(context, campaign),

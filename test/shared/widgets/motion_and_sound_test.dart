@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_rolling_text.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
@@ -124,6 +125,7 @@ void main() {
   });
 
   group('validateForm', () {
+    final pickerFormKey = GlobalKey<FormState>();
     Future<GlobalKey<FormState>> pumpForm(WidgetTester tester) async {
       final formKey = GlobalKey<FormState>();
       final controller = TextEditingController();
@@ -169,6 +171,66 @@ void main() {
       await tester.pumpAndSettle();
       // The shake keeps the field: its error text stays under it.
       expect(find.text('Введите имя'), findsOneWidget);
+    });
+
+    /// How far the shake has moved the picker right now.
+    double shiftOfPicker(WidgetTester tester) => tester
+        .widget<Transform>(
+          find
+              .descendant(
+                of: find.byType(AppShake),
+                matching: find.byType(Transform),
+              )
+              .first,
+        )
+        .transform
+        .getTranslation()
+        .x;
+
+    Widget select({String? error}) => Form(
+      key: pickerFormKey,
+      child: AppSelect<int>(
+        label: 'Статус',
+        options: const [AppSelectOption(value: 1, label: 'Активен')],
+        value: null,
+        errorText: error,
+        onChanged: (_) {},
+      ),
+    );
+
+    testWidgets('a picker shakes when its error appears', (tester) async {
+      await pumpApp(tester, select());
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(shiftOfPicker(tester), 0);
+
+      await tester.pumpWidget(testApp(select(error: 'Выберите статус')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(shiftOfPicker(tester), isNot(0));
+      await tester.pumpAndSettle();
+      expect(find.text('Выберите статус'), findsOneWidget);
+    });
+
+    testWidgets('"Save" shakes and buzzes a picker whose error stays', (
+      tester,
+    ) async {
+      await pumpApp(tester, select(error: 'Выберите статус'));
+      await tester.pumpAndSettle();
+      expect(shiftOfPicker(tester), 0);
+      expect(vibrations, isEmpty);
+      // The buzz is spaced by the real clock: let the one of the earlier test pass.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+
+      // The form's own fields are fine: the caller still checks the picker.
+      expect(validateForm(pickerFormKey), isTrue);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(shiftOfPicker(tester), isNot(0));
+      expect(played, ['warning']);
+      expect(vibrations, contains('HapticFeedbackType.heavyImpact'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a valid form passes quietly', (tester) async {

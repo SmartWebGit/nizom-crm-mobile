@@ -49,6 +49,7 @@ class CoursesScreen extends ConsumerWidget {
         placeholder: _skeletonCourse,
         onRefresh: () => ref.refresh(coursesProvider.future),
         onLoadMore: () => ref.read(coursesProvider.notifier).loadMore(),
+        itemKey: (item) => item.id,
         itemBuilder: (context, course) => CourseListRow(
           course: course,
           skeleton: identical(course, _skeletonCourse),

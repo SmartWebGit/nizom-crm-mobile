@@ -131,6 +131,7 @@ class GroupsScreen extends ConsumerWidget {
                 },
                 onLoadMore: () =>
                     ref.read(groupsListProvider.notifier).loadMore(),
+                itemKey: (item) => item.id,
                 itemBuilder: (context, group) => Consumer(
                   builder: (context, ref, _) => GroupCard(
                     group: group,

@@ -53,10 +53,12 @@ void main() {
   late List<String> played;
 
   setUp(() {
+    resetNetworkSounds();
     played = AppSounds.debugPlayed = [];
     AppSounds.level = SoundLevel.all;
   });
   tearDown(() {
+    resetNetworkSounds();
     AppSounds.debugPlayed = null;
     AppSounds.level = SoundLevel.off;
   });
@@ -88,14 +90,58 @@ void main() {
     expect(played, isEmpty);
   });
 
+  /// Longer than the settle time of the network sounds.
+  const settled = Duration(seconds: 3);
+
   testWidgets('the network goes and comes back', (tester) async {
     final container = await pump(tester);
 
     container.read(_networkProvider.notifier).set(false);
-    await tester.pumpAndSettle();
-    container.read(_networkProvider.notifier).set(true);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(settled);
+    expect(played, ['disconnect']);
 
+    container.read(_networkProvider.notifier).set(true);
+    await tester.pump();
+    await tester.pump(settled);
+    expect(played, ['disconnect', 'connect']);
+  });
+
+  testWidgets('a blip of the network makes no sound at all', (tester) async {
+    final container = await pump(tester);
+    final network = container.read(_networkProvider.notifier);
+
+    network.set(false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    network.set(true);
+    await tester.pump();
+    await tester.pump(settled);
+
+    expect(played, isEmpty);
+  });
+
+  testWidgets('a flap after the network was lost is told once each way', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    final network = container.read(_networkProvider.notifier);
+
+    network.set(false);
+    await tester.pump();
+    await tester.pump(settled);
+    // Back and gone again within a second: still "lost", nothing new to say.
+    network.set(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    network.set(false);
+    await tester.pump();
+    await tester.pump(settled);
+    expect(played, ['disconnect']);
+
+    network.set(true);
+    await tester.pump();
+    await tester.pump(settled);
     expect(played, ['disconnect', 'connect']);
   });
 

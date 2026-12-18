@@ -97,6 +97,7 @@ class ClusterGroupsScreen extends ConsumerWidget {
                 },
                 onLoadMore: () =>
                     ref.read(clusterGroupsListProvider.notifier).loadMore(),
+                itemKey: (item) => item.id,
                 itemBuilder: (context, cluster) => ClusterGroupCard(
                   cluster: cluster,
                   myGroupIds: myGroupIds,

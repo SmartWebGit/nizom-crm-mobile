@@ -50,6 +50,7 @@ class EmployeesScreen extends ConsumerWidget {
         placeholder: _skeletonEmployee,
         onRefresh: () => ref.refresh(employeesProvider.future),
         onLoadMore: () => ref.read(employeesProvider.notifier).loadMore(),
+        itemKey: (item) => item.id,
         itemBuilder: (context, employee) => EmployeeListRow(
           employee: employee,
           skeleton: identical(employee, _skeletonEmployee),

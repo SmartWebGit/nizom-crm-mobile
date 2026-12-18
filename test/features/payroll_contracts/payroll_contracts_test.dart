@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contr
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contract_sheet.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contracts_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
@@ -162,6 +163,38 @@ void main() {
         {'kind': 0, 'rate': 2000.0, 'fixedByWorkedDays': true},
       ]);
     });
+
+    testWidgets(
+      'the term is one range: a second day in the calendar sets the end',
+      (tester) async {
+        final adapter = await pump(
+          tester,
+          const SingleChildScrollView(
+            child: PayrollContractsSection(subject: PayrollSubject.mentor(12)),
+          ),
+          history: [_version],
+        );
+
+        await tester.tap(find.textContaining('Оклад 2'));
+        await tester.pumpAndSettle();
+        // The version has no end: the field reads "from 01.11.2026".
+        await tester.tap(find.byType(AppDateRangeField));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('20'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(AppButton, 'Готово'));
+        await tester.pumpAndSettle();
+        expect(find.text('01.11.2026 — 20.11.2026'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+        await tester.pumpAndSettle();
+
+        final put = adapter.requests.firstWhere((r) => r.method == 'PUT');
+        final body = put.data as Map<String, dynamic>;
+        expect(body['effectiveFrom'], '2026-11-01');
+        expect(body['effectiveTo'], '2026-11-20');
+      },
+    );
 
     testWidgets('a form with nothing picked says so and sends nothing', (
       tester,

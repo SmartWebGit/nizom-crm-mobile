@@ -24,10 +24,27 @@ class MetricCard extends StatelessWidget {
   /// Makes the whole tile tappable (for example, opens the matching list).
   final VoidCallback? onTap;
 
+  /// The size [value] takes in one line in [style].
+  Size _figureSize(BuildContext context, TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: value,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    return size;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final figure = theme.textTheme.headlineSmall;
     return AppCard(
       onTap: onTap,
       child: Column(
@@ -45,13 +62,24 @@ class MetricCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                // Long sums shrink instead of wrapping or getting cut.
+                // Long sums shrink instead of wrapping or getting cut. The scale follows the new
+                // figure only: a box of its measured size gives the size, the rolling figure is
+                // laid over it. Sized by the rolling text itself, the old and the new figure side
+                // by side would change the scale for the length of the roll and the digits would
+                // "breathe".
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: AppRollingText(
-                    value,
-                    style: theme.textTheme.headlineSmall,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      SizedBox.fromSize(size: _figureSize(context, figure)),
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        child: AppRollingText(value, style: figure),
+                      ),
+                    ],
                   ),
                 ),
               ),
