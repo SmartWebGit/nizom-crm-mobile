@@ -4,7 +4,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_calendar_key.dart';
 /// One day of [AppMonthCalendar], drawn as an [AppCalendarKey]:
 /// - an ordinary day: grey key with an edge, Sundays in red;
 /// - today: soft blue key with a blue border;
-/// - the picked day: blue key, white number;
+/// - the picked day (or an end of a range): blue key, white number;
+/// - a day inside a picked range: soft blue key, blue number;
 /// - outside the allowed range: no key, a faded number that cannot be tapped.
 class AppCalendarDayCell extends StatelessWidget {
   const AppCalendarDayCell({
@@ -15,12 +16,14 @@ class AppCalendarDayCell extends StatelessWidget {
     required this.today,
     required this.label,
     required this.onTap,
+    this.inRange = false,
   });
 
   final DateTime day;
   final bool enabled;
   final bool selected;
   final bool today;
+  final bool inRange;
 
   /// The full date for screen readers.
   final String label;
@@ -37,6 +40,7 @@ class AppCalendarDayCell extends StatelessWidget {
       enabled: enabled,
       selected: selected,
       current: today,
+      inRange: inRange,
       alert: day.weekday == DateTime.sunday,
       onTap: onTap,
     );
