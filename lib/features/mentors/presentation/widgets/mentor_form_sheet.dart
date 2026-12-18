@@ -11,7 +11,6 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_actions.dart';
@@ -191,13 +190,13 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
               ),
             ],
             gap,
-            AppDatePickerField(
+            AppDatePickerField.birthday(
               label: l10n.fieldBirthday,
               hint: l10n.fieldOptional,
               value: _birthday,
-              maxDate: dushanbeNow(),
               enabled: enabled,
               onChanged: (day) => _edit(() => _birthday = day),
+              onCleared: () => _edit(() => _birthday = null),
             ),
             gap,
             AppTextField(

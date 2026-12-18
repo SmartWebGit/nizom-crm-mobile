@@ -14,7 +14,6 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
@@ -205,12 +204,12 @@ class _EmployeeFormSheetState extends ConsumerState<EmployeeFormSheet>
               missingText: l10n.studentFormGenderMissing,
             ),
             gap,
-            AppDatePickerField(
+            AppDatePickerField.birthday(
               label: l10n.fieldBirthday,
               hint: l10n.fieldOptional,
               value: _birthday,
-              maxDate: dushanbeNow(),
               enabled: enabled,
+              // No "Clear date": PUT /Employees keeps a field that is not sent.
               onChanged: (day) => _edit(() => _birthday = day),
             ),
             gap,

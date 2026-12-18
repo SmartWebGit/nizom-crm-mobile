@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_actions.dart';
@@ -53,7 +54,9 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
     text: widget.cluster == null ? '' : '${widget.cluster!.durationInMonth}',
   );
   late final _price = TextEditingController(
-    text: widget.cluster == null ? '' : '${widget.cluster!.price}',
+    text: widget.cluster == null
+        ? ''
+        : formatAmountInput(widget.cluster!.price),
   );
   late final _description = TextEditingController(
     text: widget.cluster?.description,
@@ -186,6 +189,7 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              inputFormatters: const [AmountInputFormatter()],
               enabled: enabled,
               textInputAction: TextInputAction.next,
               onChanged: (_) => clearSubmitError(),

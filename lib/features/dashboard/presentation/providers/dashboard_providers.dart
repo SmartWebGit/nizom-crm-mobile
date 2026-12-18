@@ -30,8 +30,12 @@ class DashboardDayController extends Notifier<DateTime> {
 
   bool get canGoForward => allowFuture || state.isBefore(_today);
 
-  void shift(int days) {
-    final next = DateTime(state.year, state.month, state.day + days);
+  void shift(int days) =>
+      pick(DateTime(state.year, state.month, state.day + days));
+
+  /// Any day; past today only with [allowFuture].
+  void pick(DateTime day) {
+    final next = DateTime(day.year, day.month, day.day);
     if (allowFuture || !next.isAfter(_today)) state = next;
   }
 }

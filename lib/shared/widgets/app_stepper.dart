@@ -4,10 +4,12 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_slide_switcher.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// "−  2  +" (DESIGN.md, "AppStepper"): grey minus and soft-blue plus keys, 38 x 38 with a 2 px
-/// edge, the value 18/800 between them. Each step ticks; the ends disable their key.
+/// edge, the value 18/800 between them. Each step ticks and plays "step"; holding a key repeats it,
+/// faster after a few steps; the number rolls up or down; the ends disable their key.
 class AppStepper extends StatelessWidget {
   const AppStepper({
     super.key,
@@ -53,6 +55,7 @@ class AppStepper extends StatelessWidget {
         edge: enabled ? edge : colors.secondaryEdge,
         borderRadius: AppRadius.keyBorder,
         semanticLabel: label,
+        repeatOnHold: true,
         child: SizedBox.square(
           dimension: AppSizes.stepper,
           child: Icon(
@@ -77,10 +80,17 @@ class AppStepper extends StatelessWidget {
         ),
         SizedBox(
           width: AppSizes.stepper,
-          child: Text(
-            '$value',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+          // A bigger number rolls in from below, a smaller one from above.
+          child: AppSlideSwitcher<int>(
+            value: value,
+            axis: Axis.vertical,
+            shift: 0.6,
+            clip: true,
+            child: Text(
+              '$value',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         key(

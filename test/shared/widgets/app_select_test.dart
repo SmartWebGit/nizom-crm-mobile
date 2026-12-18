@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
 import '../../support/test_app.dart';
@@ -193,5 +197,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
     });
+  });
+
+  group('AppPickerField', () {
+    testWidgets(
+      'looks focused while its picker is open; a second tap opens nothing',
+      (tester) async {
+        var opened = 0;
+        final sheet = Completer<void>();
+        await tester.pumpWidget(
+          testApp(
+            AppPickerField(
+              label: 'Date',
+              icon: LucideIcons.calendar,
+              onTap: () {
+                opened++;
+                return sheet.future;
+              },
+            ),
+          ),
+        );
+        bool focused() => tester
+            .widget<InputDecorator>(find.byType(InputDecorator))
+            .isFocused;
+
+        expect(focused(), isFalse);
+        await tester.tap(find.byType(InputDecorator));
+        await tester.pump();
+        expect(focused(), isTrue);
+        await tester.tap(find.byType(InputDecorator));
+        await tester.pump();
+        expect(opened, 1);
+
+        sheet.complete();
+        await tester.pumpAndSettle();
+        expect(focused(), isFalse);
+      },
+    );
   });
 }

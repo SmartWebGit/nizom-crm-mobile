@@ -7,9 +7,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_stepper_header.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
@@ -20,6 +18,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_row
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_totals_card.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_without_contract.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -73,8 +72,6 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
     final month = ref.watch(reportMonthProvider);
     final controller = ref.read(reportMonthProvider.notifier);
     final needsBranch = ref.watch(salaryNeedsBranchProvider);
-    final now = dushanbeNow();
-    final isThisMonth = month.year == now.year && month.month == now.month;
     final search = ref.watch(salarySearchProvider) ?? '';
     final level = ref.watch(salaryLevelFilterProvider);
     final status = ref.watch(salaryStatusFilterProvider);
@@ -106,11 +103,9 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: context.screenPadding,
                 children: [
-                  FinanceStepperHeader(
-                    label: formatMonthYear(l10n, month.month, month.year),
-                    onBack: () => controller.shift(-1),
-                    onForward: () => controller.shift(1),
-                    canGoForward: !isThisMonth,
+                  AppPeriodStepper.month(
+                    value: month,
+                    onChanged: controller.pick,
                   ),
                   sectionGap,
                   AsyncValueView<PayrollMonthClose>(

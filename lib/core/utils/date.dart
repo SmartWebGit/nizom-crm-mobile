@@ -109,8 +109,12 @@ String formatDayGroup(AppLocalizations l10n, Object? value) {
 }
 
 /// Full month name + year, e.g. `Ноябрь 2026` or `November 2026`.
-String formatMonthYear(AppLocalizations l10n, int month, int year) {
-  final name = switch (month) {
+String formatMonthYear(AppLocalizations l10n, int month, int year) =>
+    '${formatMonthName(l10n, month)} $year';
+
+/// Full month name (1–12), e.g. `Ноябрь` or `November`.
+String formatMonthName(AppLocalizations l10n, int month) {
+  return switch (month) {
     1 => l10n.monthJan,
     2 => l10n.monthFeb,
     3 => l10n.monthMar,
@@ -125,7 +129,6 @@ String formatMonthYear(AppLocalizations l10n, int month, int year) {
     12 => l10n.monthDec,
     _ => month.toString().padLeft(2, '0'),
   };
-  return '$name $year';
 }
 
 /// The first `MM.YYYY` written in a server text, e.g. `11.2026` in "11.2026 - Оплата за группу …"

@@ -12,7 +12,6 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_form.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/guardian_draft.dart';
@@ -206,13 +205,13 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
               ),
             ],
             gap,
-            AppDatePickerField(
+            AppDatePickerField.birthday(
               label: l10n.fieldBirthday,
               hint: l10n.fieldOptional,
               value: _birthday,
-              maxDate: dushanbeNow(),
               enabled: enabled,
               onChanged: (day) => _edit(() => _birthday = day),
+              onCleared: () => _edit(() => _birthday = null),
             ),
             gap,
             AppTextField(

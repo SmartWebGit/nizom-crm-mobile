@@ -151,6 +151,10 @@ class _CohortEditSheetState extends ConsumerState<CohortEditSheet>
               _end = day;
               clearSubmitError();
             },
+            onCleared: () {
+              _end = null;
+              clearSubmitError();
+            },
           ),
           gap,
           PickedImageField(
