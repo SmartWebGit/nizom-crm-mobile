@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter_option
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
@@ -160,4 +161,28 @@ class CashFlowNotifier extends PagedNotifier<CashFlowRow> {
 final cashFlowProvider = AsyncNotifierProvider.autoDispose
     .family<CashFlowNotifier, PagedState<CashFlowRow>, CashFlowType>(
       CashFlowNotifier.new,
+    );
+
+/// The Excel file of the income or the expenses on screen: the same period, search and chips.
+final exportCashFlowProvider =
+    Provider.family<Future<ExcelFile> Function(), CashFlowType>(
+      (ref, type) => () {
+        final filter = ref.read(cashFlowFilterProvider(type));
+        final range = filter.period.range();
+        final method = filter.method;
+        return ref
+            .read(financeRepositoryProvider)
+            .exportReport(
+              type: type,
+              from: range.from,
+              to: range.to,
+              search: filter.search,
+              methods: method?.methods ?? const [],
+              unknownMethod: method == CashFlowMethodFilter.unknown,
+              centerId: ref.read(centerIdFilterProvider),
+              cashierId: filter.cashierId,
+              kind: filter.kind,
+              category: filter.category,
+            );
+      },
     );

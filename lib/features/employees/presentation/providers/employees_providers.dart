@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/employees/data/employees_repository.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
@@ -69,4 +70,18 @@ final employeesProvider =
 /// One employee's card.
 final employeeDetailProvider = FutureProvider.autoDispose.family<Employee, int>(
   (ref, id) => ref.watch(employeesRepositoryProvider).getById(id),
+);
+
+/// The Excel file of the employees on screen: the same search and chips, every page.
+final exportEmployeesProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) =>
+      () => ref
+          .read(employeesRepositoryProvider)
+          .exportEmployees(
+            search: ref.read(employeesSearchProvider),
+            centerId: ref.read(centerIdFilterProvider),
+            role: ref.read(employeesRoleProvider),
+            status: ref.read(employeesStatusProvider),
+            gender: ref.read(employeesGenderProvider),
+          ),
 );

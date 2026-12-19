@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_cont
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_correction_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_operation_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_period_chip.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
@@ -172,6 +173,22 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
         leading: const AppBackButton(),
         leadingWidth: AppBackButton.width,
         title: Text(l10n.cashControlTitle),
+        actions: [
+          // The summary has no rows of its own; the two lists export what they show.
+          if (_tab != _CashTab.summary)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                end: AppSpacing.screenH,
+              ),
+              child: ExcelShareButton(
+                load: ref.read(
+                  _tab == _CashTab.operations
+                      ? exportCashOperationsProvider
+                      : exportCashCorrectionsProvider,
+                ),
+              ),
+            ),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

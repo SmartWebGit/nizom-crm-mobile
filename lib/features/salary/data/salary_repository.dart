@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
@@ -44,6 +46,29 @@ class SalaryRepository {
       );
     });
   }
+
+  /// `POST /Export/payroll`: the month's salary of the whole active staff (a person with nothing
+  /// counted yet is a row with zeros), narrowed by [search] (Manager, SuperAdmin; the columns are
+  /// the server's default).
+  Future<ExcelFile> exportMonth({
+    required int month,
+    required int year,
+    String search = '',
+    int? centerId,
+  }) => downloadExcel(
+    _dio,
+    '/Export/payroll',
+    body: {
+      'filter': {
+        'month': month,
+        'year': year,
+        if (search.isNotEmpty) 'search': search,
+        'centerId': ?centerId,
+      },
+      'columns': const <String>[],
+    },
+    fallbackName: 'payroll_$year-${month.toString().padLeft(2, '0')}.xlsx',
+  );
 
   /// `GET /Payroll/records/{id}`: the card with its lines, corrections and history.
   Future<PayrollRecord> record(int id) {

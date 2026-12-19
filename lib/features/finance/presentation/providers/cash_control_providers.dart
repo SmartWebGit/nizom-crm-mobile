@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
@@ -155,3 +156,36 @@ final cashCorrectionsProvider =
       CashCorrectionsNotifier,
       PagedState<CashCorrection>
     >(CashCorrectionsNotifier.new);
+
+/// The Excel file of the operations on screen: the same period, cashier and chips, every page.
+final exportCashOperationsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) => () {
+    final range = ref.read(cashControlPeriodProvider).range();
+    return ref
+        .read(cashControlRepositoryProvider)
+        .exportOperations(
+          from: range.from,
+          to: range.to,
+          withoutReceipt: ref.read(cashWithoutReceiptProvider),
+          method: ref.read(cashMethodProvider),
+          cashierId: ref.read(cashControlCashierProvider),
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  },
+);
+
+/// The Excel file of the corrections on screen: the same period, cashier and kind, every page.
+final exportCashCorrectionsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) => () {
+    final range = ref.read(cashControlPeriodProvider).range();
+    return ref
+        .read(cashControlRepositoryProvider)
+        .exportCorrections(
+          from: range.from,
+          to: range.to,
+          kind: ref.read(cashKindProvider),
+          cashierId: ref.read(cashControlCashierProvider),
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  },
+);

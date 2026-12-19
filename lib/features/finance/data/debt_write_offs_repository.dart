@@ -5,6 +5,8 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final debtWriteOffsRepositoryProvider = Provider<DebtWriteOffsRepository>(
@@ -43,6 +45,30 @@ class DebtWriteOffsRepository {
       return response.page(DebtWriteOff.fromJson);
     });
   }
+
+  /// `POST /api/Export/debt-write-offs`: every row of the journal with the same period and group,
+  /// not one page (Admin, Manager, SuperAdmin; the columns are the server's default).
+  Future<ExcelFile> export({
+    DateTime? from,
+    DateTime? to,
+    int? studentId,
+    int? groupId,
+    int? centerId,
+  }) => downloadExcel(
+    _dio,
+    '/Export/debt-write-offs',
+    body: {
+      'filter': {
+        if (from != null) 'from': formatApiDate(from),
+        if (to != null) 'to': formatApiDate(to),
+        'studentId': ?studentId,
+        'groupId': ?groupId,
+        'centerId': ?centerId,
+      },
+      'columns': const <String>[],
+    },
+    fallbackName: 'debt-write-offs.xlsx',
+  );
 
   /// `POST /api/DebtWriteOffs`: forgives the unpaid month [cycleId] for [reason]. It cannot be
   /// undone. SuperAdmin and Manager only.

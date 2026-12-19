@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
@@ -88,6 +92,19 @@ class _SalaryMonthScreenState extends ConsumerState<SalaryMonthScreen> {
         leading: const AppBackButton(),
         leadingWidth: AppBackButton.width,
         title: Text(l10n.salaryTitle),
+        actions: [
+          if (!needsBranch &&
+              can(
+                ref.watch(currentRoleProvider),
+                AppAction.financeSalaryExport,
+              ))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                end: AppSpacing.screenH,
+              ),
+              child: ExcelShareButton(load: ref.read(exportSalaryProvider)),
+            ),
+        ],
       ),
       body: needsBranch
           ? EmptyState(message: l10n.salaryPickBranch)

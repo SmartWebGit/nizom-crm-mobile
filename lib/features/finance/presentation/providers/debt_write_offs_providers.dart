@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
@@ -71,3 +72,18 @@ final debtWriteOffsProvider =
       DebtWriteOffsNotifier,
       PagedState<DebtWriteOff>
     >(DebtWriteOffsNotifier.new);
+
+/// The Excel file of the forgiven debts on screen: the same period and group, every page.
+final exportDebtWriteOffsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) => () {
+    final range = ref.read(debtWriteOffsPeriodProvider)?.range();
+    return ref
+        .read(debtWriteOffsRepositoryProvider)
+        .export(
+          from: range?.from,
+          to: range?.to,
+          groupId: ref.read(debtWriteOffsGroupProvider),
+          centerId: ref.read(centerIdFilterProvider),
+        );
+  },
+);

@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/debt_write_off_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/debt_write_offs_filters_bar.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -31,6 +35,10 @@ class DebtWriteOffsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     return AppListScreen(
       title: l10n.debtWriteOffsTitle,
+      actions: [
+        if (can(ref.watch(currentRoleProvider), AppAction.financeExport))
+          ExcelShareButton(load: ref.read(exportDebtWriteOffsProvider)),
+      ],
       filters: const DebtWriteOffsFiltersBar(),
       list: PagedListView<DebtWriteOff>(
         value: ref.watch(debtWriteOffsProvider),
