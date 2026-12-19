@@ -7,12 +7,15 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_month_stats.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_selection_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_add_students_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_attendance_text.dart';
@@ -20,12 +23,14 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_memb
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_menu.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_header.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_skeleton.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/student_selection_bar.dart';
 
 /// The "Students" tab of the group (DESIGN.md, "Группа"): a row card per student with "in the
 /// group since …", this month's attendance and the average grade. Three or more absences in a row
@@ -46,28 +51,72 @@ class GroupStudentsTable extends ConsumerWidget {
     final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
     final manages = canChangeGroupMembers(ref);
     final group = ref.watch(groupDetailProvider(groupId)).value;
+    final selection = ref.watch(groupSelectionProvider(groupId));
     final adds =
         manages &&
         group != null &&
         !group.isCluster &&
         group.status != GroupStatus.completed;
-    final addButton = !adds
-        ? null
-        : Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.s2,
-              AppSpacing.s2,
-              AppSpacing.s2,
-              0,
-            ),
-            child: AppButton(
-              label: l10n.groupAddStudents,
-              icon: LucideIcons.userPlus,
-              variant: AppButtonVariant.outline,
-              size: AppButtonSize.small,
-              onPressed: () => GroupAddStudentsSheet.show(context, group),
-            ),
-          );
+    // Moving does not depend on the status of the group (the web does not ask either).
+    final moves = manages && group != null && !group.isCluster;
+    final ticks = ref.read(groupSelectionProvider(groupId).notifier);
+    Future<void> transferTicked(List<int> ids) async {
+      if (ids.isEmpty) return;
+      final moved = await StudentGroupSheet.transferMany(
+        context,
+        groupId: groupId,
+        studentIds: ids,
+      );
+      if (moved == true) {
+        ticks.stop();
+      }
+    }
+
+    Widget? topBar(List<GroupStudent> list) {
+      // Only the ticked ones still in the list count: the list may have changed under the ticks.
+      final ticked = selection == null
+          ? null
+          : {
+              for (final s in list)
+                if (selection.contains(s.studentId)) s.studentId,
+            };
+      final showSelect = moves && (selection != null || list.length > 1);
+      if (!adds && !showSelect) return null;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s2,
+          AppSpacing.s2,
+          AppSpacing.s2,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (adds && selection == null) ...[
+              AppButton(
+                label: l10n.groupAddStudents,
+                icon: LucideIcons.userPlus,
+                variant: AppButtonVariant.outline,
+                size: AppButtonSize.small,
+                onPressed: () => GroupAddStudentsSheet.show(context, group),
+              ),
+              if (showSelect) const SizedBox(height: AppSpacing.s1h),
+            ],
+            if (showSelect)
+              StudentSelectionBar(
+                selected: ticked,
+                locked: ref.watch(isReadOnlyProvider),
+                onStart: ticks.start,
+                onCancel: ticks.stop,
+                onSelectAll: () =>
+                    ticks.setAll([for (final s in list) s.studentId]),
+                onTransfer: () => transferTicked([...?ticked]),
+              ),
+          ],
+        ),
+      );
+    }
+
     final stats = grid == null
         ? const <int, GroupStudentMonth>{}
         : GroupStudentMonth.of(grid);
@@ -87,7 +136,7 @@ class GroupStudentsTable extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ?addButton,
+              ?topBar(list),
               EmptyState(
                 message: l10n.journalNoStudents,
                 icon: LucideIcons.users,
@@ -103,8 +152,8 @@ class GroupStudentsTable extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (addButton != null) ...[
-                addButton,
+              if (topBar(list) case final bar?) ...[
+                bar,
                 const SizedBox(height: AppSpacing.s2),
               ],
               GroupTableHeader(
@@ -122,8 +171,17 @@ class GroupStudentsTable extends ConsumerWidget {
                     final grade = month?.averageGrade;
                     final joined = student.joinDate;
                     final alert = month?.isAbsentTooLong ?? false;
+                    final ticked = selection?.contains(student.studentId);
                     return GroupMemberRow(
-                      onLongPress: !manages
+                      leading: ticked == null
+                          ? null
+                          : Icon(
+                              ticked
+                                  ? LucideIcons.circleCheck
+                                  : LucideIcons.circle,
+                            ),
+                      selected: ticked ?? false,
+                      onLongPress: !manages || ticked != null
                           ? null
                           : () => openGroupStudentMenu(
                               context,
@@ -131,7 +189,9 @@ class GroupStudentsTable extends ConsumerWidget {
                               groupId: groupId,
                               student: student,
                             ),
-                      onTap: !opens
+                      onTap: ticked != null
+                          ? () => ticks.toggle(student.studentId)
+                          : !opens
                           ? null
                           : () => context.push(
                               AppRoutes.groupStudent(

@@ -2284,5 +2284,10 @@
   "cashAnomalyPeriod": "Period {from} — {to}",
   "cashAnomalyAmounts": "By the period {cycle}, charged {charged}",
   "cashAnomalyLeft": "left {date}",
-  "cashExpensesEmpty": "No expenses in this period"
+  "cashExpensesEmpty": "No expenses in this period",
+  "groupSelect": "Select",
+  "groupSelectAll": "Select all",
+  "groupTransferMany": "Move · {count}",
+  "groupTransferredMany": "Students moved",
+  "groupTransferErrorMany": "Could not move the students"
 }

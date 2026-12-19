@@ -9553,5 +9553,30 @@
   "cashExpensesEmpty": "Расходов за этот период нет",
   "@cashExpensesEmpty": {
     "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "groupSelect": "Выбрать",
+  "@groupSelect": {
+    "description": "Moving several students at once (web parity, 2026-12-19)."
+  },
+  "groupSelectAll": "Выбрать всех",
+  "@groupSelectAll": {
+    "description": "Moving several students at once (web parity, 2026-12-19). Tajik needs review."
+  },
+  "groupTransferMany": "Перевести · {count}",
+  "@groupTransferMany": {
+    "description": "Moving several students at once (web parity, 2026-12-19).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupTransferredMany": "Ученики переведены",
+  "@groupTransferredMany": {
+    "description": "Moving several students at once (web parity, 2026-12-19)."
+  },
+  "groupTransferErrorMany": "Не удалось перевести учеников",
+  "@groupTransferErrorMany": {
+    "description": "Moving several students at once (web parity, 2026-12-19)."
   }
 }

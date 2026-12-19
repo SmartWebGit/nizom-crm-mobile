@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
@@ -27,10 +29,18 @@ class CohortStudentRow extends ConsumerWidget {
     super.key,
     required this.cohortId,
     required this.student,
+    this.ticked,
+    this.onToggle,
   });
 
   final int cohortId;
   final CohortStudent student;
+
+  /// In selection mode: is this student ticked; `null` = the list is not in selection mode.
+  final bool? ticked;
+
+  /// A tap in selection mode ticks or unticks the student.
+  final VoidCallback? onToggle;
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
@@ -129,18 +139,33 @@ class CohortStudentRow extends ConsumerWidget {
           ].join(' · ')
         : student.phoneNumber;
 
+    final avatar = UserAvatar(
+      name: student.studentName,
+      imageUrl: student.imageUrl,
+      id: student.studentId,
+    );
+    final mark = ticked;
     return Builder(
       // The menu hangs from the row itself, so it needs the row's own context.
       builder: (rowContext) => AppTile(
         title: student.studentName,
         subtitle: subtitle == null || subtitle.isEmpty ? null : subtitle,
-        leading: UserAvatar(
-          name: student.studentName,
-          imageUrl: student.imageUrl,
-          id: student.studentId,
-        ),
-        trailing: const Icon(LucideIcons.ellipsisVertical),
-        onTap: () => _open(rowContext, ref),
+        state: mark ?? false ? TileState.selected : TileState.normal,
+        leading: mark == null
+            ? avatar
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(mark ? LucideIcons.circleCheck : LucideIcons.circle),
+                  const SizedBox(width: AppSpacing.s2),
+                  avatar,
+                ],
+              ),
+        trailing: mark == null
+            ? const Icon(LucideIcons.ellipsisVertical)
+            : null,
+        showChevron: false,
+        onTap: mark == null ? () => _open(rowContext, ref) : onToggle,
       ),
     );
   }
