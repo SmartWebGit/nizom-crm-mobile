@@ -79,7 +79,8 @@
     "vercel@synced": false,
     "website-design@synced": false,
     "wix@synced": false,
-    "zizi-skills@synced": false
+    "zizi-skills@synced": false,
+    "ecc@ecc": true
   },
   "skillOverrides": {
     "anthropic-skills:build-screen": "off",
@@ -198,5 +199,13 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "ecc": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/affaan-m/ECC.git"
+      }
+    }
   }
 }
