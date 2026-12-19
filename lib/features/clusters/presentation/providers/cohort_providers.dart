@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cohort_discounts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cohort_discount.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/named_item.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_schedule.dart';
@@ -30,3 +32,11 @@ final subgroupScheduleProvider = FutureProvider.autoDispose
 final cohortOptionsProvider = FutureProvider.autoDispose<List<NamedItem>>(
   (ref) => ref.watch(cohortsRepositoryProvider).getOptions(),
 );
+
+/// The discount in force of a student in a cluster group, `(cohortId, studentId)`; `null` when
+/// there is none. Read when the discount sheet opens, so the amount is the server's, not a guess.
+final cohortDiscountProvider = FutureProvider.autoDispose
+    .family<CohortDiscount?, (int, int)>(
+      (ref, ids) =>
+          ref.watch(cohortDiscountsRepositoryProvider).current(ids.$2, ids.$1),
+    );

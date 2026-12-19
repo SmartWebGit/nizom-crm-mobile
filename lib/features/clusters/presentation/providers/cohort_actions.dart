@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
+import 'package:nizom_crm_mobile/features/clusters/data/cohort_discounts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
@@ -116,6 +117,22 @@ class CohortActions {
     final result = await _repository.addStudents(cohortId, studentIds);
     _reloadStudents(cohortId);
     return result;
+  }
+
+  CohortDiscountsRepository get _discounts =>
+      _ref.read(cohortDiscountsRepositoryProvider);
+
+  /// The student's discount in the group, so much off each month; replaces the one they had. The
+  /// list reloads: a discount can settle the month, so the payment state moves with it. The sheet
+  /// reads the discount afresh each time it opens, so nothing is kept here.
+  Future<void> setDiscount(int cohortId, int studentId, num amount) async {
+    await _discounts.set(studentId, cohortId, amount);
+    _reloadStudents(cohortId);
+  }
+
+  Future<void> removeDiscount(int cohortId, int discountId) async {
+    await _discounts.remove(discountId);
+    _reloadStudents(cohortId);
   }
 
   Future<void> leave(int cohortId, int studentId, String reason) async {

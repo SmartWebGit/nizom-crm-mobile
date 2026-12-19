@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_discount_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_transfer_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
@@ -16,11 +17,11 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-enum _StudentAction { open, transfer, leave, restore }
+enum _StudentAction { open, transfer, discount, leave, restore }
 
 /// One student of a cluster group for the staff: the phone (or, for one who left, the day and the
-/// reason). A tap opens the menu: the card, a move to another group, "left the group"; one who
-/// left comes back from here.
+/// reason). A tap opens the menu: the card, a move to another group, the discount, "left the
+/// group"; one who left comes back from here.
 class CohortStudentRow extends ConsumerWidget {
   const CohortStudentRow({
     super.key,
@@ -49,6 +50,11 @@ class CohortStudentRow extends ConsumerWidget {
             icon: LucideIcons.arrowRightLeft,
           ),
           AppMenuItem(
+            value: _StudentAction.discount,
+            label: l10n.groupStudentDiscount,
+            icon: LucideIcons.badgePercent,
+          ),
+          AppMenuItem(
             value: _StudentAction.leave,
             label: l10n.groupStudentLeave,
             icon: LucideIcons.logOut,
@@ -70,6 +76,12 @@ class CohortStudentRow extends ConsumerWidget {
         await context.push(AppRoutes.studentCard(student.studentId));
       case _StudentAction.transfer:
         await CohortTransferSheet.show(
+          context,
+          cohortId: cohortId,
+          student: student,
+        );
+      case _StudentAction.discount:
+        await CohortDiscountSheet.show(
           context,
           cohortId: cohortId,
           student: student,
