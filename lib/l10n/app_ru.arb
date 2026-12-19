@@ -9309,8 +9309,249 @@
   "@complaintsResolved": {
     "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
   },
-  "complaintsOpenList": "Открыть жалобы",
-  "@complaintsOpenList": {
-    "description": "Client complaints (2026-12-19): the button under the cash control's \"needs a look\"."
+  "cashTabSms": "SMS не дошли",
+  "@cashTabSms": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashTabPhones": "Номера",
+  "@cashTabPhones": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashTabAttending": "Не платят",
+  "@cashTabAttending": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashTabAnomalies": "Ошибки списаний",
+  "@cashTabAnomalies": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashTabExpenses": "Расходы",
+  "@cashTabExpenses": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSummaryHint": "Кнопка «Без чека» под сотрудником открывает его операции без чека.",
+  "@cashSummaryHint": {
+    "description": "Cash control summary hint under the cashiers (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashSmsHint": "SMS об оплатах, которые не дошли до клиента: он не смог проверить кассу.",
+  "@cashSmsHint": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsEmpty": "За этот период таких SMS нет",
+  "@cashSmsEmpty": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashSmsReasonNoPhone": "Нет номера",
+  "@cashSmsReasonNoPhone": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonDisabled": "SMS выключены",
+  "@cashSmsReasonDisabled": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonInvalidPhone": "Неверный номер",
+  "@cashSmsReasonInvalidPhone": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonDemoCenter": "Демо-филиал: SMS не отправляются",
+  "@cashSmsReasonDemoCenter": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonNoBalance": "Нет SMS-баланса",
+  "@cashSmsReasonNoBalance": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonFailed": "Ошибка отправки",
+  "@cashSmsReasonFailed": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonUndelivered": "Не доставлено",
+  "@cashSmsReasonUndelivered": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonExpired": "Истёк срок доставки",
+  "@cashSmsReasonExpired": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashSmsReasonNotSent": "Не отправлено",
+  "@cashSmsReasonNotSent": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashPhonesEmpty": "Подозрительных номеров нет",
+  "@cashPhonesEmpty": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashPhoneReasonEmployee": "Номер сотрудника у ученика",
+  "@cashPhoneReasonEmployee": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashPhoneReasonShared": "Один номер у нескольких учеников",
+  "@cashPhoneReasonShared": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashPhoneReasonChanged": "Номер меняли",
+  "@cashPhoneReasonChanged": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashPhoneHintEmployee": "SMS о чужих оплатах уходят сотруднику, а не клиенту.",
+  "@cashPhoneHintEmployee": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashPhoneHintShared": "Собственный номер записан сразу у нескольких учеников.",
+  "@cashPhoneHintShared": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashPhoneHintChanged": "Номер ученика или родителя поменяли в выбранный период.",
+  "@cashPhoneHintChanged": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashPhoneEmployee": "Сотрудник: {name}",
+  "@cashPhoneEmployee": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPhoneWas": "было {old}",
+  "@cashPhoneWas": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPhoneChangedBy": "Менял: {name}, {date}",
+  "@cashPhoneChangedBy": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPhoneGuardian": "номер родителя",
+  "@cashPhoneGuardian": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAttendingHint": "Были на занятиях, а эти дни не покрыты оплатой. Красным — за эти дни вообще ничего не начислено.",
+  "@cashAttendingHint": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAttendingEmpty": "Все, кто ходит, оплатили занятия",
+  "@cashAttendingEmpty": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+  },
+  "cashAttendingCounts": "Занятий: {attended}, без оплаты: {unpaid}",
+  "@cashAttendingCounts": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review.",
+    "placeholders": {
+      "attended": {
+        "type": "int"
+      },
+      "unpaid": {
+        "type": "int"
+      }
+    }
+  },
+  "cashAttendingPeriod": "Дни без оплаты: {from} — {to}",
+  "@cashAttendingPeriod": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAttendingOverdue": "Просрочено {amount}",
+  "@cashAttendingOverdue": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAttendingWallet": "На кошельке {amount}",
+  "@cashAttendingWallet": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAttendingNoBilling": "Ничего не начислено",
+  "@cashAttendingNoBilling": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomaliesHint": "Странные ежемесячные списания за периоды, начавшиеся в выбранные даты.",
+  "@cashAnomaliesHint": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomaliesEmpty": "Ошибок списаний нет",
+  "@cashAnomaliesEmpty": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomalyDuplicate": "Двойное списание",
+  "@cashAnomalyDuplicate": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomalyMismatch": "Не та сумма",
+  "@cashAnomalyMismatch": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomalyAfterLeaving": "После ухода из группы",
+  "@cashAnomalyAfterLeaving": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomalyCycle": "Ошибка в цикле",
+  "@cashAnomalyCycle": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19)."
+  },
+  "cashAnomalyPeriod": "Период {from} — {to}",
+  "@cashAnomalyPeriod": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAnomalyAmounts": "По циклу {cycle}, списано {charged}",
+  "@cashAnomalyAmounts": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "cycle": {
+        "type": "String"
+      },
+      "charged": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAnomalyLeft": "ушёл {date}",
+  "@cashAnomalyLeft": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExpensesEmpty": "Расходов за этот период нет",
+  "@cashExpensesEmpty": {
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
   }
 }
