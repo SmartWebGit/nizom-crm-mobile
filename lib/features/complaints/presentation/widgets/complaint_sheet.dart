@@ -1,0 +1,126 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
+import 'package:nizom_crm_mobile/features/complaints/presentation/widgets/complaint_row.dart';
+import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+
+/// A complaint whole, read only: the client's words and phone (a button rings them), the
+/// operation it is about and, once closed, who closed it and what they wrote.
+class ComplaintSheet extends StatelessWidget {
+  const ComplaintSheet({super.key, required this.complaint});
+
+  final ReceiptComplaint complaint;
+
+  static Future<void> show(BuildContext context, ReceiptComplaint complaint) =>
+      showAppSheet<void>(
+        context,
+        builder: (_) => ComplaintSheet(complaint: complaint),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final item = complaint;
+    final amount = item.amount;
+    final phone = item.contactPhone;
+    return AppSheetFrame(
+      title: l10n.complaintsTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.s3),
+            child: Text(item.text, style: theme.textTheme.bodyLarge),
+          ),
+          if (phone != null) ...[
+            const SizedBox(height: AppSpacing.s2),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    formatPhone(phone),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                PhoneCallButton(phone: phone),
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s4),
+          SectionDivider(label: l10n.complaintsSectionOperation),
+          const SizedBox(height: AppSpacing.s2),
+          PersonFactsCard(
+            facts: [
+              (
+                icon: LucideIcons.user,
+                label: item.isPayout
+                    ? l10n.complaintsPaidTo
+                    : l10n.complaintsStudent,
+                value: item.personName,
+              ),
+              (
+                icon: LucideIcons.receipt,
+                label: l10n.complaintsOperation,
+                value: [
+                  complaintOperationLabel(l10n, item),
+                  if (amount != null) formatTjs(amount),
+                ].join(' · '),
+              ),
+              (
+                icon: LucideIcons.calendarClock,
+                label: l10n.complaintsOperationDate,
+                value: item.operationDate == null
+                    ? null
+                    : formatDateTime(item.operationDate),
+              ),
+              (
+                icon: LucideIcons.userCheck,
+                label: l10n.complaintsCashier,
+                value: item.cashierName,
+              ),
+              if (item.centerName != null)
+                (
+                  icon: LucideIcons.building2,
+                  label: l10n.fieldCenter,
+                  value: item.centerName,
+                ),
+            ],
+          ),
+          if (item.resolved) ...[
+            const SizedBox(height: AppSpacing.s4),
+            SectionDivider(label: l10n.complaintsSectionResolution),
+            const SizedBox(height: AppSpacing.s2),
+            PersonFactsCard(
+              facts: [
+                (
+                  icon: LucideIcons.userCheck,
+                  label: l10n.complaintsResolvedBy,
+                  value: [
+                    ?item.resolvedByName,
+                    if (item.resolvedAt != null)
+                      formatDateTime(item.resolvedAt),
+                  ].join(' · '),
+                ),
+                (
+                  icon: LucideIcons.messageSquareText,
+                  label: l10n.complaintsResolutionNote,
+                  value: item.resolutionNote,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
