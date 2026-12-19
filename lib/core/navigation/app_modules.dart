@@ -84,6 +84,11 @@ abstract final class AppRoutes {
   static const subjects = '/settings/subjects';
   static const unmarkedLessons = '/unmarked-lessons';
 
+  /// The branch's staff tasks (from "More") and one task's card. Mobile only: the web has no tasks
+  /// screen (`nizom-docs/api/tasks.md`).
+  static const tasks = '/tasks';
+  static String task(int id) => '$tasks/$id';
+
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 
