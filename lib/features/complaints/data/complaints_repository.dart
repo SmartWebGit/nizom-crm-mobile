@@ -48,7 +48,7 @@ class ComplaintsRepository {
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (filter.query != null) 'status': filter.query,
+          'status': ?filter.query,
           'centerId': ?centerId,
         },
       );

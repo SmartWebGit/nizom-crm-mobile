@@ -44,6 +44,7 @@ class TimesheetScreen extends ConsumerWidget {
         title: Text(l10n.timesheetTitle),
         actions: [
           if (!ref.watch(timesheetNeedsBranchProvider) &&
+              ref.watch(timesheetProvider).hasValue &&
               can(ref.watch(currentRoleProvider), AppAction.timesheetView))
             Padding(
               padding: const EdgeInsetsDirectional.only(

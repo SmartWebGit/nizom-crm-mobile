@@ -1,10 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/candidate_status.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
+import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.dart';
 import 'package:nizom_crm_mobile/features/complaints/data/complaints_repository.dart';
 import 'package:nizom_crm_mobile/features/complaints/domain/complaint_filter.dart';
@@ -13,6 +17,10 @@ import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.d
 import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/data/finance_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_flow_providers.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
 import 'package:nizom_crm_mobile/features/salary/data/salary_repository.dart';
 import 'package:nizom_crm_mobile/features/students/data/students_repository.dart';
@@ -223,5 +231,194 @@ void main() {
     await ComplaintsRepository(fakeDio(adapter)).export();
 
     expect(filter(), isEmpty);
+  });
+
+  group('the list and its file ask the server for the same rows', () {
+    Map<String, dynamic> getQuery(FakeHttpAdapter a) {
+      final query = Map<String, dynamic>.from(a.requests.single.queryParameters)
+        ..remove('pageNumber')
+        ..remove('pageSize');
+      return query;
+    }
+
+    final from = DateTime(2026, 11);
+    final to = DateTime(2026, 11, 30);
+
+    test('income', () async {
+      final list = FakeHttpAdapter.json({'data': <Object>[]});
+      try {
+        await FinanceRepository(fakeDio(list)).report(
+          type: CashFlowType.income,
+          from: from,
+          to: to,
+          pageNumber: 1,
+          pageSize: 20,
+          search: 'ali',
+          methods: const [PaymentMethod.cash],
+          cashierId: 7,
+          kind: 'TopUp',
+          category: TransactionCategory.grant,
+        );
+      } on Object {
+        // The answer is empty: only the request matters here.
+      }
+      await FinanceRepository(fakeDio(adapter)).exportReport(
+        type: CashFlowType.income,
+        from: from,
+        to: to,
+        search: 'ali',
+        methods: const [PaymentMethod.cash],
+        cashierId: 7,
+        kind: 'TopUp',
+        category: TransactionCategory.grant,
+      );
+
+      final query = getQuery(list);
+      // The query takes one kind and one category, the body takes arrays.
+      expect(query.remove('typeKey'), 'TopUp');
+      expect(query.remove('category'), TransactionCategory.grant.value);
+      final sent = filter()
+        ..remove('typeKey')
+        ..remove('category');
+      expect(sent, query);
+      expect(filter()['typeKey'], ['TopUp']);
+      expect(filter()['category'], [TransactionCategory.grant.value]);
+    });
+
+    test('forgiven debts', () async {
+      final list = FakeHttpAdapter.json({'data': <Object>[]});
+      try {
+        await DebtWriteOffsRepository(fakeDio(list)).page(
+          pageNumber: 1,
+          pageSize: 20,
+          from: from,
+          to: to,
+          studentId: 4,
+          groupId: 5,
+          centerId: 2,
+        );
+      } on Object {
+        // Only the request matters here.
+      }
+      await DebtWriteOffsRepository(fakeDio(adapter))
+          .export(from: from, to: to, studentId: 4, groupId: 5, centerId: 2);
+
+      expect(filter(), getQuery(list));
+    });
+
+    test('cash control operations and corrections', () async {
+      final operations = FakeHttpAdapter.json({'data': <Object>[]});
+      final corrections = FakeHttpAdapter.json({'data': <Object>[]});
+      try {
+        await CashControlRepository(fakeDio(operations)).operations(
+          from: from,
+          to: to,
+          pageNumber: 1,
+          pageSize: 20,
+          withoutReceipt: true,
+          method: CashMethodFilter.unknown,
+          cashierId: 9,
+          centerId: 2,
+        );
+      } on Object {
+        // Only the request matters here.
+      }
+      try {
+        await CashControlRepository(fakeDio(corrections)).corrections(
+          from: from,
+          to: to,
+          pageNumber: 1,
+          pageSize: 20,
+          kind: CashCorrectionKind.withdraw,
+          cashierId: 9,
+          centerId: 2,
+        );
+      } on Object {
+        // Only the request matters here.
+      }
+      final exportOperations = FakeHttpAdapter.json({});
+      final exportCorrections = FakeHttpAdapter.json({});
+      final repository = CashControlRepository(fakeDio(exportOperations));
+      await repository.exportOperations(
+        from: from,
+        to: to,
+        withoutReceipt: true,
+        method: CashMethodFilter.unknown,
+        cashierId: 9,
+        centerId: 2,
+      );
+      await CashControlRepository(fakeDio(exportCorrections)).exportCorrections(
+        from: from,
+        to: to,
+        kind: CashCorrectionKind.withdraw,
+        cashierId: 9,
+        centerId: 2,
+      );
+
+      Map<String, dynamic> sent(FakeHttpAdapter a) => Map<String, dynamic>.from(
+        (a.requests.single.data as Map)['filter'] as Map,
+      );
+      expect(sent(exportOperations), getQuery(operations));
+      expect(sent(exportCorrections), getQuery(corrections));
+    });
+  });
+
+  group('the buttons ask for what the chips of the screen show', () {
+    ProviderContainer containerFor(FakeHttpAdapter a) {
+      final dio = fakeDio(a);
+      final container = ProviderContainer(
+        overrides: [
+          currentRoleProvider.overrideWithValue(Role.manager),
+          financeRepositoryProvider.overrideWithValue(FinanceRepository(dio)),
+          cashControlRepositoryProvider.overrideWithValue(
+            CashControlRepository(dio),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('expenses: the period, search and method set on the screen', () async {
+      final container = containerFor(adapter);
+      container.listen(cashFlowFilterProvider(CashFlowType.expense), (_, _) {});
+      container.read(cashFlowFilterProvider(CashFlowType.expense).notifier)
+        ..setPeriod(FinancePeriod.lastMonth)
+        ..setSearch(' rent ')
+        ..setMethod(CashFlowMethodFilter.cash);
+
+      await container.read(exportCashFlowProvider(CashFlowType.expense))();
+
+      final range = FinancePeriod.lastMonth.range();
+      expectPost('/Export/cash-flow');
+      expect(filter(), {
+        'type': 2,
+        'from': formatApiDate(range.from),
+        'to': formatApiDate(range.to),
+        'search': 'rent',
+        'paymentMethod': [0],
+      });
+    });
+
+    test(
+      'cash control: the operations chips, not the corrections one',
+      () async {
+        final container = containerFor(adapter);
+        container
+          ..listen(cashWithoutReceiptProvider, (_, _) {})
+          ..listen(cashMethodProvider, (_, _) {})
+          ..listen(cashKindProvider, (_, _) {})
+          ..read(cashWithoutReceiptProvider.notifier).set(true)
+          ..read(cashMethodProvider.notifier).set(CashMethodFilter.online)
+          ..read(cashKindProvider.notifier).set(CashCorrectionKind.discount);
+
+        await container.read(exportCashOperationsProvider)();
+
+        expectPost('/Export/cash-control/operations');
+        expect(filter()['withoutReceipt'], isTrue);
+        expect(filter()['method'], 3);
+        expect(filter().containsKey('kind'), isFalse);
+      },
+    );
   });
 }

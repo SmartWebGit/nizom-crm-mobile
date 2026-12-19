@@ -26,6 +26,34 @@ class CashControlRepository {
     'centerId': ?centerId,
   };
 
+  /// The filter of the operations tab, the same for the page and for the Excel file.
+  Map<String, Object?> _operationsFilter({
+    required DateTime from,
+    required DateTime to,
+    required bool withoutReceipt,
+    required CashMethodFilter? method,
+    required int? cashierId,
+    required int? centerId,
+  }) => {
+    ..._period(from, to, centerId),
+    if (withoutReceipt) 'withoutReceipt': true,
+    ...?method?.query,
+    'cashierId': ?cashierId,
+  };
+
+  /// The filter of the corrections tab, the same for the page and for the Excel file.
+  Map<String, Object?> _correctionsFilter({
+    required DateTime from,
+    required DateTime to,
+    required CashCorrectionKind? kind,
+    required int? cashierId,
+    required int? centerId,
+  }) => {
+    ..._period(from, to, centerId),
+    'kind': ?kind?.value,
+    'cashierId': ?cashierId,
+  };
+
   /// `GET /summary`: totals, a line per cashier and the counts of what needs a look.
   Future<CashControlSummary> summary({
     required DateTime from,
@@ -56,12 +84,16 @@ class CashControlRepository {
       final response = await _dio.get<JsonObject>(
         '/CashControl/operations',
         queryParameters: {
-          ..._period(from, to, centerId),
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (withoutReceipt) 'withoutReceipt': true,
-          ...?method?.query,
-          'cashierId': ?cashierId,
+          ..._operationsFilter(
+            from: from,
+            to: to,
+            withoutReceipt: withoutReceipt,
+            method: method,
+            cashierId: cashierId,
+            centerId: centerId,
+          ),
         },
       );
       return response.page(CashOperation.fromJson);
@@ -77,12 +109,17 @@ class CashControlRepository {
     CashMethodFilter? method,
     int? cashierId,
     int? centerId,
-  }) => _exportTab('operations', {
-    ..._period(from, to, centerId),
-    if (withoutReceipt) 'withoutReceipt': true,
-    ...?method?.query,
-    'cashierId': ?cashierId,
-  });
+  }) => _exportTab(
+    'operations',
+    _operationsFilter(
+      from: from,
+      to: to,
+      withoutReceipt: withoutReceipt,
+      method: method,
+      cashierId: cashierId,
+      centerId: centerId,
+    ),
+  );
 
   /// `POST /Export/cash-control/corrections`: every cancellation, refund, correction and discount
   /// of the tab, with the same period and chips.
@@ -92,11 +129,16 @@ class CashControlRepository {
     CashCorrectionKind? kind,
     int? cashierId,
     int? centerId,
-  }) => _exportTab('corrections', {
-    ..._period(from, to, centerId),
-    'kind': ?kind?.value,
-    'cashierId': ?cashierId,
-  });
+  }) => _exportTab(
+    'corrections',
+    _correctionsFilter(
+      from: from,
+      to: to,
+      kind: kind,
+      cashierId: cashierId,
+      centerId: centerId,
+    ),
+  );
 
   Future<ExcelFile> _exportTab(String tab, Map<String, Object?> filter) =>
       downloadExcel(
@@ -120,11 +162,15 @@ class CashControlRepository {
       final response = await _dio.get<JsonObject>(
         '/CashControl/corrections',
         queryParameters: {
-          ..._period(from, to, centerId),
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          'kind': ?kind?.value,
-          'cashierId': ?cashierId,
+          ..._correctionsFilter(
+            from: from,
+            to: to,
+            kind: kind,
+            cashierId: cashierId,
+            centerId: centerId,
+          ),
         },
       );
       return response.page(CashCorrection.fromJson);

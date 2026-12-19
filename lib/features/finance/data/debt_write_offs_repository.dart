@@ -19,6 +19,21 @@ class DebtWriteOffsRepository {
 
   final Dio _dio;
 
+  /// The filter of the journal, the same for the page and for the Excel file.
+  static Map<String, Object> _filter({
+    required DateTime? from,
+    required DateTime? to,
+    required int? studentId,
+    required int? groupId,
+    required int? centerId,
+  }) => {
+    if (from != null) 'from': formatApiDate(from),
+    if (to != null) 'to': formatApiDate(to),
+    'studentId': ?studentId,
+    'groupId': ?groupId,
+    'centerId': ?centerId,
+  };
+
   /// `GET /api/DebtWriteOffs`: newest first; [from] and [to] by the day of forgiving, included.
   Future<PaginatedResponse<DebtWriteOff>> page({
     required int pageNumber,
@@ -35,11 +50,13 @@ class DebtWriteOffsRepository {
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (from != null) 'from': formatApiDate(from),
-          if (to != null) 'to': formatApiDate(to),
-          'studentId': ?studentId,
-          'groupId': ?groupId,
-          'centerId': ?centerId,
+          ..._filter(
+            from: from,
+            to: to,
+            studentId: studentId,
+            groupId: groupId,
+            centerId: centerId,
+          ),
         },
       );
       return response.page(DebtWriteOff.fromJson);
@@ -58,13 +75,13 @@ class DebtWriteOffsRepository {
     _dio,
     '/Export/debt-write-offs',
     body: {
-      'filter': {
-        if (from != null) 'from': formatApiDate(from),
-        if (to != null) 'to': formatApiDate(to),
-        'studentId': ?studentId,
-        'groupId': ?groupId,
-        'centerId': ?centerId,
-      },
+      'filter': _filter(
+        from: from,
+        to: to,
+        studentId: studentId,
+        groupId: groupId,
+        centerId: centerId,
+      ),
       'columns': const <String>[],
     },
     fallbackName: 'debt-write-offs.xlsx',
