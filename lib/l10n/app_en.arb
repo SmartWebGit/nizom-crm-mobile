@@ -2082,5 +2082,9 @@
   "salaryNoPeopleFound": "No one found. Change the search or the filters",
   "cashCashierFilter": "Cashier",
   "cashKindFilter": "Kind",
-  "cashCategoryFilter": "Category"
+  "cashCategoryFilter": "Category",
+  "activityTitle": "Activity",
+  "activityCount": "{count, plural, one{{count} entry} other{{count} entries}}",
+  "activityEmpty": "Nothing has happened yet",
+  "activitySystem": "System"
 }

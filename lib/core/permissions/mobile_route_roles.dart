@@ -39,6 +39,8 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/cohorts': {Role.superAdmin, Role.admin, Role.manager},
   '/cohorts/create': {Role.superAdmin, Role.admin, Role.manager},
   '/cohorts/:id': {Role.superAdmin, Role.admin, Role.manager},
+  // The branch's feed of events (GET /api/Activities/recent), from "More".
+  '/activity': {Role.superAdmin, Role.admin, Role.manager},
   // The staff's "More" tab: links to the branch's screens, each with its own rule.
   '/more': {Role.superAdmin, Role.admin, Role.manager},
 };
