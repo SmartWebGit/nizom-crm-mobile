@@ -7,12 +7,15 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_selection_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_add_students_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_student_row.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_transfer_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
+import 'package:nizom_crm_mobile/shared/widgets/student_selection_bar.dart';
 
 /// "Students" of a cluster group for the staff, with "Add students" under them, then "Left" when
 /// somebody left. They study in every subgroup at once.
@@ -21,12 +24,21 @@ class CohortStudentsBlock extends ConsumerWidget {
 
   final ClusterGroup cohort;
 
-  Widget _rows(List<CohortStudent> students) => Column(
+  Widget _rows(
+    List<CohortStudent> students, {
+    Set<int>? selection,
+    ValueChanged<int>? onToggle,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (index, student) in students.indexed) ...[
         if (index > 0) const SizedBox(height: AppSpacing.s1h),
-        CohortStudentRow(cohortId: cohort.id, student: student),
+        CohortStudentRow(
+          cohortId: cohort.id,
+          student: student,
+          ticked: selection?.contains(student.studentId),
+          onToggle: onToggle == null ? null : () => onToggle(student.studentId),
+        ),
       ],
     ],
   );
@@ -38,6 +50,18 @@ class CohortStudentsBlock extends ConsumerWidget {
     final left =
         ref.watch(cohortLeftStudentsProvider(cohort.id)).value ??
         const <CohortStudent>[];
+    final students =
+        ref.watch(cohortStudentsProvider(cohort.id)).value ??
+        const <CohortStudent>[];
+    final selection = ref.watch(cohortSelectionProvider(cohort.id));
+    final ticks = ref.read(cohortSelectionProvider(cohort.id).notifier);
+    // Only the ticked ones still in the list count: the list may have changed under the ticks.
+    final ticked = selection == null
+        ? null
+        : {
+            for (final s in students)
+              if (selection.contains(s.studentId)) s.studentId,
+          };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,17 +74,42 @@ class CohortStudentsBlock extends ConsumerWidget {
           loading: const SkeletonTileList(),
           isEmpty: (students) => students.isEmpty,
           emptyMessage: l10n.clustersStudentsEmpty,
-          data: _rows,
+          data: (list) =>
+              _rows(list, selection: selection, onToggle: ticks.toggle),
         ),
         const SizedBox(height: AppSpacing.s3),
-        AppButton(
-          label: l10n.groupAddStudents,
-          icon: LucideIcons.userPlus,
-          variant: AppButtonVariant.outline,
-          size: AppButtonSize.medium,
-          locked: isReadOnly,
-          onPressed: () => CohortAddStudentsSheet.show(context, cohort),
-        ),
+        if (selection != null || students.length > 1) ...[
+          StudentSelectionBar(
+            selected: ticked,
+            locked: isReadOnly,
+            onStart: ticks.start,
+            onCancel: ticks.stop,
+            onSelectAll: () =>
+                ticks.setAll([for (final s in students) s.studentId]),
+            onTransfer: () async {
+              final ids = [...?ticked];
+              if (ids.isEmpty) return;
+              final moved = await CohortTransferSheet.showMany(
+                context,
+                cohortId: cohort.id,
+                studentIds: ids,
+              );
+              if (moved == true) {
+                ticks.stop();
+              }
+            },
+          ),
+          const SizedBox(height: AppSpacing.s2),
+        ],
+        if (selection == null)
+          AppButton(
+            label: l10n.groupAddStudents,
+            icon: LucideIcons.userPlus,
+            variant: AppButtonVariant.outline,
+            size: AppButtonSize.medium,
+            locked: isReadOnly,
+            onPressed: () => CohortAddStudentsSheet.show(context, cohort),
+          ),
         if (left.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.s4),
           SectionDivider(label: l10n.clustersLeftTitle),

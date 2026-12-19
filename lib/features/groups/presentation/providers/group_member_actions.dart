@@ -43,13 +43,16 @@ class GroupMemberActions {
   Future<String?> transfer(
     int fromGroupId,
     int toGroupId,
-    int studentId, {
+    List<int> studentIds, {
     FirstPeriod? firstPeriod,
   }) async {
-    final summary = await _members.transfer(fromGroupId, toGroupId, [
-      studentId,
-    ], firstPeriod: firstPeriod);
-    _reload(fromGroupId, [studentId]);
+    final summary = await _members.transfer(
+      fromGroupId,
+      toGroupId,
+      studentIds,
+      firstPeriod: firstPeriod,
+    );
+    _reload(fromGroupId, studentIds);
     reloadGroupData(_ref, toGroupId);
     return summary;
   }

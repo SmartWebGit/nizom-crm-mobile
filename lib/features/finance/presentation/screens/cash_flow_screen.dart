@@ -5,6 +5,8 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_flow_providers.dart';
@@ -14,6 +16,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_row_tile.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_totals_card.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/transaction_create_sheet.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
@@ -54,6 +57,13 @@ class CashFlowScreen extends ConsumerWidget {
           income ? l10n.financeIncomeTitle : l10n.financeExpensesTitle,
         ),
         actions: [
+          if (can(ref.watch(currentRoleProvider), AppAction.financeExport))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.s2),
+              child: ExcelShareButton(
+                load: ref.read(exportCashFlowProvider(type)),
+              ),
+            ),
           if (mayBook)
             Padding(
               padding: const EdgeInsetsDirectional.only(

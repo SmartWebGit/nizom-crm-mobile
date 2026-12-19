@@ -294,14 +294,16 @@ void main() {
               totals: const CashierTotals(),
               openComplaints: open,
             ),
+            onOpenTab: (_) {},
+            onOpenWithoutReceipt: (_) {},
           ),
         ),
       );
 
       await show(2);
-      expect(find.text(_l10n.complaintsOpenList), findsOneWidget);
+      expect(find.text(_l10n.cashOpenComplaints), findsOneWidget);
       await show(0);
-      expect(find.text(_l10n.complaintsOpenList), findsNothing);
+      expect(find.text(_l10n.cashOpenComplaints), findsNothing);
     },
   );
 

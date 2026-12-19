@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_option.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final mentorsRepositoryProvider = Provider<MentorsRepository>(
@@ -74,14 +76,39 @@ class MentorsRepository {
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (search.isNotEmpty) 'search': search,
-          'centerId': ?centerId,
-          'gender': ?gender?.value,
+          ..._query(search: search, centerId: centerId, gender: gender),
         },
       );
       return response.page(MentorProfile.fromJson);
     });
   }
+
+  /// The filter of the list, the same for the page and for the Excel file.
+  static Map<String, Object> _query({
+    required String search,
+    required int? centerId,
+    required Gender? gender,
+  }) => {
+    if (search.isNotEmpty) 'search': search,
+    'centerId': ?centerId,
+    'gender': ?gender?.value,
+  };
+
+  /// `POST /api/Export/mentors`: every teacher the list shows with the same search and chip
+  /// (Admin, Manager, SuperAdmin).
+  Future<ExcelFile> exportMentors({
+    String search = '',
+    int? centerId,
+    Gender? gender,
+  }) => downloadExcel(
+    _dio,
+    '/Export/mentors',
+    body: {
+      'filter': _query(search: search, centerId: centerId, gender: gender),
+      'columns': const <String>[],
+    },
+    fallbackName: 'mentors.xlsx',
+  );
 
   /// `GET /Mentor/{id}`: one teacher's card, with the login. A teacher of another branch is a 404.
   Future<MentorProfile> getById(int id) {

@@ -4,6 +4,8 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 
@@ -38,6 +40,21 @@ class TimesheetRepository {
       );
     });
   }
+
+  /// `POST /Export/timesheet`: the month's timesheet in two sheets, the summary and the days
+  /// (Manager, SuperAdmin; a SuperAdmin names the branch).
+  Future<ExcelFile> exportMonth({
+    required int year,
+    required int month,
+    int? centerId,
+  }) => downloadExcel(
+    _dio,
+    '/Export/timesheet',
+    body: {
+      'filter': {'year': year, 'month': month, 'centerId': ?centerId},
+    },
+    fallbackName: 'timesheet_$year-${month.toString().padLeft(2, '0')}.xlsx',
+  );
 
   /// `PUT /Timesheet/days`: marks (or clears) the days of one employee. 409: the month is checked
   /// or the person's salary of it is approved.

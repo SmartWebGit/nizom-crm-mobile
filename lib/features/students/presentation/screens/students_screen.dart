@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
@@ -64,6 +65,13 @@ class StudentsScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (can(ref.watch(currentRoleProvider), AppAction.studentsExport))
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.s2),
+                  child: ExcelShareButton(
+                    load: ref.read(exportStudentsProvider),
+                  ),
+                ),
               if (can(ref.watch(currentRoleProvider), AppAction.studentsCreate))
                 AppIconButton(
                   icon: LucideIcons.plus,
