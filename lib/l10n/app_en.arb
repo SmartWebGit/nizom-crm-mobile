@@ -2232,5 +2232,5 @@
   "complaintsResolveSubmit": "Close",
   "complaintsResolveError": "Could not close the complaint",
   "complaintsResolved": "The complaint is closed",
-  "complaintsOpenList": "Open the complaints"
+  "complaintsOpenList": "Open complaints"
 }

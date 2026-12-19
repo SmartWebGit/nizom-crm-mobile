@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -7,8 +8,10 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
+import 'package:nizom_crm_mobile/features/complaints/presentation/providers/complaint_actions.dart';
 import 'package:nizom_crm_mobile/features/complaints/presentation/screens/complaints_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_control_summary_body.dart';
 import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
 import 'package:nizom_crm_mobile/features/more/presentation/more_entries.dart';
@@ -260,15 +263,12 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a closed complaint has no "Close", a paused subscription locks it',
-    (tester) async {
-      await open(tester, data: const [_payout]);
-      await tester.tap(find.text('Учитель 1'));
-      await tester.pumpAndSettle();
-      expect(find.text(_l10n.complaintsResolve), findsNothing);
-    },
-  );
+  testWidgets('a closed complaint has no "Close" button', (tester) async {
+    await open(tester, data: const [_payout]);
+    await tester.tap(find.text('Учитель 1'));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.complaintsResolve), findsNothing);
+  });
 
   testWidgets('with the subscription paused nothing is sent to close', (
     tester,
@@ -302,6 +302,37 @@ void main() {
       expect(find.text(_l10n.complaintsOpenList), findsOneWidget);
       await show(0);
       expect(find.text(_l10n.complaintsOpenList), findsNothing);
+    },
+  );
+
+  test(
+    'closing a complaint reloads the cash control\'s count of open ones',
+    () async {
+      final adapter = FakeHttpAdapter(
+        (request) async => jsonBody({
+          'statusCode': 200,
+          'data': {'totals': <String, dynamic>{}, 'openComplaints': 1},
+        }),
+      );
+      final container = ProviderContainer(
+        overrides: [dioProvider.overrideWithValue(fakeDio(adapter))],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(cashControlSummaryProvider, (_, _) {});
+      addTearDown(sub.close);
+      await container.read(cashControlSummaryProvider.future);
+      int summaryAsked() =>
+          adapter.requests.where((r) => r.path.contains('CashControl')).length;
+      expect(summaryAsked(), 1);
+
+      await container.read(complaintActionsProvider).resolve(4, 'Проверили');
+      await container.read(cashControlSummaryProvider.future);
+
+      expect(
+        adapter.requests.any((r) => r.path.endsWith('/4/resolve')),
+        isTrue,
+      );
+      expect(summaryAsked(), 2);
     },
   );
 }

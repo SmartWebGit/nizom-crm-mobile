@@ -59,6 +59,12 @@ class _ComplaintResolveSheetState extends ConsumerState<ComplaintResolveSheet>
     final error = submitError;
     return AppSheetFrame(
       title: l10n.complaintsResolveTitle,
+      footer: AppButton(
+        label: l10n.complaintsResolveSubmit,
+        loading: submitting,
+        locked: isReadOnly,
+        onPressed: submitting ? null : _submit,
+      ),
       child: Form(
         key: _formKey,
         child: Column(
@@ -91,13 +97,6 @@ class _ComplaintResolveSheetState extends ConsumerState<ComplaintResolveSheet>
                 ),
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.complaintsResolveSubmit,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
           ],
         ),
       ),

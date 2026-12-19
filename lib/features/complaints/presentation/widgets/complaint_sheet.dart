@@ -18,9 +18,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
-/// A complaint whole: the client's words and phone (a button rings them), the
-/// operation it is about and, once closed, who closed it and what they wrote. An open one has "Close the complaint": a note
-/// of what was found, then it moves to the closed ones.
+/// A complaint whole: the client's words and phone (a button rings them), the operation it is
+/// about and, once closed, who closed it and what they wrote. An open one has "Close the
+/// complaint": a note of what was found, then it moves to the closed ones.
 class ComplaintSheet extends ConsumerWidget {
   const ComplaintSheet({super.key, required this.complaint});
 
