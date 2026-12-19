@@ -2263,5 +2263,10 @@
   "cashAnomalyPeriod": "Давра {from} — {to}",
   "cashAnomalyAmounts": "Аз рӯи давра {cycle}, гирифта шуд {charged}",
   "cashAnomalyLeft": "{date} рафт",
-  "cashExpensesEmpty": "Дар ин давра хароҷот нест"
+  "cashExpensesEmpty": "Дар ин давра хароҷот нест",
+  "groupSelect": "Интихоб кардан",
+  "groupSelectAll": "Ҳамаро интихоб кардан",
+  "groupTransferMany": "Гузарондан · {count}",
+  "groupTransferredMany": "Хонандагон гузаронида шуданд",
+  "groupTransferErrorMany": "Гузаронидани хонандагон муяссар нашуд"
 }

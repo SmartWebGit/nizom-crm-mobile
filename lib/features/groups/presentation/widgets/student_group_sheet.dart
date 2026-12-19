@@ -21,20 +21,23 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 
-/// One student into a running course group of the branch: "Move to another group" from a group
-/// (the days already paid count there; the server's summary is shown after), or "Add to a group"
-/// from the student's card (a started group takes the first period from the wallet). The groups the
-/// student is in now are not offered.
+/// One student or several ticked ones into a running course group of the branch: "Move to another
+/// group" from a group (the days already paid count there; the server's summary is shown after), or
+/// "Add to a group" from the student's card (a started group takes the first period from the
+/// wallet). The groups the student is in now are not offered.
 class StudentGroupSheet extends ConsumerStatefulWidget {
   const StudentGroupSheet({
     super.key,
-    required this.studentId,
-    required this.studentName,
+    required this.studentIds,
+    required this.subtitle,
     this.fromGroupId,
   });
 
-  final int studentId;
-  final String studentName;
+  /// Who goes: one student, or all the ticked ones of a group.
+  final List<int> studentIds;
+
+  /// Under the title: the student's name, or how many go.
+  final String subtitle;
 
   /// The group the student leaves; `null` adds them to one more.
   final int? fromGroupId;
@@ -48,8 +51,22 @@ class StudentGroupSheet extends ConsumerStatefulWidget {
   }) => showAppSheet<bool>(
     context,
     builder: (_) => StudentGroupSheet(
-      studentId: studentId,
-      studentName: studentName,
+      studentIds: [studentId],
+      subtitle: studentName,
+      fromGroupId: groupId,
+    ),
+  );
+
+  /// Moves the ticked students out of [groupId] in one go; `true` once moved.
+  static Future<bool?> transferMany(
+    BuildContext context, {
+    required int groupId,
+    required List<int> studentIds,
+  }) => showAppSheet<bool>(
+    context,
+    builder: (_) => StudentGroupSheet(
+      studentIds: studentIds,
+      subtitle: context.l10n.studentsCount(studentIds.length),
       fromGroupId: groupId,
     ),
   );
@@ -62,7 +79,7 @@ class StudentGroupSheet extends ConsumerStatefulWidget {
   }) => showAppSheet<bool>(
     context,
     builder: (_) =>
-        StudentGroupSheet(studentId: studentId, studentName: studentName),
+        StudentGroupSheet(studentIds: [studentId], subtitle: studentName),
   );
 
   @override
@@ -77,6 +94,7 @@ class _StudentGroupSheetState extends ConsumerState<StudentGroupSheet>
   FirstPeriod? _firstPeriod;
 
   bool get _isTransfer => widget.fromGroupId != null;
+  bool get _many => widget.studentIds.length > 1;
 
   Future<void> _submit() async {
     final target = _targetId;
@@ -94,14 +112,19 @@ class _StudentGroupSheetState extends ConsumerState<StudentGroupSheet>
           final summary = await actions.transfer(
             from,
             target,
-            widget.studentId,
+            widget.studentIds,
             firstPeriod: _firstPeriod,
           );
-          messenger.showSuccess(summary ?? l10n.groupTransferred);
+          messenger.showSuccess(
+            summary ??
+                (_many ? l10n.groupTransferredMany : l10n.groupTransferred),
+          );
         } else {
-          await actions.addStudents(target, [
-            widget.studentId,
-          ], firstPeriod: _firstPeriod);
+          await actions.addStudents(
+            target,
+            widget.studentIds,
+            firstPeriod: _firstPeriod,
+          );
           messenger.showSuccess(l10n.studentAddedToGroup);
         }
       } on ApiException catch (error) {
@@ -121,18 +144,24 @@ class _StudentGroupSheetState extends ConsumerState<StudentGroupSheet>
     final options = ref.watch(groupOptionsProvider);
     final joined = {
       ?widget.fromGroupId,
-      for (final membership
-          in ref.watch(studentGroupsOverviewProvider(widget.studentId)).value ??
-              const <StudentGroupOverviewItem>[])
-        if (membership.isActiveMembership && !membership.isCluster)
-          membership.groupId,
+      // Only one student's own groups are known; for several the server refuses a repeat.
+      if (!_many)
+        for (final membership
+            in ref
+                    .watch(
+                      studentGroupsOverviewProvider(widget.studentIds.single),
+                    )
+                    .value ??
+                const <StudentGroupOverviewItem>[])
+          if (membership.isActiveMembership && !membership.isCluster)
+            membership.groupId,
     };
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
     return AppSheetFrame(
       title: _isTransfer ? l10n.groupStudentTransfer : l10n.studentAddToGroup,
-      subtitle: widget.studentName,
+      subtitle: widget.subtitle,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -187,7 +216,9 @@ class _StudentGroupSheetState extends ConsumerState<StudentGroupSheet>
                 l10n,
                 error,
                 fallback: _isTransfer
-                    ? l10n.groupTransferError
+                    ? (_many
+                          ? l10n.groupTransferErrorMany
+                          : l10n.groupTransferError)
                     : l10n.groupAddStudentsError,
               ),
             ),
@@ -195,7 +226,9 @@ class _StudentGroupSheetState extends ConsumerState<StudentGroupSheet>
           const SizedBox(height: AppSpacing.s5),
           AppButton(
             label: _isTransfer
-                ? l10n.groupTransferSubmit
+                ? (_many
+                      ? l10n.groupTransferMany(widget.studentIds.length)
+                      : l10n.groupTransferSubmit)
                 : l10n.groupAddStudentsSubmit(1),
             loading: submitting,
             locked: isReadOnly,

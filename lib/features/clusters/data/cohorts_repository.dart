@@ -5,12 +5,14 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/form_data_with_image.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/named_item.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_schedule.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 
 final cohortsRepositoryProvider = Provider<CohortsRepository>(
   (ref) => CohortsRepository(ref.watch(dioProvider)),
@@ -215,21 +217,29 @@ class CohortsRepository {
     });
   }
 
-  /// `POST /api/ClusterGroup/transfer`: into another group of the same branch.
-  Future<void> transfer({
+  /// `code` of "the group started today with an earlier payment start: say how the first period
+  /// is paid" (nothing saved).
+  static const firstPeriodRequiredCode = 'JOIN_FIRST_PERIOD_REQUIRED';
+
+  /// `POST /api/ClusterGroup/transfer`: into another group of the same branch. Returns the
+  /// server's summary (whose price difference or payment to settle by hand), if it has one.
+  Future<String?> transfer({
     required int fromCohortId,
     required int toCohortId,
     required List<int> studentIds,
+    FirstPeriod? firstPeriod,
   }) {
     return guardApi(() async {
-      await _dio.post<JsonObject>(
+      final response = await _dio.post<JsonObject>(
         '/ClusterGroup/transfer',
         data: {
           'sourceClusterGroupId': fromCohortId,
           'targetClusterGroupId': toCohortId,
           'studentIds': studentIds,
         },
+        queryParameters: {'firstPeriod': ?firstPeriod?.apiValue},
       );
+      return nonEmptyString(response.data?['message']);
     });
   }
 }
