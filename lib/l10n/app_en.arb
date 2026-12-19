@@ -2179,5 +2179,9 @@
   "tasksHistoryOther": "Change",
   "tasksSaved": "Task saved",
   "tasksSaveSubmit": "Save",
-  "tasksHistoryCancelled": "Task cancelled"
+  "tasksHistoryCancelled": "Task cancelled",
+  "activityTitle": "Activity",
+  "activityCount": "{count, plural, one{{count} entry} other{{count} entries}}",
+  "activityEmpty": "Nothing has happened yet",
+  "activitySystem": "System"
 }

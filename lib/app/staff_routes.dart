@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app/staff_settings_routes.dart';
+import 'package:nizom_crm_mobile/app/staff_work_routes.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/screens/candidates_screen.dart';
@@ -37,8 +38,6 @@ import 'package:nizom_crm_mobile/features/reports/presentation/screens/reports_s
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_month_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
 import 'package:nizom_crm_mobile/features/subjects/presentation/screens/subjects_screen.dart';
-import 'package:nizom_crm_mobile/features/tasks/presentation/screens/task_screen.dart';
-import 'package:nizom_crm_mobile/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/screens/unmarked_lessons_screen.dart';
@@ -214,20 +213,6 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     builder: (_, _) => const SubjectsScreen(),
   ),
   GoRoute(
-    path: AppRoutes.tasks,
-    parentNavigatorKey: root,
-    builder: (_, _) => const TasksScreen(),
-    routes: [
-      GoRoute(
-        path: ':id',
-        parentNavigatorKey: root,
-        builder: (_, state) => TaskScreen(
-          taskId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-        ),
-      ),
-    ],
-  ),
-  GoRoute(
     path: AppRoutes.unmarkedLessons,
     parentNavigatorKey: root,
     builder: (_, _) => const UnmarkedLessonsScreen(),
@@ -295,4 +280,5 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
     ],
   ),
   ...staffSettingsRoutes(root),
+  ...staffWorkRoutes(root),
 ];

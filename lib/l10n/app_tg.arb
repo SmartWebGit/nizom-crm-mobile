@@ -2158,5 +2158,9 @@
   "tasksHistoryOther": "Тағйирот",
   "tasksSaved": "Вазифа нигоҳ дошта шуд",
   "tasksSaveSubmit": "Нигоҳ доштан",
-  "tasksHistoryCancelled": "Вазифа бекор карда шуд"
+  "tasksHistoryCancelled": "Вазифа бекор карда шуд",
+  "activityTitle": "Лентаи амалҳо",
+  "activityCount": "{count, plural, other{{count} сабт}}",
+  "activityEmpty": "Ҳоло чизе рӯй надодааст",
+  "activitySystem": "Система"
 }

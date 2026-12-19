@@ -39,6 +39,8 @@ const Map<String, Set<Role>> mobileRouteRoles = {
   '/cohorts': {Role.superAdmin, Role.admin, Role.manager},
   '/cohorts/create': {Role.superAdmin, Role.admin, Role.manager},
   '/cohorts/:id': {Role.superAdmin, Role.admin, Role.manager},
+  // The branch's feed of events (GET /api/Activities/recent), from "More".
+  '/activity': {Role.superAdmin, Role.admin, Role.manager},
   // Staff tasks (GET /api/tasks): the reviewers' list and card, from "More". The web has no such
   // screen; a mentor's or a user's own tasks are a later step.
   '/tasks': {Role.superAdmin, Role.admin, Role.manager},
