@@ -2162,5 +2162,19 @@
   "activityTitle": "Лентаи амалҳо",
   "activityCount": "{count, plural, other{{count} сабт}}",
   "activityEmpty": "Ҳоло чизе рӯй надодааст",
-  "activitySystem": "Система"
+  "activitySystem": "Система",
+  "tasksMyTitle": "Вазифаҳои ман",
+  "tasksAttachments": "Файлҳо",
+  "tasksAttachmentsEmpty": "Ҳоло файл нест",
+  "tasksAttachmentAdd": "Илова кардани файл",
+  "tasksAttachmentUploading": "Файл бор карда мешавад…",
+  "tasksAttachmentAdded": "Файл илова шуд",
+  "tasksAttachmentError": "Файл илова карда нашуд",
+  "tasksAttachmentOpenError": "Файл кушода нашуд",
+  "tasksAttachmentDelete": "Нест кардани файл",
+  "tasksAttachmentDeleteMessage": "Файли «{name}» аз вазифа нест мешавад.",
+  "tasksAttachmentDeleted": "Файл нест карда шуд",
+  "tasksAttachmentDeleteError": "Файл нест карда нашуд",
+  "tasksFileSizeKb": "{n} КБ",
+  "tasksFileSizeMb": "{n} МБ"
 }

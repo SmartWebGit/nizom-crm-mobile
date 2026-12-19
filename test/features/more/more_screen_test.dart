@@ -19,6 +19,7 @@ void main() {
       MoreSection.settings,
     ]);
     expect(visibleMoreEntries(Role.mentor), isEmpty);
+    expect(visibleMoreEntries(Role.user), isEmpty);
     expect(visibleMoreEntries(Role.student), isEmpty);
   });
 

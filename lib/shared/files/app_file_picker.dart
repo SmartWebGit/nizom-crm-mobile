@@ -25,7 +25,8 @@ class FilePickException implements Exception {
 class AppFilePicker {
   const AppFilePicker();
 
-  /// What a teacher's document may be (`PUT /api/Mentor/document`).
+  /// What a teacher's document or a file under a task may be (`PUT /api/Mentor/document`,
+  /// `POST /api/tasks/{id}/attachments`: the backend's `FileUploadHelper` takes the same list).
   static const documentExtensions = [
     'pdf',
     'doc',

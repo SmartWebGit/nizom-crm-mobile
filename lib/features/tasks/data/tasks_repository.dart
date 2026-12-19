@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
@@ -6,6 +8,7 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/staff_task.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_assignee.dart';
+import 'package:nizom_crm_mobile/features/tasks/domain/task_attachment.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_comment.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_form.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_history_item.dart';
@@ -179,6 +182,50 @@ class TasksRepository {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>('/tasks/$id/history');
       return response.dataList(TaskHistoryItem.fromJson);
+    });
+  }
+
+  /// `GET /api/tasks/{id}/attachments`.
+  Future<List<TaskAttachment>> attachments(int id) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>('/tasks/$id/attachments');
+      return response.dataList(TaskAttachment.fromJson);
+    });
+  }
+
+  /// `POST /api/tasks/{id}/attachments` (form `file`): the reviewer or the assignee adds a file.
+  Future<void> addAttachment(int id, List<int> bytes, String fileName) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/tasks/$id/attachments',
+        data: FormData.fromMap({
+          'file': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
+      );
+    });
+  }
+
+  /// `DELETE /api/tasks/{id}/attachments/{attachmentId}`: whoever uploaded it, or a reviewer.
+  Future<void> deleteAttachment(int id, int attachmentId) {
+    return guardApi(() async {
+      await _dio.delete<JsonObject>('/tasks/$id/attachments/$attachmentId');
+    });
+  }
+
+  /// The bytes of a file by the address from [TaskAttachment.url]. The access token goes only to
+  /// our own server: an address on another host (a file store) is asked without it.
+  Future<Uint8List> download(String url) {
+    return guardApi(() async {
+      final ours = Uri.parse(url).host == Uri.parse(_dio.options.baseUrl).host;
+      final response = await (ours ? _dio : Dio()).get<List<int>>(
+        url,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      return Uint8List.fromList(bytes);
     });
   }
 }

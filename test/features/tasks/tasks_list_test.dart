@@ -69,4 +69,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(adapter.requests.last.queryParameters['onlyOverdue'], isTrue);
   });
+
+  testWidgets('a mentor sees "My tasks", no "+" and only "All" and "Overdue"', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter(
+      (request) async => jsonBody({
+        'statusCode': 200,
+        'pageNumber': 1,
+        'pageSize': 12,
+        'totalPages': 1,
+        'totalRecords': 0,
+        'data': <Object>[],
+      }),
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpApp(
+      tester,
+      const TasksScreen(),
+      scaffold: false,
+      overrides: [
+        dioProvider.overrideWithValue(fakeDio(adapter)),
+        currentRoleProvider.overrideWithValue(Role.mentor),
+      ],
+    );
+
+    expect(find.text(_l10n.tasksMyTitle), findsOneWidget);
+    expect(find.text(_l10n.tasksScopeAll), findsOneWidget);
+    expect(find.text(_l10n.tasksScopeOverdue), findsOneWidget);
+    expect(find.text(_l10n.tasksScopeMine), findsNothing);
+    expect(find.text(_l10n.tasksScopeReview), findsNothing);
+    expect(find.byTooltip(_l10n.tasksCreateTitle), findsNothing);
+  });
 }

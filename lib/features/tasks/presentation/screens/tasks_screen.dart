@@ -41,7 +41,7 @@ class TasksScreen extends ConsumerWidget {
     final mayCreate = isTaskReviewer(ref.watch(currentRoleProvider));
 
     return AppListScreen(
-      title: l10n.tasksTitle,
+      title: mayCreate ? l10n.tasksTitle : l10n.tasksMyTitle,
       subtitle: total == null ? null : l10n.tasksCount(total),
       onAdd: mayCreate ? () => TaskFormSheet.create(context) : null,
       addTooltip: l10n.tasksCreateTitle,
