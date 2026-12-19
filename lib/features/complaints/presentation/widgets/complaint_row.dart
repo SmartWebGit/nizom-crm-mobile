@@ -43,36 +43,50 @@ class ComplaintRow extends StatelessWidget {
     final tone = context.appColors.soft(
       complaint.resolved ? AppTone.neutral : AppTone.warning,
     );
+    final kind = complaintOperationLabel(l10n, complaint);
+    final name = complaint.personName;
     return AppTile(
-      title: complaint.personName ?? complaintOperationLabel(l10n, complaint),
+      title: name ?? kind,
       leading: AppIconSquare(
         icon: WalletOperation.fromKey(complaint.operationType).icon,
         background: tone.background,
         foreground: tone.foreground,
       ),
+      // Without a name the title already says what it is: then only the sum is left to add.
       subtitle: [
-        [
-          complaintOperationLabel(l10n, complaint),
-          if (amount != null) formatTjs(amount),
-        ].join(' · '),
-        complaint.text,
-        formatDateTime(complaint.createdAt),
+        if (name != null || amount != null)
+          [
+            if (name != null) kind,
+            if (amount != null) formatTjs(amount),
+          ].join(' · '),
+        if (complaint.text.isNotEmpty) complaint.text,
       ].join('\n'),
       subtitleMaxLines: 4,
       state: complaint.resolved ? TileState.normal : TileState.attention,
       bottom: Padding(
         padding: const EdgeInsets.only(top: AppSpacing.s2),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: complaint.resolved
-              ? StatusBadge(
-                  label: l10n.complaintsStatusResolved,
-                  tone: StatusTone.success,
-                )
-              : StatusBadge(
-                  label: l10n.complaintsStatusNew,
-                  tone: StatusTone.warning,
+        child: Row(
+          children: [
+            StatusBadge(
+              label: complaint.resolved
+                  ? l10n.complaintsRowResolved
+                  : l10n.complaintsRowNew,
+              tone: complaint.resolved
+                  ? StatusTone.success
+                  : StatusTone.warning,
+            ),
+            const SizedBox(width: AppSpacing.s2),
+            Expanded(
+              child: Text(
+                formatDateTime(complaint.createdAt),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
+              ),
+            ),
+          ],
         ),
       ),
       onTap: skeleton ? null : onTap,

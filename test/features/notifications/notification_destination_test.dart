@@ -119,6 +119,18 @@ void main() {
     );
   });
 
+  test('a new complaint opens the complaints, which wait in "New"', () {
+    expect(
+      notificationLocation(
+        _notice('NewComplaint', {
+          'entityType': 'ReceiptComplaint',
+          'entityId': 7,
+        }),
+      ),
+      '/complaints',
+    );
+  });
+
   test('"left your group", unknown or no link lead nowhere', () {
     expect(
       notificationLocation(

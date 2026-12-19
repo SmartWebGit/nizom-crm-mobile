@@ -169,4 +169,52 @@ void main() {
     expect(find.text(_l10n.complaintsEmpty), findsOneWidget);
     expect(adapter.requests.single.queryParameters['centerId'], 5);
   });
+
+  testWidgets(
+    'a payout with no name keeps one title; the next page is loaded',
+    (tester) async {
+      final adapter = FakeHttpAdapter(
+        (request) async => jsonBody({
+          'statusCode': 200,
+          'pageNumber': request.queryParameters['pageNumber'],
+          'pageSize': 12,
+          'totalPages': 2,
+          'totalRecords': 13,
+          'data': request.queryParameters['pageNumber'] == 2
+              ? [
+                  {'id': 99, 'text': 'Вторая страница', 'status': 0},
+                ]
+              : [
+                  for (var i = 1; i <= 12; i++)
+                    {
+                      'id': i,
+                      'operationType': 'PayrollPayout',
+                      'text': 'Жалоба $i',
+                      'status': 0,
+                    },
+                ],
+        }),
+      );
+      await tester.binding.setSurfaceSize(const Size(400, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpApp(
+        tester,
+        const ComplaintsScreen(),
+        scaffold: false,
+        overrides: [
+          dioProvider.overrideWithValue(fakeDio(adapter)),
+          currentRoleProvider.overrideWithValue(Role.manager),
+        ],
+      );
+
+      // No name and no sum: the title is the operation and nothing repeats it.
+      expect(find.text(_l10n.complaintsPayout), findsWidgets);
+      expect(find.text('Жалоба 1'), findsOneWidget);
+
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -6000));
+      await tester.pumpAndSettle();
+      expect(adapter.requests.last.queryParameters['pageNumber'], 2);
+      expect(find.text('Вторая страница'), findsOneWidget);
+    },
+  );
 }

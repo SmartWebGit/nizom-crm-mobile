@@ -9244,5 +9244,13 @@
   "complaintsResolutionNote": "Что ответили",
   "@complaintsResolutionNote": {
     "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsRowNew": "Новая",
+  "@complaintsRowNew": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsRowResolved": "Закрыта",
+  "@complaintsRowResolved": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
   }
 }

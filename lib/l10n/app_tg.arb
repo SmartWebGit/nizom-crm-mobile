@@ -2201,5 +2201,7 @@
   "complaintsOperationDate": "Кай",
   "complaintsCashier": "Кӣ гузаронд",
   "complaintsResolvedBy": "Баста кард",
-  "complaintsResolutionNote": "Чӣ ҷавоб доданд"
+  "complaintsResolutionNote": "Чӣ ҷавоб доданд",
+  "complaintsRowNew": "Нав",
+  "complaintsRowResolved": "Баста"
 }

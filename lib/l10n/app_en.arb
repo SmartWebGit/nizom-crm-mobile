@@ -2222,5 +2222,7 @@
   "complaintsOperationDate": "When",
   "complaintsCashier": "Done by",
   "complaintsResolvedBy": "Closed by",
-  "complaintsResolutionNote": "What was answered"
+  "complaintsResolutionNote": "What was answered",
+  "complaintsRowNew": "New",
+  "complaintsRowResolved": "Closed"
 }
