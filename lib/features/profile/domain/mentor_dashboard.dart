@@ -13,7 +13,6 @@ abstract class MentorDashboardStats with _$MentorDashboardStats {
     @Default(0) int totalStudents,
     @Default(0) int activeGroups,
     @Default(0) int completedLessons,
-    double? averageRating,
   }) = _MentorDashboardStats;
 
   factory MentorDashboardStats.fromJson(Map<String, dynamic> json) =>

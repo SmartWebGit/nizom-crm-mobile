@@ -7,8 +7,8 @@ import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_counter_plate.dart';
 
 /// Three small plates under the header: lessons today, unmarked (an "attention" plate when there
-/// are any), active groups. The canvas has a rating here; the API has none (`averageRating` is
-/// always null), so the third plate is the groups. Each plate leads on: the week, the
+/// are any), active groups. The canvas has a rating here; the API has none (the server dropped
+/// the field), so the third plate is the groups. Each plate leads on: the week, the
 /// "Needs attention" rows (only when there are any), the groups.
 class TodayCounters extends StatelessWidget {
   const TodayCounters({
