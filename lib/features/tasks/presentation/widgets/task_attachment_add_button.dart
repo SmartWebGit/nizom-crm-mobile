@@ -35,8 +35,8 @@ class _TaskAttachmentAddButtonState
     setState(() => _busy = true);
     try {
       final file = await picker.pick(
-        extensions: AppFilePicker.taskExtensions,
-        maxMegabytes: AppFilePicker.taskMaxMegabytes,
+        extensions: AppFilePicker.documentExtensions,
+        maxMegabytes: AppFilePicker.documentMaxMegabytes,
       );
       if (file == null) return;
       messenger.showInfo(l10n.tasksAttachmentUploading);

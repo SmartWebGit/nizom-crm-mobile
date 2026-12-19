@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.text(_l10n.tasksAttachmentAdd));
     await tester.pumpAndSettle();
 
-    expect(picker.asked.single, AppFilePicker.taskExtensions);
+    expect(picker.asked.single, AppFilePicker.documentExtensions);
     final post = adapter.requests.firstWhere((r) => r.method == 'POST');
     expect(post.path, '/tasks/57/attachments');
     final data = post.data as FormData;

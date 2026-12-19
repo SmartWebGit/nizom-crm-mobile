@@ -25,7 +25,8 @@ class FilePickException implements Exception {
 class AppFilePicker {
   const AppFilePicker();
 
-  /// What a teacher's document may be (`PUT /api/Mentor/document`).
+  /// What a teacher's document or a file under a task may be (`PUT /api/Mentor/document`,
+  /// `POST /api/tasks/{id}/attachments`: the backend's `FileUploadHelper` takes the same list).
   static const documentExtensions = [
     'pdf',
     'doc',
@@ -35,20 +36,6 @@ class AppFilePicker {
     'png',
   ];
   static const documentMaxMegabytes = 50;
-
-  /// What a file under a task may be (`POST /tasks/{id}/attachments`; the server's own limit is
-  /// not in the docs, so the phone stops only the very big ones).
-  static const taskExtensions = [
-    'pdf',
-    'doc',
-    'docx',
-    'xls',
-    'xlsx',
-    'jpg',
-    'jpeg',
-    'png',
-  ];
-  static const taskMaxMegabytes = 20;
 
   /// What a picture may be (the course's `ImageFile`).
   static const imageExtensions = ['jpg', 'jpeg', 'png'];
