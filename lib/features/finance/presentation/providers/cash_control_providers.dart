@@ -64,6 +64,20 @@ final cashWithoutReceiptProvider =
       CashWithoutReceipt.new,
     );
 
+/// How the top-ups and refunds were paid; `null` = any way.
+final cashMethodProvider =
+    NotifierProvider.autoDispose<
+      FilterValue<CashMethodFilter>,
+      CashMethodFilter?
+    >(FilterValue.new);
+
+/// What the corrections are: cancellations, refunds, corrections or discounts; `null` = all.
+final cashKindProvider =
+    NotifierProvider.autoDispose<
+      FilterValue<CashCorrectionKind>,
+      CashCorrectionKind?
+    >(FilterValue.new);
+
 /// The period's top-ups and refunds, newest first.
 class CashOperationsNotifier extends PagedNotifier<CashOperation> {
   @override
@@ -71,6 +85,7 @@ class CashOperationsNotifier extends PagedNotifier<CashOperation> {
     ref
       ..watch(cashControlPeriodProvider)
       ..watch(cashWithoutReceiptProvider)
+      ..watch(cashMethodProvider)
       ..watch(cashControlCashierProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
@@ -90,6 +105,7 @@ class CashOperationsNotifier extends PagedNotifier<CashOperation> {
           pageNumber: pageNumber,
           pageSize: pageSize,
           withoutReceipt: ref.read(cashWithoutReceiptProvider),
+          method: ref.read(cashMethodProvider),
           cashierId: ref.read(cashControlCashierProvider),
           centerId: ref.read(centerIdFilterProvider),
         );
@@ -108,6 +124,7 @@ class CashCorrectionsNotifier extends PagedNotifier<CashCorrection> {
   Future<PagedState<CashCorrection>> build() {
     ref
       ..watch(cashControlPeriodProvider)
+      ..watch(cashKindProvider)
       ..watch(cashControlCashierProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
@@ -126,6 +143,7 @@ class CashCorrectionsNotifier extends PagedNotifier<CashCorrection> {
           to: range.to,
           pageNumber: pageNumber,
           pageSize: pageSize,
+          kind: ref.read(cashKindProvider),
           cashierId: ref.read(cashControlCashierProvider),
           centerId: ref.read(centerIdFilterProvider),
         );

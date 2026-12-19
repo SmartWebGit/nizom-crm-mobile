@@ -8,7 +8,6 @@
 
 ## Общее
 
-- [ ] Произвольный период «с — по» в финансах, списаниях, кассе (сейчас 4 пресета). Веб: `app/components/shared/PeriodFilter.tsx`. В мобилке уже есть `app_date_range_sheet.dart`.
 - [ ] Кнопка Excel на списках: финансы, списания, касса, табель, зарплата, сотрудники, ученики, заявки, преподаватели. Веб: `exportApi.*` в `route.tsx` модулей. Образец в мобилке: `reports/presentation/widgets/excel_share_button.dart`.
 - [ ] Предупреждение о несохранённых правках в шторках форм (задача, сотрудник, ментор, ученик). Веб: `app/hooks/useLeaveGuard.ts`. В мобилке: `lib/shared/widgets/leave_guard_scope.dart`.
 - [ ] Бейдж непроставленных уроков на вкладке: слот есть в `app_nav_item.dart`, не передаётся в `lib/app/app_shell.dart`. Веб: `app/hooks/useNavBadges.ts`.
@@ -21,14 +20,10 @@
 
 ## Фильтры и поиск
 
-- [ ] Заявки, преподаватели, сотрудники: фильтр по телефону. Веб: `candidates|mentors|employees/configs/filters.ts`.
-- [ ] Преподаватели, сотрудники: фильтр по возрасту.
-- [ ] Ученики: возраст, дата рождения. Веб: `students/configs/filters.ts`.
+- [ ] Ученики: дата рождения «с — по» (`birthdayFrom/To`, полная дата, не «день и месяц»; на телефоне нужнее ближайшие дни рождения, см. «Главная»). Веб: `students/configs/filters.ts`.
 - [ ] Кластеры: длительность, цена. Веб: `clusters/configs/filters.ts`.
 - [ ] Списания долгов: фильтр по ученику. Веб: `debt-write-offs/components/DebtWriteOffsToolbar.tsx`.
 - [ ] Зарплата: фильтр по ментору и сотруднику. Веб: `finance/salary/configs/filters.ts`.
-- [ ] SMS-кампании: статус, источник. Веб: `app/components/shared/sms/SmsCampaignsTab.tsx`.
-- [ ] Касса: фильтр вида корректировки; способ оплаты на вкладке «без чека». Веб: `cash-control/components/CorrectionsTab.tsx`, `WithoutReceiptTab.tsx`.
 - [ ] Отчёты: поиск по каталогу и чипы разделов (`reports/components/ReportCatalogFilters.tsx`); сортировка по колонке (`reports/id/components/SortHeader.tsx`, в модели `report_query.dart` поле `sort` уже есть); PDF (`ReportDownloadMenu.tsx`); сохранённые шаблоны (`ReportTemplates.tsx`).
 
 ## Действия
@@ -58,3 +53,9 @@
 - [ ] Фоновые задачи. Веб: `background-jobs/*`.
 - [ ] Биллинг. Веб: `billing/*`.
 - [ ] Сравнение центров в отчётах. Веб: `reports/centers/*`.
+
+## Решено не делать (с причиной)
+
+- Заявки, преподаватели, сотрудники: отдельный фильтр по телефону. Поле `search` в API уже ищет по телефону у преподавателей и сотрудников; у заявок поиск теперь сам понимает цифры как телефон (`CandidateSearch`).
+- Преподаватели, сотрудники: фильтр по точному возрасту (`age`). Малополезен на телефоне, возраст есть в карточке.
+- Ученики: «от» и «до» для возраста числами. На телефоне это четыре отрезка (`StudentAgeRange`), одно нажатие.

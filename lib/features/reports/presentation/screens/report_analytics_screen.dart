@@ -20,6 +20,9 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
 /// "Analytics" (web `/reports/analytics`): the period's main figures beside the period before —
 /// money, tuition and debts, students, attendance, applications — and where the money came from and
 /// went. A figure opens the report with the rows behind it.
+/// The analytics take at most 92 days (`nizom-docs/api/reports.md`).
+const _analyticsMaxDays = 92;
+
 class ReportAnalyticsScreen extends ConsumerWidget {
   const ReportAnalyticsScreen({super.key});
 
@@ -46,6 +49,7 @@ class ReportAnalyticsScreen extends ConsumerWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FinancePeriodChip(
+                maxDays: _analyticsMaxDays,
                 value: ref.watch(analyticsPeriodProvider),
                 onChanged: (period) {
                   if (period != null) {

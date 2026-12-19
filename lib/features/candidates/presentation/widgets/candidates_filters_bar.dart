@@ -35,7 +35,7 @@ class CandidatesFiltersBar extends ConsumerWidget {
         level != null;
 
     return AppFilterBar(
-      searchHint: l10n.studentsSearchHint,
+      searchHint: l10n.candidatesSearchHint,
       onSearch: ref.read(candidatesSearchProvider.notifier).set,
       onReset: isSet
           ? () {
