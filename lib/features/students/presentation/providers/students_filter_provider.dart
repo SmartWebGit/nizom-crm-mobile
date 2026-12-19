@@ -9,45 +9,34 @@ class StudentsFilterController extends Notifier<StudentsFilter> {
   @override
   StudentsFilter build() => const StudentsFilter();
 
-  void setStatus(GroupStatus? value) => state = StudentsFilter(
-    status: value,
-    payment: state.payment,
-    groupId: state.groupId,
-    courseId: state.courseId,
-    gender: state.gender,
+  /// The current filter with the one chip changed; the others keep their value.
+  void _set({
+    GroupStatus? Function()? status,
+    PaymentStatus? Function()? payment,
+    int? Function()? groupId,
+    int? Function()? courseId,
+    Gender? Function()? gender,
+    StudentAgeRange? Function()? age,
+  }) => state = StudentsFilter(
+    status: status != null ? status() : state.status,
+    payment: payment != null ? payment() : state.payment,
+    groupId: groupId != null ? groupId() : state.groupId,
+    courseId: courseId != null ? courseId() : state.courseId,
+    gender: gender != null ? gender() : state.gender,
+    age: age != null ? age() : state.age,
   );
 
-  void setPayment(PaymentStatus? value) => state = StudentsFilter(
-    status: state.status,
-    payment: value,
-    groupId: state.groupId,
-    courseId: state.courseId,
-    gender: state.gender,
-  );
+  void setStatus(GroupStatus? value) => _set(status: () => value);
 
-  void setGroup(int? value) => state = StudentsFilter(
-    status: state.status,
-    payment: state.payment,
-    groupId: value,
-    courseId: state.courseId,
-    gender: state.gender,
-  );
+  void setPayment(PaymentStatus? value) => _set(payment: () => value);
 
-  void setCourse(int? value) => state = StudentsFilter(
-    status: state.status,
-    payment: state.payment,
-    groupId: state.groupId,
-    courseId: value,
-    gender: state.gender,
-  );
+  void setGroup(int? value) => _set(groupId: () => value);
 
-  void setGender(Gender? value) => state = StudentsFilter(
-    status: state.status,
-    payment: state.payment,
-    groupId: state.groupId,
-    courseId: state.courseId,
-    gender: value,
-  );
+  void setCourse(int? value) => _set(courseId: () => value);
+
+  void setGender(Gender? value) => _set(gender: () => value);
+
+  void setAge(StudentAgeRange? value) => _set(age: () => value);
 
   void reset() => state = const StudentsFilter();
 }

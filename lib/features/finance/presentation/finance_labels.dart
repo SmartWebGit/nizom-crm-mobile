@@ -3,20 +3,25 @@ import 'package:material_ui/material_ui.dart' show IconData;
 import 'package:nizom_crm_mobile/core/enums/transaction_category_label.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation_label.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
-/// The money screens' periods in words.
+/// The money screens' periods in words; a custom one reads as its days, `01.03.2026 — 15.03.2026`.
 extension FinancePeriodLabel on FinancePeriod {
-  String label(AppLocalizations l10n) => switch (this) {
-    FinancePeriod.today => l10n.periodToday,
-    FinancePeriod.yesterday => l10n.periodYesterday,
-    FinancePeriod.thisMonth => l10n.periodThisMonth,
-    FinancePeriod.lastMonth => l10n.periodLastMonth,
-  };
+  String label(AppLocalizations l10n) {
+    if (isCustom) {
+      final days = range();
+      return '${formatDate(days.from)} — ${formatDate(days.to)}';
+    }
+    if (this == FinancePeriod.today) return l10n.periodToday;
+    if (this == FinancePeriod.yesterday) return l10n.periodYesterday;
+    if (this == FinancePeriod.thisMonth) return l10n.periodThisMonth;
+    return l10n.periodLastMonth;
+  }
 }
 
 extension CashFlowMethodFilterLabel on CashFlowMethodFilter {
@@ -24,6 +29,15 @@ extension CashFlowMethodFilterLabel on CashFlowMethodFilter {
     CashFlowMethodFilter.cash => l10n.paymentMethodCash,
     CashFlowMethodFilter.online => l10n.cashMethodOnline,
     CashFlowMethodFilter.unknown => l10n.cashMethodUnknown,
+  };
+}
+
+extension CashMethodLabel on CashMethodFilter {
+  String label(AppLocalizations l10n) => switch (this) {
+    CashMethodFilter.cash => l10n.paymentMethodCash,
+    CashMethodFilter.card => l10n.paymentMethodCard,
+    CashMethodFilter.online => l10n.cashMethodOnline,
+    CashMethodFilter.unknown => l10n.cashMethodUnknown,
   };
 }
 

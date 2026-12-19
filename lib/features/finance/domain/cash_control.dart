@@ -89,6 +89,23 @@ abstract class CashOperation with _$CashOperation {
       _$CashOperationFromJson(json);
 }
 
+/// How the money of a top-up or refund was paid (`method` of `GET /api/CashControl/operations`:
+/// `0` cash, `1` card, `3` online; `unknownMethod=true` when it was not given).
+enum CashMethodFilter {
+  cash,
+  card,
+  online,
+  unknown;
+
+  /// The query parameter of the choice.
+  Map<String, Object> get query => switch (this) {
+    CashMethodFilter.cash => const {'method': 0},
+    CashMethodFilter.card => const {'method': 1},
+    CashMethodFilter.online => const {'method': 3},
+    CashMethodFilter.unknown => const {'unknownMethod': true},
+  };
+}
+
 /// What a correction was (`kind` of `GET /api/CashControl/corrections`).
 enum CashCorrectionKind {
   reversal(0),

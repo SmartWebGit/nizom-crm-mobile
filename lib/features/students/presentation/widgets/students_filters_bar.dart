@@ -11,8 +11,10 @@ import 'package:nizom_crm_mobile/features/courses/domain/course_option.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_options_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_option.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_pickers_provider.dart';
+import 'package:nizom_crm_mobile/features/students/domain/students_filter.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/students_filter_provider.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/students_labels.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 
@@ -80,6 +82,15 @@ class StudentsFiltersBar extends ConsumerWidget {
               FilterOption(value: gender, label: gender.label(l10n)),
           ],
           onChanged: controller.setGender,
+        ),
+        FilterOptionChip<StudentAgeRange>(
+          title: l10n.filterAge,
+          value: filter.age,
+          options: [
+            for (final range in StudentAgeRange.values)
+              FilterOption(value: range, label: range.label(l10n)),
+          ],
+          onChanged: controller.setAge,
         ),
       ],
     );

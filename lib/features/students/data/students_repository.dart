@@ -43,6 +43,8 @@ class StudentsRepository {
           'groupId': ?filter.groupId,
           'courseId': ?filter.courseId,
           'gender': ?filter.gender?.value,
+          'minAge': ?filter.age?.minAge,
+          'maxAge': ?filter.age?.maxAge,
         },
       );
       return response.page(StudentListItem.fromJson);

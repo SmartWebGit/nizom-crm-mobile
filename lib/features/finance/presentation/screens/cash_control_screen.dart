@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_control_summary_view.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_correction_row.dart';
@@ -91,15 +92,23 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
     final listTab = _tab != _CashTab.summary;
     final cashier = ref.watch(cashControlCashierProvider);
     final withoutReceipt = ref.watch(cashWithoutReceiptProvider);
+    final method = ref.watch(cashMethodProvider);
+    final kind = ref.watch(cashKindProvider);
     final cashiers =
         ref.watch(cashControlSummaryProvider).value?.cashiers ??
         const <CashierTotals>[];
-    final isSet = cashier != null || withoutReceipt;
+    // Only the chips of the open tab count: "Reset" does not light up for a hidden one.
+    final isSet =
+        cashier != null ||
+        (_tab == _CashTab.operations && (withoutReceipt || method != null)) ||
+        (_tab == _CashTab.corrections && kind != null);
     return AppFilterBar(
       onReset: listTab && isSet
           ? () {
               ref.read(cashControlCashierProvider.notifier).set(null);
               ref.read(cashWithoutReceiptProvider.notifier).set(false);
+              ref.read(cashMethodProvider.notifier).set(null);
+              ref.read(cashKindProvider.notifier).set(null);
             }
           : null,
       chips: [
@@ -121,6 +130,26 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
                   FilterOption(value: row.userId!, label: row.name!),
             ],
             onChanged: ref.read(cashControlCashierProvider.notifier).set,
+          ),
+        if (_tab == _CashTab.operations)
+          FilterOptionChip<CashMethodFilter>(
+            title: l10n.cashMethodTitle,
+            value: method,
+            options: [
+              for (final value in CashMethodFilter.values)
+                FilterOption(value: value, label: value.label(l10n)),
+            ],
+            onChanged: ref.read(cashMethodProvider.notifier).set,
+          ),
+        if (_tab == _CashTab.corrections)
+          FilterOptionChip<CashCorrectionKind>(
+            title: l10n.cashKindFilter,
+            value: kind,
+            options: [
+              for (final value in CashCorrectionKind.values)
+                FilterOption(value: value, label: value.label(l10n)),
+            ],
+            onChanged: ref.read(cashKindProvider.notifier).set,
           ),
         if (_tab == _CashTab.operations)
           FilterOptionChip<bool>(
