@@ -2203,5 +2203,13 @@
   "complaintsResolvedBy": "Баста кард",
   "complaintsResolutionNote": "Чӣ ҷавоб доданд",
   "complaintsRowNew": "Нав",
-  "complaintsRowResolved": "Баста"
+  "complaintsRowResolved": "Баста",
+  "complaintsResolve": "Бастани шикоят",
+  "complaintsResolveTitle": "Бастани шикоят",
+  "complaintsResolveHint": "Чӣ маълум шуд",
+  "complaintsResolveMissing": "Нависед, ки чӣ маълум шуд",
+  "complaintsResolveSubmit": "Бастан",
+  "complaintsResolveError": "Шикоят баста нашуд",
+  "complaintsResolved": "Шикоят баста шуд",
+  "complaintsOpenList": "Кушодани шикоятҳо"
 }

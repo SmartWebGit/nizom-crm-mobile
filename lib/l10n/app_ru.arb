@@ -9252,5 +9252,37 @@
   "complaintsRowResolved": "Закрыта",
   "@complaintsRowResolved": {
     "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsResolve": "Закрыть жалобу",
+  "@complaintsResolve": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsResolveTitle": "Закрыть жалобу",
+  "@complaintsResolveTitle": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsResolveHint": "Что выяснили",
+  "@complaintsResolveHint": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsResolveMissing": "Напишите, что выяснили",
+  "@complaintsResolveMissing": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsResolveSubmit": "Закрыть",
+  "@complaintsResolveSubmit": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsResolveError": "Не удалось закрыть жалобу",
+  "@complaintsResolveError": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsResolved": "Жалоба закрыта",
+  "@complaintsResolved": {
+    "description": "Client complaints (2026-12-19): closing a complaint, POST /api/ReceiptComplaints/{id}/resolve."
+  },
+  "complaintsOpenList": "Открыть жалобы",
+  "@complaintsOpenList": {
+    "description": "Client complaints (2026-12-19): the button under the cash control's \"needs a look\"."
   }
 }
