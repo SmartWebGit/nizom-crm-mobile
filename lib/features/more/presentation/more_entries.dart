@@ -72,6 +72,13 @@ final List<MoreEntry> moreEntries = [
     label: (l10n) => l10n.cashControlTitle,
   ),
   MoreEntry(
+    section: MoreSection.reports,
+    path: AppRoutes.activity,
+    icon: LucideIcons.activity,
+    tone: AppTone.info,
+    label: (l10n) => l10n.activityTitle,
+  ),
+  MoreEntry(
     section: MoreSection.people,
     path: AppRoutes.mentors,
     icon: LucideIcons.presentation,

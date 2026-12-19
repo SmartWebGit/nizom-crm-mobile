@@ -8641,5 +8641,26 @@
   "cashCategoryFilter": "Категория",
   "@cashCategoryFilter": {
     "description": "Income or expenses: filter chip above the list"
+  },
+  "activityTitle": "Лента действий",
+  "@activityTitle": {
+    "description": "Branch activity feed (2026-12-19): GET /api/Activities/recent."
+  },
+  "activityCount": "{count, plural, one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}",
+  "@activityCount": {
+    "description": "Branch activity feed (2026-12-19): GET /api/Activities/recent.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityEmpty": "Пока ничего не происходило",
+  "@activityEmpty": {
+    "description": "Branch activity feed (2026-12-19): GET /api/Activities/recent."
+  },
+  "activitySystem": "Система",
+  "@activitySystem": {
+    "description": "Branch activity feed (2026-12-19): GET /api/Activities/recent."
   }
 }

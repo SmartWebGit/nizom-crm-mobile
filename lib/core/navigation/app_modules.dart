@@ -84,6 +84,9 @@ abstract final class AppRoutes {
   static const subjects = '/settings/subjects';
   static const unmarkedLessons = '/unmarked-lessons';
 
+  /// What happened lately in the branch (from "More", `GET /api/Activities/recent`). Mobile only.
+  static const activity = '/activity';
+
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 
