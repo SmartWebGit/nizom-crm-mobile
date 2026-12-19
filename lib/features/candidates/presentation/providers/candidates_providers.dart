@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/knowledge_level.dart';
 import 'package:nizom_crm_mobile/core/enums/preferred_time.dart';
 import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
@@ -87,6 +88,21 @@ final candidatesProvider =
       CandidatesNotifier,
       PagedState<Candidate>
     >(CandidatesNotifier.new);
+
+/// The Excel file of the applications on screen: the same status, search and chips, every page.
+final exportCandidatesProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) =>
+      () => ref
+          .read(candidatesRepositoryProvider)
+          .exportCandidates(
+            status: ref.read(candidatesStatusFilterProvider),
+            search: ref.read(candidatesSearchProvider),
+            centerId: ref.read(centerIdFilterProvider),
+            courseId: ref.read(candidatesCourseProvider),
+            preferredTime: ref.read(candidatesTimeProvider),
+            knowledgeLevel: ref.read(candidatesLevelProvider),
+          ),
+);
 
 /// How many new applications the front desk's home lists before "All applications".
 const int deskCandidatesShown = 3;

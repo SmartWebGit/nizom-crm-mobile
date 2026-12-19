@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/students/data/students_repository.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/students_filter_provider.dart';
@@ -54,3 +55,15 @@ final myStudentsProvider =
       MyStudentsNotifier,
       PagedState<StudentListItem>
     >(MyStudentsNotifier.new);
+
+/// The Excel file of the students on screen: the same search and chips, every page.
+final exportStudentsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) =>
+      () => ref
+          .read(studentsRepositoryProvider)
+          .exportStudents(
+            search: ref.read(myStudentsSearchProvider),
+            filter: ref.read(studentsFilterProvider),
+            centerId: ref.read(centerIdFilterProvider),
+          ),
+);

@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_form.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/features/students/domain/students_filter.dart';
@@ -19,6 +21,24 @@ class StudentsRepository {
   StudentsRepository(this._dio);
 
   final Dio _dio;
+
+  /// The filter of the list, the same for the page and for the Excel file: the file has the
+  /// rows of the table, whatever page is on screen.
+  static Map<String, Object> _query({
+    required String search,
+    required int? centerId,
+    required StudentsFilter filter,
+  }) => {
+    if (search.isNotEmpty) 'search': search,
+    'centerId': ?centerId,
+    'active': ?filter.status?.value,
+    'paymentStatus': ?filter.payment?.value,
+    'groupId': ?filter.groupId,
+    'courseId': ?filter.courseId,
+    'gender': ?filter.gender?.value,
+    'minAge': ?filter.age?.minAge,
+    'maxAge': ?filter.age?.maxAge,
+  };
 
   /// `GET /api/Student/filter` -> a page of students. The server keeps to the role: a mentor
   /// gets only the students of their groups, Admin and Manager their branch, a SuperAdmin every
@@ -36,20 +56,28 @@ class StudentsRepository {
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (search.isNotEmpty) 'search': search,
-          'centerId': ?centerId,
-          'active': ?filter.status?.value,
-          'paymentStatus': ?filter.payment?.value,
-          'groupId': ?filter.groupId,
-          'courseId': ?filter.courseId,
-          'gender': ?filter.gender?.value,
-          'minAge': ?filter.age?.minAge,
-          'maxAge': ?filter.age?.maxAge,
+          ..._query(search: search, centerId: centerId, filter: filter),
         },
       );
       return response.page(StudentListItem.fromJson);
     });
   }
+
+  /// `POST /api/Export/students`: every student the list shows with the same search and chips
+  /// (Admin, Manager, SuperAdmin; the columns are the server's default).
+  Future<ExcelFile> exportStudents({
+    String search = '',
+    int? centerId,
+    StudentsFilter filter = const StudentsFilter(),
+  }) => downloadExcel(
+    _dio,
+    '/Export/students',
+    body: {
+      'filter': _query(search: search, centerId: centerId, filter: filter),
+      'columns': const <String>[],
+    },
+    fallbackName: 'students.xlsx',
+  );
 
   /// `POST /api/StudentAccounts/topup` -> the wallet with its new balance (`null` when the answer
   /// has none: the money is in all the same, so it is no error). Money moves, so the

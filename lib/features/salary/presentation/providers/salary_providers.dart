@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/money_moved.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/salary/data/salary_repository.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
@@ -185,6 +186,21 @@ class SalaryActions {
     if (money) reloadCashReports(_ref);
   }
 }
+
+/// The Excel file of the month's salary: the month on screen and the search above the people.
+final exportSalaryProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) => () {
+    final month = ref.read(reportMonthProvider);
+    return ref
+        .read(salaryRepositoryProvider)
+        .exportMonth(
+          month: month.month,
+          year: month.year,
+          search: ref.read(salarySearchProvider) ?? '',
+          centerId: ref.read(effectiveCenterIdProvider),
+        );
+  },
+);
 
 /// The search and the chips above the month's people; `null` = all.
 final salarySearchProvider =

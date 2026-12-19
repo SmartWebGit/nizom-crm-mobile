@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final employeesRepositoryProvider = Provider<EmployeesRepository>(
@@ -38,16 +40,57 @@ class EmployeesRepository {
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (search.isNotEmpty) 'search': search,
-          'centerId': ?centerId,
-          if (role != null) 'role': EmployeeRoles.apiValue(role),
-          'activeStatus': ?status?.value,
-          'gender': ?gender?.value,
+          ..._query(
+            search: search,
+            centerId: centerId,
+            role: role,
+            status: status,
+            gender: gender,
+          ),
         },
       );
       return response.page(Employee.fromJson);
     });
   }
+
+  /// The filter of the list, the same for the page and for the Excel file.
+  static Map<String, Object> _query({
+    required String search,
+    required int? centerId,
+    required Role? role,
+    required GroupStatus? status,
+    required Gender? gender,
+  }) => {
+    if (search.isNotEmpty) 'search': search,
+    'centerId': ?centerId,
+    if (role != null) 'role': EmployeeRoles.apiValue(role),
+    'activeStatus': ?status?.value,
+    'gender': ?gender?.value,
+  };
+
+  /// `POST /api/Export/employees`: every employee the list shows with the same search and chips
+  /// (Admin, Manager, SuperAdmin).
+  Future<ExcelFile> exportEmployees({
+    String search = '',
+    int? centerId,
+    Role? role,
+    GroupStatus? status,
+    Gender? gender,
+  }) => downloadExcel(
+    _dio,
+    '/Export/employees',
+    body: {
+      'filter': _query(
+        search: search,
+        centerId: centerId,
+        role: role,
+        status: status,
+        gender: gender,
+      ),
+      'columns': const <String>[],
+    },
+    fallbackName: 'employees.xlsx',
+  );
 
   /// `GET /Employees/{id}`; another branch's employee is a 404.
   Future<Employee> getById(int id) {

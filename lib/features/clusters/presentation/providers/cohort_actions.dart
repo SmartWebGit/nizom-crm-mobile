@@ -9,6 +9,9 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 
 final cohortActionsProvider = Provider<CohortActions>(CohortActions.new);
 
@@ -140,14 +143,29 @@ class CohortActions {
     _reloadStudents(cohortId);
   }
 
-  Future<void> transfer(int fromCohortId, int toCohortId, int studentId) async {
-    await _repository.transfer(
+  /// See [CohortsRepository.transfer]; returns the server's summary.
+  Future<String?> transfer(
+    int fromCohortId,
+    int toCohortId,
+    List<int> studentIds, {
+    FirstPeriod? firstPeriod,
+  }) async {
+    final summary = await _repository.transfer(
       fromCohortId: fromCohortId,
       toCohortId: toCohortId,
-      studentIds: [studentId],
+      studentIds: studentIds,
+      firstPeriod: firstPeriod,
     );
     _reloadStudents(fromCohortId);
     _reloadStudents(toCohortId);
+    // The target group charges on arrival: the students' balances and groups are new.
+    _ref.invalidate(myStudentsProvider);
+    for (final id in studentIds) {
+      _ref
+        ..invalidate(studentDetailProvider(id))
+        ..invalidate(studentGroupsOverviewProvider(id));
+    }
+    return summary;
   }
 
   void _reloadLists() => _ref

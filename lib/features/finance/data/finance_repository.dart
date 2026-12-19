@@ -14,6 +14,8 @@ import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/monthly_report.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/transaction_draft.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 
 final financeRepositoryProvider = Provider<FinanceRepository>(
   (ref) => FinanceRepository(ref.watch(dioProvider)),
@@ -26,6 +28,35 @@ class FinanceRepository {
   FinanceRepository(this._dio);
 
   final Dio _dio;
+
+  /// The filter of the income/expenses list, the same for the page and for the Excel file. The
+  /// query takes one kind and one category as plain values, the export body as arrays
+  /// ([asLists]); the rest is identical.
+  static Map<String, Object> _filter({
+    required CashFlowType type,
+    required DateTime from,
+    required DateTime to,
+    required String search,
+    required List<PaymentMethod> methods,
+    required bool unknownMethod,
+    required int? centerId,
+    required int? cashierId,
+    required String? kind,
+    required TransactionCategory? category,
+    required bool asLists,
+  }) => {
+    'type': type.value,
+    'from': formatApiDate(from),
+    'to': formatApiDate(to),
+    if (search.isNotEmpty) 'search': search,
+    if (methods.isNotEmpty) 'paymentMethod': [for (final m in methods) m.value],
+    if (unknownMethod) 'unknownPaymentMethod': true,
+    'centerId': ?centerId,
+    'performedByUserId': ?cashierId,
+    if (kind != null) 'typeKey': asLists ? [kind] : kind,
+    if (category != null)
+      'category': asLists ? [category.value] : category.value,
+  };
 
   /// `GET /api/Transaction/report`: one page of the income or expenses of a period with the
   /// period's totals. [methods] keep only lines paid that way; [unknownMethod] adds the lines
@@ -48,19 +79,21 @@ class FinanceRepository {
       final response = await _dio.get<JsonObject>(
         '/Transaction/report',
         queryParameters: {
-          'type': type.value,
-          'from': formatApiDate(from),
-          'to': formatApiDate(to),
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          if (search.isNotEmpty) 'search': search,
-          if (methods.isNotEmpty)
-            'paymentMethod': [for (final m in methods) m.value],
-          if (unknownMethod) 'unknownPaymentMethod': true,
-          'centerId': ?centerId,
-          'performedByUserId': ?cashierId,
-          'typeKey': ?kind,
-          'category': ?category?.value,
+          ..._filter(
+            type: type,
+            from: from,
+            to: to,
+            search: search,
+            methods: methods,
+            unknownMethod: unknownMethod,
+            centerId: centerId,
+            cashierId: cashierId,
+            kind: kind,
+            category: category,
+            asLists: false,
+          ),
         },
         options: Options(listFormat: ListFormat.multi),
       );
@@ -71,6 +104,42 @@ class FinanceRepository {
       );
     });
   }
+
+  /// `POST /api/Export/cash-flow`: every line of the income or expenses list with the same
+  /// period, search and chips, all pages (Admin, Manager, SuperAdmin). The filter is the list's
+  /// own; several values go as arrays (`nizom-docs/api/export.md`).
+  Future<ExcelFile> exportReport({
+    required CashFlowType type,
+    required DateTime from,
+    required DateTime to,
+    String search = '',
+    List<PaymentMethod> methods = const [],
+    bool unknownMethod = false,
+    int? centerId,
+    int? cashierId,
+    String? kind,
+    TransactionCategory? category,
+  }) => downloadExcel(
+    _dio,
+    '/Export/cash-flow',
+    body: {
+      'filter': _filter(
+        type: type,
+        from: from,
+        to: to,
+        search: search,
+        methods: methods,
+        unknownMethod: unknownMethod,
+        centerId: centerId,
+        cashierId: cashierId,
+        kind: kind,
+        category: category,
+        asLists: true,
+      ),
+      'columns': const <String>[],
+    },
+    fallbackName: 'cash-flow.xlsx',
+  );
 
   /// `GET /api/Transaction/daily-report`: every line of one day in one direction, with totals.
   Future<DailyCashReport> dailyReport({

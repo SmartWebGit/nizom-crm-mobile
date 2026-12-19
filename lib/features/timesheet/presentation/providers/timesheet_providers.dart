@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
 import 'package:nizom_crm_mobile/features/timesheet/data/timesheet_repository.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart';
@@ -27,6 +28,20 @@ final timesheetProvider = FutureProvider.autoDispose<TimesheetMonth>((ref) {
         centerId: ref.watch(effectiveCenterIdProvider),
       );
 });
+
+/// The Excel file of the timesheet of the month on screen.
+final exportTimesheetProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) => () {
+    final month = ref.read(reportMonthProvider);
+    return ref
+        .read(timesheetRepositoryProvider)
+        .exportMonth(
+          year: month.year,
+          month: month.month,
+          centerId: ref.read(effectiveCenterIdProvider),
+        );
+  },
+);
 
 final timesheetActionsProvider = Provider<TimesheetActions>(
   TimesheetActions.new,

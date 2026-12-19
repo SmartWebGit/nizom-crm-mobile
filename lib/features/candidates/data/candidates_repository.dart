@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate_search.dart';
+import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final candidatesRepositoryProvider = Provider<CandidatesRepository>(
@@ -33,25 +35,72 @@ class CandidatesRepository {
     PreferredTime? preferredTime,
     KnowledgeLevel? knowledgeLevel,
   }) {
-    final query = CandidateSearch.parse(search);
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
         '/candidates',
         queryParameters: {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
-          'status': ?status?.value,
-          'fullName': ?query.fullName,
-          'phoneNumber': ?query.phoneNumber,
-          'centerId': ?centerId,
-          'courseId': ?courseId,
-          'preferredTime': ?preferredTime?.value,
-          'knowledgeLevel': ?knowledgeLevel?.value,
+          ..._query(
+            status: status,
+            search: search,
+            centerId: centerId,
+            courseId: courseId,
+            preferredTime: preferredTime,
+            knowledgeLevel: knowledgeLevel,
+          ),
         },
       );
       return response.page(Candidate.fromJson);
     });
   }
+
+  /// The filter of the list, the same for the page and for the Excel file.
+  static Map<String, Object> _query({
+    required CandidateStatus? status,
+    required String search,
+    required int? centerId,
+    required int? courseId,
+    required PreferredTime? preferredTime,
+    required KnowledgeLevel? knowledgeLevel,
+  }) {
+    final text = CandidateSearch.parse(search);
+    return {
+      'status': ?status?.value,
+      'fullName': ?text.fullName,
+      'phoneNumber': ?text.phoneNumber,
+      'centerId': ?centerId,
+      'courseId': ?courseId,
+      'preferredTime': ?preferredTime?.value,
+      'knowledgeLevel': ?knowledgeLevel?.value,
+    };
+  }
+
+  /// `POST /api/Export/candidates`: every application the list shows with the same search and
+  /// chips, newest first (Admin, Manager, SuperAdmin).
+  Future<ExcelFile> exportCandidates({
+    CandidateStatus? status,
+    String search = '',
+    int? centerId,
+    int? courseId,
+    PreferredTime? preferredTime,
+    KnowledgeLevel? knowledgeLevel,
+  }) => downloadExcel(
+    _dio,
+    '/Export/candidates',
+    body: {
+      'filter': _query(
+        status: status,
+        search: search,
+        centerId: centerId,
+        courseId: courseId,
+        preferredTime: preferredTime,
+        knowledgeLevel: knowledgeLevel,
+      ),
+      'columns': const <String>[],
+    },
+    fallbackName: 'candidates.xlsx',
+  );
 
   /// `PATCH /api/candidates/{id}/status`: any status may follow any other.
   Future<void> setStatus(int id, CandidateStatus status) {
