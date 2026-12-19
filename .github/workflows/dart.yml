@@ -161,7 +161,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: phone-apk-debug-key
+          key: phone-apk-debug-key-2020
 
       - name: Make the debug signing key if there is none
         run: bash tool/ci_debug_key.sh
@@ -201,7 +201,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: phone-apk-debug-key
+          key: phone-apk-debug-key-2020
 
       - name: Make the debug signing key if there is none
         run: bash tool/ci_debug_key.sh
