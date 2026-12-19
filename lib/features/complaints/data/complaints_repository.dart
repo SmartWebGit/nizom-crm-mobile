@@ -1,0 +1,41 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/features/complaints/domain/complaint_filter.dart';
+import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+
+final complaintsRepositoryProvider = Provider<ComplaintsRepository>(
+  (ref) => ComplaintsRepository(ref.watch(dioProvider)),
+);
+
+/// `GET /api/ReceiptComplaints` (`nizom-docs/api/online-receipt.md`): Manager (own branch) and
+/// SuperAdmin (all, or one by `centerId`); Admin gets 403.
+class ComplaintsRepository {
+  ComplaintsRepository(this._dio);
+
+  final Dio _dio;
+
+  /// A page of complaints, new ones first; the [filter] picks the status.
+  Future<PaginatedResponse<ReceiptComplaint>> getPage({
+    required int pageNumber,
+    required int pageSize,
+    ComplaintFilter filter = ComplaintFilter.all,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/ReceiptComplaints',
+        queryParameters: {
+          'pageNumber': pageNumber,
+          'pageSize': pageSize,
+          if (filter.query != null) 'status': filter.query,
+          'centerId': ?centerId,
+        },
+      );
+      return response.page(ReceiptComplaint.fromJson);
+    });
+  }
+}

@@ -52,6 +52,9 @@ const Map<String, Set<Role>> mobileRouteRoles = {
     Role.mentor,
     Role.user,
   },
+  // Client complaints about online receipts (GET /api/ReceiptComplaints): the manager's and
+  // SuperAdmin's; Admin gets 403 (the cashier must not read complaints about themselves).
+  '/complaints': {Role.superAdmin, Role.manager},
   // The staff's "More" tab: links to the branch's screens, each with its own rule.
   '/more': {Role.superAdmin, Role.admin, Role.manager},
 };

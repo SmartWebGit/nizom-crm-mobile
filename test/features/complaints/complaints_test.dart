@@ -1,0 +1,172 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
+import 'package:nizom_crm_mobile/features/complaints/presentation/screens/complaints_screen.dart';
+import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
+import 'package:nizom_crm_mobile/features/more/presentation/more_entries.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+
+import '../../support/fake_http_adapter.dart';
+import '../../support/test_app.dart';
+
+final _l10n = AppLocalizationsRu();
+
+const _student = {
+  'id': 4,
+  'centerId': 1,
+  'centerName': 'Main Office',
+  'studentId': 4,
+  'studentName': 'Мадина Назарова',
+  'accountLogId': 478,
+  'receiptCode': 'Rud9CbirighR',
+  'operationType': 'TopUp',
+  'amount': 750,
+  'operationDate': '2026-10-25T13:45:40+00:00',
+  'cashierName': 'Каримова Нигина',
+  'text': 'Я платил 1000 сомони, а в чеке 750',
+  'contactPhone': '+992 900 77 77 77',
+  'status': 0,
+  'createdAt': '2026-10-25T13:46:11+00:00',
+};
+
+const _payout = {
+  'id': 5,
+  'studentId': null,
+  'accountLogId': null,
+  'payrollRecordId': 9,
+  'studentName': 'Учитель 1',
+  'operationType': 'PayrollPayout',
+  'amount': 3300,
+  'text': 'Мне выдали меньше',
+  'status': 1,
+  'resolvedByName': 'Управляющий',
+  'resolvedAt': '2026-10-26T08:00:00+00:00',
+  'resolutionNote': 'Проверили: всё верно',
+};
+
+void main() {
+  test('a complaint of a student and a complaint of a payout are read', () {
+    final student = ReceiptComplaint.fromJson(_student);
+    expect(student.isPayout, isFalse);
+    expect(student.resolved, isFalse);
+    expect(student.studentId, 4);
+    expect(student.amount, 750);
+
+    final payout = ReceiptComplaint.fromJson(_payout);
+    expect(payout.isPayout, isTrue);
+    expect(payout.resolved, isTrue);
+    expect(payout.studentId, isNull);
+    expect(payout.resolutionNote, 'Проверили: всё верно');
+  });
+
+  test('only the manager and the SuperAdmin reach the complaints', () {
+    expect(canAccessPath(Role.manager, '/complaints'), isTrue);
+    expect(canAccessPath(Role.superAdmin, '/complaints'), isTrue);
+    for (final role in [Role.admin, Role.mentor, Role.student, Role.user]) {
+      expect(canAccessPath(role, '/complaints'), isFalse, reason: '$role');
+    }
+    final money = visibleMoreEntries(Role.manager)[MoreSection.money]!;
+    expect(money.map((e) => e.path), contains('/complaints'));
+    expect(
+      visibleMoreEntries(Role.admin)[MoreSection.money]!.map((e) => e.path),
+      isNot(contains('/complaints')),
+    );
+  });
+
+  Future<FakeHttpAdapter> open(
+    WidgetTester tester, {
+    List<Map<String, dynamic>> data = const [_student],
+    Role role = Role.manager,
+    int? centerId,
+  }) async {
+    final adapter = FakeHttpAdapter(
+      (request) async => jsonBody({
+        'statusCode': 200,
+        'pageNumber': 1,
+        'pageSize': 12,
+        'totalPages': 1,
+        'totalRecords': data.length,
+        'data': data,
+      }),
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpApp(
+      tester,
+      const ComplaintsScreen(),
+      scaffold: false,
+      overrides: [
+        dioProvider.overrideWithValue(fakeDio(adapter)),
+        currentRoleProvider.overrideWithValue(role),
+        if (centerId != null)
+          centerIdFilterProvider.overrideWithValue(centerId),
+      ],
+    );
+    return adapter;
+  }
+
+  testWidgets('the open complaints come first and a row opens the whole text', (
+    tester,
+  ) async {
+    final adapter = await open(tester);
+
+    expect(adapter.requests.single.path, '/ReceiptComplaints');
+    expect(adapter.requests.single.queryParameters['status'], 'New');
+    expect(find.text('Мадина Назарова'), findsOneWidget);
+
+    await tester.tap(find.text('Мадина Назарова'));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.complaintsSectionOperation), findsOneWidget);
+    expect(find.text('Каримова Нигина'), findsOneWidget);
+    // Not closed: no answer block.
+    expect(find.text(_l10n.complaintsSectionResolution), findsNothing);
+  });
+
+  testWidgets('the views ask for their own status, "All" sends none', (
+    tester,
+  ) async {
+    final adapter = await open(tester);
+
+    await tester.tap(find.text(_l10n.complaintsStatusResolved));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.queryParameters['status'], 'Resolved');
+
+    await tester.tap(find.text(_l10n.filterAll));
+    await tester.pumpAndSettle();
+    expect(
+      adapter.requests.last.queryParameters.containsKey('status'),
+      isFalse,
+    );
+  });
+
+  testWidgets('a closed payout complaint shows who answered and what', (
+    tester,
+  ) async {
+    await open(tester, data: const [_payout]);
+
+    await tester.tap(find.text('Учитель 1'));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.complaintsPaidTo), findsOneWidget);
+    expect(find.text(_l10n.complaintsSectionResolution), findsOneWidget);
+    expect(find.text('Проверили: всё верно'), findsOneWidget);
+  });
+
+  testWidgets('an empty list says so, a SuperAdmin sends the picked branch', (
+    tester,
+  ) async {
+    final adapter = await open(
+      tester,
+      data: const [],
+      role: Role.superAdmin,
+      centerId: 5,
+    );
+
+    expect(find.text(_l10n.complaintsEmpty), findsOneWidget);
+    expect(adapter.requests.single.queryParameters['centerId'], 5);
+  });
+}

@@ -2186,5 +2186,20 @@
   "activityTypeStudentRemoved": "Аз гурӯҳ хориҷ шуданд",
   "activityTypeStudentTransferred": "Гузариш ба гурӯҳи дигар",
   "activityTypeGroupCreated": "Гурӯҳҳои нав",
-  "activityTypeLessonCancelled": "Дарсҳои бекоршуда"
+  "activityTypeLessonCancelled": "Дарсҳои бекоршуда",
+  "complaintsTitle": "Шикоятҳои муштариён",
+  "complaintsCount": "{count, plural, one{{count} шикоят} other{{count} шикоят}}",
+  "complaintsEmpty": "Шикоят нест",
+  "complaintsStatusNew": "Нав",
+  "complaintsStatusResolved": "Баста",
+  "complaintsPayout": "Пардохти маош",
+  "complaintsSectionOperation": "Амал",
+  "complaintsSectionResolution": "Ҷавоб",
+  "complaintsStudent": "Хонанда",
+  "complaintsPaidTo": "Ба кӣ пардохт шуд",
+  "complaintsOperation": "Намуди амал",
+  "complaintsOperationDate": "Кай",
+  "complaintsCashier": "Кӣ гузаронд",
+  "complaintsResolvedBy": "Баста кард",
+  "complaintsResolutionNote": "Чӣ ҷавоб доданд"
 }

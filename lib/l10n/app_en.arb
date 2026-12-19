@@ -2207,5 +2207,20 @@
   "activityTypeStudentRemoved": "Removed from a group",
   "activityTypeStudentTransferred": "Moved to another group",
   "activityTypeGroupCreated": "New groups",
-  "activityTypeLessonCancelled": "Cancelled lessons"
+  "activityTypeLessonCancelled": "Cancelled lessons",
+  "complaintsTitle": "Client complaints",
+  "complaintsCount": "{count, plural, one{{count} complaint} other{{count} complaints}}",
+  "complaintsEmpty": "No complaints",
+  "complaintsStatusNew": "New",
+  "complaintsStatusResolved": "Closed",
+  "complaintsPayout": "Salary payout",
+  "complaintsSectionOperation": "Operation",
+  "complaintsSectionResolution": "Answer",
+  "complaintsStudent": "Student",
+  "complaintsPaidTo": "Paid to",
+  "complaintsOperation": "Operation",
+  "complaintsOperationDate": "When",
+  "complaintsCashier": "Done by",
+  "complaintsResolvedBy": "Closed by",
+  "complaintsResolutionNote": "What was answered"
 }
