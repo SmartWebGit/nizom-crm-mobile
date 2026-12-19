@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation_label.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
@@ -79,3 +80,41 @@ IconData cashFlowKindIcon(CashFlowRow row) =>
     row.operation == WalletOperation.other
     ? LucideIcons.coins
     : row.operation.icon;
+
+extension SmsProblemReasonLabel on SmsProblemReason {
+  String label(AppLocalizations l10n) => switch (this) {
+    SmsProblemReason.noPhone => l10n.cashSmsReasonNoPhone,
+    SmsProblemReason.disabled => l10n.cashSmsReasonDisabled,
+    SmsProblemReason.invalidPhone => l10n.cashSmsReasonInvalidPhone,
+    SmsProblemReason.demoCenter => l10n.cashSmsReasonDemoCenter,
+    SmsProblemReason.noBalance => l10n.cashSmsReasonNoBalance,
+    SmsProblemReason.failed => l10n.cashSmsReasonFailed,
+    SmsProblemReason.undelivered => l10n.cashSmsReasonUndelivered,
+    SmsProblemReason.expired => l10n.cashSmsReasonExpired,
+    SmsProblemReason.notSent => l10n.cashSmsReasonNotSent,
+  };
+}
+
+extension SuspiciousPhoneReasonLabel on SuspiciousPhoneReason {
+  String label(AppLocalizations l10n) => switch (this) {
+    SuspiciousPhoneReason.employeePhone => l10n.cashPhoneReasonEmployee,
+    SuspiciousPhoneReason.sharedStudentPhone => l10n.cashPhoneReasonShared,
+    SuspiciousPhoneReason.recentlyChanged => l10n.cashPhoneReasonChanged,
+  };
+
+  /// Why it matters, one sentence under the title.
+  String hint(AppLocalizations l10n) => switch (this) {
+    SuspiciousPhoneReason.employeePhone => l10n.cashPhoneHintEmployee,
+    SuspiciousPhoneReason.sharedStudentPhone => l10n.cashPhoneHintShared,
+    SuspiciousPhoneReason.recentlyChanged => l10n.cashPhoneHintChanged,
+  };
+}
+
+extension ChargeAnomalyKindLabel on ChargeAnomalyKind {
+  String label(AppLocalizations l10n) => switch (this) {
+    ChargeAnomalyKind.duplicateCharge => l10n.cashAnomalyDuplicate,
+    ChargeAnomalyKind.amountMismatch => l10n.cashAnomalyMismatch,
+    ChargeAnomalyKind.chargedAfterLeaving => l10n.cashAnomalyAfterLeaving,
+    ChargeAnomalyKind.inconsistentCycle => l10n.cashAnomalyCycle,
+  };
+}

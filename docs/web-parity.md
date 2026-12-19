@@ -34,13 +34,12 @@
 - [ ] Журнал: разделитель «бывшие ученики» и статус выбытия; пояснение «окно отметки закрыто». Веб: `groups/id/journal/components/FormerStudentsDivider.tsx`, `HeldWindowNote.tsx`.
 - [ ] Заявки: копирование телефона; история изменений. Веб: `candidates/route.tsx`.
 - [ ] Доходы и расходы: история изменений строки. Веб: `finance/components/CashFlowPage.tsx`.
+- [ ] Контроль кассы: «История» расходов (аудит транзакции, `Action.AUDIT_VIEW`); имя ученика на «Номерах» ссылкой; на «Ошибках списаний» список списаний «сумма · дата» со ссылкой на онлайн-чек и ссылка на группу; ссылка на группу на «Не платят»; тип получателя (ученик/родитель) в «SMS не дошли» вместо префикса «Родитель:» от сервера. Веб: `cash-control/components/ExpensesTab.tsx`, `SuspiciousPhoneItem.tsx`, `AttendingNotPayingTab.tsx`, `ReceiptLink`.
 
 ## Содержимое экранов
 
 - [ ] Доходы: плашка «Списано долгов за период» со ссылкой в журнал списаний (`writtenOffAmount` уже разбирается в `cash_flow_totals.dart`, не выводится). Веб: `finance/components/CashFlowPage.tsx` (`WrittenOffDebtsSummary`).
 - [ ] Расходы у Admin: пояснение, что зарплата исключена из списка и файла (`salary-visibility.md`). Веб: `finance/components/CashFlowPage.tsx` (`notice`, `expenseTitle`).
-- [ ] Касса: Excel вкладок «Проблемные SMS», «Расходы», «Аномалии», «Ходят, но не платят» (`POST /Export/cash-control/{вкладка}`, `ExcelShareButton` как у «Операций»): вместе со списками этих вкладок, пока вкладок на телефоне нет.
-- [ ] Касса: списки «Проблемные SMS», «Подозрительные телефоны», «Посещает, но не платит», «Аномалии» (сейчас счётчики); нажимаемые строки сводки; бейджи на вкладках. Веб: `cash-control/components/*Tab.tsx`.
 - [ ] Зарплата: итоги по премиям, штрафам, авансам, нетто. Веб: `finance/salary/route.tsx`.
 - [ ] Группа и подгруппа: оплата, биллинг, скидка в строках учеников. Веб: `groups/id/configs/columns.tsx`.
 - [ ] Карточка ментора для staff: расписание недели, активность, история выплат. Веб: `mentors/id/components/MentorOverview.tsx`.
