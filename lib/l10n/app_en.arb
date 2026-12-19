@@ -942,6 +942,7 @@
   "groupLeftBringBackError": "Could not bring the student back",
   "groupDiscountAmount": "Discount per month, TJS",
   "groupDiscountNote": "Taken off the price of each month. If this month is paid already, the difference goes through the wallet at once.",
+  "cohortDiscountNote": "The discount covers the whole package of the cluster's subjects, not one subject. It is taken off the price of each month; if the month is paid already, the difference goes through the wallet at once.",
   "groupDiscountInvalid": "Enter an amount: 0 or more",
   "groupDiscountRemove": "Remove the discount",
   "groupDiscountSaved": "Discount saved",
