@@ -7,6 +7,7 @@ class TaskAttachment {
     required this.id,
     required this.name,
     this.url,
+    this.contentType,
     this.sizeBytes,
     this.uploaderId,
     this.uploaderName,
@@ -18,8 +19,9 @@ class TaskAttachment {
     name:
         nonEmptyString(json['originalFileName']) ??
         nonEmptyString(json['fileName']) ??
-        '',
+        'file',
     url: fileUrl(json['filePath']),
+    contentType: nonEmptyString(json['contentType']),
     sizeBytes: looseInt(json['sizeBytes']),
     uploaderId: looseInt(json['uploadedByUserId']),
     uploaderName: nonEmptyString(json['uploadedByFullName']),
@@ -29,6 +31,9 @@ class TaskAttachment {
   final int id;
   final String name;
   final String? url;
+
+  /// What the server says the file is (`application/pdf`); `null` when it does not.
+  final String? contentType;
   final int? sizeBytes;
   final int? uploaderId;
   final String? uploaderName;

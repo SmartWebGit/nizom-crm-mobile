@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,6 +33,11 @@ class TaskAttachmentRow extends ConsumerStatefulWidget {
   final int taskId;
   final TaskAttachment attachment;
 
+  /// The type for the share sheet: the server's own word, else by the first bytes (an old file
+  /// without it). Never by the bytes first: a spreadsheet is a zip like a Word file.
+  static String shareMime(TaskAttachment attachment, Uint8List bytes) =>
+      attachment.contentType ?? documentKind(bytes).mime;
+
   /// "340 KB", "2.4 MB": a file's size for the second line.
   static String sizeLabel(AppLocalizations l10n, int bytes) {
     const megabyte = 1024 * 1024;
@@ -60,7 +67,12 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
       final bytes = await actions.download(url);
       await SharePlus.instance.share(
         ShareParams(
-          files: [XFile.fromData(bytes, mimeType: documentKind(bytes).mime)],
+          files: [
+            XFile.fromData(
+              bytes,
+              mimeType: TaskAttachmentRow.shareMime(widget.attachment, bytes),
+            ),
+          ],
           fileNameOverrides: [name],
         ),
       );

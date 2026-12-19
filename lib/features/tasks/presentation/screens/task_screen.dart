@@ -109,7 +109,10 @@ class TaskScreen extends ConsumerWidget {
                 sectionGap,
                 TaskStatusActions(task: task),
                 sectionGap,
-                TaskAttachmentsBlock(taskId: task.id, canWrite: canWrite),
+                TaskAttachmentsBlock(
+                  taskId: task.id,
+                  canWrite: canWrite && !task.status.isClosed,
+                ),
                 sectionGap,
                 TaskCommentsBlock(taskId: task.id, canWrite: canWrite),
                 sectionGap,

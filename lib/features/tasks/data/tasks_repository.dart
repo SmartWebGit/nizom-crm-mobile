@@ -212,10 +212,12 @@ class TasksRepository {
     });
   }
 
-  /// The bytes of a file by the address from [TaskAttachment.url].
+  /// The bytes of a file by the address from [TaskAttachment.url]. The access token goes only to
+  /// our own server: an address on another host (a file store) is asked without it.
   Future<Uint8List> download(String url) {
     return guardApi(() async {
-      final response = await _dio.get<List<int>>(
+      final ours = Uri.parse(url).host == Uri.parse(_dio.options.baseUrl).host;
+      final response = await (ours ? _dio : Dio()).get<List<int>>(
         url,
         options: Options(responseType: ResponseType.bytes),
       );

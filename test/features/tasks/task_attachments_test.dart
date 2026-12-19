@@ -1,12 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/features/tasks/data/tasks_repository.dart';
+import 'package:nizom_crm_mobile/features/tasks/domain/task_attachment.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_attachment_row.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_attachments_block.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
@@ -98,9 +103,7 @@ void main() {
     expect(delete.path, '/tasks/57/attachments/88');
   });
 
-  testWidgets('another mentor cannot delete it, a reviewer can', (
-    tester,
-  ) async {
+  testWidgets('another mentor cannot delete it', (tester) async {
     await _open(tester, role: Role.mentor, userId: '99');
     expect(_trash, findsNothing);
   });
@@ -164,4 +167,49 @@ void main() {
     expect(picker.asked, isEmpty);
     expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
   });
+
+  test(
+    'the share sheet gets the server\'s type, a spreadsheet is not Word',
+    () {
+      final xlsx = TaskAttachment.fromJson({
+        'id': 1,
+        'originalFileName': 'sheet.xlsx',
+        'contentType':
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      final zip = Uint8List.fromList([0x50, 0x4B, 0x03, 0x04]);
+      expect(TaskAttachmentRow.shareMime(xlsx, zip), contains('spreadsheetml'));
+      final old = TaskAttachment.fromJson({'id': 2, 'fileName': 'a.pdf'});
+      expect(
+        TaskAttachmentRow.shareMime(
+          old,
+          Uint8List.fromList([0x25, 0x50, 0x44, 0x46]),
+        ),
+        'application/pdf',
+      );
+    },
+  );
+
+  test(
+    'the download asks the address it was given and refuses an empty file',
+    () async {
+      final adapter = FakeHttpAdapter(
+        (request) async => ResponseBody.fromBytes([1, 2, 3], 200),
+      );
+      final repository = TasksRepository(fakeDio(adapter));
+      final bytes = await repository.download(
+        'https://test.local/uploads/tasks/a.pdf',
+      );
+      expect(bytes, [1, 2, 3]);
+      expect(adapter.requests.single.uri.path, '/uploads/tasks/a.pdf');
+
+      final empty = TasksRepository(
+        fakeDio(FakeHttpAdapter((_) async => ResponseBody.fromBytes([], 200))),
+      );
+      await expectLater(
+        empty.download('https://test.local/uploads/tasks/a.pdf'),
+        throwsA(isA<ApiException>()),
+      );
+    },
+  );
 }
