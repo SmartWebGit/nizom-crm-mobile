@@ -7,12 +7,7 @@ import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 final _now = DateTime(2026, 11, 25, 14, 26);
 
 MentorDashboard dashboard() => MentorDashboard.fromJson({
-  'stats': {
-    'totalStudents': 38,
-    'activeGroups': 4,
-    'completedLessons': 112,
-    'averageRating': null,
-  },
+  'stats': {'totalStudents': 38, 'activeGroups': 4, 'completedLessons': 112},
   'groups': [
     {
       'groupId': 1,

@@ -209,7 +209,6 @@ final _sampleMentorDashboard = MentorDashboard(
     totalStudents: 42,
     activeGroups: 3,
     completedLessons: 18,
-    averageRating: 4.9,
   ),
   groups: const [
     MentorDashboardGroup(
