@@ -1163,6 +1163,9 @@ void main() {
         expect(find.text(_l10n.genderFemale), findsOneWidget);
         await _closeSheet(tester);
 
+        // "My tasks" of a mentor: the staff tasks set for them.
+        expect(find.text(_l10n.tasksMyTitle), findsOneWidget);
+
         await _tapRow(tester, _l10n.mentorWeeklySchedule);
         expect(find.byType(MentorScheduleScreen), findsOneWidget);
         expect(find.text(_l10n.scheduleWeekCount(1)), findsOneWidget);

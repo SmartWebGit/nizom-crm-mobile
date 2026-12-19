@@ -5,7 +5,9 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/staff_task.dart';
+import 'package:nizom_crm_mobile/features/tasks/domain/task_attachment.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_history_item.dart';
+import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_attachment_row.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_history_block.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 
@@ -80,14 +82,43 @@ void main() {
     expect(unknown.action, TaskHistoryAction.other);
   });
 
-  test('only SuperAdmin, Admin and Manager reach the task screens', () {
-    for (final role in [Role.superAdmin, Role.admin, Role.manager]) {
+  test('a file under a task reads its names, size and address', () {
+    final file = TaskAttachment.fromJson({
+      'id': 88,
+      'fileName': '3f1c.pdf',
+      'originalFileName': 'akt.pdf',
+      'filePath': '/uploads/tasks/3f1c.pdf',
+      'sizeBytes': 182344,
+      'uploadedByUserId': 21,
+      'uploadedByFullName': 'Мадина Юсупова',
+    });
+    expect(file.name, 'akt.pdf');
+    expect(file.url, endsWith('/uploads/tasks/3f1c.pdf'));
+    expect(file.uploaderId, 21);
+    // Without the original name the stored one is shown.
+    expect(
+      TaskAttachment.fromJson({'id': 1, 'fileName': 'x.png'}).name,
+      'x.png',
+    );
+    expect(TaskAttachmentRow.sizeLabel(AppLocalizationsRu(), 182344), '179 КБ');
+    expect(
+      TaskAttachmentRow.sizeLabel(AppLocalizationsRu(), 2500000),
+      '2.4 МБ',
+    );
+  });
+
+  test('everyone but a student reaches the task screens', () {
+    for (final role in [
+      Role.superAdmin,
+      Role.admin,
+      Role.manager,
+      Role.mentor,
+      Role.user,
+    ]) {
       expect(canAccessPath(role, '/tasks'), isTrue, reason: '$role');
       expect(canAccessPath(role, '/tasks/57'), isTrue, reason: '$role');
     }
-    for (final role in [Role.mentor, Role.student, Role.user]) {
-      expect(canAccessPath(role, '/tasks'), isFalse, reason: '$role');
-      expect(canAccessPath(role, '/tasks/57'), isFalse, reason: '$role');
-    }
+    expect(canAccessPath(Role.student, '/tasks'), isFalse);
+    expect(canAccessPath(Role.student, '/tasks/57'), isFalse);
   });
 }

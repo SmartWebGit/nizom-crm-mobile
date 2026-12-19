@@ -36,6 +36,20 @@ class AppFilePicker {
   ];
   static const documentMaxMegabytes = 50;
 
+  /// What a file under a task may be (`POST /tasks/{id}/attachments`; the server's own limit is
+  /// not in the docs, so the phone stops only the very big ones).
+  static const taskExtensions = [
+    'pdf',
+    'doc',
+    'docx',
+    'xls',
+    'xlsx',
+    'jpg',
+    'jpeg',
+    'png',
+  ];
+  static const taskMaxMegabytes = 20;
+
   /// What a picture may be (the course's `ImageFile`).
   static const imageExtensions = ['jpg', 'jpeg', 'png'];
   static const imageMaxMegabytes = 10;

@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_b
 import 'package:nizom_crm_mobile/features/tasks/domain/staff_task.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/providers/tasks_providers.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/task_access.dart';
+import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_attachments_block.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_badges.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_comments_block.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_facts_card.dart';
@@ -31,6 +32,7 @@ class TaskScreen extends ConsumerWidget {
   Future<void> _refresh(WidgetRef ref) async {
     ref
       ..invalidate(taskCommentsProvider(taskId))
+      ..invalidate(taskAttachmentsProvider(taskId))
       ..invalidate(taskHistoryProvider(taskId));
     try {
       final _ = await ref.refresh(taskDetailProvider(taskId).future);
@@ -106,6 +108,8 @@ class TaskScreen extends ConsumerWidget {
                 ],
                 sectionGap,
                 TaskStatusActions(task: task),
+                sectionGap,
+                TaskAttachmentsBlock(taskId: task.id, canWrite: canWrite),
                 sectionGap,
                 TaskCommentsBlock(taskId: task.id, canWrite: canWrite),
                 sectionGap,
