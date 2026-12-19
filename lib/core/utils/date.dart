@@ -72,6 +72,14 @@ DateTime? parseInstantUtc(Object? value) {
   return parsed != null && parsed.isUtc ? parsed : null;
 }
 
+/// A Dushanbe wall-clock moment as the instant the API takes (`2026-11-10T13:00:00.000Z`): the
+/// reverse of what [parseDate] does to an answer with a zone.
+String formatApiInstant(DateTime dushanbeWallClock) {
+  final w = dushanbeWallClock;
+  final utc = DateTime.utc(w.year, w.month, w.day, w.hour, w.minute, w.second);
+  return utc.subtract(dushanbeOffset).toIso8601String();
+}
+
 String _formatYmd(DateTime date) {
   final y = date.year.toString().padLeft(4, '0');
   final m = date.month.toString().padLeft(2, '0');
