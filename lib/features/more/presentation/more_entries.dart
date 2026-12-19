@@ -1,6 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
-import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
@@ -84,6 +83,7 @@ final List<MoreEntry> moreEntries = [
     icon: LucideIcons.listChecks,
     tone: AppTone.warning,
     label: (l10n) => l10n.tasksTitle,
+    onlyFor: {Role.superAdmin, Role.admin, Role.manager},
   ),
   MoreEntry(
     section: MoreSection.people,
@@ -265,12 +265,9 @@ final List<MoreEntry> moreEntries = [
 /// The entries [role] may open, by section, sections in their order; an empty section is left out.
 Map<MoreSection, List<MoreEntry>> visibleMoreEntries(Role role) => {
   for (final section in MoreSection.values)
-    if (moreEntries.any(
-      (e) => e.section == section && canAccessPath(role, e.path),
-    ))
+    if (moreEntries.any((e) => e.section == section && e.shownTo(role)))
       section: [
         for (final entry in moreEntries)
-          if (entry.section == section && canAccessPath(role, entry.path))
-            entry,
+          if (entry.section == section && entry.shownTo(role)) entry,
       ],
 };
