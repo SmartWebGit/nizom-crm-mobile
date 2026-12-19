@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/employees/presentation/providers/emplo
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_list_row.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employees_filters_bar.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -39,6 +40,10 @@ class EmployeesScreen extends ConsumerWidget {
     return AppListScreen(
       title: l10n.employeesTitle,
       subtitle: total == null ? null : l10n.employeesCount(total),
+      actions: [
+        if (can(role, AppAction.employeesExport))
+          ExcelShareButton(load: ref.read(exportEmployeesProvider)),
+      ],
       onAdd: mayCreate ? () => EmployeeFormSheet.create(context) : null,
       addTooltip: l10n.employeeCreateTitle,
       filters: const EmployeesFiltersBar(),

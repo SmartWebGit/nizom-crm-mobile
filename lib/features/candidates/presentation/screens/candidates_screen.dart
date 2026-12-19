@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candid
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_row.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_sheet.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidates_filters_bar.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -40,6 +41,10 @@ class CandidatesScreen extends ConsumerWidget {
 
     return AppListScreen(
       title: l10n.candidatesTitle,
+      actions: [
+        if (can(ref.watch(currentRoleProvider), AppAction.candidatesExport))
+          ExcelShareButton(load: ref.read(exportCandidatesProvider)),
+      ],
       onAdd: mayCreate ? () => CandidateCreateSheet.show(context) : null,
       addTooltip: l10n.candidateCreate,
       filters: const CandidatesFiltersBar(),

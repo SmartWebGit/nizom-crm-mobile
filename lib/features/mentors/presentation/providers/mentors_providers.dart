@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
@@ -63,3 +64,15 @@ final mentorDetailProvider = FutureProvider.autoDispose
     .family<MentorProfile, int>(
       (ref, id) => ref.watch(mentorsRepositoryProvider).getById(id),
     );
+
+/// The Excel file of the teachers on screen: the same search and chip, every page.
+final exportMentorsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) =>
+      () => ref
+          .read(mentorsRepositoryProvider)
+          .exportMentors(
+            search: ref.read(mentorsSearchProvider),
+            centerId: ref.read(centerIdFilterProvider),
+            gender: ref.read(mentorsGenderProvider),
+          ),
+);

@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/complaints/data/complaints_repository.dart';
 import 'package:nizom_crm_mobile/features/complaints/domain/complaint_filter.dart';
 import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
@@ -52,3 +53,14 @@ final complaintsProvider =
       ComplaintsNotifier,
       PagedState<ReceiptComplaint>
     >(ComplaintsNotifier.new);
+
+/// The Excel file of the complaints on screen: the same status, every page.
+final exportComplaintsProvider = Provider<Future<ExcelFile> Function()>(
+  (ref) =>
+      () => ref
+          .read(complaintsRepositoryProvider)
+          .export(
+            filter: ref.read(complaintFilterProvider),
+            centerId: ref.read(centerIdFilterProvider),
+          ),
+);

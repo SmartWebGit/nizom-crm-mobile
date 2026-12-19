@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentors
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentor_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentor_list_row.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/widgets/mentors_filters_bar.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -34,6 +35,10 @@ class MentorsScreen extends ConsumerWidget {
     return AppListScreen(
       title: l10n.mentorsTitle,
       subtitle: total == null ? null : l10n.mentorsCount(total),
+      actions: [
+        if (can(ref.watch(currentRoleProvider), AppAction.mentorsExport))
+          ExcelShareButton(load: ref.read(exportMentorsProvider)),
+      ],
       onAdd: can(ref.watch(currentRoleProvider), AppAction.mentorsCreate)
           ? () => MentorFormSheet.create(context)
           : null,
