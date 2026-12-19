@@ -9139,5 +9139,118 @@
         "type": "String"
       }
     }
+  },
+  "activityFilterType": "Тип события",
+  "@activityFilterType": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeWalletTopUp": "Пополнения",
+  "@activityTypeWalletTopUp": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeChargeFailed": "Не хватило средств",
+  "@activityTypeChargeFailed": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeReversed": "Отмены операций",
+  "@activityTypeReversed": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeDiscount": "Назначены скидки",
+  "@activityTypeDiscount": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeStudentAdded": "Добавлены в группу",
+  "@activityTypeStudentAdded": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeStudentRemoved": "Выведены из группы",
+  "@activityTypeStudentRemoved": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeStudentTransferred": "Переводы в другую группу",
+  "@activityTypeStudentTransferred": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeGroupCreated": "Новые группы",
+  "@activityTypeGroupCreated": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeLessonCancelled": "Отменённые уроки",
+  "@activityTypeLessonCancelled": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "complaintsTitle": "Жалобы клиентов",
+  "@complaintsTitle": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsCount": "{count, plural, one{{count} жалоба} few{{count} жалобы} many{{count} жалоб} other{{count} жалобы}}",
+  "@complaintsCount": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "complaintsEmpty": "Жалоб нет",
+  "@complaintsEmpty": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsStatusNew": "Новые",
+  "@complaintsStatusNew": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsStatusResolved": "Закрытые",
+  "@complaintsStatusResolved": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsPayout": "Выплата зарплаты",
+  "@complaintsPayout": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsSectionOperation": "Операция",
+  "@complaintsSectionOperation": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsSectionResolution": "Ответ",
+  "@complaintsSectionResolution": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsStudent": "Ученик",
+  "@complaintsStudent": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsPaidTo": "Кому выплатили",
+  "@complaintsPaidTo": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsOperation": "Что за операция",
+  "@complaintsOperation": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsOperationDate": "Когда",
+  "@complaintsOperationDate": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsCashier": "Кто провёл",
+  "@complaintsCashier": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsResolvedBy": "Закрыл",
+  "@complaintsResolvedBy": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsResolutionNote": "Что ответили",
+  "@complaintsResolutionNote": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsRowNew": "Новая",
+  "@complaintsRowNew": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
+  },
+  "complaintsRowResolved": "Закрыта",
+  "@complaintsRowResolved": {
+    "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
   }
 }

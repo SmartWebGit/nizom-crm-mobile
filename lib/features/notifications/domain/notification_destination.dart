@@ -33,6 +33,7 @@ String? notificationLocation(AppNotification notification) {
     'Student' => _transferTarget(notification.type, link),
     'PayrollRecord' => _payroll(notification.type, id),
     'Task' => id == null ? null : AppRoutes.task(id),
+    'ReceiptComplaint' => AppRoutes.complaints,
     _ => null,
   };
 }
