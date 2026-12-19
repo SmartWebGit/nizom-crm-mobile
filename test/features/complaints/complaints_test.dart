@@ -5,11 +5,15 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
 import 'package:nizom_crm_mobile/features/complaints/presentation/screens/complaints_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_control_summary_body.dart';
 import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
 import 'package:nizom_crm_mobile/features/more/presentation/more_entries.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
@@ -83,16 +87,19 @@ void main() {
     List<Map<String, dynamic>> data = const [_student],
     Role role = Role.manager,
     int? centerId,
+    bool readOnly = false,
   }) async {
     final adapter = FakeHttpAdapter(
-      (request) async => jsonBody({
-        'statusCode': 200,
-        'pageNumber': 1,
-        'pageSize': 12,
-        'totalPages': 1,
-        'totalRecords': data.length,
-        'data': data,
-      }),
+      (request) async => request.method == 'POST'
+          ? jsonBody({'statusCode': 200})
+          : jsonBody({
+              'statusCode': 200,
+              'pageNumber': 1,
+              'pageSize': 12,
+              'totalPages': 1,
+              'totalRecords': data.length,
+              'data': data,
+            }),
     );
     await tester.binding.setSurfaceSize(const Size(400, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -103,6 +110,7 @@ void main() {
       overrides: [
         dioProvider.overrideWithValue(fakeDio(adapter)),
         currentRoleProvider.overrideWithValue(role),
+        isReadOnlyProvider.overrideWithValue(readOnly),
         if (centerId != null)
           centerIdFilterProvider.overrideWithValue(centerId),
       ],
@@ -215,6 +223,85 @@ void main() {
       await tester.pumpAndSettle();
       expect(adapter.requests.last.queryParameters['pageNumber'], 2);
       expect(find.text('Вторая страница'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'an open complaint is closed with a note, an empty note is not sent',
+    (tester) async {
+      final adapter = await open(tester);
+      await tester.tap(find.text('Мадина Назарова'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(AppButton, _l10n.complaintsResolve));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(AppButton, _l10n.complaintsResolveSubmit),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.complaintsResolveMissing), findsOneWidget);
+      expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+
+      await tester.enterText(
+        find.byType(TextField).last,
+        'Проверили кассу: всё верно',
+      );
+      await tester.tap(
+        find.widgetWithText(AppButton, _l10n.complaintsResolveSubmit),
+      );
+      await tester.pumpAndSettle();
+
+      final post = adapter.requests.firstWhere((r) => r.method == 'POST');
+      expect(post.path, '/ReceiptComplaints/4/resolve');
+      expect(post.data, {'note': 'Проверили кассу: всё верно'});
+      // Both sheets are shut and the list was asked for again.
+      expect(find.text(_l10n.complaintsResolveTitle), findsNothing);
+      expect(adapter.requests.last.method, 'GET');
+    },
+  );
+
+  testWidgets(
+    'a closed complaint has no "Close", a paused subscription locks it',
+    (tester) async {
+      await open(tester, data: const [_payout]);
+      await tester.tap(find.text('Учитель 1'));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.complaintsResolve), findsNothing);
+    },
+  );
+
+  testWidgets('with the subscription paused nothing is sent to close', (
+    tester,
+  ) async {
+    final adapter = await open(tester, readOnly: true);
+    await tester.tap(find.text('Мадина Назарова'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, _l10n.complaintsResolve));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+
+  testWidgets(
+    'the cash control offers the complaints only while some are open',
+    (tester) async {
+      Future<void> show(int open) => pumpApp(
+        tester,
+        SingleChildScrollView(
+          child: CashControlSummaryBody(
+            summary: CashControlSummary(
+              totals: const CashierTotals(),
+              openComplaints: open,
+            ),
+          ),
+        ),
+      );
+
+      await show(2);
+      expect(find.text(_l10n.complaintsOpenList), findsOneWidget);
+      await show(0);
+      expect(find.text(_l10n.complaintsOpenList), findsNothing);
     },
   );
 }

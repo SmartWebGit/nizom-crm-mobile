@@ -1,21 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/complaints/domain/receipt_complaint.dart';
+import 'package:nizom_crm_mobile/features/complaints/presentation/widgets/complaint_resolve_sheet.dart';
 import 'package:nizom_crm_mobile/features/complaints/presentation/widgets/complaint_row.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
-/// A complaint whole, read only: the client's words and phone (a button rings them), the
-/// operation it is about and, once closed, who closed it and what they wrote.
-class ComplaintSheet extends StatelessWidget {
+/// A complaint whole: the client's words and phone (a button rings them), the
+/// operation it is about and, once closed, who closed it and what they wrote. An open one has "Close the complaint": a note
+/// of what was found, then it moves to the closed ones.
+class ComplaintSheet extends ConsumerWidget {
   const ComplaintSheet({super.key, required this.complaint});
 
   final ReceiptComplaint complaint;
@@ -26,8 +32,18 @@ class ComplaintSheet extends StatelessWidget {
         builder: (_) => ComplaintSheet(complaint: complaint),
       );
 
+  Future<void> _resolve(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final saved = context.l10n.complaintsResolved;
+    final done = await ComplaintResolveSheet.show(context, complaint.id);
+    if (done != true) return;
+    navigator.pop();
+    messenger.showSuccess(saved);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final item = complaint;
@@ -35,6 +51,13 @@ class ComplaintSheet extends StatelessWidget {
     final phone = item.contactPhone;
     return AppSheetFrame(
       title: l10n.complaintsTitle,
+      footer: item.resolved
+          ? null
+          : AppButton(
+              label: l10n.complaintsResolve,
+              locked: ref.watch(isReadOnlyProvider),
+              onPressed: () => _resolve(context),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

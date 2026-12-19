@@ -38,4 +38,15 @@ class ComplaintsRepository {
       return response.page(ReceiptComplaint.fromJson);
     });
   }
+
+  /// `POST /api/ReceiptComplaints/{id}/resolve`: closes the complaint with the [note] (1 to 1000
+  /// characters) that says what was found. No money moves, so no `Idempotency-Key`.
+  Future<void> resolve(int id, String note) {
+    return guardApi(() async {
+      await _dio.post<JsonObject>(
+        '/ReceiptComplaints/$id/resolve',
+        data: {'note': note},
+      );
+    });
+  }
 }
