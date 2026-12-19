@@ -5,9 +5,11 @@ import 'package:nizom_crm_mobile/features/sms/data/sms_repository.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_settings.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_counters.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_log.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_log_filter.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
+import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
@@ -66,12 +68,27 @@ final smsLogsProvider =
       SmsLogsNotifier.new,
     );
 
+/// The campaigns' status chip (waiting, going, done, cancelled, scheduled); `null` = all.
+final smsCampaignStatusProvider =
+    NotifierProvider.autoDispose<
+      FilterValue<SmsCampaignStatus>,
+      SmsCampaignStatus?
+    >(FilterValue.new);
+
+/// The campaigns' source chip: [SmsSource.manual] or [SmsSource.bulk]; `null` = all.
+final smsCampaignSourceProvider =
+    NotifierProvider.autoDispose<FilterValue<SmsSource>, SmsSource?>(
+      FilterValue.new,
+    );
+
 /// The campaigns of the period, newest first.
 class SmsCampaignsNotifier extends PagedNotifier<SmsCampaign> {
   @override
   Future<PagedState<SmsCampaign>> build() {
     ref
       ..watch(smsPeriodProvider)
+      ..watch(smsCampaignStatusProvider)
+      ..watch(smsCampaignSourceProvider)
       ..watch(centerIdFilterProvider);
     return loadFirstPage();
   }
@@ -86,6 +103,8 @@ class SmsCampaignsNotifier extends PagedNotifier<SmsCampaign> {
         pageNumber: pageNumber,
         pageSize: pageSize,
         range: _range(ref),
+        status: ref.read(smsCampaignStatusProvider),
+        source: ref.read(smsCampaignSourceProvider),
         centerId: ref.read(centerIdFilterProvider),
       );
 }

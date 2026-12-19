@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_preview.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_settings.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_counters.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_log.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_log_filter.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
@@ -93,6 +94,8 @@ class SmsRepository {
     required int pageNumber,
     required int pageSize,
     SmsRange? range,
+    SmsCampaignStatus? status,
+    SmsSource? source,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -102,6 +105,9 @@ class SmsRepository {
           ..._range(range),
           'pageNumber': pageNumber,
           'pageSize': pageSize,
+          // The server's numbers are the enums' order (a campaign's `source`: 1 manual, 2 bulk).
+          'status': ?status?.index,
+          'source': ?source?.index,
           'centerId': ?centerId,
         },
       );

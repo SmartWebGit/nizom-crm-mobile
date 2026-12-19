@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
+import 'package:nizom_crm_mobile/features/candidates/domain/candidate_search.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 final candidatesRepositoryProvider = Provider<CandidatesRepository>(
@@ -20,7 +21,8 @@ class CandidatesRepository {
 
   final Dio _dio;
 
-  /// `GET /api/candidates` -> a page of applications, newest first.
+  /// `GET /api/candidates` -> a page of applications, newest first. [search] is a name or, when it
+  /// is digits, a phone (see [CandidateSearch]).
   Future<PaginatedResponse<Candidate>> page({
     required int pageNumber,
     required int pageSize,
@@ -31,6 +33,7 @@ class CandidatesRepository {
     PreferredTime? preferredTime,
     KnowledgeLevel? knowledgeLevel,
   }) {
+    final query = CandidateSearch.parse(search);
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
         '/candidates',
@@ -38,7 +41,8 @@ class CandidatesRepository {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
           'status': ?status?.value,
-          if (search.isNotEmpty) 'fullName': search,
+          'fullName': ?query.fullName,
+          'phoneNumber': ?query.phoneNumber,
           'centerId': ?centerId,
           'courseId': ?courseId,
           'preferredTime': ?preferredTime?.value,

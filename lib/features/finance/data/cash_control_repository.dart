@@ -46,6 +46,7 @@ class CashControlRepository {
     required int pageNumber,
     required int pageSize,
     bool withoutReceipt = false,
+    CashMethodFilter? method,
     int? cashierId,
     int? centerId,
   }) {
@@ -57,6 +58,7 @@ class CashControlRepository {
           'pageNumber': pageNumber,
           'pageSize': pageSize,
           if (withoutReceipt) 'withoutReceipt': true,
+          ...?method?.query,
           'cashierId': ?cashierId,
         },
       );
@@ -70,6 +72,7 @@ class CashControlRepository {
     required DateTime to,
     required int pageNumber,
     required int pageSize,
+    CashCorrectionKind? kind,
     int? cashierId,
     int? centerId,
   }) {
@@ -80,6 +83,7 @@ class CashControlRepository {
           ..._period(from, to, centerId),
           'pageNumber': pageNumber,
           'pageSize': pageSize,
+          'kind': ?kind?.value,
           'cashierId': ?cashierId,
         },
       );
