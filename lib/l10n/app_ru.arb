@@ -3326,6 +3326,10 @@
   "@groupDiscountNote": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
+  "cohortDiscountNote": "Скидка действует на весь пакет предметов кластера, а не на один предмет. Сумма снимается с цены каждого месяца; если месяц уже оплачен, разница сразу пройдёт по кошельку.",
+  "@cohortDiscountNote": {
+    "description": "Cluster group: a student's monthly discount"
+  },
   "groupDiscountInvalid": "Введите сумму: 0 или больше",
   "@groupDiscountInvalid": {
     "description": "Group members: students in and out, discounts, extra mentors"
