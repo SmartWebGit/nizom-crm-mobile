@@ -100,8 +100,11 @@ class AppPeriodHeader<T extends Comparable<dynamic>> extends StatelessWidget {
                 )
               : EdgePressable(
                   onTap: onTitleTap,
-                  face: colors.secondaryFill,
-                  edge: colors.secondaryEdge,
+                  // Like the arrows beside it (white, with a border): a grey key is the colour of
+                  // the screen in the light theme and cannot be seen on it.
+                  face: colors.card,
+                  edge: colors.border,
+                  border: colors.border,
                   borderRadius: AppRadius.keyBorder,
                   semanticLabel: '$title. $titleAction',
                   child: Padding(
