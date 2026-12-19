@@ -9139,5 +9139,45 @@
         "type": "String"
       }
     }
+  },
+  "activityFilterType": "Тип события",
+  "@activityFilterType": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeWalletTopUp": "Пополнения",
+  "@activityTypeWalletTopUp": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeChargeFailed": "Не хватило средств",
+  "@activityTypeChargeFailed": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeReversed": "Отмены операций",
+  "@activityTypeReversed": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeDiscount": "Назначены скидки",
+  "@activityTypeDiscount": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeStudentAdded": "Добавлены в группу",
+  "@activityTypeStudentAdded": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeStudentRemoved": "Выведены из группы",
+  "@activityTypeStudentRemoved": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeStudentTransferred": "Переводы в другую группу",
+  "@activityTypeStudentTransferred": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeGroupCreated": "Новые группы",
+  "@activityTypeGroupCreated": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
+  },
+  "activityTypeLessonCancelled": "Отменённые уроки",
+  "@activityTypeLessonCancelled": {
+    "description": "Branch activity feed (2026-12-19): the kind filter."
   }
 }

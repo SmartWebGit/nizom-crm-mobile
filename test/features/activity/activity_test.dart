@@ -137,4 +137,29 @@ void main() {
 
     expect(adapter.requests.single.queryParameters['centerId'], 5);
   });
+
+  testWidgets('a kind from the chip is sent as `type`, "All" drops it', (
+    tester,
+  ) async {
+    final adapter = await open(tester, answer: (_) => page(1, 1, [1]));
+    final l10n = AppLocalizationsRu();
+    expect(
+      adapter.requests.single.queryParameters.containsKey('type'),
+      isFalse,
+    );
+
+    await tester.tap(find.text(l10n.activityFilterType));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeWalletTopUp));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.queryParameters['type'], 'wallet_topup');
+    expect(adapter.requests.last.queryParameters['pageNumber'], 1);
+
+    // The chosen kind again clears the filter.
+    await tester.tap(find.text(l10n.activityTypeWalletTopUp));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.activityTypeWalletTopUp).last);
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.queryParameters.containsKey('type'), isFalse);
+  });
 }
