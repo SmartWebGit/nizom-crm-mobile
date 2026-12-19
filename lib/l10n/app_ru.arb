@@ -3326,6 +3326,10 @@
   "@groupDiscountNote": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
+  "cohortDiscountNote": "Скидка действует на весь пакет предметов кластера, а не на один предмет. Сумма снимается с цены каждого месяца; если месяц уже оплачен, разница сразу пройдёт по кошельку.",
+  "@cohortDiscountNote": {
+    "description": "Cluster group: a student's monthly discount"
+  },
   "groupDiscountInvalid": "Введите сумму: 0 или больше",
   "@groupDiscountInvalid": {
     "description": "Group members: students in and out, discounts, extra mentors"
@@ -8641,6 +8645,408 @@
   "cashCategoryFilter": "Категория",
   "@cashCategoryFilter": {
     "description": "Income or expenses: filter chip above the list"
+  },
+  "tasksTitle": "Задачи",
+  "@tasksTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCount": "{count, plural, one{{count} задача} few{{count} задачи} many{{count} задач} other{{count} задачи}}",
+  "@tasksCount": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksSearchHint": "Поиск по названию",
+  "@tasksSearchHint": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksScopeAll": "Все",
+  "@tasksScopeAll": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksScopeMine": "Мои",
+  "@tasksScopeMine": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksScopeReview": "На проверке",
+  "@tasksScopeReview": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksScopeOverdue": "Просрочены",
+  "@tasksScopeOverdue": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksEmpty": "Задач нет",
+  "@tasksEmpty": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCardTitle": "Задача",
+  "@tasksCardTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksMoreActions": "Действия с задачей",
+  "@tasksMoreActions": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStatusNew": "Новая",
+  "@tasksStatusNew": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStatusInProgress": "В работе",
+  "@tasksStatusInProgress": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStatusSubmitted": "На проверке",
+  "@tasksStatusSubmitted": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStatusReturned": "На доработке",
+  "@tasksStatusReturned": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStatusCompleted": "Выполнена",
+  "@tasksStatusCompleted": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStatusCancelled": "Отменена",
+  "@tasksStatusCancelled": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksPriorityLow": "Низкий",
+  "@tasksPriorityLow": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksPriorityMedium": "Средний",
+  "@tasksPriorityMedium": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksPriorityHigh": "Высокий",
+  "@tasksPriorityHigh": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksPriorityCritical": "Срочный",
+  "@tasksPriorityCritical": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryFinance": "Финансы",
+  "@tasksCategoryFinance": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategorySales": "Продажи",
+  "@tasksCategorySales": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryJournal": "Журнал",
+  "@tasksCategoryJournal": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryTeachers": "Менторы",
+  "@tasksCategoryTeachers": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryDocumentation": "Документы",
+  "@tasksCategoryDocumentation": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryMarketing": "Маркетинг",
+  "@tasksCategoryMarketing": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryTechnical": "Техника",
+  "@tasksCategoryTechnical": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryOperations": "Работа филиала",
+  "@tasksCategoryOperations": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCategoryOther": "Другое",
+  "@tasksCategoryOther": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldTitle": "Название",
+  "@tasksFieldTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldTitleHint": "Например: сверить кассу за месяц",
+  "@tasksFieldTitleHint": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldDescription": "Описание",
+  "@tasksFieldDescription": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldExpected": "Ожидаемый результат",
+  "@tasksFieldExpected": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldCategory": "Категория",
+  "@tasksFieldCategory": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldPriority": "Важность",
+  "@tasksFieldPriority": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldAssignee": "Исполнитель",
+  "@tasksFieldAssignee": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldDueDate": "Срок: день",
+  "@tasksFieldDueDate": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksFieldDueTime": "Срок: время",
+  "@tasksFieldDueTime": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksApprovalRequired": "Нужна проверка",
+  "@tasksApprovalRequired": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksApprovalHint": "Исполнитель сдаёт задачу, вы принимаете её или возвращаете на доработку. Без проверки она закрывается сразу после сдачи.",
+  "@tasksApprovalHint": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksAssigneeNone": "Исполнителей не нашлось",
+  "@tasksAssigneeNone": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCreateTitle": "Новая задача",
+  "@tasksCreateTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksEditTitle": "Изменить задачу",
+  "@tasksEditTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCreateSubmit": "Поставить задачу",
+  "@tasksCreateSubmit": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksTitleMissing": "Укажите название",
+  "@tasksTitleMissing": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksAssigneeMissing": "Выберите исполнителя",
+  "@tasksAssigneeMissing": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksDueMissing": "Укажите срок",
+  "@tasksDueMissing": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCreated": "Задача поставлена",
+  "@tasksCreated": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSaveError": "Не удалось сохранить задачу",
+  "@tasksSaveError": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksAssignedTo": "Исполнитель",
+  "@tasksAssignedTo": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksAssignedBy": "Поставил",
+  "@tasksAssignedBy": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksDue": "Срок",
+  "@tasksDue": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksOverdue": "Просрочена",
+  "@tasksOverdue": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCancelReason": "Причина отмены",
+  "@tasksCancelReason": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSectionDescription": "Описание",
+  "@tasksSectionDescription": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSectionExpected": "Что нужно получить",
+  "@tasksSectionExpected": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStart": "Взять в работу",
+  "@tasksStart": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSubmit": "Сдать задачу",
+  "@tasksSubmit": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksApprove": "Принять",
+  "@tasksApprove": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReturn": "Вернуть на доработку",
+  "@tasksReturn": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCancel": "Отменить задачу",
+  "@tasksCancel": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReassign": "Сменить исполнителя",
+  "@tasksReassign": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksDelete": "Удалить задачу",
+  "@tasksDelete": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksStarted": "Задача в работе",
+  "@tasksStarted": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSubmitted": "Задача сдана",
+  "@tasksSubmitted": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksApproved": "Задача принята",
+  "@tasksApproved": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReturned": "Задача возвращена на доработку",
+  "@tasksReturned": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCancelled": "Задача отменена",
+  "@tasksCancelled": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReassigned": "Исполнитель изменён",
+  "@tasksReassigned": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksDeleted": "Задача удалена",
+  "@tasksDeleted": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksActionError": "Не удалось выполнить действие",
+  "@tasksActionError": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReturnTitle": "Вернуть на доработку",
+  "@tasksReturnTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReturnHint": "Что нужно исправить",
+  "@tasksReturnHint": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCancelTitle": "Отменить задачу",
+  "@tasksCancelTitle": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCancelHint": "Почему задача больше не нужна",
+  "@tasksCancelHint": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReasonMissing": "Напишите несколько слов",
+  "@tasksReasonMissing": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksReasonSubmit": "Отправить",
+  "@tasksReasonSubmit": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksDeleteConfirm": "Удалить задачу?",
+  "@tasksDeleteConfirm": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksDeleteMessage": "«{name}» пропадёт из списков.",
+  "@tasksDeleteMessage": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksComments": "Комментарии",
+  "@tasksComments": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCommentsEmpty": "Комментариев пока нет",
+  "@tasksCommentsEmpty": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCommentHint": "Напишите комментарий",
+  "@tasksCommentHint": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCommentSend": "Отправить комментарий",
+  "@tasksCommentSend": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksCommentError": "Не удалось отправить комментарий",
+  "@tasksCommentError": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistory": "История",
+  "@tasksHistory": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryEmpty": "Записей пока нет",
+  "@tasksHistoryEmpty": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryCreated": "Задача создана",
+  "@tasksHistoryCreated": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryAssigned": "Назначен исполнитель",
+  "@tasksHistoryAssigned": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryUpdated": "Задача изменена",
+  "@tasksHistoryUpdated": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryStatus": "Статус: {from} → {to}",
+  "@tasksHistoryStatus": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksHistoryComment": "Комментарий",
+  "@tasksHistoryComment": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryFile": "Файл",
+  "@tasksHistoryFile": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryOther": "Изменение",
+  "@tasksHistoryOther": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSaved": "Задача сохранена",
+  "@tasksSaved": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksSaveSubmit": "Сохранить",
+  "@tasksSaveSubmit": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
+  },
+  "tasksHistoryCancelled": "Задача отменена",
+  "@tasksHistoryCancelled": {
+    "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
   },
   "activityTitle": "Лента действий",
   "@activityTitle": {

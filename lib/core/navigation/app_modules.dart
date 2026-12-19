@@ -87,6 +87,11 @@ abstract final class AppRoutes {
   /// What happened lately in the branch (from "More", `GET /api/Activities/recent`). Mobile only.
   static const activity = '/activity';
 
+  /// The branch's staff tasks (from "More") and one task's card. Mobile only: the web has no tasks
+  /// screen (`nizom-docs/api/tasks.md`).
+  static const tasks = '/tasks';
+  static String task(int id) => '$tasks/$id';
+
   /// Every payment due in the next days (from the front desk's home).
   static const upcomingPayments = '/payments-due';
 
