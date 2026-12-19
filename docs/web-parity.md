@@ -1,0 +1,60 @@
+# Бэклог паритета с вебом
+
+Малые функции веба (`nizom-frontend`), которых нет в мобилке. Правило: `.claude/rules/web-parity.md`. Сделал функцию: вычеркни строку в том же PR. Нашёл новую пропущенную: добавь строку (модуль, функция, путь на вебе).
+
+Собрано 2026-12-19 чтением кода (три прохода, выборочно перепроверено через grep). Перед работой над пунктом ещё раз проверь по коду, что функции правда нет.
+
+Пути веба считаются от `app/routes/(crm)/`, если не сказано иное.
+
+## Общее
+
+- [ ] Произвольный период «с — по» в финансах, списаниях, кассе (сейчас 4 пресета). Веб: `app/components/shared/PeriodFilter.tsx`. В мобилке уже есть `app_date_range_sheet.dart`.
+- [ ] Кнопка Excel на списках: финансы, списания, касса, табель, зарплата, сотрудники, ученики, заявки, преподаватели. Веб: `exportApi.*` в `route.tsx` модулей. Образец в мобилке: `reports/presentation/widgets/excel_share_button.dart`.
+- [ ] Предупреждение о несохранённых правках в шторках форм (задача, сотрудник, ментор, ученик). Веб: `app/hooks/useLeaveGuard.ts`. В мобилке: `lib/shared/widgets/leave_guard_scope.dart`.
+- [ ] Бейдж непроставленных уроков на вкладке: слот есть в `app_nav_item.dart`, не передаётся в `lib/app/app_shell.dart`. Веб: `app/hooks/useNavBadges.ts`.
+- [ ] Статус подписки: запрос статуса, предупреждение grace и мало SMS, дата окончания. Веб: `app/hooks/useSubscriptionStatus.ts`.
+- [ ] Перезагрузка данных при смене языка. Веб: `app/hooks/useRefetchOnLanguageChange.ts`.
+- [ ] Обновление списков при возврате в приложение или realtime. Веб: `app/hooks/useRealtimeEvent.ts`.
+- [ ] Печать чека с отслеживанием статуса. Веб: `app/hooks/useReceiptPrint.ts`.
+- [ ] Глобальный поиск. Веб: `app/components/shared/CommandPalette.tsx`.
+- [ ] Размер страницы и «свернуть к первой» (низкий приоритет). Веб: `app/components/shared/ListPagination.tsx`.
+
+## Фильтры и поиск
+
+- [ ] Заявки, преподаватели, сотрудники: фильтр по телефону. Веб: `candidates|mentors|employees/configs/filters.ts`.
+- [ ] Преподаватели, сотрудники: фильтр по возрасту.
+- [ ] Ученики: возраст, дата рождения. Веб: `students/configs/filters.ts`.
+- [ ] Кластеры: длительность, цена. Веб: `clusters/configs/filters.ts`.
+- [ ] Списания долгов: фильтр по ученику. Веб: `debt-write-offs/components/DebtWriteOffsToolbar.tsx`.
+- [ ] Зарплата: фильтр по ментору и сотруднику. Веб: `finance/salary/configs/filters.ts`.
+- [ ] SMS-кампании: статус, источник. Веб: `app/components/shared/sms/SmsCampaignsTab.tsx`.
+- [ ] Касса: фильтр вида корректировки; способ оплаты на вкладке «без чека». Веб: `cash-control/components/CorrectionsTab.tsx`, `WithoutReceiptTab.tsx`.
+- [ ] Отчёты: поиск по каталогу и чипы разделов (`reports/components/ReportCatalogFilters.tsx`); сортировка по колонке (`reports/id/components/SortHeader.tsx`, в модели `report_query.dart` поле `sort` уже есть); PDF (`ReportDownloadMenu.tsx`); сохранённые шаблоны (`ReportTemplates.tsx`).
+
+## Действия
+
+- [ ] Группа и когорта: выбор нескольких учеников и «Перевести (N)». Веб: `groups/id/components/GroupStudentsSection.tsx`, `cluster-groups/id/components/TransferStudentsModal.tsx`.
+- [ ] Карточка ученика: «Написать SMS», вкладка SMS-истории, список списаний долгов. Веб: `students/id/components/StudentStaffActions.tsx`, `StudentDebtWriteOffs.tsx`. Виджеты SMS в `features/sms` есть.
+- [ ] Зарплата: выбор отдельных строк для утверждения и оплаты; список отказов после массового действия. Веб: `finance/salary/month-close/*`.
+- [ ] Кластеры: кнопка «Продлить» в баннере «срок блока истёк»; история дат занятий. Веб: `cluster-groups/id/subgroups/journal/SubgroupRenewal.tsx`, `lesson-dates/LessonHistoryList.tsx`.
+- [ ] Журнал: разделитель «бывшие ученики» и статус выбытия; пояснение «окно отметки закрыто». Веб: `groups/id/journal/components/FormerStudentsDivider.tsx`, `HeldWindowNote.tsx`.
+- [ ] Заявки: копирование телефона; история изменений. Веб: `candidates/route.tsx`.
+- [ ] Доходы и расходы: история изменений строки. Веб: `finance/components/CashFlowPage.tsx`.
+
+## Содержимое экранов
+
+- [ ] Касса: списки «Проблемные SMS», «Подозрительные телефоны», «Посещает, но не платит», «Аномалии» (сейчас счётчики); нажимаемые строки сводки; бейджи на вкладках. Веб: `cash-control/components/*Tab.tsx`.
+- [ ] Зарплата: итоги по премиям, штрафам, авансам, нетто. Веб: `finance/salary/route.tsx`.
+- [ ] Группа и подгруппа: оплата, биллинг, скидка в строках учеников. Веб: `groups/id/configs/columns.tsx`.
+- [ ] Карточка ментора для staff: расписание недели, активность, история выплат. Веб: `mentors/id/components/MentorOverview.tsx`.
+- [ ] Сотрудник: последние входы. Веб: `employees/id/components/RecentLoginsPanel.tsx`.
+- [ ] Табель: счётчик непроставленных уроков, легенда. Веб: `timesheet/components/TimesheetPersonRow.tsx`, `TimesheetLegend.tsx`.
+- [ ] Главная: алерты кассы, подписки и сбойных задач, дни рождения, «сегодня по филиалам», приём оплаты. Веб: `home/components/*`.
+- [ ] Дашборд: баннер истекающих подгрупп, сводный баннер конфликтов расписания. Веб: `dashboard/components/*Banner.tsx`.
+
+## Целых модулей нет (низкий приоритет, в основном SuperAdmin)
+
+- [ ] Центры (список, карточка, подписка, SMS-леджер, демо-центр). Веб: `centers/*`.
+- [ ] Фоновые задачи. Веб: `background-jobs/*`.
+- [ ] Биллинг. Веб: `billing/*`.
+- [ ] Сравнение центров в отчётах. Веб: `reports/centers/*`.
