@@ -9068,5 +9068,76 @@
   "activitySystem": "Система",
   "@activitySystem": {
     "description": "Branch activity feed (2026-12-19): GET /api/Activities/recent."
+  },
+  "tasksMyTitle": "Мои задачи",
+  "@tasksMyTitle": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachments": "Файлы",
+  "@tasksAttachments": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentsEmpty": "Файлов пока нет",
+  "@tasksAttachmentsEmpty": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentAdd": "Добавить файл",
+  "@tasksAttachmentAdd": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentUploading": "Загружаем файл…",
+  "@tasksAttachmentUploading": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentAdded": "Файл добавлен",
+  "@tasksAttachmentAdded": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentError": "Не удалось добавить файл",
+  "@tasksAttachmentError": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentOpenError": "Не удалось открыть файл",
+  "@tasksAttachmentOpenError": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentDelete": "Удалить файл",
+  "@tasksAttachmentDelete": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentDeleteMessage": "Файл «{name}» исчезнет из задачи.",
+  "@tasksAttachmentDeleteMessage": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksAttachmentDeleted": "Файл удалён",
+  "@tasksAttachmentDeleted": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksAttachmentDeleteError": "Не удалось удалить файл",
+  "@tasksAttachmentDeleteError": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks."
+  },
+  "tasksFileSizeKb": "{n} КБ",
+  "@tasksFileSizeKb": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tasksFileSizeMb": "{n} МБ",
+  "@tasksFileSizeMb": {
+    "description": "Staff tasks (2026-12-19): files under a task and the mentor's own tasks.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
   }
 }

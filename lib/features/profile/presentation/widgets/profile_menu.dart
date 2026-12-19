@@ -26,7 +26,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_option.dart';
 
-/// The rows of the profile in groups: "Work" (a mentor's week, a SuperAdmin's center), "Study" (a
+/// The rows of the profile in groups: "Work" (a mentor's week, "My tasks" of a mentor or a user,
+/// a SuperAdmin's center), "Study" (a
 /// student's wallet and mentor comments), "Account" (email, password, sign out everywhere) and
 /// "App" (language, theme, help). They work even when the person's card does not load.
 class ProfileMenu extends ConsumerWidget {
@@ -85,6 +86,12 @@ class ProfileMenu extends ConsumerWidget {
           icon: LucideIcons.calendarRange,
           title: l10n.mentorWeeklySchedule,
           onTap: () => context.push(AppRoutes.profileSchedule),
+        ),
+      if (role == Role.mentor || role == Role.user)
+        ProfileRow(
+          icon: LucideIcons.listChecks,
+          title: l10n.tasksMyTitle,
+          onTap: () => context.push(AppRoutes.tasks),
         ),
       if (role == Role.superAdmin)
         ProfileRow(

@@ -2183,5 +2183,19 @@
   "activityTitle": "Activity",
   "activityCount": "{count, plural, one{{count} entry} other{{count} entries}}",
   "activityEmpty": "Nothing has happened yet",
-  "activitySystem": "System"
+  "activitySystem": "System",
+  "tasksMyTitle": "My tasks",
+  "tasksAttachments": "Files",
+  "tasksAttachmentsEmpty": "No files yet",
+  "tasksAttachmentAdd": "Add a file",
+  "tasksAttachmentUploading": "Uploading the file…",
+  "tasksAttachmentAdded": "The file is added",
+  "tasksAttachmentError": "Could not add the file",
+  "tasksAttachmentOpenError": "Could not open the file",
+  "tasksAttachmentDelete": "Delete the file",
+  "tasksAttachmentDeleteMessage": "“{name}” will disappear from the task.",
+  "tasksAttachmentDeleted": "The file is deleted",
+  "tasksAttachmentDeleteError": "Could not delete the file",
+  "tasksFileSizeKb": "{n} KB",
+  "tasksFileSizeMb": "{n} MB"
 }

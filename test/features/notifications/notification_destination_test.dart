@@ -106,7 +106,20 @@ void main() {
     expect(notificationLocation(notice), '/cluster-groups/2');
   });
 
-  test('"left your group", a task, unknown or no link lead nowhere', () {
+  test('a task notice opens the task card; without an id it leads nowhere', () {
+    expect(
+      notificationLocation(
+        _notice('TaskAssigned', {'entityType': 'Task', 'entityId': 3}),
+      ),
+      '/tasks/3',
+    );
+    expect(
+      notificationLocation(_notice('TaskOverdue', {'entityType': 'Task'})),
+      isNull,
+    );
+  });
+
+  test('"left your group", unknown or no link lead nowhere', () {
     expect(
       notificationLocation(
         _notice(NotificationTypes.transferredOut, {
@@ -114,12 +127,6 @@ void main() {
           'entityId': 5,
           'extra': {'targetGroupId': '2'},
         }),
-      ),
-      isNull,
-    );
-    expect(
-      notificationLocation(
-        _notice('TaskAssigned', {'entityType': 'Task', 'entityId': 3}),
       ),
       isNull,
     );

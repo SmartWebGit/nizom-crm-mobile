@@ -32,6 +32,7 @@ String? notificationLocation(AppNotification notification) {
     'ClusterGroup' => id == null ? null : AppRoutes.clusterGroup(id),
     'Student' => _transferTarget(notification.type, link),
     'PayrollRecord' => _payroll(notification.type, id),
+    'Task' => id == null ? null : AppRoutes.task(id),
     _ => null,
   };
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/tasks/data/tasks_repository.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_form.dart';
@@ -59,6 +61,23 @@ class TaskActions {
       ..invalidate(taskHistoryProvider(id));
   }
 
+  Future<void> addAttachment(int id, List<int> bytes, String fileName) async {
+    await _repository.addAttachment(id, bytes, fileName);
+    _ref
+      ..invalidate(taskAttachmentsProvider(id))
+      ..invalidate(taskHistoryProvider(id));
+  }
+
+  Future<void> deleteAttachment(int id, int attachmentId) async {
+    await _repository.deleteAttachment(id, attachmentId);
+    _ref
+      ..invalidate(taskAttachmentsProvider(id))
+      ..invalidate(taskHistoryProvider(id));
+  }
+
+  /// The file's bytes, to hand to the phone's share sheet.
+  Future<Uint8List> download(String url) => _repository.download(url);
+
   Future<void> _step(int id, String action) async {
     await _repository.step(id, action);
     _reload(id);
@@ -68,5 +87,6 @@ class TaskActions {
     ..invalidate(taskDetailProvider(id))
     ..invalidate(taskHistoryProvider(id))
     ..invalidate(taskCommentsProvider(id))
+    ..invalidate(taskAttachmentsProvider(id))
     ..invalidate(tasksProvider);
 }
