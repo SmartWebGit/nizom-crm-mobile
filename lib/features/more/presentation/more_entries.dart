@@ -73,6 +73,13 @@ final List<MoreEntry> moreEntries = [
   ),
   MoreEntry(
     section: MoreSection.people,
+    path: AppRoutes.tasks,
+    icon: LucideIcons.listChecks,
+    tone: AppTone.warning,
+    label: (l10n) => l10n.tasksTitle,
+  ),
+  MoreEntry(
+    section: MoreSection.people,
     path: AppRoutes.mentors,
     icon: LucideIcons.presentation,
     tone: AppTone.info,
