@@ -2224,5 +2224,13 @@
   "complaintsResolvedBy": "Closed by",
   "complaintsResolutionNote": "What was answered",
   "complaintsRowNew": "New",
-  "complaintsRowResolved": "Closed"
+  "complaintsRowResolved": "Closed",
+  "complaintsResolve": "Close the complaint",
+  "complaintsResolveTitle": "Close the complaint",
+  "complaintsResolveHint": "What was found",
+  "complaintsResolveMissing": "Write what was found",
+  "complaintsResolveSubmit": "Close",
+  "complaintsResolveError": "Could not close the complaint",
+  "complaintsResolved": "The complaint is closed",
+  "complaintsOpenList": "Open complaints"
 }
