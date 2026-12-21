@@ -60,36 +60,42 @@ void main() {
     expect(played, isEmpty);
   });
 
-  testWidgets('the switch ticks and plays select; a disabled one does not', (
-    tester,
-  ) async {
-    var value = false;
-    await pumpApp(
-      tester,
-      StatefulBuilder(
-        builder: (context, setState) => Column(
-          children: [
-            AppSwitch(
-              key: const Key('on'),
-              value: value,
-              onChanged: (next) => setState(() => value = next),
-            ),
-            const AppSwitch(key: Key('off'), value: false, onChanged: null),
-          ],
+  testWidgets(
+    'the switch ticks and plays its new state; a disabled one does not',
+    (tester) async {
+      var value = false;
+      await pumpApp(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => Column(
+            children: [
+              AppSwitch(
+                key: const Key('on'),
+                value: value,
+                onChanged: (next) => setState(() => value = next),
+              ),
+              const AppSwitch(key: Key('off'), value: false, onChanged: null),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.byKey(const Key('on')));
-    await tester.pumpAndSettle();
-    expect(value, isTrue);
-    expect(played, ['select']);
-    expect(vibrations, ['HapticFeedbackType.selectionClick']);
+      await tester.tap(find.byKey(const Key('on')));
+      await tester.pumpAndSettle();
+      expect(value, isTrue);
+      expect(played, ['toggle-on']);
+      expect(vibrations, ['HapticFeedbackType.selectionClick']);
 
-    await tester.tap(find.byKey(const Key('off')));
-    await tester.pumpAndSettle();
-    expect(played, ['select']);
-  });
+      await tester.tap(find.byKey(const Key('on')));
+      await tester.pumpAndSettle();
+      expect(value, isFalse);
+      expect(played, ['toggle-on', 'toggle-off']);
+
+      await tester.tap(find.byKey(const Key('off')));
+      await tester.pumpAndSettle();
+      expect(played, ['toggle-on', 'toggle-off']);
+    },
+  );
 
   group('AppRollingText', () {
     test('orders the figures by the number written in them', () {

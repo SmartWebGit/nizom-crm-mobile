@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
+import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
 
@@ -49,6 +51,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(value, {5});
     expect(tester.getSize(find.text('Вт')), before);
+  });
+
+  testWidgets('a key turned on selects, turned off deselects', (tester) async {
+    final played = AppSounds.debugPlayed = [];
+    AppSounds.level = SoundLevel.all;
+    addTearDown(() {
+      AppSounds.debugPlayed = null;
+      AppSounds.level = SoundLevel.off;
+    });
+    var value = <int>{2};
+    await tester.pumpWidget(
+      testApp(
+        StatefulBuilder(
+          builder: (context, setState) => AppToggleKeys<int>(
+            options: _days,
+            value: value,
+            onChanged: (next) => setState(() => value = next),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Пт'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Вт'));
+    await tester.pumpAndSettle();
+    expect(value, {5});
+    expect(played, ['select', 'deselect']);
   });
 
   testWidgets('switched off, the keys do not change', (tester) async {

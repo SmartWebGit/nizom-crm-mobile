@@ -7,7 +7,7 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// A row of short keys of one width (the days of the week), any number of them on. Each key has an
 /// edge like the journal keys; a key that is on is blue with white text, so the row never changes
-/// its shape. A tap turns a key on or off with a tick.
+/// its shape. A tap turns a key on or off with a tick and the `select` / `deselect` sound.
 ///
 /// The widget holds no state: the caller keeps [value] and updates it in [onChanged].
 class AppToggleKeys<T> extends StatelessWidget {
@@ -25,12 +25,9 @@ class AppToggleKeys<T> extends StatelessWidget {
   final bool enabled;
 
   void _toggle(T option) {
-    AppSounds.select();
-    onChanged(
-      value.contains(option)
-          ? ({...value}..remove(option))
-          : {...value, option},
-    );
+    final on = !value.contains(option);
+    (on ? AppSounds.select : AppSounds.deselect)();
+    onChanged(on ? {...value, option} : ({...value}..remove(option)));
   }
 
   @override
