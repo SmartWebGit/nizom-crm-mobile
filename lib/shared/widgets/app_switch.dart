@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 
-/// On/off switch of a setting: the theme's Material switch plus a tick and the `select` sound when
-/// the user flips it. [onChanged] null shows it disabled (no rights, read-only, request running).
+/// On/off switch of a setting: the theme's Material switch plus a tick and the `toggle-on` /
+/// `toggle-off` sound when the user flips it. [onChanged] null shows it disabled (no rights,
+/// read-only, request running).
 class AppSwitch extends StatelessWidget {
   const AppSwitch({super.key, required this.value, required this.onChanged});
 
@@ -19,7 +20,7 @@ class AppSwitch extends StatelessWidget {
           ? null
           : (next) {
               AppHaptics.tick();
-              AppSounds.select();
+              AppSounds.toggle(on: next);
               onChanged(next);
             },
     );

@@ -6,14 +6,16 @@ import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 
 /// The interface sounds (DESIGN.md, "Движение, вибро и звук"). Like `AppHaptics`, only shared
 /// widgets and the app itself call them, next to the vibration: a toast plays the result, a sheet
-/// or a menu its opening and closing, a segment or a chip the choice, a journal key the mark. An
-/// ordinary button or row has no sound (the vibration is enough).
+/// or a menu its opening and closing, a segment or a chip the choice, a switch its new state, a
+/// journal key the mark. An ordinary button or row has no sound (the vibration is enough).
 ///
 /// The sounds are UI SFX, feel "Zen" (CC0, chosen by the team): `assets/sounds/<cue>.mp3`, imported
-/// by `tool/import_sounds.py`. They mix with the person's music without pausing it and follow the
-/// phone's silent mode. [level] mirrors the "Sounds" setting of the profile (`soundsLevelProvider`):
-/// [SoundLevel.important] keeps only the cues marked important. Until [init] has run (and in tests)
-/// every call does nothing; a sound that fails is skipped, it never breaks the action.
+/// by `tool/import_sounds.py`. Each plays at its own volume (`_Cue`), as UI SFX balances the feel:
+/// a frequent choice or step is quieter than a result. They mix with the person's music without
+/// pausing it and follow the phone's silent mode. [level] mirrors the "Sounds" setting of the
+/// profile (`soundsLevelProvider`): [SoundLevel.important] keeps only the cues marked important.
+/// Until [init] has run (and in tests) every call does nothing; a sound that fails is skipped, it
+/// never breaks the action.
 abstract final class AppSounds {
   /// How much to play; set by `soundsLevelProvider`.
   static SoundLevel level = SoundLevel.off;
@@ -48,8 +50,16 @@ abstract final class AppSounds {
   /// The same is dismissed without a choice (the "×", a swipe, a tap outside, "back", "Cancel").
   static void close() => _play(_Cue.close);
 
-  /// An option is chosen: a segment, a folder tab, a chip, a day, a bottom bar tab, a list item.
+  /// An option is chosen: a segment, a folder tab, a chip, a day, a bottom bar tab, a list item, a
+  /// key of a row turned on.
   static void select() => _play(_Cue.select);
+
+  /// A key of a row where several may be on (the days of the week) is turned off.
+  static void deselect() => _play(_Cue.deselect);
+
+  /// A switch is flipped: [on] is its new state.
+  static void toggle({required bool on}) =>
+      _play(on ? _Cue.toggleOn : _Cue.toggleOff);
 
   /// The sections of the bottom bar are swiped to the next one.
   static void swipe() => _play(_Cue.swipe);
@@ -86,6 +96,17 @@ abstract final class AppSounds {
   /// [level] still applies). `null` (the default) plays for real.
   @visibleForTesting
   static List<String>? debugPlayed;
+
+  /// In a test: the files of every cue, to check that each is in `assets/sounds/`.
+  @visibleForTesting
+  static List<String> get debugFiles => [
+    for (final cue in _Cue.values) cue.file,
+  ];
+
+  /// In a test: the volume the cue named [file] plays at.
+  @visibleForTesting
+  static double debugVolumeOf(String file) =>
+      _Cue.values.firstWhere((cue) => cue.file == file).volume;
 
   /// A cue that fails to load stays silent; a second call retries only the missing ones.
   static Future<void> init() async {
@@ -151,11 +172,11 @@ abstract final class AppSounds {
     unawaited(_start(cue, pool));
   }
 
-  /// At full volume: UI SFX balances the cues of a feel itself. A cue whose player fails is dropped,
-  /// so it does not fail again at every toast.
+  /// At the cue's own volume (the files share one peak; the balance is in [_Cue.volume]). A cue
+  /// whose player fails is dropped, so it does not fail again at every toast.
   static Future<void> _start(_Cue cue, AudioPool pool) async {
     try {
-      final stop = await pool.start();
+      final stop = await pool.start(volume: cue.volume);
       Timer(_release, () {
         _playing[cue] = (_playing[cue] ?? 1) - 1;
         unawaited(stop().catchError((Object _) {}));
@@ -168,27 +189,37 @@ abstract final class AppSounds {
   }
 }
 
-/// The cues of UI SFX the app plays: the file in `assets/sounds/` and whether it is important
-/// (kept at [SoundLevel.important]).
+/// The cues of UI SFX the app plays: the file in `assets/sounds/`, its volume and whether it is
+/// important (kept at [SoundLevel.important]).
+///
+/// UI SFX ships every file at one peak and keeps the balance of the feel in its manifest
+/// (`defaultVolume`). [volume] is that value as a share of the loudest cue here: `success` stays at
+/// full volume, an error or a warning nearly so, an info toast and a frequent step quieter (the
+/// step about half). `tool/import_sounds.py`
+/// prints these numbers; copy them when it runs again.
 enum _Cue {
-  success('success', important: true),
-  error('error', important: true),
-  warning('warning', important: true),
-  info('info', important: true),
-  connect('connect', important: true),
-  disconnect('disconnect', important: true),
-  unlock('unlock', important: true),
-  lock('lock', important: true),
-  open('open'),
-  close('close'),
-  select('select'),
-  swipe('swipe'),
-  check('check'),
-  step('progress-step'),
-  retry('retry');
+  success('success', 1, important: true),
+  error('error', 0.96, important: true),
+  warning('warning', 0.96, important: true),
+  info('info', 0.7, important: true),
+  connect('connect', 0.87, important: true),
+  disconnect('disconnect', 0.83, important: true),
+  unlock('unlock', 0.87, important: true),
+  lock('lock', 0.87, important: true),
+  open('open', 0.78),
+  close('close', 0.74),
+  select('select', 0.87),
+  deselect('deselect', 0.74),
+  toggleOn('toggle-on', 0.87),
+  toggleOff('toggle-off', 0.78),
+  swipe('swipe', 0.61),
+  check('check', 0.74),
+  step('progress-step', 0.52),
+  retry('retry', 0.78);
 
-  const _Cue(this.file, {this.important = false});
+  const _Cue(this.file, this.volume, {this.important = false});
 
   final String file;
+  final double volume;
   final bool important;
 }
