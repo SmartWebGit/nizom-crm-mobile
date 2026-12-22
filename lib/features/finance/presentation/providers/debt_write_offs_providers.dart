@@ -87,3 +87,20 @@ final exportDebtWriteOffsProvider = Provider<Future<ExcelFile> Function()>(
         );
   },
 );
+
+/// How many forgiven months a student's card lists: write-offs are rare, one page covers them
+/// (the web's block takes the same).
+const studentDebtWriteOffsShown = 50;
+
+/// One student's forgiven months, newest first, for the staff's card of the student.
+final studentDebtWriteOffsProvider = FutureProvider.autoDispose
+    .family<List<DebtWriteOff>, int>((ref, studentId) async {
+      final page = await ref
+          .watch(debtWriteOffsRepositoryProvider)
+          .page(
+            pageNumber: 1,
+            pageSize: studentDebtWriteOffsShown,
+            studentId: studentId,
+          );
+      return page.data;
+    });

@@ -27,11 +27,14 @@ List<RouteBase> staffSettingsRoutes(GlobalKey<NavigatorState> root) => [
       GoRoute(
         path: 'new',
         parentNavigatorKey: root,
-        builder: (_, state) => SmsCampaignNewScreen(
-          initial: state.extra is SmsCampaignDraft
-              ? state.extra! as SmsCampaignDraft
-              : null,
-        ),
+        builder: (_, state) => switch (state.extra) {
+          final SmsCampaignDraft draft => SmsCampaignNewScreen(initial: draft),
+          final SmsCampaignPrefill prefill => SmsCampaignNewScreen(
+            initial: prefill.draft,
+            initialNames: prefill.names,
+          ),
+          _ => const SmsCampaignNewScreen(),
+        },
       ),
     ],
   ),

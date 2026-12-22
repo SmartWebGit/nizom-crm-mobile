@@ -15,6 +15,7 @@ _DebtWriteOff _$DebtWriteOffFromJson(Map<String, dynamic> json) =>
       month: (json['month'] as num?)?.toInt(),
       year: (json['year'] as num?)?.toInt(),
       amount: json['amount'] as num? ?? 0,
+      exactAmount: json['exactAmount'] as num?,
       reason: json['reason'] as String? ?? '',
       writtenOffAt: parseDate(json['writtenOffAt']),
       performedByName: nonEmptyString(json['performedByName']),

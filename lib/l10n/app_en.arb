@@ -2289,5 +2289,11 @@
   "groupSelectAll": "Select all",
   "groupTransferMany": "Move · {count}",
   "groupTransferredMany": "Students moved",
-  "groupTransferErrorMany": "Could not move the students"
+  "groupTransferErrorMany": "Could not move the students",
+  "studentWriteSms": "Write SMS",
+  "studentSmsTitle": "SMS to the student and parents",
+  "studentSmsEmpty": "No SMS yet",
+  "studentSmsAll": "All SMS",
+  "studentWriteOffsJournal": "Open the write-offs journal",
+  "writeOffExactAmount": "exactly {amount}"
 }

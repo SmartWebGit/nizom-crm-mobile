@@ -2268,5 +2268,11 @@
   "groupSelectAll": "Ҳамаро интихоб кардан",
   "groupTransferMany": "Гузарондан · {count}",
   "groupTransferredMany": "Хонандагон гузаронида шуданд",
-  "groupTransferErrorMany": "Гузаронидани хонандагон муяссар нашуд"
+  "groupTransferErrorMany": "Гузаронидани хонандагон муяссар нашуд",
+  "studentWriteSms": "Навиштани SMS",
+  "studentSmsTitle": "SMS ба хонанда ва волидайн",
+  "studentSmsEmpty": "Ҳоло SMS набуд",
+  "studentSmsAll": "Ҳамаи SMS",
+  "studentWriteOffsJournal": "Кушодани рӯйхати қарзҳои бахшидашуда",
+  "writeOffExactAmount": "дақиқ {amount}"
 }
