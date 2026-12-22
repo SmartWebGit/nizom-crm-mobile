@@ -8,10 +8,7 @@
 
 ## Общее
 
-- [ ] Предупреждение о несохранённых правках в шторках форм (задача, сотрудник, ментор, ученик). Веб: `app/hooks/useLeaveGuard.ts`. В мобилке: `lib/shared/widgets/leave_guard_scope.dart`.
-- [ ] Бейдж непроставленных уроков на вкладке: слот есть в `app_nav_item.dart`, не передаётся в `lib/app/app_shell.dart`. Веб: `app/hooks/useNavBadges.ts`.
-- [ ] Статус подписки: запрос статуса, предупреждение grace и мало SMS, дата окончания. Веб: `app/hooks/useSubscriptionStatus.ts`.
-- [ ] Перезагрузка данных при смене языка. Веб: `app/hooks/useRefetchOnLanguageChange.ts`.
+- [ ] Предупреждение о несохранённых правках в остальных шторках форм (группа, курс, кластер, аудитория, предмет, заявка, транзакция и т.п.): готовый виджет `lib/shared/widgets/unsaved_sheet_guard.dart` + `showAppSheet(guarded: true)`; сделано в задаче, сотруднике, менторе, ученике. Веб: `app/hooks/useLeaveGuard.ts`.
 - [ ] Обновление списков при возврате в приложение или realtime. Веб: `app/hooks/useRealtimeEvent.ts`.
 - [ ] Печать чека с отслеживанием статуса. Веб: `app/hooks/useReceiptPrint.ts`.
 - [ ] Глобальный поиск. Веб: `app/components/shared/CommandPalette.tsx`.

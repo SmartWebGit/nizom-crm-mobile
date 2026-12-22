@@ -25,6 +25,9 @@ import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_bell.d
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_header.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_block_skeleton.dart';
+import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
+import 'package:nizom_crm_mobile/features/subscription/presentation/widgets/subscription_alert.dart';
+import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
@@ -49,7 +52,10 @@ class StaffHomeView extends ConsumerWidget {
   bool get _frontDesk => user.role == Role.admin;
 
   Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(unreadNotificationsCountProvider);
+    ref
+      ..invalidate(unreadNotificationsCountProvider)
+      ..invalidate(subscriptionStatusProvider)
+      ..invalidate(unmarkedCountProvider);
     try {
       await Future.wait<Object?>([
         ref.refresh(deskCashProvider.future),
@@ -88,6 +94,7 @@ class StaffHomeView extends ConsumerWidget {
         children: [
           TodayHeader(user: user, trailing: const TodayBell()),
           const SizedBox(height: AppSpacing.s3),
+          const SubscriptionAlert(),
           AsyncBlock<CashToday>(
             value: ref.watch(deskCashProvider),
             onRetry: () => ref.invalidate(deskCashProvider),
