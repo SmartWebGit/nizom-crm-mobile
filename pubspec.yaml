@@ -43,8 +43,6 @@ dependencies:
   firebase_messaging: ^17.1.0
   flutter_local_notifications: ^23.0.4
   package_info_plus: ^9.0.1
-  # Interface sounds (lib/core/theme/app_sounds.dart, assets/sounds/, DESIGN.md "Движение, вибро и звук").
-  audioplayers: ^6.8.1
   url_launcher: ^6.3.3
   file_picker: ^10.2.4
 dev_dependencies:
@@ -66,7 +64,7 @@ flutter:
   assets:
     - assets/brand/
     - assets/flags/
-    # Interface sounds: UI SFX, feel "Soft" (CC0, LICENSE-uisfx.txt), imported by tool/import_sounds.py.
+    # Interface sounds: our own, written by tool/build_sounds.py (DESIGN.md "Движение, вибро и звук").
     - assets/sounds/
 
   # Manrope: the app font, as in the team guide (variable, weights 200-800). It has no Tajik letters,

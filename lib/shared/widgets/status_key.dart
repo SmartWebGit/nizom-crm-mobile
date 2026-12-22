@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
@@ -13,7 +13,8 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 /// with a muted icon. Icon and label are always there, so color is never the only sign.
 ///
 /// [labeled] draws the big variant of the student sheet (icon above the word, full width of its
-/// cell). A tap ticks and reports; which status is set is the caller's business.
+/// cell). A tap ticks, plays the note of the status and reports; which status is set is the caller's
+/// business.
 class StatusKey extends StatelessWidget {
   const StatusKey({
     super.key,
@@ -79,8 +80,8 @@ class StatusKey extends StatelessWidget {
       onTap: tap == null
           ? null
           : () {
-              AppSounds.check();
               tap();
+              AppSounds.play(status.sound);
             },
       face: face,
       edge: edge,

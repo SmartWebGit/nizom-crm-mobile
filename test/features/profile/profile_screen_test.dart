@@ -21,8 +21,9 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -839,12 +840,13 @@ void main() {
       await _tapRow(tester, _l10n.sounds);
       expect(find.text(_l10n.soundsSubtitle), findsOneWidget);
       expect(find.text(_l10n.soundsImportantHint), findsOneWidget);
+      expect(find.text(_l10n.soundsOffHint), findsOneWidget);
       await tester.tap(find.text(_l10n.soundsImportant));
       await tester.pumpAndSettle();
 
       expect(container.read(soundsLevelProvider), SoundLevel.important);
-      // A choice is not a dismissal: the sheet opens with a sound and closes silently.
-      expect(played, ['open']);
+      // A choice is not a dismissal: no sound of closing, but an example of the new level.
+      expect(played, [AppSound.open, AppSound.success]);
       expect(
         find.descendant(of: row, matching: find.text(_l10n.soundsImportant)),
         findsOneWidget,

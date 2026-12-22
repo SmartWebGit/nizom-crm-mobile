@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_days_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_month_calendar.dart';
 
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -157,17 +157,8 @@ void main() {
   });
 
   group('sounds', () {
-    late List<String> played;
-    setUp(() {
-      played = AppSounds.debugPlayed = [];
-      AppSounds.level = SoundLevel.all;
-    });
-    tearDown(() {
-      AppSounds.debugPlayed = null;
-      AppSounds.level = SoundLevel.off;
-    });
-
-    testWidgets('turning swipes, a picked month selects', (tester) async {
+    testWidgets('turning steps, a picked month is a choice', (tester) async {
+      final played = recordSounds();
       await pumpCalendar(tester, onPicked: (_) {});
 
       final previous = MaterialLocalizations.of(
@@ -180,7 +171,7 @@ void main() {
       await tester.tap(find.text('Март'));
       await tester.pumpAndSettle();
 
-      expect(played, ['swipe', 'select']);
+      expect(played, [AppSound.down, AppSound.tap]);
     });
   });
 }

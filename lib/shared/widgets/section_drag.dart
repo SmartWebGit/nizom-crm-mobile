@@ -1,8 +1,9 @@
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_position.dart';
 
 /// A horizontal swipe anywhere on [child] drags the sections of the bottom bar, one to one with the
@@ -137,10 +138,10 @@ class _SectionDragState extends State<SectionDrag> {
     final target = _targetFor(speed);
     if (target == widget.selected) return _back(speed / _width);
     if (!_armed) AppHaptics.tick();
-    AppSounds.swipe();
     _armed = false;
     _dragging = false;
     widget.onOpen(target, speed / _width);
+    AppSounds.play(AppSound.tap);
   }
 
   /// The section to land on when the finger lets go at [speed] (dp/s).

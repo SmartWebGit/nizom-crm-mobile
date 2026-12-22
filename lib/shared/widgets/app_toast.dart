@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast_content.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The app's short messages (DESIGN.md, "AppToast"): a dark plate with a status icon that appears
 /// **where the finger just was** (above it), stays about 2 s and fades by itself. A new toast
-/// replaces the one on screen. Success and error vibrate ([AppHaptics]).
+/// replaces the one on screen. Success and error vibrate ([AppHaptics]); all but info sound, a success
+/// by its [ToastEvent].
 ///
 /// Show one through the messenger (below): `messenger.showSuccess(...)` and friends. What it
 /// reports is an [AppTone]; it sets the icon, the color and the vibration.
@@ -23,20 +26,20 @@ abstract final class AppToast {
   static void show(
     String message, {
     AppTone kind = AppTone.info,
+    ToastEvent event = ToastEvent.saved,
     ScaffoldMessengerState? messenger,
   }) {
     switch (kind) {
       case AppTone.success:
         AppHaptics.success();
-        AppSounds.success();
+        final sound = event.sound;
+        if (sound != null) AppSounds.play(sound);
       case AppTone.error:
         AppHaptics.error();
-        AppSounds.error();
+        AppSounds.play(AppSound.error);
       case AppTone.warning:
-        AppSounds.warning();
-      case AppTone.info:
-        AppSounds.info();
-      case AppTone.neutral:
+        AppSounds.play(AppSound.warning);
+      case AppTone.info || AppTone.neutral:
         break;
     }
     final host = _host;
@@ -63,8 +66,14 @@ abstract final class AppToast {
 /// The toast itself does not need the messenger: it is only the fallback when no [AppToastHost]
 /// runs (a widget test that pumps one screen).
 extension AppToastMessenger on ScaffoldMessengerState {
-  void showSuccess(String message) =>
-      AppToast.show(message, kind: AppTone.success, messenger: this);
+  /// [event]: when the news is not "saved" (deleted, a payment), so that it sounds like what it is.
+  void showSuccess(String message, {ToastEvent event = ToastEvent.saved}) =>
+      AppToast.show(
+        message,
+        kind: AppTone.success,
+        event: event,
+        messenger: this,
+      );
 
   void showError(String message) =>
       AppToast.show(message, kind: AppTone.error, messenger: this);

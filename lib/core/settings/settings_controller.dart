@@ -2,7 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Overridden in `main()` after `SharedPreferences.getInstance()`, so settings are readable
@@ -95,9 +96,11 @@ class SoundsLevelController extends Notifier<SoundLevel> {
     return level;
   }
 
+  /// Saves the choice and answers with an example of what is heard from now on.
   Future<void> setLevel(SoundLevel level) async {
     state = level;
     AppSounds.level = level;
+    AppSounds.play(level == SoundLevel.all ? AppSound.on : AppSound.success);
     await ref.read(sharedPreferencesProvider).setString(_key, level.name);
   }
 }

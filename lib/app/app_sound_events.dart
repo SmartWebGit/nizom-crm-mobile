@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 
 /// The sounds of the app's own events, not of a widget (DESIGN.md, "Движение, вибро и звук"): the
 /// network goes and comes back, the person signs in and out. Only a change is heard: the first
@@ -39,7 +40,7 @@ void _onNetwork(AsyncValue<bool>? previous, AsyncValue<bool> next) {
     final nothingNew = now ? !_toldOffline : _toldOffline;
     if (nothingNew) return;
     _toldOffline = !now;
-    now ? AppSounds.connect() : AppSounds.disconnect();
+    AppSounds.play(now ? AppSound.online : AppSound.offline);
   });
 }
 
@@ -60,5 +61,5 @@ void _onSession(
   final wasIn = previous.value != null;
   final isIn = next.value != null;
   if (wasIn == isIn) return;
-  isIn ? AppSounds.unlock() : AppSounds.lock();
+  AppSounds.play(isIn ? AppSound.welcome : AppSound.removed);
 }

@@ -3,17 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Attendance of one student in a journal row: a 40-high pill that shows the status (color, icon
-/// and text, so it does not rely on color alone) and cycles to the next one on tap.
+/// An attendance status: a 40-high pill with its color, icon and text (so it does not rely on color
+/// alone). Read-only, or one option of `JournalAttendancePicker`: a tap picks the status it shows and
+/// sounds like it.
 ///
-/// `status == null` is "not marked": a dashed pill with "Mark". The cycle itself is
-/// [AttendanceStatus.next]; this widget only draws and reports the tap.
+/// `status == null` is "not marked": a dashed pill with "Mark".
 class AttendanceChip extends StatelessWidget {
   const AttendanceChip({
     super.key,
@@ -99,8 +100,8 @@ class AttendanceChip extends StatelessWidget {
     final mark = tap == null
         ? null
         : () {
-            AppSounds.check();
             tap();
+            AppSounds.play(current?.sound ?? AppSound.tap);
           };
     return Semantics(
       button: mark != null,
@@ -112,6 +113,7 @@ class AttendanceChip extends StatelessWidget {
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          enableFeedback: false,
           onTap: mark,
           child: current == null
               ? DashedBorder(

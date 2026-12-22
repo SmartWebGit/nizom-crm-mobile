@@ -50,6 +50,10 @@ class FirebasePushMessaging implements PushMessaging {
   /// `res/drawable/ic_notification.xml`.
   static const _icon = '@drawable/ic_notification';
 
+  /// `res/raw/push.wav`, the same instrument as the sounds inside the app. Android remembers the
+  /// sound of a channel when the channel is made: an app that is already installed keeps the old one.
+  static const _sound = RawResourceAndroidNotificationSound('push');
+
   final _local = FlutterLocalNotificationsPlugin();
   final _taps = StreamController<int>.broadcast();
   FirebaseMessaging get _fcm => FirebaseMessaging.instance;
@@ -68,6 +72,7 @@ class FirebasePushMessaging implements PushMessaging {
         AndroidNotificationChannel(
           channel.id,
           channel.name,
+          sound: _sound,
           importance: channel.important
               ? Importance.high
               : Importance.defaultImportance,
@@ -139,6 +144,7 @@ class FirebasePushMessaging implements PushMessaging {
           channel.id,
           channel.name,
           icon: _icon,
+          sound: _sound,
           importance: channel.important
               ? Importance.high
               : Importance.defaultImportance,

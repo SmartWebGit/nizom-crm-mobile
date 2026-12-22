@@ -1,7 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
@@ -13,12 +12,6 @@ class BlockErrorCard extends StatelessWidget {
 
   final String? message;
   final VoidCallback? onRetry;
-
-  /// The retry sound, then [onRetry].
-  void _retry() {
-    AppSounds.retry();
-    onRetry?.call();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +40,7 @@ class BlockErrorCard extends StatelessWidget {
               variant: AppButtonVariant.text,
               size: AppButtonSize.small,
               expanded: false,
-              onPressed: _retry,
+              onPressed: onRetry,
             ),
           ],
         ],
