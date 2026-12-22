@@ -86,7 +86,10 @@ class StaffStudentMoreButton extends ConsumerWidget {
     final action = await showAppMenu<_StudentAction>(
       context,
       items: [
-        if (!readOnly && can(role, AppAction.settingsSmsLogsView))
+        // Without a picked branch the campaign form has nowhere to send from.
+        if (!readOnly &&
+            can(role, AppAction.settingsSmsLogsView) &&
+            ref.read(effectiveCenterIdProvider) != null)
           AppMenuItem(
             value: _StudentAction.message,
             label: l10n.studentWriteSms,

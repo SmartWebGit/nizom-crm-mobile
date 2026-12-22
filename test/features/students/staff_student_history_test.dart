@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
@@ -13,6 +15,7 @@ import 'package:nizom_crm_mobile/features/sms/domain/sms_log.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/providers/student_sms_providers.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/student_sms_block.dart';
 
+import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
 
 const _sms = SmsLog(
@@ -111,6 +114,53 @@ void main() {
     );
 
     expect(find.text('Все SMS'), findsOneWidget);
+  });
+
+  test('the card asks for this student\'s own SMS', () async {
+    final adapter = FakeHttpAdapter(
+      (_) async => jsonBody({
+        'statusCode': 200,
+        'pageNumber': 1,
+        'pageSize': studentSmsRecentShown,
+        'totalPages': 0,
+        'totalRecords': 0,
+        'data': <Object?>[],
+      }),
+    );
+    final container = ProviderContainer(
+      overrides: [dioProvider.overrideWithValue(fakeDio(adapter))],
+    )..listen(studentRecentSmsProvider(52), (_, _) {});
+    addTearDown(container.dispose);
+
+    await container.read(studentRecentSmsProvider(52).future);
+
+    final query = adapter.requests.single.queryParameters;
+    expect(adapter.requests.single.path, '/sms/logs');
+    expect(query['studentId'], 52);
+    expect(query['pageSize'], studentSmsRecentShown);
+  });
+
+  test('a write-off reads the exact sum', () {
+    final writeOff = DebtWriteOff.fromJson(const {
+      'id': 1,
+      'amount': 69,
+      'exactAmount': 69.23,
+    });
+    expect(writeOff.exactAmount, 69.23);
+  });
+
+  testWidgets('a failed load keeps the heading over the retry', (tester) async {
+    await pumpApp(
+      tester,
+      const StudentDebtWriteOffsBlock(studentId: 52),
+      overrides: [
+        studentDebtWriteOffsProvider(
+          52,
+        ).overrideWithValue(AsyncError(Exception('offline'), StackTrace.empty)),
+      ],
+    );
+
+    expect(find.text('Списанные долги'), findsOneWidget);
   });
 
   test('the SMS history of a student is for the branch staff only', () {
