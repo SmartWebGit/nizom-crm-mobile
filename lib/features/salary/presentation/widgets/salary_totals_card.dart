@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// The month in figures: how many people, what waits for approval, what is left to pay.
@@ -33,6 +34,13 @@ class SalaryTotalsCard extends StatelessWidget {
           FinanceLine(
             label: l10n.salaryTotalToApprove(totals.calculatedCount),
             value: formatTjs(totals.calculatedNetAmount),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: RoundedPayoutNote(
+              netAmount: totals.calculatedNetAmount,
+              roundedNetAmount: totals.calculatedRoundedNetAmount,
+            ),
           ),
           FinanceLine(
             label: l10n.salaryTotalToPay(totals.approvedCount),

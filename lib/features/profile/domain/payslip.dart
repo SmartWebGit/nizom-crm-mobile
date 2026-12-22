@@ -46,6 +46,9 @@ abstract class Payslip with _$Payslip {
     required List<PayslipLine> deductions,
     @JsonKey(defaultValue: 0) required num deductionsTotal,
     @JsonKey(defaultValue: 0) required num netAmount,
+
+    /// [netAmount] in whole somoni; `null` from an older server.
+    num? roundedNetAmount,
     @JsonKey(fromJson: nonEmptyString) String? fullName,
     @JsonKey(fromJson: nonEmptyString) String? centerName,
     @JsonKey(fromJson: parseDate) DateTime? approvedDate,

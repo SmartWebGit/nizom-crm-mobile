@@ -32,6 +32,7 @@ _Payslip _$PayslipFromJson(Map<String, dynamic> json) => _Payslip(
       [],
   deductionsTotal: json['deductionsTotal'] as num? ?? 0,
   netAmount: json['netAmount'] as num? ?? 0,
+  roundedNetAmount: json['roundedNetAmount'] as num?,
   fullName: nonEmptyString(json['fullName']),
   centerName: nonEmptyString(json['centerName']),
   approvedDate: parseDate(json['approvedDate']),

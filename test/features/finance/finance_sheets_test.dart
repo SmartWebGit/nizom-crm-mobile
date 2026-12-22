@@ -290,6 +290,30 @@ void main() {
       expect(find.text(_l10n.writeOffDone), findsOneWidget);
     });
 
+    testWidgets('a cluster month is sent as clusterCycleId', (tester) async {
+      final adapter = await _open(
+        tester,
+        (context) => DebtWriteOffSheet.show(
+          context,
+          studentId: 52,
+          studentName: 'Фаридун Эшонов',
+          debts: [debt.copyWith(cycleId: null, clusterCycleId: 12)],
+        ),
+      );
+
+      await _type(tester, _l10n.reverseReasonLabel, 'Перешёл в другую группу');
+      await tester.tap(find.text(_l10n.writeOffSubmit));
+      await tester.pumpAndSettle();
+
+      final request = adapter.requests.firstWhere(
+        (r) => r.path == '/DebtWriteOffs',
+      );
+      expect(request.data, {
+        'clusterCycleId': 12,
+        'reason': 'Перешёл в другую группу',
+      });
+    });
+
     test('only months the server lets forgive are offered', () {
       final paid = debt.copyWith(canWriteOff: false);
       final noCycle = debt.copyWith(cycleId: null);

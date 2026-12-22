@@ -10,7 +10,11 @@ enum PayrollAdjustmentType {
   debtCarriedOut(3),
   debtCarriedIn(4),
   lineCorrection(5),
-  manualLine(6);
+  manualLine(6),
+
+  /// The server's line that rounds the payout to whole somoni at approval, signed; never changed by
+  /// hand.
+  rounding(7);
 
   const PayrollAdjustmentType(this.value);
 

@@ -28,6 +28,9 @@ abstract class StudentPaymentSummary with _$StudentPaymentSummary {
       _$StudentPaymentSummaryFromJson(json);
 }
 
+/// An unpaid month to forgive: a course group's or a cluster group's, never both.
+typedef DebtCharge = ({int? cycleId, int? clusterCycleId});
+
 /// One month to pay of one group (or cluster cohort) in [StudentPaymentSummary].
 @Freezed(toJson: false)
 abstract class StudentPaymentItem with _$StudentPaymentItem {
@@ -57,6 +60,9 @@ abstract class StudentPaymentItem with _$StudentPaymentItem {
     /// server.
     int? cycleId,
 
+    /// The same for a month of a cluster group; a row has one of the two.
+    int? clusterCycleId,
+
     /// The server allows forgiving this month: unpaid, no money moved, the group over or the
     /// student gone from it (`nizom-docs/api/debt-write-offs.md`).
     @Default(false) bool canWriteOff,
@@ -66,6 +72,13 @@ abstract class StudentPaymentItem with _$StudentPaymentItem {
 
   factory StudentPaymentItem.fromJson(Map<String, dynamic> json) =>
       _$StudentPaymentItemFromJson(json);
+
+  /// What `POST /api/DebtWriteOffs` takes for the row; `null`: nothing was charged yet.
+  DebtCharge? get charge => cycleId != null
+      ? (cycleId: cycleId, clusterCycleId: null)
+      : clusterCycleId != null
+      ? (cycleId: null, clusterCycleId: clusterCycleId)
+      : null;
 
   num get netAmount => originalAmount - discountAmount;
 

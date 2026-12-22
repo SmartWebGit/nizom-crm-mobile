@@ -56,6 +56,7 @@ extension PayrollAdjustmentTypeLabel on PayrollAdjustmentType {
     PayrollAdjustmentType.debtCarriedIn => l10n.salaryAdjDebtIn,
     PayrollAdjustmentType.lineCorrection => l10n.salaryAdjLineCorrection,
     PayrollAdjustmentType.manualLine => l10n.salaryAdjManualLine,
+    PayrollAdjustmentType.rounding => l10n.salaryAdjRounding,
   };
 }
 

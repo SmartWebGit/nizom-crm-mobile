@@ -107,6 +107,7 @@ class PayrollRecord {
     required this.correctionsAmount,
     required this.grossAmount,
     required this.netAmount,
+    this.roundedNetAmount,
     required this.paymentMethod,
     required this.paidDate,
     required this.lines,
@@ -153,6 +154,7 @@ class PayrollRecord {
       correctionsAmount: amount('correctionsAmount'),
       grossAmount: amount('grossAmount'),
       netAmount: amount('netAmount'),
+      roundedNetAmount: looseNum(json['roundedNetAmount']),
       paymentMethod: looseInt(json['paymentMethod']),
       paidDate: parseDate(json['paidDate']),
       lines: list('lines', PayrollLine.tryParse),
@@ -185,6 +187,10 @@ class PayrollRecord {
   final num correctionsAmount;
   final num grossAmount;
   final num netAmount;
+
+  /// [netAmount] in whole somoni: what "approve" pays unless the exact sum is chosen. `null` from
+  /// an older server.
+  final num? roundedNetAmount;
   final int? paymentMethod;
   final DateTime? paidDate;
   final List<PayrollLine> lines;

@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_approve_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
@@ -49,19 +51,40 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
     final attention = rows
         .where((row) => row.level != PayrollCloseLevel.ready)
         .length;
-    final confirmed = await showConfirmDialog(
-      context,
-      title: l10n.salaryApproveManyTitle(rows.length),
-      message: attention == 0
-          ? l10n.salaryApproveManyMessage
-          : l10n.salaryApproveManyAttention(attention),
-      confirmLabel: l10n.salaryApprove,
-    );
-    if (!confirmed || !mounted) return;
+    final title = l10n.salaryApproveManyTitle(rows.length);
+    final message = attention == 0
+        ? l10n.salaryApproveManyMessage
+        : l10n.salaryApproveManyAttention(attention);
+    var exact = false;
+    if (rows.any(
+      (row) => RoundedPayoutNote.differs(row.netAmount, row.roundedNetAmount),
+    )) {
+      final choice = await SalaryApproveSheet.show(
+        context,
+        netAmount: rows.fold<num>(0, (sum, row) => sum + row.netAmount),
+        // The sum of the rounded rows, not the rounded sum: that is what is paid.
+        roundedNetAmount: rows.fold<num>(
+          0,
+          (sum, row) => sum + (row.roundedNetAmount ?? row.netAmount),
+        ),
+        title: title,
+        message: message,
+      );
+      if (choice == null || !mounted) return;
+      exact = choice;
+    } else {
+      final confirmed = await showConfirmDialog(
+        context,
+        title: title,
+        message: message,
+        confirmLabel: l10n.salaryApprove,
+      );
+      if (!confirmed || !mounted) return;
+    }
     await _run(() async {
       final result = await ref.read(salaryActionsProvider).approveBulk([
         for (final row in rows) row.recordId!,
-      ]);
+      ], useExactAmounts: exact);
       if (result.failed == 0) {
         messenger.showSuccess(l10n.salaryApprovedMany(result.succeeded));
       } else {

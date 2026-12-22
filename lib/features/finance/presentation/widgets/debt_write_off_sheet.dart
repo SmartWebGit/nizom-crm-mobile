@@ -26,7 +26,7 @@ import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 List<StudentPaymentItem> writableOffDebts(StudentPaymentSummary? payment) => [
   if (payment != null)
     for (final item in [...payment.previousDebtItems, ...payment.items])
-      if (item.canWriteOff && item.cycleId != null) item,
+      if (item.canWriteOff && item.charge != null) item,
 ];
 
 /// "Forgive a debt" (`POST /api/DebtWriteOffs`): which unpaid month and why. Not money: the
@@ -70,10 +70,10 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
     with SheetSubmit<DebtWriteOffSheet> {
   final _formKey = GlobalKey<FormState>();
   final _reason = TextEditingController();
-  late int? _cycleId = widget.debts.length == 1
-      ? widget.debts.single.cycleId
+  late DebtCharge? _charge = widget.debts.length == 1
+      ? widget.debts.single.charge
       : null;
-  bool _cycleMissing = false;
+  bool _chargeMissing = false;
 
   @override
   void dispose() {
@@ -92,9 +92,9 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
   }
 
   Future<void> _submit() async {
-    final cycleId = _cycleId;
-    setState(() => _cycleMissing = cycleId == null);
-    if (!validateForm(_formKey) || cycleId == null) return;
+    final charge = _charge;
+    setState(() => _chargeMissing = charge == null);
+    if (!validateForm(_formKey) || charge == null) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     await submitAndClose(() async {
@@ -102,7 +102,7 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
           .read(financeActionsProvider)
           .writeOff(
             studentId: widget.studentId,
-            cycleId: cycleId,
+            charge: charge,
             reason: _reason.text.trim(),
           );
       messenger.showSuccess(l10n.writeOffDone);
@@ -134,24 +134,24 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
               ),
             ),
             const SizedBox(height: AppSpacing.s4),
-            AppSelect<int>(
+            AppSelect<DebtCharge>(
               label: l10n.writeOffMonthLabel,
               hint: l10n.writeOffMonthHint,
               labelAbove: true,
               enabled: enabled,
-              value: _cycleId,
-              errorText: _cycleMissing ? l10n.writeOffMonthMissing : null,
+              value: _charge,
+              errorText: _chargeMissing ? l10n.writeOffMonthMissing : null,
               options: [
                 for (final item in widget.debts)
                   AppSelectOption(
-                    value: item.cycleId!,
+                    value: item.charge!,
                     label: _debtLabel(l10n, item),
                   ),
               ],
-              onChanged: (id) {
+              onChanged: (charge) {
                 setState(() {
-                  _cycleId = id;
-                  _cycleMissing = false;
+                  _charge = charge;
+                  _chargeMissing = false;
                 });
                 clearSubmitError();
               },
