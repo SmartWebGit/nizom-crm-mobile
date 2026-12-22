@@ -1225,7 +1225,6 @@
   "salaryRecalculate": "Аз нав ҳисоб кардан",
   "salaryCalculated": "Маош ҳисоб карда шуд",
   "salaryApproveMany": "{count, plural, other{Тасдиқ кардани {count}}}",
-  "salaryApproveManyTitle": "{count, plural, other{{count} сабт тасдиқ карда шавад?}}",
   "salaryApproveManyMessage": "Пас аз тасдиқ моҳ барои онҳо баста мешавад.",
   "salaryApproveManyAttention": "{count, plural, other{Барои {count} эзоҳҳо ҳастанд, онҳоро бинед. Пас аз тасдиқ моҳ баста мешавад.}}",
   "salaryApprovedMany": "{count, plural, other{Сабтҳои тасдиқшуда: {count}}}",
@@ -1243,7 +1242,6 @@
   "salaryPayError": "Пардохт нашуд",
   "salaryPaid": "Маош пардохт шуд",
   "salaryPaidMany": "{count, plural, other{Сабтҳои пардохтшуда: {count}}}",
-  "salaryBulkPartial": "{done} аз {total} иҷро шуд. Сабаб: {reason}",
   "salaryBulkNoReason": "сервер сабабро нагуфт",
   "salaryActionError": "Амал иҷро нашуд",
   "salaryReasonLabel": "Сабаб",
@@ -2340,5 +2338,12 @@
   "salaryApproveRounded": "Яклухт кардан",
   "salaryApproveExact": "Маблағи дақиқ",
   "paymentStateAwaiting": "Интизори пардохт",
-  "paymentStateOverdue": "Мӯҳлат гузашт"
+  "paymentStateOverdue": "Мӯҳлат гузашт",
+  "salaryPickApprove": "Киро тасдиқ кунем?",
+  "salaryPickPay": "Ба кӣ пардохт кунем?",
+  "salaryPickCount": "Интихоб шуд: {count} аз {total}",
+  "salaryPickClear": "Бекор кардани интихоб",
+  "salaryPickNext": "Давом додан",
+  "salaryBulkFailuresTitle": "Нагузашт: {count}",
+  "salaryBulkDone": "{done} аз {total} гузашт"
 }

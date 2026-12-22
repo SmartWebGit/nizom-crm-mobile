@@ -1246,7 +1246,6 @@
   "salaryRecalculate": "Recalculate",
   "salaryCalculated": "The salary is calculated",
   "salaryApproveMany": "{count, plural, one{Approve {count}} other{Approve {count}}}",
-  "salaryApproveManyTitle": "{count, plural, one{Approve {count} record?} other{Approve {count} records?}}",
   "salaryApproveManyMessage": "After approval the month is closed for them.",
   "salaryApproveManyAttention": "{count, plural, one{{count} has remarks worth a look. After approval the month is closed.} other{{count} have remarks worth a look. After approval the month is closed.}}",
   "salaryApprovedMany": "{count, plural, one{{count} record approved} other{{count} records approved}}",
@@ -1264,7 +1263,6 @@
   "salaryPayError": "Could not pay",
   "salaryPaid": "The salary is paid",
   "salaryPaidMany": "{count, plural, one{{count} record paid} other{{count} records paid}}",
-  "salaryBulkPartial": "{done} of {total} went through. Reason: {reason}",
   "salaryBulkNoReason": "the server gave no reason",
   "salaryActionError": "Could not do it",
   "salaryReasonLabel": "Reason",
@@ -2361,5 +2359,12 @@
   "salaryApproveRounded": "Round",
   "salaryApproveExact": "Exact amount",
   "paymentStateAwaiting": "Awaiting payment",
-  "paymentStateOverdue": "Overdue"
+  "paymentStateOverdue": "Overdue",
+  "salaryPickApprove": "Whom to approve",
+  "salaryPickPay": "Whom to pay",
+  "salaryPickCount": "Selected: {count} of {total}",
+  "salaryPickClear": "Clear all",
+  "salaryPickNext": "Next",
+  "salaryBulkFailuresTitle": "Failed: {count}",
+  "salaryBulkDone": "Done {done} of {total}"
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
@@ -9,7 +11,9 @@ import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_bulk_failures_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -72,6 +76,8 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
     final actions = ref.read(salaryActionsProvider);
     final notes = _notes.text.trim();
     final key = _idempotencyKey ??= createIdempotencyKey();
+    final root = Navigator.of(context, rootNavigator: true);
+    PayrollBulkResult? partial;
     await submitAndClose(() async {
       if (widget.recordIds.length == 1) {
         await actions.pay(
@@ -93,21 +99,23 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
         throw ApiException(
           kind: ApiErrorKind.badRequest,
           statusCode: 400,
-          serverMessage: result.failures.firstOrNull?.message,
+          // Nobody was paid: the form stays, with each one's reason above the button.
+          serverMessage: [
+            for (final failure in result.failures)
+              '${failure.name}: ${failure.message ?? l10n.salaryBulkNoReason}',
+          ].join('\n'),
         );
       }
       if (result.failed == 0) {
         messenger.showSuccess(l10n.salaryPaidMany(result.succeeded));
       } else {
-        messenger.showWarning(
-          l10n.salaryBulkPartial(
-            result.succeeded,
-            result.requested,
-            result.failures.first.message ?? l10n.salaryBulkNoReason,
-          ),
-        );
+        partial = result;
       }
     });
+    // After this sheet is gone: it would be the one closed otherwise.
+    if (partial case final result? when root.mounted) {
+      unawaited(SalaryBulkFailuresSheet.show(root.context, result));
+    }
   }
 
   @override
