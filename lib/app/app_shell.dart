@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/app/return_refresh.dart';
 import 'package:nizom_crm_mobile/app/section_refresh.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
+import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/push_permission_sheet.dart';
@@ -44,8 +46,10 @@ class _AppShellState extends ConsumerState<AppShell>
   /// The section to refresh once the movement ends.
   String? _toRefresh;
 
-  /// Coming back to the app asks again for what the frame itself shows.
+  /// Coming back to the app asks again for what the frame itself shows, and after a while for
+  /// what is on screen.
   late final AppLifecycleListener _lifecycle;
+  final _returnRefresh = ReturnRefresh();
 
   @override
   void initState() {
@@ -58,14 +62,23 @@ class _AppShellState extends ConsumerState<AppShell>
     );
     _opened.add(widget.shell.currentIndex);
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref
-        ..invalidate(subscriptionStatusProvider)
-        ..invalidate(unmarkedCountProvider),
+      onHide: _returnRefresh.left,
+      onResume: _onResume,
     );
     // Signed in: once per sign-in, explain why the app wants to send notifications.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) PushPermissionSheet.showIfNeeded(context, ref);
     });
+  }
+
+  void _onResume() {
+    ref
+      ..invalidate(subscriptionStatusProvider)
+      ..invalidate(unmarkedCountProvider);
+    final online = ref.read(isOnlineProvider).value ?? true;
+    if (_returnRefresh.takeStale(online: online)) {
+      refreshOnReturn(ref, _branchPath(widget.shell.currentIndex));
+    }
   }
 
   @override

@@ -4743,15 +4743,6 @@
       }
     }
   },
-  "salaryApproveManyTitle": "{count, plural, one{Утвердить {count} запись?} few{Утвердить {count} записи?} many{Утвердить {count} записей?} other{Утвердить {count} записи?}}",
-  "@salaryApproveManyTitle": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "salaryApproveManyMessage": "После утверждения месяц для них закрыт для изменений.",
   "@salaryApproveManyMessage": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
@@ -4853,21 +4844,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "salaryBulkPartial": "Прошло {done} из {total}. Причина: {reason}",
-  "@salaryBulkPartial": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "reason": {
-        "type": "String"
       }
     }
   },
@@ -9787,5 +9763,39 @@
   "salaryApproveRounded": "Округлить",
   "salaryApproveExact": "Точная сумма",
   "paymentStateAwaiting": "Ожидает оплаты",
-  "paymentStateOverdue": "Просрочено"
+  "paymentStateOverdue": "Просрочено",
+  "salaryPickApprove": "Кого утвердить",
+  "salaryPickPay": "Кому выплатить",
+  "salaryPickCount": "Выбрано: {count} из {total}",
+  "@salaryPickCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salaryPickClear": "Снять всех",
+  "salaryPickNext": "Дальше",
+  "salaryBulkFailuresTitle": "Не прошло: {count}",
+  "@salaryBulkFailuresTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salaryBulkDone": "Прошли {done} из {total}",
+  "@salaryBulkDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -24,6 +24,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New application" for someone who called or came in: the name, the phones, the age, and if
 /// known the course, the part of the day and a note. It goes in as "New" for the branch the
@@ -31,8 +32,11 @@ import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 class CandidateCreateSheet extends ConsumerStatefulWidget {
   const CandidateCreateSheet({super.key});
 
-  static Future<void> show(BuildContext context) =>
-      showAppSheet<bool>(context, builder: (_) => const CandidateCreateSheet());
+  static Future<void> show(BuildContext context) => showAppSheet<bool>(
+    context,
+    guarded: true,
+    builder: (_) => const CandidateCreateSheet(),
+  );
 
   @override
   ConsumerState<CandidateCreateSheet> createState() =>
@@ -94,137 +98,150 @@ class _CandidateCreateSheetState extends ConsumerState<CandidateCreateSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.candidateCreate,
-      subtitle: l10n.candidateCreateSubtitle,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (centerId == null) ...[
-              AppErrorPlate(message: l10n.candidateNoBranch),
-              gap,
-            ],
-            AppTextField(
-              controller: _name,
-              label: l10n.candidateFullName,
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.name],
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(CandidateFormRules.nameMax),
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _name.text,
+        _phone.text,
+        _parentPhone.text,
+        _age.text,
+        _notes.text,
+        _courseId,
+        _time,
+      ],
+      child: AppSheetFrame(
+        title: l10n.candidateCreate,
+        subtitle: l10n.candidateCreateSubtitle,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (centerId == null) ...[
+                AppErrorPlate(message: l10n.candidateNoBranch),
+                gap,
               ],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => CandidateFormRules.validName(value ?? '')
-                  ? null
-                  : l10n.candidateNameInvalid,
-            ),
-            gap,
-            AppTextField(
-              controller: _phone,
-              label: l10n.candidatePhone,
-              hint: '+992',
-              prefixIcon: LucideIcons.phone,
-              keyboardType: TextInputType.phone,
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => CandidateFormRules.validPhone(value ?? '')
-                  ? null
-                  : l10n.candidatePhoneInvalid,
-            ),
-            gap,
-            AppTextField(
-              controller: _parentPhone,
-              label: l10n.candidateParentPhone,
-              hint: '+992',
-              prefixIcon: LucideIcons.phone,
-              keyboardType: TextInputType.phone,
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  CandidateFormRules.validOptionalPhone(value ?? '')
-                  ? null
-                  : l10n.candidatePhoneInvalid,
-            ),
-            gap,
-            AppTextField(
-              controller: _age,
-              label: l10n.candidateAge,
-              keyboardType: TextInputType.number,
-              enabled: enabled,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(3),
-              ],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => CandidateFormRules.age(value ?? '') == null
-                  ? l10n.candidateAgeInvalid
-                  : null,
-            ),
-            if (courses.isNotEmpty) ...[
-              gap,
-              AppSelect<int>(
-                label: l10n.candidateCourse,
-                labelAbove: true,
-                hint: l10n.notSpecified,
+              AppTextField(
+                controller: _name,
+                label: l10n.candidateFullName,
                 enabled: enabled,
-                options: [
-                  for (final course in courses)
-                    AppSelectOption(value: course.id, label: course.name),
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.name],
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(CandidateFormRules.nameMax),
                 ],
-                value: _courseId,
-                onChanged: (id) => setState(() => _courseId = id),
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => CandidateFormRules.validName(value ?? '')
+                    ? null
+                    : l10n.candidateNameInvalid,
               ),
-            ],
-            gap,
-            AppChoiceChips<PreferredTime>(
-              label: l10n.candidatePreferredTime,
-              options: [
-                for (final time in PreferredTime.values)
-                  AppSelectOption(value: time, label: time.label(l10n)),
-              ],
-              value: _time,
-              enabled: enabled,
-              onChanged: (time) =>
-                  setState(() => _time = time == _time ? null : time),
-            ),
-            gap,
-            AppTextField(
-              controller: _notes,
-              label: l10n.candidateNotes,
-              hint: l10n.candidateNotesHint,
-              enabled: enabled,
-              maxLines: 2,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(CandidateFormRules.notesMax),
-              ],
-              onChanged: (_) => clearSubmitError(),
-            ),
-            if (error != null) ...[
               gap,
-              AppErrorPlate(
-                message: formErrorMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.candidateCreateError,
+              AppTextField(
+                controller: _phone,
+                label: l10n.candidatePhone,
+                hint: '+992',
+                prefixIcon: LucideIcons.phone,
+                keyboardType: TextInputType.phone,
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => CandidateFormRules.validPhone(value ?? '')
+                    ? null
+                    : l10n.candidatePhoneInvalid,
+              ),
+              gap,
+              AppTextField(
+                controller: _parentPhone,
+                label: l10n.candidateParentPhone,
+                hint: '+992',
+                prefixIcon: LucideIcons.phone,
+                keyboardType: TextInputType.phone,
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    CandidateFormRules.validOptionalPhone(value ?? '')
+                    ? null
+                    : l10n.candidatePhoneInvalid,
+              ),
+              gap,
+              AppTextField(
+                controller: _age,
+                label: l10n.candidateAge,
+                keyboardType: TextInputType.number,
+                enabled: enabled,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(3),
+                ],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    CandidateFormRules.age(value ?? '') == null
+                    ? l10n.candidateAgeInvalid
+                    : null,
+              ),
+              if (courses.isNotEmpty) ...[
+                gap,
+                AppSelect<int>(
+                  label: l10n.candidateCourse,
+                  labelAbove: true,
+                  hint: l10n.notSpecified,
+                  enabled: enabled,
+                  options: [
+                    for (final course in courses)
+                      AppSelectOption(value: course.id, label: course.name),
+                  ],
+                  value: _courseId,
+                  onChanged: (id) => setState(() => _courseId = id),
                 ),
+              ],
+              gap,
+              AppChoiceChips<PreferredTime>(
+                label: l10n.candidatePreferredTime,
+                options: [
+                  for (final time in PreferredTime.values)
+                    AppSelectOption(value: time, label: time.label(l10n)),
+                ],
+                value: _time,
+                enabled: enabled,
+                onChanged: (time) =>
+                    setState(() => _time = time == _time ? null : time),
+              ),
+              gap,
+              AppTextField(
+                controller: _notes,
+                label: l10n.candidateNotes,
+                hint: l10n.candidateNotesHint,
+                enabled: enabled,
+                maxLines: 2,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(CandidateFormRules.notesMax),
+                ],
+                onChanged: (_) => clearSubmitError(),
+              ),
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formErrorMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.candidateCreateError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.candidateCreateSubmit,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: centerId == null || submitting
+                    ? null
+                    : () => _submit(centerId),
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.candidateCreateSubmit,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: centerId == null || submitting
-                  ? null
-                  : () => _submit(centerId),
-            ),
-          ],
+          ),
         ),
       ),
     );

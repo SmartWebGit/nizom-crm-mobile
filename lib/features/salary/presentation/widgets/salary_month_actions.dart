@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
@@ -8,12 +10,11 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
-import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
-import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_approve_sheet.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_bulk_failures_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay_sheet.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_people_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
 /// The month's three buttons: count everyone, approve the counted, pay the approved. A button shows
 /// only when there is something for it; the server answers a bulk step record by record.
@@ -48,55 +49,42 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
   Future<void> _approve(List<PayrollCloseRow> rows) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final attention = rows
-        .where((row) => row.level != PayrollCloseLevel.ready)
-        .length;
-    final title = l10n.salaryApproveManyTitle(rows.length);
-    final message = attention == 0
-        ? l10n.salaryApproveManyMessage
-        : l10n.salaryApproveManyAttention(attention);
-    var exact = false;
-    if (rows.any(
-      (row) => RoundedPayoutNote.differs(row.netAmount, row.roundedNetAmount),
-    )) {
-      final choice = await SalaryApproveSheet.show(
-        context,
-        netAmount: rows.fold<num>(0, (sum, row) => sum + row.netAmount),
-        // The sum of the rounded rows, not the rounded sum: that is what is paid.
-        roundedNetAmount: rows.fold<num>(
-          0,
-          (sum, row) => sum + (row.roundedNetAmount ?? row.netAmount),
-        ),
-        title: title,
-        message: message,
-      );
-      if (choice == null || !mounted) return;
-      exact = choice;
-    } else {
-      final confirmed = await showConfirmDialog(
-        context,
-        title: title,
-        message: message,
-        confirmLabel: l10n.salaryApprove,
-      );
-      if (!confirmed || !mounted) return;
-    }
+    final root = Navigator.of(context, rootNavigator: true);
+    final pick = await SalaryPeopleSheet.show(
+      context,
+      rows: rows,
+      approving: true,
+    );
+    if (pick == null || !mounted) return;
     await _run(() async {
       final result = await ref.read(salaryActionsProvider).approveBulk([
-        for (final row in rows) row.recordId!,
-      ], useExactAmounts: exact);
+        for (final row in pick.rows) row.recordId!,
+      ], useExactAmounts: pick.exact);
       if (result.failed == 0) {
         messenger.showSuccess(l10n.salaryApprovedMany(result.succeeded));
-      } else {
-        messenger.showWarning(
-          l10n.salaryBulkPartial(
-            result.succeeded,
-            result.requested,
-            result.failures.first.message ?? l10n.salaryBulkNoReason,
-          ),
-        );
+      } else if (root.mounted) {
+        unawaited(SalaryBulkFailuresSheet.show(root.context, result));
       }
     });
+  }
+
+  /// One person goes straight to the payment; of several, some can be left for later.
+  Future<void> _pay(List<PayrollCloseRow> rows) async {
+    var picked = rows;
+    if (rows.length > 1) {
+      final pick = await SalaryPeopleSheet.show(
+        context,
+        rows: rows,
+        approving: false,
+      );
+      if (pick == null || !mounted) return;
+      picked = pick.rows;
+    }
+    await SalaryPaySheet.show(
+      context,
+      recordIds: [for (final row in picked) row.recordId!],
+      amount: picked.fold<num>(0, (sum, row) => sum + row.netAmount),
+    );
   }
 
   @override
@@ -112,7 +100,10 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
             row.netAmount >= 0)
           row,
     ];
-    final toPay = month.recordIds(PayrollStatus.approved);
+    final toPay = [
+      for (final row in month.rows)
+        if (row.recordId != null && row.status == PayrollStatus.approved) row,
+    ];
     const gap = SizedBox(height: AppSpacing.s2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -155,11 +146,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
             ),
             variant: AppButtonVariant.success,
             locked: isReadOnly || _busy,
-            onPressed: () => SalaryPaySheet.show(
-              context,
-              recordIds: toPay,
-              amount: month.totals.approvedNetAmount,
-            ),
+            onPressed: () => _pay(toPay),
           ),
       ],
     );

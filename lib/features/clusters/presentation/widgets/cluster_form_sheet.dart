@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New cluster" and "Edit cluster": the name, the status, the length in months, the monthly price,
 /// on a new one the subjects of its menu (an edit changes the menu on the card), the description.
@@ -34,12 +35,16 @@ class ClusterFormSheet extends ConsumerStatefulWidget {
   /// The cluster to edit; `null` for a new one.
   final Cluster? cluster;
 
-  static Future<void> create(BuildContext context) =>
-      showAppSheet<bool>(context, builder: (_) => const ClusterFormSheet());
+  static Future<void> create(BuildContext context) => showAppSheet<bool>(
+    context,
+    guarded: true,
+    builder: (_) => const ClusterFormSheet(),
+  );
 
   static Future<void> edit(BuildContext context, Cluster cluster) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => ClusterFormSheet(cluster: cluster),
       );
 
@@ -123,145 +128,159 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: isNew ? l10n.clustersCreateTitle : l10n.clustersEditTitle,
-      subtitle: cluster?.name,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (noBranch) ...[
-              AppErrorPlate(message: l10n.clustersNoBranch),
-              gap,
-            ],
-            AppTextField(
-              controller: _name,
-              label: l10n.groupFormName,
-              hint: l10n.clustersFormNameHint,
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(ClusterFormRules.nameMax),
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _name.text,
+        _duration.text,
+        _price.text,
+        _description.text,
+        _status,
+        _image,
+        (_subjects.toList()..sort()).join(','),
+      ],
+      child: AppSheetFrame(
+        title: isNew ? l10n.clustersCreateTitle : l10n.clustersEditTitle,
+        subtitle: cluster?.name,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (noBranch) ...[
+                AppErrorPlate(message: l10n.clustersNoBranch),
+                gap,
               ],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.clustersFormNameMissing
-                  : null,
-            ),
-            gap,
-            RequiredChipsField<GroupStatus>(
-              label: l10n.studentFormStatus,
-              options: [
-                for (final status in GroupStatus.values)
-                  AppSelectOption(value: status, label: status.label(l10n)),
-              ],
-              value: _status,
-              enabled: enabled,
-              onChanged: (status) {
-                _status = status;
-                clearSubmitError();
-              },
-              missing: _tried && _status == null,
-              missingText: l10n.studentFormStatusMissing,
-            ),
-            gap,
-            AppTextField(
-              controller: _duration,
-              label: l10n.clustersFormDuration,
-              hint: '10',
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  ClusterFormRules.parseDuration(value ?? '') == null
-                  ? l10n.clustersFormDurationInvalid
-                  : null,
-            ),
-            gap,
-            AppTextField(
-              controller: _price,
-              label: l10n.clustersFormPrice,
-              hint: '0',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: const [AmountInputFormatter()],
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  ClusterFormRules.parsePrice(value ?? '') == null
-                  ? l10n.clustersFormPriceInvalid
-                  : null,
-            ),
-            if (isNew) ...[
-              gap,
-              ClusterSubjectPills(
-                picked: _subjects,
+              AppTextField(
+                controller: _name,
+                label: l10n.groupFormName,
+                hint: l10n.clustersFormNameHint,
                 enabled: enabled,
-                onToggle: (id) {
-                  if (!_subjects.remove(id)) _subjects.add(id);
+                textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(ClusterFormRules.nameMax),
+                ],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.clustersFormNameMissing
+                    : null,
+              ),
+              gap,
+              RequiredChipsField<GroupStatus>(
+                label: l10n.studentFormStatus,
+                options: [
+                  for (final status in GroupStatus.values)
+                    AppSelectOption(value: status, label: status.label(l10n)),
+                ],
+                value: _status,
+                enabled: enabled,
+                onChanged: (status) {
+                  _status = status;
+                  clearSubmitError();
+                },
+                missing: _tried && _status == null,
+                missingText: l10n.studentFormStatusMissing,
+              ),
+              gap,
+              AppTextField(
+                controller: _duration,
+                label: l10n.clustersFormDuration,
+                hint: '10',
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    ClusterFormRules.parseDuration(value ?? '') == null
+                    ? l10n.clustersFormDurationInvalid
+                    : null,
+              ),
+              gap,
+              AppTextField(
+                controller: _price,
+                label: l10n.clustersFormPrice,
+                hint: '0',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: const [AmountInputFormatter()],
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    ClusterFormRules.parsePrice(value ?? '') == null
+                    ? l10n.clustersFormPriceInvalid
+                    : null,
+              ),
+              if (isNew) ...[
+                gap,
+                ClusterSubjectPills(
+                  picked: _subjects,
+                  enabled: enabled,
+                  onToggle: (id) {
+                    if (!_subjects.remove(id)) _subjects.add(id);
+                    clearSubmitError();
+                  },
+                ),
+              ],
+              gap,
+              PickedImageField(
+                label: l10n.courseImageLabel,
+                emptyText: isNew
+                    ? l10n.clustersImageNone
+                    : l10n.clustersImageKeep,
+                pickText: l10n.courseImagePick,
+                removeText: l10n.courseImageRemove,
+                value: _image,
+                enabled: enabled,
+                onChanged: (file) {
+                  setState(() => _image = file);
                   clearSubmitError();
                 },
               ),
-            ],
-            gap,
-            PickedImageField(
-              label: l10n.courseImageLabel,
-              emptyText: isNew
-                  ? l10n.clustersImageNone
-                  : l10n.clustersImageKeep,
-              pickText: l10n.courseImagePick,
-              removeText: l10n.courseImageRemove,
-              value: _image,
-              enabled: enabled,
-              onChanged: (file) {
-                setState(() => _image = file);
-                clearSubmitError();
-              },
-            ),
-            gap,
-            AppTextField(
-              controller: _description,
-              label: l10n.groupFormDescription,
-              hint: l10n.fieldOptional,
-              enabled: enabled,
-              minLines: 2,
-              maxLines: 4,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(
-                  ClusterFormRules.descriptionMax,
+              gap,
+              AppTextField(
+                controller: _description,
+                label: l10n.groupFormDescription,
+                hint: l10n.fieldOptional,
+                enabled: enabled,
+                minLines: 2,
+                maxLines: 4,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    ClusterFormRules.descriptionMax,
+                  ),
+                ],
+                onChanged: (_) => clearSubmitError(),
+              ),
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: isNew
+                        ? l10n.clustersCreateError
+                        : l10n.clustersEditError,
+                  ),
                 ),
               ],
-              onChanged: (_) => clearSubmitError(),
-            ),
-            if (error != null) ...[
-              gap,
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: isNew
-                      ? l10n.clustersCreateError
-                      : l10n.clustersEditError,
-                ),
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: isNew
+                    ? l10n.clustersCreateSubmit
+                    : l10n.studentSaveSubmit,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: noBranch || submitting
+                    ? null
+                    : () => _submit(centerId),
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: isNew ? l10n.clustersCreateSubmit : l10n.studentSaveSubmit,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: noBranch || submitting
-                  ? null
-                  : () => _submit(centerId),
-            ),
-          ],
+          ),
         ),
       ),
     );
