@@ -7,14 +7,16 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
-import 'package:nizom_crm_mobile/features/groups/data/student_group_repository.dart';
+import 'package:nizom_crm_mobile/features/groups/data/join_preview_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_pickers_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/widgets/join_first_period_chips.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/join_preview_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/join_preview_block.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -54,9 +56,14 @@ class _GroupAddStudentsSheetState extends ConsumerState<GroupAddStudentsSheet>
   /// Picked students by id, kept while the search changes.
   final _picked = <int, String>{};
 
-  /// Asked by the server: the group started today with an earlier payment start.
-  bool _askFirstPeriod = false;
   FirstPeriod? _firstPeriod;
+
+  /// What is asked about: one picked student has their own discount, several see the course price.
+  JoinTarget get _join => (
+    kind: TransferKind.group,
+    targetId: widget.group.id,
+    studentId: _picked.length == 1 ? _picked.keys.first : null,
+  );
 
   /// Picks or drops [student]; [clearSubmitError] rebuilds the sheet.
   void _toggle(StudentListItem student) {
@@ -65,23 +72,27 @@ class _GroupAddStudentsSheetState extends ConsumerState<GroupAddStudentsSheet>
     } else {
       _picked.remove(student.id);
     }
+    // Other students, other sums: the choice is asked again.
+    _firstPeriod = null;
     clearSubmitError();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(FirstPeriod? firstPeriod) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(groupMemberActionsProvider);
+    final join = _join;
     await submitAndClose(() async {
       try {
         await actions.addStudents(
           widget.group.id,
           _picked.keys.toList(),
-          firstPeriod: _firstPeriod,
+          firstPeriod: firstPeriod,
         );
       } on ApiException catch (error) {
-        if (error.code == StudentGroupRepository.firstPeriodRequiredCode) {
-          setState(() => _askFirstPeriod = true);
+        // It became the activation day since the preview: read it again, it asks for the choice.
+        if (error.code == firstPeriodRequiredCode) {
+          ref.invalidate(joinPreviewProvider(join));
         }
         rethrow;
       }
@@ -102,6 +113,13 @@ class _GroupAddStudentsSheetState extends ConsumerState<GroupAddStudentsSheet>
     };
     final results = ref.watch(studentPickProvider(_search.trim()));
     const gap = SizedBox(height: AppSpacing.s3);
+    final preview = _picked.isEmpty
+        ? null
+        : ref.watch(joinPreviewProvider(_join));
+    final data = preview?.value;
+    final waiting =
+        (preview?.isLoading ?? false) ||
+        (data?.choiceRequired == true && _firstPeriod == null);
 
     return AppSheetFrame(
       header: Column(
@@ -152,10 +170,11 @@ class _GroupAddStudentsSheetState extends ConsumerState<GroupAddStudentsSheet>
                     ],
                   ),
           ),
-          if (_askFirstPeriod) ...[
+          if (_picked.isNotEmpty) ...[
             gap,
-            JoinFirstPeriodChips(
-              value: _firstPeriod,
+            JoinPreviewBlock(
+              target: _join,
+              picked: _firstPeriod,
               enabled: !submitting,
               onChanged: (period) {
                 _firstPeriod = period;
@@ -178,12 +197,9 @@ class _GroupAddStudentsSheetState extends ConsumerState<GroupAddStudentsSheet>
             label: l10n.groupAddStudentsSubmit(_picked.length),
             loading: submitting,
             locked: isReadOnly,
-            onPressed:
-                _picked.isEmpty ||
-                    submitting ||
-                    (_askFirstPeriod && _firstPeriod == null)
+            onPressed: _picked.isEmpty || submitting || waiting
                 ? null
-                : _submit,
+                : () => _submit(data?.toSend(_firstPeriod)),
           ),
         ],
       ),

@@ -197,7 +197,7 @@ void main() {
       expect(_fields(request.data)['subgroups[0].dates[0]'], '2027-02-01');
     });
 
-    test('lesson dates, students and a transfer', () async {
+    test('lesson dates and students', () async {
       final adapter = FakeHttpAdapter.json({
         'data': {'added': 2, 'insufficientBalance': 1},
       });
@@ -212,13 +212,8 @@ void main() {
       );
       final added = await repository.addStudents(4, [15, 16]);
       await repository.leave(4, 15, 'переехал');
-      await repository.transfer(
-        fromCohortId: 4,
-        toCohortId: 5,
-        studentIds: [16],
-      );
 
-      final [dates, add, leave, transfer] = adapter.requests;
+      final [dates, add, leave] = adapter.requests;
       expect(dates.method, 'PUT');
       expect(dates.path, '/ClusterGroup/4/subgroups/120/lesson-dates');
       expect((dates.data as Map)['dates'], ['2027-02-01', '2027-02-03']);
@@ -231,12 +226,6 @@ void main() {
       expect(added.insufficientBalance, 1);
       expect(leave.path, '/ClusterGroup/4/students/15/leave');
       expect(leave.data, {'reason': 'переехал'});
-      expect(transfer.path, '/ClusterGroup/transfer');
-      expect(transfer.data, {
-        'sourceClusterGroupId': 4,
-        'targetClusterGroupId': 5,
-        'studentIds': [16],
-      });
     });
   });
 

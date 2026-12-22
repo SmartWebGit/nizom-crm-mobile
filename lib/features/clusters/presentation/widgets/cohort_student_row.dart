@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
-import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
@@ -13,10 +12,11 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_discount_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_transfer_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/restore_student_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 enum _StudentAction { open, transfer, discount, leave, restore }
@@ -109,23 +109,23 @@ class CohortStudentRow extends ConsumerWidget {
     }
   }
 
-  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+  Future<void> _restore(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(cohortActionsProvider).addStudents(cohortId, [
+    final actions = ref.read(cohortActionsProvider);
+    return RestoreStudentSheet.show(
+      context,
+      target: (
+        kind: TransferKind.cohort,
+        targetId: cohortId,
+        studentId: student.studentId,
+      ),
+      studentName: student.studentName,
+      send: (firstPeriod) => actions.addStudents(cohortId, [
         student.studentId,
-      ]);
-      messenger.showSuccess(l10n.clustersStudentRestored);
-    } on Object catch (error) {
-      messenger.showError(
-        formReasonMessage(
-          l10n,
-          error,
-          fallback: l10n.clustersStudentRestoreError,
-        ),
-      );
-    }
+      ], firstPeriod: firstPeriod),
+      success: l10n.clustersStudentRestored,
+      errorFallback: l10n.clustersStudentRestoreError,
+    );
   }
 
   @override

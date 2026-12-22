@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GroupOption {
 
-@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get name;@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? get status;
+@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get name;@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? get status;/// `course.id`; `null` when the list carries no course.
+@JsonKey(readValue: _readCourseId, fromJson: looseInt) int? get courseId;
 /// Create a copy of GroupOption
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +29,20 @@ $GroupOptionCopyWith<GroupOption> get copyWith => _$GroupOptionCopyWithImpl<Grou
 @override
 bool operator ==(Object other) {
   final _this = this as GroupOption;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupOption&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.status, _this.status) || other.status == _this.status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GroupOption&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.courseId, _this.courseId) || other.courseId == _this.courseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GroupOption;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.status);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.status,_this.courseId);
 }
 
 @override
 String toString() {
   final _this = this as GroupOption;
-  return 'GroupOption(id: ${_this.id}, name: ${_this.name}, status: ${_this.status})';
+  return 'GroupOption(id: ${_this.id}, name: ${_this.name}, status: ${_this.status}, courseId: ${_this.courseId})';
 }
 
 
@@ -52,7 +53,7 @@ abstract mixin class $GroupOptionCopyWith<$Res>  {
   factory $GroupOptionCopyWith(GroupOption value, $Res Function(GroupOption) _then) = _$GroupOptionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(readValue: _readCourseId, fromJson: looseInt) int? courseId
 });
 
 
@@ -69,12 +70,13 @@ class _$GroupOptionCopyWithImpl<$Res>
 
 /// Create a copy of GroupOption
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = freezed,Object? courseId = freezed,}) {
   return _then(GroupOption(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as GroupStatus?,
+as GroupStatus?,courseId: freezed == courseId ? _self.courseId : courseId // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(readValue: _readCourseId, fromJson: looseInt)  int? courseId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GroupOption() when $default != null:
-return $default(_that.id,_that.name,_that.status);case _:
+return $default(_that.id,_that.name,_that.status,_that.courseId);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.id,_that.name,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(readValue: _readCourseId, fromJson: looseInt)  int? courseId)  $default,) {final _that = this;
 switch (_that) {
 case _GroupOption():
-return $default(_that.id,_that.name,_that.status);case _:
+return $default(_that.id,_that.name,_that.status,_that.courseId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.id,_that.name,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String name, @JsonKey(fromJson: GroupStatus.fromValue)  GroupStatus? status, @JsonKey(readValue: _readCourseId, fromJson: looseInt)  int? courseId)?  $default,) {final _that = this;
 switch (_that) {
 case _GroupOption() when $default != null:
-return $default(_that.id,_that.name,_that.status);case _:
+return $default(_that.id,_that.name,_that.status,_that.courseId);case _:
   return null;
 
 }
@@ -215,12 +217,14 @@ return $default(_that.id,_that.name,_that.status);case _:
 @JsonSerializable(createToJson: false)
 
 class _GroupOption implements GroupOption {
-  const _GroupOption({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.name, @JsonKey(fromJson: GroupStatus.fromValue) this.status});
+  const _GroupOption({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.name, @JsonKey(fromJson: GroupStatus.fromValue) this.status, @JsonKey(readValue: _readCourseId, fromJson: looseInt) this.courseId});
   factory _GroupOption.fromJson(Map<String, dynamic> json) => _$GroupOptionFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int id;
 @override@JsonKey(defaultValue: '') final  String name;
 @override@JsonKey(fromJson: GroupStatus.fromValue) final  GroupStatus? status;
+/// `course.id`; `null` when the list carries no course.
+@override@JsonKey(readValue: _readCourseId, fromJson: looseInt) final  int? courseId;
 
 /// Create a copy of GroupOption
 /// with the given fields replaced by the non-null parameter values.
@@ -232,18 +236,18 @@ _$GroupOptionCopyWith<_GroupOption> get copyWith => __$GroupOptionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupOption&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GroupOption&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.courseId, courseId) || other.courseId == courseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,status);
+    return Object.hash(runtimeType,id,name,status,courseId);
 }
 
 @override
 String toString() {
-    return 'GroupOption(id: $id, name: $name, status: $status)';
+    return 'GroupOption(id: $id, name: $name, status: $status, courseId: $courseId)';
 }
 
 
@@ -254,7 +258,7 @@ abstract mixin class _$GroupOptionCopyWith<$Res> implements $GroupOptionCopyWith
   factory _$GroupOptionCopyWith(_GroupOption value, $Res Function(_GroupOption) _then) = __$GroupOptionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String name,@JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,@JsonKey(readValue: _readCourseId, fromJson: looseInt) int? courseId
 });
 
 
@@ -271,12 +275,13 @@ class __$GroupOptionCopyWithImpl<$Res>
 
 /// Create a copy of GroupOption
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = freezed,Object? courseId = freezed,}) {
   return _then(_GroupOption(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as GroupStatus?,
+as GroupStatus?,courseId: freezed == courseId ? _self.courseId : courseId // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

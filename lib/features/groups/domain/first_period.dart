@@ -9,3 +9,7 @@ enum FirstPeriod {
   /// The `firstPeriod` query value.
   final String apiValue;
 }
+
+/// `code` of "the group started today with an earlier payment start: say how the first period is
+/// paid" (nothing saved).
+const firstPeriodRequiredCode = 'JOIN_FIRST_PERIOD_REQUIRED';

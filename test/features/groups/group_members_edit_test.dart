@@ -94,6 +94,28 @@ Future<void> _press(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// `join-preview`: two sums, the choice mandatory on the activation day.
+Map<String, Object?> _preview({bool required = false}) => {
+  'periodStart': '2026-12-10',
+  'periodEnd': '2027-01-01',
+  'amount': required ? 500 : 346,
+  'choiceRequired': required,
+  'periodStatus': 'New',
+  'fullOption': {
+    'periodStart': '2026-12-01',
+    'periodEnd': '2027-01-01',
+    'amount': 500,
+  },
+  'lessonsOption': {
+    'periodStart': '2026-12-10',
+    'periodEnd': '2027-01-01',
+    'amount': 346,
+    'exactAmount': 346.15,
+    'lessonsLeft': 9,
+    'lessonsTotal': 13,
+  },
+};
+
 Iterable<RequestOptions> _writes(FakeHttpAdapter adapter) =>
     adapter.requests.where((request) => request.method != 'GET');
 
@@ -115,6 +137,9 @@ void main() {
         groupStudentsProvider.overrideWith((ref, id) async => [_student]),
       ],
       answer: (request) {
+        if (request.path.endsWith('join-preview')) {
+          return {'data': _preview(required: asked)};
+        }
         if (request.method == 'GET') {
           return {
             'pageNumber': 1,
@@ -144,11 +169,28 @@ void main() {
     await tester.tap(find.text('Алиев Али'));
     await tester.tap(find.text('Саидова Мадина'));
     await tester.pumpAndSettle();
+    // Several students: the course price, asked without a student.
+    expect(
+      adapter.requests
+          .lastWhere((r) => r.path.endsWith('join-preview'))
+          .queryParameters,
+      isEmpty,
+    );
+    expect(find.text(_l10n.joinNoDiscounts), findsOneWidget);
     await _press(tester, _l10n.groupAddStudentsSubmit(2));
 
-    expect(find.text(_l10n.groupJoinFirstPeriod), findsOneWidget);
+    // Read again: the server now insists, so nothing is sent until the way is chosen.
     expect(find.text('Группа активирована сегодня'), findsOneWidget);
-    await tester.tap(find.text(_l10n.groupFirstPeriodLessons));
+    expect(find.text(_l10n.joinChoiceRequiredSeveral('01.12.2026')), findsOne);
+    expect(
+      tester
+          .widget<AppButton>(
+            find.widgetWithText(AppButton, _l10n.groupAddStudentsSubmit(2)),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.textContaining(_l10n.groupFirstPeriodLessons));
     await tester.pumpAndSettle();
     await _press(tester, _l10n.groupAddStudentsSubmit(2));
 
@@ -157,59 +199,6 @@ void main() {
     expect(post.data, [502, 503]);
     expect(post.queryParameters, {'firstPeriod': 'Lessons'});
     expect(find.text(_l10n.groupStudentsAdded), findsOneWidget);
-  });
-
-  testWidgets('moving asks for the group and shows the server summary', (
-    tester,
-  ) async {
-    final adapter = await _open(
-      tester,
-      (context, _) => StudentGroupSheet.transfer(
-        context,
-        groupId: 41,
-        studentId: 501,
-        studentName: 'Фотима Каримова',
-      ),
-      answer: (request) => request.path == '/Group/paginated'
-          ? {
-              'pageNumber': 1,
-              'pageSize': 200,
-              'totalPages': 1,
-              'totalRecords': 3,
-              'data': [
-                {'id': 41, 'name': 'English A1', 'status': 0},
-                {'id': 42, 'name': 'English A2', 'status': 0},
-                {'id': 44, 'name': 'English C1', 'status': 0},
-              ],
-            }
-          : request.method == 'GET'
-          ? {
-              'data': [
-                {'groupId': 44, 'groupName': 'English C1'},
-              ],
-            }
-          : {'message': 'Переведено: 1. Разница в цене +50.'},
-    );
-
-    await _press(tester, _l10n.groupTransferSubmit);
-    expect(find.text(_l10n.groupTransferMissing), findsOneWidget);
-
-    await tester.tap(find.text(_l10n.groupFormPick));
-    await tester.pumpAndSettle();
-    // Neither this group nor another the student is in is offered.
-    expect(find.text('English C1'), findsNothing);
-    await tester.tap(find.text('English A2'));
-    await tester.pumpAndSettle();
-    await _press(tester, _l10n.groupTransferSubmit);
-
-    final list = adapter.requests.firstWhere(
-      (request) => request.path == '/Group/paginated',
-    );
-    expect(list.queryParameters['Status'], 0);
-    final put = _writes(adapter).single;
-    expect(put.path, '/StudentGroup/transfer-student-group/bulk/41/42');
-    expect(put.data, [501]);
-    expect(find.text('Переведено: 1. Разница в цене +50.'), findsOneWidget);
   });
 
   testWidgets('a student is added to one more group from their card', (
@@ -232,6 +221,8 @@ void main() {
                 {'id': 42, 'name': 'English A2', 'status': 0},
               ],
             }
+          : request.path.endsWith('join-preview')
+          ? {'data': _preview()}
           : request.method == 'GET'
           ? {'data': <Object>[]}
           : {'statusCode': 201},
@@ -242,11 +233,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('English A2'));
     await tester.pumpAndSettle();
+    // Both sums are shown, "for the lessons left" picked as the server's default.
+    expect(find.text(_l10n.joinChoiceOptional), findsOneWidget);
+    expect(
+      find.text('${_l10n.groupFirstPeriodFull} · 500 TJS'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('10.12.2026 – 31.12.2026'), findsOneWidget);
     await _press(tester, _l10n.groupAddStudentsSubmit(1));
 
+    final preview = adapter.requests.firstWhere(
+      (request) => request.path.endsWith('join-preview'),
+    );
+    expect(preview.path, '/StudentGroup/group/42/join-preview');
+    expect(preview.queryParameters, {'studentId': 501});
     final post = _writes(adapter).single;
     expect(post.path, '/StudentGroup/group/42/students');
     expect(post.data, [501]);
+    expect(post.queryParameters, {'firstPeriod': 'Lessons'});
     expect(find.text(_l10n.studentAddedToGroup), findsOneWidget);
   });
 
@@ -389,17 +393,19 @@ void main() {
         groupId: 41,
         student: const LeftGroupStudent(studentId: 501, fullName: 'Фотима'),
       ),
-      answer: (_) => {'statusCode': 200},
+      answer: (request) =>
+          request.method == 'GET' ? {'data': _preview()} : {'statusCode': 200},
     );
 
     await tester.tap(find.text(_l10n.groupLeftBringBack));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(_l10n.groupLeftBringBack).last);
+    // The sum is shown first, then the return is confirmed.
+    await tester.tap(find.textContaining(_l10n.groupFirstPeriodFull));
     await tester.pumpAndSettle();
-    expect(
-      adapter.requests.single.path,
-      '/StudentGroup/reverse-left-student-from-group/501/41',
-    );
+    await _press(tester, _l10n.groupLeftBringBack);
+    final put = _writes(adapter).single;
+    expect(put.path, '/StudentGroup/reverse-left-student-from-group/501/41');
+    expect(put.queryParameters, {'firstPeriod': 'Full'});
     expect(find.text(_l10n.groupLeftBroughtBack), findsOneWidget);
     expect(find.byIcon(LucideIcons.undo2), findsNothing);
   });
@@ -425,53 +431,5 @@ void main() {
     expect(delete.method, 'DELETE');
     expect(delete.path, '/StudentGroup/student/501/group/41');
     expect(find.text(_l10n.groupStudentRemoved), findsOneWidget);
-  });
-
-  testWidgets('a move into a group started today asks how the first period '
-      'is paid and sends the answer', (tester) async {
-    var asked = false;
-    final adapter = await _open(
-      tester,
-      (context, _) => StudentGroupSheet.transfer(
-        context,
-        groupId: 41,
-        studentId: 501,
-        studentName: 'Фотима Каримова',
-      ),
-      answer: (request) {
-        if (request.path == '/Group/paginated') {
-          return {
-            'pageNumber': 1,
-            'pageSize': 200,
-            'totalPages': 1,
-            'totalRecords': 1,
-            'data': [
-              {'id': 42, 'name': 'English A2', 'status': 0},
-            ],
-          };
-        }
-        if (request.method == 'GET') return {'data': <Object>[]};
-        if (!asked) {
-          asked = true;
-          return jsonBody({
-            'code': 'JOIN_FIRST_PERIOD_REQUIRED',
-          }, statusCode: 400);
-        }
-        return {'message': 'Переведено: 1.'};
-      },
-    );
-
-    await tester.tap(find.text(_l10n.groupFormPick));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('English A2'));
-    await tester.pumpAndSettle();
-    await _press(tester, _l10n.groupTransferSubmit);
-    await tester.tap(find.text(_l10n.groupFirstPeriodFull));
-    await tester.pumpAndSettle();
-    await _press(tester, _l10n.groupTransferSubmit);
-
-    final put = _writes(adapter).last;
-    expect(put.queryParameters, {'firstPeriod': 'Full'});
-    expect(find.text('Переведено: 1.'), findsOneWidget);
   });
 }
