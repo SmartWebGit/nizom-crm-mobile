@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New contract" and "Contract" (a version of a person's pay terms): the period, what it pays for
 /// with the rates, a note. An edit can also delete the version. The server refuses a period that
@@ -43,6 +44,7 @@ class PayrollContractSheet extends ConsumerStatefulWidget {
     PayrollContract? contract,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => PayrollContractSheet(subject: subject, contract: contract),
   );
 
@@ -167,97 +169,112 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     final theme = Theme.of(context);
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: isNew ? l10n.payrollCreateTitle : l10n.payrollEditTitle,
-      subtitle: isNew ? null : payrollPeriod(l10n, contract),
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // From is required, the end may stay empty ("no end"): one calendar for both.
-            AppDateRangeField(
-              label: l10n.payrollTerm,
-              from: _from,
-              to: _to,
-              openEnd: true,
-              maxDate: _latestDay,
-              enabled: enabled,
-              onChanged: (from, to) => _edit(() {
-                _from = from;
-                _to = to;
-              }),
-            ),
-            gap,
-            Text(l10n.payrollComponents, style: theme.textTheme.titleSmall),
-            const SizedBox(height: AppSpacing.s2),
-            PayrollComponentsField(
-              kinds: widget.subject.kinds,
-              selected: _selected,
-              rates: _rates,
-              byWorkedDays: _byWorkedDays,
-              enabled: enabled,
-              onToggle: (kind) => _edit(
-                () => _selected.contains(kind)
-                    ? _selected.remove(kind)
-                    : _selected.add(kind),
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _from,
+        _to,
+        _byWorkedDays,
+        _description.text,
+        for (final kind in widget.subject.kinds) ...[
+          _selected.contains(kind),
+          _rates[kind]!.text,
+        ],
+      ],
+      child: AppSheetFrame(
+        title: isNew ? l10n.payrollCreateTitle : l10n.payrollEditTitle,
+        subtitle: isNew ? null : payrollPeriod(l10n, contract),
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // From is required, the end may stay empty ("no end"): one calendar for both.
+              AppDateRangeField(
+                label: l10n.payrollTerm,
+                from: _from,
+                to: _to,
+                openEnd: true,
+                maxDate: _latestDay,
+                enabled: enabled,
+                onChanged: (from, to) => _edit(() {
+                  _from = from;
+                  _to = to;
+                }),
               ),
-              onModeChanged: (value) => _edit(() => _byWorkedDays = value),
-              onEdited: clearSubmitError,
-            ),
-            if (_tried && _selected.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.s2),
-                child: Text(
-                  l10n.payrollComponentsMissing,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
+              gap,
+              Text(l10n.payrollComponents, style: theme.textTheme.titleSmall),
+              const SizedBox(height: AppSpacing.s2),
+              PayrollComponentsField(
+                kinds: widget.subject.kinds,
+                selected: _selected,
+                rates: _rates,
+                byWorkedDays: _byWorkedDays,
+                enabled: enabled,
+                onToggle: (kind) => _edit(
+                  () => _selected.contains(kind)
+                      ? _selected.remove(kind)
+                      : _selected.add(kind),
+                ),
+                onModeChanged: (value) => _edit(() => _byWorkedDays = value),
+                onEdited: clearSubmitError,
+              ),
+              if (_tried && _selected.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s2),
+                  child: Text(
+                    l10n.payrollComponentsMissing,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                   ),
                 ),
+              AppTextField(
+                controller: _description,
+                label: l10n.payrollNote,
+                hint: l10n.fieldOptional,
+                enabled: enabled,
+                minLines: 2,
+                maxLines: 4,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    PayrollContractRules.descriptionMax,
+                  ),
+                ],
+                onChanged: (_) => clearSubmitError(),
               ),
-            AppTextField(
-              controller: _description,
-              label: l10n.payrollNote,
-              hint: l10n.fieldOptional,
-              enabled: enabled,
-              minLines: 2,
-              maxLines: 4,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(
-                  PayrollContractRules.descriptionMax,
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.payrollSaveError,
+                  ),
                 ),
               ],
-              onChanged: (_) => clearSubmitError(),
-            ),
-            if (error != null) ...[
-              gap,
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.payrollSaveError,
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: isNew ? l10n.payrollCreateSubmit : l10n.studentSaveSubmit,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-            if (!isNew) ...[
-              gap,
+              const SizedBox(height: AppSpacing.s5),
               AppButton(
-                label: l10n.payrollDelete,
-                variant: AppButtonVariant.dangerOutline,
+                label: isNew
+                    ? l10n.payrollCreateSubmit
+                    : l10n.studentSaveSubmit,
+                loading: submitting,
                 locked: isReadOnly,
-                onPressed: submitting ? null : _delete,
+                onPressed: submitting ? null : _submit,
               ),
+              if (!isNew) ...[
+                gap,
+                AppButton(
+                  label: l10n.payrollDelete,
+                  variant: AppButtonVariant.dangerOutline,
+                  locked: isReadOnly,
+                  onPressed: submitting ? null : _delete,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

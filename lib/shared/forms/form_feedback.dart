@@ -25,3 +25,7 @@ void refusedFormFeedback() {
   AppHaptics.error();
   AppSounds.play(AppSound.error);
 }
+
+/// A part of what was sent did not go through, and the list of the refusals opens instead of a
+/// warning toast: the `warning` sound, as the toast has.
+void partlyRefusedFeedback() => AppSounds.play(AppSound.warning);

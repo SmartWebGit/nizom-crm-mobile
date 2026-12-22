@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Edit cluster group": the name, the status, the term and a description. The subgroups are
 /// changed one by one from their rows.
@@ -34,6 +35,7 @@ class CohortEditSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, ClusterGroup cohort) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => CohortEditSheet(cohort: cohort),
       );
 
@@ -95,98 +97,111 @@ class _CohortEditSheetState extends ConsumerState<CohortEditSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.clustersCohortEditTitle,
-      subtitle: widget.cohort.clusterName,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _name,
-            label: l10n.groupFormName,
-            enabled: enabled,
-            hasError: _tried && _name.text.trim().isEmpty,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(CohortFormRules.nameMax),
-            ],
-            onChanged: (_) => clearSubmitError(),
-          ),
-          gap,
-          RequiredChipsField<GroupStatus>(
-            label: l10n.studentFormStatus,
-            options: [
-              for (final status in GroupStatus.values)
-                AppSelectOption(value: status, label: status.label(l10n)),
-            ],
-            value: _status,
-            enabled: enabled,
-            onChanged: (status) {
-              _status = status;
-              clearSubmitError();
-            },
-            missing: _tried && _status == null,
-            missingText: l10n.studentFormStatusMissing,
-          ),
-          gap,
-          AppDateRangeField(
-            label: l10n.clustersCohortTerm,
-            from: _start,
-            to: _end,
-            openEnd: true,
-            enabled: enabled,
-            errorText: CohortFormRules.validTerm(_start, _end)
-                ? null
-                : l10n.clustersCohortTermInvalid,
-            onChanged: (start, end) {
-              _start = start;
-              _end = end;
-              clearSubmitError();
-            },
-          ),
-          gap,
-          PickedImageField(
-            label: l10n.courseImageLabel,
-            emptyText: l10n.clustersImageKeep,
-            pickText: l10n.courseImagePick,
-            removeText: l10n.courseImageRemove,
-            value: _image,
-            enabled: enabled,
-            onChanged: (file) {
-              setState(() => _image = file);
-              clearSubmitError();
-            },
-          ),
-          gap,
-          AppTextField(
-            controller: _description,
-            label: l10n.groupFormDescription,
-            hint: l10n.fieldOptional,
-            enabled: enabled,
-            maxLines: 3,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(CohortFormRules.descriptionMax),
-            ],
-            onChanged: (_) => clearSubmitError(),
-          ),
-          if (error != null) ...[
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _name.text,
+        _description.text,
+        _status,
+        _start,
+        _end,
+        _image,
+      ],
+      child: AppSheetFrame(
+        title: l10n.clustersCohortEditTitle,
+        subtitle: widget.cohort.clusterName,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _name,
+              label: l10n.groupFormName,
+              enabled: enabled,
+              hasError: _tried && _name.text.trim().isEmpty,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(CohortFormRules.nameMax),
+              ],
+              onChanged: (_) => clearSubmitError(),
+            ),
             gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.clustersCohortEditError,
+            RequiredChipsField<GroupStatus>(
+              label: l10n.studentFormStatus,
+              options: [
+                for (final status in GroupStatus.values)
+                  AppSelectOption(value: status, label: status.label(l10n)),
+              ],
+              value: _status,
+              enabled: enabled,
+              onChanged: (status) {
+                _status = status;
+                clearSubmitError();
+              },
+              missing: _tried && _status == null,
+              missingText: l10n.studentFormStatusMissing,
+            ),
+            gap,
+            AppDateRangeField(
+              label: l10n.clustersCohortTerm,
+              from: _start,
+              to: _end,
+              openEnd: true,
+              enabled: enabled,
+              errorText: CohortFormRules.validTerm(_start, _end)
+                  ? null
+                  : l10n.clustersCohortTermInvalid,
+              onChanged: (start, end) {
+                _start = start;
+                _end = end;
+                clearSubmitError();
+              },
+            ),
+            gap,
+            PickedImageField(
+              label: l10n.courseImageLabel,
+              emptyText: l10n.clustersImageKeep,
+              pickText: l10n.courseImagePick,
+              removeText: l10n.courseImageRemove,
+              value: _image,
+              enabled: enabled,
+              onChanged: (file) {
+                setState(() => _image = file);
+                clearSubmitError();
+              },
+            ),
+            gap,
+            AppTextField(
+              controller: _description,
+              label: l10n.groupFormDescription,
+              hint: l10n.fieldOptional,
+              enabled: enabled,
+              maxLines: 3,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(
+                  CohortFormRules.descriptionMax,
+                ),
+              ],
+              onChanged: (_) => clearSubmitError(),
+            ),
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.clustersCohortEditError,
+                ),
               ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.studentSaveSubmit,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: submitting ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.studentSaveSubmit,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: submitting ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

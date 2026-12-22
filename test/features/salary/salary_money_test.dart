@@ -171,7 +171,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(adapter.requests.single.path, '/Payroll/pay-bulk');
-      expect(find.text('К выплате -500'), findsOneWidget);
+      expect(find.text('A: К выплате -500'), findsOneWidget);
       expect(find.byType(SalaryPaySheet), findsOneWidget);
     });
 

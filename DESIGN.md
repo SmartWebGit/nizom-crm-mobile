@@ -329,7 +329,7 @@
 | `lesson` | урок готов: отмечен последний ученик (в режиме дня или из таблицы месяца), уроки отмечены проведёнными | `ToastEvent.lessonDone` | да |
 | `moneyIn` / `moneyOut` | оплата или доход принят / возврат, расход, зарплата выданы | `ToastEvent.moneyIn`, `ToastEvent.moneyOut` | да |
 | `error` | не получилось: тост ошибки или отказ сервера, показанный на самой форме | `AppToast`, `SheetSubmit`, `refusedFormFeedback()` | да |
-| `warning` | посмотрите сюда: тост предупреждения (центр только для чтения), «Сохранить» с ошибкой в поле | `AppToast`, `validateForm`, `AppPickerField`, `invalidFormFeedback()` | да |
+| `warning` | посмотрите сюда: тост предупреждения (центр только для чтения), «Сохранить» с ошибкой в поле, список тех, кто не прошёл | `AppToast`, `validateForm`, `AppPickerField`, `invalidFormFeedback()`, `partlyRefusedFeedback()` | да |
 | `offline` / `online` | пропал интернет / вернулся (не при запуске; звук только после 2 с без смены: на слабой сети «пропала и тут же вернулась» молчит, «вернулась» слышна только после услышанной «пропала») | `lib/app/app_sound_events.dart` | да |
 | `welcome` | вход в аккаунт (не восстановление при запуске) | `lib/app/app_sound_events.dart` | да |
 | `push` | уведомление: начало мелодии `welcome`, чтобы Nizom узнавали. Играет сам Android (`res/raw/push.wav`), настройка «Звуки» на него не влияет | `firebase_push_messaging.dart` | — |
@@ -340,7 +340,7 @@
 
 **Настройка.** Профиль → «Приложение» → «Звуки» (`SoundLevel`): «Все» (по умолчанию), «Только важные» (столбец «Важный»: удобно на уроке), «Выключены». Звук идёт на громкости системных звуков телефона, смешивается с музыкой, не ставит её на паузу и молчит в беззвучном режиме. При включённом TalkBack касания молчат, чтобы не перебивать голос; когда приложение свёрнуто, молчит всё. Играет Android `SoundPool` (`SoundEngine.kt`: файлы уже в памяти, звук начинается вместе с касанием). На iOS звуков пока нет, движок на Swift делаем с первой сборкой на Mac (`ROADMAP.md`, этап 7).
 
-**В коде экрана** `AppSounds` не вызывают (правило `raw-sound` в `tool/check_design.py`). Экран называет событие тоста, если это не «сохранено»: `messenger.showSuccess(text, event: ToastEvent.removed)`. Форма, которая проверяет поля или шлёт запрос сама, а не через `validateForm` и `SheetSubmit`, вызывает `invalidFormFeedback()` или `refusedFormFeedback()` (`lib/shared/forms/form_feedback.dart`).
+**В коде экрана** `AppSounds` не вызывают (правило `raw-sound` в `tool/check_design.py`). Экран называет событие тоста, если это не «сохранено»: `messenger.showSuccess(text, event: ToastEvent.removed)`. Форма, которая проверяет поля или шлёт запрос сама, а не через `validateForm` и `SheetSubmit`, вызывает `invalidFormFeedback()` или `refusedFormFeedback()`; прошли не все и вместо тоста открывается список — `partlyRefusedFeedback()` (`lib/shared/forms/form_feedback.dart`).
 
 **Новый звук**: строка в `SCORE`, `python tool/build_sounds.py`, значение в `AppSound`, строка в этой таблице. `python tool/check_sounds.py` (его гоняет и CI) сверяет файлы со скриптом, набор с `AppSound`, громкость, длину и попадание в вибро. В тестах `recordSounds()` (`test/support/record_sounds.dart`) отдаёт список того, что прозвучало бы.
 

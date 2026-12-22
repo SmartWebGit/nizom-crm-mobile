@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Receipt settings": printing on or off, the paper and the receipt's texts; "Show the receipt"
 /// draws it on the server exactly as the printer will, with the values not yet saved.
@@ -31,6 +32,7 @@ class ReceiptSettingsSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, ReceiptSettings settings) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => ReceiptSettingsSheet(settings: settings),
       );
 
@@ -110,96 +112,104 @@ class _ReceiptSettingsSheetState extends ConsumerState<ReceiptSettingsSheet>
     final error = submitError;
     final preview = _preview;
     const gap = SizedBox(height: AppSpacing.s3);
-    return AppSheetFrame(
-      title: l10n.settingsReceiptTitle,
-      footer: AppButton(
-        label: l10n.settingsReceiptSave,
-        loading: submitting,
-        locked: isReadOnly,
-        onPressed: submitting ? null : _save,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(l10n.settingsReceiptEnabled)),
-              AppSwitch(
-                value: _enabled,
-                onChanged: enabled
-                    ? (value) {
-                        setState(() => _enabled = value);
-                        _edited();
-                      }
-                    : null,
-              ),
-            ],
-          ),
-          gap,
-          Text(l10n.settingsReceiptPaper, style: theme.textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.s1h),
-          AppSegmented<int>(
-            segments: [
-              for (final mm in ReceiptSettings.paperWidths)
-                AppSegment(
-                  value: mm,
-                  label: l10n.settingsReceiptPaperMm('$mm'),
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _enabled,
+        _paper,
+        for (final field in ReceiptTextField.values) _fields[field]!.text,
+      ],
+      child: AppSheetFrame(
+        title: l10n.settingsReceiptTitle,
+        footer: AppButton(
+          label: l10n.settingsReceiptSave,
+          loading: submitting,
+          locked: isReadOnly,
+          onPressed: submitting ? null : _save,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(l10n.settingsReceiptEnabled)),
+                AppSwitch(
+                  value: _enabled,
+                  onChanged: enabled
+                      ? (value) {
+                          setState(() => _enabled = value);
+                          _edited();
+                        }
+                      : null,
                 ),
-            ],
-            selected: _paper,
-            onChanged: (mm) {
-              if (!enabled) return;
-              setState(() => _paper = mm);
-              _edited();
-            },
-          ),
-          gap,
-          Text(
-            l10n.settingsReceiptDefaultHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              ],
             ),
-          ),
-          for (final field in ReceiptTextField.values) ...[
             gap,
-            AppTextField(
-              controller: _fields[field]!,
-              label: field.label(l10n),
-              enabled: enabled,
-              keyboardType: field == ReceiptTextField.phoneNumber
-                  ? TextInputType.phone
-                  : TextInputType.text,
-              onChanged: (_) => _edited(),
+            Text(l10n.settingsReceiptPaper, style: theme.textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.s1h),
+            AppSegmented<int>(
+              segments: [
+                for (final mm in ReceiptSettings.paperWidths)
+                  AppSegment(
+                    value: mm,
+                    label: l10n.settingsReceiptPaperMm('$mm'),
+                  ),
+              ],
+              selected: _paper,
+              onChanged: (mm) {
+                if (!enabled) return;
+                setState(() => _paper = mm);
+                _edited();
+              },
             ),
-          ],
-          gap,
-          AppButton(
-            label: l10n.settingsReceiptPreview,
-            icon: LucideIcons.receipt,
-            variant: AppButtonVariant.outline,
-            loading: _previewing,
-            onPressed: _previewing ? null : _showPreview,
-          ),
-          if (_previewFailed) ...[
             gap,
-            AppErrorPlate(message: l10n.settingsReceiptPreviewError),
-          ],
-          if (preview != null) ...[
-            gap,
-            Center(child: Image.memory(preview, fit: BoxFit.contain)),
-          ],
-          if (error != null) ...[
-            gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.settingsReceiptError,
+            Text(
+              l10n.settingsReceiptDefaultHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            for (final field in ReceiptTextField.values) ...[
+              gap,
+              AppTextField(
+                controller: _fields[field]!,
+                label: field.label(l10n),
+                enabled: enabled,
+                keyboardType: field == ReceiptTextField.phoneNumber
+                    ? TextInputType.phone
+                    : TextInputType.text,
+                onChanged: (_) => _edited(),
+              ),
+            ],
+            gap,
+            AppButton(
+              label: l10n.settingsReceiptPreview,
+              icon: LucideIcons.receipt,
+              variant: AppButtonVariant.outline,
+              loading: _previewing,
+              onPressed: _previewing ? null : _showPreview,
+            ),
+            if (_previewFailed) ...[
+              gap,
+              AppErrorPlate(message: l10n.settingsReceiptPreviewError),
+            ],
+            if (preview != null) ...[
+              gap,
+              Center(child: Image.memory(preview, fit: BoxFit.contain)),
+            ],
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.settingsReceiptError,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
@@ -18,6 +17,7 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/transaction_draft.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/transaction_note_fields.dart';
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/amount_problem_message.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
@@ -34,6 +34,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New income" / "New expense" (`POST /api/Transaction`): what for, how much, how and when, and
 /// a description. It cannot be changed afterwards, so the sheet says so on top. One
@@ -55,6 +56,7 @@ class TransactionCreateSheet extends ConsumerStatefulWidget {
   static Future<bool> show(BuildContext context, CashFlowType type) async {
     final done = await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => TransactionCreateSheet(type: type),
     );
     return done ?? false;
@@ -139,23 +141,6 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
     });
   }
 
-  Widget _text(
-    TextEditingController controller,
-    String label,
-    String hint, {
-    required bool enabled,
-    int maxLength = TransactionDraft.maxTextLength,
-    int maxLines = 1,
-  }) => AppTextField(
-    controller: controller,
-    label: label,
-    hint: hint,
-    enabled: enabled,
-    maxLines: maxLines,
-    inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
-    onChanged: (_) => _formChanged(),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -167,131 +152,130 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
         ? TransactionCategory.manualIncome
         : TransactionCategory.manualExpense;
 
-    return AppSheetFrame(
-      title: _income ? l10n.txCreateIncome : l10n.txCreateExpense,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.txCannotEdit,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: context.appColors.soft(AppTone.warning).foreground,
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _amount.text,
+        _description.text,
+        _notes.text,
+        _reference.text,
+        _category,
+        _method,
+        _date,
+      ],
+      child: AppSheetFrame(
+        title: _income ? l10n.txCreateIncome : l10n.txCreateExpense,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.txCannotEdit,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.appColors.soft(AppTone.warning).foreground,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppSelect<TransactionCategory>(
-              label: l10n.txCategoryLabel,
-              hint: l10n.txCategoryHint,
-              labelAbove: true,
-              enabled: enabled,
-              value: _category,
-              errorText: _categoryMissing ? l10n.txCategoryMissing : null,
-              options: [
-                for (final category in categories)
-                  AppSelectOption(value: category, label: category.label(l10n)),
-              ],
-              onChanged: (category) {
-                setState(() {
-                  _category = category;
-                  _categoryMissing = false;
-                });
-                _formChanged();
-              },
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppTextField(
-              controller: _amount,
-              label: l10n.topUpAmountLabel,
-              hint: '0',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [const AmountInputFormatter()],
-              enabled: enabled,
-              onChanged: (_) => _formChanged(),
-              validator: (value) => _amountError(l10n, value),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppLabeledField(
-              label: l10n.topUpMethodLabel,
-              enabled: enabled,
-              child: AppSegmented<PaymentMethod>(
-                segments: [
-                  for (final method in TransactionCreateSheet.methods)
-                    AppSegment(
-                      value: method,
-                      label: method == PaymentMethod.cash
-                          ? method.label(l10n)
-                          : l10n.cashMethodOnline,
+              const SizedBox(height: AppSpacing.s4),
+              AppSelect<TransactionCategory>(
+                label: l10n.txCategoryLabel,
+                hint: l10n.txCategoryHint,
+                labelAbove: true,
+                enabled: enabled,
+                value: _category,
+                errorText: _categoryMissing ? l10n.txCategoryMissing : null,
+                options: [
+                  for (final category in categories)
+                    AppSelectOption(
+                      value: category,
+                      label: category.label(l10n),
                     ),
                 ],
-                selected: _method,
-                onChanged: (method) {
-                  if (!enabled) return;
-                  setState(() => _method = method);
+                onChanged: (category) {
+                  setState(() {
+                    _category = category;
+                    _categoryMissing = false;
+                  });
                   _formChanged();
                 },
               ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppDatePickerField(
-              label: l10n.txDateLabel,
-              value: _date,
-              enabled: enabled,
-              minDate: DateTime(2015),
-              maxDate: _today(),
-              onChanged: (date) {
-                setState(() => _date = date);
-                _formChanged();
-              },
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            _text(
-              _description,
-              l10n.txDescriptionLabel,
-              _income
-                  ? l10n.txIncomeDescriptionHint
-                  : l10n.txExpenseDescriptionHint,
-              enabled: enabled,
-              maxLines: 2,
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            _text(
-              _notes,
-              l10n.txNotesLabel,
-              l10n.fieldOptional,
-              enabled: enabled,
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            _text(
-              _reference,
-              l10n.txReferenceLabel,
-              l10n.txReferenceHint,
-              enabled: enabled,
-              maxLength: TransactionDraft.maxReferenceLength,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.txCreateError,
+              const SizedBox(height: AppSpacing.s4),
+              AppTextField(
+                controller: _amount,
+                label: l10n.topUpAmountLabel,
+                hint: '0',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [const AmountInputFormatter()],
+                enabled: enabled,
+                onChanged: (_) => _formChanged(),
+                validator: (value) => _amountError(l10n, value),
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              AppLabeledField(
+                label: l10n.topUpMethodLabel,
+                enabled: enabled,
+                child: AppSegmented<PaymentMethod>(
+                  segments: [
+                    for (final method in TransactionCreateSheet.methods)
+                      AppSegment(
+                        value: method,
+                        label: method == PaymentMethod.cash
+                            ? method.label(l10n)
+                            : l10n.cashMethodOnline,
+                      ),
+                  ],
+                  selected: _method,
+                  onChanged: (method) {
+                    if (!enabled) return;
+                    setState(() => _method = method);
+                    _formChanged();
+                  },
                 ),
               ),
+              const SizedBox(height: AppSpacing.s4),
+              AppDatePickerField(
+                label: l10n.txDateLabel,
+                value: _date,
+                enabled: enabled,
+                minDate: DateTime(2015),
+                maxDate: _today(),
+                onChanged: (date) {
+                  setState(() => _date = date);
+                  _formChanged();
+                },
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              TransactionNoteFields(
+                income: _income,
+                description: _description,
+                notes: _notes,
+                reference: _reference,
+                enabled: enabled,
+                onChanged: _formChanged,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.txCreateError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: _income ? l10n.txSaveIncome : l10n.txSaveExpense,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
+              ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: _income ? l10n.txSaveIncome : l10n.txSaveExpense,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

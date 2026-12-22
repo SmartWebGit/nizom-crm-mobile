@@ -24,6 +24,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New course" and "Edit course": the name, the months, the price a month, the description and
 /// the status (as the web's form). A new course goes to one's own branch; a SuperAdmin's to the
@@ -35,12 +36,16 @@ class CourseFormSheet extends ConsumerStatefulWidget {
   /// The course to edit; `null` for a new one.
   final Course? course;
 
-  static Future<void> create(BuildContext context) =>
-      showAppSheet<bool>(context, builder: (_) => const CourseFormSheet());
+  static Future<void> create(BuildContext context) => showAppSheet<bool>(
+    context,
+    guarded: true,
+    builder: (_) => const CourseFormSheet(),
+  );
 
   static Future<void> edit(BuildContext context, Course course) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => CourseFormSheet(course: course),
       );
 
@@ -121,130 +126,143 @@ class _CourseFormSheetState extends ConsumerState<CourseFormSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: isNew ? l10n.coursesCreateTitle : l10n.coursesEditTitle,
-      subtitle: isNew ? null : course.name,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (noBranch) ...[
-              AppErrorPlate(message: l10n.coursesNoBranch),
-              gap,
-            ],
-            AppTextField(
-              controller: _name,
-              label: l10n.coursesFieldName,
-              hint: l10n.coursesFieldNameHint,
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(CourseFormRules.nameMax),
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [
+        _name.text,
+        _months.text,
+        _price.text,
+        _description.text,
+        _status,
+        _image,
+      ],
+      child: AppSheetFrame(
+        title: isNew ? l10n.coursesCreateTitle : l10n.coursesEditTitle,
+        subtitle: isNew ? null : course.name,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (noBranch) ...[
+                AppErrorPlate(message: l10n.coursesNoBranch),
+                gap,
               ],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => CourseFormRules.validName(value ?? '')
-                  ? null
-                  : l10n.coursesFieldNameMissing,
-            ),
-            gap,
-            AppTextField(
-              controller: _months,
-              label: l10n.coursesFieldMonths,
-              hint: l10n.coursesFieldMonthsHint,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  CourseFormRules.parseDuration(value ?? '') != null
-                  ? null
-                  : l10n.coursesFieldMonthsInvalid,
-            ),
-            gap,
-            AppTextField(
-              controller: _price,
-              label: l10n.coursesFieldPrice,
-              hint: '450',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              AppTextField(
+                controller: _name,
+                label: l10n.coursesFieldName,
+                hint: l10n.coursesFieldNameHint,
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(CourseFormRules.nameMax),
+                ],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => CourseFormRules.validName(value ?? '')
+                    ? null
+                    : l10n.coursesFieldNameMissing,
               ),
-              inputFormatters: const [AmountInputFormatter()],
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  CourseFormRules.parsePrice(value ?? '') != null
-                  ? null
-                  : l10n.coursesFieldPriceInvalid,
-            ),
-            gap,
-            AppTextField(
-              controller: _description,
-              label: l10n.coursesFieldDescription,
-              hint: l10n.fieldOptional,
-              enabled: enabled,
-              minLines: 2,
-              maxLines: 4,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(
-                  CourseFormRules.descriptionMax,
+              gap,
+              AppTextField(
+                controller: _months,
+                label: l10n.coursesFieldMonths,
+                hint: l10n.coursesFieldMonthsHint,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    CourseFormRules.parseDuration(value ?? '') != null
+                    ? null
+                    : l10n.coursesFieldMonthsInvalid,
+              ),
+              gap,
+              AppTextField(
+                controller: _price,
+                label: l10n.coursesFieldPrice,
+                hint: '450',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: const [AmountInputFormatter()],
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    CourseFormRules.parsePrice(value ?? '') != null
+                    ? null
+                    : l10n.coursesFieldPriceInvalid,
+              ),
+              gap,
+              AppTextField(
+                controller: _description,
+                label: l10n.coursesFieldDescription,
+                hint: l10n.fieldOptional,
+                enabled: enabled,
+                minLines: 2,
+                maxLines: 4,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    CourseFormRules.descriptionMax,
+                  ),
+                ],
+                onChanged: (_) => clearSubmitError(),
+              ),
+              gap,
+              PickedImageField(
+                label: l10n.courseImageLabel,
+                emptyText: l10n.courseImageNone,
+                pickText: l10n.courseImagePick,
+                removeText: l10n.courseImageRemove,
+                value: _image,
+                enabled: enabled,
+                onChanged: (file) {
+                  setState(() => _image = file);
+                  clearSubmitError();
+                },
+              ),
+              gap,
+              AppChoiceChips<GroupStatus>(
+                label: l10n.filterStatus,
+                options: [
+                  for (final status in GroupStatus.values)
+                    AppSelectOption(value: status, label: status.label(l10n)),
+                ],
+                value: _status,
+                enabled: enabled,
+                onChanged: (status) {
+                  setState(() => _status = status);
+                  clearSubmitError();
+                },
+              ),
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: isNew
+                        ? l10n.coursesCreateError
+                        : l10n.coursesEditError,
+                  ),
                 ),
               ],
-              onChanged: (_) => clearSubmitError(),
-            ),
-            gap,
-            PickedImageField(
-              label: l10n.courseImageLabel,
-              emptyText: l10n.courseImageNone,
-              pickText: l10n.courseImagePick,
-              removeText: l10n.courseImageRemove,
-              value: _image,
-              enabled: enabled,
-              onChanged: (file) {
-                setState(() => _image = file);
-                clearSubmitError();
-              },
-            ),
-            gap,
-            AppChoiceChips<GroupStatus>(
-              label: l10n.filterStatus,
-              options: [
-                for (final status in GroupStatus.values)
-                  AppSelectOption(value: status, label: status.label(l10n)),
-              ],
-              value: _status,
-              enabled: enabled,
-              onChanged: (status) {
-                setState(() => _status = status);
-                clearSubmitError();
-              },
-            ),
-            if (error != null) ...[
-              gap,
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: isNew
-                      ? l10n.coursesCreateError
-                      : l10n.coursesEditError,
-                ),
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: isNew
+                    ? l10n.coursesCreateSubmit
+                    : l10n.studentSaveSubmit,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: noBranch || submitting
+                    ? null
+                    : () => _submit(centerId),
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: isNew ? l10n.coursesCreateSubmit : l10n.studentSaveSubmit,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: noBranch || submitting
-                  ? null
-                  : () => _submit(centerId),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -233,12 +233,6 @@ class PayrollMonthClose {
   final PayrollCloseTotals totals;
   final List<PayrollCloseRow> rows;
   final List<PayrollMentorWithoutContract> mentorsWithoutContract;
-
-  /// The ids of the rows in [status], for a bulk action.
-  List<int> recordIds(PayrollStatus status) => [
-    for (final row in rows)
-      if (row.recordId != null && row.status == status) row.recordId!,
-  ];
 }
 
 /// The answer of `approve-bulk` and `pay-bulk`: how many went through, and each refusal's reason.
@@ -247,6 +241,7 @@ class PayrollBulkResult {
     required this.requested,
     required this.succeeded,
     required this.failures,
+    this.succeededNetAmount = 0,
   });
 
   factory PayrollBulkResult.fromJson(Map<String, dynamic> json) {
@@ -254,6 +249,7 @@ class PayrollBulkResult {
     return PayrollBulkResult(
       requested: looseInt(json['requested']) ?? 0,
       succeeded: looseInt(json['succeeded']) ?? 0,
+      succeededNetAmount: looseNum(json['succeededNetAmount']) ?? 0,
       failures: [
         if (items is List)
           for (final item in items)
@@ -268,6 +264,9 @@ class PayrollBulkResult {
 
   final int requested;
   final int succeeded;
+
+  /// What went through, approved or paid.
+  final num succeededNetAmount;
 
   /// Who did not go through and why (the server's own words).
   final List<({String name, String? message})> failures;
