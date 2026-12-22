@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
-import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 
@@ -43,10 +42,6 @@ class StudentGroupRepository {
     });
   }
 
-  /// `code` of "the group started today with an earlier payment start: say how the first period is
-  /// paid" (nothing saved).
-  static const firstPeriodRequiredCode = 'JOIN_FIRST_PERIOD_REQUIRED';
-
   /// `POST /group/{groupId}/students`: adds the students (or brings back those who were in it).
   Future<void> addStudents(
     int groupId,
@@ -62,24 +57,6 @@ class StudentGroupRepository {
     });
   }
 
-  /// `PUT /transfer-student-group/bulk/{from}/{to}`: moves the students; paid days count in the new
-  /// group. Returns the server's summary (who moved, whose payment to check by hand).
-  Future<String?> transfer(
-    int fromGroupId,
-    int toGroupId,
-    List<int> studentIds, {
-    FirstPeriod? firstPeriod,
-  }) {
-    return guardApi(() async {
-      final response = await _dio.put<JsonObject>(
-        '/StudentGroup/transfer-student-group/bulk/$fromGroupId/$toGroupId',
-        data: studentIds,
-        queryParameters: {'firstPeriod': ?firstPeriod?.apiValue},
-      );
-      return nonEmptyString(response.data?['message']);
-    });
-  }
-
   /// `PUT /left-student-from-group/{studentId}/{groupId}?leftReason=`: the student left; their
   /// future lessons go, the money stays.
   Future<void> leave(int studentId, int groupId, String reason) {
@@ -91,12 +68,17 @@ class StudentGroupRepository {
     });
   }
 
-  /// `PUT /reverse-left-student-from-group/{studentId}/{groupId}`: a student who left is back; the
-  /// months away are not charged.
-  Future<void> bringBack(int studentId, int groupId) {
+  /// `PUT /reverse-left-student-from-group/{studentId}/{groupId}`: a student who left is back;
+  /// the months away are not charged, the current period as [firstPeriod] says.
+  Future<void> bringBack(
+    int studentId,
+    int groupId, {
+    FirstPeriod? firstPeriod,
+  }) {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         '/StudentGroup/reverse-left-student-from-group/$studentId/$groupId',
+        queryParameters: {'firstPeriod': ?firstPeriod?.apiValue},
       );
     });
   }

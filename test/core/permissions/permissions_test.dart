@@ -6,10 +6,10 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 
 void main() {
   group('Sync counts', () {
-    test('AppAction has 108 actions and routeRoles has 56 route patterns', () {
-      expect(AppAction.values.length, 108);
-      expect(appActionRoles.length, 108);
-      expect(routeRoles.length, 56);
+    test('AppAction has 110 actions and routeRoles has 55 route patterns', () {
+      expect(AppAction.values.length, 110);
+      expect(appActionRoles.length, 110);
+      expect(routeRoles.length, 55);
     });
   });
 

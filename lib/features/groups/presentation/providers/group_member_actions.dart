@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/groups/data/group_extras_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/data/student_group_repository.dart';
+import 'package:nizom_crm_mobile/features/groups/data/transfer_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/mentor_assignment.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
@@ -39,22 +41,24 @@ class GroupMemberActions {
     _reload(groupId, studentIds);
   }
 
-  /// See [StudentGroupRepository.transfer].
-  Future<String?> transfer(
-    int fromGroupId,
-    int toGroupId,
-    List<int> studentIds, {
-    FirstPeriod? firstPeriod,
+  /// Confirms the transfer [preview] showed (see [TransferRepository.confirm]).
+  Future<TransferResult> transfer(
+    TransferRequest request,
+    TransferPreview preview, {
+    required String idempotencyKey,
+    String? reason,
   }) async {
-    final summary = await _members.transfer(
-      fromGroupId,
-      toGroupId,
-      studentIds,
-      firstPeriod: firstPeriod,
-    );
-    _reload(fromGroupId, studentIds);
-    reloadGroupData(_ref, toGroupId);
-    return summary;
+    final result = await _ref
+        .read(transferRepositoryProvider)
+        .confirm(
+          request,
+          preview,
+          idempotencyKey: idempotencyKey,
+          reason: reason,
+        );
+    _reload(request.sourceId, transferStudentIds(request));
+    reloadGroupData(_ref, request.targetId);
+    return result;
   }
 
   Future<void> leave(int groupId, int studentId, String reason) async {
@@ -62,8 +66,12 @@ class GroupMemberActions {
     _reload(groupId, [studentId]);
   }
 
-  Future<void> bringBack(int groupId, int studentId) async {
-    await _members.bringBack(studentId, groupId);
+  Future<void> bringBack(
+    int groupId,
+    int studentId, {
+    FirstPeriod? firstPeriod,
+  }) async {
+    await _members.bringBack(studentId, groupId, firstPeriod: firstPeriod);
     _reload(groupId, [studentId]);
   }
 

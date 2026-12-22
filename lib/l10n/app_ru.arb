@@ -3191,10 +3191,6 @@
   "@groupAddStudentsError": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
-  "groupJoinFirstPeriod": "Как платить за первый период",
-  "@groupJoinFirstPeriod": {
-    "description": "Group members: students in and out, discounts, extra mentors"
-  },
   "groupStudentActions": "Действия с учеником",
   "@groupStudentActions": {
     "description": "Group members: students in and out, discounts, extra mentors"
@@ -3240,20 +3236,12 @@
   "@groupTransferTarget": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
-  "groupTransferHint": "Оплаченные дни засчитаются в новой группе",
-  "@groupTransferHint": {
-    "description": "Group members: students in and out, discounts, extra mentors"
-  },
   "groupTransferMissing": "Выберите группу",
   "@groupTransferMissing": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
   "groupTransferSubmit": "Перевести",
   "@groupTransferSubmit": {
-    "description": "Group members: students in and out, discounts, extra mentors"
-  },
-  "groupTransferred": "Ученик переведён",
-  "@groupTransferred": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
   "groupTransferError": "Не удалось перевести ученика",
@@ -6906,14 +6894,6 @@
   "@clustersTransferTarget": {
     "description": "Clusters for staff: cluster groups"
   },
-  "clustersTransferSubmit": "Перевести",
-  "@clustersTransferSubmit": {
-    "description": "Clusters for staff: cluster groups"
-  },
-  "clustersTransferred": "Ученик переведён",
-  "@clustersTransferred": {
-    "description": "Clusters for staff: cluster groups"
-  },
   "clustersTransferError": "Не удалось перевести ученика",
   "@clustersTransferError": {
     "description": "Clusters for staff: cluster groups"
@@ -9571,10 +9551,6 @@
       }
     }
   },
-  "groupTransferredMany": "Ученики переведены",
-  "@groupTransferredMany": {
-    "description": "Moving several students at once (web parity, 2026-12-19)."
-  },
   "groupTransferErrorMany": "Не удалось перевести учеников",
   "@groupTransferErrorMany": {
     "description": "Moving several students at once (web parity, 2026-12-19)."
@@ -9643,5 +9619,159 @@
         "type": "int"
       }
     }
-  }
+  },
+  "joinChoiceRequired": "Группа запущена сегодня, оплата считается с {date}. Как платит ученик за первый период?",
+  "@joinChoiceRequired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "joinChoiceRequiredSeveral": "Группа запущена сегодня, оплата считается с {date}. Как платят ученики за первый период?",
+  "@joinChoiceRequiredSeveral": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "joinChoiceOptional": "Сколько взять за текущий период?",
+  "joinExactAmount": "точно {amount}",
+  "@joinExactAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinPeriodPaid": "Период {period} уже оплачен, платить не нужно.",
+  "@joinPeriodPaid": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "joinPeriodInvoiced": "За период {period} уже выставлен счёт на {amount}, он останется как есть.",
+  "@joinPeriodInvoiced": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinFirstPeriod": "Первый период {period}: {amount}",
+  "@joinFirstPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinDiscount": "скидка {amount}",
+  "@joinDiscount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "joinNoDiscounts": "Сумма на одного ученика по цене курса, без скидок.",
+  "transferPickTarget": "Выберите новую группу, и покажем расчёт по каждому ученику.",
+  "transferPreviewError": "Не удалось посчитать перевод",
+  "transferCannot": "Не будет переведён",
+  "transferKept": "Остаётся прежней группе",
+  "transferLessonsPassed": "пройдено {passed} из {total} уроков",
+  "@transferLessonsPassed": {
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDebt": "Долг прежней группе за пройденные уроки",
+  "transferMoved": "Вернётся в кошелёк",
+  "transferCharge": "Новая группа спишет",
+  "transferWalletAfter": "В кошельке после перевода",
+  "transferShortfall": "Не хватит {amount}: останется долгом в новой группе",
+  "@transferShortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferStale": "Данные изменились, суммы пересчитаны. Проверьте и нажмите «Перевести» ещё раз.",
+  "transferDone": "Переведено учеников: {count}",
+  "@transferDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDoneShort": "Не хватило денег у {count}: новая группа ждёт оплату.",
+  "@transferDoneShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFirstPeriodQuestion": "Сколько взять за текущий период в новой группе?",
+  "transferFirstPeriodRequired": "Новая группа запущена сегодня. Выберите, как считать первый период.",
+  "transferDecisionTitle": "Решение менеджера",
+  "transferDecisionHint": "Только при переводе одного ученика. Нужна причина.",
+  "transferWaive": "Не брать деньги за пройденные уроки",
+  "transferWaiveHint": "Прежняя группа не возьмёт {amount}.",
+  "@transferWaiveHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferOwnAmount": "Своя сумма за первый период",
+  "transferOwnAmountHint": "От 0 до {max}. Пусто: по расчёту.",
+  "@transferOwnAmountHint": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "transferOwnAmountTooLarge": "Не больше {max}",
+  "@transferOwnAmountTooLarge": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "transferReason": "Причина",
+  "transferReasonHint": "Например: перевели по нашей ошибке",
+  "transferReasonError": "От 5 до 500 символов",
+  "transferWarnTargetNotStarted": "Новая группа ещё не запущена: деньги подождут в кошельке.",
+  "transferWarnInsufficientBalance": "В кошельке не хватит денег.",
+  "transferWarnByDays": "Расчёт по дням: в расписании нет дней недели.",
+  "transferWarnLegacyCover": "Старая схема зачёта, суммы приблизительные.",
+  "transferWarnAlreadyInTarget": "Уже учится в новой группе.",
+  "transferWarnNotInSource": "Не учится в этой группе.",
+  "transferWarnAlreadyPaid": "Период в новой группе уже оплачен, платить не нужно.",
+  "transferWarnHasInvoice": "В новой группе уже ждёт счёт за этот период, оплачен будет он.",
+  "transferWarnOtherCourse": "Другой курс: цена отличается.",
+  "transferWarnDiscountCourse": "Скидка не переносится на другой курс, назначьте её заново.",
+  "transferWarnOtherCluster": "Другой кластер: цена отличается.",
+  "transferWarnDiscountCluster": "Скидка не переносится в другой кластер, назначьте её заново.",
+  "transferWarnPaymentNotDue": "Оплата новой группы ещё не началась: деньги остаются в кошельке и спишутся в срок."
 }

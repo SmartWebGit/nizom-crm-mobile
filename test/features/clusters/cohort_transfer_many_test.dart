@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
@@ -31,7 +33,7 @@ final _options = [
   ),
 ];
 
-/// Several ticked students of a cluster group go to another group in one request.
+/// Several ticked students of a cluster group go to another group in one transfer.
 void main() {
   Future<void> pickTarget(WidgetTester tester) async {
     await tester.ensureVisible(find.text(_l10n.groupFormPick));
@@ -64,6 +66,7 @@ void main() {
       overrides: [
         dioProvider.overrideWithValue(fakeDio(adapter)),
         isReadOnlyProvider.overrideWithValue(false),
+        currentRoleProvider.overrideWithValue(Role.manager),
         ..._options,
       ],
     );
@@ -72,62 +75,65 @@ void main() {
     return adapter;
   }
 
-  testWidgets('the ticked students are sent together; the summary is shown', (
+  testWidgets('the ticked students are previewed and moved together', (
     tester,
   ) async {
-    final adapter = FakeHttpAdapter.json({
-      'message': 'Переведено: 3. Решите вручную: Фотима (разница +100)',
+    Map<String, Object?> student(int id, {bool can = true}) => {
+      'studentId': id,
+      'studentName': 'Ученик $id',
+      'canTransfer': can,
+      'warnings': can ? <String>[] : ['STUDENT_ALREADY_IN_TARGET'],
+      'fingerprint': can ? 'f$id' : null,
+    };
+    final adapter = FakeHttpAdapter((request) async {
+      if (request.path.endsWith('/preview')) {
+        return jsonBody({
+          'data': {
+            'students': [student(11), student(12), student(13, can: false)],
+          },
+        });
+      }
+      return jsonBody({
+        'data': {
+          'movedCount': 2,
+          'students': [
+            {'targetShortfall': 0},
+            {'targetShortfall': 40},
+          ],
+        },
+      });
     });
     await openSheet(tester, adapter);
 
     expect(find.text(_l10n.studentsCount(3)), findsOneWidget);
     await pickTarget(tester);
-    await tester.tap(
-      find.widgetWithText(AppButton, _l10n.groupTransferMany(3)),
-    );
+    expect(find.text(_l10n.transferCannot), findsOneWidget);
+    expect(find.text(_l10n.transferWarnAlreadyInTarget), findsOneWidget);
+    // Only those who can move are counted on the button and sent.
+    final submit = find.widgetWithText(AppButton, _l10n.groupTransferMany(2));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
     await tester.pumpAndSettle();
 
-    final post = adapter.requests.singleWhere((r) => r.method == 'POST');
-    expect(post.path, '/ClusterGroup/transfer');
-    expect(post.queryParameters.containsKey('firstPeriod'), isFalse);
-    expect(post.data, {
+    final [preview, confirm] = [
+      for (final request in adapter.requests)
+        if (request.method == 'POST') request,
+    ];
+    expect(preview.path, '/ClusterGroup/transfer/preview');
+    expect(preview.data, {
       'sourceClusterGroupId': 7,
       'targetClusterGroupId': 8,
       'studentIds': [11, 12, 13],
     });
-    expect(find.textContaining('Решите вручную'), findsOneWidget);
-  });
-
-  testWidgets('a group started today asks how the first period is paid', (
-    tester,
-  ) async {
-    var asked = false;
-    final adapter = FakeHttpAdapter((request) async {
-      if (!asked) {
-        asked = true;
-        return jsonBody({
-          'code': 'JOIN_FIRST_PERIOD_REQUIRED',
-        }, statusCode: 400);
-      }
-      return jsonBody({'statusCode': 200});
-    });
-    await openSheet(tester, adapter);
-    await pickTarget(tester);
-    final submit = find.widgetWithText(AppButton, _l10n.groupTransferMany(3));
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
-
-    // Nothing is sent again until the way is chosen.
-    expect(find.text(_l10n.groupFirstPeriodFull), findsOneWidget);
-    expect(tester.widget<AppButton>(submit).onPressed, isNull);
-    await tester.tap(find.text(_l10n.groupFirstPeriodLessons));
-    await tester.pumpAndSettle();
-    await tester.tap(submit);
-    await tester.pumpAndSettle();
-
-    final posts = adapter.requests.where((r) => r.method == 'POST').toList();
-    expect(posts, hasLength(2));
-    expect(posts.last.queryParameters['firstPeriod'], 'Lessons');
+    expect(confirm.path, '/ClusterGroup/transfer/confirm');
+    expect(
+      [
+        for (final item in (confirm.data as Map)['items'] as List)
+          (item as Map)['studentId'],
+      ],
+      [11, 12],
+    );
+    expect(find.textContaining(_l10n.transferDoneShort(1)), findsOneWidget);
   });
 
   Future<void> showList(

@@ -58,8 +58,25 @@ void main() {
           ],
         });
       }
-      if (request.method == 'PUT') {
-        return jsonBody({'message': 'Переведено: 2.'});
+      if (request.path == '/StudentGroup/transfer/preview') {
+        return jsonBody({
+          'data': {
+            'students': [
+              for (final id in [501, 503])
+                {
+                  'studentId': id,
+                  'studentName': 'Ученик $id',
+                  'canTransfer': true,
+                  'fingerprint': 'f$id',
+                },
+            ],
+          },
+        });
+      }
+      if (request.path == '/StudentGroup/transfer/confirm') {
+        return jsonBody({
+          'data': {'movedCount': 2},
+        });
       }
       return jsonBody({}, statusCode: 404);
     });
@@ -109,9 +126,15 @@ void main() {
     await tester.tap(submit.last);
     await tester.pumpAndSettle();
 
-    final put = adapter.requests.singleWhere((r) => r.method == 'PUT');
-    expect(put.path, '/StudentGroup/transfer-student-group/bulk/41/42');
-    expect(put.data, [501, 503]);
+    final confirm = adapter.requests.singleWhere(
+      (r) => r.path == '/StudentGroup/transfer/confirm',
+    );
+    final body = confirm.data as Map;
+    expect(body['targetGroupId'], 42);
+    expect(
+      [for (final item in body['items'] as List) (item as Map)['studentId']],
+      [501, 503],
+    );
     // The mode is over: "Select" is back, the move button is gone.
     expect(find.text(_l10n.groupSelect), findsOneWidget);
     expect(find.text(_l10n.groupTransferMany(2)), findsNothing);

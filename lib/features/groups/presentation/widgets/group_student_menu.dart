@@ -7,9 +7,11 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_discount_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/restore_student_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
@@ -152,29 +154,22 @@ Future<void> _bringBack(
   WidgetRef ref, {
   required int groupId,
   required LeftGroupStudent student,
-}) async {
+}) {
   final l10n = context.l10n;
-  final messenger = ScaffoldMessenger.of(context);
-  final confirmed = await showConfirmDialog(
+  final actions = ref.read(groupMemberActionsProvider);
+  return RestoreStudentSheet.show(
     context,
-    title: l10n.groupLeftBringBackConfirm(student.fullName),
-    message: l10n.groupLeftBringBackMessage,
-    confirmLabel: l10n.groupLeftBringBack,
+    target: (
+      kind: TransferKind.group,
+      targetId: groupId,
+      studentId: student.studentId,
+    ),
+    studentName: student.fullName,
+    send: (firstPeriod) =>
+        actions.bringBack(groupId, student.studentId, firstPeriod: firstPeriod),
+    success: l10n.groupLeftBroughtBack,
+    errorFallback: l10n.groupLeftBringBackError,
   );
-  final key = '$groupId:${student.studentId}';
-  if (!confirmed || !_inFlight.add(key)) return;
-  try {
-    await ref
-        .read(groupMemberActionsProvider)
-        .bringBack(groupId, student.studentId);
-    messenger.showSuccess(l10n.groupLeftBroughtBack);
-  } on Object catch (error) {
-    messenger.showError(
-      formReasonMessage(l10n, error, fallback: l10n.groupLeftBringBackError),
-    );
-  } finally {
-    _inFlight.remove(key);
-  }
 }
 
 /// Memberships (`groupId:studentId`) with a change on its way, so a second one cannot follow.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -10,7 +11,12 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
+import 'package:nizom_crm_mobile/features/groups/data/join_preview_repository.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_pickers_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/join_preview_provider.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/join_preview_block.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -50,21 +56,42 @@ class _CohortAddStudentsSheetState extends ConsumerState<CohortAddStudentsSheet>
 
   /// Picked students by id, kept while the search changes.
   final _picked = <int>{};
+  FirstPeriod? _firstPeriod;
+
+  /// What is asked about: one picked student has their own discount, several see the course price.
+  JoinTarget get _join => (
+    kind: TransferKind.cohort,
+    targetId: widget.cohort.id,
+    studentId: _picked.length == 1 ? _picked.first : null,
+  );
 
   void _toggle(int studentId) {
     if (!_picked.remove(studentId)) _picked.add(studentId);
+    // Other students, other sums: the choice is asked again.
+    _firstPeriod = null;
     clearSubmitError();
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(FirstPeriod? firstPeriod) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(cohortActionsProvider);
+    final join = _join;
     await submitAndClose(() async {
-      final result = await actions.addStudents(
-        widget.cohort.id,
-        _picked.toList(),
-      );
+      final CohortStudentsAdded result;
+      try {
+        result = await actions.addStudents(
+          widget.cohort.id,
+          _picked.toList(),
+          firstPeriod: firstPeriod,
+        );
+      } on ApiException catch (error) {
+        // It became the activation day since the preview: read it again, it asks for the choice.
+        if (error.code == firstPeriodRequiredCode) {
+          ref.invalidate(joinPreviewProvider(join));
+        }
+        rethrow;
+      }
       if (result.insufficientBalance > 0) {
         messenger.showWarning(
           l10n.clustersStudentsAddedDebtors(result.insufficientBalance),
@@ -88,6 +115,13 @@ class _CohortAddStudentsSheetState extends ConsumerState<CohortAddStudentsSheet>
     };
     final results = ref.watch(studentPickProvider(_search.trim()));
     const gap = SizedBox(height: AppSpacing.s3);
+    final preview = _picked.isEmpty
+        ? null
+        : ref.watch(joinPreviewProvider(_join));
+    final data = preview?.value;
+    final waiting =
+        (preview?.isLoading ?? false) ||
+        (data?.choiceRequired == true && _firstPeriod == null);
 
     return AppSheetFrame(
       header: Column(
@@ -138,6 +172,18 @@ class _CohortAddStudentsSheetState extends ConsumerState<CohortAddStudentsSheet>
                     ],
                   ),
           ),
+          if (_picked.isNotEmpty) ...[
+            gap,
+            JoinPreviewBlock(
+              target: _join,
+              picked: _firstPeriod,
+              enabled: !submitting,
+              onChanged: (period) {
+                _firstPeriod = period;
+                clearSubmitError();
+              },
+            ),
+          ],
           if (error != null) ...[
             gap,
             AppErrorPlate(
@@ -153,7 +199,9 @@ class _CohortAddStudentsSheetState extends ConsumerState<CohortAddStudentsSheet>
             label: l10n.groupAddStudentsSubmit(_picked.length),
             loading: submitting,
             locked: isReadOnly,
-            onPressed: _picked.isEmpty || submitting ? null : _submit,
+            onPressed: _picked.isEmpty || submitting || waiting
+                ? null
+                : () => _submit(data?.toSend(_firstPeriod)),
           ),
         ],
       ),

@@ -5,7 +5,6 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/form_data_with_image.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
@@ -193,12 +192,18 @@ class CohortsRepository {
     });
   }
 
-  /// `POST /api/ClusterGroup/{id}/students`: into a running group each pays the month at once.
-  Future<CohortStudentsAdded> addStudents(int cohortId, List<int> studentIds) {
+  /// `POST /api/ClusterGroup/{id}/students`: into a running group each pays the current period at
+  /// once, as [firstPeriod] says. A student who left comes back the same way.
+  Future<CohortStudentsAdded> addStudents(
+    int cohortId,
+    List<int> studentIds, {
+    FirstPeriod? firstPeriod,
+  }) {
     return guardApi(() async {
       final response = await _dio.post<JsonObject>(
         '/ClusterGroup/$cohortId/students',
         data: {'studentIds': studentIds},
+        queryParameters: {'firstPeriod': ?firstPeriod?.apiValue},
       );
       return response.dataObject(
         CohortStudentsAdded.fromJson,
@@ -214,32 +219,6 @@ class CohortsRepository {
         '/ClusterGroup/$cohortId/students/$studentId/leave',
         data: {'reason': reason.trim()},
       );
-    });
-  }
-
-  /// `code` of "the group started today with an earlier payment start: say how the first period
-  /// is paid" (nothing saved).
-  static const firstPeriodRequiredCode = 'JOIN_FIRST_PERIOD_REQUIRED';
-
-  /// `POST /api/ClusterGroup/transfer`: into another group of the same branch. Returns the
-  /// server's summary (whose price difference or payment to settle by hand), if it has one.
-  Future<String?> transfer({
-    required int fromCohortId,
-    required int toCohortId,
-    required List<int> studentIds,
-    FirstPeriod? firstPeriod,
-  }) {
-    return guardApi(() async {
-      final response = await _dio.post<JsonObject>(
-        '/ClusterGroup/transfer',
-        data: {
-          'sourceClusterGroupId': fromCohortId,
-          'targetClusterGroupId': toCohortId,
-          'studentIds': studentIds,
-        },
-        queryParameters: {'firstPeriod': ?firstPeriod?.apiValue},
-      );
-      return nonEmptyString(response.data?['message']);
     });
   }
 }
