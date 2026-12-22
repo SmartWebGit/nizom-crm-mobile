@@ -50,7 +50,7 @@ paths:
 | период отчёта «‹ месяц ›», «‹ день ›» (нажатие на подпись открывает календарь) | `AppPeriodStepper.month` / `.day` |
 | поле суммы («1 500 000» при наборе) | `AppTextField` + `inputFormatters: [AmountInputFormatter()]`, разбор `parseAmountInput` (`lib/core/utils/amount_input.dart`) |
 | оценка «− 8 +» в строке | `GradeStepper` |
-| вкл/выкл настройки | `AppSwitch` (тик и звук `select`), не голый `Switch` |
+| вкл/выкл настройки | `AppSwitch` (тик и звук `toggle-on` / `toggle-off`), не голый `Switch` |
 | потянуть вниз — обновить | `AppRefresh(onRefresh:, child:)`, не голый `RefreshIndicator` |
 | итог, который меняется (сумма за период, баланс) | `AppRollingText` (уже внутри `MetricCard`, `FinanceLine`) |
 | проверка формы по «Сохранить» | `if (!validateForm(_formKey)) return;` (`lib/shared/forms/validate_form.dart`): поля трясутся, вибро и звук ошибки |
