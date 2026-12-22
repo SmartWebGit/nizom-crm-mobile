@@ -59,6 +59,9 @@ abstract final class AppRoutes {
   /// Every operation of a student's wallet, for the staff ("All operations" on the card).
   static String studentWalletHistory(int id) => '$students/$id/wallet';
 
+  /// Every SMS about a student, for the staff ("All SMS" on the card).
+  static String studentSms(int id) => '$students/$id/sms';
+
   /// Every debtor of the month (from the staff home).
   static const debtors = '/debtors';
 

@@ -22,14 +22,22 @@ import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/info_item.dart';
 
 /// One SMS in full: why it did not go or arrive, the text, the times, who sent it; "Send again"
-/// when the server allows it and the student's card when there is one.
+/// when the server allows it and the student's card when there is one ([studentLink] is off where
+/// the sheet is opened from that card).
 class SmsLogSheet extends ConsumerStatefulWidget {
-  const SmsLogSheet({super.key, required this.log});
+  const SmsLogSheet({super.key, required this.log, this.studentLink = true});
 
   final SmsLog log;
+  final bool studentLink;
 
-  static Future<void> show(BuildContext context, SmsLog log) =>
-      showAppSheet<void>(context, builder: (_) => SmsLogSheet(log: log));
+  static Future<void> show(
+    BuildContext context,
+    SmsLog log, {
+    bool studentLink = true,
+  }) => showAppSheet<void>(
+    context,
+    builder: (_) => SmsLogSheet(log: log, studentLink: studentLink),
+  );
 
   @override
   ConsumerState<SmsLogSheet> createState() => _SmsLogSheetState();
@@ -71,7 +79,7 @@ class _SmsLogSheetState extends ConsumerState<SmsLogSheet> {
     final log = widget.log;
     final reason = log.reason(l10n);
     final why = log.deliveryStatus?.why(l10n);
-    final studentId = log.studentId;
+    final studentId = widget.studentLink ? log.studentId : null;
     final related = log.relatedEntityName;
     final by = log.initiatedByName;
     const gap = SizedBox(height: AppSpacing.s3);

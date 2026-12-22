@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app/app_shell.dart';
 import 'package:nizom_crm_mobile/app/staff_routes.dart';
+import 'package:nizom_crm_mobile/app/student_card_route.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/staff_cluster_path.dart';
@@ -32,7 +33,6 @@ import 'package:nizom_crm_mobile/features/student/presentation/screens/student_s
 import 'package:nizom_crm_mobile/features/student/presentation/screens/student_wallet_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/wallet_history_screen.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/screens/my_students_screen.dart';
-import 'package:nizom_crm_mobile/features/students/presentation/screens/staff_student_screen.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/screens/students_screen.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/screens/ui_kit_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_pages.dart';
@@ -211,27 +211,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.students,
                 builder: (_, _) => const StudentsScreen(),
-                routes: [
-                  GoRoute(
-                    path: ':id',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, state) => StaffStudentScreen(
-                      studentId:
-                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-                    ),
-                    routes: [
-                      GoRoute(
-                        path: 'wallet',
-                        parentNavigatorKey: _rootNavigatorKey,
-                        builder: (_, state) => WalletHistoryScreen(
-                          studentId:
-                              int.tryParse(state.pathParameters['id'] ?? '') ??
-                              0,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                routes: [studentCardRoute(_rootNavigatorKey)],
               ),
             ],
           ),

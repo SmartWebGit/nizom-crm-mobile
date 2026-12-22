@@ -17,6 +17,9 @@ abstract class DebtWriteOff with _$DebtWriteOff {
     int? month,
     int? year,
     @Default(0) num amount,
+
+    /// The sum before a transfer rounded it to whole somoni; `null` — it was not rounded.
+    num? exactAmount,
     @JsonKey(defaultValue: '') required String reason,
     @JsonKey(fromJson: parseDate) DateTime? writtenOffAt,
     @JsonKey(fromJson: nonEmptyString) String? performedByName,

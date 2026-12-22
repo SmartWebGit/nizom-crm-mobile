@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,10 +32,17 @@ import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
 /// preview (who gets it, the cost, what stops it); sending asks once more with the numbers. One
 /// idempotency key per opened form, so a retry never sends twice.
 class SmsCampaignNewScreen extends ConsumerStatefulWidget {
-  const SmsCampaignNewScreen({super.key, this.initial});
+  const SmsCampaignNewScreen({
+    super.key,
+    this.initial,
+    this.initialNames = const {},
+  });
 
-  /// "Repeat" of an earlier campaign.
+  /// "Repeat" of an earlier campaign, or "Write SMS" from a student's card.
   final SmsCampaignDraft? initial;
+
+  /// The names of [initial]'s picked ids, for the picker's row.
+  final Map<int, String> initialNames;
 
   @override
   ConsumerState<SmsCampaignNewScreen> createState() =>
@@ -43,7 +51,7 @@ class SmsCampaignNewScreen extends ConsumerStatefulWidget {
 
 class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
   late SmsCampaignDraft _draft = widget.initial ?? const SmsCampaignDraft();
-  Map<int, String> _names = const {};
+  late Map<int, String> _names = widget.initialNames;
   late final _text = TextEditingController(text: _draft.text);
   late final _phones = TextEditingController(text: _draft.phoneNumbers);
 
@@ -77,9 +85,12 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
     super.dispose();
   }
 
+  /// Nothing the person would lose by leaving: no text, no numbers, and no picks beyond the ones
+  /// the form was opened with.
   bool get _isEmpty =>
       _text.text.trim().isEmpty &&
-      _draft.ids.isEmpty &&
+      (_draft.ids.isEmpty ||
+          setEquals(_draft.ids, widget.initial?.ids ?? const <int>{})) &&
       _phones.text.trim().isEmpty;
 
   void _change(SmsCampaignDraft draft, [Map<int, String>? names]) {

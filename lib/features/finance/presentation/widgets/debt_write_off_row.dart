@@ -8,11 +8,18 @@ import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
-/// One forgiven month: the student, the group and month, why, by whom and when, and the sum.
+/// One forgiven month: the student, the group and month, why, by whom and when, and the sum. On
+/// the student's own card ([showStudent] off) the group and month come first.
 class DebtWriteOffRow extends StatelessWidget {
-  const DebtWriteOffRow({super.key, required this.writeOff, this.onTap});
+  const DebtWriteOffRow({
+    super.key,
+    required this.writeOff,
+    this.showStudent = true,
+    this.onTap,
+  });
 
   final DebtWriteOff writeOff;
+  final bool showStudent;
   final VoidCallback? onTap;
 
   @override
@@ -22,20 +29,26 @@ class DebtWriteOffRow extends StatelessWidget {
     final month = writeOff.month;
     final year = writeOff.year;
     final who = writeOff.performedByName;
+    final exact = writeOff.exactAmount;
+    final period = [
+      ?writeOff.groupName,
+      if (month != null && year != null) formatMonthYear(l10n, month, year),
+    ].join(' · ');
+    final title = showStudent || period.isEmpty ? writeOff.studentName : period;
     return AppTile(
-      title: writeOff.studentName,
+      title: title,
+      titleMaxLines: 2,
       subtitle: [
-        [
-          ?writeOff.groupName,
-          if (month != null && year != null) formatMonthYear(l10n, month, year),
-        ].join(' · '),
+        if (title != period) period,
         writeOff.reason,
         [
           formatDate(writeOff.writtenOffAt),
           if (who != null) l10n.writeOffBy(who),
         ].join(' · '),
+        if (exact != null && exact != writeOff.amount)
+          l10n.writeOffExactAmount(formatTjs(exact)),
       ].where((line) => line.isNotEmpty).join('\n'),
-      subtitleMaxLines: 4,
+      subtitleMaxLines: 5,
       leading: AppIconSquare(
         icon: LucideIcons.badgeMinus,
         background: tone.background,

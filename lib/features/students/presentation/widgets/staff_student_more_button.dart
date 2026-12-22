@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
@@ -19,6 +21,8 @@ import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_actions.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -26,9 +30,17 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
-enum _StudentAction { addToGroup, writeOff, edit, photo, delete, history }
+enum _StudentAction {
+  message,
+  addToGroup,
+  writeOff,
+  edit,
+  photo,
+  delete,
+  history,
+}
 
-/// "⋯" on the staff's student card: add to a group, forgive a debt (when the server allows one),
+/// "⋯" on the staff's student card: write an SMS, add to a group, forgive a debt (when the server allows one),
 /// change the details, change the photo, delete the student.
 /// Only for those who may, and not while the branch's subscription is paused (then the button
 /// says why).
@@ -40,7 +52,8 @@ class StaffStudentMoreButton extends ConsumerWidget {
   /// Whether the signed-in person gets the button at all.
   static bool visibleFor(WidgetRef ref) {
     final role = ref.watch(currentRoleProvider);
-    return canManageGroups(role) ||
+    return can(role, AppAction.settingsSmsLogsView) ||
+        canManageGroups(role) ||
         canWriteOffDebts(
           role,
           pickedCenterId: ref.watch(centerIdFilterProvider),
@@ -73,6 +86,15 @@ class StaffStudentMoreButton extends ConsumerWidget {
     final action = await showAppMenu<_StudentAction>(
       context,
       items: [
+        // Without a picked branch the campaign form has nowhere to send from.
+        if (!readOnly &&
+            can(role, AppAction.settingsSmsLogsView) &&
+            ref.read(effectiveCenterIdProvider) != null)
+          AppMenuItem(
+            value: _StudentAction.message,
+            label: l10n.studentWriteSms,
+            icon: LucideIcons.messageSquare,
+          ),
         if (!readOnly && canManageGroups(role))
           AppMenuItem(
             value: _StudentAction.addToGroup,
@@ -109,6 +131,15 @@ class StaffStudentMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case _StudentAction.message:
+        final SmsCampaignPrefill prefill = (
+          draft: SmsCampaignDraft(
+            type: SmsAudienceType.students,
+            ids: {student.id},
+          ),
+          names: {student.id: student.fullName},
+        );
+        await context.push(AppRoutes.smsNew, extra: prefill);
       case _StudentAction.history:
         await AuditHistorySheet.show(
           context,
