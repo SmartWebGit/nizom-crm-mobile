@@ -39,6 +39,8 @@ class StudentActions {
 
   Future<void> delete(int id) async {
     await _repository.delete(id);
-    _ref.invalidate(myStudentsProvider);
+    _ref
+      ..invalidate(myStudentsProvider)
+      ..invalidate(subscriptionStatusProvider);
   }
 }

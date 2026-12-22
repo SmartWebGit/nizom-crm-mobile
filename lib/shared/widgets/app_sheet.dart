@@ -31,6 +31,8 @@ Future<T?> showAppSheet<T>(
       useRootNavigator: true,
       showDragHandle: !guarded,
       enableDrag: !guarded,
+      // Without the handle's height a tall form would slide its "×" under the status bar.
+      useSafeArea: guarded,
       isScrollControlled: true,
       sheetAnimationStyle: reduced
           ? AnimationStyle.noAnimation

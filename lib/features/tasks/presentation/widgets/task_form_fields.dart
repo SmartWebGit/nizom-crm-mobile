@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,15 +49,6 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
   late final _draft = TaskFormDraft(widget.task);
   bool _tried = false;
 
-  /// What the form was opened with, to know whether closing it would lose anything.
-  late final List<Object?> _opened;
-
-  @override
-  void initState() {
-    super.initState();
-    _opened = _draft.values;
-  }
-
   @override
   void dispose() {
     _draft.dispose();
@@ -102,7 +92,8 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
     final assignees = widget.assignees;
 
     return UnsavedSheetGuard(
-      isDirty: () => !submitting && !listEquals(_opened, _draft.values),
+      isBusy: submitting,
+      values: () => _draft.values,
       child: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,

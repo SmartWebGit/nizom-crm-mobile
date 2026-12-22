@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -63,15 +62,6 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
   /// The person pressed the button once: an empty gender now says it is missing.
   bool _tried = false;
 
-  /// What the form was opened with, to know whether closing it would lose anything.
-  late final List<Object?> _opened;
-
-  @override
-  void initState() {
-    super.initState();
-    _opened = _draft.values;
-  }
-
   @override
   void dispose() {
     _draft.dispose();
@@ -125,7 +115,8 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
     const gap = SizedBox(height: AppSpacing.s3);
 
     return UnsavedSheetGuard(
-      isDirty: () => !submitting && !listEquals(_opened, _draft.values),
+      isBusy: submitting,
+      values: () => _draft.values,
       child: AppSheetFrame(
         title: isNew ? l10n.mentorCreateTitle : l10n.mentorEditTitle,
         subtitle: isNew ? l10n.mentorCreateSubtitle : mentor.fullName,

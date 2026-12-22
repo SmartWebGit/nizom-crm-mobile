@@ -39,7 +39,8 @@ final unmarkedNeedsBranchProvider = Provider<bool>(
 /// the server's default period. Zero for roles without the screen, for a SuperAdmin until a branch
 /// is picked, and while it cannot be loaded.
 final unmarkedCountProvider = FutureProvider<int>((ref) async {
-  final role = ref.watch(currentRoleProvider);
+  // The user, not only the role: another sign-in of the same role is another branch.
+  final role = ref.watch(currentUserProvider)?.role;
   if (!can(role, AppAction.unmarkedLessonsView)) return 0;
   if (ref.watch(unmarkedNeedsBranchProvider)) return 0;
   final page = await ref

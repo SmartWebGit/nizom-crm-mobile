@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -68,13 +67,15 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
   /// The person pressed the button once: an empty gender now says it is missing.
   bool _tried = false;
 
-  /// What the form was opened with, to know whether closing it would lose anything.
-  late final List<Object?> _opened;
-
   @override
   void initState() {
     super.initState();
-    _opened = _draft.values;
+    // The student limit is asked again: someone may have been removed since it was loaded.
+    if (widget.student == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.invalidate(subscriptionStatusProvider);
+      });
+    }
   }
 
   @override
@@ -135,7 +136,8 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
     const gap = SizedBox(height: AppSpacing.s3);
 
     return UnsavedSheetGuard(
-      isDirty: () => !submitting && !listEquals(_opened, _draft.values),
+      isBusy: submitting,
+      values: () => _draft.values,
       child: AppSheetFrame(
         title: isNew ? l10n.studentCreateTitle : l10n.studentEditTitle,
         subtitle: isNew ? l10n.studentCreateSubtitle : student.fullName,
