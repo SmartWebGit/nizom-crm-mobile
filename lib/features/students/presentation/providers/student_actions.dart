@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 import 'package:nizom_crm_mobile/features/students/data/students_repository.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_form.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
+import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
 
 final studentActionsProvider = Provider<StudentActions>(StudentActions.new);
 
@@ -17,7 +18,9 @@ class StudentActions {
 
   Future<void> create(StudentForm form, {int? centerId}) async {
     await _repository.create(form, centerId: centerId);
-    _ref.invalidate(myStudentsProvider);
+    _ref
+      ..invalidate(myStudentsProvider)
+      ..invalidate(subscriptionStatusProvider);
   }
 
   Future<void> update(int id, StudentForm form) async {
@@ -36,6 +39,8 @@ class StudentActions {
 
   Future<void> delete(int id) async {
     await _repository.delete(id);
-    _ref.invalidate(myStudentsProvider);
+    _ref
+      ..invalidate(myStudentsProvider)
+      ..invalidate(subscriptionStatusProvider);
   }
 }

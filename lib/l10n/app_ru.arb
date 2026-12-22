@@ -9591,5 +9591,57 @@
         "type": "String"
       }
     }
+  },
+  "formLeaveTitle": "Закрыть без сохранения?",
+  "formLeaveMessage": "Введённые данные пропадут.",
+  "formLeaveConfirm": "Не сохранять",
+  "subscriptionAlertReadOnly": "Подписка закончилась: только просмотр",
+  "subscriptionAlertGrace": "Подписка закончилась, продлите её",
+  "subscriptionAlertSmsLow": "Мало SMS: осталось {count}",
+  "@subscriptionAlertSmsLow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionAlertUntil": "Доступ сохраняется до {date}",
+  "@subscriptionAlertUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionSheetTitle": "Подписка центра",
+  "subscriptionStateActive": "Активна",
+  "subscriptionStateGrace": "Заканчивается",
+  "subscriptionStateReadOnly": "Только просмотр",
+  "subscriptionExpiresAt": "Действует до",
+  "subscriptionGraceUntil": "Отсрочка до",
+  "subscriptionStudents": "Ученики",
+  "subscriptionOfLimit": "{used} из {capacity}",
+  "@subscriptionOfLimit": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionSmsBalance": "Остаток SMS",
+  "subscriptionContact": "Для продления или пополнения SMS свяжитесь с администрацией Nizom.",
+  "studentLimitReached": "Достигнут лимит учеников: {used} из {capacity}",
+  "@studentLimitReached": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
   }
 }

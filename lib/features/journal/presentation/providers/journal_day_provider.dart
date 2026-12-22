@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.d
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 
 /// One lesson of one group.
 typedef JournalLessonKey = ({int groupId, int lessonId});
@@ -40,7 +41,9 @@ class JournalActions {
     } on Object {
       // The mark is saved; a failed reload is shown by the day itself, with a retry.
     }
-    _ref.invalidate(journalLessonsProvider);
+    _ref
+      ..invalidate(journalLessonsProvider)
+      ..invalidate(unmarkedCountProvider);
   }
 
   /// Adds a lesson on a date outside the schedule (`POST`). Returns `true` once it is saved; the
@@ -51,7 +54,8 @@ class JournalActions {
     _ref
       ..invalidate(journalMonthsProvider(groupId))
       ..invalidate(journalLessonsProvider)
-      ..invalidate(journalGridProvider);
+      ..invalidate(journalGridProvider)
+      ..invalidate(unmarkedCountProvider);
     return true;
   }
 
@@ -64,7 +68,8 @@ class JournalActions {
         .cancelLesson(key.lessonId, reason: reason);
     _ref
       ..invalidate(journalLessonsProvider)
-      ..invalidate(journalGridProvider);
+      ..invalidate(journalGridProvider)
+      ..invalidate(unmarkedCountProvider);
   }
 
   /// Marks the lessons of the month as held, all at once (up to 200). Throws `ApiException`, and
@@ -76,7 +81,8 @@ class JournalActions {
     _ref
       ..invalidate(journalLessonsProvider)
       ..invalidate(journalGridProvider)
-      ..invalidate(journalDayProvider);
+      ..invalidate(journalDayProvider)
+      ..invalidate(unmarkedCountProvider);
   }
 
   /// Saves one cell of the month table at once. Throws `ApiException`; the sheet shows it and
@@ -89,7 +95,8 @@ class JournalActions {
     await _ref.read(journalRepositoryProvider).saveEntry(update);
     _ref
       ..invalidate(journalDayProvider)
-      ..invalidate(journalLessonsProvider);
+      ..invalidate(journalLessonsProvider)
+      ..invalidate(unmarkedCountProvider);
     try {
       final _ = await _ref.refresh(journalGridProvider(month).future);
     } on Object {

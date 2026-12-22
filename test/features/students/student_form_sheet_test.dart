@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
+import 'package:nizom_crm_mobile/features/subscription/domain/subscription_status.dart';
+import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -32,6 +34,7 @@ Map<String, String> _fields(RequestOptions request) =>
 Future<FakeHttpAdapter> _pump(
   WidgetTester tester, {
   StudentProfileDetail? student,
+  SubscriptionStatus? subscription,
 }) async {
   final adapter = FakeHttpAdapter.json({'statusCode': 200});
   await tester.binding.setSurfaceSize(const Size(400, 1800));
@@ -50,6 +53,8 @@ Future<FakeHttpAdapter> _pump(
       dioProvider.overrideWithValue(fakeDio(adapter)),
       isReadOnlyProvider.overrideWithValue(false),
       effectiveCenterIdProvider.overrideWithValue(3),
+      if (subscription != null)
+        subscriptionStatusProvider.overrideWith((ref) async => subscription),
     ],
   );
   await tester.tap(find.text('open'));
@@ -58,6 +63,24 @@ Future<FakeHttpAdapter> _pump(
 }
 
 void main() {
+  testWidgets('the student limit of the subscription stops a new student', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      subscription: const SubscriptionStatus(
+        studentCapacity: 300,
+        studentsUsed: 300,
+      ),
+    );
+
+    expect(find.text('Достигнут лимит учеников: 300 из 300'), findsOneWidget);
+    final button = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Добавить ученика'),
+    );
+    expect(button.onPressed, isNull);
+  });
+
   testWidgets('an empty form says what is missing and sends nothing', (
     tester,
   ) async {

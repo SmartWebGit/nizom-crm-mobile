@@ -12,8 +12,8 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/staff_task.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_assignee.dart';
-import 'package:nizom_crm_mobile/features/tasks/domain/task_form.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/providers/task_actions.dart';
+import 'package:nizom_crm_mobile/features/tasks/presentation/task_form_draft.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The fields of a task: the title, what to do and what to get, the category, the importance, who
 /// does it and by when, and whether somebody checks it. A new task and an edit share the form; on
@@ -43,64 +44,29 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
     with SheetSubmit<TaskFormFields> {
   static const _titleMax = 200;
   static const _textMax = 2000;
-  static const _defaultDue = TimeOfDay(hour: 18, minute: 0);
 
   final _formKey = GlobalKey<FormState>();
-  late final _title = TextEditingController(text: widget.task?.title);
-  late final _description = TextEditingController(
-    text: widget.task?.description,
-  );
-  late final _expected = TextEditingController(
-    text: widget.task?.expectedResult,
-  );
-  late var _category = widget.task?.category ?? TaskCategory.other;
-  late var _priority = widget.task?.priority ?? TaskPriority.medium;
-  late var _approval = widget.task?.approvalRequired ?? true;
-  late int? _assigneeId = widget.task?.assigneeId;
-  late DateTime? _day = _dayOf(widget.task?.dueDate);
-  late TimeOfDay? _time = _timeOf(widget.task?.dueDate);
+  late final _draft = TaskFormDraft(widget.task);
   bool _tried = false;
-
-  static DateTime? _dayOf(DateTime? due) =>
-      due == null ? null : DateTime(due.year, due.month, due.day);
-
-  static TimeOfDay? _timeOf(DateTime? due) =>
-      due == null ? null : TimeOfDay(hour: due.hour, minute: due.minute);
 
   @override
   void dispose() {
-    _title.dispose();
-    _description.dispose();
-    _expected.dispose();
+    _draft.dispose();
     super.dispose();
-  }
-
-  DateTime? get _due {
-    final day = _day;
-    if (day == null) return null;
-    final time = _time ?? _defaultDue;
-    return DateTime(day.year, day.month, day.day, time.hour, time.minute);
   }
 
   Future<void> _submit() async {
     setState(() => _tried = true);
-    final due = _due;
-    if (!validateForm(_formKey) || _assigneeId == null || due == null) return;
-    final form = TaskForm(
-      title: _title.text.trim(),
-      description: _description.text.trim(),
-      expectedResult: _expected.text.trim(),
-      category: _category,
-      priority: _priority,
-      dueDate: due,
-      approvalRequired: _approval,
-      assigneeId: _assigneeId,
-    );
+    final due = _draft.due;
+    if (!validateForm(_formKey) || _draft.assigneeId == null || due == null) {
+      return;
+    }
+    final form = _draft.toForm(due);
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(taskActionsProvider);
     final task = widget.task;
-    final assigneeId = _assigneeId!;
+    final assigneeId = _draft.assigneeId!;
     await submitAndClose(() async {
       if (task == null) {
         await actions.create(form);
@@ -125,155 +91,164 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
     const gap = SizedBox(height: AppSpacing.s3);
     final assignees = widget.assignees;
 
-    return Form(
-      key: _formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _title,
-            label: l10n.tasksFieldTitle,
-            hint: l10n.tasksFieldTitleHint,
-            enabled: enabled,
-            textInputAction: TextInputAction.next,
-            inputFormatters: [LengthLimitingTextInputFormatter(_titleMax)],
-            onChanged: (_) => clearSubmitError(),
-            validator: (value) =>
-                (value ?? '').trim().isEmpty ? l10n.tasksTitleMissing : null,
-          ),
-          gap,
-          AppTextField(
-            controller: _description,
-            label: l10n.tasksFieldDescription,
-            hint: l10n.fieldOptional,
-            enabled: enabled,
-            minLines: 2,
-            maxLines: 5,
-            inputFormatters: [LengthLimitingTextInputFormatter(_textMax)],
-            onChanged: (_) => clearSubmitError(),
-          ),
-          gap,
-          AppTextField(
-            controller: _expected,
-            label: l10n.tasksFieldExpected,
-            hint: l10n.fieldOptional,
-            enabled: enabled,
-            minLines: 2,
-            maxLines: 4,
-            inputFormatters: [LengthLimitingTextInputFormatter(_textMax)],
-            onChanged: (_) => clearSubmitError(),
-          ),
-          gap,
-          AppSelect<int>(
-            label: l10n.tasksFieldAssignee,
-            labelAbove: true,
-            hint: assignees.isEmpty ? l10n.tasksAssigneeNone : null,
-            options: [
-              for (final person in assignees)
-                AppSelectOption(value: person.id, label: person.fullName),
-            ],
-            value: _assigneeId,
-            enabled: enabled && assignees.isNotEmpty,
-            errorText: _tried && _assigneeId == null
-                ? l10n.tasksAssigneeMissing
-                : null,
-            onChanged: (id) {
-              setState(() => _assigneeId = id);
-              clearSubmitError();
-            },
-          ),
-          gap,
-          AppSelect<TaskCategory>(
-            label: l10n.tasksFieldCategory,
-            labelAbove: true,
-            options: [
-              for (final category in TaskCategory.values)
-                AppSelectOption(value: category, label: category.label(l10n)),
-            ],
-            value: _category,
-            enabled: enabled,
-            onChanged: (category) {
-              if (category != null) setState(() => _category = category);
-            },
-          ),
-          gap,
-          AppChoiceChips<TaskPriority>(
-            label: l10n.tasksFieldPriority,
-            options: [
-              for (final priority in TaskPriority.values)
-                AppSelectOption(value: priority, label: priority.label(l10n)),
-            ],
-            value: _priority,
-            enabled: enabled,
-            onChanged: (priority) => setState(() => _priority = priority),
-          ),
-          gap,
-          AppDatePickerField(
-            label: l10n.tasksFieldDueDate,
-            value: _day,
-            // A new task cannot start overdue; an old one keeps the day it has.
-            minDate: widget.task == null ? parseDate(dushanbeToday()) : null,
-            enabled: enabled,
-            errorText: _tried && _day == null ? l10n.tasksDueMissing : null,
-            onChanged: (day) {
-              setState(() => _day = day);
-              clearSubmitError();
-            },
-          ),
-          gap,
-          AppTimePickerField(
-            label: l10n.tasksFieldDueTime,
-            value: _time,
-            initialTime: _defaultDue,
-            enabled: enabled,
-            onChanged: (time) => setState(() => _time = time),
-          ),
-          gap,
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.tasksApprovalRequired,
-                  style: theme.textTheme.titleSmall,
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => _draft.values,
+      child: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _draft.title,
+              label: l10n.tasksFieldTitle,
+              hint: l10n.tasksFieldTitleHint,
+              enabled: enabled,
+              textInputAction: TextInputAction.next,
+              inputFormatters: [LengthLimitingTextInputFormatter(_titleMax)],
+              onChanged: (_) => clearSubmitError(),
+              validator: (value) =>
+                  (value ?? '').trim().isEmpty ? l10n.tasksTitleMissing : null,
+            ),
+            gap,
+            AppTextField(
+              controller: _draft.description,
+              label: l10n.tasksFieldDescription,
+              hint: l10n.fieldOptional,
+              enabled: enabled,
+              minLines: 2,
+              maxLines: 5,
+              inputFormatters: [LengthLimitingTextInputFormatter(_textMax)],
+              onChanged: (_) => clearSubmitError(),
+            ),
+            gap,
+            AppTextField(
+              controller: _draft.expected,
+              label: l10n.tasksFieldExpected,
+              hint: l10n.fieldOptional,
+              enabled: enabled,
+              minLines: 2,
+              maxLines: 4,
+              inputFormatters: [LengthLimitingTextInputFormatter(_textMax)],
+              onChanged: (_) => clearSubmitError(),
+            ),
+            gap,
+            AppSelect<int>(
+              label: l10n.tasksFieldAssignee,
+              labelAbove: true,
+              hint: assignees.isEmpty ? l10n.tasksAssigneeNone : null,
+              options: [
+                for (final person in assignees)
+                  AppSelectOption(value: person.id, label: person.fullName),
+              ],
+              value: _draft.assigneeId,
+              enabled: enabled && assignees.isNotEmpty,
+              errorText: _tried && _draft.assigneeId == null
+                  ? l10n.tasksAssigneeMissing
+                  : null,
+              onChanged: (id) {
+                setState(() => _draft.assigneeId = id);
+                clearSubmitError();
+              },
+            ),
+            gap,
+            AppSelect<TaskCategory>(
+              label: l10n.tasksFieldCategory,
+              labelAbove: true,
+              options: [
+                for (final category in TaskCategory.values)
+                  AppSelectOption(value: category, label: category.label(l10n)),
+              ],
+              value: _draft.category,
+              enabled: enabled,
+              onChanged: (category) {
+                if (category != null) {
+                  setState(() => _draft.category = category);
+                }
+              },
+            ),
+            gap,
+            AppChoiceChips<TaskPriority>(
+              label: l10n.tasksFieldPriority,
+              options: [
+                for (final priority in TaskPriority.values)
+                  AppSelectOption(value: priority, label: priority.label(l10n)),
+              ],
+              value: _draft.priority,
+              enabled: enabled,
+              onChanged: (priority) =>
+                  setState(() => _draft.priority = priority),
+            ),
+            gap,
+            AppDatePickerField(
+              label: l10n.tasksFieldDueDate,
+              value: _draft.day,
+              // A new task cannot start overdue; an old one keeps the day it has.
+              minDate: widget.task == null ? parseDate(dushanbeToday()) : null,
+              enabled: enabled,
+              errorText: _tried && _draft.day == null
+                  ? l10n.tasksDueMissing
+                  : null,
+              onChanged: (day) {
+                setState(() => _draft.day = day);
+                clearSubmitError();
+              },
+            ),
+            gap,
+            AppTimePickerField(
+              label: l10n.tasksFieldDueTime,
+              value: _draft.time,
+              initialTime: TaskFormDraft.defaultDue,
+              enabled: enabled,
+              onChanged: (time) => setState(() => _draft.time = time),
+            ),
+            gap,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.tasksApprovalRequired,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                AppSwitch(
+                  value: _draft.approval,
+                  onChanged: enabled
+                      ? (value) => setState(() => _draft.approval = value)
+                      : null,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.s1),
+            Text(
+              l10n.tasksApprovalHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.tasksSaveError,
                 ),
               ),
-              AppSwitch(
-                value: _approval,
-                onChanged: enabled
-                    ? (value) => setState(() => _approval = value)
-                    : null,
-              ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.s1),
-          Text(
-            l10n.tasksApprovalHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (error != null) ...[
-            gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.tasksSaveError,
-              ),
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: widget.task == null
+                  ? l10n.tasksCreateSubmit
+                  : l10n.tasksSaveSubmit,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: submitting ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: widget.task == null
-                ? l10n.tasksCreateSubmit
-                : l10n.tasksSaveSubmit,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: submitting ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

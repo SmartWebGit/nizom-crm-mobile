@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
@@ -27,11 +29,29 @@ final unmarkedFilterProvider =
     );
 
 /// A SuperAdmin must pick a branch first: the server wants `centerId` from them.
-final unmarkedNeedsBranchProvider = Provider.autoDispose<bool>(
+final unmarkedNeedsBranchProvider = Provider<bool>(
   (ref) =>
       ref.watch(currentRoleProvider) == Role.superAdmin &&
       ref.watch(centerIdFilterProvider) == null,
 );
+
+/// The number on the "More" tab and its line: past lessons of the branch nobody marked held, for
+/// the server's default period. Zero for roles without the screen, for a SuperAdmin until a branch
+/// is picked, and while it cannot be loaded.
+final unmarkedCountProvider = FutureProvider<int>((ref) async {
+  // The user, not only the role: another sign-in of the same role is another branch.
+  final role = ref.watch(currentUserProvider)?.role;
+  if (!can(role, AppAction.unmarkedLessonsView)) return 0;
+  if (ref.watch(unmarkedNeedsBranchProvider)) return 0;
+  final page = await ref
+      .watch(unmarkedRepositoryProvider)
+      .getPage(
+        pageNumber: 1,
+        pageSize: 1,
+        centerId: ref.watch(centerIdFilterProvider),
+      );
+  return page.totalRecords;
+});
 
 /// The branch's unmarked lessons page by page; reloads from page 1 when a filter or a SuperAdmin's
 /// branch changes.
@@ -112,6 +132,7 @@ class UnmarkedActions {
     await _ref.read(journalActionsProvider).markHeldBulk(lessonIds);
     _ref
       ..invalidate(unmarkedLessonsProvider)
-      ..invalidate(deskUnmarkedProvider);
+      ..invalidate(deskUnmarkedProvider)
+      ..invalidate(unmarkedCountProvider);
   }
 }

@@ -15,9 +15,13 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 ///
 /// The look (card color, radius 24, dimmed background) comes from `bottomSheetTheme`. Start the
 /// content with [AppSheetHeader] for the title and the close button.
+///
+/// [guarded] is for a form that may hold typed data (with `UnsavedSheetGuard` inside): there is no
+/// handle and no drag down, because a drag closes a sheet without asking.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  bool guarded = false,
 }) {
   final reduced = AppMotion.reduced(context);
   AppHaptics.press();
@@ -25,7 +29,10 @@ Future<T?> showAppSheet<T>(
     showModalBottomSheet<T>(
       context: context,
       useRootNavigator: true,
-      showDragHandle: true,
+      showDragHandle: !guarded,
+      enableDrag: !guarded,
+      // Without the handle's height a tall form would slide its "×" under the status bar.
+      useSafeArea: guarded,
       isScrollControlled: true,
       sheetAnimationStyle: reduced
           ? AnimationStyle.noAnimation
@@ -34,7 +41,12 @@ Future<T?> showAppSheet<T>(
               curve: AppMotion.sheetCurve,
               reverseDuration: AppMotion.base,
             ),
-      builder: builder,
+      builder: guarded
+          ? (context) => Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.s4),
+              child: builder(context),
+            )
+          : builder,
     ),
   );
 }
