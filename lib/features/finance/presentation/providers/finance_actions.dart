@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/finance/domain/transaction_draft.dart'
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/money_moved.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
 
@@ -63,15 +64,15 @@ class FinanceActions {
         );
   }
 
-  /// Forgives the unpaid month [cycleId] of [studentId] for [reason]; it cannot be undone.
+  /// Forgives the unpaid month [charge] of [studentId] for [reason]; it cannot be undone.
   Future<void> writeOff({
     required int studentId,
-    required int cycleId,
+    required DebtCharge charge,
     required String reason,
   }) async {
     await _ref
         .read(debtWriteOffsRepositoryProvider)
-        .writeOff(cycleId: cycleId, reason: reason);
+        .writeOff(charge: charge, reason: reason);
     _ref
       ..invalidate(studentPaymentSummaryProvider(studentId))
       ..invalidate(studentGroupsOverviewProvider(studentId))
@@ -80,6 +81,7 @@ class FinanceActions {
       ..invalidate(deskDebtsProvider)
       ..invalidate(debtorsProvider)
       ..invalidate(monthlyReportProvider);
+    reloadRosters(_ref);
   }
 
   void _reloadMoney() => reloadCashReports(_ref);

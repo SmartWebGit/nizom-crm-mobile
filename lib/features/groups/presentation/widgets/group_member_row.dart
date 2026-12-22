@@ -17,6 +17,7 @@ class GroupMemberRow extends StatelessWidget {
     this.columns = const [],
     this.imageUrl,
     this.caption,
+    this.badge,
     this.leading,
     this.alert = false,
     this.selected = false,
@@ -35,6 +36,9 @@ class GroupMemberRow extends StatelessWidget {
   final String name;
   final String? imageUrl;
   final String? caption;
+
+  /// Under the row, over the card's whole width.
+  final Widget? badge;
 
   /// In front of the avatar: the place in the rating.
   final Widget? leading;
@@ -60,44 +64,51 @@ class GroupMemberRow extends StatelessWidget {
           : selected
           ? TileState.selected
           : TileState.normal,
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: AppSpacing.s2),
-          ],
-          UserAvatar(name: name, imageUrl: imageUrl, id: id),
-          const SizedBox(width: AppSpacing.s2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall,
-                ),
-                if (text != null)
-                  Text(
-                    text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: alert
-                          ? context.appColors.errorText
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+          Row(
+            children: [
+              if (leading != null) ...[
+                leading!,
+                const SizedBox(width: AppSpacing.s2),
               ],
-            ),
+              UserAvatar(name: name, imageUrl: imageUrl, id: id),
+              const SizedBox(width: AppSpacing.s2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    if (text != null)
+                      Text(
+                        text,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: alert
+                              ? context.appColors.errorText
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              for (final column in columns)
+                SizedBox(
+                  width: GroupTableHeader.columnWidth,
+                  child: Center(child: column),
+                ),
+            ],
           ),
-          for (final column in columns)
-            SizedBox(
-              width: GroupTableHeader.columnWidth,
-              child: Center(child: column),
-            ),
+          if (badge != null) ...[const SizedBox(height: AppSpacing.s1), badge!],
         ],
       ),
     );

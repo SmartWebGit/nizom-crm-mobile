@@ -41,5 +41,6 @@ _StudentPaymentItem _$StudentPaymentItemFromJson(Map<String, dynamic> json) =>
       year: (json['year'] as num?)?.toInt(),
       month: (json['month'] as num?)?.toInt(),
       cycleId: (json['cycleId'] as num?)?.toInt(),
+      clusterCycleId: (json['clusterCycleId'] as num?)?.toInt(),
       canWriteOff: json['canWriteOff'] as bool? ?? false,
     );

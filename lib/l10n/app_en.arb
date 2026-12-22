@@ -2354,5 +2354,12 @@
   "transferWarnDiscountCourse": "The discount isn't carried to another course, set it again.",
   "transferWarnOtherCluster": "Another cluster: the price differs.",
   "transferWarnDiscountCluster": "The discount isn't carried to another cluster, set it again.",
-  "transferWarnPaymentNotDue": "The new group's payment hasn't started yet: the money stays in the wallet and is charged when due."
+  "transferWarnPaymentNotDue": "The new group's payment hasn't started yet: the money stays in the wallet and is charged when due.",
+  "salaryAdjRounding": "Rounding",
+  "salaryRoundedPayout": "Rounded: {amount}",
+  "salaryApproveChoice": "How much to pay?",
+  "salaryApproveRounded": "Round",
+  "salaryApproveExact": "Exact amount",
+  "paymentStateAwaiting": "Awaiting payment",
+  "paymentStateOverdue": "Overdue"
 }

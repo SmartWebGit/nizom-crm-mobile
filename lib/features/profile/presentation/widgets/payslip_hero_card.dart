@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/payslip.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// Blue card of the payslip: "К выплате · 4 860 TJS" and when it was approved or paid.
@@ -51,6 +52,11 @@ class PayslipHeroCard extends StatelessWidget {
                 formatTjs(payslip.netAmount),
                 style: textTheme.headlineMedium?.copyWith(color: onFace),
               ),
+            ),
+            RoundedPayoutNote(
+              netAmount: payslip.netAmount,
+              roundedNetAmount: payslip.roundedNetAmount,
+              color: onFace,
             ),
             if (when != null)
               Text(when, style: textTheme.bodySmall?.copyWith(color: onFace)),

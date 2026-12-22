@@ -15,6 +15,11 @@ _GroupStudent _$GroupStudentFromJson(Map<String, dynamic> json) =>
       isLeft: json['isLeft'] as bool? ?? false,
       discountId: looseInt(_readDiscountField(json, 'discountId')),
       discountAmount: looseNum(_readDiscountField(json, 'discountAmount')),
+      paymentState: PaymentState.fromValue(
+        _readStudentField(json, 'paymentState'),
+      ),
+      upcomingDueDate: parseDate(_readStudentField(json, 'upcomingDueDate')),
+      upcomingAmount: looseNum(_readStudentField(json, 'upcomingAmount')),
     );
 
 _LeftGroupStudent _$LeftGroupStudentFromJson(Map<String, dynamic> json) =>

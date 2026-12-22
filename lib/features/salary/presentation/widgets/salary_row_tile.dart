@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/salary_labels.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
@@ -47,6 +48,17 @@ class SalaryRowTile extends StatelessWidget {
             label: salaryStatusLabel(l10n, row.status),
             tone: row.status == null ? StatusTone.neutral : row.status!.tone,
           ),
+          if (row.recordId != null &&
+              RoundedPayoutNote.differs(
+                row.netAmount,
+                row.roundedNetAmount,
+              )) ...[
+            const SizedBox(height: AppSpacing.s1),
+            RoundedPayoutNote(
+              netAmount: row.netAmount,
+              roundedNetAmount: row.roundedNetAmount,
+            ),
+          ],
           for (final text in issues) ...[
             const SizedBox(height: AppSpacing.s1),
             Text(

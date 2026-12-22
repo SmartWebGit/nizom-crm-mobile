@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:nizom_crm_mobile/core/enums/payment_state.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
@@ -28,6 +29,15 @@ abstract class GroupStudent with _$GroupStudent {
     @JsonKey(readValue: _readDiscountField, fromJson: looseInt) int? discountId,
     @JsonKey(readValue: _readDiscountField, fromJson: looseNum)
     num? discountAmount,
+
+    /// Only a cluster subgroup says it (`student.paymentState`); `null` in a course group and for
+    /// those who do not see money.
+    @JsonKey(readValue: _readStudentField, fromJson: PaymentState.fromValue)
+    PaymentState? paymentState,
+    @JsonKey(readValue: _readStudentField, fromJson: parseDate)
+    DateTime? upcomingDueDate,
+    @JsonKey(readValue: _readStudentField, fromJson: looseNum)
+    num? upcomingAmount,
   }) = _GroupStudent;
 
   factory GroupStudent.fromJson(Map<String, dynamic> json) =>

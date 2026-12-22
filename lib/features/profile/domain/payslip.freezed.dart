@@ -296,7 +296,8 @@ mixin _$Payslip {
 
 @JsonKey(defaultValue: 0) int get recordId;@JsonKey(defaultValue: 1) int get month;@JsonKey(defaultValue: 2026) int get year;/// Only approved or paid months have a payslip (see `PayrollStatusLabel`).
 @JsonKey(fromJson: PayrollStatus.fromValue) PayrollStatus get status;/// `false`: the sums are not final yet — the PDF says "Draft".
-@JsonKey(defaultValue: false) bool get isFinal;@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> get accruals;@JsonKey(defaultValue: 0) num get accrualsTotal;@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> get deductions;@JsonKey(defaultValue: 0) num get deductionsTotal;@JsonKey(defaultValue: 0) num get netAmount;@JsonKey(fromJson: nonEmptyString) String? get fullName;@JsonKey(fromJson: nonEmptyString) String? get centerName;@JsonKey(fromJson: parseDate) DateTime? get approvedDate;@JsonKey(fromJson: parseDate) DateTime? get paidDate;/// 0: no work schedule, the timesheet line is not shown.
+@JsonKey(defaultValue: false) bool get isFinal;@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> get accruals;@JsonKey(defaultValue: 0) num get accrualsTotal;@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> get deductions;@JsonKey(defaultValue: 0) num get deductionsTotal;@JsonKey(defaultValue: 0) num get netAmount;/// [netAmount] in whole somoni; `null` from an older server.
+ num? get roundedNetAmount;@JsonKey(fromJson: nonEmptyString) String? get fullName;@JsonKey(fromJson: nonEmptyString) String? get centerName;@JsonKey(fromJson: parseDate) DateTime? get approvedDate;@JsonKey(fromJson: parseDate) DateTime? get paidDate;/// 0: no work schedule, the timesheet line is not shown.
  int get plannedWorkDays; int get workedDays;
 /// Create a copy of Payslip
 /// with the given fields replaced by the non-null parameter values.
@@ -309,20 +310,20 @@ $PayslipCopyWith<Payslip> get copyWith => _$PayslipCopyWithImpl<Payslip>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Payslip;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payslip&&(identical(other.recordId, _this.recordId) || other.recordId == _this.recordId)&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isFinal, _this.isFinal) || other.isFinal == _this.isFinal)&&const DeepCollectionEquality().equals(other.accruals, _this.accruals)&&(identical(other.accrualsTotal, _this.accrualsTotal) || other.accrualsTotal == _this.accrualsTotal)&&const DeepCollectionEquality().equals(other.deductions, _this.deductions)&&(identical(other.deductionsTotal, _this.deductionsTotal) || other.deductionsTotal == _this.deductionsTotal)&&(identical(other.netAmount, _this.netAmount) || other.netAmount == _this.netAmount)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.centerName, _this.centerName) || other.centerName == _this.centerName)&&(identical(other.approvedDate, _this.approvedDate) || other.approvedDate == _this.approvedDate)&&(identical(other.paidDate, _this.paidDate) || other.paidDate == _this.paidDate)&&(identical(other.plannedWorkDays, _this.plannedWorkDays) || other.plannedWorkDays == _this.plannedWorkDays)&&(identical(other.workedDays, _this.workedDays) || other.workedDays == _this.workedDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payslip&&(identical(other.recordId, _this.recordId) || other.recordId == _this.recordId)&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isFinal, _this.isFinal) || other.isFinal == _this.isFinal)&&const DeepCollectionEquality().equals(other.accruals, _this.accruals)&&(identical(other.accrualsTotal, _this.accrualsTotal) || other.accrualsTotal == _this.accrualsTotal)&&const DeepCollectionEquality().equals(other.deductions, _this.deductions)&&(identical(other.deductionsTotal, _this.deductionsTotal) || other.deductionsTotal == _this.deductionsTotal)&&(identical(other.netAmount, _this.netAmount) || other.netAmount == _this.netAmount)&&(identical(other.roundedNetAmount, _this.roundedNetAmount) || other.roundedNetAmount == _this.roundedNetAmount)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.centerName, _this.centerName) || other.centerName == _this.centerName)&&(identical(other.approvedDate, _this.approvedDate) || other.approvedDate == _this.approvedDate)&&(identical(other.paidDate, _this.paidDate) || other.paidDate == _this.paidDate)&&(identical(other.plannedWorkDays, _this.plannedWorkDays) || other.plannedWorkDays == _this.plannedWorkDays)&&(identical(other.workedDays, _this.workedDays) || other.workedDays == _this.workedDays));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Payslip;
-  return Object.hash(runtimeType,_this.recordId,_this.month,_this.year,_this.status,_this.isFinal,const DeepCollectionEquality().hash(_this.accruals),_this.accrualsTotal,const DeepCollectionEquality().hash(_this.deductions),_this.deductionsTotal,_this.netAmount,_this.fullName,_this.centerName,_this.approvedDate,_this.paidDate,_this.plannedWorkDays,_this.workedDays);
+  return Object.hash(runtimeType,_this.recordId,_this.month,_this.year,_this.status,_this.isFinal,const DeepCollectionEquality().hash(_this.accruals),_this.accrualsTotal,const DeepCollectionEquality().hash(_this.deductions),_this.deductionsTotal,_this.netAmount,_this.roundedNetAmount,_this.fullName,_this.centerName,_this.approvedDate,_this.paidDate,_this.plannedWorkDays,_this.workedDays);
 }
 
 @override
 String toString() {
   final _this = this as Payslip;
-  return 'Payslip(recordId: ${_this.recordId}, month: ${_this.month}, year: ${_this.year}, status: ${_this.status}, isFinal: ${_this.isFinal}, accruals: ${_this.accruals}, accrualsTotal: ${_this.accrualsTotal}, deductions: ${_this.deductions}, deductionsTotal: ${_this.deductionsTotal}, netAmount: ${_this.netAmount}, fullName: ${_this.fullName}, centerName: ${_this.centerName}, approvedDate: ${_this.approvedDate}, paidDate: ${_this.paidDate}, plannedWorkDays: ${_this.plannedWorkDays}, workedDays: ${_this.workedDays})';
+  return 'Payslip(recordId: ${_this.recordId}, month: ${_this.month}, year: ${_this.year}, status: ${_this.status}, isFinal: ${_this.isFinal}, accruals: ${_this.accruals}, accrualsTotal: ${_this.accrualsTotal}, deductions: ${_this.deductions}, deductionsTotal: ${_this.deductionsTotal}, netAmount: ${_this.netAmount}, roundedNetAmount: ${_this.roundedNetAmount}, fullName: ${_this.fullName}, centerName: ${_this.centerName}, approvedDate: ${_this.approvedDate}, paidDate: ${_this.paidDate}, plannedWorkDays: ${_this.plannedWorkDays}, workedDays: ${_this.workedDays})';
 }
 
 
@@ -333,7 +334,7 @@ abstract mixin class $PayslipCopyWith<$Res>  {
   factory $PayslipCopyWith(Payslip value, $Res Function(Payslip) _then) = _$PayslipCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int recordId,@JsonKey(defaultValue: 1) int month,@JsonKey(defaultValue: 2026) int year,@JsonKey(fromJson: PayrollStatus.fromValue) PayrollStatus status,@JsonKey(defaultValue: false) bool isFinal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> accruals,@JsonKey(defaultValue: 0) num accrualsTotal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> deductions,@JsonKey(defaultValue: 0) num deductionsTotal,@JsonKey(defaultValue: 0) num netAmount,@JsonKey(fromJson: nonEmptyString) String? fullName,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? approvedDate,@JsonKey(fromJson: parseDate) DateTime? paidDate, int plannedWorkDays, int workedDays
+@JsonKey(defaultValue: 0) int recordId,@JsonKey(defaultValue: 1) int month,@JsonKey(defaultValue: 2026) int year,@JsonKey(fromJson: PayrollStatus.fromValue) PayrollStatus status,@JsonKey(defaultValue: false) bool isFinal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> accruals,@JsonKey(defaultValue: 0) num accrualsTotal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> deductions,@JsonKey(defaultValue: 0) num deductionsTotal,@JsonKey(defaultValue: 0) num netAmount, num? roundedNetAmount,@JsonKey(fromJson: nonEmptyString) String? fullName,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? approvedDate,@JsonKey(fromJson: parseDate) DateTime? paidDate, int plannedWorkDays, int workedDays
 });
 
 
@@ -350,7 +351,7 @@ class _$PayslipCopyWithImpl<$Res>
 
 /// Create a copy of Payslip
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? recordId = null,Object? month = null,Object? year = null,Object? status = null,Object? isFinal = null,Object? accruals = null,Object? accrualsTotal = null,Object? deductions = null,Object? deductionsTotal = null,Object? netAmount = null,Object? fullName = freezed,Object? centerName = freezed,Object? approvedDate = freezed,Object? paidDate = freezed,Object? plannedWorkDays = null,Object? workedDays = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? recordId = null,Object? month = null,Object? year = null,Object? status = null,Object? isFinal = null,Object? accruals = null,Object? accrualsTotal = null,Object? deductions = null,Object? deductionsTotal = null,Object? netAmount = null,Object? roundedNetAmount = freezed,Object? fullName = freezed,Object? centerName = freezed,Object? approvedDate = freezed,Object? paidDate = freezed,Object? plannedWorkDays = null,Object? workedDays = null,}) {
   return _then(Payslip(
 recordId: null == recordId ? _self.recordId : recordId // ignore: cast_nullable_to_non_nullable
 as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
@@ -362,7 +363,8 @@ as List<PayslipLine>,accrualsTotal: null == accrualsTotal ? _self.accrualsTotal 
 as num,deductions: null == deductions ? _self.deductions : deductions // ignore: cast_nullable_to_non_nullable
 as List<PayslipLine>,deductionsTotal: null == deductionsTotal ? _self.deductionsTotal : deductionsTotal // ignore: cast_nullable_to_non_nullable
 as num,netAmount: null == netAmount ? _self.netAmount : netAmount // ignore: cast_nullable_to_non_nullable
-as num,fullName: freezed == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as num,roundedNetAmount: freezed == roundedNetAmount ? _self.roundedNetAmount : roundedNetAmount // ignore: cast_nullable_to_non_nullable
+as num?,fullName: freezed == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String?,centerName: freezed == centerName ? _self.centerName : centerName // ignore: cast_nullable_to_non_nullable
 as String?,approvedDate: freezed == approvedDate ? _self.approvedDate : approvedDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,paidDate: freezed == paidDate ? _self.paidDate : paidDate // ignore: cast_nullable_to_non_nullable
@@ -453,10 +455,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int recordId, @JsonKey(defaultValue: 1)  int month, @JsonKey(defaultValue: 2026)  int year, @JsonKey(fromJson: PayrollStatus.fromValue)  PayrollStatus status, @JsonKey(defaultValue: false)  bool isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> accruals, @JsonKey(defaultValue: 0)  num accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> deductions, @JsonKey(defaultValue: 0)  num deductionsTotal, @JsonKey(defaultValue: 0)  num netAmount, @JsonKey(fromJson: nonEmptyString)  String? fullName, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? approvedDate, @JsonKey(fromJson: parseDate)  DateTime? paidDate,  int plannedWorkDays,  int workedDays)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int recordId, @JsonKey(defaultValue: 1)  int month, @JsonKey(defaultValue: 2026)  int year, @JsonKey(fromJson: PayrollStatus.fromValue)  PayrollStatus status, @JsonKey(defaultValue: false)  bool isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> accruals, @JsonKey(defaultValue: 0)  num accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> deductions, @JsonKey(defaultValue: 0)  num deductionsTotal, @JsonKey(defaultValue: 0)  num netAmount,  num? roundedNetAmount, @JsonKey(fromJson: nonEmptyString)  String? fullName, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? approvedDate, @JsonKey(fromJson: parseDate)  DateTime? paidDate,  int plannedWorkDays,  int workedDays)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Payslip() when $default != null:
-return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal,_that.accruals,_that.accrualsTotal,_that.deductions,_that.deductionsTotal,_that.netAmount,_that.fullName,_that.centerName,_that.approvedDate,_that.paidDate,_that.plannedWorkDays,_that.workedDays);case _:
+return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal,_that.accruals,_that.accrualsTotal,_that.deductions,_that.deductionsTotal,_that.netAmount,_that.roundedNetAmount,_that.fullName,_that.centerName,_that.approvedDate,_that.paidDate,_that.plannedWorkDays,_that.workedDays);case _:
   return orElse();
 
 }
@@ -474,10 +476,10 @@ return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int recordId, @JsonKey(defaultValue: 1)  int month, @JsonKey(defaultValue: 2026)  int year, @JsonKey(fromJson: PayrollStatus.fromValue)  PayrollStatus status, @JsonKey(defaultValue: false)  bool isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> accruals, @JsonKey(defaultValue: 0)  num accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> deductions, @JsonKey(defaultValue: 0)  num deductionsTotal, @JsonKey(defaultValue: 0)  num netAmount, @JsonKey(fromJson: nonEmptyString)  String? fullName, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? approvedDate, @JsonKey(fromJson: parseDate)  DateTime? paidDate,  int plannedWorkDays,  int workedDays)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int recordId, @JsonKey(defaultValue: 1)  int month, @JsonKey(defaultValue: 2026)  int year, @JsonKey(fromJson: PayrollStatus.fromValue)  PayrollStatus status, @JsonKey(defaultValue: false)  bool isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> accruals, @JsonKey(defaultValue: 0)  num accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> deductions, @JsonKey(defaultValue: 0)  num deductionsTotal, @JsonKey(defaultValue: 0)  num netAmount,  num? roundedNetAmount, @JsonKey(fromJson: nonEmptyString)  String? fullName, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? approvedDate, @JsonKey(fromJson: parseDate)  DateTime? paidDate,  int plannedWorkDays,  int workedDays)  $default,) {final _that = this;
 switch (_that) {
 case _Payslip():
-return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal,_that.accruals,_that.accrualsTotal,_that.deductions,_that.deductionsTotal,_that.netAmount,_that.fullName,_that.centerName,_that.approvedDate,_that.paidDate,_that.plannedWorkDays,_that.workedDays);case _:
+return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal,_that.accruals,_that.accrualsTotal,_that.deductions,_that.deductionsTotal,_that.netAmount,_that.roundedNetAmount,_that.fullName,_that.centerName,_that.approvedDate,_that.paidDate,_that.plannedWorkDays,_that.workedDays);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -494,10 +496,10 @@ return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int recordId, @JsonKey(defaultValue: 1)  int month, @JsonKey(defaultValue: 2026)  int year, @JsonKey(fromJson: PayrollStatus.fromValue)  PayrollStatus status, @JsonKey(defaultValue: false)  bool isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> accruals, @JsonKey(defaultValue: 0)  num accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> deductions, @JsonKey(defaultValue: 0)  num deductionsTotal, @JsonKey(defaultValue: 0)  num netAmount, @JsonKey(fromJson: nonEmptyString)  String? fullName, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? approvedDate, @JsonKey(fromJson: parseDate)  DateTime? paidDate,  int plannedWorkDays,  int workedDays)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int recordId, @JsonKey(defaultValue: 1)  int month, @JsonKey(defaultValue: 2026)  int year, @JsonKey(fromJson: PayrollStatus.fromValue)  PayrollStatus status, @JsonKey(defaultValue: false)  bool isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> accruals, @JsonKey(defaultValue: 0)  num accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[])  List<PayslipLine> deductions, @JsonKey(defaultValue: 0)  num deductionsTotal, @JsonKey(defaultValue: 0)  num netAmount,  num? roundedNetAmount, @JsonKey(fromJson: nonEmptyString)  String? fullName, @JsonKey(fromJson: nonEmptyString)  String? centerName, @JsonKey(fromJson: parseDate)  DateTime? approvedDate, @JsonKey(fromJson: parseDate)  DateTime? paidDate,  int plannedWorkDays,  int workedDays)?  $default,) {final _that = this;
 switch (_that) {
 case _Payslip() when $default != null:
-return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal,_that.accruals,_that.accrualsTotal,_that.deductions,_that.deductionsTotal,_that.netAmount,_that.fullName,_that.centerName,_that.approvedDate,_that.paidDate,_that.plannedWorkDays,_that.workedDays);case _:
+return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal,_that.accruals,_that.accrualsTotal,_that.deductions,_that.deductionsTotal,_that.netAmount,_that.roundedNetAmount,_that.fullName,_that.centerName,_that.approvedDate,_that.paidDate,_that.plannedWorkDays,_that.workedDays);case _:
   return null;
 
 }
@@ -509,7 +511,7 @@ return $default(_that.recordId,_that.month,_that.year,_that.status,_that.isFinal
 @JsonSerializable(createToJson: false)
 
 class _Payslip implements Payslip {
-  const _Payslip({@JsonKey(defaultValue: 0) required this.recordId, @JsonKey(defaultValue: 1) required this.month, @JsonKey(defaultValue: 2026) required this.year, @JsonKey(fromJson: PayrollStatus.fromValue) required this.status, @JsonKey(defaultValue: false) required this.isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) required  List<PayslipLine> accruals, @JsonKey(defaultValue: 0) required this.accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) required  List<PayslipLine> deductions, @JsonKey(defaultValue: 0) required this.deductionsTotal, @JsonKey(defaultValue: 0) required this.netAmount, @JsonKey(fromJson: nonEmptyString) this.fullName, @JsonKey(fromJson: nonEmptyString) this.centerName, @JsonKey(fromJson: parseDate) this.approvedDate, @JsonKey(fromJson: parseDate) this.paidDate, this.plannedWorkDays = 0, this.workedDays = 0}): _accruals = accruals,_deductions = deductions;
+  const _Payslip({@JsonKey(defaultValue: 0) required this.recordId, @JsonKey(defaultValue: 1) required this.month, @JsonKey(defaultValue: 2026) required this.year, @JsonKey(fromJson: PayrollStatus.fromValue) required this.status, @JsonKey(defaultValue: false) required this.isFinal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) required  List<PayslipLine> accruals, @JsonKey(defaultValue: 0) required this.accrualsTotal, @JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) required  List<PayslipLine> deductions, @JsonKey(defaultValue: 0) required this.deductionsTotal, @JsonKey(defaultValue: 0) required this.netAmount, this.roundedNetAmount, @JsonKey(fromJson: nonEmptyString) this.fullName, @JsonKey(fromJson: nonEmptyString) this.centerName, @JsonKey(fromJson: parseDate) this.approvedDate, @JsonKey(fromJson: parseDate) this.paidDate, this.plannedWorkDays = 0, this.workedDays = 0}): _accruals = accruals,_deductions = deductions;
   factory _Payslip.fromJson(Map<String, dynamic> json) => _$PayslipFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int recordId;
@@ -536,6 +538,8 @@ class _Payslip implements Payslip {
 
 @override@JsonKey(defaultValue: 0) final  num deductionsTotal;
 @override@JsonKey(defaultValue: 0) final  num netAmount;
+/// [netAmount] in whole somoni; `null` from an older server.
+@override final  num? roundedNetAmount;
 @override@JsonKey(fromJson: nonEmptyString) final  String? fullName;
 @override@JsonKey(fromJson: nonEmptyString) final  String? centerName;
 @override@JsonKey(fromJson: parseDate) final  DateTime? approvedDate;
@@ -554,18 +558,18 @@ _$PayslipCopyWith<_Payslip> get copyWith => __$PayslipCopyWithImpl<_Payslip>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payslip&&(identical(other.recordId, recordId) || other.recordId == recordId)&&(identical(other.month, month) || other.month == month)&&(identical(other.year, year) || other.year == year)&&(identical(other.status, status) || other.status == status)&&(identical(other.isFinal, isFinal) || other.isFinal == isFinal)&&const DeepCollectionEquality().equals(other.accruals, _accruals)&&(identical(other.accrualsTotal, accrualsTotal) || other.accrualsTotal == accrualsTotal)&&const DeepCollectionEquality().equals(other.deductions, _deductions)&&(identical(other.deductionsTotal, deductionsTotal) || other.deductionsTotal == deductionsTotal)&&(identical(other.netAmount, netAmount) || other.netAmount == netAmount)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.centerName, centerName) || other.centerName == centerName)&&(identical(other.approvedDate, approvedDate) || other.approvedDate == approvedDate)&&(identical(other.paidDate, paidDate) || other.paidDate == paidDate)&&(identical(other.plannedWorkDays, plannedWorkDays) || other.plannedWorkDays == plannedWorkDays)&&(identical(other.workedDays, workedDays) || other.workedDays == workedDays));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payslip&&(identical(other.recordId, recordId) || other.recordId == recordId)&&(identical(other.month, month) || other.month == month)&&(identical(other.year, year) || other.year == year)&&(identical(other.status, status) || other.status == status)&&(identical(other.isFinal, isFinal) || other.isFinal == isFinal)&&const DeepCollectionEquality().equals(other.accruals, _accruals)&&(identical(other.accrualsTotal, accrualsTotal) || other.accrualsTotal == accrualsTotal)&&const DeepCollectionEquality().equals(other.deductions, _deductions)&&(identical(other.deductionsTotal, deductionsTotal) || other.deductionsTotal == deductionsTotal)&&(identical(other.netAmount, netAmount) || other.netAmount == netAmount)&&(identical(other.roundedNetAmount, roundedNetAmount) || other.roundedNetAmount == roundedNetAmount)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.centerName, centerName) || other.centerName == centerName)&&(identical(other.approvedDate, approvedDate) || other.approvedDate == approvedDate)&&(identical(other.paidDate, paidDate) || other.paidDate == paidDate)&&(identical(other.plannedWorkDays, plannedWorkDays) || other.plannedWorkDays == plannedWorkDays)&&(identical(other.workedDays, workedDays) || other.workedDays == workedDays));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,recordId,month,year,status,isFinal,const DeepCollectionEquality().hash(_accruals),accrualsTotal,const DeepCollectionEquality().hash(_deductions),deductionsTotal,netAmount,fullName,centerName,approvedDate,paidDate,plannedWorkDays,workedDays);
+    return Object.hash(runtimeType,recordId,month,year,status,isFinal,const DeepCollectionEquality().hash(_accruals),accrualsTotal,const DeepCollectionEquality().hash(_deductions),deductionsTotal,netAmount,roundedNetAmount,fullName,centerName,approvedDate,paidDate,plannedWorkDays,workedDays);
 }
 
 @override
 String toString() {
-    return 'Payslip(recordId: $recordId, month: $month, year: $year, status: $status, isFinal: $isFinal, accruals: $accruals, accrualsTotal: $accrualsTotal, deductions: $deductions, deductionsTotal: $deductionsTotal, netAmount: $netAmount, fullName: $fullName, centerName: $centerName, approvedDate: $approvedDate, paidDate: $paidDate, plannedWorkDays: $plannedWorkDays, workedDays: $workedDays)';
+    return 'Payslip(recordId: $recordId, month: $month, year: $year, status: $status, isFinal: $isFinal, accruals: $accruals, accrualsTotal: $accrualsTotal, deductions: $deductions, deductionsTotal: $deductionsTotal, netAmount: $netAmount, roundedNetAmount: $roundedNetAmount, fullName: $fullName, centerName: $centerName, approvedDate: $approvedDate, paidDate: $paidDate, plannedWorkDays: $plannedWorkDays, workedDays: $workedDays)';
 }
 
 
@@ -576,7 +580,7 @@ abstract mixin class _$PayslipCopyWith<$Res> implements $PayslipCopyWith<$Res> {
   factory _$PayslipCopyWith(_Payslip value, $Res Function(_Payslip) _then) = __$PayslipCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int recordId,@JsonKey(defaultValue: 1) int month,@JsonKey(defaultValue: 2026) int year,@JsonKey(fromJson: PayrollStatus.fromValue) PayrollStatus status,@JsonKey(defaultValue: false) bool isFinal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> accruals,@JsonKey(defaultValue: 0) num accrualsTotal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> deductions,@JsonKey(defaultValue: 0) num deductionsTotal,@JsonKey(defaultValue: 0) num netAmount,@JsonKey(fromJson: nonEmptyString) String? fullName,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? approvedDate,@JsonKey(fromJson: parseDate) DateTime? paidDate, int plannedWorkDays, int workedDays
+@JsonKey(defaultValue: 0) int recordId,@JsonKey(defaultValue: 1) int month,@JsonKey(defaultValue: 2026) int year,@JsonKey(fromJson: PayrollStatus.fromValue) PayrollStatus status,@JsonKey(defaultValue: false) bool isFinal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> accruals,@JsonKey(defaultValue: 0) num accrualsTotal,@JsonKey(readValue: objectList, defaultValue: <PayslipLine>[]) List<PayslipLine> deductions,@JsonKey(defaultValue: 0) num deductionsTotal,@JsonKey(defaultValue: 0) num netAmount, num? roundedNetAmount,@JsonKey(fromJson: nonEmptyString) String? fullName,@JsonKey(fromJson: nonEmptyString) String? centerName,@JsonKey(fromJson: parseDate) DateTime? approvedDate,@JsonKey(fromJson: parseDate) DateTime? paidDate, int plannedWorkDays, int workedDays
 });
 
 
@@ -593,7 +597,7 @@ class __$PayslipCopyWithImpl<$Res>
 
 /// Create a copy of Payslip
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? recordId = null,Object? month = null,Object? year = null,Object? status = null,Object? isFinal = null,Object? accruals = null,Object? accrualsTotal = null,Object? deductions = null,Object? deductionsTotal = null,Object? netAmount = null,Object? fullName = freezed,Object? centerName = freezed,Object? approvedDate = freezed,Object? paidDate = freezed,Object? plannedWorkDays = null,Object? workedDays = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? recordId = null,Object? month = null,Object? year = null,Object? status = null,Object? isFinal = null,Object? accruals = null,Object? accrualsTotal = null,Object? deductions = null,Object? deductionsTotal = null,Object? netAmount = null,Object? roundedNetAmount = freezed,Object? fullName = freezed,Object? centerName = freezed,Object? approvedDate = freezed,Object? paidDate = freezed,Object? plannedWorkDays = null,Object? workedDays = null,}) {
   return _then(_Payslip(
 recordId: null == recordId ? _self.recordId : recordId // ignore: cast_nullable_to_non_nullable
 as int,month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
@@ -605,7 +609,8 @@ as List<PayslipLine>,accrualsTotal: null == accrualsTotal ? _self.accrualsTotal 
 as num,deductions: null == deductions ? _self._deductions : deductions // ignore: cast_nullable_to_non_nullable
 as List<PayslipLine>,deductionsTotal: null == deductionsTotal ? _self.deductionsTotal : deductionsTotal // ignore: cast_nullable_to_non_nullable
 as num,netAmount: null == netAmount ? _self.netAmount : netAmount // ignore: cast_nullable_to_non_nullable
-as num,fullName: freezed == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
+as num,roundedNetAmount: freezed == roundedNetAmount ? _self.roundedNetAmount : roundedNetAmount // ignore: cast_nullable_to_non_nullable
+as num?,fullName: freezed == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String?,centerName: freezed == centerName ? _self.centerName : centerName // ignore: cast_nullable_to_non_nullable
 as String?,approvedDate: freezed == approvedDate ? _self.approvedDate : approvedDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,paidDate: freezed == paidDate ? _self.paidDate : paidDate // ignore: cast_nullable_to_non_nullable

@@ -74,6 +74,7 @@ class PayrollCloseRow {
     required this.nextAction,
     required this.grossAmount,
     required this.netAmount,
+    this.roundedNetAmount,
     required this.issues,
   });
 
@@ -92,6 +93,7 @@ class PayrollCloseRow {
       nextAction: PayrollCloseAction.fromValue(json['nextAction']),
       grossAmount: looseNum(json['grossAmount']) ?? 0,
       netAmount: looseNum(json['netAmount']) ?? 0,
+      roundedNetAmount: looseNum(json['roundedNetAmount']),
       issues: [
         if (issues is List)
           for (final item in issues)
@@ -119,6 +121,9 @@ class PayrollCloseRow {
   final PayrollCloseAction nextAction;
   final num grossAmount;
   final num netAmount;
+
+  /// [netAmount] in whole somoni (see `PayrollRecord.roundedNetAmount`).
+  final num? roundedNetAmount;
   final List<PayrollIssue> issues;
 
   bool get isMentor => mentorId != null;
@@ -156,6 +161,7 @@ class PayrollCloseTotals {
     required this.approvedNetAmount,
     required this.paidNetAmount,
     required this.totalNetAmount,
+    this.calculatedRoundedNetAmount,
   });
 
   factory PayrollCloseTotals.fromJson(Map<String, dynamic> json) =>
@@ -169,6 +175,9 @@ class PayrollCloseTotals {
         approvedNetAmount: looseNum(json['approvedNetAmount']) ?? 0,
         paidNetAmount: looseNum(json['paidNetAmount']) ?? 0,
         totalNetAmount: looseNum(json['totalNetAmount']) ?? 0,
+        calculatedRoundedNetAmount: looseNum(
+          json['calculatedRoundedNetAmount'],
+        ),
       );
 
   final int staffCount;
@@ -184,6 +193,9 @@ class PayrollCloseTotals {
   final num approvedNetAmount;
   final num paidNetAmount;
   final num totalNetAmount;
+
+  /// The sum of the calculated rows' `roundedNetAmount`; `null` from an older server.
+  final num? calculatedRoundedNetAmount;
 }
 
 /// `GET /api/Payroll/month-close`: the month of a center, person by person.

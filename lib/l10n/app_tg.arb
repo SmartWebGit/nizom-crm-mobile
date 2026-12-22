@@ -2333,5 +2333,12 @@
   "transferWarnDiscountCourse": "Тахфиф ба курси дигар намегузарад, онро аз нав таъин кунед.",
   "transferWarnOtherCluster": "Кластери дигар: нарх фарқ мекунад.",
   "transferWarnDiscountCluster": "Тахфиф ба кластери дигар намегузарад, онро аз нав таъин кунед.",
-  "transferWarnPaymentNotDue": "Пардохти гурӯҳи нав ҳанӯз оғоз нашудааст: пул дар ҳамён мемонад ва дар мӯҳлаташ гирифта мешавад."
+  "transferWarnPaymentNotDue": "Пардохти гурӯҳи нав ҳанӯз оғоз нашудааст: пул дар ҳамён мемонад ва дар мӯҳлаташ гирифта мешавад.",
+  "salaryAdjRounding": "Яклухткунӣ",
+  "salaryRoundedPayout": "Яклухт: {amount}",
+  "salaryApproveChoice": "Чӣ қадар пардохт шавад?",
+  "salaryApproveRounded": "Яклухт кардан",
+  "salaryApproveExact": "Маблағи дақиқ",
+  "paymentStateAwaiting": "Интизори пардохт",
+  "paymentStateOverdue": "Мӯҳлат гузашт"
 }

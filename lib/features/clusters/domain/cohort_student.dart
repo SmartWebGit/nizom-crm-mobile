@@ -1,3 +1,4 @@
+import 'package:nizom_crm_mobile/core/enums/payment_state.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 
@@ -13,6 +14,9 @@ class CohortStudent {
     this.leftReason,
     this.joinDate,
     this.leaveDate,
+    this.paymentState,
+    this.upcomingDueDate,
+    this.upcomingAmount,
   });
 
   factory CohortStudent.fromJson(Map<String, dynamic> json) => CohortStudent(
@@ -24,6 +28,9 @@ class CohortStudent {
     leftReason: nonEmptyString(json['leftReason']),
     joinDate: parseDate(json['joinDate']),
     leaveDate: parseDate(json['leaveDate']),
+    paymentState: PaymentState.fromValue(json['paymentState']),
+    upcomingDueDate: parseDate(json['upcomingDueDate']),
+    upcomingAmount: looseNum(json['upcomingAmount']),
   );
 
   final int studentId;
@@ -36,6 +43,13 @@ class CohortStudent {
   final String? leftReason;
   final DateTime? joinDate;
   final DateTime? leaveDate;
+
+  /// `null` when the finances are hidden from the reader.
+  final PaymentState? paymentState;
+
+  /// The nearest unpaid charge, for [PaymentState.awaiting].
+  final DateTime? upcomingDueDate;
+  final num? upcomingAmount;
 }
 
 /// The answer to `POST /api/ClusterGroup/{id}/students`.

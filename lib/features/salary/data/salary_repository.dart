@@ -156,9 +156,13 @@ class SalaryRepository {
   }
 
   /// `POST /Payroll/{id}/approve`: a negative sum to pay is refused (`PAYROLL_NEGATIVE_NET`).
-  Future<void> approve(int id) {
+  /// The payout is rounded to whole somoni unless [useExactAmounts].
+  Future<void> approve(int id, {bool useExactAmounts = false}) {
     return guardApi(() async {
-      await _dio.post<JsonObject>('/Payroll/$id/approve');
+      await _dio.post<JsonObject>(
+        '/Payroll/$id/approve',
+        queryParameters: {'useExactAmounts': useExactAmounts},
+      );
     });
   }
 
@@ -194,11 +198,14 @@ class SalaryRepository {
 
   /// `POST /Payroll/approve-bulk`: up to 200 records; each goes alone, a refusal of one stops no
   /// other.
-  Future<PayrollBulkResult> approveBulk(List<int> ids) {
+  Future<PayrollBulkResult> approveBulk(
+    List<int> ids, {
+    bool useExactAmounts = false,
+  }) {
     return guardApi(() async {
       final response = await _dio.post<JsonObject>(
         '/Payroll/approve-bulk',
-        data: {'recordIds': ids},
+        data: {'recordIds': ids, 'useExactAmounts': useExactAmounts},
       );
       return response.dataObject(PayrollBulkResult.fromJson);
     });
