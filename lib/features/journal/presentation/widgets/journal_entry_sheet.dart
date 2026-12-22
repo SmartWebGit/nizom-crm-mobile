@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_grade.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_header.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -209,6 +210,7 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
         _saving = false;
         _error = errorMessage(context.l10n, error);
       });
+      refusedFormFeedback();
     }
   }
 

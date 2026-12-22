@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/nav_bar/app_nav_item.dart';
 import 'package:nizom_crm_mobile/shared/widgets/nav_bar/nav_bar_label.dart';
@@ -94,8 +95,8 @@ class _AppNavBarState extends State<AppNavBar>
       return;
     }
     AppHaptics.tick();
-    AppSounds.select();
     widget.onSelected(index);
+    AppSounds.play(AppSound.tap);
   }
 
   void _tap(int index) {

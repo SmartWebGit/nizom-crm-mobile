@@ -82,6 +82,7 @@ class _StudentGroupsCardState extends State<StudentGroupsCard> {
           if (past.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.s3),
             InkWell(
+              enableFeedback: false,
               borderRadius: AppRadius.smBorder,
               onTap: () => setState(() => _showPast = !_showPast),
               child: Padding(

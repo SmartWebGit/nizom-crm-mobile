@@ -49,6 +49,7 @@ lib/
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
     router/        app_router.dart, splash_done.dart (заставка доиграла: до этого роутер держит её)
     theme/         app_theme.dart, app_colors.dart, app_typography.dart
+    sound/         app_sound.dart (все звуки), app_sounds.dart (играет), sound_rules.dart (одно действие — один звук), sound_engine.dart (канал к SoundEngine.kt)
     enums/         статусы урока, группы, посещаемости, пол, тип урока (+ файл *_label.dart с лейблами)
     utils/         date.dart, format.dart
   l10n/            app_ru.arb, app_en.arb, app_tg.arb

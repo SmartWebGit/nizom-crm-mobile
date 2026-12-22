@@ -21,7 +21,8 @@ paths:
 | высота кнопки, поля, строки, ребро | `AppSizes.*` | числа в экране |
 | длительность, кривая | `AppMotion.*` (только в `lib/shared/widgets/`) | `Duration(...)`, `Curves.*` в экране |
 | вибро | `AppHaptics.tick()` / `press()` / `success()` / `error()` (обычно уже внутри виджета) | `HapticFeedback.*` в экране |
-| звук | ничего: тост, окна, выбор (сегмент, вкладки, чипы), посещаемость, степпер и «Повторить» играют `AppSounds` сами | `AppSounds.*`, `AudioPlayer` в экране |
+| звук | ничего: тост, окна, выбор (сегмент, вкладки, чипы), посещаемость, степпер, переключатель и проверка формы играют сами. Успех, который не «сохранено», называет событие: `showSuccess(text, event: ToastEvent.removed)` (ещё `moneyIn`, `moneyOut`, `lessonDone`, `switched`) | `AppSounds.*`, `SystemSound.*` в экране |
+| нажатие по своему блоку | `AppTile`, `AppCard(onTap:)`, `AppIconButton`; свой `InkWell` — только с `enableFeedback: false`, иначе Android щёлкает сам | `InkWell` без `enableFeedback` |
 | шрифт | ничего, он задан в теме (Manrope, таджикские буквы из Onest) | `fontFamily: ...` |
 | иконка | `LucideIcons.*` (`lucide_icons_flutter`, как на вебе); толще, для выбранного: `LucideIcons600` | `Icons.*` (Material) |
 
@@ -50,10 +51,10 @@ paths:
 | период отчёта «‹ месяц ›», «‹ день ›» (нажатие на подпись открывает календарь) | `AppPeriodStepper.month` / `.day` |
 | поле суммы («1 500 000» при наборе) | `AppTextField` + `inputFormatters: [AmountInputFormatter()]`, разбор `parseAmountInput` (`lib/core/utils/amount_input.dart`) |
 | оценка «− 8 +» в строке | `GradeStepper` |
-| вкл/выкл настройки | `AppSwitch` (тик и звук `toggle-on` / `toggle-off`), не голый `Switch` |
+| вкл/выкл настройки | `AppSwitch` (тик и звук `on` / `off`), не голый `Switch` |
 | потянуть вниз — обновить | `AppRefresh(onRefresh:, child:)`, не голый `RefreshIndicator` |
 | итог, который меняется (сумма за период, баланс) | `AppRollingText` (уже внутри `MetricCard`, `FinanceLine`) |
-| проверка формы по «Сохранить» | `if (!validateForm(_formKey)) return;` (`lib/shared/forms/validate_form.dart`): поля трясутся, вибро и звук ошибки |
+| проверка формы по «Сохранить» | `if (!validateForm(_formKey)) return;` (`lib/shared/forms/validate_form.dart`): поля трясутся, вибро и звук `warning`. Форма проверяет поля сама: `invalidFormFeedback()`; шлёт запрос без `SheetSubmit` и пишет отказ на себе: `refusedFormFeedback()` (`form_feedback.dart`) |
 | блок, который появляется и пропадает (плашка, строка ошибки) | `AppReveal(child: условие ? блок : null)` |
 | заголовок группы строк («Уроки сегодня») | `SectionDivider` |
 | сообщение после действия | `messenger.showSuccess(...)` / `showError(errorMessage(l10n, e))` / `showInfo(...)` / `showWarning(...)` (`AppToast`, появляется над пальцем, висит 2 с). `final messenger = ScaffoldMessenger.of(context);` читать **до** `await`; в обычном нажатии хватит `ScaffoldMessenger.of(context).showWarning(...)` |

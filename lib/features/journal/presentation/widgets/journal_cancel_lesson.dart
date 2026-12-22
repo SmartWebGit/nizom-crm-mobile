@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// Cancels the lesson [day] of [groupId] after the person agreed: the lesson and its cells go. A
 /// past lesson asks for a reason, which goes to the activity log; any other asks "Are you sure?".
@@ -47,7 +48,10 @@ Future<bool> cancelJournalLesson(
       groupId: groupId,
       lessonId: day.lessonId,
     ), reason: reason);
-    messenger.showSuccess(l10n.journalLessonCancelled);
+    messenger.showSuccess(
+      l10n.journalLessonCancelled,
+      event: ToastEvent.removed,
+    );
     return true;
   } on Object catch (error) {
     messenger.showError(errorMessage(l10n, error));

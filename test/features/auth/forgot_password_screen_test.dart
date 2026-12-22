@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/data/password_reset_repository.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
@@ -13,6 +16,7 @@ import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_passw
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/record_sounds.dart';
 import 'support/fake_password_reset_repository.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -242,13 +246,38 @@ void main() {
         kind: ApiErrorKind.badRequest,
         statusCode: 400,
       );
+      final played = recordSounds();
 
       await tester.enterText(find.byType(TextFormField), '000000');
       await _tap(tester, _l10n.forgotConfirmCode);
+      expect(played, [AppSound.error]);
 
       expect(find.text(_l10n.authErrorCodeInvalid), findsOneWidget);
       expect(find.text('000000'), findsNothing);
       expect(find.text(_l10n.forgotCodeLabel), findsOneWidget);
+      await _finish(tester);
+    });
+
+    testWidgets('"Done" pressed twice sends the code once and is no refusal', (
+      tester,
+    ) async {
+      await _toCodeStep(tester, repo, result);
+      final answer = Completer<void>();
+      repo.beforeVerify = answer.future;
+      final played = recordSounds();
+
+      await tester.enterText(find.byType(TextFormField), '123456');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('123456'), findsOneWidget);
+      expect(played, isEmpty);
+
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('verify:')), hasLength(1));
+      expect(find.text(_l10n.forgotNewPassword), findsOneWidget);
+      expect(played, isEmpty);
       await _finish(tester);
     });
 

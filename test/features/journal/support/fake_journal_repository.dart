@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
@@ -288,6 +289,26 @@ Map<String, dynamic> sampleMonthJson({
     },
   ],
 };
+
+/// [grid] with [studentId] marked "present" in lesson 11, where nobody is marked at first.
+JournalMonthGrid markedInLesson11(
+  JournalMonthGrid grid, {
+  required int studentId,
+}) => grid.copyWith(
+  students: [
+    for (final student in grid.students)
+      student.studentId == studentId
+          ? student.copyWith(
+              cells: {
+                ...student.cells,
+                11: student.cells[11]!.copyWith(
+                  attendance: AttendanceStatus.present,
+                ),
+              },
+            )
+          : student,
+  ],
+);
 
 /// The `audit` block of `nizom-docs/api/audit.md`: Ali changed it on 27.10.2026 at 15:25 (Dushanbe).
 Map<String, Object?> sampleAuditJson() => {

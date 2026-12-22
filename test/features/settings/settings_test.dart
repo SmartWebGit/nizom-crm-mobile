@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/settings/domain/notification_setting.dart';
 import 'package:nizom_crm_mobile/features/settings/domain/receipt_agent.dart';
@@ -15,6 +16,7 @@ import 'package:nizom_crm_mobile/features/settings/presentation/screens/printers
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 final _settings = {
@@ -210,6 +212,23 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'Пробный чек'));
       await tester.pumpAndSettle();
       expect(adapter.requests.last.path, '/Center/receipt-agents/3/test-print');
+    });
+
+    testWidgets('a disconnected printer sounds as removed, not as saved', (
+      tester,
+    ) async {
+      final adapter = await pump(tester, const PrintersScreen());
+      await tester.tap(find.text('Касса 1'));
+      await tester.pumpAndSettle();
+      final played = recordSounds();
+      final disconnect = find.widgetWithText(AppButton, 'Отключить принтер');
+      await tester.tap(disconnect);
+      await tester.pumpAndSettle();
+      await tester.tap(disconnect.last);
+      await tester.pumpAndSettle();
+
+      expect(adapter.requests.any((r) => r.method == 'DELETE'), isTrue);
+      expect(played.where((sound) => sound.important), [AppSound.removed]);
     });
 
     testWidgets('receipt settings are saved with the paper', (tester) async {

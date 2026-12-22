@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
@@ -25,6 +26,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -266,9 +268,12 @@ void main() {
       answer: (_) => {'statusCode': 200},
     );
 
+    await letTheLastAlarmPass(tester);
+    final played = recordSounds();
     await _press(tester, _l10n.groupLeaveSubmit);
     expect(find.text(_l10n.groupLeaveReasonMissing), findsOneWidget);
     expect(adapter.requests, isEmpty);
+    expect(played, [AppSound.warning]);
 
     await tester.enterText(find.byType(TextFormField), '  Переезд ');
     await _press(tester, _l10n.groupLeaveSubmit);
@@ -277,6 +282,7 @@ void main() {
     expect(put.path, '/StudentGroup/left-student-from-group/501/41');
     expect(put.queryParameters, {'leftReason': 'Переезд'});
     expect(find.text(_l10n.groupLeft), findsOneWidget);
+    expect(played, [AppSound.warning, AppSound.removed]);
   });
 
   testWidgets('the discount starts from the current one and can be taken off', (

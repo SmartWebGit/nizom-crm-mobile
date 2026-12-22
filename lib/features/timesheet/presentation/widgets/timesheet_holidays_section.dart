@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The month's holidays with "Add"; a tap on a holiday asks and deletes it.
 class TimesheetHolidaysSection extends ConsumerWidget {
@@ -42,7 +43,10 @@ class TimesheetHolidaysSection extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     try {
       await ref.read(timesheetActionsProvider).deleteHoliday(holiday.id);
-      messenger.showSuccess(l10n.timesheetHolidayDeleted);
+      messenger.showSuccess(
+        l10n.timesheetHolidayDeleted,
+        event: ToastEvent.removed,
+      );
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.timesheetActionError),

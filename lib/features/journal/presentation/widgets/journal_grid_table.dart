@@ -26,6 +26,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_g
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The month as a table (DESIGN.md, "Журнал · месяц"): a white card with a column of students that
 /// stays in place, and next to it the part that scrolls sideways: one column per lesson and the
@@ -152,6 +153,11 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(journalActionsProvider);
     final month = widget.month;
+    // Read before the save: the table loads again with it.
+    final isLast = widget.grid.isLastUnmarked(
+      lessonId: lesson.id,
+      studentId: student.studentId,
+    );
 
     final saved = await JournalEntrySheet.show(
       context,
@@ -182,7 +188,12 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
       audit: cell.attendance == null ? null : cell.audit,
     );
     if (saved != null) {
-      messenger.showSuccess(l10n.journalSaved);
+      messenger.showSuccess(
+        l10n.journalSaved,
+        event: isLast && saved.attendance != null
+            ? ToastEvent.lessonDone
+            : ToastEvent.saved,
+      );
     }
   }
 

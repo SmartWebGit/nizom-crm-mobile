@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
 
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 const _days = [
@@ -53,13 +53,8 @@ void main() {
     expect(tester.getSize(find.text('Вт')), before);
   });
 
-  testWidgets('a key turned on selects, turned off deselects', (tester) async {
-    final played = AppSounds.debugPlayed = [];
-    AppSounds.level = SoundLevel.all;
-    addTearDown(() {
-      AppSounds.debugPlayed = null;
-      AppSounds.level = SoundLevel.off;
-    });
+  testWidgets('a key sounds like the switch: on, off', (tester) async {
+    final played = recordSounds();
     var value = <int>{2};
     await tester.pumpWidget(
       testApp(
@@ -78,7 +73,7 @@ void main() {
     await tester.tap(find.text('Вт'));
     await tester.pumpAndSettle();
     expect(value, {5});
-    expect(played, ['select', 'deselect']);
+    expect(played, [AppSound.on, AppSound.off]);
   });
 
   testWidgets('switched off, the keys do not change', (tester) async {

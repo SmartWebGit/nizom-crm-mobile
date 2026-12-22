@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -43,6 +44,7 @@ import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/memory_database.dart';
+import '../../support/record_sounds.dart';
 import 'support/fake_journal_repository.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -235,6 +237,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sharipov is "not marked": his "present" key marks him.
+    final played = recordSounds();
     await tester.tap(_presentKeyOf('Шарипов Р.'));
     await tester.pumpAndSettle();
 
@@ -257,6 +260,24 @@ void main() {
       ],
     });
     expect(find.text(_l10n.journalSaved), findsOneWidget);
+    // He was the last one without a mark: the lesson is done.
+    expect(played, [AppSound.on, AppSound.lesson]);
+  });
+
+  testWidgets('a changed mark of a finished lesson is an ordinary save', (
+    tester,
+  ) async {
+    await _pump(tester, _repo(day: _dayWithComment()));
+    await tester.pumpAndSettle();
+
+    final played = recordSounds();
+    await tester.tap(_presentKeyOf('Каримова М.'));
+    await tester.pumpAndSettle();
+    await tester.tap(_saveButton());
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.journalSaved), findsOneWidget);
+    expect(played, [AppSound.on, AppSound.success]);
   });
 
   testWidgets(
@@ -283,10 +304,12 @@ void main() {
 
       await tester.tap(_presentKeyOf('Шарипов Р.'));
       await tester.pumpAndSettle();
+      final played = recordSounds();
       await tester.tap(_saveButton());
       await tester.pumpAndSettle();
 
       // Not "saved", but kept: the toast says it will be, the bar says it waits.
+      expect(played, [AppSound.warning]);
       expect(find.text(_l10n.journalSaved), findsNothing);
       expect(find.text(_l10n.journalSavedLater), findsOneWidget);
       for (final line in _l10n.journalSaveQueued(2, 2).split(' · ')) {

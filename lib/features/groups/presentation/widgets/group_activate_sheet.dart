@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/activation_preview_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_first_period_choice.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -77,7 +78,7 @@ class _GroupActivateSheetState extends ConsumerState<GroupActivateSheet>
   Future<void> _submit(ActivationPreview preview) async {
     if (preview.choiceRequired && _firstPeriod == null) {
       setState(() => _tried = true);
-      return;
+      return invalidFormFeedback();
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

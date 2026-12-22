@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
@@ -16,6 +17,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/language_flag.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/record_sounds.dart';
 
 final _l10n = AppLocalizationsRu();
 
@@ -231,12 +234,15 @@ void main() {
   group('validation', () {
     testWidgets('an empty form is not sent', (tester) async {
       final auth = await _pumpLogin(tester);
+      await letTheLastAlarmPass(tester);
+      final played = recordSounds();
 
       await _signIn(tester);
 
       expect(find.text(_l10n.validationUsernameRequired), findsOneWidget);
       expect(find.text(_l10n.validationPasswordRequired), findsOneWidget);
       expect(auth.logins, 0);
+      expect(played, [AppSound.warning]);
     });
 
     testWidgets('validation updates live after first submission attempt', (
@@ -310,9 +316,11 @@ void main() {
             serverMessage: 'RAW BACKEND TEXT',
           ),
         );
+        final played = recordSounds();
 
         await _fillAndSignIn(tester);
 
+        expect(played, [AppSound.error]);
         expect(find.text(_l10n.authLoginError), findsOneWidget);
         expect(find.text('RAW BACKEND TEXT'), findsNothing);
       },

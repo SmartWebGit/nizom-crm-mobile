@@ -1,8 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -40,7 +41,7 @@ class _AppSelectSheetState<T> extends State<AppSelectSheet<T>> {
   String _query = '';
 
   void _pick(T? value) {
-    AppSounds.select();
+    AppSounds.play(AppSound.tap);
     // A choice, not a dismissal: the sheet's closing sound stays silent.
     Navigator.of(context).pop(SheetChoice<T>(value));
   }

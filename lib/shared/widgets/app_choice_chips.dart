@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_pill.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
@@ -43,8 +44,8 @@ class AppChoiceChips<T> extends StatelessWidget {
               selected: option.value == value,
               onTap: enabled
                   ? () {
-                      AppSounds.select();
                       onChanged(option.value);
+                      AppSounds.play(AppSound.tap);
                     }
                   : null,
             ),

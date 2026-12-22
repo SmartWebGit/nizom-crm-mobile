@@ -36,6 +36,7 @@ class AppChoicePill extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          enableFeedback: false,
           onTap: onTap,
           customBorder: const StadiumBorder(),
           child: AnimatedContainer(

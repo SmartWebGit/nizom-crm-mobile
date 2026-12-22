@@ -1,8 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_days_view.dart';
@@ -150,7 +151,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
   void _turn(int direction) {
     final next = _pageFrom(direction);
     if (next == null) return;
-    AppSounds.swipe();
+    AppSounds.play(direction > 0 ? AppSound.up : AppSound.down);
     setState(() => _month = next);
   }
 

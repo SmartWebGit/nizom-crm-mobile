@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _CourseAction { edit, delete, history }
 
@@ -99,7 +100,7 @@ class CourseMoreButton extends ConsumerWidget {
     if (!confirmed || !context.mounted || !_deleting.add(course.id)) return;
     try {
       await ref.read(courseActionsProvider).delete(course.id);
-      messenger.showSuccess(l10n.coursesDeleted);
+      messenger.showSuccess(l10n.coursesDeleted, event: ToastEvent.removed);
       if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       // The server says why in its own words (the course still has groups).

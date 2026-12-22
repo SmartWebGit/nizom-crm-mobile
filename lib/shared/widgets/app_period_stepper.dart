@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_month_year_sheet.dart';
@@ -100,8 +101,8 @@ class AppPeriodStepper extends StatelessWidget {
   void _go(int direction) {
     final next = _step(direction);
     if (next == null) return;
-    AppSounds.step();
     onChanged(next);
+    AppSounds.play(direction > 0 ? AppSound.up : AppSound.down);
   }
 
   Future<void> _pick(BuildContext context) async {

@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_classroom_select.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -76,7 +77,9 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
   Future<void> _submit() async {
     if (_busy) return;
     setState(() => _tried = true);
-    if (_name.text.trim().isEmpty || _team.isEmpty) return;
+    if (_name.text.trim().isEmpty || _team.isEmpty) {
+      return invalidFormFeedback();
+    }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -112,7 +115,10 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
       messenger.showSuccess(l10n.clustersSubgroupSaved);
       navigator.pop(true);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() => _error = error);
+        refusedFormFeedback();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

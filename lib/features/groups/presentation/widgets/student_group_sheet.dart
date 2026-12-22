@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/join_previ
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/transfer_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_group_overview_item.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
@@ -95,7 +96,7 @@ class _StudentGroupSheetState extends ConsumerState<StudentGroupSheet>
     final target = _targetId;
     if (target == null) {
       setState(() => _tried = true);
-      return;
+      return invalidFormFeedback();
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

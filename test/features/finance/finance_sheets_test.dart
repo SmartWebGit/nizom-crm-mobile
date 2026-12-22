@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -21,6 +22,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -81,6 +83,7 @@ void main() {
         tester,
         (context) => TransactionCreateSheet.show(context, CashFlowType.income),
       );
+      final played = recordSounds();
 
       await _type(tester, _l10n.topUpAmountLabel, '1 500');
       await tester.tap(find.text(_l10n.txSaveIncome));
@@ -112,9 +115,11 @@ void main() {
       expect(request.headers[idempotencyHeader], isNotEmpty);
       expect(find.text(_l10n.txIncomeBooked(formatTjs(1500))), findsOneWidget);
       expect(find.byType(TransactionCreateSheet), findsNothing);
+      expect(played.last, AppSound.moneyIn);
     });
 
-    testWidgets('an expense offers only expense categories', (tester) async {
+    testWidgets('an expense offers only expense categories and sounds as '
+        'money that left', (tester) async {
       await _open(
         tester,
         (context) => TransactionCreateSheet.show(context, CashFlowType.expense),
@@ -124,6 +129,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(_l10n.txCategoryRent), findsOneWidget);
       expect(find.text(_l10n.txCategoryGrant), findsNothing);
+
+      await tester.tap(find.text(_l10n.txCategoryRent));
+      await tester.pumpAndSettle();
+      await _type(tester, _l10n.topUpAmountLabel, '1 500');
+      final played = recordSounds();
+      await tester.tap(find.text(_l10n.txSaveExpense));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.txExpenseBooked(formatTjs(1500))), findsOneWidget);
+      expect(played, [AppSound.moneyOut]);
     });
   });
 
@@ -170,8 +184,10 @@ void main() {
 
       await _type(tester, _l10n.topUpAmountLabel, '300');
       await _type(tester, _l10n.reverseReasonLabel, 'Ученик уходит');
+      final played = recordSounds();
       await tester.tap(find.text(_l10n.withdrawSubmit(formatTjs(300))));
       await tester.pumpAndSettle();
+      expect(played, [AppSound.moneyOut]);
 
       final request = adapter.requests.firstWhere(
         (r) => r.path == '/StudentAccounts/withdraw',

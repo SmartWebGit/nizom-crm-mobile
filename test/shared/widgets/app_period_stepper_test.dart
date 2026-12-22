@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/providers/classrooms_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -114,19 +114,16 @@ void main() {
     expect(value, DateTime(2026, 11, 3));
   });
 
-  testWidgets('a step plays "step"', (tester) async {
-    final played = AppSounds.debugPlayed = [];
-    AppSounds.level = SoundLevel.all;
-    addTearDown(() {
-      AppSounds.debugPlayed = null;
-      AppSounds.level = SoundLevel.off;
-    });
+  testWidgets('back sounds down, forward sounds up', (tester) async {
+    final played = recordSounds();
     value = DateTime(2025, 6);
     await pumpApp(tester, monthStepper());
 
     await tester.tap(find.byTooltip('Назад'));
     await tester.pumpAndSettle();
-    expect(played, ['progress-step']);
+    await tester.tap(find.byTooltip('Вперёд'));
+    await tester.pumpAndSettle();
+    expect(played, [AppSound.down, AppSound.up]);
   });
 
   group('pick', () {

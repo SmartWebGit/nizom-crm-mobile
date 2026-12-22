@@ -83,8 +83,9 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
   }
 
   Future<void> _submit() async {
-    if (_busy || _endBeforeStart) return;
-    if (!validateForm(_form)) return;
+    if (_busy) return;
+    // The end picker shows its error already, `validateForm` shakes it together with the fields.
+    if (!validateForm(_form) || _endBeforeStart) return;
 
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

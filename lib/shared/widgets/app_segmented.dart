@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segment_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented_thumb.dart';
@@ -77,8 +78,8 @@ class AppSegmented<T> extends StatelessWidget {
                     onTap: () {
                       if (i == selectedIndex) return;
                       AppHaptics.tick();
-                      AppSounds.select();
                       onChanged(segments[i].value);
+                      AppSounds.play(AppSound.tap);
                     },
                     radius: _thumbRadius,
                     height: _height,

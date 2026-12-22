@@ -33,6 +33,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "New income" / "New expense" (`POST /api/Transaction`): what for, how much, how and when, and
 /// a description. It cannot be changed afterwards, so the sheet says so on top. One
@@ -77,10 +78,7 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
   late DateTime _date = _today();
   String? _idempotencyKey;
 
-  static DateTime _today() {
-    final now = dushanbeNow();
-    return DateTime(now.year, now.month, now.day);
-  }
+  static DateTime _today() => DateUtils.dateOnly(dushanbeNow());
 
   @override
   void dispose() {
@@ -132,6 +130,7 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
           _income
               ? l10n.txIncomeBooked(formatTjs(amount))
               : l10n.txExpenseBooked(formatTjs(amount)),
+          event: _income ? ToastEvent.moneyIn : ToastEvent.moneyOut,
         );
       } on ApiException catch (error) {
         if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;

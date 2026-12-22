@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/transfer_d
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/transfer_decision_draft.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/transfer_preview_section.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/transfer_target_select.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -280,7 +281,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet>
                   : () {
                       if (request == null || fresh == null) {
                         setState(() => _tried = true);
-                        return;
+                        return invalidFormFeedback();
                       }
                       _submit(
                         request,

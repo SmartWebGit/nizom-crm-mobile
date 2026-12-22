@@ -8,7 +8,6 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/auth_error_codes.dart';
-import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_layout.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
@@ -16,6 +15,8 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_backgro
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_button.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -65,17 +66,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     if (_submitting || _credentialsRejected) return;
 
-    final isValid = _formKey.currentState!.validate();
-    if (!isValid) {
+    if (!validateForm(_formKey)) {
       setState(() {
         _autovalidateMode = AutovalidateMode.always;
       });
-      final usernameIssue = PasswordResetRules.checkUsername(_username.text);
-      final passwordIssue = PasswordResetRules.checkLoginPassword(
-        _password.text,
-      );
-      if (usernameIssue != null) _usernameKey.currentState?.shake();
-      if (passwordIssue != null) _passwordKey.currentState?.shake();
       return;
     }
 
@@ -93,6 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         setState(() => _error = error);
         _usernameKey.currentState?.shake();
         _passwordKey.currentState?.shake();
+        refusedFormFeedback();
       }
     } finally {
       if (mounted) setState(() => _submitting = false);

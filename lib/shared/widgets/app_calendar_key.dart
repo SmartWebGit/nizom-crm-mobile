@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
@@ -88,8 +89,8 @@ class AppCalendarKey extends StatelessWidget {
 
     return EdgePressable(
       onTap: () {
-        AppSounds.select();
         onTap();
+        AppSounds.play(AppSound.tap);
       },
       face: face,
       edge: edge,

@@ -1,7 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -68,7 +69,7 @@ class AppCalendarSheet extends StatelessWidget {
           variant: AppButtonVariant.outline,
           size: AppButtonSize.medium,
           onPressed: () {
-            AppSounds.select();
+            AppSounds.play(AppSound.tap);
             _close(context, today);
           },
         ),

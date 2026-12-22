@@ -16,6 +16,9 @@ class FakePasswordResetRepository extends PasswordResetRepository {
   Object? resetError;
   String token = 'token-1';
 
+  /// Keeps the code check waiting, as a slow network does.
+  Future<void>? beforeVerify;
+
   @override
   Future<void> sendCode({required String username}) async {
     calls.add('send:$username');
@@ -29,6 +32,7 @@ class FakePasswordResetRepository extends PasswordResetRepository {
     required String code,
   }) async {
     calls.add('verify:$username:$code');
+    await beforeVerify;
     final error = verifyError;
     if (error != null) throw error;
     return VerifyOtpResult(resetToken: token);

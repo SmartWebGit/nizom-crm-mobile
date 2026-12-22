@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _StudentStep { transfer, discount, leave, remove }
 
@@ -196,7 +197,7 @@ Future<bool> _remove(
   if (!confirmed || !_inFlight.add(key)) return false;
   try {
     await ref.read(groupMemberActionsProvider).remove(groupId, studentId);
-    messenger.showSuccess(l10n.groupStudentRemoved);
+    messenger.showSuccess(l10n.groupStudentRemoved, event: ToastEvent.removed);
     return true;
   } on Object catch (error) {
     messenger.showError(

@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "Subject menu" of a cluster: a row per subject; the staff remove one that no subgroup studies
 /// yet (a lock says why the others stay) and add one from the catalog or by a new name.
@@ -49,7 +50,10 @@ class ClusterSubjectsBlock extends ConsumerWidget {
       await ref
           .read(clusterActionsProvider)
           .removeSubject(cluster.id, subject.subjectId);
-      messenger.showSuccess(l10n.clustersSubjectRemoved);
+      messenger.showSuccess(
+        l10n.clustersSubjectRemoved,
+        event: ToastEvent.removed,
+      );
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(
