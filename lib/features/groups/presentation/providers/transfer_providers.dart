@@ -18,8 +18,8 @@ final transferPreviewProvider = FutureProvider.autoDispose
       retry: noProviderRetry,
     );
 
-/// Where the students of [sourceId] may go: not the source itself; a course group not finished, and
-/// only of the same course (a cluster group only of the same cluster) unless the role may move
+/// Where the students of [sourceId] may go: not the source itself; a course group of the same branch,
+/// not finished, and only of the same course (a cluster group only of the same cluster) unless the role may move
 /// further — for the others the server answers 403.
 final transferTargetsProvider = Provider.autoDispose
     .family<AsyncValue<List<NamedItem>>, ({TransferKind kind, int sourceId})>((
@@ -33,14 +33,16 @@ final transferTargetsProvider = Provider.autoDispose
       switch (from.kind) {
         case TransferKind.group:
           return ref.watch(anyStatusGroupOptionsProvider).whenData((groups) {
-            final courseId = groups
+            final source = groups
                 .where((group) => group.id == from.sourceId)
-                .firstOrNull
-                ?.courseId;
+                .firstOrNull;
+            final courseId = source?.courseId;
+            final centerId = source?.centerId;
             return [
               for (final group in groups)
                 if (group.id != from.sourceId &&
                     group.status != GroupStatus.completed &&
+                    (centerId == null || group.centerId == centerId) &&
                     (anywhere ||
                         courseId == null ||
                         group.courseId == courseId))

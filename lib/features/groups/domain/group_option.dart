@@ -15,11 +15,17 @@ abstract class GroupOption with _$GroupOption {
 
     /// `course.id`; `null` when the list carries no course.
     @JsonKey(readValue: _readCourseId, fromJson: looseInt) int? courseId,
+
+    /// `center.id`: a SuperAdmin's list holds the groups of every branch.
+    @JsonKey(readValue: _readCenterId, fromJson: looseInt) int? centerId,
   }) = _GroupOption;
 
   factory GroupOption.fromJson(Map<String, dynamic> json) =>
       _$GroupOptionFromJson(json);
 }
+
+Object? _readCenterId(Map<dynamic, dynamic> json, String key) =>
+    jsonObject(json['center'])?['id'];
 
 /// `course.id`: the API nests it.
 Object? _readCourseId(Map<dynamic, dynamic> json, String key) =>

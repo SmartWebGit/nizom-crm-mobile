@@ -41,15 +41,13 @@ class TransferDecisionDraft {
       ? settledAmount != null && settledAmount == parseAmountInput(amount.text)
       : settledAmount == null;
 
-  /// Call on every edit of the sum; [max] is read when the pause ends.
-  void amountChanged(num? Function() max) {
+  /// Call on every edit of the sum.
+  void amountChanged() {
     _pause?.cancel();
     settledAmount = null;
     _pause = Timer(amountPause, () {
-      final typed = parseAmountInput(amount.text);
-      if (typed == null || isTooLarge(max())) return;
-      settledAmount = typed;
-      onSettled();
+      settledAmount = parseAmountInput(amount.text);
+      if (settledAmount != null) onSettled();
     });
   }
 

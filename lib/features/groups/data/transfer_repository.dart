@@ -31,6 +31,17 @@ List<int> transferStudentIds(TransferRequest request) => [
   for (final id in request.studentIds.split(',')) int.parse(id),
 ];
 
+/// The same question with a typed sum for the new group.
+TransferRequest withOwnSum(TransferRequest request, num amount) => (
+  kind: request.kind,
+  sourceId: request.sourceId,
+  targetId: request.targetId,
+  studentIds: request.studentIds,
+  firstPeriod: request.firstPeriod,
+  waive: request.waive,
+  amount: amount,
+);
+
 /// Moving students in two steps (`student-group-transfer.md`, cluster groups: `clusters.md`
 /// §14.4): the preview shows the money and saves nothing, the confirmation does exactly that.
 class TransferRepository {

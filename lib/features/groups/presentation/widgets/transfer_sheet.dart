@@ -135,7 +135,9 @@ class _TransferSheetState extends ConsumerState<TransferSheet>
         can(ref.watch(currentRoleProvider), AppAction.transferDecision);
 
     final target = _targetId;
-    final request = target == null
+    // Asked without the own sum first: the most that may be typed depends on the rest of the
+    // question (the period, the lessons let go).
+    final base = target == null
         ? null
         : (
             kind: widget.kind,
@@ -144,8 +146,25 @@ class _TransferSheetState extends ConsumerState<TransferSheet>
             studentIds: widget.studentIds.join(','),
             firstPeriod: _picked,
             waive: canDecide && _decision.waive,
-            amount: canDecide ? _decision.settledAmount : null,
+            amount: null,
           );
+    final baseValue = base == null
+        ? null
+        : ref.watch(transferPreviewProvider(base));
+    final counted = baseValue == null || baseValue.isLoading
+        ? null
+        : baseValue.value;
+    final max = single
+        ? (counted ?? _last)?.students.firstOrNull?.target?.manualLimit
+        : null;
+    final typed = canDecide ? _decision.settledAmount : null;
+    final request =
+        base != null &&
+            counted != null &&
+            typed != null &&
+            !_decision.isTooLarge(max)
+        ? withOwnSum(base, typed)
+        : base;
     final value = request == null
         ? null
         : ref.watch(transferPreviewProvider(request));
@@ -153,14 +172,15 @@ class _TransferSheetState extends ConsumerState<TransferSheet>
         ? null
         : value.value;
     if (fresh != null) _last = fresh;
-    final shown = fresh ?? (value == null ? null : _last);
+    // The previous sums stay only while new ones are counted, never under a refusal.
+    final shown = fresh ?? (value?.isLoading ?? false ? _last : null);
     final student = single ? _last?.students.firstOrNull : null;
-    final max = student?.target?.manualLimit;
     final needsReason = canDecide && _decision.needsReason;
     final ready =
         fresh != null &&
         fresh.movable.isNotEmpty &&
-        (!canDecide || _decision.amountSettled) &&
+        (!canDecide ||
+            (_decision.amountSettled && !_decision.isTooLarge(max))) &&
         (!needsReason || _decision.reasonValid);
     final count = shown?.movable.length ?? widget.studentIds.length;
     final error = submitError;
@@ -219,7 +239,7 @@ class _TransferSheetState extends ConsumerState<TransferSheet>
                 },
                 amount: _decision.amount,
                 onAmountChanged: () {
-                  _decision.amountChanged(() => max);
+                  _decision.amountChanged();
                   clearSubmitError();
                 },
                 reason: _decision.reason,

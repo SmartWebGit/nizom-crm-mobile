@@ -151,6 +151,14 @@ class _TransferDecisionBlockState extends State<TransferDecisionBlock> {
           showChevron: false,
           onTap: () => setState(() => _open = !_open),
         ),
+        // Folded, but "Move" waits for the reason: say so.
+        if (!_open && widget.reasonRequired && !widget.reasonValid)
+          Text(
+            '${context.l10n.transferReason}: '
+            '${context.l10n.transferReasonError}',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
+          ),
         AppReveal(child: _open ? _body(context) : null),
       ],
     );

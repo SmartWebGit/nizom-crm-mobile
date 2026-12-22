@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
@@ -27,24 +28,35 @@ Map<String, Object?> _groups() => {
       'name': 'English A1',
       'status': 0,
       'course': {'id': 1},
+      'center': {'id': 3},
     },
     {
       'id': 42,
       'name': 'English A1 evening',
       'status': 1,
       'course': {'id': 1},
+      'center': {'id': 3},
     },
     {
       'id': 43,
       'name': 'English A2',
       'status': 0,
       'course': {'id': 2},
+      'center': {'id': 3},
     },
     {
       'id': 44,
       'name': 'English A0',
       'status': 2,
       'course': {'id': 1},
+      'center': {'id': 3},
+    },
+    {
+      'id': 45,
+      'name': 'Other branch',
+      'status': 0,
+      'course': {'id': 1},
+      'center': {'id': 9},
     },
   ],
 };
@@ -308,8 +320,100 @@ void main() {
     // Another course, and a finished group.
     expect(find.text('English A2'), findsNothing);
     expect(find.text('English A0'), findsNothing);
+    expect(find.text('Other branch'), findsNothing);
     await tester.tap(find.text('English A1 evening'));
     await tester.pumpAndSettle();
     expect(find.text(_l10n.transferDecisionTitle), findsNothing);
+  });
+
+  testWidgets('a resend after a lost answer carries the same key', (
+    tester,
+  ) async {
+    var confirms = 0;
+    final adapter = await open(
+      tester,
+      answer: (request) {
+        if (request.path.endsWith('/preview')) return _preview(_student());
+        if (++confirms == 1) return jsonBody({}, statusCode: 500);
+        return _moved;
+      },
+    );
+    await pick(tester, 'English A1 evening');
+    await move(tester);
+    await move(tester);
+
+    final sent = posts(adapter, '/confirm');
+    expect(sent, hasLength(2));
+    expect(
+      sent.last.headers[idempotencyHeader],
+      sent.first.headers[idempotencyHeader],
+    );
+    expect(sent.last.data, sent.first.data);
+  });
+
+  testWidgets('a sum above the limit is sent once letting the lessons go '
+      'raises it', (tester) async {
+    Map<String, Object?> answer(RequestOptions request) {
+      final data = request.data as Map;
+      final student = _student(fingerprint: '${data['targetAmountOverride']}');
+      (student['target']! as Map)['maxAffordableManualAmount'] =
+          data['waiveAttendedLessons'] == true ? 150 : 69;
+      return _preview(student);
+    }
+
+    final adapter = await open(
+      tester,
+      answer: (request) =>
+          request.path.endsWith('/preview') ? answer(request) : _moved,
+    );
+    await pick(tester, 'English A1 evening');
+    await tester.ensureVisible(find.text(_l10n.transferDecisionTitle));
+    await tester.tap(find.text(_l10n.transferDecisionTitle));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '90');
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(
+      find.text(_l10n.transferOwnAmountTooLarge('69 TJS')),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.byType(AppSwitch));
+    await tester.tap(find.byType(AppSwitch));
+    await tester.pumpAndSettle();
+    final reason = find.byType(TextFormField).last;
+    await tester.ensureVisible(reason);
+    await tester.enterText(reason, 'наша ошибка');
+    await tester.pumpAndSettle();
+    await move(tester);
+
+    final item =
+        ((posts(adapter, '/confirm').single.data as Map)['items'] as List)
+                .single
+            as Map;
+    expect(item['targetAmountOverride'], 90);
+    // The fingerprint is the one of the preview counted with this very sum.
+    expect(item['fingerprint'], '90');
+    expect(item['waiveAttendedLessons'], isTrue);
+  });
+
+  testWidgets('a refused sum takes the old sums off the screen', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      answer: (request) => (request.data as Map)['targetAmountOverride'] == null
+          ? _preview(_student())
+          : jsonBody({'message': 'На балансе не хватает 30'}, statusCode: 400),
+    );
+    await pick(tester, 'English A1 evening');
+    await tester.ensureVisible(find.text(_l10n.transferDecisionTitle));
+    await tester.tap(find.text(_l10n.transferDecisionTitle));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '100');
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.text('На балансе не хватает 30'), findsOneWidget);
+    expect(find.text(_l10n.transferMoved), findsNothing);
+    expect(tester.widget<AppButton>(submit()).onPressed, isNull);
   });
 }
