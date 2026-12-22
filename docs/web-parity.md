@@ -27,7 +27,6 @@
 
 ## Действия
 
-- [ ] Карточка ученика: «Написать SMS», вкладка SMS-истории, список списаний долгов. Веб: `students/id/components/StudentStaffActions.tsx`, `StudentDebtWriteOffs.tsx`. Виджеты SMS в `features/sms` есть.
 - [ ] Зарплата: выбор отдельных строк для утверждения и оплаты; список отказов после массового действия. Веб: `finance/salary/month-close/*`.
 - [ ] Кластеры: кнопка «Продлить» в баннере «срок блока истёк»; история дат занятий. Веб: `cluster-groups/id/subgroups/journal/SubgroupRenewal.tsx`, `lesson-dates/LessonHistoryList.tsx`.
 - [ ] Журнал: разделитель «бывшие ученики» и статус выбытия; пояснение «окно отметки закрыто». Веб: `groups/id/journal/components/FormerStudentsDivider.tsx`, `HeldWindowNote.tsx`.
@@ -36,6 +35,8 @@
 - [ ] Запись и перевод в группу в день запуска: суммы по вариантам «Полностью / По урокам» (`join-preview`) и «Как платят ученики…» для нескольких; на телефоне выбор вслепую после ответа сервера. Веб: `components/shared/JoinFirstPeriodChoice.tsx`, `hooks/useJoinFirstPeriod`.
 - [ ] Кластеры: запись учеников в когорту в день её запуска (`firstPeriod`, код `JOIN_FIRST_PERIOD_REQUIRED`); перевод между когортами уже спрашивает. Веб: `cluster-groups/id/components/AddStudentsModal.tsx`.
 - [ ] Контроль кассы: «История» расходов (аудит транзакции, `Action.AUDIT_VIEW`); имя ученика на «Номерах» ссылкой; на «Ошибках списаний» список списаний «сумма · дата» со ссылкой на онлайн-чек и ссылка на группу; ссылка на группу на «Не платят»; тип получателя (ученик/родитель) в «SMS не дошли» вместо префикса «Родитель:» от сервера. Веб: `cash-control/components/ExpensesTab.tsx`, `SuspiciousPhoneItem.tsx`, `AttendingNotPayingTab.tsx`, `ReceiptLink`.
+- [ ] Перевод между группами и когортами через предпросмотр и подтверждение (`transfer/preview` → `confirm`, суммы, `warnings`, «не брать за пройденные уроки», своя сумма); когорты: ⚠️ BREAKING, `nizom-docs/changes/2026-12-20-cluster-transfer-preview-confirm.md`. Мобилка пока зовёт старые эндпоинты.
+- [ ] Добавление и возврат ученика: выбор «полная сумма / по урокам» в любой день (`join-preview`), ⚠️ BREAKING `nizom-docs/changes/2026-12-20-full-or-lessons-choice.md`.
 
 ## Содержимое экранов
 

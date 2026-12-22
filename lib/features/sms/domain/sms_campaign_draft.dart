@@ -2,6 +2,10 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 
+/// A draft somebody else filled in before opening the form, with the names of its picked ids
+/// (the draft keeps only the ids).
+typedef SmsCampaignPrefill = ({SmsCampaignDraft draft, Map<int, String> names});
+
 /// What the "New SMS" form holds; the same body goes to the preview and to the campaign, so what
 /// was previewed is what is sent (`api/sms-campaigns.md`).
 class SmsCampaignDraft {

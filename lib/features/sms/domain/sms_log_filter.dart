@@ -9,6 +9,7 @@ class SmsLogFilter {
     this.event,
     this.search = '',
     this.campaignId,
+    this.studentId,
   });
 
   final SmsLogStatus? status;
@@ -20,6 +21,9 @@ class SmsLogFilter {
   /// Only the SMS of one campaign (from the campaign's sheet).
   final int? campaignId;
 
+  /// Only the SMS about one student (to them and their parents): the history on the card.
+  final int? studentId;
+
   SmsLogFilter copyWith({
     SmsLogStatus? Function()? status,
     SmsDeliveryStatus? Function()? delivery,
@@ -27,6 +31,7 @@ class SmsLogFilter {
     SmsEventType? Function()? event,
     String? search,
     int? Function()? campaignId,
+    int? Function()? studentId,
   }) => SmsLogFilter(
     status: status != null ? status() : this.status,
     delivery: delivery != null ? delivery() : this.delivery,
@@ -34,5 +39,6 @@ class SmsLogFilter {
     event: event != null ? event() : this.event,
     search: search ?? this.search,
     campaignId: campaignId != null ? campaignId() : this.campaignId,
+    studentId: studentId != null ? studentId() : this.studentId,
   );
 }

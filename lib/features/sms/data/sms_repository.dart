@@ -54,6 +54,7 @@ class SmsRepository {
           'source': ?filter.source?.index,
           'eventType': ?filter.event?.index,
           'campaignId': ?filter.campaignId,
+          'studentId': ?filter.studentId,
           if (filter.search.isNotEmpty) 'search': filter.search,
         },
       );
