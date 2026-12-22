@@ -61,6 +61,8 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
 
     final List<Widget> body = today.when(
       skipLoadingOnRefresh: true,
+      // Its source is re-read on return to the app: the lessons stay on screen meanwhile.
+      skipLoadingOnReload: true,
       loading: () => const [SkeletonTileList(itemCount: 4, avatar: false)],
       error: (error, _) => [
         ErrorState(
