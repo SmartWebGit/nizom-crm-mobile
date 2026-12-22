@@ -77,4 +77,16 @@ void main() {
     expect(find.text(_l10n.studentDeleteAction), findsNothing);
     expect(find.text(_l10n.auditHistoryAction), findsOneWidget);
   });
+
+  testWidgets('"Write SMS" is there for the branch staff, not while paused', (
+    tester,
+  ) async {
+    await _pump(tester, role: Role.manager);
+    expect(find.text(_l10n.studentWriteSms), findsOneWidget);
+  });
+
+  testWidgets('a paused subscription hides "Write SMS"', (tester) async {
+    await _pump(tester, role: Role.manager, readOnly: true);
+    expect(find.text(_l10n.studentWriteSms), findsNothing);
+  });
 }

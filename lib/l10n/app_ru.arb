@@ -9578,5 +9578,18 @@
   "groupTransferErrorMany": "Не удалось перевести учеников",
   "@groupTransferErrorMany": {
     "description": "Moving several students at once (web parity, 2026-12-19)."
+  },
+  "studentWriteSms": "Написать SMS",
+  "studentSmsTitle": "SMS ученику и родителям",
+  "studentSmsEmpty": "SMS пока не было",
+  "studentSmsAll": "Все SMS",
+  "studentWriteOffsJournal": "Открыть журнал списаний",
+  "writeOffExactAmount": "точно {amount}",
+  "@writeOffExactAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
