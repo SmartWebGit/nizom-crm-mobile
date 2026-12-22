@@ -66,7 +66,7 @@ flutter:
   assets:
     - assets/brand/
     - assets/flags/
-    # Interface sounds: UI SFX, feel "Zen" (CC0, LICENSE-uisfx.txt), imported by tool/import_sounds.py.
+    # Interface sounds: UI SFX, feel "Soft" (CC0, LICENSE-uisfx.txt), imported by tool/import_sounds.py.
     - assets/sounds/
 
   # Manrope: the app font, as in the team guide (variable, weights 200-800). It has no Tajik letters,
