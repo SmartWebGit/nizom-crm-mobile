@@ -109,6 +109,16 @@ abstract class JournalMonthGrid with _$JournalMonthGrid {
 
   /// Nothing to draw: no lessons or no students.
   bool get isEmpty => lessons.isEmpty || students.isEmpty;
+
+  /// Whether [studentId] is the only one left without a mark in the lesson, so that marking them
+  /// finishes it. A student without a cell there does not count.
+  bool isLastUnmarked({required int lessonId, required int studentId}) =>
+      students.every((student) {
+        final isThis = student.studentId == studentId;
+        final cell = student.cells[lessonId];
+        if (cell == null || cell.entryId == 0) return !isThis;
+        return (cell.attendance == null) == isThis;
+      });
 }
 
 Map<int, JournalCell> _cellsByLesson(Object? value) => {

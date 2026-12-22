@@ -124,7 +124,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
     if (_busy) return;
     setState(() => _tried = true);
     final form = _readForm();
-    if (form == null) return;
+    if (form == null) return invalidFormFeedback();
 
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

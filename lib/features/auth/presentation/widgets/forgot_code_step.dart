@@ -39,6 +39,11 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
   PasswordResetController get _controller =>
       ref.read(passwordResetControllerProvider.notifier);
 
+  /// Whether the last request failed. The controller answers `false` also to a second "Done" while
+  /// the first request is on its way, and that is not a refusal.
+  bool get _refused =>
+      ref.read(passwordResetControllerProvider).failure != null;
+
   void _onChanged() {
     _controller.clearFailure();
   }
@@ -51,12 +56,11 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
       return;
     }
     final accepted = await _controller.verifyCode(_code.text);
+    if (accepted || !mounted || !_refused) return;
+    _codeKey.currentState?.shake();
+    refusedFormFeedback();
     // A wrong or burnt code is useless to edit: start from an empty field.
-    if (!accepted && mounted) {
-      _codeKey.currentState?.shake();
-      refusedFormFeedback();
-      _code.clear();
-    }
+    _code.clear();
   }
 
   Future<void> _resend() async {
@@ -64,7 +68,10 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
     final messenger = ScaffoldMessenger.of(context);
     final sent = await _controller.resendCode();
     if (!mounted) return;
-    if (!sent) return refusedFormFeedback();
+    if (!sent) {
+      if (_refused) refusedFormFeedback();
+      return;
+    }
     _code.clear();
     messenger.showInfo(l10n.forgotCodeResent);
   }

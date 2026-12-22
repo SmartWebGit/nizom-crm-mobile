@@ -318,7 +318,7 @@
 
 | Звук | Когда | Где в коде | Важный |
 |---|---|---|---|
-| `tap` | выбрали вариант: сегмент, вкладка-папка, чип, день, месяц или год в календаре, «Сегодня», пункт списка выбора, раздел нижнего меню (нажатием или свайпом), «Отметить» (отметку сняли) | `AppSegmented`, `FolderTabs`, `AppChoiceChips`, `AppCalendarKey`, `AppCalendarSheet`, `AppSelectSheet`, `AppNavBar`, `SectionDrag`, `AttendanceChip` | |
+| `tap` | выбрали вариант: сегмент, вкладка-папка, чип, день, месяц или год в календаре, «Сегодня», пункт списка выбора, раздел нижнего меню (нажатием или свайпом) | `AppSegmented`, `FolderTabs`, `AppChoiceChips`, `AppCalendarKey`, `AppCalendarSheet`, `AppSelectSheet`, `AppNavBar`, `SectionDrag` | |
 | `open` | открылась шторка, меню, поповер, окно «Вы уверены?» | `AppSounds.around` в `showAppSheet`, `showAppMenu`, `showAppPopover`, `showConfirmDialog` | |
 | `close` | их закрыли без выбора: «×», свайп, тап мимо, «назад», «Отмена». С ответом (сохранили форму, выбрали пункт, «Да») — тихо: следом звучит тост или следующая шторка | те же | |
 | `up` / `down` | шаг + и − (бонус, оценка, срок); период или месяц календаря вперёд и назад | `AppStepper`, `GradeStepper`, `AppPeriodStepper`, `AppMonthCalendar` | |
@@ -326,7 +326,7 @@
 | `late`, `absent` | отметки «Опоздал» и «Не был». У каждой отметки свой звук: чем ниже, тем хуже, поэтому промах слышно не глядя | `StatusKey`, `AttendanceChip` | |
 | `success` | сохранено, создано, отправлено, утверждено | тост успеха, `ToastEvent.saved` | да |
 | `removed` | удалено, отменено, исключено, возвращено; выход из аккаунта, конец сессии | `ToastEvent.removed`, `lib/app/app_sound_events.dart` | да |
-| `lesson` | урок готов: отмечен последний ученик, уроки отмечены проведёнными | `ToastEvent.lessonDone` | да |
+| `lesson` | урок готов: отмечен последний ученик (в режиме дня или из таблицы месяца), уроки отмечены проведёнными | `ToastEvent.lessonDone` | да |
 | `moneyIn` / `moneyOut` | оплата или доход принят / возврат, расход, зарплата выданы | `ToastEvent.moneyIn`, `ToastEvent.moneyOut` | да |
 | `error` | не получилось: тост ошибки или отказ сервера, показанный на самой форме | `AppToast`, `SheetSubmit`, `refusedFormFeedback()` | да |
 | `warning` | посмотрите сюда: тост предупреждения (центр только для чтения), «Сохранить» с ошибкой в поле | `AppToast`, `validateForm`, `AppPickerField`, `invalidFormFeedback()` | да |

@@ -68,13 +68,13 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
           newPassword: _password.text,
           confirmPassword: _confirmation.text,
         );
-    if (changed && mounted) {
-      widget.onPasswordChanged();
-    } else if (mounted) {
-      _passwordKey.currentState?.shake();
-      _confirmationKey.currentState?.shake();
-      refusedFormFeedback();
-    }
+    if (!mounted) return;
+    if (changed) return widget.onPasswordChanged();
+    // No failure: `false` is the answer to a second "Done" while the first one is on its way.
+    if (ref.read(passwordResetControllerProvider).failure == null) return;
+    _passwordKey.currentState?.shake();
+    _confirmationKey.currentState?.shake();
+    refusedFormFeedback();
   }
 
   @override

@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contr
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/payroll_labels.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/providers/payroll_contracts_providers.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_components_field.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
@@ -104,7 +105,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
   Future<void> _submit() async {
     setState(() => _tried = true);
     final valid = validateForm(_formKey);
-    if (!valid || _selected.isEmpty) return;
+    if (!valid || _selected.isEmpty) return invalidFormFeedback();
     if (!PayrollContractRules.validPeriod(_from, _to)) return;
     final form = PayrollContractForm(
       effectiveFrom: _from,

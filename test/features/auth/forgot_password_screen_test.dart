@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -253,6 +255,29 @@ void main() {
       expect(find.text(_l10n.authErrorCodeInvalid), findsOneWidget);
       expect(find.text('000000'), findsNothing);
       expect(find.text(_l10n.forgotCodeLabel), findsOneWidget);
+      await _finish(tester);
+    });
+
+    testWidgets('"Done" pressed twice sends the code once and is no refusal', (
+      tester,
+    ) async {
+      await _toCodeStep(tester, repo, result);
+      final answer = Completer<void>();
+      repo.beforeVerify = answer.future;
+      final played = recordSounds();
+
+      await tester.enterText(find.byType(TextFormField), '123456');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('123456'), findsOneWidget);
+      expect(played, isEmpty);
+
+      answer.complete();
+      await tester.pumpAndSettle();
+      expect(repo.calls.where((c) => c.startsWith('verify:')), hasLength(1));
+      expect(find.text(_l10n.forgotNewPassword), findsOneWidget);
+      expect(played, isEmpty);
       await _finish(tester);
     });
 

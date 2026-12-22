@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_subject_pills.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
 import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -86,7 +87,9 @@ class _ClusterFormSheetState extends ConsumerState<ClusterFormSheet>
     final duration = ClusterFormRules.parseDuration(_duration.text);
     final price = ClusterFormRules.parsePrice(_price.text);
     final status = _status;
-    if (!valid || duration == null || price == null || status == null) return;
+    if (!valid || duration == null || price == null || status == null) {
+      return invalidFormFeedback();
+    }
     final cluster = widget.cluster;
     final form = ClusterForm(
       name: _name.text,

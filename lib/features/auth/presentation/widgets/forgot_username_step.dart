@@ -58,10 +58,11 @@ class _ForgotUsernameStepState extends ConsumerState<ForgotUsernameStep> {
     final ok = await ref
         .read(passwordResetControllerProvider.notifier)
         .sendCode(_username.text);
-    if (!ok && mounted) {
-      _usernameKey.currentState?.shake();
-      refusedFormFeedback();
-    }
+    if (ok || !mounted) return;
+    // No failure: `false` is the answer to a second "Done" while the first one is on its way.
+    if (ref.read(passwordResetControllerProvider).failure == null) return;
+    _usernameKey.currentState?.shake();
+    refusedFormFeedback();
   }
 
   @override
