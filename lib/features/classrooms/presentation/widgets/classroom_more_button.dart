@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _ClassroomAction { edit, delete, history }
 
@@ -99,7 +100,7 @@ class ClassroomMoreButton extends ConsumerWidget {
     if (!confirmed || !context.mounted || !_deleting.add(classroom.id)) return;
     try {
       await ref.read(classroomActionsProvider).delete(classroom.id);
-      messenger.showSuccess(l10n.classroomsDeleted);
+      messenger.showSuccess(l10n.classroomsDeleted, event: ToastEvent.removed);
       if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       // The server says why in its own words (the room still has lessons).

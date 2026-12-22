@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// One printer: its name in the CRM, a test receipt on it, and "Disconnect".
 class ReceiptAgentSheet extends ConsumerStatefulWidget {
@@ -48,6 +49,7 @@ class _ReceiptAgentSheetState extends ConsumerState<ReceiptAgentSheet> {
     Future<void> Function() action, {
     required String done,
     required String fallback,
+    ToastEvent event = ToastEvent.saved,
     bool close = true,
   }) async {
     if (_busy != null) return;
@@ -57,7 +59,7 @@ class _ReceiptAgentSheetState extends ConsumerState<ReceiptAgentSheet> {
     setState(() => _busy = kind);
     try {
       await action();
-      messenger.showSuccess(done);
+      messenger.showSuccess(done, event: event);
       if (close) {
         navigator.pop();
         return;
@@ -84,6 +86,7 @@ class _ReceiptAgentSheetState extends ConsumerState<ReceiptAgentSheet> {
           ref.read(settingsActionsProvider).disconnectPrinter(widget.agent.id),
       done: l10n.settingsPrinterDisconnected,
       fallback: l10n.settingsPrinterDisconnectError,
+      event: ToastEvent.removed,
     );
   }
 

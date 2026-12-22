@@ -65,6 +65,12 @@ jobs:
       - name: Translation check tests
         run: python3 tool/test_check_l10n.py
 
+      - name: Interface sounds (the files, AppSound and the vibrations agree)
+        run: python3 tool/check_sounds.py
+
+      - name: Sound check tests
+        run: python3 tool/test_check_sounds.py
+
       - name: Analyze project source (infos count too)
         run: flutter analyze --fatal-infos
 

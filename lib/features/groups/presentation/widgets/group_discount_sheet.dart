@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_student.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -15,6 +16,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The student's discount in the group (`discounts.md`): so many somoni off each month, not a
 /// percent. Saving replaces the discount the student had; "Remove" takes it off. When this month
@@ -62,7 +64,7 @@ class _GroupDiscountSheetState extends ConsumerState<GroupDiscountSheet>
     final amount = parseTopUpAmount(_amount.text);
     if (amount == null) {
       setState(() => _tried = true);
-      return;
+      return invalidFormFeedback();
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -87,7 +89,10 @@ class _GroupDiscountSheetState extends ConsumerState<GroupDiscountSheet>
         widget.student.studentId,
         discountId,
       );
-      messenger.showSuccess(l10n.groupDiscountRemoved);
+      messenger.showSuccess(
+        l10n.groupDiscountRemoved,
+        event: ToastEvent.removed,
+      );
     });
   }
 

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/anchored_popup_route.dart';
 
@@ -82,6 +82,7 @@ class _MenuPlate<T> extends StatelessWidget {
             for (final item in items) ...[
               if (item.danger) Divider(color: scheme.outlineVariant, height: 1),
               InkWell(
+                enableFeedback: false,
                 borderRadius: AppRadius.avatarBorder,
                 onTap: () {
                   AppHaptics.tick();

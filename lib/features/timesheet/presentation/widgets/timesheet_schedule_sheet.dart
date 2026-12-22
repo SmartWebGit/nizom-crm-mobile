@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart'
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_hours.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
@@ -63,7 +64,7 @@ class _TimesheetScheduleSheetState extends ConsumerState<TimesheetScheduleSheet>
 
   Future<void> _submit() async {
     setState(() => _tried = true);
-    if (!validateForm(_formKey) || _days.isEmpty) return;
+    if (!validateForm(_formKey) || _days.isEmpty) return invalidFormFeedback();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(timesheetActionsProvider);

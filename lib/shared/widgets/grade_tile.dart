@@ -73,6 +73,7 @@ class GradeTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        enableFeedback: false,
         onTap: onTap,
         child: SizedBox(width: width, height: height, child: body),
       ),

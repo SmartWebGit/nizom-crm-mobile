@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _TaskAction { edit, cancel, delete }
 
@@ -94,7 +95,7 @@ class TaskMoreButton extends ConsumerWidget {
     if (!confirmed || !context.mounted || !_deleting.add(task.id)) return;
     try {
       await ref.read(taskActionsProvider).delete(task.id);
-      messenger.showSuccess(l10n.tasksDeleted);
+      messenger.showSuccess(l10n.tasksDeleted, event: ToastEvent.removed);
       if (context.mounted && navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       messenger.showError(

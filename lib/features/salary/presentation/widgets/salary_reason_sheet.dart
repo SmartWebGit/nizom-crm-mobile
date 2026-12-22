@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -64,7 +65,7 @@ class _SalaryReasonSheetState extends State<SalaryReasonSheet>
   Future<void> _submit() async {
     setState(() => _tried = true);
     final reason = _reason.text.trim();
-    if (reason.isEmpty) return;
+    if (reason.isEmpty) return invalidFormFeedback();
     await submitAndClose(() => widget.onSubmit(reason));
   }
 

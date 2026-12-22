@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app/app_sound_events.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
-import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+
+import '../support/record_sounds.dart';
 
 const _session = AuthSession(
   token: 'token',
@@ -50,18 +51,13 @@ class _Listener extends ConsumerWidget {
 }
 
 void main() {
-  late List<String> played;
+  late List<AppSound> played;
 
   setUp(() {
     resetNetworkSounds();
-    played = AppSounds.debugPlayed = [];
-    AppSounds.level = SoundLevel.all;
+    played = recordSounds();
   });
-  tearDown(() {
-    resetNetworkSounds();
-    AppSounds.debugPlayed = null;
-    AppSounds.level = SoundLevel.off;
-  });
+  tearDown(resetNetworkSounds);
 
   Future<ProviderContainer> pump(
     WidgetTester tester, {
@@ -99,12 +95,12 @@ void main() {
     container.read(_networkProvider.notifier).set(false);
     await tester.pump();
     await tester.pump(settled);
-    expect(played, ['disconnect']);
+    expect(played, [AppSound.offline]);
 
     container.read(_networkProvider.notifier).set(true);
     await tester.pump();
     await tester.pump(settled);
-    expect(played, ['disconnect', 'connect']);
+    expect(played, [AppSound.offline, AppSound.online]);
   });
 
   testWidgets('a blip of the network makes no sound at all', (tester) async {
@@ -137,15 +133,15 @@ void main() {
     network.set(false);
     await tester.pump();
     await tester.pump(settled);
-    expect(played, ['disconnect']);
+    expect(played, [AppSound.offline]);
 
     network.set(true);
     await tester.pump();
     await tester.pump(settled);
-    expect(played, ['disconnect', 'connect']);
+    expect(played, [AppSound.offline, AppSound.online]);
   });
 
-  testWidgets('signing in unlocks, signing out locks', (tester) async {
+  testWidgets('signing in welcomes, signing out goes down', (tester) async {
     final container = await pump(tester);
     final auth = container.read(authControllerProvider.notifier) as _Auth;
 
@@ -154,6 +150,6 @@ void main() {
     auth.signOutNow();
     await tester.pump();
 
-    expect(played, ['unlock', 'lock']);
+    expect(played, [AppSound.welcome, AppSound.removed]);
   });
 }

@@ -3,12 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/top_up_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -58,6 +60,7 @@ void main() {
 
     await tester.tap(find.text('Вся сумма к оплате · ${formatTjs(300)}'));
     await tester.pumpAndSettle();
+    final played = recordSounds();
     await tester.tap(find.text('Принять ${formatTjs(300)}'));
     await tester.pumpAndSettle();
 
@@ -76,6 +79,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(TopUpSheet), findsNothing);
+    expect(played, [AppSound.moneyIn]);
   });
 
   testWidgets('a refused sum stays in the sheet; the second press keeps the '
@@ -95,8 +99,10 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, '150');
     await tester.tap(find.text('Картой'));
     await tester.pumpAndSettle();
+    final played = recordSounds();
     await tester.tap(find.text('Принять ${formatTjs(150)}'));
     await tester.pumpAndSettle();
+    expect(played, [AppSound.error]);
 
     expect(
       find.text('Сумма одного пополнения — не больше 50000 сомони'),

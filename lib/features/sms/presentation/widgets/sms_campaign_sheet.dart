@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/info_item.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// What the SMS screen does after the campaign's sheet closes.
 enum SmsCampaignSheetAction { showSms, repeat }
@@ -59,7 +60,10 @@ class _SmsCampaignSheetState extends ConsumerState<SmsCampaignSheet> {
     setState(() => _busy = true);
     try {
       await ref.read(smsActionsProvider).cancelCampaign(widget.campaign.id);
-      messenger.showSuccess(l10n.smsCampaignCancelled);
+      messenger.showSuccess(
+        l10n.smsCampaignCancelled,
+        event: ToastEvent.removed,
+      );
       navigator.pop();
     } on Object catch (error) {
       messenger.showError(

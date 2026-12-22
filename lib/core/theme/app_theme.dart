@@ -155,15 +155,20 @@ abstract final class AppTheme {
         ),
       ),
       // Do not set colors in `filledButtonTheme`: it also applies to `FilledButton.tonal`. The app's
-      // buttons are `AppButton` (face + edge).
+      // buttons are `AppButton` (face + edge). No `enableFeedback`: it is the phone's own click, a
+      // foreign voice among the app's sounds.
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: colors.primaryText,
           textStyle: text.labelMedium,
+          enableFeedback: false,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: scheme.onSurface),
+        style: IconButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          enableFeedback: false,
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.primaryFill,

@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -13,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "Left the group" with the reason: the student's future lessons leave the journal, the money
 /// stays where it is. The student moves to the group's "Left" tab, from where they come back.
@@ -69,7 +71,7 @@ class _GroupLeaveSheetState extends ConsumerState<GroupLeaveSheet>
     final reason = _reason.text.trim();
     if (reason.isEmpty) {
       setState(() => _tried = true);
-      return;
+      return invalidFormFeedback();
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -81,7 +83,7 @@ class _GroupLeaveSheetState extends ConsumerState<GroupLeaveSheet>
       } else {
         await actions.leave(widget.groupId, widget.studentId, reason);
       }
-      messenger.showSuccess(l10n.groupLeft);
+      messenger.showSuccess(l10n.groupLeft, event: ToastEvent.removed);
     });
   }
 

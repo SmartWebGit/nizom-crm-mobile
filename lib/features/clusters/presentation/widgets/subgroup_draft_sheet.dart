@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/lesson_d
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_classroom_select.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentor_select.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_time_row.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
@@ -100,7 +101,7 @@ class _SubgroupDraftSheetState extends ConsumerState<SubgroupDraftSheet> {
     if (_busy) return;
     setState(() => _tried = true);
     final draft = _read();
-    if (draft == null) return;
+    if (draft == null) return invalidFormFeedback();
     final navigator = Navigator.of(context);
     final cohortId = widget.cohortId;
     if (cohortId == null) {
@@ -129,7 +130,10 @@ class _SubgroupDraftSheetState extends ConsumerState<SubgroupDraftSheet> {
       messenger.showSuccess(l10n.clustersSubgroupAdded);
       navigator.pop(draft);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() => _error = error);
+        refusedFormFeedback();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

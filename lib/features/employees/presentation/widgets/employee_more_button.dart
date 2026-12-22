@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _EmployeeAction { edit, photo, delete, history }
 
@@ -123,7 +124,7 @@ class EmployeeMoreButton extends ConsumerWidget {
     if (!confirmed || !context.mounted || !_deleting.add(employee.id)) return;
     try {
       await ref.read(employeeActionsProvider).delete(employee.id);
-      messenger.showSuccess(l10n.employeeDeleted);
+      messenger.showSuccess(l10n.employeeDeleted, event: ToastEvent.removed);
       if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       // The server says why in its own words (oneself, a senior, the last SuperAdmin).

@@ -35,8 +35,8 @@ class FeatureRules(unittest.TestCase):
         return bool(regex.search(line))
 
     def test_sounds_only_in_shared_widgets(self):
-        self.assertTrue(self._hits('raw-sound', 'AppSounds.success();'))
-        self.assertTrue(self._hits('raw-sound', 'final player = AudioPlayer();'))
+        self.assertTrue(self._hits('raw-sound', 'AppSounds.play(AppSound.success);'))
+        self.assertTrue(self._hits('raw-sound', 'SystemSound.play(SystemSoundType.click);'))
         self.assertFalse(self._hits('raw-sound', 'messenger.showSuccess(l10n.saved);'))
 
 
@@ -104,6 +104,23 @@ class WidgetClasses(unittest.TestCase):
             "class _Model extends InheritedModel<int> {}\n"
         )
         self.assertEqual(cd.extra_widgets('lib/shared/widgets/a.dart', text.splitlines()), [])
+
+
+class InkClick(unittest.TestCase):
+    def _lines(self, text):
+        hits = cd.ink_with_click('lib/shared/widgets/a.dart', text.splitlines())
+        return [number for number, _ in hits]
+
+    def test_the_phone_click_is_refused(self):
+        self.assertEqual(self._lines('a\nInkWell(\n  onTap: tap,\n  child: x,\n)\n'), [2])
+        self.assertEqual(self._lines('InkResponse(onTap: tap)\n'), [1])
+
+    def test_switched_off_passes(self):
+        self.assertEqual(self._lines('InkWell(\n  enableFeedback: false,\n  onTap: tap,\n)\n'), [])
+
+    def test_the_answer_of_an_inner_one_does_not_count(self):
+        text = 'InkWell(\n  onTap: tap,\n  child: Row(children: [InkWell(enableFeedback: false)]),\n)\n'
+        self.assertEqual(self._lines(text), [1])
 
 
 class Baseline(unittest.TestCase):

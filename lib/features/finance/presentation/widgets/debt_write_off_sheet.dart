@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The months of [payment] the server lets forgive (`canWriteOff`), past ones first.
 List<StudentPaymentItem> writableOffDebts(StudentPaymentSummary? payment) => [
@@ -105,7 +106,7 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
             charge: charge,
             reason: _reason.text.trim(),
           );
-      messenger.showSuccess(l10n.writeOffDone);
+      messenger.showSuccess(l10n.writeOffDone, event: ToastEvent.removed);
     });
   }
 

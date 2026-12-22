@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_acti
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _SubgroupAction { open, edit, dates, activate, delete }
 
@@ -125,7 +126,10 @@ abstract final class SubgroupStaffMenu {
       await ref
           .read(cohortActionsProvider)
           .deleteSubgroup(cohortId, subgroup.groupId);
-      messenger.showSuccess(l10n.clustersSubgroupDeleted);
+      messenger.showSuccess(
+        l10n.clustersSubgroupDeleted,
+        event: ToastEvent.removed,
+      );
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(

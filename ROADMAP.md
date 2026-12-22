@@ -131,6 +131,7 @@
 - [x] Иконка, название «Nizom CRM» (`applicationId` и bundle id не менялись, решить до первой публикации)
 - [ ] Подпись Android, сборка appbundle, внутреннее тестирование в Google Play
 - [ ] iOS: сборка, TestFlight, ревью App Store (iOS ни разу не собирали, а в проекте есть нативные пакеты: Sentry, SQLite, share_plus)
+- [ ] Звуки на iOS: движок на Swift для канала `nizom/sounds`, как `SoundEngine.kt` (сейчас на iOS тихо); проверить вместе с первой сборкой на Mac
 - [ ] Push на iOS (APNs-ключ в Firebase, сборка на Mac); на Android готово
 - [x] Передать репозиторий из личного аккаунта в организацию `SmartWebGit`
 

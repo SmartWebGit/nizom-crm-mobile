@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/employee_form_draft.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employee_actions.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/required_chips_field.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
@@ -87,7 +88,9 @@ class _EmployeeFormSheetState extends ConsumerState<EmployeeFormSheet>
     // An edit sends the whole form: without a status the server would reset it to "active".
     final statusMissing = widget.employee != null && _draft.status == null;
     final role = _draft.role;
-    if (!valid || gender == null || role == null || statusMissing) return;
+    if (!valid || gender == null || role == null || statusMissing) {
+      return invalidFormFeedback();
+    }
     final form = _draft.toForm(role, gender);
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

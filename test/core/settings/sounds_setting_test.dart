@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/record_sounds.dart';
 
 Future<(ProviderContainer, SharedPreferences)> _container(
   Map<String, Object> saved,
@@ -18,6 +21,7 @@ Future<(ProviderContainer, SharedPreferences)> _container(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => AppSounds.level = SoundLevel.off);
 
   test('all sounds by default, and AppSounds knows it', () async {
@@ -45,5 +49,18 @@ void main() {
     expect(container.read(soundsLevelProvider), SoundLevel.off);
     expect(AppSounds.level, SoundLevel.off);
     expect(prefs.getString('sounds_level'), 'off');
+  });
+
+  test('a new level answers with an example of itself', () async {
+    final played = recordSounds();
+    final (container, _) = await _container({});
+    final setting = container.read(soundsLevelProvider.notifier);
+
+    await setting.setLevel(SoundLevel.important);
+    await setting.setLevel(SoundLevel.off);
+    expect(played, [AppSound.success]);
+
+    await setting.setLevel(SoundLevel.all);
+    expect(played, [AppSound.success, AppSound.on]);
   });
 }

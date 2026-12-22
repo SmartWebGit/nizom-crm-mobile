@@ -49,6 +49,7 @@ class StudentGroupRow extends StatelessWidget {
     ].join(' · ');
 
     return InkWell(
+      enableFeedback: false,
       borderRadius: AppRadius.smBorder,
       onTap: canOpen
           ? () => context.push('${AppRoutes.groups}/${group.groupId}')

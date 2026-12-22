@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
@@ -34,6 +35,7 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 
+import '../../support/record_sounds.dart';
 import 'support/fake_journal_repository.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -333,6 +335,7 @@ void main() {
   ) async {
     const error = ApiException(kind: ApiErrorKind.forbidden, statusCode: 403);
     final repo = _repo()..saveError = error;
+    final played = recordSounds();
     await _pump(tester, repo);
     await tester.pumpAndSettle();
 
@@ -347,6 +350,7 @@ void main() {
     expect(find.byType(JournalEntrySheet), findsOneWidget);
     expect(find.text(errorMessage(_l10n, error)), findsOneWidget);
     expect(find.text(_l10n.journalSaved), findsNothing);
+    expect(played.last, AppSound.error);
 
     // The mentor can try again once the reason is gone.
     repo.saveError = null;
@@ -354,6 +358,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.savedEntries, hasLength(1));
     expect(find.byType(JournalEntrySheet), findsNothing);
+    expect(played.last, AppSound.success);
+  });
+
+  testWidgets('the last student marked in the table finishes the lesson', (
+    tester,
+  ) async {
+    final grid = JournalMonthGrid.fromJson(sampleMonthJson());
+    final played = recordSounds();
+    await _pump(
+      tester,
+      FakeJournalRepository(monthGrid: markedInLesson11(grid, studentId: 2)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(_cell(1, 11));
+    await tester.pumpAndSettle();
+    await tester.tap(_statusKey(AttendanceStatus.present));
+    await tester.pumpAndSettle();
+    await tester.tap(_saveButton());
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.journalSaved), findsOneWidget);
+    expect(played.last, AppSound.lesson);
   });
 
   testWidgets('the table stays on screen while it reloads after a save', (

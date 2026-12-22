@@ -92,6 +92,24 @@ void main() {
     });
   });
 
+  group('JournalMonthGrid.isLastUnmarked', () {
+    // Lesson 10 is marked, in lesson 11 nobody is; the third student has no cells at all.
+    final grid = JournalMonthGrid.fromJson(sampleMonthJson());
+
+    test('is not said while others are not marked, or about a marked one', () {
+      expect(grid.isLastUnmarked(lessonId: 11, studentId: 1), isFalse);
+      expect(grid.isLastUnmarked(lessonId: 10, studentId: 1), isFalse);
+    });
+
+    test('is said about the only one left; no cell in the lesson does not '
+        'count', () {
+      final almost = markedInLesson11(grid, studentId: 2);
+      expect(almost.isLastUnmarked(lessonId: 11, studentId: 1), isTrue);
+      expect(almost.isLastUnmarked(lessonId: 11, studentId: 2), isFalse);
+      expect(almost.isLastUnmarked(lessonId: 11, studentId: 3), isFalse);
+    });
+  });
+
   group('JournalEntryUpdate.toBody', () {
     test('carries only what changed; a zero grade is a value', () {
       const update = JournalEntryUpdate(

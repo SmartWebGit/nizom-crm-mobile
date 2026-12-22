@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _SubjectAction { rename, delete }
 
@@ -75,7 +76,7 @@ class SubjectRow extends ConsumerWidget {
     if (!confirmed || !context.mounted || !_deleting.add(subject.id)) return;
     try {
       await ref.read(subjectActionsProvider).delete(subject.id);
-      messenger.showSuccess(l10n.subjectsDeleted);
+      messenger.showSuccess(l10n.subjectsDeleted, event: ToastEvent.removed);
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.subjectsDeleteError),

@@ -7,10 +7,11 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
-/// Canvas sheet "Тосты, окна, шторки": a toast of each kind (it shows above the finger), the
-/// confirmation window of each tone and a sheet. Each plays its sound (AppSounds), so the sounds
-/// are heard here too.
+/// Canvas sheet "Тосты, окна, шторки": a toast of each kind (it shows above the finger) and of each
+/// [ToastEvent], the confirmation window of each tone and a sheet. Each plays its sound, so this is
+/// the place to hear the results of the set; the touches are in the sections of their widgets.
 class KitFeedbackSection extends StatelessWidget {
   const KitFeedbackSection({super.key});
 
@@ -32,6 +33,19 @@ class KitFeedbackSection extends StatelessWidget {
       messenger: ScaffoldMessenger.maybeOf(context),
     ),
   );
+
+  Widget _event(BuildContext context, String label, ToastEvent event) =>
+      AppButton(
+        label: label,
+        size: AppButtonSize.medium,
+        variant: AppButtonVariant.outline,
+        onPressed: () => AppToast.show(
+          '$label · toast',
+          kind: AppTone.success,
+          event: event,
+          messenger: ScaffoldMessenger.maybeOf(context),
+        ),
+      );
 
   Widget _dialog(BuildContext context, String label, AppTone tone) => AppButton(
     label: label,
@@ -58,6 +72,14 @@ class KitFeedbackSection extends StatelessWidget {
         _pair(
           _toast(context, 'Warning', AppTone.warning),
           _toast(context, 'Info', AppTone.info),
+        ),
+        _pair(
+          _event(context, 'Money in', ToastEvent.moneyIn),
+          _event(context, 'Money out', ToastEvent.moneyOut),
+        ),
+        _pair(
+          _event(context, 'Lesson done', ToastEvent.lessonDone),
+          _event(context, 'Removed', ToastEvent.removed),
         ),
         _pair(
           _dialog(context, 'Danger', AppTone.error),
