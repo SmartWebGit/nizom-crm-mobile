@@ -9,7 +9,7 @@ import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
 /// or a menu its opening and closing, a segment or a chip the choice, a switch its new state, a
 /// journal key the mark. An ordinary button or row has no sound (the vibration is enough).
 ///
-/// The sounds are UI SFX, feel "Zen" (CC0, chosen by the team): `assets/sounds/<cue>.mp3`, imported
+/// The sounds are UI SFX, feel "Soft" (CC0, chosen by the team): `assets/sounds/<cue>.mp3`, imported
 /// by `tool/import_sounds.py`. Each plays at its own volume (`_Cue`), as UI SFX balances the feel:
 /// a frequent choice or step is quieter than a result. They mix with the person's music without
 /// pausing it and follow the phone's silent mode. [level] mirrors the "Sounds" setting of the
@@ -148,8 +148,8 @@ abstract final class AppSounds {
     iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
   );
 
-  /// Longer than every sound: a low-latency player does not report its end, so it is freed after
-  /// this.
+  /// Longer than every sound (`tool/import_sounds.py` checks it; the longest, `success`, is 0.9 s):
+  /// a low-latency player does not report its end, so it is freed after this.
   static const _release = Duration(seconds: 1);
 
   static bool _allowed(_Cue cue) => switch (level) {
