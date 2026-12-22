@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// One file under a task: tap downloads it and hands it to the phone's share sheet (a viewer, a
@@ -102,7 +103,10 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
     setState(() => _busy = true);
     try {
       await actions.deleteAttachment(widget.taskId, attachment.id);
-      messenger.showSuccess(l10n.tasksAttachmentDeleted);
+      messenger.showSuccess(
+        l10n.tasksAttachmentDeleted,
+        event: ToastEvent.removed,
+      );
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(

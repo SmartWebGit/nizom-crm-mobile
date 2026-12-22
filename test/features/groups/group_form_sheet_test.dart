@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/classrooms/domain/classroom_option.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/providers/classroom_options_provider.dart';
@@ -14,6 +15,7 @@ import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 final _group = Group.fromJson({
@@ -139,6 +141,45 @@ void main() {
     expect(find.text('Укажите время'), findsNWidgets(2));
     expect(adapter.requests, isEmpty);
   });
+
+  testWidgets(
+    'no day picked is told by the phone, a refusal of the server too',
+    (tester) async {
+      await letTheLastAlarmPass(tester);
+      final adapter = await _pump(
+        tester,
+        group: _group,
+        answers: [
+          () => jsonBody({'statusCode': 500}, statusCode: 500),
+        ],
+      );
+      final played = recordSounds();
+      final save = find.widgetWithText(AppButton, 'Сохранить');
+
+      for (final day in ['Пн', 'Ср', 'Пт']) {
+        await tester.tap(find.text(day));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.text('Выберите хотя бы один день'), findsOneWidget);
+      expect(played, [
+        AppSound.off,
+        AppSound.off,
+        AppSound.off,
+        AppSound.warning,
+      ]);
+      expect(adapter.requests, isEmpty);
+
+      await tester.tap(find.text('Пн'));
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(adapter.requests, hasLength(1));
+      expect(find.byType(GroupFormSheet), findsOneWidget);
+      expect(played.last, AppSound.error);
+    },
+  );
 
   testWidgets('a mentor without a contract is listed but cannot be given '
       'the group', (tester) async {

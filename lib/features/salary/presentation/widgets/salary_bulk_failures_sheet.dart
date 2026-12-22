@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -13,11 +14,13 @@ class SalaryBulkFailuresSheet extends StatelessWidget {
 
   final PayrollBulkResult result;
 
-  static Future<void> show(BuildContext context, PayrollBulkResult result) =>
-      showAppSheet<void>(
-        context,
-        builder: (_) => SalaryBulkFailuresSheet(result: result),
-      );
+  static Future<void> show(BuildContext context, PayrollBulkResult result) {
+    partlyRefusedFeedback();
+    return showAppSheet<void>(
+      context,
+      builder: (_) => SalaryBulkFailuresSheet(result: result),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

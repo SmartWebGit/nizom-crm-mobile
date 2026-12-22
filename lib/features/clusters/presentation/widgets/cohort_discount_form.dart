@@ -8,11 +8,13 @@ import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_discount.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/students/domain/top_up_amount.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The form inside `CohortDiscountSheet`: the amount per month (starting from the [current]
 /// discount), "Save" and, when there is a discount, "Remove". Both close the sheet.
@@ -54,7 +56,7 @@ class _CohortDiscountFormState extends ConsumerState<CohortDiscountForm>
     final amount = parseTopUpAmount(_amount.text);
     if (amount == null) {
       setState(() => _tried = true);
-      return;
+      return invalidFormFeedback();
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -71,7 +73,10 @@ class _CohortDiscountFormState extends ConsumerState<CohortDiscountForm>
     final actions = ref.read(cohortActionsProvider);
     await submitAndClose(() async {
       await actions.removeDiscount(widget.cohortId, discountId);
-      messenger.showSuccess(l10n.groupDiscountRemoved);
+      messenger.showSuccess(
+        l10n.groupDiscountRemoved,
+        event: ToastEvent.removed,
+      );
     });
   }
 

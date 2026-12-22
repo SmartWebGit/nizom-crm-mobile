@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// Why a reviewer sends a task back, or cancels it. The server wants a few words for both.
 enum TaskReasonKind { sendBack, cancel }
@@ -58,10 +59,10 @@ class _TaskReasonSheetState extends ConsumerState<TaskReasonSheet>
     await submitAndClose(() async {
       if (kind == TaskReasonKind.sendBack) {
         await actions.sendBack(widget.taskId, text);
-        messenger.showSuccess(l10n.tasksReturned);
+        messenger.showSuccess(l10n.tasksReturned, event: ToastEvent.removed);
       } else {
         await actions.cancel(widget.taskId, text);
-        messenger.showSuccess(l10n.tasksCancelled);
+        messenger.showSuccess(l10n.tasksCancelled, event: ToastEvent.removed);
       }
     });
   }

@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/students/presentation/providers/studen
 import 'package:nizom_crm_mobile/features/students/presentation/student_form_draft.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_guardians_field.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_date_picker_field.dart';
@@ -102,7 +103,9 @@ class _StudentFormSheetState extends ConsumerState<StudentFormSheet>
     final gender = _draft.gender;
     // An edit sends the whole form: without a status the server would reset it to "active".
     final statusMissing = widget.student != null && _draft.status == null;
-    if (!valid || gender == null || statusMissing) return;
+    if (!valid || gender == null || statusMissing) {
+      return invalidFormFeedback();
+    }
     final form = _draft.toForm(gender);
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);

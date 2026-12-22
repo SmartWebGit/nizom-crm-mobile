@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "Accept a payment" at the desk (`POST /api/StudentAccounts/topup`): the sum, how it was paid
 /// and a note; the button says the sum, so the person sees what goes in before pressing. One
@@ -127,6 +128,7 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
           wallet == null
               ? l10n.topUpDoneShort(formatTjs(amount))
               : l10n.topUpDone(formatTjs(amount), formatTjs(wallet.balance)),
+          event: ToastEvent.moneyIn,
         );
       } on ApiException catch (error) {
         if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;

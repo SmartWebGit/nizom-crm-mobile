@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/lesson_dates_field.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_time_row.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -83,7 +84,7 @@ class _SubgroupDatesSheetState extends ConsumerState<SubgroupDatesSheet> {
         start == null ||
         end == null ||
         end.hour * 60 + end.minute <= start.hour * 60 + start.minute) {
-      return;
+      return invalidFormFeedback();
     }
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -111,7 +112,10 @@ class _SubgroupDatesSheetState extends ConsumerState<SubgroupDatesSheet> {
       messenger.showSuccess(l10n.clustersDatesSaved);
       navigator.pop(true);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() => _error = error);
+        refusedFormFeedback();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

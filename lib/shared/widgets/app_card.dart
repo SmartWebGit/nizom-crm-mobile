@@ -29,6 +29,7 @@ class AppCard extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant, width: AppSizes.border),
       ),
       child: InkWell(
+        enableFeedback: false,
         onTap: onTap,
         child: Padding(padding: padding, child: child),
       ),

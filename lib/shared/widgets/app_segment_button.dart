@@ -35,6 +35,7 @@ class AppSegmentButton<T> extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
+          enableFeedback: false,
           onTap: onTap,
           borderRadius: BorderRadius.circular(radius),
           splashFactory: NoSplash.splashFactory,

@@ -172,6 +172,7 @@
   "@soundsOff": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-09)."
   },
+  "soundsOffHint": "Звук уведомлений меняется в настройках телефона",
   "noData": "Нет данных",
   "comingSoon": "Скоро",
   "navStudents": "Ученики",

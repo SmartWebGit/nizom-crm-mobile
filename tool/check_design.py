@@ -48,8 +48,9 @@ FEATURE_RULES = [
      'raw popup menu in a feature: use showAppMenu (DESIGN.md, "Компоненты")'),
     ('raw-haptics', re.compile(r'\bHapticFeedback\.'),
      'raw HapticFeedback in a feature: use AppHaptics (usually already inside the shared widget)'),
-    ('raw-sound', re.compile(r'\bAppSounds\.|\bAudio(?:Player|Pool)\b'),
-     'sound in a feature: only shared widgets play sounds (a toast, a sheet, a menu, a window; DESIGN.md)'),
+    ('raw-sound', re.compile(r'\bAppSounds\.|\bSystemSound\.|\bSoundEngine\b'),
+     'sound in a feature: shared widgets play it (a toast with its `event`, a sheet, a switch; a form: '
+     'invalidFormFeedback / refusedFormFeedback; DESIGN.md)'),
     ('raw-shadow', re.compile(r'\bBoxShadow\('),
      'hand-drawn shadow or edge in a feature: use AppButton, AppTile or EdgePressable'),
 ]
@@ -140,6 +141,27 @@ def extra_widgets(_rel, lines):
     return widgets[1:]
 
 
+INK = re.compile(r'\b(?:InkWell|InkResponse)\(')
+
+
+def ink_with_click(_rel, lines):
+    """Every InkWell without its own `enableFeedback: false`: Android adds the phone's click to it."""
+    source = list(code_lines(lines))
+    text = ''.join(f'{code}\n' for _, code in source)
+    hits = []
+    for match in INK.finditer(text):
+        depth, own = 1, []  # `own`: the arguments of this call, without those of the widgets inside
+        for char in text[match.end():]:
+            depth += (char in '([{') - (char in ')]}')
+            if depth == 0:
+                break
+            if depth == 1:
+                own.append(char)
+        if not re.search(r'\benableFeedback:\s*false\b', ''.join(own)):
+            hits.append((source[text.count('\n', 0, match.start())][0], match.group()))
+    return hits
+
+
 def in_features_or_shared(rel):
     return rel.startswith(('lib/features/', 'lib/shared/'))
 
@@ -158,6 +180,8 @@ COUNT_RULES = [
      f'the file is longer than {MAX_FILE_LINES} lines: split it by responsibility'),
     ('one-widget-per-file', in_features_or_shared, extra_widgets,
      'a second widget in the file: move it to its own file (presentation/widgets/)'),
+    ('ink-click', lambda rel: True, ink_with_click,
+     "InkWell with the phone's own click: add `enableFeedback: false` (the app has its own sounds)"),
 ]
 
 

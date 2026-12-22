@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release build throws away resources that nothing refers to. Dart asks for these by name:
+     push.wav, the sound of a notification (firebase_push_messaging.dart). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/push" />

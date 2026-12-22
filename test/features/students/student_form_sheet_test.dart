@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
@@ -11,6 +12,7 @@ import 'package:nizom_crm_mobile/features/subscription/presentation/providers/su
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 final _student = StudentProfileDetail.fromJson(const {
@@ -92,6 +94,23 @@ void main() {
     expect(find.text('Введите имя и фамилию'), findsOneWidget);
     expect(find.text('Проверьте номер: от 9 до 13 цифр'), findsOneWidget);
     expect(find.text('Выберите пол'), findsOneWidget);
+    expect(adapter.requests, isEmpty);
+  });
+
+  testWidgets('only the gender is missing: chips are not a form field, the '
+      'phone says it all the same', (tester) async {
+    await letTheLastAlarmPass(tester);
+    final adapter = await _pump(tester);
+    await tester.enterText(_field(0), 'Каримов Али');
+    await tester.enterText(_field(1), '+992 90 012-34-56');
+    await tester.pumpAndSettle();
+    final played = recordSounds();
+
+    await tester.tap(find.widgetWithText(AppButton, 'Добавить ученика'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Выберите пол'), findsOneWidget);
+    expect(played, [AppSound.warning]);
     expect(adapter.requests, isEmpty);
   });
 

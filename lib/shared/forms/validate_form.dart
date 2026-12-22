@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
@@ -9,11 +8,10 @@ import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 /// silent: the wrong fields shake, the phone gives the error buzz with the `warning` sound, and a
 /// field scrolled out above is brought back into view. Pickers (`AppSelect`, dates, time) are not
 /// form fields: their error comes from the caller's state, so the ones that show an error right now
-/// shake and buzz too (the first time they shake by themselves when the error appears). Returns
+/// shake and buzz too (the first time they do it by themselves when the error appears). Returns
 /// whether the form's own fields are valid; a picker's error is for the caller to check.
 ///
-/// Use it instead of `validateForm(formKey)` on "Save"; checking while the user types
-/// stays a plain `validate()`.
+/// Use it on "Save" instead of a plain `validate()`; checking while the user types stays plain.
 bool validateForm(GlobalKey<FormState> formKey) {
   final form = formKey.currentState;
   if (form == null) return false;
@@ -21,13 +19,7 @@ bool validateForm(GlobalKey<FormState> formKey) {
   final pickers = _wrongPickers(formKey.currentContext);
   if (invalid.isEmpty && pickers.isEmpty) return true;
 
-  // A double tap on "Save" buzzes and sounds once, not twice in a row.
-  final now = DateTime.now(); // design-ok: a timer between two taps, not a date
-  if (now.difference(_lastAlarm) >= AppMotion.shake) {
-    _lastAlarm = now;
-    AppHaptics.error();
-    AppSounds.warning();
-  }
+  invalidFormFeedback();
   for (final field in invalid) {
     field.context.findAncestorStateOfType<AppShakeState>()?.shake();
   }
@@ -64,5 +56,3 @@ List<AppPickerFieldState> _wrongPickers(BuildContext? root) {
   (root as Element?)?.visitChildren(visit);
   return found;
 }
-
-DateTime _lastAlarm = DateTime.fromMillisecondsSinceEpoch(0);

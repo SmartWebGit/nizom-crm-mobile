@@ -68,6 +68,7 @@
   "soundsImportant": "Important only",
   "soundsImportantHint": "Results, connection, sign-in and sign-out. Handy in class",
   "soundsOff": "Off",
+  "soundsOffHint": "The notification sound is changed in the phone settings",
   "noData": "No data",
   "comingSoon": "Soon",
   "navStudents": "Students",

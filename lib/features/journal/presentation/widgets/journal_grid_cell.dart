@@ -80,7 +80,7 @@ class JournalGridCell extends StatelessWidget {
       onTap: onTap,
       child: Material(
         color: tint ?? Colors.transparent,
-        child: InkWell(onTap: onTap, child: box),
+        child: InkWell(enableFeedback: false, onTap: onTap, child: box),
       ),
     );
   }

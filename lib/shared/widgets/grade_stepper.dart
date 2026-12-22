@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
@@ -88,9 +89,10 @@ class _GradeStepperState extends State<GradeStepper> {
     _focus.unfocus();
     final next = ((widget.value ?? 0) + delta).clamp(0, widget.max).toDouble();
     _text.text = formatScoreField(next);
-    // At 0 or the maximum the value stays: no step to hear.
-    if (next != (widget.value ?? 0)) AppSounds.step();
+    final moved = next != (widget.value ?? 0);
     widget.onChanged(next);
+    // At 0 or the maximum the value stays: no step to hear.
+    if (moved) AppSounds.play(delta > 0 ? AppSound.up : AppSound.down);
   }
 
   /// Digits and one separator, never above the top of the scale.

@@ -28,9 +28,12 @@ class SoundsLevelSheet extends ConsumerWidget {
           ProfileOption(
             value: level,
             label: level.label(l10n),
-            subtitle: level == SoundLevel.important
-                ? l10n.soundsImportantHint
-                : null,
+            subtitle: switch (level) {
+              SoundLevel.all => null,
+              SoundLevel.important => l10n.soundsImportantHint,
+              // Off means the app itself: a push still sounds, and only the phone can hush it.
+              SoundLevel.off => l10n.soundsOffHint,
+            },
             leading: ProfileIconTile(icon: level.icon),
           ),
       ],

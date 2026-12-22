@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_templat
 import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The on/off switch of one automatic SMS. A cashier (Admin) may switch a cash-desk SMS on but
 /// never off: the switch stays on and a tap says why. In "all branches" a change asks first.
@@ -42,7 +43,8 @@ class _SmsTemplateSwitchState extends ConsumerState<SmsTemplateSwitch> {
       messenger.showWarning(l10n.smsTemplateCashDeskLocked);
       return;
     }
-    if (ref.read(smsTemplatesAllBranchesProvider)) {
+    final everywhere = ref.read(smsTemplatesAllBranchesProvider);
+    if (everywhere) {
       final sure = await showConfirmDialog(
         context,
         title: enabled
@@ -57,7 +59,11 @@ class _SmsTemplateSwitchState extends ConsumerState<SmsTemplateSwitch> {
     setState(() => _busy = true);
     try {
       await ref.read(smsTemplateActionsProvider).toggle(event, enabled);
-      messenger.showSuccess(enabled ? l10n.smsTemplateOn : l10n.smsTemplateOff);
+      messenger.showSuccess(
+        enabled ? l10n.smsTemplateOn : l10n.smsTemplateOff,
+        // After the question the tap is long gone: say the result aloud.
+        event: everywhere ? ToastEvent.saved : ToastEvent.switched,
+      );
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.smsTemplateToggleError),

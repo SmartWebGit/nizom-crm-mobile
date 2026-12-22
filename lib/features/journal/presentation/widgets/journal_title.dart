@@ -108,6 +108,7 @@ class JournalTitle extends ConsumerWidget {
       child: Builder(
         // The menu hangs from the title itself, so it needs the title's own context.
         builder: (anchor) => InkWell(
+          enableFeedback: false,
           borderRadius: AppRadius.mdBorder,
           onTap: () => _pickMonth(anchor, ref, months),
           child: lines,

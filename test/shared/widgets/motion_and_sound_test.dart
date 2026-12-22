@@ -2,8 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/enums/sound_level.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_rolling_text.dart';
@@ -13,16 +12,16 @@ import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 /// Pull to refresh, the switch, rolling figures, the form check and the search clear button.
 void main() {
-  late List<String> played;
+  late List<AppSound> played;
   late List<String> vibrations;
 
   setUp(() {
-    played = AppSounds.debugPlayed = [];
-    AppSounds.level = SoundLevel.all;
+    played = recordSounds();
     vibrations = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -32,12 +31,10 @@ void main() {
           return null;
         });
   });
-  tearDown(() {
-    AppSounds.debugPlayed = null;
-    AppSounds.level = SoundLevel.off;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null);
-  });
+  tearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null),
+  );
 
   testWidgets('pulling the list down refreshes it with a tick', (tester) async {
     var refreshed = 0;
@@ -83,17 +80,17 @@ void main() {
       await tester.tap(find.byKey(const Key('on')));
       await tester.pumpAndSettle();
       expect(value, isTrue);
-      expect(played, ['toggle-on']);
+      expect(played, [AppSound.on]);
       expect(vibrations, ['HapticFeedbackType.selectionClick']);
 
       await tester.tap(find.byKey(const Key('on')));
       await tester.pumpAndSettle();
       expect(value, isFalse);
-      expect(played, ['toggle-on', 'toggle-off']);
+      expect(played, [AppSound.on, AppSound.off]);
 
       await tester.tap(find.byKey(const Key('off')));
       await tester.pumpAndSettle();
-      expect(played, ['toggle-on', 'toggle-off']);
+      expect(played, [AppSound.on, AppSound.off]);
     },
   );
 
@@ -158,7 +155,10 @@ void main() {
       tester,
     ) async {
       final formKey = await pumpForm(tester);
+      await letTheLastAlarmPass(tester);
 
+      expect(validateForm(formKey), isFalse);
+      // A double tap on "Save": still one alarm.
       expect(validateForm(formKey), isFalse);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -172,7 +172,7 @@ void main() {
             .first,
       );
       expect(shake.transform.getTranslation().x, isNot(0));
-      expect(played, ['warning']);
+      expect(played, [AppSound.warning]);
       expect(vibrations, contains('HapticFeedbackType.heavyImpact'));
       await tester.pumpAndSettle();
       // The shake keeps the field: its error text stays under it.
@@ -204,15 +204,20 @@ void main() {
       ),
     );
 
-    testWidgets('a picker shakes when its error appears', (tester) async {
+    testWidgets('a picker shakes and warns when its error appears', (
+      tester,
+    ) async {
       await pumpApp(tester, select());
       await tester.pump(const Duration(milliseconds: 400));
       expect(shiftOfPicker(tester), 0);
+      await letTheLastAlarmPass(tester);
 
       await tester.pumpWidget(testApp(select(error: 'Выберите статус')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       expect(shiftOfPicker(tester), isNot(0));
+      expect(played, [AppSound.warning]);
+      expect(vibrations, contains('HapticFeedbackType.heavyImpact'));
       await tester.pumpAndSettle();
       expect(find.text('Выберите статус'), findsOneWidget);
     });
@@ -224,17 +229,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(shiftOfPicker(tester), 0);
       expect(vibrations, isEmpty);
-      // The buzz is spaced by the real clock: let the one of the earlier test pass.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
+      await letTheLastAlarmPass(tester);
 
       // The form's own fields are fine: the caller still checks the picker.
       expect(validateForm(pickerFormKey), isTrue);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       expect(shiftOfPicker(tester), isNot(0));
-      expect(played, ['warning']);
+      expect(played, [AppSound.warning]);
       expect(vibrations, contains('HapticFeedbackType.heavyImpact'));
       await tester.pumpAndSettle();
     });

@@ -25,6 +25,7 @@ description: Runs the mandatory checks of Nizom CRM Mobile before a commit (dart
 6. `python tool/check_l10n.py`: ключи в `app_ru`, `app_en`, `app_tg` совпадают.
 7. Менялись модели на `freezed` / `json_serializable`: `dart run build_runner build`. Сгенерированные `*.freezed.dart` и `*.g.dart` лежат в git, и CI падает, если они не совпадают с моделью.
 8. Менялся `tool/check_design.py` или его база: `python tool/test_check_design.py`. CI гоняет и эти тесты.
+9. Менялись звуки (`tool/build_sounds.py`, `assets/sounds/`, `AppSound`, `app_haptics.dart`): `python tool/check_sounds.py`, а после правки самой проверки ещё `python tool/test_check_sounds.py`. CI гоняет оба.
 
 Те же шаги и в том же виде гоняет CI (`.github/workflows/dart.yml`): `dart format --set-exit-if-changed`, `flutter analyze --fatal-infos`, оба скрипта из `tool/`. Не отформатированный файл тоже делает CI красным.
 
@@ -49,6 +50,7 @@ description: Runs the mandatory checks of Nizom CRM Mobile before a commit (dart
 | python tool/check_l10n.py         | ок / не хватает ключей |
 | build_runner (если менял модели)  | ок / сгенерированное обновлено |
 | tool/test_check_design.py (если менял check_design) | ок / упало N |
+| tool/check_sounds.py (если менял звуки) | ок / N замечаний |
 ```
 
 Если что-то красное и ты не смог починить: покажи первые 5 строк ошибки и скажи, что предлагаешь. «Готово» не говори, пока всё не зелёное и (после пуша) не зелёный CI на PR.

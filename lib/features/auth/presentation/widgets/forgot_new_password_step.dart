@@ -3,12 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/providers/password_reset_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
@@ -54,18 +55,10 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
   }
 
   Future<void> _submit() async {
-    final isValid = _formKey.currentState!.validate();
-    if (!isValid) {
+    if (!validateForm(_formKey)) {
       setState(() {
         _autovalidateMode = AutovalidateMode.always;
       });
-      final newPassIssue = PasswordResetRules.checkNewPassword(_password.text);
-      final match = PasswordResetRules.passwordsMatch(
-        _password.text,
-        _confirmation.text,
-      );
-      if (newPassIssue != null) _passwordKey.currentState?.shake();
-      if (!match) _confirmationKey.currentState?.shake();
       return;
     }
 
@@ -75,12 +68,13 @@ class _ForgotNewPasswordStepState extends ConsumerState<ForgotNewPasswordStep> {
           newPassword: _password.text,
           confirmPassword: _confirmation.text,
         );
-    if (changed && mounted) {
-      widget.onPasswordChanged();
-    } else if (mounted) {
-      _passwordKey.currentState?.shake();
-      _confirmationKey.currentState?.shake();
-    }
+    if (!mounted) return;
+    if (changed) return widget.onPasswordChanged();
+    // No failure: `false` is the answer to a second "Done" while the first one is on its way.
+    if (ref.read(passwordResetControllerProvider).failure == null) return;
+    _passwordKey.currentState?.shake();
+    _confirmationKey.currentState?.shake();
+    refusedFormFeedback();
   }
 
   @override

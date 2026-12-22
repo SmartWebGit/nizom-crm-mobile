@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/data/salary_repository.dart';
@@ -18,6 +19,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
 
 final _l10n = AppLocalizationsRu();
@@ -172,6 +174,7 @@ void main() {
   testWidgets('who did not go through is listed with the reason', (
     tester,
   ) async {
+    final played = recordSounds();
     await _pump(
       tester,
       SalaryMonthActions(month: month()),
@@ -190,6 +193,8 @@ void main() {
 
     expect(find.byType(SalaryBulkFailuresSheet), findsOneWidget);
     expect(find.text('Нет договора'), findsOneWidget);
+    // It opens instead of a toast, so it is told like one.
+    expect(played.where((sound) => sound.important), [AppSound.warning]);
   });
 
   group('paying the picked', () {

@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "Pay": the method and a note for one record or for every approved one of the month. Money
 /// leaves the cash desk, so a single payout carries one `Idempotency-Key` per press (the same on a
@@ -86,7 +87,7 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
           notes: notes,
           idempotencyKey: key,
         );
-        messenger.showSuccess(l10n.salaryPaid);
+        messenger.showSuccess(l10n.salaryPaid, event: ToastEvent.moneyOut);
         return;
       }
       final result = await actions.payBulk(
@@ -107,7 +108,10 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
         );
       }
       if (result.failed == 0) {
-        messenger.showSuccess(l10n.salaryPaidMany(result.succeeded));
+        messenger.showSuccess(
+          l10n.salaryPaidMany(result.succeeded),
+          event: ToastEvent.moneyOut,
+        );
       } else {
         partial = result;
       }

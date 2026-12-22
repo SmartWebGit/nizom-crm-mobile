@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/mentor_assignment.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_member_actions.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
@@ -22,6 +23,7 @@ import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// "Extra mentors": teachers besides the main one who see the group and its journal as their own.
@@ -46,7 +48,11 @@ class _GroupMentorsSheetState extends ConsumerState<GroupMentorsSheet> {
   bool _busy = false;
   Object? _error;
 
-  Future<void> _run(Future<void> Function() change, String done) async {
+  Future<void> _run(
+    Future<void> Function() change,
+    String done, {
+    ToastEvent event = ToastEvent.saved,
+  }) async {
     if (_busy) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() {
@@ -55,9 +61,12 @@ class _GroupMentorsSheetState extends ConsumerState<GroupMentorsSheet> {
     });
     try {
       await change();
-      messenger.showSuccess(done);
+      messenger.showSuccess(done, event: event);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() => _error = error);
+        refusedFormFeedback();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -85,6 +94,7 @@ class _GroupMentorsSheetState extends ConsumerState<GroupMentorsSheet> {
     await _run(
       () => actions.removeMentor(widget.group.id, mentor.id),
       l10n.groupMentorRemoved,
+      event: ToastEvent.removed,
     );
   }
 

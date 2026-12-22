@@ -29,6 +29,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _StudentAction {
   message,
@@ -197,7 +198,7 @@ class StaffStudentMoreButton extends ConsumerWidget {
     if (!confirmed || !_deleting.add(student.id)) return;
     try {
       await ref.read(studentActionsProvider).delete(student.id);
-      messenger.showSuccess(l10n.studentDeleted);
+      messenger.showSuccess(l10n.studentDeleted, event: ToastEvent.removed);
       if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       messenger.showError(

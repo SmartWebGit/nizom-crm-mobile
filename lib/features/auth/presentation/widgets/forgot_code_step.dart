@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_h
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/forgot_step_header.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/otp_code_field.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/resend_code_row.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
+import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
@@ -37,32 +39,39 @@ class _ForgotCodeStepState extends ConsumerState<ForgotCodeStep> {
   PasswordResetController get _controller =>
       ref.read(passwordResetControllerProvider.notifier);
 
+  /// Whether the last request failed. The controller answers `false` also to a second "Done" while
+  /// the first request is on its way, and that is not a refusal.
+  bool get _refused =>
+      ref.read(passwordResetControllerProvider).failure != null;
+
   void _onChanged() {
     _controller.clearFailure();
   }
 
   Future<void> _submit() async {
-    final isValid = _formKey.currentState!.validate();
-    if (!isValid) {
+    if (!validateForm(_formKey)) {
       setState(() {
         _autovalidateMode = AutovalidateMode.always;
       });
-      _codeKey.currentState?.shake();
       return;
     }
     final accepted = await _controller.verifyCode(_code.text);
+    if (accepted || !mounted || !_refused) return;
+    _codeKey.currentState?.shake();
+    refusedFormFeedback();
     // A wrong or burnt code is useless to edit: start from an empty field.
-    if (!accepted && mounted) {
-      _codeKey.currentState?.shake();
-      _code.clear();
-    }
+    _code.clear();
   }
 
   Future<void> _resend() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final sent = await _controller.resendCode();
-    if (!sent || !mounted) return;
+    if (!mounted) return;
+    if (!sent) {
+      if (_refused) refusedFormFeedback();
+      return;
+    }
     _code.clear();
     messenger.showInfo(l10n.forgotCodeResent);
   }

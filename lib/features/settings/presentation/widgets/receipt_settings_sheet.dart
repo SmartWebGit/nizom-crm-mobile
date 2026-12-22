@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/settings/domain/receipt_settings.dart';
 import 'package:nizom_crm_mobile/features/settings/presentation/providers/settings_providers.dart';
 import 'package:nizom_crm_mobile/features/settings/presentation/widgets/receipt_text_labels.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
@@ -83,7 +84,10 @@ class _ReceiptSettingsSheetState extends ConsumerState<ReceiptSettingsSheet>
           .previewReceipt(_form);
       if (mounted) setState(() => _preview = Uint8List.fromList(bytes));
     } on Object {
-      if (mounted) setState(() => _previewFailed = true);
+      if (mounted) {
+        setState(() => _previewFailed = true);
+        refusedFormFeedback();
+      }
     } finally {
       if (mounted) setState(() => _previewing = false);
     }

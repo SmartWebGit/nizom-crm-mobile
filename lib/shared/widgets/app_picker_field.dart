@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
@@ -14,8 +15,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 /// [turnIcon] the icon (a "▾") turns over while open. No Material ripple: the sheet that slides up
 /// is the answer to the tap.
 ///
-/// When [errorText] appears or changes the field shakes, like a text field the form did not accept;
-/// `validateForm` shakes it again on every "Save" while its error stays.
+/// When [errorText] appears or changes the field shakes with the buzz and the sound of a form that
+/// was not accepted; `validateForm` does it again on every "Save" while the error stays.
 ///
 /// Empty ([text] is `null` or empty) it shows [hint] as the placeholder. With [labelAbove] off the
 /// label sits inside and floats onto the border once a value is picked.
@@ -65,7 +66,10 @@ class AppPickerFieldState extends State<AppPickerField> {
   @override
   void didUpdateWidget(AppPickerField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (hasError && widget.errorText != oldWidget.errorText) shake();
+    if (hasError && widget.errorText != oldWidget.errorText) {
+      shake();
+      invalidFormFeedback();
+    }
   }
 
   Future<void> _tap() async {

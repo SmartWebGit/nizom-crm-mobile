@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_form
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentor_select.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_time_row.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -129,7 +130,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
     if (_busy) return;
     setState(() => _tried = true);
     final form = _readForm();
-    if (form == null) return;
+    if (form == null) return invalidFormFeedback();
 
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -162,7 +163,10 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
       );
       navigator.pop(true);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) {
+        setState(() => _error = error);
+        refusedFormFeedback();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

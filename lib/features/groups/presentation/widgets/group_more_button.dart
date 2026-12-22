@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// One step of a group's life, from the "⋯" on the group.
 enum GroupLifeAction {
@@ -229,7 +230,7 @@ class GroupMoreButton extends ConsumerWidget {
     if (!confirmed || !_busy.add(group.id)) return;
     try {
       await ref.read(groupActionsProvider).delete(group.id);
-      messenger.showSuccess(l10n.groupDeleted);
+      messenger.showSuccess(l10n.groupDeleted, event: ToastEvent.removed);
       if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       messenger.showError(

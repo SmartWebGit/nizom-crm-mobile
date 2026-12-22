@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 /// A row of short keys of one width (the days of the week), any number of them on. Each key has an
 /// edge like the journal keys; a key that is on is blue with white text, so the row never changes
-/// its shape. A tap turns a key on or off with a tick and the `select` / `deselect` sound.
+/// its shape. A tap turns a key on or off with a tick and the sound of its new
+/// state.
 ///
 /// The widget holds no state: the caller keeps [value] and updates it in [onChanged].
 class AppToggleKeys<T> extends StatelessWidget {
@@ -26,8 +28,8 @@ class AppToggleKeys<T> extends StatelessWidget {
 
   void _toggle(T option) {
     final on = !value.contains(option);
-    (on ? AppSounds.select : AppSounds.deselect)();
     onChanged(on ? {...value, option} : ({...value}..remove(option)));
+    AppSounds.play(on ? AppSound.on : AppSound.off);
   }
 
   @override

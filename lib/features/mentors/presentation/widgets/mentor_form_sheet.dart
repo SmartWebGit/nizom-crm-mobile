@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/mentor_form_draft.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_actions.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
@@ -79,7 +80,9 @@ class _MentorFormSheetState extends ConsumerState<MentorFormSheet>
     final gender = _draft.gender;
     // An edit sends the whole form: without a status the server would reset it to "active".
     final statusMissing = widget.mentor != null && _draft.status == null;
-    if (!valid || gender == null || statusMissing) return;
+    if (!valid || gender == null || statusMissing) {
+      return invalidFormFeedback();
+    }
     final form = _draft.toForm(gender);
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
