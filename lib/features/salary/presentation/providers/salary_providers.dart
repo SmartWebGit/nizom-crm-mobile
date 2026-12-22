@@ -103,8 +103,8 @@ class SalaryActions {
     _reloadMonth(recordId: record.id);
   }
 
-  Future<void> approve(int id) async {
-    await _repository.approve(id);
+  Future<void> approve(int id, {bool useExactAmounts = false}) async {
+    await _repository.approve(id, useExactAmounts: useExactAmounts);
     _reloadMonth(recordId: id);
   }
 
@@ -128,8 +128,14 @@ class SalaryActions {
     _reloadMonth(recordId: id, money: true);
   }
 
-  Future<PayrollBulkResult> approveBulk(List<int> ids) async {
-    final result = await _repository.approveBulk(ids);
+  Future<PayrollBulkResult> approveBulk(
+    List<int> ids, {
+    bool useExactAmounts = false,
+  }) async {
+    final result = await _repository.approveBulk(
+      ids,
+      useExactAmounts: useExactAmounts,
+    );
     _reloadMonth();
     return result;
   }

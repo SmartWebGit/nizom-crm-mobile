@@ -30,14 +30,15 @@
 - [ ] Заявки: копирование телефона; история изменений. Веб: `candidates/route.tsx`.
 - [ ] Доходы и расходы: история изменений строки. Веб: `finance/components/CashFlowPage.tsx`.
 - [ ] Контроль кассы: «История» расходов (аудит транзакции, `Action.AUDIT_VIEW`); имя ученика на «Номерах» ссылкой; на «Ошибках списаний» список списаний «сумма · дата» со ссылкой на онлайн-чек и ссылка на группу; ссылка на группу на «Не платят»; тип получателя (ученик/родитель) в «SMS не дошли» вместо префикса «Родитель:» от сервера. Веб: `cash-control/components/ExpensesTab.tsx`, `SuspiciousPhoneItem.tsx`, `AttendingNotPayingTab.tsx`, `ReceiptLink`.
-- [ ] Списания долгов когорт: кнопка «Списать долг» для строк когорт (`clusterCycleId`, `canWriteOff`); фильтр журнала по когорте (`clusterGroupId`). ⚠️ `nizom-docs/changes/2026-12-20-cluster-transfer-preview-confirm.md`. Веб: `debt-write-offs/*`.
+- [ ] Списания долгов когорт: фильтр журнала по когорте (`clusterGroupId`). Веб: `debt-write-offs/*`.
 
 ## Содержимое экранов
 
 - [ ] Доходы: плашка «Списано долгов за период» со ссылкой в журнал списаний (`writtenOffAmount` уже разбирается в `cash_flow_totals.dart`, не выводится). Веб: `finance/components/CashFlowPage.tsx` (`WrittenOffDebtsSummary`).
 - [ ] Расходы у Admin: пояснение, что зарплата исключена из списка и файла (`salary-visibility.md`). Веб: `finance/components/CashFlowPage.tsx` (`notice`, `expenseTitle`).
 - [ ] Зарплата: итоги по премиям, штрафам, авансам, нетто. Веб: `finance/salary/route.tsx`.
-- [ ] Группа и подгруппа: оплата, биллинг, скидка в строках учеников. Веб: `groups/id/configs/columns.tsx`.
+- [ ] Группа и подгруппа: биллинг и скидка в строках учеников; оплата курсовой группы (в подгруппах кластера и когортах статус уже есть). Веб: `groups/id/configs/columns.tsx`.
+- [ ] Подсказка «точно …» у долгов и аномалий кассы (`exactAmount`, `exactBalance`, `exactCycleAmount`; у списаний на карточке ученика уже есть). Веб: `debtors/*`, `cash-control/*`.
 - [ ] Карточка ментора для staff: расписание недели, активность, история выплат. Веб: `mentors/id/components/MentorOverview.tsx`.
 - [ ] Сотрудник: последние входы. Веб: `employees/id/components/RecentLoginsPanel.tsx`.
 - [ ] Табель: счётчик непроставленных уроков, легенда. Веб: `timesheet/components/TimesheetPersonRow.tsx`, `TimesheetLegend.tsx`.

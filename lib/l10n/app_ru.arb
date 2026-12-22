@@ -9773,5 +9773,19 @@
   "transferWarnDiscountCourse": "Скидка не переносится на другой курс, назначьте её заново.",
   "transferWarnOtherCluster": "Другой кластер: цена отличается.",
   "transferWarnDiscountCluster": "Скидка не переносится в другой кластер, назначьте её заново.",
-  "transferWarnPaymentNotDue": "Оплата новой группы ещё не началась: деньги остаются в кошельке и спишутся в срок."
+  "transferWarnPaymentNotDue": "Оплата новой группы ещё не началась: деньги остаются в кошельке и спишутся в срок.",
+  "salaryAdjRounding": "Округление",
+  "salaryRoundedPayout": "Округлённо: {amount}",
+  "@salaryRoundedPayout": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryApproveChoice": "Сколько выплатить?",
+  "salaryApproveRounded": "Округлить",
+  "salaryApproveExact": "Точная сумма",
+  "paymentStateAwaiting": "Ожидает оплаты",
+  "paymentStateOverdue": "Просрочено"
 }

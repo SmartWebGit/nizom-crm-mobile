@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_t
 import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_leave_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/restore_student_sheet.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/roster_payment_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
@@ -145,6 +146,7 @@ class CohortStudentRow extends ConsumerWidget {
       id: student.studentId,
     );
     final mark = ticked;
+    final payment = student.paymentState;
     return Builder(
       // The menu hangs from the row itself, so it needs the row's own context.
       builder: (rowContext) => AppTile(
@@ -165,6 +167,13 @@ class CohortStudentRow extends ConsumerWidget {
             ? const Icon(LucideIcons.ellipsisVertical)
             : null,
         showChevron: false,
+        bottom: payment == null
+            ? null
+            : RosterPaymentBadge(
+                state: payment,
+                dueDate: student.upcomingDueDate,
+                amount: student.upcomingAmount,
+              ),
         onTap: mark == null ? () => _open(rowContext, ref) : onToggle,
       ),
     );

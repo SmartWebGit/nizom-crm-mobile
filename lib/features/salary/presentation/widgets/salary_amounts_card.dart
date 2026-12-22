@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
@@ -57,6 +58,13 @@ class SalaryAmountsCard extends StatelessWidget {
             value: formatTjs(record.netAmount),
             strong: true,
             color: negative ? theme.colorScheme.error : null,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: RoundedPayoutNote(
+              netAmount: record.netAmount,
+              roundedNetAmount: record.roundedNetAmount,
+            ),
           ),
           if (record.plannedWorkDays != null && record.workedDays != null)
             _workedDays(l10n, theme),

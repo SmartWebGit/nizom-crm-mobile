@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
@@ -87,13 +88,17 @@ class DebtWriteOffsRepository {
     fallbackName: 'debt-write-offs.xlsx',
   );
 
-  /// `POST /api/DebtWriteOffs`: forgives the unpaid month [cycleId] for [reason]. It cannot be
+  /// `POST /api/DebtWriteOffs`: forgives the unpaid month [charge] for [reason]. It cannot be
   /// undone. SuperAdmin and Manager only.
-  Future<void> writeOff({required int cycleId, required String reason}) {
+  Future<void> writeOff({required DebtCharge charge, required String reason}) {
     return guardApi(() async {
       await _dio.post<JsonObject>(
         '/DebtWriteOffs',
-        data: {'cycleId': cycleId, 'reason': reason},
+        data: {
+          'cycleId': ?charge.cycleId,
+          'clusterCycleId': ?charge.clusterCycleId,
+          'reason': reason,
+        },
       );
     });
   }

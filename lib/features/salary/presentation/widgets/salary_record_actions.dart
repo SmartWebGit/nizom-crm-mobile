@@ -7,6 +7,8 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_approve_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_reason_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -40,6 +42,30 @@ class _SalaryRecordActionsState extends ConsumerState<SalaryRecordActions> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// A payout with dirams asks first whether to round it.
+  Future<void> _approve() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final record = widget.record;
+    var exact = false;
+    if (RoundedPayoutNote.differs(record.netAmount, record.roundedNetAmount)) {
+      final choice = await SalaryApproveSheet.show(
+        context,
+        netAmount: record.netAmount,
+        roundedNetAmount: record.roundedNetAmount!,
+        title: l10n.salaryApprove,
+      );
+      if (choice == null || !mounted) return;
+      exact = choice;
+    }
+    await _run(() async {
+      await ref
+          .read(salaryActionsProvider)
+          .approve(record.id, useExactAmounts: exact);
+      messenger.showSuccess(l10n.salaryApproved);
+    }, l10n.salaryActionError);
   }
 
   @override
@@ -85,13 +111,7 @@ class _SalaryRecordActionsState extends ConsumerState<SalaryRecordActions> {
               label: l10n.salaryApprove,
               loading: _busy,
               locked: isReadOnly,
-              onPressed: () {
-                final messenger = ScaffoldMessenger.of(context);
-                _run(() async {
-                  await actions.approve(record.id);
-                  messenger.showSuccess(l10n.salaryApproved);
-                }, l10n.salaryActionError);
-              },
+              onPressed: _approve,
             ),
           if (record.isStale) ...[
             gap,
