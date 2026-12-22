@@ -64,6 +64,7 @@ class JournalGridHeaderCell extends StatelessWidget {
       child: Material(
         color: today ? colors.primarySoft : Colors.transparent,
         child: InkWell(
+          enableFeedback: false,
           onTap: onTap,
           child: SizedBox(
             width: exam

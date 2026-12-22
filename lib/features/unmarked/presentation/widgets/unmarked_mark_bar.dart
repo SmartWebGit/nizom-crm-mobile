@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The panel at the bottom while lessons are being picked: "Mark held · N" for the picked ones,
 /// all or none (a lesson the server refuses keeps them all unmarked, and the toast says why).
@@ -30,7 +31,10 @@ class _UnmarkedMarkBarState extends ConsumerState<UnmarkedMarkBar> {
     try {
       await ref.read(unmarkedActionsProvider).markHeld(lessonIds);
       if (mounted) ref.read(unmarkedSelectionProvider.notifier).stop();
-      messenger.showSuccess(l10n.unmarkedMarked(lessonIds.length));
+      messenger.showSuccess(
+        l10n.unmarkedMarked(lessonIds.length),
+        event: ToastEvent.lessonDone,
+      );
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.unmarkedMarkError),

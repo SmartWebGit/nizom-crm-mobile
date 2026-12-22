@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 enum _CohortAction { edit, activate, delete, history }
 
@@ -127,7 +128,10 @@ class CohortMoreButton extends ConsumerWidget {
     if (!confirmed || !_busy.add(cohort.id)) return;
     try {
       await ref.read(cohortActionsProvider).delete(cohort.id);
-      messenger.showSuccess(l10n.clustersCohortDeleted);
+      messenger.showSuccess(
+        l10n.clustersCohortDeleted,
+        event: ToastEvent.removed,
+      );
       if (navigator.canPop()) navigator.pop();
     } on Object catch (error) {
       messenger.showError(

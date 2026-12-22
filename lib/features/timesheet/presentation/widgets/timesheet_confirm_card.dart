@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/times
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "Timesheet checked": says whether the month is checked and who checked it, and has the one button
 /// that sets or takes off the mark. A checked month is read-only everywhere else.
@@ -36,6 +37,7 @@ class _TimesheetConfirmCardState extends ConsumerState<TimesheetConfirmCard> {
       await ref.read(timesheetActionsProvider).setConfirmed(confirm);
       messenger.showSuccess(
         confirm ? l10n.timesheetConfirmDone : l10n.timesheetUnconfirmDone,
+        event: confirm ? ToastEvent.saved : ToastEvent.removed,
       );
     } on Object catch (error) {
       messenger.showError(

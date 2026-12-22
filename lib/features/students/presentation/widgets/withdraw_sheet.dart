@@ -26,6 +26,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// "Give money back" from a student's wallet (`POST /api/StudentAccounts/withdraw`): the sum (no
 /// more than the balance), how it was given and why; the client sees the reason on the online
@@ -117,6 +118,7 @@ class _WithdrawSheetState extends ConsumerState<WithdrawSheet>
           wallet == null
               ? l10n.withdrawDoneShort(formatTjs(amount))
               : l10n.withdrawDone(formatTjs(amount), formatTjs(wallet.balance)),
+          event: ToastEvent.moneyOut,
         );
       } on ApiException catch (error) {
         if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;

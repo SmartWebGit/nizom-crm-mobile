@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// One kind of notification with its switch; a required one stays on and says why on a tap.
 class NotificationSettingTile extends ConsumerStatefulWidget {
@@ -45,6 +46,7 @@ class _NotificationSettingTileState
           .setNotification(widget.setting.type, enabled);
       messenger.showSuccess(
         enabled ? l10n.settingsNotificationOn : l10n.settingsNotificationOff,
+        event: ToastEvent.switched,
       );
     } on Object catch (error) {
       messenger.showError(

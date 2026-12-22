@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/named_item.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
@@ -56,7 +57,7 @@ class _ClusterAddSubjectSheetState extends ConsumerState<ClusterAddSubjectSheet>
 
   Future<void> _submit() async {
     setState(() => _tried = true);
-    if (_missing) return;
+    if (_missing) return invalidFormFeedback();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(clusterActionsProvider);

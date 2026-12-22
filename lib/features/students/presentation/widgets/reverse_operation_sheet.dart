@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// Sends the cancel with the person's [reason] and the form's [idempotencyKey].
 typedef ReverseSubmit = Future<void> Function({
@@ -83,7 +84,7 @@ class _ReverseOperationSheetState extends ConsumerState<ReverseOperationSheet>
     await submitAndClose(() async {
       try {
         await widget.onSubmit(reason: _reason.text.trim(), idempotencyKey: key);
-        messenger.showSuccess(l10n.reverseDone);
+        messenger.showSuccess(l10n.reverseDone, event: ToastEvent.removed);
       } on ApiException catch (error) {
         if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;
         rethrow;
