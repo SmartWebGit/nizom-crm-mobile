@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The text of one automatic SMS in the language on screen: labels to insert, the SMS count,
 /// "Back to standard" and a test SMS. A cash-desk SMS cannot be saved without the receipt link.
@@ -40,6 +41,7 @@ class SmsTemplateSheet extends ConsumerStatefulWidget {
     List<String> placeholders,
   ) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) =>
         SmsTemplateSheet(template: template, placeholders: placeholders),
   );
@@ -116,96 +118,100 @@ class _SmsTemplateSheetState extends ConsumerState<SmsTemplateSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: event.label(l10n),
-      subtitle: event.hint(l10n),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _body,
-            label: l10n.smsTemplateText,
-            minLines: 3,
-            maxLines: 8,
-            enabled: !busy && !isReadOnly,
-            onChanged: (_) => clearSubmitError(),
-          ),
-          const SizedBox(height: AppSpacing.s1h),
-          Text(
-            '${l10n.smsTemplateCounter(_body.text.length, smsSegments(_body.text))}'
-            '\n${l10n.smsTemplateSegmentHint}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          if (event.isCashDesk) ...[
-            gap,
-            SmsNote(
-              icon: LucideIcons.receipt,
-              tone: _missingLink ? AppTone.error : AppTone.info,
-              text: _missingLink
-                  ? l10n.smsTemplateReceiptMissing(smsReceiptLinkPlaceholder)
-                  : l10n.smsTemplateReceiptHint(smsReceiptLinkPlaceholder),
-            ),
-          ],
-          if (widget.placeholders.isNotEmpty) ...[
-            gap,
-            SmsPlaceholderKeys(
-              placeholders: widget.placeholders,
+    return UnsavedSheetGuard(
+      isBusy: submitting || _resetting,
+      values: () => [_body.text],
+      child: AppSheetFrame(
+        title: event.label(l10n),
+        subtitle: event.hint(l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
               controller: _body,
+              label: l10n.smsTemplateText,
+              minLines: 3,
+              maxLines: 8,
               enabled: !busy && !isReadOnly,
-              onInserted: (_) => clearSubmitError(),
+              onChanged: (_) => clearSubmitError(),
             ),
-          ],
-          if (error != null) ...[
-            gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.smsTemplateSaveError,
+            const SizedBox(height: AppSpacing.s1h),
+            Text(
+              '${l10n.smsTemplateCounter(_body.text.length, smsSegments(_body.text))}'
+              '\n${l10n.smsTemplateSegmentHint}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.smsTemplateSave,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: _canSave && !busy ? _save : null,
-          ),
-          const SizedBox(height: AppSpacing.s2),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: l10n.smsTemplateTest,
-                  icon: LucideIcons.send,
-                  variant: AppButtonVariant.outline,
-                  size: AppButtonSize.medium,
-                  locked: isReadOnly,
-                  onPressed: busy
-                      ? null
-                      : () => SmsTestSheet.show(context, event),
+            if (event.isCashDesk) ...[
+              gap,
+              SmsNote(
+                icon: LucideIcons.receipt,
+                tone: _missingLink ? AppTone.error : AppTone.info,
+                text: _missingLink
+                    ? l10n.smsTemplateReceiptMissing(smsReceiptLinkPlaceholder)
+                    : l10n.smsTemplateReceiptHint(smsReceiptLinkPlaceholder),
+              ),
+            ],
+            if (widget.placeholders.isNotEmpty) ...[
+              gap,
+              SmsPlaceholderKeys(
+                placeholders: widget.placeholders,
+                controller: _body,
+                enabled: !busy && !isReadOnly,
+                onInserted: (_) => clearSubmitError(),
+              ),
+            ],
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.smsTemplateSaveError,
                 ),
               ),
-              if (!widget.template.isUsingDefault) ...[
-                const SizedBox(width: AppSpacing.s2),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.smsTemplateSave,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: _canSave && !busy ? _save : null,
+            ),
+            const SizedBox(height: AppSpacing.s2),
+            Row(
+              children: [
                 Expanded(
                   child: AppButton(
-                    label: l10n.smsTemplateReset,
+                    label: l10n.smsTemplateTest,
+                    icon: LucideIcons.send,
                     variant: AppButtonVariant.outline,
                     size: AppButtonSize.medium,
-                    loading: _resetting,
                     locked: isReadOnly,
-                    onPressed: busy ? null : _reset,
+                    onPressed: busy
+                        ? null
+                        : () => SmsTestSheet.show(context, event),
                   ),
                 ),
+                if (!widget.template.isUsingDefault) ...[
+                  const SizedBox(width: AppSpacing.s2),
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.smsTemplateReset,
+                      variant: AppButtonVariant.outline,
+                      size: AppButtonSize.medium,
+                      loading: _resetting,
+                      locked: isReadOnly,
+                      onPressed: busy ? null : _reset,
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New subject" and "Rename subject": one name field. A name the branch already has comes back
 /// from the server and shows above the button.
@@ -24,12 +25,16 @@ class SubjectFormSheet extends ConsumerStatefulWidget {
   /// The subject to rename; `null` for a new one.
   final Subject? subject;
 
-  static Future<void> create(BuildContext context) =>
-      showAppSheet<bool>(context, builder: (_) => const SubjectFormSheet());
+  static Future<void> create(BuildContext context) => showAppSheet<bool>(
+    context,
+    guarded: true,
+    builder: (_) => const SubjectFormSheet(),
+  );
 
   static Future<void> rename(BuildContext context, Subject subject) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => SubjectFormSheet(subject: subject),
       );
 
@@ -74,49 +79,55 @@ class _SubjectFormSheetState extends ConsumerState<SubjectFormSheet>
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
 
-    return AppSheetFrame(
-      title: isNew ? l10n.subjectsCreateTitle : l10n.subjectsRenameTitle,
-      subtitle: isNew ? null : subject.name,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: _name,
-              label: l10n.subjectsFieldName,
-              hint: l10n.subjectsFieldNameHint,
-              enabled: !submitting && !isReadOnly,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(SubjectRules.nameMax),
-              ],
-              onChanged: (_) => clearSubmitError(),
-              onSubmitted: (_) => _submit(),
-              validator: (value) => SubjectRules.validName(value ?? '')
-                  ? null
-                  : l10n.subjectsFieldNameMissing,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.subjectsSaveError,
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [_name.text],
+      child: AppSheetFrame(
+        title: isNew ? l10n.subjectsCreateTitle : l10n.subjectsRenameTitle,
+        subtitle: isNew ? null : subject.name,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _name,
+                label: l10n.subjectsFieldName,
+                hint: l10n.subjectsFieldNameHint,
+                enabled: !submitting && !isReadOnly,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(SubjectRules.nameMax),
+                ],
+                onChanged: (_) => clearSubmitError(),
+                onSubmitted: (_) => _submit(),
+                validator: (value) => SubjectRules.validName(value ?? '')
+                    ? null
+                    : l10n.subjectsFieldNameMissing,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.subjectsSaveError,
+                  ),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: isNew
+                    ? l10n.subjectsCreateSubmit
+                    : l10n.studentSaveSubmit,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: isNew ? l10n.subjectsCreateSubmit : l10n.studentSaveSubmit,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );
