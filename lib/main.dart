@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/monitoring/error_reporting.dart';
+import 'package:nizom_crm_mobile/core/settings/language_refetch.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
@@ -43,11 +44,14 @@ Future<void> main() async {
   // Push (Firebase): without it (no Google services, a failed start) the app works, only silent.
   final push = await FirebasePushMessaging.start();
   // Crashes go to Sentry when the build has SENTRY_DSN; without it the app just runs.
+  final languageRefetch = LanguageRefetch();
   await runWithErrorReporting(
     () async => runApp(
       ProviderScope(
         retry: noProviderRetry,
+        observers: [languageRefetch],
         overrides: [
+          languageRefetchProvider.overrideWithValue(languageRefetch),
           sharedPreferencesProvider.overrideWithValue(prefs),
           if (push != null) pushMessagingProvider.overrideWithValue(push),
         ],

@@ -17,11 +17,18 @@ class TaskFormSheet extends ConsumerWidget {
   /// The task to edit; `null` for a new one.
   final StaffTask? task;
 
-  static Future<void> create(BuildContext context) =>
-      showAppSheet<bool>(context, builder: (_) => const TaskFormSheet());
+  static Future<void> create(BuildContext context) => showAppSheet<bool>(
+    context,
+    guarded: true,
+    builder: (_) => const TaskFormSheet(),
+  );
 
   static Future<void> edit(BuildContext context, StaffTask task) =>
-      showAppSheet<bool>(context, builder: (_) => TaskFormSheet(task: task));
+      showAppSheet<bool>(
+        context,
+        guarded: true,
+        builder: (_) => TaskFormSheet(task: task),
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

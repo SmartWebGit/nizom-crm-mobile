@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
+import 'package:nizom_crm_mobile/core/settings/language_refetch.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
@@ -135,8 +136,11 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
 
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
+  final refetch = LanguageRefetch();
   final container = ProviderContainer(
+    observers: [refetch],
     overrides: [
+      languageRefetchProvider.overrideWithValue(refetch),
       sharedPreferencesProvider.overrideWithValue(prefs),
       authControllerProvider.overrideWith(_SignedInMentor.new),
       splashDoneProvider.overrideWith(_SplashPlayed.new),
@@ -201,6 +205,17 @@ Future<void> _markFirstStudent(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('a language switch loads the server data again', (tester) async {
+    final container = await _pumpApp(tester);
+    final before = _dashboardLoads;
+
+    await container.read(localeProvider.notifier).setLocale(const Locale('en'));
+    await tester.pumpAndSettle();
+
+    expect(_dashboardLoads, greaterThan(before));
+    expect(_selected(tester), _today);
+  });
+
   testWidgets('a group opened from Today keeps the bar on Today', (
     tester,
   ) async {

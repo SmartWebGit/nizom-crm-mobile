@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app/app_sound_events.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
+import 'package:nizom_crm_mobile/core/settings/language_refetch.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
@@ -18,6 +19,13 @@ class NizomApp extends ConsumerWidget {
     // Builds the "Sounds" setting, which tells AppSounds how much to play.
     ref.watch(soundsLevelProvider);
     listenSoundEvents(ref);
+    // Server texts come in the request's language, so a switch loads the data again.
+    ref.listen(
+      localeProvider,
+      (_, _) => ref
+          .read(languageRefetchProvider)
+          .refetch(ProviderScope.containerOf(context, listen: false)),
+    );
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appName,
       debugShowCheckedModeBanner: false,
