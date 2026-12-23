@@ -1,11 +1,13 @@
 import 'package:dio/dio.dart' show RequestOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_adjustment_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_line_correction_sheet.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_line_tile.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
@@ -194,6 +196,22 @@ void main() {
       },
     );
 
+    testWidgets('no answer to an advance: check first, it may be in already', (
+      tester,
+    ) async {
+      final server = await _open(tester, recordJson(), refusal: lostAnswer);
+      await openForm(tester);
+      await _tap(tester, find.text(_l10n.salaryAdjAdvance));
+      await tester.enterText(_field(_l10n.salaryAdjustmentAmount), '300');
+      await tester.enterText(_field(_l10n.salaryReasonLabel), 'Просили');
+      final before = _reads(server);
+      await _tap(tester, _submit(_l10n.salaryAdjustmentSubmit));
+
+      expect(find.byType(SalaryAdjustmentSheet), findsOneWidget);
+      expect(find.text(_l10n.salaryAdjustmentUnsure), findsOneWidget);
+      expect(_reads(server), before + 1);
+    });
+
     testWidgets(
       'a bonus is changed: its kind stays, the sum and the reason go',
       (tester) async {
@@ -294,6 +312,33 @@ void main() {
       await _tap(tester, find.text('Лучший месяц'));
       expect(find.text(_l10n.salaryAdjustmentEdit), findsNothing);
     });
+  });
+
+  testWidgets('lines without keys, own and late ones, stand side by side; '
+      'only what can be corrected has an arrow', (tester) async {
+    await _open(
+      tester,
+      recordJson(
+        lines: [
+          lineJson(),
+          lineJson(key: null, amount: 100),
+          lineJson(
+            kind: 5,
+            key: null,
+            amount: 50,
+            extra: {'sourceMonth': 7, 'sourceYear': 2026},
+          ),
+        ],
+      ),
+    );
+    expect(find.byType(SalaryLineTile), findsNWidgets(3));
+    expect(
+      find.descendant(
+        of: find.byType(SalaryLineTile),
+        matching: find.byIcon(LucideIcons.chevronRight),
+      ),
+      findsOneWidget,
+    );
   });
 
   group('the sum of a counted line', () {

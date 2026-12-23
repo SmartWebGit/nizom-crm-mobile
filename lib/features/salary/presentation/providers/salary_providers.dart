@@ -72,6 +72,8 @@ final salaryActionsProvider = Provider<SalaryActions>(SalaryActions.new);
 
 /// The steps of a month's pay: count, approve, take back, pay. Corrections by hand are in
 /// `SalaryCorrectionActions`. After each step the screen of the month and the card reload here.
+/// After a refusal too: it often means that the screen is out of date (approved from the web), and
+/// after a lost answer nobody knows whether the step went through.
 class SalaryActions {
   SalaryActions(this._ref);
 
@@ -99,87 +101,81 @@ class SalaryActions {
   }
 
   /// Counts everyone; answers who could not be counted and why.
-  Future<List<PayrollFailure>> calculateAll() async {
+  Future<List<PayrollFailure>> calculateAll() => _step(() {
     final month = _ref.read(reportMonthProvider);
-    final failed = await _repository.calculateAll(
+    return _repository.calculateAll(
       month: month.month,
       year: month.year,
       centerId: _ref.read(effectiveCenterIdProvider),
     );
-    reloadSalary(_ref);
-    return failed;
-  }
+  });
 
   /// Counts one person of the month's list (a teacher or an employee).
-  Future<void> calculateRow(PayrollCloseRow row) async {
+  Future<void> calculateRow(PayrollCloseRow row) => _step(() {
     final month = _ref.read(reportMonthProvider);
-    await _repository.calculate(
+    return _repository.calculate(
       mentorId: row.mentorId,
       employeeUserId: row.employeeUserId,
       month: month.month,
       year: month.year,
       centerId: _ref.read(effectiveCenterIdProvider),
     );
-    reloadSalary(_ref);
-  }
+  });
 
   /// Counts the person of an open card again.
-  Future<void> recalculate(PayrollRecord record) async {
-    await _repository.calculate(
+  Future<void> recalculate(PayrollRecord record) => _step(
+    () => _repository.calculate(
       mentorId: record.mentorId,
       employeeUserId: record.employeeUserId,
       month: record.month,
       year: record.year,
       centerId: _ref.read(effectiveCenterIdProvider),
-    );
-    reloadSalary(_ref);
-  }
+    ),
+  );
 
-  Future<void> approve(int id, {bool useExactAmounts = false}) async {
-    await _repository.approve(id, useExactAmounts: useExactAmounts);
-    reloadSalary(_ref);
-  }
+  Future<void> approve(int id, {bool useExactAmounts = false}) =>
+      _step(() => _repository.approve(id, useExactAmounts: useExactAmounts));
 
-  Future<void> unapprove(int id, String reason) async {
-    await _repository.unapprove(id, reason);
-    reloadSalary(_ref);
-  }
+  Future<void> unapprove(int id, String reason) =>
+      _step(() => _repository.unapprove(id, reason));
 
   Future<void> pay(
     int id, {
     required PaymentMethod method,
     required String notes,
     required String idempotencyKey,
-  }) async {
-    await _repository.pay(
+  }) => _step(
+    money: true,
+    () => _repository.pay(
       id,
       method: method,
       notes: notes,
       idempotencyKey: idempotencyKey,
-    );
-    reloadSalary(_ref, money: true);
-  }
+    ),
+  );
 
   Future<PayrollBulkResult> approveBulk(
     List<int> ids, {
     bool useExactAmounts = false,
-  }) async {
-    final result = await _repository.approveBulk(
-      ids,
-      useExactAmounts: useExactAmounts,
-    );
-    reloadSalary(_ref);
-    return result;
-  }
+  }) => _step(
+    () => _repository.approveBulk(ids, useExactAmounts: useExactAmounts),
+  );
 
   Future<PayrollBulkResult> payBulk(
     List<int> ids, {
     required PaymentMethod method,
     required String notes,
-  }) async {
-    final result = await _repository.payBulk(ids, method: method, notes: notes);
-    reloadSalary(_ref, money: result.succeeded > 0);
-    return result;
+  }) => _step(
+    money: true,
+    () => _repository.payBulk(ids, method: method, notes: notes),
+  );
+
+  Future<T> _step<T>(Future<T> Function() request, {bool money = false}) async {
+    try {
+      return await request();
+    } finally {
+      reloadSalary(_ref, money: money);
+    }
   }
 }
 

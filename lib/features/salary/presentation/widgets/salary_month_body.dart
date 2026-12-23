@@ -75,7 +75,7 @@ class SalaryMonthBody extends ConsumerWidget {
         if (month.rows.isEmpty)
           EmptyState(message: l10n.salaryNoPeople)
         else ...[
-          const SalaryPeopleFilters(),
+          SalaryPeopleFilters(rows: month.rows),
           gap,
           if (rows.isEmpty) EmptyState(message: l10n.salaryNoPeopleFound),
         ],

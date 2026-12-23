@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -245,11 +246,15 @@ class _SalaryAdjustmentSheetState extends ConsumerState<SalaryAdjustmentSheet>
               if (error != null) ...[
                 gap,
                 AppErrorPlate(
-                  message: formReasonMessage(
-                    l10n,
-                    error,
-                    fallback: l10n.salaryActionError,
-                  ),
+                  // The server takes no key against a repeat here: a second press after a lost
+                  // answer would give the advance out twice.
+                  message: isNew && error is ApiException && error.isAnswerLost
+                      ? l10n.salaryAdjustmentUnsure
+                      : formReasonMessage(
+                          l10n,
+                          error,
+                          fallback: l10n.salaryActionError,
+                        ),
                 ),
               ],
               const SizedBox(height: AppSpacing.s5),

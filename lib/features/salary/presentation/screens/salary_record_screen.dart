@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_block_skeleton.dart';
@@ -17,6 +18,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_rec
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
 
 /// A person's pay for a month (the web's payslip window): who, the sum to pay, what stands in the
 /// way, then folder tabs with how it adds up, the teacher's groups and the history. The next step
@@ -69,6 +71,10 @@ class SalaryRecordScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: context.screenPadding,
             children: [
+              if (ref.watch(isReadOnlyProvider)) ...[
+                const ReadOnlyBanner(),
+                const SizedBox(height: AppSpacing.s3),
+              ],
               SalaryRecordHeader(record: record),
               const SizedBox(height: AppSpacing.s2),
               SalaryPayoutCard(

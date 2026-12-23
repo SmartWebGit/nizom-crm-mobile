@@ -61,6 +61,24 @@ abstract class PayrollContract with _$PayrollContract {
   }
 }
 
+/// All versions of one person.
+extension PayrollContractVersions on List<PayrollContract> {
+  /// The version in force today.
+  PayrollContract? get current =>
+      where((version) => version.isCurrent).firstOrNull;
+
+  /// The last day a version that starts on [from] may hold: the one before the next version starts;
+  /// `null` when nothing comes after it.
+  DateTime? lastFreeDay(DateTime from) {
+    DateTime? next;
+    for (final PayrollContract(:effectiveFrom) in this) {
+      if (effectiveFrom == null || !effectiveFrom.isAfter(from)) continue;
+      if (next == null || effectiveFrom.isBefore(next)) next = effectiveFrom;
+    }
+    return next == null ? null : DateTime(next.year, next.month, next.day - 1);
+  }
+}
+
 List<PayrollComponent> _readComponents(Object? value) {
   if (value is! List) return const [];
   return [

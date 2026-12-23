@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_people_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 
 /// The month's three buttons: count everyone, approve the counted, pay the approved. A button shows
 /// only when there is something for it; the server answers a bulk step record by record.
@@ -30,6 +31,7 @@ class SalaryMonthActions extends ConsumerStatefulWidget {
 class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
   bool _busy = false;
 
+  /// One step at a time; the buttons wait till the month is read again.
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     final l10n = context.l10n;
@@ -41,16 +43,30 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.salaryActionError),
       );
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
+    // The step asked for the month again: the old sums are not for approving or paying any more.
+    try {
+      if (mounted && ref.read(salaryCloseProvider.exists)) {
+        await ref.read(salaryCloseProvider.future);
+      }
+    } on Object {
+      // The month's block says itself that it did not load.
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _calculate() {
+  Future<void> _calculate() async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final root = Navigator.of(context, rootNavigator: true);
-    return _run(() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: l10n.salaryCalculateAllTitle,
+      message: l10n.salaryCalculateAllMessage,
+      confirmLabel: l10n.salaryCalculate,
+    );
+    if (!confirmed || !mounted) return;
+    await _run(() async {
       final failures = await ref.read(salaryActionsProvider).calculateAll();
       if (failures.isEmpty) {
         messenger.showSuccess(l10n.salaryCalculated);
@@ -101,6 +117,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
       recordIds: [for (final row in picked) row.recordId!],
       amount: picked.fold<num>(0, (sum, row) => sum + row.netAmount),
     );
+    if (mounted) await _run(() async {});
   }
 
   @override
@@ -151,8 +168,8 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
               formatTjs(month.totals.approvedNetAmount),
             ),
             variant: AppButtonVariant.success,
-            locked: isReadOnly || _busy,
-            onPressed: () => _pay(toPay),
+            locked: isReadOnly,
+            onPressed: _busy ? null : () => _pay(toPay),
           ),
       ],
     );

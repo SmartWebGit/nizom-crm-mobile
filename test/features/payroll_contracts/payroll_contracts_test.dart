@@ -63,6 +63,26 @@ void main() {
       expect(closed.endsWhenReplacedOn(DateTime(2026, 11, 21)), isNull);
     });
 
+    test('a version ends the day before the next one starts', () {
+      PayrollContract from(DateTime day) => PayrollContract.fromJson({
+        ..._version,
+        'effectiveFrom': formatApiDate(day),
+      });
+      final versions = [
+        from(DateTime(2027)),
+        from(DateTime(2026, 11)),
+        from(DateTime(2026, 6)),
+      ];
+      expect(
+        versions.lastFreeDay(DateTime(2026, 8, 4)),
+        DateTime(2026, 10, 31),
+      );
+      // The version of the same day is not after it: the server refuses such a period itself.
+      expect(versions.lastFreeDay(DateTime(2026, 11)), DateTime(2026, 12, 31));
+      expect(versions.lastFreeDay(DateTime(2027, 2)), isNull);
+      expect(const <PayrollContract>[].lastFreeDay(DateTime(2027)), isNull);
+    });
+
     test('an employee may hold a salary, a day rate and an hour rate only', () {
       expect(const PayrollSubject.employee(5).kinds, [
         PayrollComponentKind.fixed,

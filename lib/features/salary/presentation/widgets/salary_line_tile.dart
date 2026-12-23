@@ -82,6 +82,8 @@ class SalaryLineTile extends ConsumerWidget {
         ],
       ),
       state: asks ? TileState.attention : TileState.normal,
+      // Beside the sum the tile leaves its arrow out, and nothing would say that it can be changed.
+      showChevron: canCorrect,
       onTap: canCorrect ? () => _correct(context, ref) : null,
       bottom: asks
           ? SalaryLineWarning(line: line, canDecide: canCorrect)

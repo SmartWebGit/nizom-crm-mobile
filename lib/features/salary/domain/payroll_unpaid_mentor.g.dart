@@ -14,7 +14,7 @@ _PayrollUnpaidMentor _$PayrollUnpaidMentorFromJson(Map<String, dynamic> json) =>
       heldLessonCount: (json['heldLessonCount'] as num?)?.toInt() ?? 0,
       firstDate: parseDay(json['firstDate']),
       lastDate: parseDay(json['lastDate']),
-      groupNames: json['groups'] == null
+      groups: json['groups'] == null
           ? const <String>[]
-          : _readGroupNames(json['groups']),
+          : _readGroups(json['groups']),
     );

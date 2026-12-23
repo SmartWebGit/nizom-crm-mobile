@@ -38,7 +38,7 @@ class PayrollContractsSection extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref, {
     PayrollContract? contract,
-    PayrollContract? current,
+    List<PayrollContract> versions = const [],
   }) {
     final l10n = context.l10n;
     if (ref.read(isReadOnlyProvider)) {
@@ -54,7 +54,7 @@ class PayrollContractsSection extends ConsumerWidget {
       context,
       subject: subject,
       contract: contract,
-      current: current,
+      versions: versions,
     );
   }
 
@@ -63,9 +63,8 @@ class PayrollContractsSection extends ConsumerWidget {
     final l10n = context.l10n;
     final contracts = ref.watch(payrollContractsProvider(subject));
     final history = canViewAuditHistory(ref.watch(currentRoleProvider));
-    final current = contracts.value
-        ?.where((contract) => contract.isCurrent)
-        .firstOrNull;
+    final versions = contracts.value ?? const <PayrollContract>[];
+    final current = versions.current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -110,7 +109,7 @@ class PayrollContractsSection extends ConsumerWidget {
           label: current == null ? l10n.payrollAdd : l10n.payrollChangeFromDate,
           icon: current == null ? LucideIcons.plus : LucideIcons.calendarClock,
           variant: AppButtonVariant.outline,
-          onPressed: () => _open(context, ref, current: current),
+          onPressed: () => _open(context, ref, versions: versions),
         ),
       ],
     );

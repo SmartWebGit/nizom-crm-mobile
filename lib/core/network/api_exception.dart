@@ -100,6 +100,11 @@ class ApiException implements Exception {
   /// `MENTOR_TIME_CONFLICT` lists the clashing lessons (see `mentor_conflict.dart`).
   final Object? data;
 
+  /// Nobody knows whether the request worked: no answer came at all, or a proxy answered in the
+  /// server's place (502 and up). Money without an `Idempotency-Key` is checked before a repeat.
+  bool get isAnswerLost =>
+      kind == ApiErrorKind.noConnection || (statusCode ?? 0) >= 502;
+
   @override
   String toString() =>
       'ApiException($kind, status: $statusCode, code: $code, errors: $errors)';

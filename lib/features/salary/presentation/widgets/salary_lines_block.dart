@@ -15,11 +15,12 @@ class SalaryLinesBlock extends StatelessWidget {
 
   final PayrollRecord record;
 
-  List<Widget> _tiles(List<PayrollLine> lines) => [
+  List<Widget> _tiles(List<PayrollLine> lines, {required bool late}) => [
     for (final (index, line) in lines.indexed) ...[
       if (index > 0) const SizedBox(height: AppSpacing.s2),
       SalaryLineTile(
-        key: ValueKey(line.key ?? index),
+        // A line of an old calculation has no key of its own, and both lists count from zero.
+        key: ValueKey((late, line.key ?? index)),
         recordId: record.id,
         line: line,
         locked: record.isLocked,
@@ -40,7 +41,7 @@ class SalaryLinesBlock extends StatelessWidget {
         if (own.isNotEmpty) ...[
           SectionDivider(label: l10n.salaryLinesTitle),
           gap,
-          ..._tiles(own),
+          ..._tiles(own, late: false),
         ],
         if (own.isNotEmpty && late.isNotEmpty)
           const SizedBox(height: AppSpacing.s4),
@@ -51,7 +52,7 @@ class SalaryLinesBlock extends StatelessWidget {
           gap,
           AppFormHint(l10n.salaryLateHint),
           gap,
-          ..._tiles(late),
+          ..._tiles(late, late: true),
         ],
       ],
     );

@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
@@ -46,6 +47,10 @@ class SalaryRecordNotices extends ConsumerWidget {
       for (final group in record.groups)
         if (group.unconfirmedLessonCount > 0) group,
     ];
+    // The list of unmarked lessons stops at yesterday: today's ones are marked in the journal.
+    final hasPast = unmarked.any(
+      (group) => group.unconfirmedLessonDates.any(isBeforeDushanbeToday),
+    );
     final notices = [
       if (record.status == PayrollStatus.draft)
         AppNotice(message: l10n.salaryDraftHint),
@@ -88,6 +93,7 @@ class SalaryRecordNotices extends ConsumerWidget {
           onAction:
               !record.isLocked &&
                   record.isMentor &&
+                  hasPast &&
                   role != null &&
                   canAccessPath(role, AppRoutes.unmarkedLessons)
               ? () => _openLessons(context, ref)

@@ -7,6 +7,14 @@ import 'package:nizom_crm_mobile/features/salary/domain/payroll_unpaid_mentor.da
 part 'payroll_close.freezed.dart';
 part 'payroll_close.g.dart';
 
+/// One person's month, with a record or without one yet.
+typedef SalaryPersonMonth = ({
+  int? mentorId,
+  int? employeeUserId,
+  int month,
+  int year,
+});
+
 /// How far a person's month is from being closed (`PayrollCloseLevel`): green, yellow, red.
 enum PayrollCloseLevel {
   ready,
@@ -131,6 +139,14 @@ abstract class PayrollCloseRow with _$PayrollCloseRow {
       _$PayrollCloseRowFromJson(json);
 
   bool get isMentor => mentorId != null;
+
+  /// The key of this person's month, the same as of their card.
+  SalaryPersonMonth personMonth({required int month, required int year}) => (
+    mentorId: mentorId,
+    employeeUserId: employeeUserId,
+    month: month,
+    year: year,
+  );
 
   /// A month closed for changes: approved or paid.
   bool get isLocked =>

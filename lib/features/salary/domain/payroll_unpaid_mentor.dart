@@ -5,10 +5,14 @@ import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 part 'payroll_unpaid_mentor.freezed.dart';
 part 'payroll_unpaid_mentor.g.dart';
 
-List<String> _readGroupNames(Object? value) => [
+List<String> _readGroups(Object? value) => [
   if (value is List)
     for (final item in value)
-      if (item is Map<String, dynamic>) ?nonEmptyString(item['groupName']),
+      if (item case {'groupName': final String name} when name.isNotEmpty)
+        switch (looseInt(item['lessonCount'])) {
+          final count? when count > 0 => '$name ($count)',
+          _ => name,
+        },
 ];
 
 /// A teacher who had lessons in the center's groups without a contract that day, so no pay is
@@ -24,9 +28,9 @@ abstract class PayrollUnpaidMentor with _$PayrollUnpaidMentor {
     /// The first and the last of those lessons: a contract has to begin by the first one.
     @JsonKey(fromJson: parseDay) DateTime? firstDate,
     @JsonKey(fromJson: parseDay) DateTime? lastDate,
-    @JsonKey(name: 'groups', fromJson: _readGroupNames)
-    @Default(<String>[])
-    List<String> groupNames,
+
+    /// Each group with the number of those lessons: "IELTS-2 (3)".
+    @JsonKey(fromJson: _readGroups) @Default(<String>[]) List<String> groups,
   }) = _PayrollUnpaidMentor;
 
   factory PayrollUnpaidMentor.fromJson(Map<String, dynamic> json) =>

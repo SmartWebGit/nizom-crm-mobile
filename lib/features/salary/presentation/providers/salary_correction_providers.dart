@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
-import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/salary/data/salary_corrections_repository.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_line.dart';
@@ -111,20 +110,16 @@ class SalaryCorrectionActions {
   Future<void> carryDebt(int recordId, String reason) =>
       _run(() => _repository.carryDebt(recordId, reason));
 
-  /// A refusal reloads too when it says that the card is out of date: the month was approved or
-  /// counted again on another phone.
+  /// A refusal reloads too: the month may have been approved or counted again on another phone, and
+  /// after a lost answer the card shows whether the change went in.
   Future<void> _run(
     Future<void> Function() request, {
     bool money = false,
   }) async {
     try {
       await request();
-    } on ApiException catch (error) {
-      if (error.statusCode == 409 || error.code == payrollLineNotFoundCode) {
-        reloadSalary(_ref);
-      }
-      rethrow;
+    } finally {
+      reloadSalary(_ref, money: money);
     }
-    reloadSalary(_ref, money: money);
   }
 }

@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$PayrollUnpaidMentor {
 
 @JsonKey(defaultValue: 0) int get mentorId;@JsonKey(fromJson: trimmedString) String get fullName; int get lessonCount; int get heldLessonCount;/// The first and the last of those lessons: a contract has to begin by the first one.
-@JsonKey(fromJson: parseDay) DateTime? get firstDate;@JsonKey(fromJson: parseDay) DateTime? get lastDate;@JsonKey(name: 'groups', fromJson: _readGroupNames) List<String> get groupNames;
+@JsonKey(fromJson: parseDay) DateTime? get firstDate;@JsonKey(fromJson: parseDay) DateTime? get lastDate;/// Each group with the number of those lessons: "IELTS-2 (3)".
+@JsonKey(fromJson: _readGroups) List<String> get groups;
 /// Create a copy of PayrollUnpaidMentor
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +30,20 @@ $PayrollUnpaidMentorCopyWith<PayrollUnpaidMentor> get copyWith => _$PayrollUnpai
 @override
 bool operator ==(Object other) {
   final _this = this as PayrollUnpaidMentor;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PayrollUnpaidMentor&&(identical(other.mentorId, _this.mentorId) || other.mentorId == _this.mentorId)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.lessonCount, _this.lessonCount) || other.lessonCount == _this.lessonCount)&&(identical(other.heldLessonCount, _this.heldLessonCount) || other.heldLessonCount == _this.heldLessonCount)&&(identical(other.firstDate, _this.firstDate) || other.firstDate == _this.firstDate)&&(identical(other.lastDate, _this.lastDate) || other.lastDate == _this.lastDate)&&const DeepCollectionEquality().equals(other.groupNames, _this.groupNames));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PayrollUnpaidMentor&&(identical(other.mentorId, _this.mentorId) || other.mentorId == _this.mentorId)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.lessonCount, _this.lessonCount) || other.lessonCount == _this.lessonCount)&&(identical(other.heldLessonCount, _this.heldLessonCount) || other.heldLessonCount == _this.heldLessonCount)&&(identical(other.firstDate, _this.firstDate) || other.firstDate == _this.firstDate)&&(identical(other.lastDate, _this.lastDate) || other.lastDate == _this.lastDate)&&const DeepCollectionEquality().equals(other.groups, _this.groups));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PayrollUnpaidMentor;
-  return Object.hash(runtimeType,_this.mentorId,_this.fullName,_this.lessonCount,_this.heldLessonCount,_this.firstDate,_this.lastDate,const DeepCollectionEquality().hash(_this.groupNames));
+  return Object.hash(runtimeType,_this.mentorId,_this.fullName,_this.lessonCount,_this.heldLessonCount,_this.firstDate,_this.lastDate,const DeepCollectionEquality().hash(_this.groups));
 }
 
 @override
 String toString() {
   final _this = this as PayrollUnpaidMentor;
-  return 'PayrollUnpaidMentor(mentorId: ${_this.mentorId}, fullName: ${_this.fullName}, lessonCount: ${_this.lessonCount}, heldLessonCount: ${_this.heldLessonCount}, firstDate: ${_this.firstDate}, lastDate: ${_this.lastDate}, groupNames: ${_this.groupNames})';
+  return 'PayrollUnpaidMentor(mentorId: ${_this.mentorId}, fullName: ${_this.fullName}, lessonCount: ${_this.lessonCount}, heldLessonCount: ${_this.heldLessonCount}, firstDate: ${_this.firstDate}, lastDate: ${_this.lastDate}, groups: ${_this.groups})';
 }
 
 
@@ -53,7 +54,7 @@ abstract mixin class $PayrollUnpaidMentorCopyWith<$Res>  {
   factory $PayrollUnpaidMentorCopyWith(PayrollUnpaidMentor value, $Res Function(PayrollUnpaidMentor) _then) = _$PayrollUnpaidMentorCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int mentorId,@JsonKey(fromJson: trimmedString) String fullName, int lessonCount, int heldLessonCount,@JsonKey(fromJson: parseDay) DateTime? firstDate,@JsonKey(fromJson: parseDay) DateTime? lastDate,@JsonKey(name: 'groups', fromJson: _readGroupNames) List<String> groupNames
+@JsonKey(defaultValue: 0) int mentorId,@JsonKey(fromJson: trimmedString) String fullName, int lessonCount, int heldLessonCount,@JsonKey(fromJson: parseDay) DateTime? firstDate,@JsonKey(fromJson: parseDay) DateTime? lastDate,@JsonKey(fromJson: _readGroups) List<String> groups
 });
 
 
@@ -70,7 +71,7 @@ class _$PayrollUnpaidMentorCopyWithImpl<$Res>
 
 /// Create a copy of PayrollUnpaidMentor
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mentorId = null,Object? fullName = null,Object? lessonCount = null,Object? heldLessonCount = null,Object? firstDate = freezed,Object? lastDate = freezed,Object? groupNames = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mentorId = null,Object? fullName = null,Object? lessonCount = null,Object? heldLessonCount = null,Object? firstDate = freezed,Object? lastDate = freezed,Object? groups = null,}) {
   return _then(PayrollUnpaidMentor(
 mentorId: null == mentorId ? _self.mentorId : mentorId // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
@@ -78,7 +79,7 @@ as String,lessonCount: null == lessonCount ? _self.lessonCount : lessonCount // 
 as int,heldLessonCount: null == heldLessonCount ? _self.heldLessonCount : heldLessonCount // ignore: cast_nullable_to_non_nullable
 as int,firstDate: freezed == firstDate ? _self.firstDate : firstDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastDate: freezed == lastDate ? _self.lastDate : lastDate // ignore: cast_nullable_to_non_nullable
-as DateTime?,groupNames: null == groupNames ? _self.groupNames : groupNames // ignore: cast_nullable_to_non_nullable
+as DateTime?,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int mentorId, @JsonKey(fromJson: trimmedString)  String fullName,  int lessonCount,  int heldLessonCount, @JsonKey(fromJson: parseDay)  DateTime? firstDate, @JsonKey(fromJson: parseDay)  DateTime? lastDate, @JsonKey(name: 'groups', fromJson: _readGroupNames)  List<String> groupNames)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int mentorId, @JsonKey(fromJson: trimmedString)  String fullName,  int lessonCount,  int heldLessonCount, @JsonKey(fromJson: parseDay)  DateTime? firstDate, @JsonKey(fromJson: parseDay)  DateTime? lastDate, @JsonKey(fromJson: _readGroups)  List<String> groups)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PayrollUnpaidMentor() when $default != null:
-return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLessonCount,_that.firstDate,_that.lastDate,_that.groupNames);case _:
+return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLessonCount,_that.firstDate,_that.lastDate,_that.groups);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLesson
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int mentorId, @JsonKey(fromJson: trimmedString)  String fullName,  int lessonCount,  int heldLessonCount, @JsonKey(fromJson: parseDay)  DateTime? firstDate, @JsonKey(fromJson: parseDay)  DateTime? lastDate, @JsonKey(name: 'groups', fromJson: _readGroupNames)  List<String> groupNames)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int mentorId, @JsonKey(fromJson: trimmedString)  String fullName,  int lessonCount,  int heldLessonCount, @JsonKey(fromJson: parseDay)  DateTime? firstDate, @JsonKey(fromJson: parseDay)  DateTime? lastDate, @JsonKey(fromJson: _readGroups)  List<String> groups)  $default,) {final _that = this;
 switch (_that) {
 case _PayrollUnpaidMentor():
-return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLessonCount,_that.firstDate,_that.lastDate,_that.groupNames);case _:
+return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLessonCount,_that.firstDate,_that.lastDate,_that.groups);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLesson
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int mentorId, @JsonKey(fromJson: trimmedString)  String fullName,  int lessonCount,  int heldLessonCount, @JsonKey(fromJson: parseDay)  DateTime? firstDate, @JsonKey(fromJson: parseDay)  DateTime? lastDate, @JsonKey(name: 'groups', fromJson: _readGroupNames)  List<String> groupNames)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int mentorId, @JsonKey(fromJson: trimmedString)  String fullName,  int lessonCount,  int heldLessonCount, @JsonKey(fromJson: parseDay)  DateTime? firstDate, @JsonKey(fromJson: parseDay)  DateTime? lastDate, @JsonKey(fromJson: _readGroups)  List<String> groups)?  $default,) {final _that = this;
 switch (_that) {
 case _PayrollUnpaidMentor() when $default != null:
-return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLessonCount,_that.firstDate,_that.lastDate,_that.groupNames);case _:
+return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLessonCount,_that.firstDate,_that.lastDate,_that.groups);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.mentorId,_that.fullName,_that.lessonCount,_that.heldLesson
 @JsonSerializable(createToJson: false)
 
 class _PayrollUnpaidMentor implements PayrollUnpaidMentor {
-  const _PayrollUnpaidMentor({@JsonKey(defaultValue: 0) required this.mentorId, @JsonKey(fromJson: trimmedString) required this.fullName, this.lessonCount = 0, this.heldLessonCount = 0, @JsonKey(fromJson: parseDay) this.firstDate, @JsonKey(fromJson: parseDay) this.lastDate, @JsonKey(name: 'groups', fromJson: _readGroupNames)  List<String> groupNames = const <String>[]}): _groupNames = groupNames;
+  const _PayrollUnpaidMentor({@JsonKey(defaultValue: 0) required this.mentorId, @JsonKey(fromJson: trimmedString) required this.fullName, this.lessonCount = 0, this.heldLessonCount = 0, @JsonKey(fromJson: parseDay) this.firstDate, @JsonKey(fromJson: parseDay) this.lastDate, @JsonKey(fromJson: _readGroups)  List<String> groups = const <String>[]}): _groups = groups;
   factory _PayrollUnpaidMentor.fromJson(Map<String, dynamic> json) => _$PayrollUnpaidMentorFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int mentorId;
@@ -230,11 +231,13 @@ class _PayrollUnpaidMentor implements PayrollUnpaidMentor {
 /// The first and the last of those lessons: a contract has to begin by the first one.
 @override@JsonKey(fromJson: parseDay) final  DateTime? firstDate;
 @override@JsonKey(fromJson: parseDay) final  DateTime? lastDate;
- final  List<String> _groupNames;
-@override@JsonKey(name: 'groups', fromJson: _readGroupNames) List<String> get groupNames {
-  if (_groupNames is EqualUnmodifiableListView) return _groupNames;
+/// Each group with the number of those lessons: "IELTS-2 (3)".
+ final  List<String> _groups;
+/// Each group with the number of those lessons: "IELTS-2 (3)".
+@override@JsonKey(fromJson: _readGroups) List<String> get groups {
+  if (_groups is EqualUnmodifiableListView) return _groups;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_groupNames);
+  return EqualUnmodifiableListView(_groups);
 }
 
 
@@ -248,18 +251,18 @@ _$PayrollUnpaidMentorCopyWith<_PayrollUnpaidMentor> get copyWith => __$PayrollUn
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PayrollUnpaidMentor&&(identical(other.mentorId, mentorId) || other.mentorId == mentorId)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.lessonCount, lessonCount) || other.lessonCount == lessonCount)&&(identical(other.heldLessonCount, heldLessonCount) || other.heldLessonCount == heldLessonCount)&&(identical(other.firstDate, firstDate) || other.firstDate == firstDate)&&(identical(other.lastDate, lastDate) || other.lastDate == lastDate)&&const DeepCollectionEquality().equals(other.groupNames, _groupNames));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PayrollUnpaidMentor&&(identical(other.mentorId, mentorId) || other.mentorId == mentorId)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.lessonCount, lessonCount) || other.lessonCount == lessonCount)&&(identical(other.heldLessonCount, heldLessonCount) || other.heldLessonCount == heldLessonCount)&&(identical(other.firstDate, firstDate) || other.firstDate == firstDate)&&(identical(other.lastDate, lastDate) || other.lastDate == lastDate)&&const DeepCollectionEquality().equals(other.groups, _groups));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mentorId,fullName,lessonCount,heldLessonCount,firstDate,lastDate,const DeepCollectionEquality().hash(_groupNames));
+    return Object.hash(runtimeType,mentorId,fullName,lessonCount,heldLessonCount,firstDate,lastDate,const DeepCollectionEquality().hash(_groups));
 }
 
 @override
 String toString() {
-    return 'PayrollUnpaidMentor(mentorId: $mentorId, fullName: $fullName, lessonCount: $lessonCount, heldLessonCount: $heldLessonCount, firstDate: $firstDate, lastDate: $lastDate, groupNames: $groupNames)';
+    return 'PayrollUnpaidMentor(mentorId: $mentorId, fullName: $fullName, lessonCount: $lessonCount, heldLessonCount: $heldLessonCount, firstDate: $firstDate, lastDate: $lastDate, groups: $groups)';
 }
 
 
@@ -270,7 +273,7 @@ abstract mixin class _$PayrollUnpaidMentorCopyWith<$Res> implements $PayrollUnpa
   factory _$PayrollUnpaidMentorCopyWith(_PayrollUnpaidMentor value, $Res Function(_PayrollUnpaidMentor) _then) = __$PayrollUnpaidMentorCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int mentorId,@JsonKey(fromJson: trimmedString) String fullName, int lessonCount, int heldLessonCount,@JsonKey(fromJson: parseDay) DateTime? firstDate,@JsonKey(fromJson: parseDay) DateTime? lastDate,@JsonKey(name: 'groups', fromJson: _readGroupNames) List<String> groupNames
+@JsonKey(defaultValue: 0) int mentorId,@JsonKey(fromJson: trimmedString) String fullName, int lessonCount, int heldLessonCount,@JsonKey(fromJson: parseDay) DateTime? firstDate,@JsonKey(fromJson: parseDay) DateTime? lastDate,@JsonKey(fromJson: _readGroups) List<String> groups
 });
 
 
@@ -287,7 +290,7 @@ class __$PayrollUnpaidMentorCopyWithImpl<$Res>
 
 /// Create a copy of PayrollUnpaidMentor
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mentorId = null,Object? fullName = null,Object? lessonCount = null,Object? heldLessonCount = null,Object? firstDate = freezed,Object? lastDate = freezed,Object? groupNames = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mentorId = null,Object? fullName = null,Object? lessonCount = null,Object? heldLessonCount = null,Object? firstDate = freezed,Object? lastDate = freezed,Object? groups = null,}) {
   return _then(_PayrollUnpaidMentor(
 mentorId: null == mentorId ? _self.mentorId : mentorId // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
@@ -295,7 +298,7 @@ as String,lessonCount: null == lessonCount ? _self.lessonCount : lessonCount // 
 as int,heldLessonCount: null == heldLessonCount ? _self.heldLessonCount : heldLessonCount // ignore: cast_nullable_to_non_nullable
 as int,firstDate: freezed == firstDate ? _self.firstDate : firstDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastDate: freezed == lastDate ? _self.lastDate : lastDate // ignore: cast_nullable_to_non_nullable
-as DateTime?,groupNames: null == groupNames ? _self._groupNames : groupNames // ignore: cast_nullable_to_non_nullable
+as DateTime?,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }

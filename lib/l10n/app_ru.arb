@@ -4825,13 +4825,15 @@
     }
   },
   "salaryMonthClosed": "Месяц закрыт: всем выплачено",
-  "salarySumBonuses": "Премии",
+  "salarySumBonuses": "В том числе премии",
   "salarySumFines": "Штрафы",
   "salarySumAdvances": "Авансы",
   "salaryCalculateAll": "Рассчитать всех",
   "@salaryCalculateAll": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryCalculateAllTitle": "Рассчитать зарплату всем?",
+  "salaryCalculateAllMessage": "Посчитаются все, у кого в этом месяце есть договор. Утверждённые и выплаченные записи не изменятся.",
   "salaryCalculate": "Рассчитать",
   "@salaryCalculate": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
@@ -5299,6 +5301,7 @@
   "@salaryAdvanceHint": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryAdjustmentUnsure": "Ответ сервера не пришёл. Проверьте в расчёте, не появилась ли запись, и только потом повторите.",
   "salaryAdjBonus": "Премия",
   "@salaryAdjBonus": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
@@ -10278,6 +10281,14 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salaryPickLimit": "За один раз можно выбрать не больше {count} человек",
+  "@salaryPickLimit": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

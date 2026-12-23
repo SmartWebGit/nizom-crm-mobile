@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/screens/salary_record_screen.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_group_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_history_tab.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_reason_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_record_actions.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
 
 import '../../support/fake_http_adapter.dart';
 import 'support/salary_samples.dart';
@@ -22,8 +27,12 @@ Future<FakeHttpAdapter> _open(
   WidgetTester tester,
   Map<String, Object?> record, {
   bool readOnly = false,
+  FutureOr<Object?> Function(String method, String path)? write,
 }) async {
-  final server = salaryServer(get: {'/Payroll/records/41': record});
+  final server = salaryServer(
+    get: {'/Payroll/records/41': record},
+    write: write,
+  );
   await pumpSalary(
     tester,
     const SalaryRecordScreen(recordId: 41),
@@ -165,7 +174,74 @@ void main() {
     });
   });
 
+  group('one step at a time', () {
+    testWidgets('a sum that is counted again from "⋯" is not approved yet', (
+      tester,
+    ) async {
+      final counted = Completer<Object?>();
+      final server = await _open(
+        tester,
+        recordJson(),
+        write: (_, path) =>
+            path == '/Payroll/calculate' ? counted.future : null,
+      );
+      await _openMenu(tester);
+      await tester.tap(find.text(_l10n.salaryRecalculate));
+      await tester.pump(const Duration(seconds: 1));
+
+      AppButton approve() => tester.widget(find.byType(AppButton).last);
+      expect(approve().loading, isTrue);
+      await tester.tap(find.byTooltip(_l10n.salaryMoreActions));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(_l10n.salaryRecalculate), findsNothing);
+
+      counted.complete(null);
+      await tester.pumpAndSettle();
+      expect(approve().loading, isFalse);
+      expect(server.requests.where((r) => r.method == 'POST'), hasLength(1));
+    });
+
+    testWidgets('a payment without an answer: the card is read again, the '
+        'repeat has the same key, a changed form a new one', (tester) async {
+      final server = await _open(
+        tester,
+        recordJson(status: 2),
+        write: (_, _) => lostAnswer,
+      );
+      int reads() =>
+          server.requests.where((r) => r.path == '/Payroll/records/41').length;
+      List<Object?> keys() => [
+        for (final request in server.requests)
+          if (request.method == 'POST') request.headers['Idempotency-Key'],
+      ];
+      await tester.tap(_button(_l10n.salaryPay));
+      await tester.pumpAndSettle();
+      final submit = _button(_l10n.salaryPaySubmit(formatTjs(3400)));
+      final before = reads();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.byType(SalaryPaySheet), findsOneWidget);
+      expect(reads(), before + 1);
+
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(keys().toSet(), hasLength(1));
+
+      await tester.enterText(find.byType(EditableText).last, 'Аванс выдан');
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(keys(), hasLength(3));
+      expect(keys().toSet(), hasLength(2));
+    });
+  });
+
   group('what stands in the way', () {
+    testWidgets('a paused subscription is told at the top', (tester) async {
+      await _open(tester, recordJson(), readOnly: true);
+      expect(find.byType(ReadOnlyBanner), findsOneWidget);
+    });
+
     testWidgets('a draft says why there is no sum', (tester) async {
       await _open(tester, recordJson(status: 0, net: 0));
       expect(find.text(_l10n.salaryDraftHint), findsOneWidget);
@@ -202,6 +278,28 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets("only today's lessons are not marked: the list has none", (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        recordJson(
+          extra: {
+            'groups': [
+              {
+                'groupId': 3,
+                'groupName': 'IELTS-2',
+                'unconfirmedLessonCount': 1,
+                'unconfirmedLessonDates': [dushanbeToday()],
+              },
+            ],
+          },
+        ),
+      );
+      expect(find.textContaining('IELTS-2: '), findsOneWidget);
+      expect(find.text(_l10n.salaryUnconfirmedOpen), findsNothing);
     });
 
     testWidgets('corrections the calculation has moved away from', (

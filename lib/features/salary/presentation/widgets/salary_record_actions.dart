@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_correction_providers.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_step_busy_provider.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/salary_steps.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -19,8 +20,9 @@ enum _RecordStep { calculate, recalculate, carryDebt, approve, pay }
 
 /// The next step of a record, one button pinned under it: count, count again when the data changed,
 /// carry the debt over when the sum is below zero, approve, pay. The rarer steps are in "⋯"
-/// (`SalaryRecordMoreButton`). One press at a time; a paused subscription locks it.
-class SalaryRecordActions extends ConsumerStatefulWidget {
+/// (`SalaryRecordMoreButton`). One step at a time, whichever button it came from; a paused
+/// subscription locks it.
+class SalaryRecordActions extends ConsumerWidget {
   const SalaryRecordActions({super.key, required this.record});
 
   final PayrollRecord record;
@@ -53,66 +55,57 @@ class SalaryRecordActions extends ConsumerStatefulWidget {
     return can(role, action) ? step : null;
   }
 
-  @override
-  ConsumerState<SalaryRecordActions> createState() =>
-      _SalaryRecordActionsState();
-}
-
-class _SalaryRecordActionsState extends ConsumerState<SalaryRecordActions> {
-  bool _busy = false;
-
-  /// The button waits only for the server, not for the person in a sheet over it.
-  Future<void> _whileBusy(Future<void> Function() request) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await request();
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _run(_RecordStep step) {
+  Future<void> _run(
+    BuildContext context,
+    WidgetRef ref,
+    _RecordStep step,
+  ) async {
     final l10n = context.l10n;
-    final record = widget.record;
     final actions = ref.read(salaryActionsProvider);
-    return switch (step) {
-      _RecordStep.calculate || _RecordStep.recalculate => _whileBusy(
-        () => runSalaryStep(
+    // The button waits only for the server, not for the person in a sheet over it.
+    final busy = ref.read(salaryStepBusyProvider(record.personMonth).notifier);
+    Future<void> whileBusy(Future<void> Function() request) =>
+        busy.run(request, recordId: record.id);
+    switch (step) {
+      case _RecordStep.calculate || _RecordStep.recalculate:
+        await whileBusy(
+          () => runSalaryStep(
+            context,
+            () => actions.recalculate(record),
+            done: l10n.salaryCalculated,
+          ),
+        );
+      case _RecordStep.carryDebt:
+        await carrySalaryDebt(
           context,
-          () => actions.recalculate(record),
-          done: l10n.salaryCalculated,
-        ),
-      ),
-      _RecordStep.carryDebt => carrySalaryDebt(
-        context,
-        ref.read(salaryCorrectionActionsProvider),
-        record.id,
-      ),
-      _RecordStep.approve => approveSalary(
-        context,
-        ref,
-        recordId: record.id,
-        netAmount: record.netAmount,
-        roundedNetAmount: record.roundedNetAmount,
-        unconfirmedLessons: record.unconfirmedLessonCount,
-        whileBusy: _whileBusy,
-      ),
-      _RecordStep.pay => SalaryPaySheet.show(
-        context,
-        recordIds: [record.id],
-        amount: record.netAmount,
-      ),
-    };
+          ref.read(salaryCorrectionActionsProvider),
+          record.id,
+        );
+      case _RecordStep.approve:
+        await approveSalary(
+          context,
+          ref,
+          recordId: record.id,
+          netAmount: record.netAmount,
+          roundedNetAmount: record.roundedNetAmount,
+          unconfirmedLessons: record.unconfirmedLessonCount,
+          whileBusy: whileBusy,
+        );
+      case _RecordStep.pay:
+        await SalaryPaySheet.show(
+          context,
+          recordIds: [record.id],
+          amount: record.netAmount,
+        );
+    }
+    // A sheet did its step and closed: the button waits for the new card, as after its own steps.
+    await whileBusy(() async {});
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final step = SalaryRecordActions._stepOf(
-      widget.record,
-      ref.watch(currentRoleProvider),
-    );
+    final step = _stepOf(record, ref.watch(currentRoleProvider));
     if (step == null) return const SizedBox.shrink();
     return SafeArea(
       top: false,
@@ -134,9 +127,9 @@ class _SalaryRecordActionsState extends ConsumerState<SalaryRecordActions> {
           variant: step == _RecordStep.pay
               ? AppButtonVariant.success
               : AppButtonVariant.primary,
-          loading: _busy,
+          loading: ref.watch(salaryStepBusyProvider(record.personMonth)),
           locked: ref.watch(isReadOnlyProvider),
-          onPressed: () => _run(step),
+          onPressed: () => _run(context, ref, step),
         ),
       ),
     );

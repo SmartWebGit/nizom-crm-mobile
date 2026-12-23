@@ -237,7 +237,7 @@ void main() {
         heldLessonCount: 1,
         firstDate: DateTime(2026, 8, 4),
         lastDate: DateTime(2026, 8, 18),
-        groupNames: const ['IELTS-2'],
+        groups: const ['IELTS-2 (2)'],
       ),
     );
   });

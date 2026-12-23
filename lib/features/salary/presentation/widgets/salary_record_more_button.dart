@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_step_busy_provider.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/salary_steps.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_reason_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -21,17 +22,14 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 enum _RecordAction { recalculate, approveStale, history, unapprove }
 
 /// The "⋯" of a record: what is not its next step. Count again, approve without counting again when
-/// the data changed, the change history, take the approval back.
+/// the data changed, the change history, take the approval back. Shut while a step of the record is
+/// on its way to the server.
 class SalaryRecordMoreButton extends ConsumerWidget {
   const SalaryRecordMoreButton({super.key, required this.record});
 
   final PayrollRecord record;
 
-  /// Records waiting for the server: the menu stays shut meanwhile.
-  static final _busy = <int>{};
-
   Future<void> _open(BuildContext context, WidgetRef ref) async {
-    if (_busy.contains(record.id)) return;
     final l10n = context.l10n;
     final role = ref.read(currentRoleProvider);
     final readOnly = ref.read(isReadOnlyProvider);
@@ -84,9 +82,12 @@ class SalaryRecordMoreButton extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     final actions = ref.read(salaryActionsProvider);
+    final busy = ref.read(salaryStepBusyProvider(record.personMonth).notifier);
+    Future<void> whileBusy(Future<void> Function() request) =>
+        busy.run(request, recordId: record.id);
     switch (action) {
       case _RecordAction.recalculate:
-        await _whileBusy(
+        await whileBusy(
           () => runSalaryStep(
             context,
             () => actions.recalculate(record),
@@ -101,7 +102,7 @@ class SalaryRecordMoreButton extends ConsumerWidget {
           netAmount: record.netAmount,
           roundedNetAmount: record.roundedNetAmount,
           unconfirmedLessons: record.unconfirmedLessonCount,
-          whileBusy: _whileBusy,
+          whileBusy: whileBusy,
         );
       case _RecordAction.history:
         await AuditHistorySheet.show(
@@ -123,17 +124,9 @@ class SalaryRecordMoreButton extends ConsumerWidget {
     }
   }
 
-  Future<void> _whileBusy(Future<void> Function() request) async {
-    if (!_busy.add(record.id)) return;
-    try {
-      await request();
-    } finally {
-      _busy.remove(record.id);
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final busy = ref.watch(salaryStepBusyProvider(record.personMonth));
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenH),
       child: Builder(
@@ -141,7 +134,7 @@ class SalaryRecordMoreButton extends ConsumerWidget {
         builder: (buttonContext) => AppIconButton(
           icon: LucideIcons.ellipsis,
           tooltip: context.l10n.salaryMoreActions,
-          onPressed: () => _open(buttonContext, ref),
+          onPressed: busy ? null : () => _open(buttonContext, ref),
         ),
       ),
     );

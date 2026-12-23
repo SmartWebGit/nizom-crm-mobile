@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentors_providers.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/data/payroll_contracts_repository.dart';
@@ -26,6 +27,16 @@ class PayrollContractActions {
 
   PayrollContractsRepository get _repository =>
       _ref.read(payrollContractsRepositoryProvider);
+
+  /// The versions a person has, for a form that opens outside of their card. None when they did not
+  /// load: the form works without them, and the server refuses an overlap itself.
+  Future<List<PayrollContract>> versionsOf(PayrollSubject subject) async {
+    try {
+      return await _repository.history(subject);
+    } on ApiException {
+      return const [];
+    }
+  }
 
   Future<void> create(PayrollSubject subject, PayrollContractForm form) async {
     await _repository.create(subject, form);

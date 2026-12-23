@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
@@ -16,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// "Salary" of a month for the manager: the totals, three buttons (count, approve, pay) and every
@@ -63,6 +65,10 @@ class SalaryMonthScreen extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: context.screenPadding,
                 children: [
+                  if (ref.watch(isReadOnlyProvider)) ...[
+                    const ReadOnlyBanner(),
+                    const SizedBox(height: AppSpacing.s3),
+                  ],
                   AppPeriodStepper.month(
                     value: ref.watch(reportMonthProvider),
                     onChanged: ref.read(reportMonthProvider.notifier).pick,

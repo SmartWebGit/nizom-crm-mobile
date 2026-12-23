@@ -66,7 +66,7 @@ Map<String, Object?> monthCloseJson(
       'firstDate': '2026-08-04T00:00:00',
       'lastDate': '2026-08-18T00:00:00',
       'groups': [
-        {'groupId': 3, 'groupName': 'IELTS-2'},
+        {'groupId': 3, 'groupName': 'IELTS-2', 'lessonCount': 2},
       ],
     },
   ],
@@ -140,6 +140,9 @@ Map<String, Object?> recordJson({
 
 /// How the server refuses a change: the HTTP status, its code and its words.
 typedef Refusal = ({int status, String code, String? message});
+
+/// The proxy answers for a server that did not: nobody knows whether the change went through.
+const Refusal lostAnswer = (status: 502, code: '', message: null);
 
 /// The answers of a fake server: [get] by the path (`null` = an empty `data`), and [write] for
 /// everything that changes something ([write] may answer a [Refusal]).

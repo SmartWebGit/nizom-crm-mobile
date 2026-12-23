@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_month_sums.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
@@ -19,9 +20,12 @@ class SalaryMonthSums extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final value = ref.watch(salaryMonthSumsProvider);
     return AsyncBlock<PayrollMonthSums>(
-      value: ref.watch(salaryMonthSumsProvider),
+      value: value,
       isSecondary: true,
+      // Another month: the sums of the one before must not stand under its name.
+      skipLoadingOnRefresh: !value.isReloading,
       isEmpty: (sums) => sums.gross == 0 && sums.net == 0,
       onRetry: () => ref.invalidate(salaryMonthSumsProvider),
       loading: const SkeletonBox(height: 120, radius: AppRadius.lg),
@@ -36,18 +40,25 @@ class SalaryMonthSums extends ConsumerWidget {
               label: l10n.salaryAmountGross,
               value: formatTjs(sums.gross),
             ),
-            for (final (label, value) in [
+            for (final (label, amount) in [
               // Already in the sum above: the line only names its share.
               (l10n.salarySumBonuses, sums.bonuses),
               (l10n.salarySumFines, -sums.fines),
               (l10n.salarySumAdvances, -sums.advances),
             ])
-              if (value != 0)
-                FinanceLine(label: label, value: formatTjs(value)),
+              if (amount != 0)
+                FinanceLine(label: label, value: formatTjs(amount)),
             FinanceLine(
               label: l10n.payslipToPay,
               value: formatTjs(sums.net),
               strong: true,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: RoundedPayoutNote(
+                netAmount: sums.net,
+                roundedNetAmount: sums.roundedNet,
+              ),
             ),
           ],
         ),

@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_event.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_group.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_line.dart';
@@ -127,6 +128,14 @@ abstract class PayrollRecord with _$PayrollRecord {
   bool get isCalculated => isLocked || status == PayrollStatus.calculated;
 
   bool get isMentor => mentorId != null;
+
+  /// Whose month it is: the same key as of the person's row in the month's list.
+  SalaryPersonMonth get personMonth => (
+    mentorId: mentorId,
+    employeeUserId: employeeUserId,
+    month: month,
+    year: year,
+  );
 
   /// "08.2026", as in the name of the payslip's file.
   String get period => '${month.toString().padLeft(2, '0')}.$year';
