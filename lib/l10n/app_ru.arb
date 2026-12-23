@@ -3231,6 +3231,63 @@
   "@groupStudentDiscount": {
     "description": "Group members: students in and out, discounts, extra mentors"
   },
+  "groupStudentDiscountOf": "Скидка: {amount}",
+  "@groupStudentDiscountOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentDebt": "Долг: {amount}",
+  "@groupStudentDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentPaid": "Оплачено: {amount}",
+  "@groupStudentPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentToPay": "К оплате: {amount}",
+  "@groupStudentToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBillingPeriod": "Период оплаты: {period}",
+  "@groupBillingPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBillingNext": "Следующая оплата: {date}",
+  "@groupBillingNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBillingLast": "Последний период",
+  "groupBillingStartsOn": "Оплата с {date}",
+  "@groupBillingStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "groupStudentLeave": "Ушёл из группы",
   "@groupStudentLeave": {
     "description": "Group members: students in and out, discounts, extra mentors"
