@@ -68,6 +68,17 @@ void main() {
       );
     });
 
+    test('reads a list of texts and skips anything else', () {
+      expect(
+        _response({
+          'data': ['Проезд', null, 3, 'Замена урока'],
+        }).dataStrings(),
+        ['Проезд', 'Замена урока'],
+      );
+      expect(_response({'data': null}).dataStrings(), isEmpty);
+      expect(_response(null).dataStrings(), isEmpty);
+    });
+
     test('missing data is an empty list, or an error when required', () {
       expect(_response({'data': null}).dataList(_name), isEmpty);
       expect(_response(null).dataList(_name), isEmpty);

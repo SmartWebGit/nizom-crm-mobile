@@ -44,6 +44,12 @@ extension ApiEnvelope on Response<JsonObject> {
     ];
   }
 
+  /// `data` as a list of texts (suggestions for a field); anything else in it is skipped.
+  List<String> dataStrings() {
+    final value = data?['data'];
+    return value is List ? value.whereType<String>().toList() : const [];
+  }
+
   /// One page whose rows lie inside `data` under [listKey] (`data: { summary, items: [...] }`),
   /// with `pageNumber, pageSize, totalPages, totalRecords` beside `data`, as in the dashboard's
   /// debtors. A missing list is an empty page.
