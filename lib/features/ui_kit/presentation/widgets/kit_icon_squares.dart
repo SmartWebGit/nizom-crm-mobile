@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
+import 'package:nizom_crm_mobile/shared/widgets/cover_thumb.dart';
 
 /// Every size of [AppIconSquare] in the tones the screens use: with an edge (profile, "Needs
-/// attention", counters) and flat (journal, notification, payslip, cluster card).
+/// attention", counters) and flat (journal, notification, payslip, cluster card); the last one is a
+/// [CoverThumb] without a picture.
 class KitIconSquares extends StatelessWidget {
   const KitIconSquares({super.key});
 
@@ -56,6 +58,7 @@ class KitIconSquares extends StatelessWidget {
           foreground: colors.primaryText,
           size: AppIconSquareSize.card,
         ),
+        const CoverThumb(imageUrl: null, icon: LucideIcons.graduationCap),
       ],
     );
   }

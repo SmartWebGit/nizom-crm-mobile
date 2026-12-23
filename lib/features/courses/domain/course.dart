@@ -12,6 +12,7 @@ class Course {
     this.durationInMonth,
     this.price,
     this.status,
+    this.imageUrl,
     this.centerId,
     this.centerName,
   });
@@ -23,6 +24,7 @@ class Course {
     durationInMonth: looseInt(json['durationInMonth']),
     price: looseNum(json['price']),
     status: GroupStatus.fromValue(looseInt(json['status'])),
+    imageUrl: fileUrl(json['imagePath']),
     centerId: looseInt(json['centerId']),
     centerName: nonEmptyString(json['centerName']),
   );
@@ -37,6 +39,7 @@ class Course {
 
   /// `null` for a value this app does not know.
   final GroupStatus? status;
+  final String? imageUrl;
 
   /// The branch of the course; an edit must send it back (`PUT /api/Course`).
   final int? centerId;

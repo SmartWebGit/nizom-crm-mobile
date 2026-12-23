@@ -259,7 +259,10 @@ void main() {
     await tester.tap(find.text('Физика'));
     await tester.pumpAndSettle();
     expect(find.text(_l10n.clustersSubgroupOpen), findsOneWidget);
-    expect(find.text(_l10n.clustersSubgroupDates), findsOneWidget);
+    expect(find.text(_l10n.groupSchedule), findsOneWidget);
+    expect(find.text(_l10n.clustersWhoTaught), findsOneWidget);
+    // It has lessons ahead: nothing to renew.
+    expect(find.text(_l10n.clustersExtendTerm), findsNothing);
 
     await tester.tap(find.text(_l10n.clustersSubgroupOpen));
     await tester.pumpAndSettle();

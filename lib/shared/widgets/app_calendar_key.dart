@@ -12,6 +12,8 @@ import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 /// - [inRange] (a day between the ends of a range): soft blue key, blue text, no border;
 /// - disabled (outside the allowed range): no key, a faded text that cannot be tapped.
 ///
+/// A [caption] (the initials of who teaches on that day) goes under the text in small letters.
+///
 /// A tap ticks and plays the "select" sound.
 class AppCalendarKey extends StatelessWidget {
   const AppCalendarKey({
@@ -24,9 +26,13 @@ class AppCalendarKey extends StatelessWidget {
     required this.onTap,
     this.alert = false,
     this.inRange = false,
+    this.caption,
   });
 
   final String text;
+
+  /// A few letters under [text]; say in [semanticLabel] what they mean.
+  final String? caption;
 
   /// What a screen reader says (the full date, "March 2026").
   final String semanticLabel;
@@ -87,6 +93,18 @@ class AppCalendarKey extends StatelessWidget {
             alert ? colors.errorText : theme.colorScheme.onSurface,
           );
 
+    final label = Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: textStyle?.copyWith(
+        color: color,
+        fontWeight: selected || current || inRange
+            ? FontWeight.w800
+            : FontWeight.w700,
+      ),
+    );
+
     return EdgePressable(
       onTap: () {
         onTap();
@@ -101,17 +119,24 @@ class AppCalendarKey extends StatelessWidget {
       child: SizedBox(
         height: faceHeight,
         child: Center(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle?.copyWith(
-              color: color,
-              fontWeight: selected || current || inRange
-                  ? FontWeight.w800
-                  : FontWeight.w700,
+          child: switch (caption) {
+            null => label,
+            // A big system font shrinks to the key instead of running out of it.
+            final caption => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  label,
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    style: theme.textTheme.labelSmall?.copyWith(color: color),
+                  ),
+                ],
+              ),
             ),
-          ),
+          },
         ),
       ),
     );

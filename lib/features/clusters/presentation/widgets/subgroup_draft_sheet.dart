@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/lesson_dates_pick.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/lesson_dates_field.dart';
@@ -32,6 +33,8 @@ class SubgroupDraftSheet extends ConsumerStatefulWidget {
     required this.subjects,
     this.draft,
     this.cohortId,
+    this.termStart,
+    this.termEnd,
   });
 
   /// The subjects that may be picked.
@@ -41,17 +44,25 @@ class SubgroupDraftSheet extends ConsumerStatefulWidget {
   final SubgroupDraft? draft;
   final int? cohortId;
 
+  /// The cluster group's term, as far as it is known: the lessons have to be inside it.
+  final DateTime? termStart;
+  final DateTime? termEnd;
+
   static Future<SubgroupDraft?> show(
     BuildContext context, {
     required List<ClusterSubject> subjects,
     SubgroupDraft? draft,
     int? cohortId,
+    DateTime? termStart,
+    DateTime? termEnd,
   }) => showAppSheet<SubgroupDraft>(
     context,
     builder: (_) => SubgroupDraftSheet(
       subjects: subjects,
       draft: draft,
       cohortId: cohortId,
+      termStart: termStart,
+      termEnd: termEnd,
     ),
   );
 
@@ -199,10 +210,12 @@ class _SubgroupDraftSheetState extends ConsumerState<SubgroupDraftSheet> {
           ),
           gap,
           LessonDatesField(
-            value: _dates,
+            value: LessonDatesPick(dates: _dates),
+            termStart: widget.termStart,
+            termEnd: widget.termEnd,
             missing: _tried,
             enabled: enabled,
-            onChanged: (dates) => _edit(() => _dates = dates),
+            onChanged: (pick) => _edit(() => _dates = pick.dates),
           ),
           if (error != null) ...[
             gap,

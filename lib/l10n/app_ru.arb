@@ -3037,6 +3037,7 @@
   "@groupActivateError": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
   },
+  "groupActivateFixBillingStart": "Исправьте дату начала оплаты и запустите группу снова.",
   "groupExtendAction": "Продлить группу",
   "@groupExtendAction": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
@@ -3138,6 +3139,11 @@
   "@groupBillingStartError": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
   },
+  "groupBillingStartJournalNotStarted": "При запуске журнал начнётся с этой даты, прошедшие дни тоже войдут.",
+  "groupBillingStartJournalActive": "Прошедшие дни в журнал не добавляются. Если срок станет короче, пустые уроки после нового конца группы удалятся.",
+  "groupBillingStartConfirmTitle": "Изменить дату начала оплаты?",
+  "groupBillingStartConfirmMessage": "Конец группы пересчитается от этой даты, а оплата текущего месяца спишется сразу.",
+  "groupBillingStartConfirmSubmit": "Изменить",
   "groupDeleteAction": "Удалить группу",
   "@groupDeleteAction": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
@@ -6565,10 +6571,6 @@
   "@clustersCohortActivate": {
     "description": "Clusters for staff: cluster groups"
   },
-  "clustersCohortActivateTitle": "Запустить группу кластера?",
-  "@clustersCohortActivateTitle": {
-    "description": "Clusters for staff: cluster groups"
-  },
   "clustersCohortActivateMessage": "С кошельков учеников спишется оплата за первый месяц, начнутся журналы подгрупп.",
   "@clustersCohortActivateMessage": {
     "description": "Clusters for staff: cluster groups"
@@ -6577,9 +6579,13 @@
   "@clustersCohortActivated": {
     "description": "Clusters for staff: cluster groups"
   },
-  "clustersCohortActivateError": "Не удалось запустить группу",
-  "@clustersCohortActivateError": {
-    "description": "Clusters for staff: cluster groups"
+  "clustersBillingFrom": "Оплата с {date}",
+  "@clustersBillingFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "clustersCohortDelete": "Удалить группу",
   "@clustersCohortDelete": {
@@ -6809,14 +6815,99 @@
       }
     }
   },
-  "clustersDatesSaved": "Даты занятий сохранены",
-  "@clustersDatesSaved": {
-    "description": "Clusters for staff: cluster groups"
+  "clustersScheduleByWeekdays": "По дням недели",
+  "clustersScheduleToDates": "Сейчас уроки идут по дням недели. После сохранения они будут только в выбранные даты.",
+  "clustersScheduleToWeekdays": "Сейчас уроки идут по выбранным датам. После сохранения они пойдут по дням недели до конца срока.",
+  "clustersScheduleSaved": "Расписание сохранено",
+  "clustersScheduleError": "Не удалось сохранить расписание",
+  "clustersSubgroupTerm": "Срок подгруппы",
+  "clustersSubgroupTermHint": "В пределах срока группы кластера: {from} – {to}",
+  "@clustersSubgroupTermHint": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   },
-  "clustersDatesError": "Не удалось сохранить даты",
-  "@clustersDatesError": {
-    "description": "Clusters for staff: cluster groups"
+  "clustersSubgroupTermMissing": "Укажите начало и конец срока",
+  "clustersCohortTermOver": "Срок группы кластера закончился {date}. Сначала продлите его: «⋯» вверху экрана группы, пункт «Изменить группу».",
+  "@clustersCohortTermOver": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
+  "clustersWholeMonthDays": "Все такие дни месяца",
+  "clustersMentorAuto": "Авто",
+  "clustersMentorAutoHint": "Выберите ментора и отметьте его дни. Дни «Авто» распределятся сами: их получит тот, у кого меньше уроков в месяце.",
+  "clustersNewBlock": "Начать новый блок",
+  "clustersBlockCurrent": "Сейчас идёт «{name}». Осталось уроков: {left}",
+  "@clustersBlockCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersBlockContinues": "Новые даты продолжат этот блок.",
+  "clustersBlockStarts": "Даты после {date} станут новым блоком в журнале.",
+  "@clustersBlockStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersDatesMentorsTitle": "Кто ведёт уроки",
+  "clustersDatesShared": "Распределено автоматически: {count}",
+  "@clustersDatesShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersDatesKept": "Оставлены без изменений, потому что в них уже есть отметки: {count}",
+  "@clustersDatesKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersDatesOverlap": "Сохранено с пересечением по времени: {count}",
+  "@clustersDatesOverlap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersExpiredTitle": "Новых дат занятий нет, последняя — {date}",
+  "@clustersExpiredTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersExpiredHint": "Журнал прошедших уроков открыт. Новые уроки появятся, когда вы назначите следующие даты или продлите срок.",
+  "clustersExpiredAskStaff": "Журнал прошедших уроков открыт. Новые даты назначает администратор или менеджер.",
+  "clustersPickNewDates": "Выбрать новые даты",
+  "clustersExtendTerm": "Продлить срок",
+  "clustersWhoTaught": "Кто вёл",
+  "clustersWhoTaughtHint": "Прошедшие и сегодняшние уроки. Смена менторов их не меняет.",
+  "clustersWhoTaughtEmpty": "Прошедших уроков пока нет",
+  "clustersWhoTaughtError": "Не удалось загрузить остальные уроки",
+  "clustersWhoTaughtNobody": "Ментор не указан",
+  "clustersMentorNotInTeam": "уже не в составе",
   "clustersStudentsEmpty": "В группе пока нет учеников",
   "@clustersStudentsEmpty": {
     "description": "Clusters for staff: cluster groups"

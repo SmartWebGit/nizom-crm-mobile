@@ -8,20 +8,21 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_subgroup.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_actions.dart';
-import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_dates_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_edit_sheet.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_lessons_sheet.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_schedule_sheet.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_activate_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
-enum _SubgroupAction { open, edit, dates, activate, delete }
+enum _SubgroupAction { renew, open, edit, schedule, lessons, activate, delete }
 
 /// What the staff do with one subgroup of a cluster group, from a tap on its row: open it as a
-/// group (with its journal), edit the name, classroom and mentors, change the lesson dates,
-/// activate one that never started, delete it. While the subscription is paused only "open" is
-/// there.
+/// group (with its journal), edit the name, classroom and mentors, change the schedule, see who
+/// taught, activate one that never started, delete it. One whose lessons have run out starts with
+/// the way to give it new ones. While the subscription is paused only what reads is there.
 abstract final class SubgroupStaffMenu {
   static Future<void> open(
     BuildContext context,
@@ -34,6 +35,14 @@ abstract final class SubgroupStaffMenu {
     final action = await showAppMenu<_SubgroupAction>(
       context,
       items: [
+        if (!readOnly && subgroup.blockOver)
+          AppMenuItem(
+            value: _SubgroupAction.renew,
+            label: subgroup.byDates
+                ? l10n.clustersPickNewDates
+                : l10n.clustersExtendTerm,
+            icon: LucideIcons.calendarPlus,
+          ),
         if (!subgroup.notActivated)
           AppMenuItem(
             value: _SubgroupAction.open,
@@ -47,10 +56,18 @@ abstract final class SubgroupStaffMenu {
             icon: LucideIcons.pencil,
           ),
           AppMenuItem(
-            value: _SubgroupAction.dates,
-            label: l10n.clustersSubgroupDates,
+            value: _SubgroupAction.schedule,
+            label: l10n.groupSchedule,
             icon: LucideIcons.calendarDays,
           ),
+        ],
+        if (!subgroup.notActivated)
+          AppMenuItem(
+            value: _SubgroupAction.lessons,
+            label: l10n.clustersWhoTaught,
+            icon: LucideIcons.history,
+          ),
+        if (!readOnly) ...[
           if (subgroup.notActivated)
             AppMenuItem(
               value: _SubgroupAction.activate,
@@ -76,11 +93,18 @@ abstract final class SubgroupStaffMenu {
           cohortId: cohortId,
           subgroup: subgroup,
         );
-      case _SubgroupAction.dates:
-        await SubgroupDatesSheet.show(
+      case _SubgroupAction.renew || _SubgroupAction.schedule:
+        await SubgroupScheduleSheet.show(
           context,
           cohortId: cohortId,
-          subgroup: subgroup,
+          subgroupId: subgroup.groupId,
+          name: subgroup.subject,
+        );
+      case _SubgroupAction.lessons:
+        await SubgroupLessonsSheet.show(
+          context,
+          cohortId: cohortId,
+          subgroupId: subgroup.groupId,
         );
       case _SubgroupAction.activate:
         await _activate(context, ref, cohortId, subgroup);

@@ -12,7 +12,9 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/lesson_dates_pick.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_plan.dart';
 
 import '../../support/fake_http_adapter.dart';
 
@@ -205,9 +207,13 @@ void main() {
       await repository.setLessonDates(
         4,
         120,
-        dates: {DateTime(2027, 2, 3), DateTime(2027, 2)},
-        start: const TimeOfDay(hour: 9, minute: 0),
-        end: const TimeOfDay(hour: 10, minute: 0),
+        SubgroupDatesPlan(
+          lessons: LessonDatesPick(
+            dates: {DateTime(2027, 2, 3), DateTime(2027, 2)},
+          ),
+          start: const TimeOfDay(hour: 9, minute: 0),
+          end: const TimeOfDay(hour: 10, minute: 0),
+        ),
         confirmMentorConflict: true,
       );
       final added = await repository.addStudents(4, [15, 16]);

@@ -3,14 +3,16 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_notice.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
-/// Canvas sheet "Тосты, окна, шторки": a toast of each kind (it shows above the finger) and of each
-/// [ToastEvent], the confirmation window of each tone and a sheet. Each plays its sound, so this is
+/// Canvas sheet "Тосты, окна, шторки": the notices that stay on a screen, a toast of each kind (it
+/// shows above the finger) and of each [ToastEvent], the confirmation window of each tone and a
+/// sheet. Each plays its sound, so this is
 /// the place to hear the results of the set; the touches are in the sections of their widgets.
 class KitFeedbackSection extends StatelessWidget {
   const KitFeedbackSection({super.key});
@@ -65,6 +67,14 @@ class KitFeedbackSection extends StatelessWidget {
     return KitSection(
       title: 'Toasts, windows, sheets',
       children: [
+        const AppNotice(message: 'The new dates continue this block.'),
+        AppNotice(
+          tone: AppTone.warning,
+          title: 'No new lesson dates',
+          message: 'The journal of past lessons stays open.',
+          actionLabel: 'Extend the term',
+          onAction: () {},
+        ),
         _pair(
           _toast(context, 'Success', AppTone.success),
           _toast(context, 'Error', AppTone.error),

@@ -18,6 +18,8 @@ class SubgroupDraftsBlock extends StatelessWidget {
     required this.subjects,
     required this.drafts,
     required this.onChanged,
+    this.termStart,
+    this.termEnd,
     this.missing = false,
     this.enabled = true,
   });
@@ -26,6 +28,10 @@ class SubgroupDraftsBlock extends StatelessWidget {
   final List<ClusterSubject>? subjects;
   final List<SubgroupDraft> drafts;
   final ValueChanged<List<SubgroupDraft>> onChanged;
+
+  /// The term of the new group, when it is set: the lessons have to be inside it.
+  final DateTime? termStart;
+  final DateTime? termEnd;
 
   /// The form was sent: an empty list is an error.
   final bool missing;
@@ -50,13 +56,20 @@ class SubgroupDraftsBlock extends StatelessWidget {
         ),
       ],
       draft: draft,
+      termStart: termStart,
+      termEnd: termEnd,
     );
     if (edited == null) return;
     onChanged([...drafts]..[index] = edited);
   }
 
   Future<void> _add(BuildContext context) async {
-    final added = await SubgroupDraftSheet.show(context, subjects: _free());
+    final added = await SubgroupDraftSheet.show(
+      context,
+      subjects: _free(),
+      termStart: termStart,
+      termEnd: termEnd,
+    );
     if (added != null) onChanged([...drafts, added]);
   }
 
