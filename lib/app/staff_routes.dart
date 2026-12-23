@@ -23,6 +23,8 @@ import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_scre
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/upcoming_payments_screen.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/screens/employee_screen.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/screens/employees_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/cash_tab.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_control_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/cash_flow_screen.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/screens/daily_cash_screen.dart';
@@ -84,7 +86,18 @@ List<RouteBase> staffScreenRoutes(GlobalKey<NavigatorState> root) => [
   GoRoute(
     path: AppRoutes.cashControl,
     parentNavigatorKey: root,
-    builder: (_, _) => const CashControlScreen(),
+    // A notification opens one tab and one day; the key makes the open screen follow another link.
+    builder: (_, state) {
+      final query = state.uri.queryParameters;
+      return CashControlScreen(
+        key: ValueKey(state.uri),
+        initialTab: CashTab.values.asNameMap()[query['tab']],
+        initialPeriod: FinancePeriod.fromLink(
+          from: query['from'],
+          to: query['to'],
+        ),
+      );
+    },
   ),
   GoRoute(
     path: AppRoutes.debtWriteOffs,

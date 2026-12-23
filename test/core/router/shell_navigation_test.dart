@@ -30,6 +30,7 @@ import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,27 +79,35 @@ int _dashboardLoads = 0;
 /// One transfer into group 1, still unread.
 class _OneTransfer implements NotificationsRepository {
   @override
-  Future<List<AppNotification>> list({
-    bool unreadOnly = false,
-    int pageSize = 50,
-  }) async => [
-    AppNotification.fromJson({
-      'id': 1,
-      'type': NotificationTypes.transferredIn,
-      'category': 'Academic',
-      'title': 'New student',
-      'body': 'Moved into your group',
-      'isRead': false,
-      'data': {
-        'entityType': 'Student',
-        'entityId': 5,
-        'extra': {'sourceGroupId': '2', 'targetGroupId': '1'},
-      },
-    }),
-  ];
+  Future<AppNotification> byId(int id) async => AppNotification.fromJson({
+    'id': 1,
+    'type': NotificationTypes.transferredIn,
+    'category': 'Academic',
+    'title': 'New student',
+    'body': 'Moved into your group',
+    'isRead': false,
+    'data': {
+      'entityType': 'Student',
+      'entityId': 5,
+      'extra': {'sourceGroupId': '2', 'targetGroupId': '1'},
+    },
+  });
 
   @override
-  Future<AppNotification> byId(int id) async => (await list()).single;
+  Future<PaginatedResponse<AppNotification>> page({
+    required int pageNumber,
+    required int pageSize,
+    bool unreadOnly = false,
+  }) async => PaginatedResponse(
+    pageNumber: 1,
+    pageSize: pageSize,
+    totalPages: 1,
+    totalRecords: 1,
+    data: [await byId(1)],
+  );
+
+  @override
+  Future<void> archive(int id) async {}
 
   @override
   Future<UnreadNotifications> unreadCount() async =>

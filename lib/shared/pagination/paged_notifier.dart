@@ -27,6 +27,11 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
 
   Future<PaginatedResponse<T>> fetchPage(int pageNumber, int pageSize);
 
+  /// What tells one row from another (an id). With it a row that is in the list already is not added
+  /// a second time when rows that came to the top have pushed it to the next page. `null`: pages are
+  /// added as they come.
+  Object? idOf(T item) => null;
+
   Future<PagedState<T>> loadFirstPage() async {
     _generation++;
     final page = await fetchPage(1, defaultPageSize);
@@ -48,9 +53,11 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
     try {
       final page = await fetchPage(current.pageNumber + 1, defaultPageSize);
       if (generation != _generation) return;
+      // The rows may have changed while the page was loading (one was read): add to what is there now.
+      final now = state.value ?? current;
       state = AsyncData(
-        current.copyWith(
-          items: [...current.items, ...page.data],
+        now.copyWith(
+          items: [...now.items, ..._newOnly(now.items, page.data)],
           pageNumber: page.pageNumber,
           totalPages: page.totalPages,
           totalRecords: page.totalRecords,
@@ -60,10 +67,59 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
       );
     } on Object catch (error) {
       if (generation != _generation) return;
+      final now = state.value ?? current;
       state = AsyncData(
-        current.copyWith(isLoadingMore: false, loadMoreError: error),
+        now.copyWith(isLoadingMore: false, loadMoreError: error),
       );
     }
+  }
+
+  Iterable<T> _newOnly(List<T> items, List<T> page) {
+    final known = {for (final item in items) idOf(item)};
+    return page.where((item) {
+      final id = idOf(item);
+      return id == null || !known.contains(id);
+    });
+  }
+
+  /// Changes rows in place (one was marked as read), without a request.
+  void updateItems(T Function(T item) change) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(
+      current.copyWith(items: [for (final item in current.items) change(item)]),
+    );
+  }
+
+  /// Takes out the rows that are gone on the server too. The rows after them have moved up there, so
+  /// the next page is counted from the rows left ([idOf] drops those that come twice). Nothing left on
+  /// screen while the server has more: the list loads again.
+  void removeItems(bool Function(T item) isGone) {
+    final current = state.value;
+    if (current == null) return;
+    final rest = [
+      for (final item in current.items)
+        if (!isGone(item)) item,
+    ];
+    final gone = current.items.length - rest.length;
+    if (gone == 0) return;
+    if (rest.isEmpty && current.hasNextPage) {
+      ref.invalidateSelf();
+      return;
+    }
+    // A page that is loading now was asked for the old places.
+    _generation++;
+    state = AsyncData(
+      current.copyWith(
+        items: rest,
+        pageNumber: current.hasNextPage
+            ? rest.length ~/ defaultPageSize
+            : current.pageNumber,
+        totalRecords: current.totalRecords - gone,
+        isLoadingMore: false,
+        clearLoadMoreError: true,
+      ),
+    );
   }
 
   PagedState<T> _toState(PaginatedResponse<T> page) => PagedState(

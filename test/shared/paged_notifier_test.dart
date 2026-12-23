@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
@@ -15,6 +17,9 @@ class _Numbers extends PagedNotifier<int> {
   @override
   Future<PaginatedResponse<int>> fetchPage(int pageNumber, int pageSize) =>
       ref.read(_fetchProvider)(pageNumber);
+
+  @override
+  Object? idOf(int item) => item;
 }
 
 final _numbersProvider =
@@ -93,5 +98,40 @@ void main() {
     await container.read(_numbersProvider.future);
     await container.read(_numbersProvider.notifier).loadMore();
     expect(calls, 1);
+  });
+
+  test('a row pushed to the next page by a new one is not doubled', () async {
+    final container = _container(
+      // 0 has come to the top meanwhile: 2 is on page 2 now.
+      (page) async => page == 1 ? _page(1, [1, 2]) : _page(2, [2, 3]),
+    );
+    await container.read(_numbersProvider.future);
+    await container.read(_numbersProvider.notifier).loadMore();
+    expect(container.read(_numbersProvider).requireValue.items, [1, 2, 3]);
+  });
+
+  test('a row changed while the next page loads stays changed', () async {
+    final gate = Completer<void>();
+    final container = _container((page) async {
+      if (page == 1) return _page(1, [1, 2]);
+      await gate.future;
+      return _page(2, [3, 4]);
+    });
+    await container.read(_numbersProvider.future);
+    final notifier = container.read(_numbersProvider.notifier);
+    final loading = notifier.loadMore();
+    notifier.updateItems((item) => item == 1 ? 10 : item);
+    gate.complete();
+    await loading;
+    expect(container.read(_numbersProvider).requireValue.items, [10, 2, 3, 4]);
+  });
+
+  test('the last row on screen gone: the rest is loaded again', () async {
+    var firstPage = [1];
+    final container = _container((page) async => _page(page, firstPage));
+    await container.read(_numbersProvider.future);
+    firstPage = [2, 3];
+    container.read(_numbersProvider.notifier).removeItems((item) => item == 1);
+    expect((await container.read(_numbersProvider.future)).items, [2, 3]);
   });
 }

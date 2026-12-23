@@ -139,6 +139,9 @@ abstract final class AppRoutes {
   static const sms = '/settings/sms-logs';
   static const smsNew = '$sms/new';
 
+  /// The branch's SMS balance and its movements: a tab of [sms] (the web's `?tab=balance`).
+  static const smsBalance = '$sms?tab=balance';
+
   /// Which notifications the branch's people get.
   static const notificationSettings = '/settings/notifications';
 

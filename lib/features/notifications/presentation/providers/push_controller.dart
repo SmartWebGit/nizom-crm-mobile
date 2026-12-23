@@ -233,7 +233,9 @@ class PushController {
     var location = AppRoutes.notifications;
     try {
       final notification = await repository.byId(notificationId);
-      location = notificationLocation(notification) ?? location;
+      location =
+          notificationLocation(notification, _ref.read(currentRoleProvider)) ??
+          location;
       await repository.markRead(notificationId);
     } on Object {
       // Unknown, someone else's, no network: shown as the list, there it can be read again.

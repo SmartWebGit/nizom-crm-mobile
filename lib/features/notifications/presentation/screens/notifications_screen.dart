@@ -2,29 +2,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/notification_destination.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/notification_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_swipe_away.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
-import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
-import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 /// The bell's list (DESIGN.md, "Уведомления"): back, title, "Прочитать все"; folder tabs
-/// "Все / Непрочитанные N"; the rows. Opening it clears the bell's badge; a tap marks the row read
-/// and opens its screen (`notificationLocation`), when it has one.
+/// "Все / Непрочитанные N"; the rows, page after page. Opening it clears the bell's badge; a tap
+/// marks the row read and opens its screen (`notificationLocation`), when it has one; a swipe to the
+/// left takes the row out of the list for good.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -48,7 +45,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _open(AppNotification notification) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final location = notificationLocation(notification);
+    final location = notificationLocation(
+      notification,
+      ref.read(currentRoleProvider),
+    );
     final router = location == null ? null : GoRouter.of(context);
     try {
       await ref
@@ -74,116 +74,106 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
+  /// `false`: the server refused, the row comes back.
+  Future<bool> _archive(AppNotification notification) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      await ref
+          .read(notificationsProvider(_unreadOnly).notifier)
+          .archive(notification);
+      return true;
+    } on Object catch (error) {
+      messenger.showError(errorMessage(l10n, error));
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final async = ref.watch(notificationsProvider(_unreadOnly));
-    // From the server: the list holds only the newest page.
+    final page = ref.watch(notificationsProvider(_unreadOnly));
+    // From the server: the list holds only the pages loaded so far.
     final unread =
         ref.watch(unreadNotificationsCountProvider).value?.total ?? 0;
+    // The branch is said only when the list mixes several of them.
+    final centers = {
+      for (final item in page.value?.items ?? const <AppNotification>[])
+        ?item.centerName,
+    };
+    final showCenter = centers.length > 1;
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: AppRefresh(
-          onRefresh: () {
-            ref.invalidate(unreadNotificationsCountProvider);
-            return ref.refresh(notificationsProvider(_unreadOnly).future);
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: context.screenPadding,
-            children: [
-              Row(
-                children: [
-                  AppIconButton(
-                    icon: LucideIcons.chevronLeft,
-                    tooltip: l10n.actionBack,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  const SizedBox(width: AppSpacing.s3),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.notificationsTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                  if (unread > 0)
-                    AppButton(
-                      label: l10n.notificationsReadAll,
-                      variant: AppButtonVariant.outline,
-                      size: AppButtonSize.small,
-                      expanded: false,
-                      onPressed: _readAll,
-                    ),
-                ],
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        leadingWidth: AppBackButton.width,
+        title: Text(l10n.notificationsTitle),
+        actions: [
+          if (unread > 0)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                end: AppSpacing.screenH,
               ),
-              const SizedBox(height: AppSpacing.s4),
-              FolderTabs<bool>(
-                tabs: [
-                  FolderTab(value: false, label: l10n.notificationsTabAll),
-                  FolderTab(
-                    value: true,
-                    label: l10n.notificationsTabUnread,
-                    count: unread,
-                  ),
-                ],
-                selected: _unreadOnly,
-                onChanged: (value) => setState(() => _unreadOnly = value),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.s2),
-                  child: async.when(
-                    skipLoadingOnRefresh: true,
-                    loading: () => const SkeletonTileList(itemCount: 4),
-                    error: (error, _) => ErrorState(
-                      message: errorMessage(l10n, error),
-                      onRetry: () =>
-                          ref.invalidate(notificationsProvider(_unreadOnly)),
-                    ),
-                    data: _rows,
-                  ),
-                ),
+              child: AppButton(
+                label: l10n.notificationsReadAll,
+                variant: AppButtonVariant.outline,
+                size: AppButtonSize.small,
+                expanded: false,
+                onPressed: _readAll,
               ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
-    );
-  }
-
-  Widget _rows(List<AppNotification> items) {
-    final l10n = context.l10n;
-    if (items.isEmpty) {
-      return EmptyState(
-        message: _unreadOnly
-            ? l10n.notificationsEmptyUnread
-            : l10n.notificationsEmpty,
-        icon: LucideIcons.bell,
-        // Already on the white panel under the folder tabs.
-        framed: false,
-      );
-    }
-    return ListEntrance(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, item) in items.indexed) ...[
-            if (index > 0) const SizedBox(height: AppSpacing.s1h),
-            FadeSlideIn(
-              index: index,
+      body: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(
+          AppSpacing.screenH,
+          AppSpacing.s2,
+          AppSpacing.screenH,
+          AppSpacing.s2,
+        ),
+        child: FolderTabs<bool>(
+          expand: true,
+          tabs: [
+            FolderTab(value: false, label: l10n.notificationsTabAll),
+            FolderTab(
+              value: true,
+              label: l10n.notificationsTabUnread,
+              count: unread,
+            ),
+          ],
+          selected: _unreadOnly,
+          onChanged: (value) => setState(() => _unreadOnly = value),
+          child: PagedListView<AppNotification>(
+            value: page,
+            padding: const EdgeInsets.all(AppSpacing.s2),
+            separatorHeight: AppSpacing.s1h,
+            // Already on the white panel under the folder tabs.
+            framedEmpty: false,
+            emptyMessage: _unreadOnly
+                ? l10n.notificationsEmptyUnread
+                : l10n.notificationsEmpty,
+            onRefresh: () {
+              ref.invalidate(unreadNotificationsCountProvider);
+              return ref.refresh(notificationsProvider(_unreadOnly).future);
+            },
+            onLoadMore: () => ref
+                .read(notificationsProvider(_unreadOnly).notifier)
+                .loadMore(),
+            itemKey: (item) => item.id,
+            itemBuilder: (context, item) => AppSwipeAway(
+              id: item.id,
+              icon: LucideIcons.archive,
+              label: l10n.notificationsArchive,
+              onRemove: () => _archive(item),
               child: NotificationRow(
                 notification: item,
+                showCenter: showCenter,
                 onTap: () => _open(item),
               ),
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }

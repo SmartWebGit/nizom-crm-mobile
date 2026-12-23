@@ -969,6 +969,7 @@
   "@notificationsEmptyUnread": {
     "description": "Mentor notifications (2026-11-25). Tajik reviewed (2026-12-03)."
   },
+  "notificationsArchive": "Убрать",
   "payslipTitle": "Расчётный листок",
   "@payslipTitle": {
     "description": "Mentor payslip (2026-11-26). Tajik reviewed (2026-12-03)."
@@ -7541,6 +7542,8 @@
   "@smsTabCampaigns": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
+  "smsTabSummary": "Сводка",
+  "smsTabBalance": "Баланс",
   "smsNewCampaign": "Новая рассылка",
   "@smsNewCampaign": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
@@ -7627,6 +7630,32 @@
       }
     }
   },
+  "smsSummaryFailed": "Ошибки",
+  "smsSummaryPeriod": "За период",
+  "smsSummaryLast30": "За последние 30 дней",
+  "smsSummaryByDay": "По дням",
+  "smsSummaryByMonth": "По месяцам",
+  "smsSummaryByEvent": "По событиям",
+  "smsSummaryBySource": "По источникам",
+  "smsSummaryOther": "Другое",
+  "smsBalanceCount": "{count} SMS",
+  "@smsBalanceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsBalanceNoUsage": "расхода за 30 дней не было",
+  "smsBalanceAverage": "В среднем за день",
+  "smsBalanceThreshold": "Порог",
+  "smsBalancePickBranch": "Движения баланса смотрят по одному филиалу: выберите его в профиле",
+  "smsBalanceEmpty": "За этот период баланс не менялся",
+  "smsLedgerFilter": "Операция",
+  "smsLedgerGrant": "Начисление",
+  "smsLedgerSend": "Списание",
+  "smsLedgerRefund": "Возврат",
+  "smsLedgerAdjust": "Корректировка",
   "smsLogPhone": "Телефон",
   "@smsLogPhone": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
@@ -7679,10 +7708,24 @@
   "@smsLogNoPhone": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsLogResendOf": "Повтор другой SMS",
-  "@smsLogResendOf": {
-    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  "smsLogSize": "Частей: {parts} · символов: {chars} · списано: {charged}",
+  "@smsLogSize": {
+    "placeholders": {
+      "parts": {
+        "type": "int"
+      },
+      "chars": {
+        "type": "int"
+      },
+      "charged": {
+        "type": "int"
+      }
+    }
   },
+  "smsLogTimeline": "Хронология",
+  "smsLogMovements": "Движения баланса",
+  "smsLogOpenOriginal": "Это повтор. Открыть первую SMS",
+  "smsLogLoadError": "Не удалось загрузить SMS",
   "smsResend": "Отправить заново",
   "@smsResend": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
