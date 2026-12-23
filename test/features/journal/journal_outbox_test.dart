@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
@@ -16,6 +17,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/memory_database.dart';
+import '../../support/record_sounds.dart';
 import 'support/fake_journal_repository.dart';
 
 const _noConnection = ApiException(kind: ApiErrorKind.noConnection);
@@ -235,6 +237,7 @@ void main() {
         offline: true,
       );
       final outbox = container.read(journalOutboxProvider.notifier);
+      final sounds = recordSounds();
       for (final status in [429, 500, 502, 503, 504]) {
         repo.saveError = ApiException(
           kind: status == 429
@@ -245,6 +248,9 @@ void main() {
         await outbox.flush();
         expect(await store.load(), hasLength(1), reason: '$status');
       }
+
+      expect(sounds, everyElement(AppSound.warning));
+      expect(sounds, hasLength(5), reason: 'told each time that it waits');
 
       repo.saveError = null;
       await outbox.flush();

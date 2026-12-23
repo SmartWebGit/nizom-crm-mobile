@@ -22,6 +22,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/memory_database.dart';
+import '../../support/record_sounds.dart';
 import 'support/fake_journal_repository.dart';
 
 const _noConnection = ApiException(kind: ApiErrorKind.noConnection);
@@ -517,6 +518,7 @@ void main() {
       });
 
       test('the newer one is refused: what waited goes', () async {
+        final sounds = recordSounds();
         await saveNewer();
         repo
           ..saveError = _forbidden
@@ -531,6 +533,7 @@ void main() {
         expect(draft().topic, 'Два');
         expect(draft().isDirty, isTrue);
         expect(draft().inQueue, isFalse);
+        expect(sounds, isEmpty, reason: 'no "sent" over the refusal');
       });
 
       test('the newer one finds no connection: it goes instead', () async {

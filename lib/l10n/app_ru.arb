@@ -592,7 +592,14 @@
   "@journalDiscardConfirm": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
-  "journalKeptUnsaved": "Изменения в журнале не сохранены, но не потеряны: они остались в уроке",
+  "journalKeptUnsaved": "{lesson}: изменения не сохранены, но не потеряны — они остались в журнале",
+  "@journalKeptUnsaved": {
+    "placeholders": {
+      "lesson": {
+        "type": "String"
+      }
+    }
+  },
   "journalNoLessons": "В журнале пока нет уроков",
   "@journalNoLessons": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
@@ -1078,6 +1085,7 @@
     }
   },
   "journalQueueTypeKept": "Посещаемость отправлена, а новый тип урока и оценки — нет: на уроке уже есть оценки. Смените тип ещё раз.",
+  "journalQueueDelayed": "Сервер не отвечает. Отметки остались в телефоне, отправим их позже",
   "monthShortJan": "янв",
   "@monthShortJan": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."

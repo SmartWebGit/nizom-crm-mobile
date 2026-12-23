@@ -255,16 +255,19 @@ final List<Map<String, Object?>> _students = [
 ];
 
 /// The strip item that goes with [sampleDayJson].
-JournalLesson sampleLesson({bool canEdit = true, bool canSetHeld = true}) =>
-    JournalLesson.fromJson({
-      'id': 10,
-      'lessonDate': '2000-01-10',
-      'dayOfWeek': 1,
-      'lessonType': 0,
-      'status': 0,
-      'canEdit': canEdit,
-      'canSetHeld': canSetHeld,
-    });
+JournalLesson sampleLesson({
+  int id = 10,
+  bool canEdit = true,
+  bool canSetHeld = true,
+}) => JournalLesson.fromJson({
+  'id': id,
+  'lessonDate': '2000-01-10',
+  'dayOfWeek': 1,
+  'lessonType': 0,
+  'status': 0,
+  'canEdit': canEdit,
+  'canSetHeld': canSetHeld,
+});
 
 /// A month of two lessons (a regular one, long past, and an exam) and three students.
 ///

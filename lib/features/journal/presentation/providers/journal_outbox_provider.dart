@@ -143,18 +143,21 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
   }
 
   /// That save has been answered. What still waits for the lesson goes now, if the queue has been
-  /// sent without it.
-  void release(int lessonId) {
+  /// sent without it. [refused]: the person has just read that the newer version is not saved, so
+  /// "sent" about the older one is not said over it.
+  void release(int lessonId, {required bool refused}) {
     _held.remove(lessonId);
-    if (_passedOver.remove(lessonId)) unawaited(_idle.then((_) => flush()));
+    if (_passedOver.remove(lessonId)) {
+      unawaited(_idle.then((_) => flush(quiet: refused)));
+    }
   }
 
   /// Sends the queue, oldest first. Stops at the first lost connection and keeps the rest; so it
   /// does with what the server could not take for a while. A refusal of the server (the lesson is
   /// closed, the month is closed in payroll, not your lesson) drops that entry: sending it again
   /// would never work, and a draft on screen turns into unsaved changes. Tells the person once how
-  /// it went.
-  Future<void> flush() async {
+  /// it went; [quiet]: only what went wrong.
+  Future<void> flush({bool quiet = false}) async {
     await _ready;
     if (_sending != null || state.isEmpty) return;
     final sending = _sending = Completer<void>();
@@ -162,6 +165,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     final sent = <QueuedLesson>[];
     final sentWithoutType = <QueuedLesson>[];
     final refused = <(QueuedLesson, Object)>[];
+    var delayed = false;
     try {
       for (final item in [...state]) {
         if (_held.contains(item.lessonId)) {
@@ -177,7 +181,11 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
               error.kind == ApiErrorKind.unauthorized) {
             break;
           }
-          if (!_isPassing(error)) refused.add((item, error));
+          if (_isPassing(error)) {
+            delayed = true;
+          } else {
+            refused.add((item, error));
+          }
         }
       }
     } finally {
@@ -185,26 +193,20 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
       sending.complete();
     }
     final kept = [...sentWithoutType, for (final (item, _) in refused) item];
-    if (sent.isEmpty && kept.isEmpty) return;
-
-    // The very entries that went: a lesson saved again meanwhile waits as a new one.
     final done = {...sent, ...kept};
-    state = [
-      for (final item in state)
-        if (!done.contains(item)) item,
-    ];
-    await _persist();
-
-    // The server has the marks now: reload the days and drop the drafts that held them.
-    for (final item in [...sent, ...sentWithoutType]) {
-      ref.invalidate(journalDayProvider(_keyOf(item)));
-    }
-    ref.invalidate(journalLessonsProvider);
-    for (final item in sent) {
-      unawaited(_draftOf(item)?.queueSent());
-    }
-    for (final item in kept) {
-      _draftOf(item)?.queueRefused();
+    if (done.isNotEmpty) {
+      await _drop(done);
+      // The server has the marks now: reload the days and drop the drafts that held them.
+      for (final item in [...sent, ...sentWithoutType]) {
+        ref.invalidate(journalDayProvider(_keyOf(item)));
+      }
+      ref.invalidate(journalLessonsProvider);
+      for (final item in sent) {
+        unawaited(_draftOf(item)?.queueSent());
+      }
+      for (final item in kept) {
+        _draftOf(item)?.queueRefused();
+      }
     }
 
     final l10n = lookupAppLocalizations(ref.read(localeProvider));
@@ -213,15 +215,26 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
         '${l10n.journalQueueRefused(refused.length)}: '
             '${errorMessage(l10n, refused.first.$2)}',
       if (sentWithoutType.isNotEmpty) l10n.journalQueueTypeKept,
+      if (delayed) l10n.journalQueueDelayed,
     ];
-    if (notes.isEmpty) {
-      AppToast.show(l10n.journalQueueSent, kind: AppTone.success);
-    } else {
+    if (notes.isNotEmpty) {
       AppToast.show(
         notes.join('\n'),
         kind: refused.isEmpty ? AppTone.warning : AppTone.error,
       );
+    } else if (sent.isNotEmpty && !quiet) {
+      AppToast.show(l10n.journalQueueSent, kind: AppTone.success);
     }
+  }
+
+  /// Takes [done] out: the very entries that went. A lesson saved again meanwhile waits as a new
+  /// one.
+  Future<void> _drop(Set<QueuedLesson> done) async {
+    state = [
+      for (final item in state)
+        if (!done.contains(item)) item,
+    ];
+    await _persist();
   }
 
   /// The server is down or busy: the entry is fine and goes with the next [flush].

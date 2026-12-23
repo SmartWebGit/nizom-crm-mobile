@@ -17,6 +17,8 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.d
 import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_save.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 
@@ -35,7 +37,7 @@ const _asksReset = ApiException(
 
 /// Refuses an exam that stops being one until the request says that the grades may go.
 class _AskingRepository extends FakeJournalRepository {
-  _AskingRepository({super.day});
+  _AskingRepository({super.day}) : super(lessons: [sampleLesson()]);
 
   final List<JournalLessonUpdate> asked = [];
 
@@ -75,6 +77,7 @@ class _SaveButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref
+      ..watch(journalActiveLessonProvider(1))
       ..watch(journalDayProvider(_key))
       ..watch(journalDraftProvider(_key));
     return TextButton(
@@ -168,46 +171,91 @@ void main() {
     expect(repo.saved.single.$2.confirmGradeReset, isTrue);
   });
 
-  testWidgets('left before the server asks: told that it is not saved', (
-    tester,
-  ) async {
-    final repo = _AskingRepository(day: _exam())..askGate = Completer<void>();
-    final shown = ValueNotifier(true);
-    addTearDown(shown.dispose);
-    final notifier = await _pump(
-      tester,
-      repo,
-      child: ValueListenableBuilder(
-        valueListenable: shown,
-        builder: (_, value, _) =>
-            value ? const _SaveButton() : const SizedBox.shrink(),
-      ),
-    );
-    notifier.setLessonType(
-      LessonType.regular,
-      original: LessonType.exam,
-      students: repo.day.students,
-    );
-    await tester.tap(find.text('save'));
-    await tester.pump();
-    shown.value = false;
-    await tester.pump();
-    repo.askGate!.complete();
-    await tester.pumpAndSettle();
+  group('left before the server asks', () {
+    late _AskingRepository repo;
+    late ValueNotifier<bool> shown;
 
-    expect(find.text(_l10n.journalSwitchLessonTitle), findsNothing);
-    expect(find.text(_l10n.journalKeptUnsaved), findsOneWidget);
-    expect(repo.saved, isEmpty);
-    // Opened again, the lesson has the change.
-    shown.value = true;
-    await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(_SaveButton)),
-    );
-    expect(
-      container.read(journalDraftProvider(_key)).lessonType,
-      LessonType.regular,
-    );
+    /// Saves a regular lesson out of an exam and leaves before the answer. [build]: the button, and
+    /// what is there once [shown] is false. [leave]: how the person leaves.
+    Future<void> saveAndLeave(
+      WidgetTester tester, {
+      required Widget Function(bool shown) build,
+      required void Function(ProviderContainer container) leave,
+    }) async {
+      repo = _AskingRepository(day: _exam())
+        ..lessons = [sampleLesson(), sampleLesson(id: 11)]
+        ..askGate = Completer<void>();
+      shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      final notifier = await _pump(
+        tester,
+        repo,
+        child: ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (_, value, _) => build(value),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(_SaveButton)),
+      );
+      container.read(journalNavProvider(1).notifier).selectLesson(10);
+      notifier.setLessonType(
+        LessonType.regular,
+        original: LessonType.exam,
+        students: repo.day.students,
+      );
+      await tester.pump();
+      await tester.tap(find.text('save'));
+      await tester.pump();
+      leave(container);
+      await tester.pump();
+      repo.askGate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(_l10n.journalSwitchLessonTitle), findsNothing);
+      expect(
+        find.text(_l10n.journalKeptUnsaved('FL-01 · Пн, 10 янв')),
+        findsOneWidget,
+      );
+      expect(repo.saved, isEmpty);
+    }
+
+    testWidgets('the screen is closed: the lesson keeps the change', (
+      tester,
+    ) async {
+      await saveAndLeave(
+        tester,
+        build: (shown) => shown ? const _SaveButton() : const SizedBox.shrink(),
+        leave: (_) => shown.value = false,
+      );
+      shown.value = true;
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(_SaveButton)),
+      );
+      expect(
+        container.read(journalDraftProvider(_key)).lessonType,
+        LessonType.regular,
+      );
+    });
+
+    testWidgets('another lesson is open', (tester) async {
+      await saveAndLeave(
+        tester,
+        build: (_) => const _SaveButton(),
+        leave: (container) =>
+            container.read(journalNavProvider(1).notifier).selectLesson(11),
+      );
+    });
+
+    testWidgets('another section of the app is open', (tester) async {
+      await saveAndLeave(
+        tester,
+        build: (shown) =>
+            TickerMode(enabled: shown, child: const _SaveButton()),
+        leave: (_) => shown.value = false,
+      );
+    });
   });
 
   testWidgets('"Cancel" sends nothing and keeps the changes', (tester) async {

@@ -235,10 +235,12 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
     // The queue has an older version of these changes: sent beside them or later, it would undo
     // them.
     final queue = sending.inQueue ? _outbox : null;
+    var refused = true;
     try {
       await queue?.hold(arg.lessonId);
       await repository.saveLesson(arg.lessonId, update);
       await queue?.remove(arg.lessonId);
+      refused = false;
       return true;
     } on ApiException catch (error) {
       if (error.kind != ApiErrorKind.noConnection) rethrow;
@@ -249,9 +251,10 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
         replaces: sending.inQueue,
       );
       if (!kept) rethrow;
+      refused = false;
       return false;
     } finally {
-      queue?.release(arg.lessonId);
+      queue?.release(arg.lessonId, refused: refused);
     }
   }
 

@@ -6,12 +6,14 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/network/mentor_conflict.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/grade_reset.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
@@ -53,8 +55,8 @@ Future<bool> saveJournalDraft(
           confirmGradeReset: resetAgreed,
         );
       } on ApiException catch (error) {
-        if (!context.mounted) {
-          messenger.showError(_leftMessage(l10n, error));
+        if (!context.mounted || !_isOnScreen(context, ref, key)) {
+          messenger.showError(_leftMessage(l10n, error, day));
           return false;
         }
         if (!error.asksGradeReset || resetAgreed) rethrow;
@@ -86,12 +88,32 @@ Future<bool> saveJournalDraft(
   }
 }
 
-/// The lesson was left before the answer came: nobody can be asked any more, but what was typed
-/// waits in the lesson.
-String _leftMessage(AppLocalizations l10n, ApiException error) => [
-  if (!error.asksGradeReset && !error.isTimeConflict) errorMessage(l10n, error),
-  l10n.journalKeptUnsaved,
-].join('\n');
+/// Whether the person still looks at the lesson: not at another one, another section of the app or a
+/// screen above it.
+bool _isOnScreen(BuildContext context, WidgetRef ref, JournalLessonKey key) =>
+    TickerMode.getValuesNotifier(context).value.enabled &&
+    ref.read(journalActiveLessonProvider(key.groupId)).value?.id ==
+        key.lessonId;
+
+/// The lesson was left before the server refused. A question about it would be taken for what is on
+/// screen now, so it is not asked: what was typed waits in the lesson, and the toast names it.
+String _leftMessage(
+  AppLocalizations l10n,
+  ApiException error,
+  JournalDay? day,
+) {
+  final reason = errorMessage(l10n, error);
+  // Signed out: there is no lesson to go back to.
+  if (day == null || error.kind == ApiErrorKind.unauthorized) return reason;
+  final lesson = [
+    if (day.groupName.isNotEmpty) day.groupName,
+    ?formatLessonDay(l10n, day.date, day.weekday),
+  ].join(' · ');
+  return [
+    if (!error.asksGradeReset && !error.isTimeConflict) reason,
+    l10n.journalKeptUnsaved(lesson),
+  ].join('\n');
+}
 
 /// The lesson stops being an exam while it has grades: they are reset, and the server saves nothing
 /// until the person agrees.
