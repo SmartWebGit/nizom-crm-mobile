@@ -179,7 +179,7 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
               ? draft.mentorId ?? day.mentorId
               : day.mentorId,
           mentorName: day.mentorName,
-          changed: draft.mentorId != null,
+          changed: (draft.mentorId ?? day.mentorId) != day.mentorId,
           onChanged: (id) => _notifier.setMentor(id, original: day.mentorId),
         ),
       ],

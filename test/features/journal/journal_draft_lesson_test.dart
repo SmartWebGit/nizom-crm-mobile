@@ -102,6 +102,25 @@ void main() {
       expect(draft().lessonType, isNull);
       expect(draft().isDirty, isFalse);
     });
+
+    test('a test there and back stays a test and keeps its grades', () {
+      notifier()
+        ..setEntryDetails(100, grade: 8)
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.test,
+          students: day.students,
+        )
+        // The switch knows only "regular" and "exam".
+        ..setLessonType(
+          LessonType.regular,
+          original: LessonType.test,
+          students: day.students,
+        );
+
+      expect(draft().lessonType, isNull);
+      expect(draft().gradeOf(sharipov), 8);
+    });
   });
 
   group('teacher of the lesson', () {
@@ -157,6 +176,30 @@ void main() {
       expect(draft().homework, 'Стр. 4');
       expect(draft().isDirty, isTrue);
       expect(draft().saving, isFalse);
+    });
+
+    test('taken back during the request: a change to save', () async {
+      await container.read(journalDayProvider(_key).future);
+      notifier()
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        )
+        ..setMentor(5, original: 3);
+      final saving = notifier().save();
+      notifier()
+        ..setLessonType(
+          LessonType.regular,
+          original: LessonType.regular,
+          students: day.students,
+        )
+        ..setMentor(3, original: 3);
+      await saving;
+
+      expect(draft().lessonType, LessonType.regular);
+      expect(draft().mentorId, 3);
+      expect(draft().isDirty, isTrue);
     });
 
     test('returns false and sends nothing when nothing changed', () async {

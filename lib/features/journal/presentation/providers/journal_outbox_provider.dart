@@ -34,8 +34,10 @@ final journalOutboxCountProvider = Provider<int>(
 );
 
 class JournalOutbox extends Notifier<List<QueuedLesson>> {
-  bool _flushing = false;
   bool _disposed = false;
+
+  /// The queue is on its way to the server.
+  Completer<void>? _sending;
 
   /// Completes when the signed-in user's queue has been read from the phone. [enqueue] and [flush]
   /// wait for it, so nothing is written over a queue that is still being read.
@@ -124,14 +126,17 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     await _persist();
   }
 
+  /// Completes when nothing of the queue is on its way to the server.
+  Future<void> get idle => _sending?.future ?? Future.value();
+
   /// Sends the queue, oldest first. Stops at the first lost connection and keeps the rest. A
   /// refusal of the server (the lesson is closed, the month is closed in payroll, not your lesson)
   /// drops that entry: sending it again would never work, and a draft on screen turns into unsaved
   /// changes. Tells the person once how it went.
   Future<void> flush() async {
     await _ready;
-    if (_flushing || state.isEmpty) return;
-    _flushing = true;
+    if (_sending != null || state.isEmpty) return;
+    final sending = _sending = Completer<void>();
     final repository = ref.read(journalRepositoryProvider);
     final sent = <QueuedLesson>[];
     final sentWithoutType = <QueuedLesson>[];
@@ -151,7 +156,8 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
         }
       }
     } finally {
-      _flushing = false;
+      _sending = null;
+      sending.complete();
     }
     final kept = [...sentWithoutType, for (final (item, _) in refused) item];
     if (sent.isEmpty && kept.isEmpty) return;

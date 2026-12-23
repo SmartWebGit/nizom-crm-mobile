@@ -58,6 +58,7 @@ class JournalDraft {
     this.gradeResetAgreed = false,
     this.ownGrades = const {},
     this.mentorId,
+    this.mentorConflictAgreed = false,
     this.entries = const {},
     this.saving = false,
     this.queued = false,
@@ -74,6 +75,7 @@ class JournalDraft {
         : LessonType.fromValue(body['lessonType']),
     gradeResetAgreed: body['confirmGradeReset'] == true,
     mentorId: looseInt(body['mentorId']),
+    mentorConflictAgreed: body['confirmMentorConflict'] == true,
     entries: {
       for (final cell in (body['entries'] as List? ?? const []))
         if (cell case {'entryId': final num id})
@@ -93,7 +95,7 @@ class JournalDraft {
   final String? topic;
   final String? homework;
 
-  /// `null`: untouched, or back to the lesson's own type (then nothing is sent).
+  /// `null`: untouched, or the lesson's own type again (see [_mayBeSent]).
   final LessonType? lessonType;
 
   /// The person has already agreed, for this [lessonType], that the grades of the exam are reset:
@@ -104,8 +106,11 @@ class JournalDraft {
   /// come back together with the own type.
   final Map<int, double> ownGrades;
 
-  /// `null`: untouched, or back to the lesson's own teacher.
+  /// `null`: untouched, or the lesson's own teacher again (see [_mayBeSent]).
   final int? mentorId;
+
+  /// The person has already agreed that [mentorId] teaches another group at that time.
+  final bool mentorConflictAgreed;
 
   /// Changed cells by `entryId`.
   final Map<int, JournalEntryEdit> entries;
@@ -119,36 +124,29 @@ class JournalDraft {
   /// the draft too, so the next save takes its place.
   final bool inQueue;
 
-  /// Something here is neither on the server nor in the queue. A change that was queued and then
-  /// taken back is such a thing as well: the queue still has it.
-  bool get isDirty => !queued && (inQueue || _hasChanges);
+  /// Something here is neither on the server nor in the queue.
+  bool get isDirty => !queued && changeCount > 0;
 
-  bool get _hasChanges =>
-      topic != null ||
-      homework != null ||
-      lessonType != null ||
-      mentorId != null ||
-      entries.values.any((edit) => !edit.isEmpty);
+  /// A version of these changes is on its way or waits in the queue: the server may have it before
+  /// anything typed now. The lesson's own type or teacher is then a change like any other and is
+  /// sent by name. Dropped as "no change", it would leave the lesson with the taken back one.
+  bool get _mayBeSent => saving || inQueue;
 
   /// How many things wait to be saved: each changed cell counts once, and so does the topic, the
   /// homework, the lesson type and the teacher. For "4 changes · not saved".
-  int get changeCount {
-    final count =
-        (topic != null ? 1 : 0) +
-        (homework != null ? 1 : 0) +
-        (lessonType != null ? 1 : 0) +
-        (mentorId != null ? 1 : 0) +
-        entries.values.where((edit) => !edit.isEmpty).length;
-    // Everything queued was taken back: that is the change.
-    return count == 0 && inQueue ? 1 : count;
-  }
+  int get changeCount =>
+      (topic != null ? 1 : 0) +
+      (homework != null ? 1 : 0) +
+      (lessonType != null ? 1 : 0) +
+      (mentorId != null ? 1 : 0) +
+      entries.values.where((edit) => !edit.isEmpty).length;
 
   /// [type] and [mentor] are records, because their value may be `null`: back to the lesson's own.
   JournalDraft copyWith({
     String? topic,
     String? homework,
     ({LessonType? value, bool gradeResetAgreed})? type,
-    ({int? id})? mentor,
+    ({int? id, bool conflictAgreed})? mentor,
     Map<int, double>? ownGrades,
     Map<int, JournalEntryEdit>? entries,
     bool? saving,
@@ -160,6 +158,9 @@ class JournalDraft {
     lessonType: type == null ? lessonType : type.value,
     gradeResetAgreed: type == null ? gradeResetAgreed : type.gradeResetAgreed,
     mentorId: mentor == null ? mentorId : mentor.id,
+    mentorConflictAgreed: mentor == null
+        ? mentorConflictAgreed
+        : mentor.conflictAgreed,
     ownGrades: ownGrades ?? this.ownGrades,
     entries: entries ?? this.entries,
     saving: saving ?? this.saving,
@@ -178,21 +179,55 @@ class JournalDraft {
         : {for (final entry in entries.entries) entry.key: ?entry.value.grade},
   );
 
-  /// The lesson's own type again: the change is dropped with what was agreed to for it, and the
-  /// grades are what they were before it.
-  JournalDraft withOwnLessonType() => lessonType == null
-      ? this
-      : copyWith(
-          type: (value: null, gradeResetAgreed: false),
-          ownGrades: const {},
-          entries: {
-            for (final entry in entries.entries)
-              entry.key: entry.value.withGrade(ownGrades[entry.key]),
-          },
-        );
+  /// The lesson's [own] type again, and the grades are what they were before the change: the typed
+  /// ones, or what [students] have. Sent by name ([_mayBeSent]) they are all sent, so the reset the
+  /// server asks about loses nothing.
+  JournalDraft withOwnLessonType(
+    LessonType own,
+    List<JournalStudentEntry> students,
+  ) {
+    if (lessonType == null) return this;
+    final byName = _mayBeSent;
+    final saved = {
+      if (byName)
+        for (final student in students) student.entryId: student.grade ?? 0,
+    };
+    return copyWith(
+      type: (value: byName ? own : null, gradeResetAgreed: byName),
+      ownGrades: const {},
+      entries: {
+        for (final MapEntry(key: id, value: edit) in entries.entries)
+          id: edit.withGrade(
+            ownGrades[id] ?? (edit.grade == null ? null : saved[id]),
+          ),
+      },
+    );
+  }
 
-  /// The draft with the teacher set to [value]; `null` drops the change.
-  JournalDraft withMentorId(int? value) => copyWith(mentor: (id: value));
+  /// The draft with the teacher set to [value]; the lesson's [own] one is no change ([_mayBeSent]).
+  JournalDraft withMentor(int value, {required int? own}) => copyWith(
+    mentor: (
+      id: value == own && !_mayBeSent ? null : value,
+      conflictAgreed: value == mentorId && mentorConflictAgreed,
+    ),
+  );
+
+  /// The changes on their way to the server. What the person has agreed to stays with them: without
+  /// a connection they end up in the queue, and there is nobody to ask again when it is sent.
+  JournalDraft sending({
+    bool confirmMentorConflict = false,
+    bool confirmGradeReset = false,
+  }) => copyWith(
+    saving: true,
+    type: (
+      value: lessonType,
+      gradeResetAgreed: gradeResetAgreed || confirmGradeReset,
+    ),
+    mentor: (
+      id: mentorId,
+      conflictAgreed: mentorConflictAgreed || confirmMentorConflict,
+    ),
+  );
 
   /// Adds [change] to what is already changed in the cell [entryId].
   JournalDraft withEntry(int entryId, JournalEntryEdit change) {
@@ -230,16 +265,13 @@ class JournalDraft {
   int gradedCount(List<JournalStudentEntry> students) =>
       students.where((student) => (gradeOf(student) ?? 0) > 0).length;
 
-  JournalLessonUpdate toUpdate({
-    bool confirmMentorConflict = false,
-    bool confirmGradeReset = false,
-  }) => JournalLessonUpdate(
+  JournalLessonUpdate toUpdate() => JournalLessonUpdate(
     topic: topic,
     homework: homework,
     lessonType: lessonType,
-    confirmGradeReset: confirmGradeReset || gradeResetAgreed,
+    confirmGradeReset: gradeResetAgreed,
     mentorId: mentorId,
-    confirmMentorConflict: confirmMentorConflict,
+    confirmMentorConflict: mentorConflictAgreed,
     entries: [
       for (final entry in entries.entries)
         if (!entry.value.isEmpty)

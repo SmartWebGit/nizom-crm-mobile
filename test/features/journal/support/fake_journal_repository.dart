@@ -58,8 +58,11 @@ class FakeJournalRepository implements JournalRepository {
   /// When set, `getMonths` waits for it (a slow network).
   Completer<void>? monthsGate;
 
-  /// Same for `getMonthGrid`.
+  /// Same for `getMonthGrid`, `getDay`, `saveLesson` and what the offline queue sends.
   Completer<void>? gridGate;
+  Completer<void>? dayGate;
+  Completer<void>? saveGate;
+  Completer<void>? queueGate;
 
   int monthsLoads = 0;
   int dayLoads = 0;
@@ -101,6 +104,7 @@ class FakeJournalRepository implements JournalRepository {
   @override
   Future<JournalDay> getDay(int groupId, int lessonId) async {
     dayLoads++;
+    await dayGate?.future;
     final error = getError;
     if (error != null) throw error;
     return day;
@@ -128,6 +132,7 @@ class FakeJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveLesson(int lessonId, JournalLessonUpdate update) async {
+    await saveGate?.future;
     final error = saveError;
     if (error != null) throw error;
     saved.add((lessonId, update));
@@ -138,6 +143,7 @@ class FakeJournalRepository implements JournalRepository {
 
   @override
   Future<void> saveLessonBody(int lessonId, Map<String, dynamic> body) async {
+    await queueGate?.future;
     final error = saveError;
     if (error != null) throw error;
     if (refusedLessons.contains(lessonId)) {

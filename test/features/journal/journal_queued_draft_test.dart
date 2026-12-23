@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -181,35 +183,99 @@ void main() {
       students: repo.day.students,
     );
 
-    test('the exam again: its grades go without the old type', () async {
+    test('the exam again: by name, with the grades it had', () async {
       await queueRegular();
       backToExam();
       expect(draft().gradeOf(repo.day.students.single), 60);
+      expect(draft().isDirty, isTrue);
+      await notifier().save();
+      expect(waiting(), {
+        'lessonType': 1,
+        'confirmGradeReset': true,
+        'entries': [
+          {'entryId': 100, 'grade': 60.0},
+        ],
+      });
+
       notifier().setEntryDetails(100, grade: 85);
       await notifier().save();
-
-      expect(waiting(), {
-        'entries': [
-          {'entryId': 100, 'grade': 85.0},
-        ],
+      expect((waiting()!['entries'] as List).single, {
+        'entryId': 100,
+        'grade': 85.0,
       });
     });
 
-    test(
-      'nothing is left: there is something to save, the queue forgets it',
-      () async {
-        await queueRegular();
-        backToExam();
-        expect(draft().isDirty, isTrue);
-        expect(draft().changeCount, 1);
+    test('not saved yet when the queue goes: the exam is to save', () async {
+      await queueRegular();
+      backToExam();
+      repo.saveError = null;
+      await outbox().flush();
+      await pumpEventQueue();
+      expect(repo.savedBodies.single.$2['lessonType'], 0);
+      expect(draft().isDirty, isTrue);
 
-        expect(await notifier().save(), isTrue);
-        expect(container.read(journalOutboxCountProvider), 0);
-        expect(await store.load(), isEmpty);
-        expect(draft().isDirty, isFalse);
-        expect(repo.saved, isEmpty);
-      },
-    );
+      await notifier().save();
+      expect(repo.saved.single.$2.toJson(), {
+        'lessonType': 1,
+        'confirmGradeReset': true,
+        'entries': [
+          {'entryId': 100, 'grade': 60.0},
+        ],
+      });
+      expect(draft().isDirty, isFalse);
+    });
+
+    test('the same with the teacher', () async {
+      await openLesson();
+      goOffline();
+      notifier().setMentor(5, original: 3);
+      await notifier().save();
+      notifier().setMentor(3, original: 3);
+      repo.saveError = null;
+      await outbox().flush();
+      await pumpEventQueue();
+      expect(repo.savedBodies.single.$2['mentorId'], 5);
+      expect(draft().mentorId, 3);
+      expect(draft().isDirty, isTrue);
+
+      await notifier().save();
+      expect(repo.saved.single.$2.mentorId, 3);
+    });
+  });
+
+  test('what the person agreed to is not asked again from the queue', () async {
+    await openLesson();
+    goOffline();
+    notifier().setMentor(5, original: 3);
+    await notifier().save(confirmMentorConflict: true);
+    expect(waiting()!['confirmMentorConflict'], isTrue);
+
+    notifier().setTopic('Списки');
+    await notifier().save();
+    expect(waiting(), {
+      'topic': 'Списки',
+      'mentorId': 5,
+      'confirmMentorConflict': true,
+    });
+
+    // Another teacher is another question.
+    notifier().setMentor(6, original: 3);
+    await notifier().save();
+    expect(waiting()!['confirmMentorConflict'], isFalse);
+  });
+
+  test('left while a save without a connection was on its way', () async {
+    final close = await openLesson();
+    goOffline();
+    notifier().setTopic('Списки');
+    repo.saveGate = Completer<void>();
+    final saving = notifier().save();
+    close();
+    await container.pump();
+    repo.saveGate!.complete();
+    expect(await saving, isTrue);
+
+    expect(waiting(), {'topic': 'Списки'});
   });
 
   group('the queue goes to the server', () {
@@ -257,6 +323,58 @@ void main() {
       expect(draft().topic, 'Списки');
       expect(draft().queued, isFalse);
       expect(draft().isDirty, isTrue);
+    });
+
+    test('a save made meanwhile comes after the older version', () async {
+      await openLesson();
+      goOffline();
+      notifier().setTopic('Списки');
+      await notifier().save();
+      repo
+        ..saveError = null
+        ..queueGate = Completer<void>();
+      final flush = outbox().flush();
+      await pumpEventQueue();
+      notifier().setTopic('Циклы');
+      final saving = notifier().save();
+      await pumpEventQueue();
+      expect(repo.saved, isEmpty);
+
+      repo.queueGate!.complete();
+      await flush;
+      expect(await saving, isTrue);
+      await pumpEventQueue();
+      expect(repo.savedBodies.single.$2, {'topic': 'Списки'});
+      expect(repo.saved.single.$2.topic, 'Циклы');
+      expect(draft().isDirty, isFalse);
+      expect(draft().saving, isFalse);
+    });
+
+    test('a save on its way is not let go by the news of the queue', () async {
+      await openLesson();
+      goOffline();
+      notifier().setTopic('Списки');
+      await notifier().save();
+      repo
+        ..saveError = null
+        ..dayGate = Completer<void>();
+      await outbox().flush();
+      // The lesson is being read again; meanwhile one more mark is made and saved.
+      repo.saveGate = Completer<void>();
+      notifier().setAttendance(
+        repo.day.students.first,
+        AttendanceStatus.present,
+      );
+      final saving = notifier().save();
+      repo.dayGate!.complete();
+      await pumpEventQueue();
+      expect(draft().saving, isTrue, reason: '"Save" would send it twice');
+
+      repo.saveGate!.complete();
+      await saving;
+      expect(repo.saved, hasLength(1));
+      expect(draft().isDirty, isFalse);
+      expect(draft().saving, isFalse);
     });
 
     test('saved again while it was on its way: the newer one waits', () async {
