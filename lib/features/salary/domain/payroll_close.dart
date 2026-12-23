@@ -1,5 +1,11 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_unpaid_mentor.dart';
+
+part 'payroll_close.freezed.dart';
+part 'payroll_close.g.dart';
 
 /// How far a person's month is from being closed (`PayrollCloseLevel`): green, yellow, red.
 enum PayrollCloseLevel {
@@ -52,224 +58,137 @@ enum PayrollCloseIssue {
   }
 }
 
-/// One reason a row is yellow or red; [count] is the lessons or the corrections it speaks of.
-class PayrollIssue {
-  const PayrollIssue({required this.code, required this.level, this.count});
+/// The row drops the reasons it does not know, so the fallback is never seen.
+PayrollCloseIssue _code(Object? value) =>
+    PayrollCloseIssue.fromValue(value) ?? PayrollCloseIssue.stale;
 
-  final PayrollCloseIssue code;
-  final PayrollCloseLevel level;
-  final int? count;
+List<DateTime> _days(Object? value) => [
+  if (value is List)
+    for (final item in value) ?parseDay(item),
+];
+
+/// One reason a row is yellow or red; [count] is the lessons or the corrections it speaks of.
+@Freezed(toJson: false)
+abstract class PayrollIssue with _$PayrollIssue {
+  const factory PayrollIssue({
+    @JsonKey(fromJson: _code) required PayrollCloseIssue code,
+    @JsonKey(fromJson: PayrollCloseLevel.fromValue)
+    required PayrollCloseLevel level,
+    int? count,
+
+    /// The days of the lessons nobody marked as held.
+    @JsonKey(fromJson: _days) @Default(<DateTime>[]) List<DateTime> dates,
+  }) = _PayrollIssue;
+
+  factory PayrollIssue.fromJson(Map<String, dynamic> json) =>
+      _$PayrollIssueFromJson(json);
 }
+
+Object? _knownIssues(Map<dynamic, dynamic> json, String key) {
+  final value = json[key];
+  return [
+    if (value is List)
+      for (final item in value)
+        if (item is Map<String, dynamic> &&
+            PayrollCloseIssue.fromValue(item['code']) != null)
+          item,
+  ];
+}
+
+PayrollStatus? _status(Object? value) =>
+    value == null ? null : PayrollStatus.fromValue(value);
 
 /// One person's month on the closing screen.
-class PayrollCloseRow {
-  const PayrollCloseRow({
-    required this.recordId,
-    required this.mentorId,
-    required this.employeeUserId,
-    required this.fullName,
-    required this.imageUrl,
-    required this.status,
-    required this.level,
-    required this.nextAction,
-    required this.grossAmount,
-    required this.netAmount,
-    this.roundedNetAmount,
-    required this.issues,
-  });
+@Freezed(toJson: false)
+abstract class PayrollCloseRow with _$PayrollCloseRow {
+  const factory PayrollCloseRow({
+    /// `null`: nothing is calculated for the month yet.
+    int? recordId,
+    int? mentorId,
+    int? employeeUserId,
+    @JsonKey(fromJson: trimmedString) required String fullName,
+    @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
 
-  factory PayrollCloseRow.fromJson(Map<String, dynamic> json) {
-    final issues = json['issues'];
-    return PayrollCloseRow(
-      recordId: looseInt(json['recordId']),
-      mentorId: looseInt(json['mentorId']),
-      employeeUserId: looseInt(json['employeeUserId']),
-      fullName: trimmedString(json['fullName']),
-      imageUrl: fileUrl(json['imagePath']),
-      status: json['status'] == null
-          ? null
-          : PayrollStatus.fromValue(json['status']),
-      level: PayrollCloseLevel.fromValue(json['level']),
-      nextAction: PayrollCloseAction.fromValue(json['nextAction']),
-      grossAmount: looseNum(json['grossAmount']) ?? 0,
-      netAmount: looseNum(json['netAmount']) ?? 0,
-      roundedNetAmount: looseNum(json['roundedNetAmount']),
-      issues: [
-        if (issues is List)
-          for (final item in issues)
-            if (item is Map<String, dynamic>)
-              if (PayrollCloseIssue.fromValue(item['code']) case final code?)
-                PayrollIssue(
-                  code: code,
-                  level: PayrollCloseLevel.fromValue(item['level']),
-                  count: looseInt(item['count']),
-                ),
-      ],
-    );
-  }
+    /// `null`: no record yet.
+    @JsonKey(fromJson: _status) PayrollStatus? status,
+    @JsonKey(fromJson: PayrollCloseLevel.fromValue)
+    required PayrollCloseLevel level,
+    @JsonKey(fromJson: PayrollCloseAction.fromValue)
+    required PayrollCloseAction nextAction,
+    @Default(0) num grossAmount,
+    @Default(0) num netAmount,
 
-  /// `null`: nothing is calculated for the month yet.
-  final int? recordId;
-  final int? mentorId;
-  final int? employeeUserId;
-  final String fullName;
-  final String? imageUrl;
+    /// [netAmount] in whole somoni (see `PayrollRecord.roundedNetAmount`).
+    num? roundedNetAmount,
+    @JsonKey(readValue: _knownIssues)
+    @Default(<PayrollIssue>[])
+    List<PayrollIssue> issues,
+  }) = _PayrollCloseRow;
 
-  /// `null`: no record yet.
-  final PayrollStatus? status;
-  final PayrollCloseLevel level;
-  final PayrollCloseAction nextAction;
-  final num grossAmount;
-  final num netAmount;
+  const PayrollCloseRow._();
 
-  /// [netAmount] in whole somoni (see `PayrollRecord.roundedNetAmount`).
-  final num? roundedNetAmount;
-  final List<PayrollIssue> issues;
+  factory PayrollCloseRow.fromJson(Map<String, dynamic> json) =>
+      _$PayrollCloseRowFromJson(json);
 
   bool get isMentor => mentorId != null;
-}
 
-/// A teacher who held lessons in the center's groups without a contract that day.
-class PayrollMentorWithoutContract {
-  const PayrollMentorWithoutContract({
-    required this.mentorId,
-    required this.fullName,
-    required this.lessonCount,
-  });
+  /// A month closed for changes: approved or paid.
+  bool get isLocked =>
+      status == PayrollStatus.approved || status == PayrollStatus.paid;
 
-  factory PayrollMentorWithoutContract.fromJson(Map<String, dynamic> json) =>
-      PayrollMentorWithoutContract(
-        mentorId: looseInt(json['mentorId']) ?? 0,
-        fullName: trimmedString(json['fullName']),
-        lessonCount: looseInt(json['lessonCount']) ?? 0,
-      );
+  bool get isStale =>
+      issues.any((issue) => issue.code == PayrollCloseIssue.stale);
 
-  final int mentorId;
-  final String fullName;
-  final int lessonCount;
+  /// There is a draft (an advance before the calculation) or nothing at all.
+  bool get isNotCalculated => status == null || status == PayrollStatus.draft;
+
+  /// Past lessons nobody marked as held: nothing is paid for them.
+  int get unconfirmedLessonCount => issues
+      .where((issue) => issue.code == PayrollCloseIssue.unconfirmedLessons)
+      .fold(0, (sum, issue) => sum + (issue.count ?? 0));
 }
 
 /// The month's totals of the closing screen.
-class PayrollCloseTotals {
-  const PayrollCloseTotals({
-    required this.staffCount,
-    required this.notCalculatedCount,
-    required this.calculatedCount,
-    required this.approvedCount,
-    required this.paidCount,
-    required this.calculatedNetAmount,
-    required this.approvedNetAmount,
-    required this.paidNetAmount,
-    required this.totalNetAmount,
-    this.calculatedRoundedNetAmount,
-  });
+@Freezed(toJson: false)
+abstract class PayrollCloseTotals with _$PayrollCloseTotals {
+  const factory PayrollCloseTotals({
+    @Default(0) int staffCount,
+    @Default(0) int notCalculatedCount,
+    @Default(0) int calculatedCount,
+    @Default(0) int approvedCount,
+    @Default(0) int paidCount,
+
+    /// To be approved.
+    @Default(0) num calculatedNetAmount,
+
+    /// Left to pay.
+    @Default(0) num approvedNetAmount,
+    @Default(0) num paidNetAmount,
+    @Default(0) num totalNetAmount,
+
+    /// The sum of the calculated rows' `roundedNetAmount`; `null` from an older server.
+    num? calculatedRoundedNetAmount,
+  }) = _PayrollCloseTotals;
 
   factory PayrollCloseTotals.fromJson(Map<String, dynamic> json) =>
-      PayrollCloseTotals(
-        staffCount: looseInt(json['staffCount']) ?? 0,
-        notCalculatedCount: looseInt(json['notCalculatedCount']) ?? 0,
-        calculatedCount: looseInt(json['calculatedCount']) ?? 0,
-        approvedCount: looseInt(json['approvedCount']) ?? 0,
-        paidCount: looseInt(json['paidCount']) ?? 0,
-        calculatedNetAmount: looseNum(json['calculatedNetAmount']) ?? 0,
-        approvedNetAmount: looseNum(json['approvedNetAmount']) ?? 0,
-        paidNetAmount: looseNum(json['paidNetAmount']) ?? 0,
-        totalNetAmount: looseNum(json['totalNetAmount']) ?? 0,
-        calculatedRoundedNetAmount: looseNum(
-          json['calculatedRoundedNetAmount'],
-        ),
-      );
-
-  final int staffCount;
-  final int notCalculatedCount;
-  final int calculatedCount;
-  final int approvedCount;
-  final int paidCount;
-
-  /// To be approved.
-  final num calculatedNetAmount;
-
-  /// Left to pay.
-  final num approvedNetAmount;
-  final num paidNetAmount;
-  final num totalNetAmount;
-
-  /// The sum of the calculated rows' `roundedNetAmount`; `null` from an older server.
-  final num? calculatedRoundedNetAmount;
+      _$PayrollCloseTotalsFromJson(json);
 }
 
 /// `GET /api/Payroll/month-close`: the month of a center, person by person.
-class PayrollMonthClose {
-  const PayrollMonthClose({
-    required this.isClosed,
-    required this.totals,
-    required this.rows,
-    required this.mentorsWithoutContract,
-  });
+@Freezed(toJson: false)
+abstract class PayrollMonthClose with _$PayrollMonthClose {
+  const factory PayrollMonthClose({
+    /// Everyone of the month is paid (`false` for a month without people).
+    @Default(false) bool isClosed,
+    @Default(PayrollCloseTotals()) PayrollCloseTotals totals,
+    @JsonKey(readValue: objectList)
+    @Default(<PayrollCloseRow>[])
+    List<PayrollCloseRow> rows,
+    @JsonKey(readValue: objectList)
+    @Default(<PayrollUnpaidMentor>[])
+    List<PayrollUnpaidMentor> mentorsWithoutContract,
+  }) = _PayrollMonthClose;
 
-  factory PayrollMonthClose.fromJson(Map<String, dynamic> json) {
-    final rows = json['rows'];
-    final without = json['mentorsWithoutContract'];
-    return PayrollMonthClose(
-      isClosed: json['isClosed'] == true,
-      totals: PayrollCloseTotals.fromJson(
-        jsonObject(json['totals']) ?? const {},
-      ),
-      rows: [
-        if (rows is List)
-          for (final row in rows)
-            if (row is Map<String, dynamic>) PayrollCloseRow.fromJson(row),
-      ],
-      mentorsWithoutContract: [
-        if (without is List)
-          for (final item in without)
-            if (item is Map<String, dynamic>)
-              PayrollMentorWithoutContract.fromJson(item),
-      ],
-    );
-  }
-
-  final bool isClosed;
-  final PayrollCloseTotals totals;
-  final List<PayrollCloseRow> rows;
-  final List<PayrollMentorWithoutContract> mentorsWithoutContract;
-}
-
-/// The answer of `approve-bulk` and `pay-bulk`: how many went through, and each refusal's reason.
-class PayrollBulkResult {
-  const PayrollBulkResult({
-    required this.requested,
-    required this.succeeded,
-    required this.failures,
-    this.succeededNetAmount = 0,
-  });
-
-  factory PayrollBulkResult.fromJson(Map<String, dynamic> json) {
-    final items = json['items'];
-    return PayrollBulkResult(
-      requested: looseInt(json['requested']) ?? 0,
-      succeeded: looseInt(json['succeeded']) ?? 0,
-      succeededNetAmount: looseNum(json['succeededNetAmount']) ?? 0,
-      failures: [
-        if (items is List)
-          for (final item in items)
-            if (item is Map<String, dynamic> && item['success'] != true)
-              (
-                name: trimmedString(item['fullName']),
-                message: nonEmptyString(item['message']),
-              ),
-      ],
-    );
-  }
-
-  final int requested;
-  final int succeeded;
-
-  /// What went through, approved or paid.
-  final num succeededNetAmount;
-
-  /// Who did not go through and why (the server's own words).
-  final List<({String name, String? message})> failures;
-
-  int get failed => requested - succeeded;
+  factory PayrollMonthClose.fromJson(Map<String, dynamic> json) =>
+      _$PayrollMonthCloseFromJson(json);
 }

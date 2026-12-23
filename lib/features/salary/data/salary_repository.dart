@@ -10,17 +10,19 @@ import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
-import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_failures.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_month_sums.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 
 final salaryRepositoryProvider = Provider<SalaryRepository>(
   (ref) => SalaryRepository(ref.watch(dioProvider)),
 );
 
-/// `/api/Payroll` (`nizom-docs/api/salary.md`, `payroll-month-close.md`, `payroll-corrections.md`).
-/// Roles: SuperAdmin and Manager; a Manager works in their own branch, a SuperAdmin names it in
-/// [centerId] every time.
+/// `/api/Payroll` (`nizom-docs/api/salary.md`, `payroll-month-close.md`): the month, the card, and
+/// the steps from the calculation to the payout. Bonuses, fines and corrections are in
+/// `SalaryCorrectionsRepository`. Roles: SuperAdmin and Manager; a Manager works in their own
+/// branch, a SuperAdmin names it in [centerId] every time.
 class SalaryRepository {
   SalaryRepository(this._dio);
 
@@ -42,6 +44,32 @@ class SalaryRepository {
         missing: const ApiException(
           kind: ApiErrorKind.notFound,
           statusCode: 404,
+        ),
+      );
+    });
+  }
+
+  /// The `statistics` of `GET /Payroll/records/paginated`: what the month's money is made of. The
+  /// records themselves are not needed here, so the page is one row long.
+  Future<PayrollMonthSums> monthSums({
+    required int month,
+    required int year,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Payroll/records/paginated',
+        queryParameters: {
+          'month': month,
+          'year': year,
+          'pageNumber': 1,
+          'pageSize': 1,
+          'centerId': ?centerId,
+        },
+      );
+      return response.dataObject(
+        (json) => PayrollMonthSums.fromJson(
+          jsonObject(json['statistics']) ?? const {},
         ),
       );
     });
@@ -84,6 +112,18 @@ class SalaryRepository {
     });
   }
 
+  /// The page of the payout's online receipt, whole and ready to send: the server builds it
+  /// (`receiptUrl` of `GET /Payroll/records/{id}/payslip`, `nizom-docs/api/online-receipt.md`).
+  /// `null` before the payout.
+  Future<String?> receiptUrl(int id) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/Payroll/records/$id/payslip',
+      );
+      return response.dataObject((json) => nonEmptyString(json['receiptUrl']));
+    });
+  }
+
   /// `GET /Payroll/records/{id}/payslip/pdf`: one payslip as a PDF file built by the server.
   Future<Uint8List> payslipPdf(int id) =>
       _pdf('/Payroll/records/$id/payslip/pdf');
@@ -115,8 +155,8 @@ class SalaryRepository {
   }
 
   /// `POST /Payroll/calculate-all`: counts everyone with a contract; the approved and paid stay.
-  /// Answers how many people could not be counted (the answer keeps them with `calculationError`).
-  Future<int> calculateAll({
+  /// Answers the people who could not be counted, each with the server's reason.
+  Future<List<PayrollFailure>> calculateAll({
     required int month,
     required int year,
     int? centerId,
@@ -127,9 +167,14 @@ class SalaryRepository {
         queryParameters: {'month': month, 'year': year, 'centerId': ?centerId},
       );
       return response
-          .dataList((json) => nonEmptyString(json['calculationError']))
-          .nonNulls
-          .length;
+          .dataList(
+            (json) => (
+              name: trimmedString(json['fullName']),
+              message: nonEmptyString(json['calculationError']),
+            ),
+          )
+          .where((row) => row.message != null)
+          .toList();
     });
   }
 
@@ -227,47 +272,6 @@ class SalaryRepository {
         },
       );
       return response.dataObject(PayrollBulkResult.fromJson);
-    });
-  }
-
-  /// `POST /Payroll/adjustments`: a bonus, a fine or an advance (the advance is paid from the
-  /// cash desk at once).
-  Future<void> addAdjustment({
-    required int recordId,
-    required PayrollAdjustmentType type,
-    required num amount,
-    required String reason,
-  }) {
-    return guardApi(() async {
-      await _dio.post<JsonObject>(
-        '/Payroll/adjustments',
-        data: {
-          'payrollRecordId': recordId,
-          'type': type.value,
-          'amount': amount,
-          'reason': reason,
-        },
-      );
-    });
-  }
-
-  /// `DELETE /Payroll/adjustments/{id}` with the reason; an advance returns to the cash desk.
-  Future<void> deleteAdjustment(int id, String reason) {
-    return guardApi(() async {
-      await _dio.delete<JsonObject>(
-        '/Payroll/adjustments/$id',
-        data: {'reason': reason},
-      );
-    });
-  }
-
-  /// `POST /Payroll/{id}/carry-debt`: a negative sum moves to the next month.
-  Future<void> carryDebt(int id, String reason) {
-    return guardApi(() async {
-      await _dio.post<JsonObject>(
-        '/Payroll/$id/carry-debt',
-        data: {'reason': reason},
-      );
     });
   }
 }

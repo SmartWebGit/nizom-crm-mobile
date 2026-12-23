@@ -73,6 +73,7 @@ void main() {
     WidgetTester tester, {
     Role role = Role.manager,
     int? pickedCenter,
+    UnmarkedFilter? filter,
   }) async {
     final adapter = FakeHttpAdapter((options) async {
       if (options.path == '/Journal/unmarked-lessons') {
@@ -94,7 +95,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpApp(
       tester,
-      const UnmarkedLessonsScreen(),
+      UnmarkedLessonsScreen(initialFilter: filter),
       scaffold: false,
       overrides: [
         dioProvider.overrideWithValue(fakeDio(adapter)),
@@ -129,6 +130,27 @@ void main() {
     expect(put.path, '/Journal/lessons/held');
     expect((put.data as Map)['lessonIds'], unorderedEquals([1, 2]));
     expect((put.data as Map)['isHeld'], isTrue);
+  });
+
+  testWidgets("opened from a salary: only that teacher's month is asked for", (
+    tester,
+  ) async {
+    final adapter = await pump(
+      tester,
+      filter: UnmarkedFilter(
+        from: DateTime(2026, 8),
+        to: DateTime(2026, 8, 31),
+        mentorId: 5,
+      ),
+    );
+    // Not the whole branch first and the teacher after it.
+    final asked = adapter.requests.singleWhere(
+      (r) => r.path == '/Journal/unmarked-lessons',
+    );
+    expect(asked.queryParameters, containsPair('mentorId', 5));
+    expect(asked.queryParameters, containsPair('from', '2026-08-01'));
+    expect(asked.queryParameters, containsPair('to', '2026-08-31'));
+    expect(find.text('2 урока'), findsOneWidget);
   });
 
   testWidgets('a super admin without a branch is asked to pick one', (

@@ -10,6 +10,7 @@ class FinanceLine extends StatelessWidget {
     required this.value,
     this.strong = false,
     this.color,
+    this.hint,
   });
 
   final String label;
@@ -18,6 +19,9 @@ class FinanceLine extends StatelessWidget {
 
   /// The value's tone (income green, a loss red); `null` is the usual text color.
   final Color? color;
+
+  /// Small print under the name: how the figure came to be ("worked 20 of 26 days").
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +32,24 @@ class FinanceLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: strong ? null : theme.colorScheme.onSurfaceVariant,
-                fontWeight: strong ? FontWeight.w700 : null,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: strong ? null : theme.colorScheme.onSurfaceVariant,
+                    fontWeight: strong ? FontWeight.w700 : null,
+                  ),
+                ),
+                if (hint case final hint?)
+                  Text(
+                    hint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: AppSpacing.s3),

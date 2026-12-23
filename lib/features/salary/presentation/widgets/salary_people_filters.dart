@@ -9,7 +9,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 
 /// The search by name and the chips above the month's people, as the web's month closing:
-/// level ("Needs fixing" first) and status.
+/// level ("Needs fixing" first), status and who, teachers or employees.
 class SalaryPeopleFilters extends ConsumerWidget {
   const SalaryPeopleFilters({super.key});
 
@@ -18,6 +18,7 @@ class SalaryPeopleFilters extends ConsumerWidget {
     final l10n = context.l10n;
     final level = ref.watch(salaryLevelFilterProvider);
     final status = ref.watch(salaryStatusFilterProvider);
+    final person = ref.watch(salaryPersonFilterProvider);
 
     return AppFilterBar(
       inset: false,
@@ -25,10 +26,11 @@ class SalaryPeopleFilters extends ConsumerWidget {
       // The block is rebuilt after a reload: the field comes back with what was typed.
       searchInitial: ref.read(salarySearchProvider) ?? '',
       onSearch: ref.read(salarySearchProvider.notifier).set,
-      onReset: level != null || status != null
+      onReset: level != null || status != null || person != null
           ? () {
               ref.read(salaryLevelFilterProvider.notifier).set(null);
               ref.read(salaryStatusFilterProvider.notifier).set(null);
+              ref.read(salaryPersonFilterProvider.notifier).set(null);
             }
           : null,
       chips: [
@@ -49,6 +51,15 @@ class SalaryPeopleFilters extends ConsumerWidget {
               FilterOption(value: value, label: value.label(l10n)),
           ],
           onChanged: ref.read(salaryStatusFilterProvider.notifier).set,
+        ),
+        FilterOptionChip<SalaryPersonKind>(
+          title: l10n.salaryPersonFilter,
+          value: person,
+          options: [
+            for (final value in SalaryPersonKind.values)
+              FilterOption(value: value, label: value.label(l10n)),
+          ],
+          onChanged: ref.read(salaryPersonFilterProvider.notifier).set,
         ),
       ],
     );

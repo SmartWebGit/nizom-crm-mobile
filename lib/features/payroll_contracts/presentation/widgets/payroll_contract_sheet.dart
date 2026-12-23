@@ -13,10 +13,10 @@ import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contr
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/payroll_labels.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/providers/payroll_contracts_providers.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_components_field.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_term_field.dart';
 import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
@@ -28,24 +28,45 @@ import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "New contract" and "Contract" (a version of a person's pay terms): the period, what it pays for
-/// with the rates, a note. An edit can also delete the version. The server refuses a period that
-/// touches an approved or paid month; its words reach the plate under the form.
+/// with the rates, a note. A new version starts with the pay in force today: usually one rate of it
+/// changes. An edit can also delete the version. The server refuses a period that touches an
+/// approved or paid month; its words reach the plate under the form.
 class PayrollContractSheet extends ConsumerStatefulWidget {
-  const PayrollContractSheet({super.key, required this.subject, this.contract});
+  const PayrollContractSheet({
+    super.key,
+    required this.subject,
+    this.contract,
+    this.current,
+    this.from,
+  });
 
   final PayrollSubject subject;
 
   /// The version to edit; `null` for a new one.
   final PayrollContract? contract;
 
+  /// The version in force today: a new one takes its pay as the start and says when this one ends.
+  final PayrollContract? current;
+
+  /// The day a new contract starts, today by default: a teacher who has already held lessons needs
+  /// one from the first of them.
+  final DateTime? from;
+
   static Future<void> show(
     BuildContext context, {
     required PayrollSubject subject,
     PayrollContract? contract,
+    PayrollContract? current,
+    DateTime? from,
   }) => showAppSheet<bool>(
     context,
     guarded: true,
-    builder: (_) => PayrollContractSheet(subject: subject, contract: contract),
+    builder: (_) => PayrollContractSheet(
+      subject: subject,
+      contract: contract,
+      current: current,
+      from: from,
+    ),
   );
 
   @override
@@ -72,9 +93,11 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
   void initState() {
     super.initState();
     final contract = widget.contract;
-    _from = contract?.effectiveFrom ?? parseDate(dushanbeToday())!;
+    _from =
+        contract?.effectiveFrom ?? widget.from ?? parseDate(dushanbeToday())!;
     _to = contract?.effectiveTo;
-    for (final item in contract?.components ?? const <PayrollComponent>[]) {
+    final pay = (contract ?? widget.current)?.components;
+    for (final item in pay ?? const <PayrollComponent>[]) {
       final controller = _rates[item.kind];
       if (controller == null) continue;
       _selected.add(item.kind);
@@ -90,13 +113,6 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     }
     _description.dispose();
     super.dispose();
-  }
-
-  /// The latest day the calendar offers: five years ahead, or the end the contract already has.
-  DateTime get _latestDay {
-    final limit = DateTime(parseDate(dushanbeToday())!.year + 5, 12, 31);
-    final end = _to ?? _from;
-    return end.isAfter(limit) ? end : limit;
   }
 
   void _edit(VoidCallback change) {
@@ -163,6 +179,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     final l10n = context.l10n;
     final contract = widget.contract;
     final isNew = contract == null;
+    final isFirst = isNew && widget.current == null;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final enabled = !submitting && !isReadOnly;
     final error = submitError;
@@ -182,7 +199,11 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
         ],
       ],
       child: AppSheetFrame(
-        title: isNew ? l10n.payrollCreateTitle : l10n.payrollEditTitle,
+        title: !isNew
+            ? l10n.payrollEditTitle
+            : isFirst
+            ? l10n.payrollCreateTitle
+            : l10n.payrollNewTermsTitle,
         subtitle: isNew ? null : payrollPeriod(l10n, contract),
         child: Form(
           key: _formKey,
@@ -191,13 +212,10 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // From is required, the end may stay empty ("no end"): one calendar for both.
-              AppDateRangeField(
-                label: l10n.payrollTerm,
+              PayrollTermField(
                 from: _from,
                 to: _to,
-                openEnd: true,
-                maxDate: _latestDay,
+                current: isNew ? widget.current : null,
                 enabled: enabled,
                 onChanged: (from, to) => _edit(() {
                   _from = from;
@@ -257,7 +275,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
               ],
               const SizedBox(height: AppSpacing.s5),
               AppButton(
-                label: isNew
+                label: isFirst
                     ? l10n.payrollCreateSubmit
                     : l10n.studentSaveSubmit,
                 loading: submitting,

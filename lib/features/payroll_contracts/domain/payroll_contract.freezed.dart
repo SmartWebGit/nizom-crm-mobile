@@ -492,8 +492,8 @@ return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_
 /// @nodoc
 @JsonSerializable(createToJson: false)
 
-class _PayrollContract implements PayrollContract {
-  const _PayrollContract({@JsonKey(defaultValue: 0) required this.id, @JsonKey(fromJson: parseDate) this.effectiveFrom, @JsonKey(fromJson: parseDate) this.effectiveTo, @JsonKey(defaultValue: false) required this.isCurrent, @JsonKey(defaultValue: false) required this.isLocked, @JsonKey(fromJson: _readComponents) required  List<PayrollComponent> components, this.description}): _components = components;
+class _PayrollContract extends PayrollContract {
+  const _PayrollContract({@JsonKey(defaultValue: 0) required this.id, @JsonKey(fromJson: parseDate) this.effectiveFrom, @JsonKey(fromJson: parseDate) this.effectiveTo, @JsonKey(defaultValue: false) required this.isCurrent, @JsonKey(defaultValue: false) required this.isLocked, @JsonKey(fromJson: _readComponents) required  List<PayrollComponent> components, this.description}): _components = components,super._();
   factory _PayrollContract.fromJson(Map<String, dynamic> json) => _$PayrollContractFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int id;

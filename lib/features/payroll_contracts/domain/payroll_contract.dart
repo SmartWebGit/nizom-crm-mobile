@@ -30,6 +30,8 @@ abstract class PayrollComponent with _$PayrollComponent {
 /// holds and what it pays. A new version closes the one before it.
 @Freezed(toJson: false)
 abstract class PayrollContract with _$PayrollContract {
+  const PayrollContract._();
+
   const factory PayrollContract({
     @JsonKey(defaultValue: 0) required int id,
     @JsonKey(fromJson: parseDate) DateTime? effectiveFrom,
@@ -47,6 +49,16 @@ abstract class PayrollContract with _$PayrollContract {
 
   factory PayrollContract.fromJson(Map<String, dynamic> json) =>
       _$PayrollContractFromJson(json);
+
+  /// The last day of this version when a new one starts on [day]: the server closes it the day
+  /// before. `null` when [day] is outside of it, so nothing is cut.
+  DateTime? endsWhenReplacedOn(DateTime day) {
+    final from = effectiveFrom;
+    final to = effectiveTo;
+    if (from == null || !from.isBefore(day)) return null;
+    if (to != null && to.isBefore(day)) return null;
+    return DateTime(day.year, day.month, day.day - 1);
+  }
 }
 
 List<PayrollComponent> _readComponents(Object? value) {

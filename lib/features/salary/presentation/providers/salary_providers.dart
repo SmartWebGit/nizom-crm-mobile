@@ -9,8 +9,9 @@ import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/money_moved.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/salary/data/salary_repository.dart';
-import 'package:nizom_crm_mobile/features/salary/domain/payroll_adjustment.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_failures.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_month_sums.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/salary_row_filter.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
@@ -36,16 +37,41 @@ final salaryCloseProvider = FutureProvider.autoDispose<PayrollMonthClose>((
       );
 });
 
+/// What the money of the chosen month is made of: a second block of its screen, asked apart so that
+/// the people do not wait for it.
+final salaryMonthSumsProvider = FutureProvider.autoDispose<PayrollMonthSums>((
+  ref,
+) {
+  final month = ref.watch(reportMonthProvider);
+  return ref
+      .watch(salaryRepositoryProvider)
+      .monthSums(
+        month: month.month,
+        year: month.year,
+        centerId: ref.watch(effectiveCenterIdProvider),
+      );
+});
+
 /// One record's card.
 final payrollRecordProvider = FutureProvider.autoDispose
     .family<PayrollRecord, int>(
       (ref, id) => ref.watch(salaryRepositoryProvider).record(id),
     );
 
+/// The month and the open cards read their sums again: a step or a correction changed them. [money]
+/// left the cash desk or came back to it, so its reports reload too.
+void reloadSalary(Ref ref, {bool money = false}) {
+  ref
+    ..invalidate(salaryCloseProvider)
+    ..invalidate(salaryMonthSumsProvider)
+    ..invalidate(payrollRecordProvider);
+  if (money) reloadCashReports(ref);
+}
+
 final salaryActionsProvider = Provider<SalaryActions>(SalaryActions.new);
 
-/// What the manager does with a month's pay. After each, the screen of the month and the card
-/// reload here; a payout or an advance also moves the cash desk, so its reports reload too.
+/// The steps of a month's pay: count, approve, take back, pay. Corrections by hand are in
+/// `SalaryCorrectionActions`. After each step the screen of the month and the card reload here.
 class SalaryActions {
   SalaryActions(this._ref);
 
@@ -53,8 +79,14 @@ class SalaryActions {
 
   SalaryRepository get _repository => _ref.read(salaryRepositoryProvider);
 
+  /// Asks for the month and the open card again: something outside of them may have changed (lessons
+  /// were marked as held).
+  void reload() => reloadSalary(_ref);
+
   Future<Uint8List> payslipPdf(int recordId) =>
       _repository.payslipPdf(recordId);
+
+  Future<String?> receiptUrl(int recordId) => _repository.receiptUrl(recordId);
 
   /// Every payslip of the month on screen, as one PDF.
   Future<Uint8List> payslipsPdf() {
@@ -66,15 +98,15 @@ class SalaryActions {
     );
   }
 
-  /// Counts everyone; answers how many could not be counted.
-  Future<int> calculateAll() async {
+  /// Counts everyone; answers who could not be counted and why.
+  Future<List<PayrollFailure>> calculateAll() async {
     final month = _ref.read(reportMonthProvider);
     final failed = await _repository.calculateAll(
       month: month.month,
       year: month.year,
       centerId: _ref.read(effectiveCenterIdProvider),
     );
-    _reloadMonth();
+    reloadSalary(_ref);
     return failed;
   }
 
@@ -88,7 +120,7 @@ class SalaryActions {
       year: month.year,
       centerId: _ref.read(effectiveCenterIdProvider),
     );
-    _reloadMonth(recordId: row.recordId);
+    reloadSalary(_ref);
   }
 
   /// Counts the person of an open card again.
@@ -100,17 +132,17 @@ class SalaryActions {
       year: record.year,
       centerId: _ref.read(effectiveCenterIdProvider),
     );
-    _reloadMonth(recordId: record.id);
+    reloadSalary(_ref);
   }
 
   Future<void> approve(int id, {bool useExactAmounts = false}) async {
     await _repository.approve(id, useExactAmounts: useExactAmounts);
-    _reloadMonth(recordId: id);
+    reloadSalary(_ref);
   }
 
   Future<void> unapprove(int id, String reason) async {
     await _repository.unapprove(id, reason);
-    _reloadMonth(recordId: id);
+    reloadSalary(_ref);
   }
 
   Future<void> pay(
@@ -125,7 +157,7 @@ class SalaryActions {
       notes: notes,
       idempotencyKey: idempotencyKey,
     );
-    _reloadMonth(recordId: id, money: true);
+    reloadSalary(_ref, money: true);
   }
 
   Future<PayrollBulkResult> approveBulk(
@@ -136,7 +168,7 @@ class SalaryActions {
       ids,
       useExactAmounts: useExactAmounts,
     );
-    _reloadMonth();
+    reloadSalary(_ref);
     return result;
   }
 
@@ -146,50 +178,8 @@ class SalaryActions {
     required String notes,
   }) async {
     final result = await _repository.payBulk(ids, method: method, notes: notes);
-    _reloadMonth(money: result.succeeded > 0);
+    reloadSalary(_ref, money: result.succeeded > 0);
     return result;
-  }
-
-  Future<void> addAdjustment({
-    required int recordId,
-    required PayrollAdjustmentType type,
-    required num amount,
-    required String reason,
-  }) async {
-    await _repository.addAdjustment(
-      recordId: recordId,
-      type: type,
-      amount: amount,
-      reason: reason,
-    );
-    // An advance leaves the cash desk at once.
-    _reloadMonth(
-      recordId: recordId,
-      money: type == PayrollAdjustmentType.advance,
-    );
-  }
-
-  Future<void> deleteAdjustment(
-    PayrollAdjustment adjustment,
-    int recordId,
-    String reason,
-  ) async {
-    await _repository.deleteAdjustment(adjustment.id, reason);
-    _reloadMonth(
-      recordId: recordId,
-      money: adjustment.type == PayrollAdjustmentType.advance,
-    );
-  }
-
-  Future<void> carryDebt(int recordId, String reason) async {
-    await _repository.carryDebt(recordId, reason);
-    _reloadMonth(recordId: recordId);
-  }
-
-  void _reloadMonth({int? recordId, bool money = false}) {
-    _ref.invalidate(salaryCloseProvider);
-    if (recordId != null) _ref.invalidate(payrollRecordProvider(recordId));
-    if (money) reloadCashReports(_ref);
   }
 }
 
@@ -220,4 +210,9 @@ final salaryStatusFilterProvider =
     NotifierProvider.autoDispose<
       FilterValue<SalaryRowStatus>,
       SalaryRowStatus?
+    >(FilterValue.new);
+final salaryPersonFilterProvider =
+    NotifierProvider.autoDispose<
+      FilterValue<SalaryPersonKind>,
+      SalaryPersonKind?
     >(FilterValue.new);

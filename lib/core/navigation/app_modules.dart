@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
 /// Route paths, so no screen types a path by hand.
@@ -90,6 +91,20 @@ abstract final class AppRoutes {
   static String classroomCard(int id) => '$classrooms/$id';
   static const subjects = '/settings/subjects';
   static const unmarkedLessons = '/unmarked-lessons';
+
+  /// The same list narrowed to a teacher's month (from their salary).
+  static String unmarkedLessonsOf({
+    required int mentorId,
+    required int month,
+    required int year,
+  }) => Uri(
+    path: unmarkedLessons,
+    queryParameters: {
+      'mentorId': '$mentorId',
+      'from': formatApiDate(DateTime(year, month)),
+      'to': formatApiDate(DateTime(year, month + 1, 0)),
+    },
+  ).toString();
 
   /// What happened lately in the branch (from "More", `GET /api/Activities/recent`). Mobile only.
   static const activity = '/activity';

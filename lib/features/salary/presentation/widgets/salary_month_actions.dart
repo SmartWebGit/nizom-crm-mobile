@@ -46,6 +46,22 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
     }
   }
 
+  Future<void> _calculate() {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final root = Navigator.of(context, rootNavigator: true);
+    return _run(() async {
+      final failures = await ref.read(salaryActionsProvider).calculateAll();
+      if (failures.isEmpty) {
+        messenger.showSuccess(l10n.salaryCalculated);
+      } else if (root.mounted) {
+        unawaited(
+          SalaryBulkFailuresSheet.showUncounted(root.context, failures),
+        );
+      }
+    });
+  }
+
   Future<void> _approve(List<PayrollCloseRow> rows) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -115,17 +131,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
             variant: AppButtonVariant.outline,
             loading: _busy,
             locked: isReadOnly,
-            onPressed: () => _run(() async {
-              final messenger = ScaffoldMessenger.of(context);
-              final failed = await ref
-                  .read(salaryActionsProvider)
-                  .calculateAll();
-              if (failed == 0) {
-                messenger.showSuccess(l10n.salaryCalculated);
-              } else {
-                messenger.showWarning(l10n.salaryCalculatedWithErrors(failed));
-              }
-            }),
+            onPressed: _calculate,
           ),
           gap,
         ],
