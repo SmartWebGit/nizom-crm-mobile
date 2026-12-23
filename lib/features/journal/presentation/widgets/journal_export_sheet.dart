@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_export_period.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -16,26 +16,26 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// "Export journal": an Excel file of the group's journal for any period «from — to»
-/// (`POST /Export/journal`), as on the web. Starts with the month on screen, 1st to last day; the
-/// file goes to the system "Share" sheet, from where it is opened or saved.
+/// (`POST /Export/journal`), as on the web. Starts with the month or the lesson block on screen;
+/// the file goes to the system "Share" sheet, from where it is opened or saved.
 class JournalExportSheet extends ConsumerStatefulWidget {
   const JournalExportSheet({
     super.key,
     required this.groupId,
-    required this.month,
+    required this.period,
   });
 
   final int groupId;
-  final JournalMonth month;
+  final JournalPeriod period;
 
   static Future<void> show(
     BuildContext context, {
     required int groupId,
-    required JournalMonth month,
+    required JournalPeriod period,
   }) {
     return showAppSheet<void>(
       context,
-      builder: (_) => JournalExportSheet(groupId: groupId, month: month),
+      builder: (_) => JournalExportSheet(groupId: groupId, period: period),
     );
   }
 
@@ -44,7 +44,7 @@ class JournalExportSheet extends ConsumerStatefulWidget {
 }
 
 class _JournalExportSheetState extends ConsumerState<JournalExportSheet> {
-  late JournalExportPeriod _period = JournalExportPeriod.ofMonth(widget.month);
+  late JournalExportPeriod _period = JournalExportPeriod.of(widget.period);
   bool _busy = false;
 
   static const _xlsx =

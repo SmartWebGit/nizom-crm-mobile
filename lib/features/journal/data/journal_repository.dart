@@ -6,12 +6,14 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_block.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 
 final journalRepositoryProvider = Provider<JournalRepository>(
   (ref) => JournalRepository(ref.watch(dioProvider)),
@@ -33,17 +35,30 @@ class JournalRepository {
     });
   }
 
-  /// `GET /Journal/{groupId}/lessons?year&month` -> `{ data: [lesson] }` in date order; `[]` for
-  /// a month without lessons (not a 404).
-  Future<List<JournalLesson>> getLessons(
-    int groupId, {
-    required int year,
-    required int month,
-  }) {
+  /// `GET /Journal/{groupId}/periods` -> `{ data: [{ id, name, from, to, lessonCount, isCurrent }] }`:
+  /// the lesson blocks of a cluster subgroup that studies "by dates", oldest first; `[]` for every
+  /// other group. A server without this route answers 404: no blocks either. (A group that is not
+  /// there is a 404 of [getMonths] too, and that one is shown.)
+  Future<List<JournalBlock>> getBlocks(int groupId) async {
+    try {
+      return await guardApi(() async {
+        final response = await _get('/Journal/$groupId/periods');
+        final blocks = response.dataList(JournalBlock.tryParse).nonNulls;
+        return blocks.toList()..sort((a, b) => a.from.compareTo(b.from));
+      });
+    } on ApiException catch (error) {
+      if (error.kind == ApiErrorKind.notFound) return const [];
+      rethrow;
+    }
+  }
+
+  /// `GET /Journal/{groupId}/lessons?year&month` (or `periodId`) -> `{ data: [lesson] }` in date
+  /// order; `[]` for a month without lessons (not a 404).
+  Future<List<JournalLesson>> getLessons(int groupId, JournalPeriod period) {
     return guardApi(() async {
       final response = await _get(
         '/Journal/$groupId/lessons',
-        query: {'year': year, 'month': month},
+        query: period.query,
       );
       return response.dataList(JournalLesson.fromJson);
     });
@@ -60,19 +75,19 @@ class JournalRepository {
     });
   }
 
-  /// `GET /Journal/{groupId}/month?year&month` -> `{ data: { lessons, progresses, ... } }`: the whole
-  /// month as a table. `null` for a month without lessons: the API answers 404 for it, which is
-  /// "an empty month", not a failure. (The group itself exists by then: the months came first.)
+  /// `GET /Journal/{groupId}/month?year&month` (or `periodId`) -> `{ data: { lessons, progresses,
+  /// ... } }`: the whole month or lesson block as a table. `null` for a month without lessons: the
+  /// API answers 404 for it, which is "an empty month", not a failure. (The group itself exists by
+  /// then: the months came first.)
   Future<JournalMonthGrid?> getMonthGrid(
-    int groupId, {
-    required int year,
-    required int month,
-  }) async {
+    int groupId,
+    JournalPeriod period,
+  ) async {
     try {
       return await guardApi(() async {
         final response = await _get(
           '/Journal/$groupId/month',
-          query: {'year': year, 'month': month},
+          query: period.query,
         );
         return response.dataObject(JournalMonthGrid.fromJson);
       });

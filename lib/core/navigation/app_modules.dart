@@ -17,6 +17,10 @@ abstract final class AppRoutes {
   static const home = '/';
   static const groups = '/groups';
 
+  /// Prefix of a group's screens opened over a screen without the bottom bar (`overBarPath`). Not to
+  /// be typed in a link: the router adds it by itself.
+  static const overBar = '/over';
+
   /// The mentor's students (a button in the header of "My groups").
   static const myStudents = '$groups/students';
 
@@ -138,6 +142,9 @@ abstract final class AppRoutes {
   /// Every SMS of the branch and the campaigns; a new campaign.
   static const sms = '/settings/sms-logs';
   static const smsNew = '$sms/new';
+
+  /// The branch's SMS balance and its movements: a tab of [sms] (the web's `?tab=balance`).
+  static const smsBalance = '$sms?tab=balance';
 
   /// Which notifications the branch's people get.
   static const notificationSettings = '/settings/notifications';

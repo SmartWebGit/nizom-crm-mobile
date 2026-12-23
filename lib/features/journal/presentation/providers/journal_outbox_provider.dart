@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/grade_reset.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
@@ -71,13 +72,23 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     if (state.isNotEmpty) unawaited(Future.microtask(flush));
   }
 
+  /// What waits for [lessonId]; `null` when nothing does.
+  QueuedLesson? waitingFor(int lessonId) {
+    for (final item in state) {
+      if (item.lessonId == lessonId) return item;
+    }
+    return null;
+  }
+
   /// Queues [body] (a `PATCH /Journal/lesson/{id}/batch` body) for [lessonId]. A lesson already
-  /// waiting is merged with it, not replaced. Returns `false` when nothing was kept (nobody is
+  /// waiting is merged with it, unless the body [replaces] it: it was typed on top of what waits and
+  /// holds all of it that was not taken back. Returns `false` when nothing was kept (nobody is
   /// signed in): the caller must not tell the person that the changes are safe.
   Future<bool> enqueue({
     required int groupId,
     required int lessonId,
     required Map<String, dynamic> body,
+    bool replaces = false,
   }) async {
     await _ready;
     final userId = _userId;
@@ -92,7 +103,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     final index = state.indexWhere((item) => item.lessonId == lessonId);
     final next = [...state];
     if (index >= 0) {
-      next[index] = state[index].mergedWith(entry);
+      next[index] = replaces ? entry : state[index].mergedWith(entry);
     } else {
       next.add(entry);
     }
@@ -101,21 +112,36 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     return true;
   }
 
+  /// Takes [lessonId] out of the queue: a newer save has reached the server, or what waited was taken
+  /// back.
+  Future<void> remove(int lessonId) async {
+    await _ready;
+    if (waitingFor(lessonId) == null) return;
+    state = [
+      for (final item in state)
+        if (item.lessonId != lessonId) item,
+    ];
+    await _persist();
+  }
+
   /// Sends the queue, oldest first. Stops at the first lost connection and keeps the rest. A
   /// refusal of the server (the lesson is closed, the month is closed in payroll, not your lesson)
-  /// drops that entry: sending it again would never work. Tells the person once how it went.
+  /// drops that entry: sending it again would never work, and a draft on screen turns into unsaved
+  /// changes. Tells the person once how it went.
   Future<void> flush() async {
     await _ready;
     if (_flushing || state.isEmpty) return;
     _flushing = true;
     final repository = ref.read(journalRepositoryProvider);
     final sent = <QueuedLesson>[];
+    final sentWithoutType = <QueuedLesson>[];
     final refused = <(QueuedLesson, Object)>[];
     try {
       for (final item in [...state]) {
+        // Saved again or taken back while the others were on their way.
+        if (!state.contains(item)) continue;
         try {
-          await repository.saveLessonBody(item.lessonId, item.body);
-          sent.add(item);
+          (await _send(repository, item) ? sent : sentWithoutType).add(item);
         } on ApiException catch (error) {
           if (error.kind == ApiErrorKind.noConnection ||
               error.kind == ApiErrorKind.unauthorized) {
@@ -127,36 +153,68 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     } finally {
       _flushing = false;
     }
-    if (sent.isEmpty && refused.isEmpty) return;
+    final kept = [...sentWithoutType, for (final (item, _) in refused) item];
+    if (sent.isEmpty && kept.isEmpty) return;
 
-    final done = {
-      for (final item in sent) item.lessonId,
-      for (final (item, _) in refused) item.lessonId,
-    };
+    // The very entries that went: a lesson saved again meanwhile waits as a new one.
+    final done = {...sent, ...kept};
     state = [
       for (final item in state)
-        if (!done.contains(item.lessonId)) item,
+        if (!done.contains(item)) item,
     ];
     await _persist();
 
     // The server has the marks now: reload the days and drop the drafts that held them.
-    for (final item in sent) {
-      final key = (groupId: item.groupId, lessonId: item.lessonId);
-      ref
-        ..invalidate(journalDayProvider(key))
-        ..invalidate(journalDraftProvider(key));
+    for (final item in [...sent, ...sentWithoutType]) {
+      ref.invalidate(journalDayProvider(_keyOf(item)));
     }
     ref.invalidate(journalLessonsProvider);
+    for (final item in sent) {
+      unawaited(_draftOf(item)?.queueSent());
+    }
+    for (final item in kept) {
+      _draftOf(item)?.queueRefused();
+    }
 
     final l10n = lookupAppLocalizations(ref.read(localeProvider));
-    if (refused.isNotEmpty) {
-      AppToast.show(
+    final notes = [
+      if (refused.isNotEmpty)
         '${l10n.journalQueueRefused(refused.length)}: '
-        '${errorMessage(l10n, refused.first.$2)}',
-        kind: AppTone.error,
-      );
-    } else {
+            '${errorMessage(l10n, refused.first.$2)}',
+      if (sentWithoutType.isNotEmpty) l10n.journalQueueTypeKept,
+    ];
+    if (notes.isEmpty) {
       AppToast.show(l10n.journalQueueSent, kind: AppTone.success);
+    } else {
+      AppToast.show(
+        notes.join('\n'),
+        kind: refused.isEmpty ? AppTone.warning : AppTone.error,
+      );
+    }
+  }
+
+  static JournalLessonKey _keyOf(QueuedLesson item) =>
+      (groupId: item.groupId, lessonId: item.lessonId);
+
+  /// The draft that held [item], when its lesson is on screen and nothing newer of it waits.
+  JournalDraftNotifier? _draftOf(QueuedLesson item) {
+    final draft = journalDraftProvider(_keyOf(item));
+    return ref.read(draft.exists) && waitingFor(item.lessonId) == null
+        ? ref.read(draft.notifier)
+        : null;
+  }
+
+  /// Sends one lesson. `false`: saved without its new type and the grades on the new scale, because
+  /// the lesson has grades which the type would reset, and here nobody can be asked.
+  Future<bool> _send(JournalRepository repository, QueuedLesson item) async {
+    try {
+      await repository.saveLessonBody(item.lessonId, item.body);
+      return true;
+    } on ApiException catch (error) {
+      if (!error.asksGradeReset) rethrow;
+      final rest = item.withoutLessonType().body;
+      if (rest.isNotEmpty) await repository.saveLessonBody(item.lessonId, rest);
+      return false;
     }
   }
 

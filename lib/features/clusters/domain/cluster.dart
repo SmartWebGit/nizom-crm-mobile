@@ -13,6 +13,7 @@ class Cluster {
     required this.centerId,
     this.description,
     this.status,
+    this.imageUrl,
     this.subjects = const [],
   });
 
@@ -23,6 +24,7 @@ class Cluster {
     durationInMonth: looseInt(json['durationInMonth']) ?? 0,
     price: looseNum(json['price']) ?? 0,
     status: GroupStatus.fromValue(json['status']),
+    imageUrl: fileUrl(json['imagePath']),
     centerId: looseInt(json['centerId']) ?? 0,
     subjects: [
       for (final item in (objectList(json, 'subjects') as List?) ?? const [])
@@ -40,6 +42,7 @@ class Cluster {
   /// The monthly price of the whole program, in TJS.
   final num price;
   final GroupStatus? status;
+  final String? imageUrl;
   final int centerId;
   final List<ClusterSubject> subjects;
 }

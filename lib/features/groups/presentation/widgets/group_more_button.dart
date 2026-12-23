@@ -158,7 +158,13 @@ class GroupMoreButton extends ConsumerWidget {
           title: group.name,
         );
       case GroupLifeAction.activate:
-        await GroupActivateSheet.show(context, group);
+        await GroupActivateSheet.show(
+          context,
+          group,
+          onEditBillingStart: actions.contains(GroupLifeAction.billingStart)
+              ? () => GroupBillingStartSheet.show(context, group)
+              : null,
+        );
       case GroupLifeAction.extend:
         await GroupTermSheet.show(context, group, GroupTermAction.extend);
       case GroupLifeAction.reactivate:

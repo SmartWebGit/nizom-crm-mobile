@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 
 part 'cluster_subgroup.freezed.dart';
@@ -38,6 +40,12 @@ abstract class ClusterSubgroup with _$ClusterSubgroup {
     /// was never activated as well, so look at [blockOver].
     @Default(false) bool scheduleExpired,
     @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,
+
+    /// The term of the subgroup, inside the cluster group's one; by dates: the first and the last
+    /// of them.
+    @JsonKey(fromJson: parseDate) DateTime? startDate,
+    @JsonKey(fromJson: parseDate) DateTime? endDate,
+    @JsonKey(name: 'photoPath', fromJson: fileUrl) String? imageUrl,
   }) = _ClusterSubgroup;
 
   const ClusterSubgroup._();

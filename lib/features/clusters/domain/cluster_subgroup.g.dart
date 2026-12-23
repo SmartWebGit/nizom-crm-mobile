@@ -28,4 +28,7 @@ _ClusterSubgroup _$ClusterSubgroupFromJson(Map<String, dynamic> json) =>
       byDates: json['useExplicitLessonDates'] as bool? ?? false,
       scheduleExpired: json['scheduleExpired'] as bool? ?? false,
       status: GroupStatus.fromValue(json['status']),
+      startDate: parseDate(json['startDate']),
+      endDate: parseDate(json['endDate']),
+      imageUrl: fileUrl(json['photoPath']),
     );

@@ -548,6 +548,18 @@
   "journalSetHeld": "Отметить проведённым",
   "journalUnsetHeld": "Снять отметку",
   "journalColStudent": "Ученик",
+  "journalFormerTitle": "Уже не в группе — {count}",
+  "@journalFormerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipStudying": "Учится",
+  "membershipLeft": "Ушёл",
+  "membershipRemoved": "Удалён",
+  "membershipTransferred": "Переведён",
   "journalCountPresent": "Были",
   "journalCountAbsent": "Не были",
   "journalCountLate": "Опоздали",
@@ -621,6 +633,7 @@
   "lessonTypePractice": "Практика",
   "journalViewDay": "День",
   "journalViewMonth": "Месяц",
+  "journalViewBlock": "Блок",
   "journalEntryAttendance": "Посещаемость",
   "journalEntrySave": "Сохранить",
   "journalEntryClose": "Закрыть",
@@ -697,6 +710,7 @@
     }
   },
   "journalSwitchAndReset": "Сменить и сбросить",
+  "journalGradesResetDesc": "Урок перестаёт быть экзаменом: шкала оценок станет 0–10, оценки урока будут обнулены.",
   "journalCancelLessonButton": "Отменить урок",
   "journalCancelLessonTitle": "Отменить урок?",
   "journalCancelLessonDesc": "Урок и все его оценки, посещаемость и комментарии будут удалены.",
@@ -712,7 +726,7 @@
       }
     }
   },
-  "journalMarkHeldEmpty": "Все уроки месяца уже отмечены или ещё не прошли",
+  "journalMarkHeldEmpty": "Все уроки уже отмечены или ещё не прошли",
   "@journalMarkHeldEmpty": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
@@ -955,6 +969,7 @@
   "@notificationsEmptyUnread": {
     "description": "Mentor notifications (2026-11-25). Tajik reviewed (2026-12-03)."
   },
+  "notificationsArchive": "Убрать",
   "payslipTitle": "Расчётный листок",
   "@payslipTitle": {
     "description": "Mentor payslip (2026-11-26). Tajik reviewed (2026-12-03)."
@@ -1061,6 +1076,7 @@
       }
     }
   },
+  "journalQueueTypeKept": "Посещаемость отправлена, а новый тип урока и оценки — нет: на уроке уже есть оценки. Смените тип ещё раз.",
   "monthShortJan": "янв",
   "@monthShortJan": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
@@ -1113,6 +1129,7 @@
   "@journalMoreActions": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
   },
+  "journalLessonHistory": "История урока",
   "journalPickLesson": "Выбрать урок",
   "@journalPickLesson": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
@@ -1200,6 +1217,9 @@
   "@journalHeldAutoHint": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
   },
+  "journalHeldWindowHint": "Прошло больше 7 дней: отметить урок может администратор или менеджер",
+  "journalHeldWindowNote": "Урок не будет отмечен проведённым: прошло больше 7 дней. Посещаемость сохранится. Чтобы урок засчитался, обратитесь к администратору или менеджеру.",
+  "journalHeldWindowSaved": "Посещаемость сохранена, но урок не отмечен проведённым: прошло больше 7 дней. Обратитесь к администратору или менеджеру.",
   "journalStudentPosition": "{index} из {total}",
   "@journalStudentPosition": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03).",
@@ -1452,6 +1472,7 @@
   "@journalPickMonth": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."
   },
+  "journalPickBlock": "Выбрать блок занятий",
   "journalGrades": "Оценки",
   "@journalGrades": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."
@@ -3037,6 +3058,7 @@
   "@groupActivateError": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
   },
+  "groupActivateFixBillingStart": "Исправьте дату начала оплаты и запустите группу снова.",
   "groupExtendAction": "Продлить группу",
   "@groupExtendAction": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
@@ -3138,6 +3160,11 @@
   "@groupBillingStartError": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
   },
+  "groupBillingStartJournalNotStarted": "При запуске журнал начнётся с этой даты, прошедшие дни тоже войдут.",
+  "groupBillingStartJournalActive": "Прошедшие дни в журнал не добавляются. Если срок станет короче, пустые уроки после нового конца группы удалятся.",
+  "groupBillingStartConfirmTitle": "Изменить дату начала оплаты?",
+  "groupBillingStartConfirmMessage": "Конец группы пересчитается от этой даты, а оплата текущего месяца спишется сразу.",
+  "groupBillingStartConfirmSubmit": "Изменить",
   "groupDeleteAction": "Удалить группу",
   "@groupDeleteAction": {
     "description": "Group lifecycle actions, staff (2026-12-12)."
@@ -3203,6 +3230,63 @@
   "groupStudentDiscount": "Скидка",
   "@groupStudentDiscount": {
     "description": "Group members: students in and out, discounts, extra mentors"
+  },
+  "groupStudentDiscountOf": "Скидка: {amount}",
+  "@groupStudentDiscountOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentDebt": "Долг: {amount}",
+  "@groupStudentDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentPaid": "Оплачено: {amount}",
+  "@groupStudentPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupStudentToPay": "К оплате: {amount}",
+  "@groupStudentToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBillingPeriod": "Период оплаты: {period}",
+  "@groupBillingPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBillingNext": "Следующая оплата: {date}",
+  "@groupBillingNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "groupBillingLast": "Последний период",
+  "groupBillingStartsOn": "Оплата с {date}",
+  "@groupBillingStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "groupStudentLeave": "Ушёл из группы",
   "@groupStudentLeave": {
@@ -6565,10 +6649,6 @@
   "@clustersCohortActivate": {
     "description": "Clusters for staff: cluster groups"
   },
-  "clustersCohortActivateTitle": "Запустить группу кластера?",
-  "@clustersCohortActivateTitle": {
-    "description": "Clusters for staff: cluster groups"
-  },
   "clustersCohortActivateMessage": "С кошельков учеников спишется оплата за первый месяц, начнутся журналы подгрупп.",
   "@clustersCohortActivateMessage": {
     "description": "Clusters for staff: cluster groups"
@@ -6577,9 +6657,13 @@
   "@clustersCohortActivated": {
     "description": "Clusters for staff: cluster groups"
   },
-  "clustersCohortActivateError": "Не удалось запустить группу",
-  "@clustersCohortActivateError": {
-    "description": "Clusters for staff: cluster groups"
+  "clustersBillingFrom": "Оплата с {date}",
+  "@clustersBillingFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "clustersCohortDelete": "Удалить группу",
   "@clustersCohortDelete": {
@@ -6809,14 +6893,99 @@
       }
     }
   },
-  "clustersDatesSaved": "Даты занятий сохранены",
-  "@clustersDatesSaved": {
-    "description": "Clusters for staff: cluster groups"
+  "clustersScheduleByWeekdays": "По дням недели",
+  "clustersScheduleToDates": "Сейчас уроки идут по дням недели. После сохранения они будут только в выбранные даты.",
+  "clustersScheduleToWeekdays": "Сейчас уроки идут по выбранным датам. После сохранения они пойдут по дням недели до конца срока.",
+  "clustersScheduleSaved": "Расписание сохранено",
+  "clustersScheduleError": "Не удалось сохранить расписание",
+  "clustersSubgroupTerm": "Срок подгруппы",
+  "clustersSubgroupTermHint": "В пределах срока группы кластера: {from} – {to}",
+  "@clustersSubgroupTermHint": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   },
-  "clustersDatesError": "Не удалось сохранить даты",
-  "@clustersDatesError": {
-    "description": "Clusters for staff: cluster groups"
+  "clustersSubgroupTermMissing": "Укажите начало и конец срока",
+  "clustersCohortTermOver": "Срок группы кластера закончился {date}. Сначала продлите его: «⋯» вверху экрана группы, пункт «Изменить группу».",
+  "@clustersCohortTermOver": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
+  "clustersWholeMonthDays": "Все такие дни месяца",
+  "clustersMentorAuto": "Авто",
+  "clustersMentorAutoHint": "Выберите ментора и отметьте его дни. Дни «Авто» распределятся сами: их получит тот, у кого меньше уроков в месяце.",
+  "clustersNewBlock": "Начать новый блок",
+  "clustersBlockCurrent": "Сейчас идёт «{name}». Осталось уроков: {left}",
+  "@clustersBlockCurrent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersBlockContinues": "Новые даты продолжат этот блок.",
+  "clustersBlockStarts": "Даты после {date} станут новым блоком в журнале.",
+  "@clustersBlockStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersDatesMentorsTitle": "Кто ведёт уроки",
+  "clustersDatesShared": "Распределено автоматически: {count}",
+  "@clustersDatesShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersDatesKept": "Оставлены без изменений, потому что в них уже есть отметки: {count}",
+  "@clustersDatesKept": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersDatesOverlap": "Сохранено с пересечением по времени: {count}",
+  "@clustersDatesOverlap": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clustersExpiredTitle": "Новых дат занятий нет, последняя — {date}",
+  "@clustersExpiredTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clustersExpiredHint": "Журнал прошедших уроков открыт. Новые уроки появятся, когда вы назначите следующие даты или продлите срок.",
+  "clustersExpiredAskStaff": "Журнал прошедших уроков открыт. Новые даты назначает администратор или менеджер.",
+  "clustersPickNewDates": "Выбрать новые даты",
+  "clustersExtendTerm": "Продлить срок",
+  "clustersWhoTaught": "Кто вёл",
+  "clustersWhoTaughtHint": "Прошедшие и сегодняшние уроки. Смена менторов их не меняет.",
+  "clustersWhoTaughtEmpty": "Прошедших уроков пока нет",
+  "clustersWhoTaughtError": "Не удалось загрузить остальные уроки",
+  "clustersWhoTaughtNobody": "Ментор не указан",
+  "clustersMentorNotInTeam": "уже не в составе",
   "clustersStudentsEmpty": "В группе пока нет учеников",
   "@clustersStudentsEmpty": {
     "description": "Clusters for staff: cluster groups"
@@ -7430,6 +7599,8 @@
   "@smsTabCampaigns": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
+  "smsTabSummary": "Сводка",
+  "smsTabBalance": "Баланс",
   "smsNewCampaign": "Новая рассылка",
   "@smsNewCampaign": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
@@ -7516,6 +7687,32 @@
       }
     }
   },
+  "smsSummaryFailed": "Ошибки",
+  "smsSummaryPeriod": "За период",
+  "smsSummaryLast30": "За последние 30 дней",
+  "smsSummaryByDay": "По дням",
+  "smsSummaryByMonth": "По месяцам",
+  "smsSummaryByEvent": "По событиям",
+  "smsSummaryBySource": "По источникам",
+  "smsSummaryOther": "Другое",
+  "smsBalanceCount": "{count} SMS",
+  "@smsBalanceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsBalanceNoUsage": "расхода за 30 дней не было",
+  "smsBalanceAverage": "В среднем за день",
+  "smsBalanceThreshold": "Порог",
+  "smsBalancePickBranch": "Движения баланса смотрят по одному филиалу: выберите его в профиле",
+  "smsBalanceEmpty": "За этот период баланс не менялся",
+  "smsLedgerFilter": "Операция",
+  "smsLedgerGrant": "Начисление",
+  "smsLedgerSend": "Списание",
+  "smsLedgerRefund": "Возврат",
+  "smsLedgerAdjust": "Корректировка",
   "smsLogPhone": "Телефон",
   "@smsLogPhone": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
@@ -7568,10 +7765,24 @@
   "@smsLogNoPhone": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsLogResendOf": "Повтор другой SMS",
-  "@smsLogResendOf": {
-    "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
+  "smsLogSize": "Частей: {parts} · символов: {chars} · списано: {charged}",
+  "@smsLogSize": {
+    "placeholders": {
+      "parts": {
+        "type": "int"
+      },
+      "chars": {
+        "type": "int"
+      },
+      "charged": {
+        "type": "int"
+      }
+    }
   },
+  "smsLogTimeline": "Хронология",
+  "smsLogMovements": "Движения баланса",
+  "smsLogOpenOriginal": "Это повтор. Открыть первую SMS",
+  "smsLogLoadError": "Не удалось загрузить SMS",
   "smsResend": "Отправить заново",
   "@smsResend": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"

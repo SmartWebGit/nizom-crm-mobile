@@ -22,7 +22,7 @@ Future<bool> confirmDiscardJournalChanges(
     lessonId: lesson.id,
   ));
   final draft = ref.read(provider);
-  if (!draft.isDirty || draft.queued) return true;
+  if (!draft.isDirty) return true;
 
   final l10n = context.l10n;
   final agreed = await showConfirmDialog(

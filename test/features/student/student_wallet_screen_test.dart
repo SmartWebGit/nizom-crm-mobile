@@ -256,7 +256,7 @@ void main() {
       note: 'cash: 500',
       performedByName: 'Система',
     );
-    expect(topUp.noteMonth, isNull);
+    expect(topUp.chargedMonth, isNull);
     expect(topUp.cashierName, isNull);
     const discount = WalletLog(
       id: 2,
@@ -267,8 +267,30 @@ void main() {
       performedByUserId: 7,
       performedByName: 'Каримова Мадина',
     );
-    expect(discount.noteMonth, (month: 12, year: 2026));
+    expect(discount.chargedMonth, (month: 12, year: 2026));
+    // The server's own fields win over the text of the note.
+    expect(discount.copyWith(forYear: 2027, forMonth: 1).chargedMonth, (
+      month: 1,
+      year: 2027,
+    ));
     expect(discount.cashierName, 'Каримова Мадина');
+  });
+
+  test('a charge names its month and course group from the fields', () {
+    final charge = WalletLog.fromJson({
+      'id': 5,
+      'typeKey': 'MonthlyCharge',
+      'amount': -300,
+      'note': 'a phrase in another format',
+      'forYear': 2026,
+      'forMonth': 11,
+      'groupId': 41,
+      'groupName': 'English A1',
+    });
+    expect(
+      walletLogMonthLine(_l10n, charge),
+      '${_l10n.walletForMonth(formatMonthYear(_l10n, 11, 2026))} · English A1',
+    );
   });
 
   test('the month line: month and cluster, cluster alone, nothing', () {

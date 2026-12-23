@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_body.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_nav.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
@@ -30,8 +31,8 @@ import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 /// The journal of one group. Two views, switched at the top:
 ///  - the day: step from lesson to lesson (`‹ ›`, or "Pick a lesson" under "⋯"), mark attendance,
 ///    put grades, write the topic and the homework in the lesson sheet, save once;
-///  - the month: the whole month as a table; a cell is edited in a sheet and saved at once. The
-///    month is picked from the title; the calendar button marks past lessons as held.
+///  - the month (the lesson block, for a subgroup "by dates"): all of it as a table; a cell is
+///    edited in a sheet and saved at once. The month is picked from the title; the calendar button marks past lessons as held.
 /// Opened inside the shell, under the bottom bar.
 ///
 /// The student sees it too, read-only: what may be changed is decided by the lesson itself
@@ -41,20 +42,21 @@ class GroupJournalScreen extends ConsumerWidget {
 
   final int groupId;
 
-  /// Pull to refresh: months, the lessons of the month and what is on screen (the table, or the
+  /// Pull to refresh: months and blocks, the lessons of the period and what is on screen (the table, or the
   /// lesson of the day). Unsaved changes are not touched, they live in the draft.
   Future<void> _refresh(WidgetRef ref) async {
     final view = ref.read(journalNavProvider(groupId)).view;
-    final month = ref.read(journalActiveMonthProvider(groupId)).value;
+    final period = ref.read(journalActivePeriodProvider(groupId)).value;
     final lesson = ref.read(journalActiveLessonProvider(groupId)).value;
     ref.invalidate(journalMonthsProvider(groupId));
+    ref.invalidate(journalBlocksProvider(groupId));
     ref.invalidate(journalLessonsProvider);
 
     try {
       if (view == JournalView.month) {
-        if (month == null) return;
+        if (period == null) return;
         final _ = await ref.refresh(
-          journalGridProvider((groupId: groupId, month: month)).future,
+          journalGridProvider((groupId: groupId, period: period)).future,
         );
       } else {
         if (lesson == null) return;
@@ -81,7 +83,7 @@ class GroupJournalScreen extends ConsumerWidget {
         ref.watch(
           // Changes that wait in the offline queue are safe: leaving does not lose them.
           journalDraftProvider((groupId: groupId, lessonId: lesson.id))
-              .select((draft) => draft.isDirty && !draft.queued),
+              .select((draft) => draft.isDirty),
         );
     final offline = ref.watch(isOnlineProvider).value == false;
     final queued = ref.watch(journalOutboxCountProvider) > 0;

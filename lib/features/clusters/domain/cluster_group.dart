@@ -36,6 +36,14 @@ abstract class ClusterGroup with _$ClusterGroup {
     @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? status,
     @JsonKey(fromJson: parseDate) DateTime? startDate,
     @JsonKey(fromJson: parseDate) DateTime? endDate,
+
+    /// Whole months from the start (or the billing start) to the end.
+    int? durationMonth,
+
+    /// The day payment periods count from; `null`: from the launch, or a group launched under the
+    /// old rules (`nizom-docs/api/clusters.md` §14).
+    @JsonKey(fromJson: parseDate) DateTime? billingStartDate,
+    @JsonKey(name: 'photoPath', fromJson: fileUrl) String? imageUrl,
   }) = _ClusterGroup;
 
   const ClusterGroup._();

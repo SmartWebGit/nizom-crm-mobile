@@ -1,7 +1,9 @@
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
 /// A calendar month the group has lessons in (`GET /api/Journal/{groupId}/months`).
-class JournalMonth implements Comparable<JournalMonth> {
+class JournalMonth implements JournalPeriod, Comparable<JournalMonth> {
   const JournalMonth(this.year, this.month);
 
   /// The `monthName` of the payload is Tajik only, so it is ignored: the title is built from
@@ -22,6 +24,21 @@ class JournalMonth implements Comparable<JournalMonth> {
 
   /// 1..12.
   final int month;
+
+  @override
+  DateTime get from => DateTime(year, month);
+  @override
+  DateTime get to => DateTime(year, month + 1, 0);
+
+  @override
+  Map<String, dynamic> get query => {'year': year, 'month': month};
+
+  @override
+  String label(AppLocalizations l10n) => formatMonthYear(l10n, month, year);
+
+  @override
+  String stepLabel(AppLocalizations l10n, {required bool last}) =>
+      formatMonthShort(l10n, month);
 
   @override
   int compareTo(JournalMonth other) => year != other.year

@@ -2,13 +2,17 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/grade_reset.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_block.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 
 /// A journal repository that answers from memory and remembers what it was asked.
 /// A lesson date in the year 2000 is always "already started", whatever today is.
@@ -18,12 +22,22 @@ class FakeJournalRepository implements JournalRepository {
     List<JournalLesson>? lessons,
     JournalDay? day,
     this.monthGrid,
+    this.blocks = const [],
   }) : months = months ?? const [JournalMonth(2000, 1)],
        lessons = lessons ?? const [],
        day = day ?? JournalDay.fromJson(sampleDayJson());
 
   List<JournalMonth> months;
+
+  /// Lesson blocks; empty for an ordinary group, whose journal goes by months.
+  List<JournalBlock> blocks;
   List<JournalLesson> lessons;
+
+  /// The periods `getLessons` was asked for.
+  final List<JournalPeriod> lessonPeriods = [];
+
+  /// Same for `getMonthGrid`.
+  final List<JournalPeriod> gridPeriods = [];
   JournalDay day;
 
   /// What `getMonthGrid` answers; `null` is a month without lessons (the real API says 404).
@@ -34,6 +48,12 @@ class FakeJournalRepository implements JournalRepository {
   Object? saveError;
   Object? heldError;
   Object? createError;
+
+  /// The lesson is an exam with grades: a new type is refused until the body agrees to the reset.
+  bool refuseGradeReset = false;
+
+  /// Lessons the queue may not save (closed meanwhile).
+  final Set<int> refusedLessons = {};
 
   /// When set, `getMonths` waits for it (a slow network).
   Completer<void>? monthsGate;
@@ -61,11 +81,18 @@ class FakeJournalRepository implements JournalRepository {
   }
 
   @override
+  Future<List<JournalBlock>> getBlocks(int groupId) async {
+    final error = getError;
+    if (error != null) throw error;
+    return blocks;
+  }
+
+  @override
   Future<List<JournalLesson>> getLessons(
-    int groupId, {
-    required int year,
-    required int month,
-  }) async {
+    int groupId,
+    JournalPeriod period,
+  ) async {
+    lessonPeriods.add(period);
     final error = getError;
     if (error != null) throw error;
     return lessons;
@@ -81,11 +108,11 @@ class FakeJournalRepository implements JournalRepository {
 
   @override
   Future<JournalMonthGrid?> getMonthGrid(
-    int groupId, {
-    required int year,
-    required int month,
-  }) async {
+    int groupId,
+    JournalPeriod period,
+  ) async {
     gridLoads++;
+    gridPeriods.add(period);
     await gridGate?.future;
     final error = getError;
     if (error != null) throw error;
@@ -113,6 +140,18 @@ class FakeJournalRepository implements JournalRepository {
   Future<void> saveLessonBody(int lessonId, Map<String, dynamic> body) async {
     final error = saveError;
     if (error != null) throw error;
+    if (refusedLessons.contains(lessonId)) {
+      throw const ApiException(kind: ApiErrorKind.forbidden, statusCode: 403);
+    }
+    if (refuseGradeReset &&
+        body.containsKey('lessonType') &&
+        body['confirmGradeReset'] != true) {
+      throw const ApiException(
+        kind: ApiErrorKind.unknown,
+        statusCode: 409,
+        code: gradeResetCode,
+      );
+    }
     savedBodies.add((lessonId, body));
   }
 
@@ -289,6 +328,21 @@ Map<String, dynamic> sampleMonthJson({
     },
   ],
 };
+
+/// [sampleMonthJson] with Karimova gone from the group on 12.11.2026 ("left", `membership: 1`).
+Map<String, dynamic> formerMonthJson() {
+  final json = sampleMonthJson();
+  final rows = json['progresses'] as List<Map<String, Object?>>;
+  return {
+    ...json,
+    'progresses': [
+      for (final row in rows)
+        row['studentId'] == 2
+            ? {...row, 'membership': 1, 'leftDate': '2026-11-12T00:00:00'}
+            : row,
+    ],
+  };
+}
 
 /// [grid] with [studentId] marked "present" in lesson 11, where nobody is marked at first.
 JournalMonthGrid markedInLesson11(

@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/sms/domain/sms_counters.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_log.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_log_filter.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_balance_providers.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/providers/student_sms_providers.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
@@ -68,6 +69,11 @@ final smsLogsProvider =
     AsyncNotifierProvider.autoDispose<SmsLogsNotifier, PagedState<SmsLog>>(
       SmsLogsNotifier.new,
     );
+
+/// One SMS in full: who sent it, what it is about, what happened to it, what the balance paid.
+final smsLogDetailsProvider = FutureProvider.autoDispose.family<SmsLog, int>(
+  (ref, id) => ref.watch(smsRepositoryProvider).log(id),
+);
 
 /// The campaigns' status chip (waiting, going, done, cancelled, scheduled); `null` = all.
 final smsCampaignStatusProvider =
@@ -145,8 +151,10 @@ class SmsActions {
   void _reload() {
     _ref
       ..invalidate(smsLogsProvider)
+      ..invalidate(smsLogDetailsProvider)
       ..invalidate(smsCampaignsProvider)
       ..invalidate(smsSummaryProvider)
+      ..invalidate(smsBalanceMovementsProvider)
       ..invalidate(studentRecentSmsProvider)
       ..invalidate(studentSmsProvider);
   }

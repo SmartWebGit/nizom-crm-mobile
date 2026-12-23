@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -8,10 +9,12 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster_subgroup.dart'
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_owner.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_status_badge.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
+import 'package:nizom_crm_mobile/shared/widgets/cover_thumb.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// Inside a subgroup tile: the subject, the schedule and the teachers, with "mine", "block over" or
-/// the group status as badges; [trailing] on the right.
+/// Inside a subgroup tile: its picture, if it has one, the subject, the schedule and the teachers,
+/// with "mine", "block over" or the group status as badges; [trailing] on the right.
 class ClusterSubgroupTileBody extends StatelessWidget {
   const ClusterSubgroupTileBody({
     super.key,
@@ -71,6 +74,14 @@ class ClusterSubgroupTileBody extends StatelessWidget {
 
     return Row(
       children: [
+        if (subgroup.imageUrl case final url?) ...[
+          CoverThumb(
+            imageUrl: url,
+            icon: LucideIcons.bookOpen,
+            size: AppIconSquareSize.large,
+          ),
+          const SizedBox(width: AppSpacing.s2h),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

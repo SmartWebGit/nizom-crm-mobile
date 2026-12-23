@@ -23,8 +23,14 @@ abstract class WalletLog with _$WalletLog {
     /// kind this app does not know.
     @JsonKey(fromJson: nonEmptyString) String? type,
 
-    /// The server's note (language of the request): the month and group of a charge.
+    /// The server's note, a ready phrase of a charge. Never shown: the month and the group come in
+    /// their own fields.
     @JsonKey(fromJson: nonEmptyString) String? note,
+
+    /// The month a charge or a discount is for, and the course group it pays.
+    int? forYear,
+    int? forMonth,
+    @JsonKey(fromJson: nonEmptyString) String? groupName,
     @JsonKey(fromJson: PaymentMethod.fromValue) PaymentMethod? paymentMethod,
     @JsonKey(fromJson: parseDate) DateTime? createdAt,
 
@@ -44,14 +50,17 @@ abstract class WalletLog with _$WalletLog {
 
   const WalletLog._();
 
-  /// The month a charge or a discount is for, read from the server's note ("11.2026 - …"): the
-  /// note itself is a server text in one language and is never shown. `null` for other operations
-  /// or a note without a month.
-  ({int month, int year})? get noteMonth =>
-      operation == WalletOperation.monthlyCharge ||
-          operation == WalletOperation.discount
-      ? monthInText(note)
-      : null;
+  /// The month a charge or a discount is for; `null` for other operations and for the oldest ones.
+  /// A server without the fields yet (before 2026-12-21) has it only in the note ("11.2026 - …").
+  ({int month, int year})? get chargedMonth {
+    final year = forYear;
+    final month = forMonth;
+    if (year != null && month != null) return (month: month, year: year);
+    return operation == WalletOperation.monthlyCharge ||
+            operation == WalletOperation.discount
+        ? monthInText(note)
+        : null;
+  }
 
   /// The cashier who made the operation; `null` for an automatic one.
   String? get cashierName => performedByUserId == null ? null : performedByName;

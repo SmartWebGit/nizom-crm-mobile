@@ -5,22 +5,23 @@ import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_block.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_type_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 
 /// App bar title, centred (DESIGN.md, "Журнал · день"): the group in 18/800, and under it what is on
 /// screen. In the day view: the weekday, date and start of the lesson, and "today" when it is
-/// ("Wed, 25 Nov · 14:00 · today"). In the month view: the month ("November 2026"). "Journal"
-/// until the group's name is known.
+/// ("Wed, 25 Nov · 14:00 · today"). In the month view: the month ("November 2026") or the lesson
+/// block ("Block 2: 15–20 December"). "Journal" until the group's name is known.
 class JournalTitle extends ConsumerWidget {
   const JournalTitle({super.key, required this.groupId});
 
@@ -42,15 +43,15 @@ class JournalTitle extends ConsumerWidget {
       journalNavProvider(groupId).select((state) => state.view),
     );
     final (name, subtitle) = view == JournalView.month
-        ? _monthLines(context, ref)
+        ? _periodLines(context, ref)
         : _dayLines(context, ref);
     if (name == null || name.isEmpty) return Text(context.l10n.journalTitle);
 
     final theme = Theme.of(context);
     final exam = view == JournalView.day && _isExam(ref);
-    final months = view == JournalView.month
-        ? ref.watch(journalMonthsProvider(groupId)).value ?? const []
-        : const <JournalMonth>[];
+    final periods = view == JournalView.month
+        ? ref.watch(journalPeriodsProvider(groupId)).value ?? const []
+        : const <JournalPeriod>[];
     final lines = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -89,7 +90,7 @@ class JournalTitle extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (months.length > 1)
+              if (periods.length > 1)
                 Icon(
                   LucideIcons.chevronDown,
                   size: 18,
@@ -99,43 +100,41 @@ class JournalTitle extends ConsumerWidget {
           ),
       ],
     );
-    if (months.length < 2) return lines;
+    if (periods.length < 2) return lines;
 
-    // The month is picked from the title: the table keeps the whole screen.
+    // The month or the block is picked from the title: the table keeps the whole screen.
     return Semantics(
       button: true,
-      hint: context.l10n.journalPickMonth,
+      hint: periods.first is JournalBlock
+          ? context.l10n.journalPickBlock
+          : context.l10n.journalPickMonth,
       child: Builder(
         // The menu hangs from the title itself, so it needs the title's own context.
         builder: (anchor) => InkWell(
           enableFeedback: false,
           borderRadius: AppRadius.mdBorder,
-          onTap: () => _pickMonth(anchor, ref, months),
+          onTap: () => _pickPeriod(anchor, ref, periods),
           child: lines,
         ),
       ),
     );
   }
 
-  Future<void> _pickMonth(
+  Future<void> _pickPeriod(
     BuildContext anchor,
     WidgetRef ref,
-    List<JournalMonth> months,
+    List<JournalPeriod> periods,
   ) async {
     final l10n = anchor.l10n;
-    final sorted = [...months]..sort();
-    final picked = await showAppMenu<JournalMonth>(
+    final picked = await showAppMenu<JournalPeriod>(
       anchor,
       items: [
-        for (final month in sorted.reversed)
-          AppMenuItem(
-            value: month,
-            label: formatMonthYear(l10n, month.month, month.year),
-          ),
+        for (final period in periods.reversed)
+          AppMenuItem(value: period, label: period.label(l10n)),
       ],
     );
     if (picked == null) return;
-    ref.read(journalNavProvider(groupId).notifier).selectMonth(picked);
+    ref.read(journalNavProvider(groupId).notifier).selectPeriod(picked);
   }
 
   /// The type on screen: the one picked in the lesson sheet, else the saved one.
@@ -163,13 +162,13 @@ class JournalTitle extends ConsumerWidget {
     return (day.groupName, _subtitle(day, context));
   }
 
-  (String?, String?) _monthLines(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(journalActiveMonthProvider(groupId)).value;
-    if (month == null) return (null, null);
+  (String?, String?) _periodLines(BuildContext context, WidgetRef ref) {
+    final period = ref.watch(journalActivePeriodProvider(groupId)).value;
+    if (period == null) return (null, null);
     final grid = ref
-        .watch(journalGridProvider((groupId: groupId, month: month)))
+        .watch(journalGridProvider((groupId: groupId, period: period)))
         .value;
-    final label = formatMonthYear(context.l10n, month.month, month.year);
+    final label = period.label(context.l10n);
     return (
       grid?.groupName,
       grid == null

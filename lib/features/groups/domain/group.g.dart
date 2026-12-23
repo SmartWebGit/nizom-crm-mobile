@@ -35,6 +35,7 @@ _Group _$GroupFromJson(Map<String, dynamic> json) => _Group(
   endDate: parseDate(json['endDate']),
   started: json['started'] as bool? ?? false,
   billingStartDate: parseDate(json['billingStartDate']),
+  billingPeriod: _parseBilling(json['billingPeriod']),
   durationMonth: looseInt(json['durationMonth']),
   courseName: _readCourseName(json, 'courseName') as String?,
   courseId: looseInt(_readCourseId(json, 'courseId')),

@@ -66,6 +66,28 @@ enum SmsRecipientType {
   static SmsRecipientType? parse(Object? value) => _byIndex(values, value);
 }
 
+/// What an SMS is about (`relatedEntityType`, only in the details).
+enum SmsRelatedEntityType {
+  group,
+  clusterGroup,
+  task,
+  transaction,
+  accountLog,
+  payrollRecord;
+
+  static SmsRelatedEntityType? parse(Object? value) => _byIndex(values, value);
+}
+
+/// Why the branch's SMS balance moved (`SmsBalanceLedgerType`).
+enum SmsLedgerType {
+  grant,
+  send,
+  refund,
+  adminAdjust;
+
+  static SmsLedgerType? parse(Object? value) => _byIndex(values, value);
+}
+
 /// Where a campaign is (`SmsCampaignStatus`).
 enum SmsCampaignStatus {
   queued,

@@ -47,7 +47,7 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
     final l10n = context.l10n;
     final current = JournalMonth.currentInDushanbe();
     final month = _picked ?? current;
-    final key = (groupId: widget.groupId, month: month);
+    final key = (groupId: widget.groupId, period: month);
     final grid = ref.watch(journalGridProvider(key));
     final role = ref.watch(currentRoleProvider);
     final opens = canOpenStudentCard(role);

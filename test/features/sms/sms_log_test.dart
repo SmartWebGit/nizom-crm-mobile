@@ -84,7 +84,7 @@ void main() {
       expect(log.event, SmsEventType.walletTopUp);
       expect(log.deliveryStatus, SmsDeliveryStatus.delivered);
       expect(log.canResend, isTrue);
-      expect(log.isResend, isFalse);
+      expect(log.resendOfLogId, isNull);
     });
 
     test('a campaign reads its audience and counters', () {
@@ -158,6 +158,7 @@ void main() {
       final adapter = FakeHttpAdapter((options) async {
         final path = options.path;
         if (path == '/sms/logs') return jsonBody(_page([_log]));
+        if (path == '/sms/logs/7') return jsonBody({'data': _log});
         if (path == '/sms/campaigns') return jsonBody(_page([_campaign]));
         if (path == '/sms/campaigns/preview') return jsonBody(_preview);
         if (path == '/sms/campaign-settings') {

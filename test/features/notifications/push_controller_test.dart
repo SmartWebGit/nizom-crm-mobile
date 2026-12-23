@@ -17,7 +17,10 @@ import 'package:nizom_crm_mobile/features/notifications/data/devices_repository.
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/push_messaging.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_token_storage.dart';
@@ -135,6 +138,33 @@ class _FakeNotifications extends NotificationsRepository {
 
   @override
   Future<void> markRead(int id) async => read.add(id);
+
+  /// The newest notice; older ones have smaller ids, two pages of them.
+  var newest = 24;
+
+  @override
+  Future<PaginatedResponse<AppNotification>> page({
+    required int pageNumber,
+    required int pageSize,
+    bool unreadOnly = false,
+  }) async => PaginatedResponse(
+    pageNumber: pageNumber,
+    pageSize: pageSize,
+    totalPages: 2,
+    totalRecords: newest,
+    data: [
+      for (var i = 0; i < pageSize; i++)
+        AppNotification.fromJson({
+          'id': newest - (pageNumber - 1) * pageSize - i,
+          'title': 'Title',
+          'body': 'Body',
+        }),
+    ],
+  );
+
+  @override
+  Future<UnreadNotifications> unreadCount() async =>
+      const UnreadNotifications(total: 1, unseen: 1);
 }
 
 GoRouter _router() => GoRouter(
@@ -312,6 +342,26 @@ void main() {
     expect(channel.id, 'academic');
     expect(channel.name, 'Учёба');
     expect(channel.important, isTrue);
+  });
+
+  test('a push over an open list adds its row, the older pages stay', () async {
+    await start();
+    final list = notificationsProvider(false);
+    container.listen(list, (_, _) {});
+    await container.read(list.future);
+    await container.read(list.notifier).loadMore();
+    expect(container.read(list).requireValue.items, hasLength(24));
+
+    notifications.newest = 25;
+    messaging.foreground.add(
+      const PushMessage(notificationId: 25, channelId: 'academic'),
+    );
+    await pumpEventQueue();
+
+    final items = container.read(list).requireValue.items;
+    expect(items, hasLength(25));
+    expect(items.first.id, 25);
+    expect(items.last.id, 1);
   });
 
   test('the explanation is asked once, then not again', () async {

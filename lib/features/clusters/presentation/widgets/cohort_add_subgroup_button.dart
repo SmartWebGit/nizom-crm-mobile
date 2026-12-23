@@ -37,6 +37,8 @@ class CohortAddSubgroupButton extends ConsumerWidget {
               context,
               subjects: free,
               cohortId: cohort.id,
+              termStart: cohort.startDate,
+              termEnd: cohort.endDate,
             ),
     );
   }

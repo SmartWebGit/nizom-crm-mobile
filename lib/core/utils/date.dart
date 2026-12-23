@@ -63,6 +63,13 @@ DateTime? parseDate(Object? value) {
   return parsed.isUtc ? toDushanbe(parsed) : parsed;
 }
 
+/// The calendar day of an API date, at midnight. A lesson day comes as `2026-11-03T00:00:00Z`, which
+/// [parseDate] shows as 05:00 in Dushanbe: days that are compared or kept in a set go through here.
+DateTime? parseDay(Object? value) => switch (parseDate(value)) {
+  final date? => DateTime(date.year, date.month, date.day),
+  null => null,
+};
+
 /// An exact moment from the API (e.g. when a token runs out), in UTC, for comparing with
 /// `DateTime.now()`, not for showing. `null` unless it is an ISO datetime with `Z` or an offset: a
 /// moment without a zone cannot be placed.

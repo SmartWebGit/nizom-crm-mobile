@@ -51,6 +51,30 @@ void main() {
       expect(draft().lessonType, LessonType.exam);
     });
 
+    test('there and back: the grades are what they were', () {
+      notifier()
+        ..setEntryDetails(100, grade: 8, comment: 'Хорошо')
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        )
+        // Typed on the 0–100 scale: means nothing on the lesson's own.
+        ..setEntryDetails(100, grade: 85)
+        ..setEntryDetails(101, grade: 70)
+        ..setLessonType(
+          LessonType.regular,
+          original: LessonType.regular,
+          students: day.students,
+        );
+
+      expect(draft().lessonType, isNull);
+      expect(draft().gradeOf(sharipov), 8);
+      expect(draft().commentOf(sharipov), 'Хорошо');
+      expect(draft().gradeOf(day.students[1]), day.students[1].grade);
+      expect(draft().changeCount, 1);
+    });
+
     test('a switch without any grades only sets the type', () {
       notifier().setLessonType(
         LessonType.exam,
@@ -119,6 +143,19 @@ void main() {
 
       await expectLater(notifier().save(), throwsA(isA<ApiException>()));
       expect(draft().mentorId, 5);
+      expect(draft().saving, isFalse);
+    });
+
+    test('what is typed during the request stays', () async {
+      await container.read(journalDayProvider(_key).future);
+      notifier().setTopic('Списки');
+      final saving = notifier().save();
+      notifier().setHomework('Стр. 4');
+      await saving;
+
+      expect(repo.saved.single.$2.homework, isNull);
+      expect(draft().homework, 'Стр. 4');
+      expect(draft().isDirty, isTrue);
       expect(draft().saving, isFalse);
     });
 

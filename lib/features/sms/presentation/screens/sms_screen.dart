@@ -12,30 +12,35 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_p
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_providers.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/sms_tab.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_balance_tab.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_campaign_sheet.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_campaigns_tab.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_limits_sheet.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_log_tab.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_note.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_summary_card.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_summary_tab.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 
-enum _SmsTab { log, campaigns }
-
-/// "SMS and campaigns": the period's numbers and balance, every SMS with filters, the campaigns;
-/// a new campaign and the limits on top. A SuperAdmin sees every branch and picks one to send.
+/// "SMS and campaigns": every SMS with filters, the campaigns, the period in figures and the balance
+/// with its movements; a new campaign and the limits on top. A SuperAdmin sees every branch and picks
+/// one to send.
 class SmsScreen extends ConsumerStatefulWidget {
-  const SmsScreen({super.key});
+  const SmsScreen({super.key, this.initialTab});
+
+  /// The tab a link opens (the notification about a low balance).
+  final SmsTab? initialTab;
 
   @override
   ConsumerState<SmsScreen> createState() => _SmsScreenState();
 }
 
 class _SmsScreenState extends ConsumerState<SmsScreen> {
-  _SmsTab _tab = _SmsTab.log;
+  late SmsTab _tab = widget.initialTab ?? SmsTab.log;
   bool _openingLimits = false;
 
   Future<void> _openLimits() async {
@@ -62,7 +67,7 @@ class _SmsScreenState extends ConsumerState<SmsScreen> {
               .read(smsLogFilterProvider)
               .copyWith(campaignId: () => campaign.id),
         );
-        setState(() => _tab = _SmsTab.log);
+        setState(() => _tab = SmsTab.log);
       case SmsCampaignSheetAction.repeat:
         context.push(
           AppRoutes.smsNew,
@@ -127,8 +132,10 @@ class _SmsScreenState extends ConsumerState<SmsScreen> {
                     text: l10n.smsPickBranch,
                   ),
                 ],
-                const SizedBox(height: AppSpacing.s2),
-                const SmsSummaryCard(),
+                if (_tab.hasFigures) ...[
+                  const SizedBox(height: AppSpacing.s2),
+                  const SmsSummaryCard(),
+                ],
               ],
             ),
           ),
@@ -138,22 +145,26 @@ class _SmsScreenState extends ConsumerState<SmsScreen> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.screenH,
               ),
-              child: FolderTabs<_SmsTab>(
+              child: FolderTabs<SmsTab>(
                 expand: true,
                 selected: _tab,
                 onChanged: (tab) => setState(() => _tab = tab),
                 tabs: [
-                  FolderTab(value: _SmsTab.log, label: l10n.smsTabLog),
+                  FolderTab(value: SmsTab.log, label: l10n.smsTabLog),
                   FolderTab(
-                    value: _SmsTab.campaigns,
+                    value: SmsTab.campaigns,
                     label: l10n.smsTabCampaigns,
                   ),
+                  FolderTab(value: SmsTab.summary, label: l10n.smsTabSummary),
+                  FolderTab(value: SmsTab.balance, label: l10n.smsTabBalance),
                 ],
                 child: switch (_tab) {
-                  _SmsTab.log => const SmsLogTab(),
-                  _SmsTab.campaigns => SmsCampaignsTab(
+                  SmsTab.log => const SmsLogTab(),
+                  SmsTab.campaigns => SmsCampaignsTab(
                     onAction: _onCampaignAction,
                   ),
+                  SmsTab.summary => const SmsSummaryTab(),
+                  SmsTab.balance => const SmsBalanceTab(),
                 },
               ),
             ),

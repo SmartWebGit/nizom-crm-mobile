@@ -12,11 +12,11 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_create.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_texts.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_mentor_picker.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
@@ -125,15 +125,17 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
     }
   }
 
-  /// Opens the new lesson: its month, then the lesson on that date. The lesson is already saved, so
-  /// a failed list load only leaves the default lesson on screen.
+  /// Opens the new lesson: its month (or lesson block), then the lesson on that date. The lesson is
+  /// already saved, so a failed list load only leaves the default lesson on screen.
   Future<void> _openNewLesson() async {
-    final month = JournalMonth.of(_date);
-    final nav = ref.read(journalNavProvider(widget.groupId).notifier);
-    nav.selectMonth(month);
+    final groupId = widget.groupId;
+    final nav = ref.read(journalNavProvider(groupId).notifier);
     try {
+      final blocks = await ref.read(journalBlocksProvider(groupId).future);
+      final period = periodOfDate(blocks, _date);
+      nav.selectPeriod(period);
       final lessons = await ref.read(
-        journalLessonsProvider((groupId: widget.groupId, month: month)).future,
+        journalLessonsProvider((groupId: groupId, period: period)).future,
       );
       final lesson = lessonOnDate(lessons, _date);
       if (lesson != null) nav.selectLesson(lesson.id);

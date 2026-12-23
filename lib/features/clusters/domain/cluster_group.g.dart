@@ -25,4 +25,7 @@ _ClusterGroup _$ClusterGroupFromJson(Map<String, dynamic> json) =>
       status: GroupStatus.fromValue(json['status']),
       startDate: parseDate(json['startDate']),
       endDate: parseDate(json['endDate']),
+      durationMonth: (json['durationMonth'] as num?)?.toInt(),
+      billingStartDate: parseDate(json['billingStartDate']),
+      imageUrl: fileUrl(json['photoPath']),
     );

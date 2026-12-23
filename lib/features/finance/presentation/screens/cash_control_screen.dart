@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/cash_tab.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
@@ -14,15 +15,38 @@ import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 /// "Cash control" for the manager: who took and gave back what in the period, what needs a look
 /// (each counter of the summary opens its list), every top-up and refund (those without a paper
 /// receipt apart), every cancellation with why, and the cash expenses. A row opens the student.
+///
+/// A notification opens it on one tab and one day ([initialTab], [initialPeriod]).
 class CashControlScreen extends ConsumerStatefulWidget {
-  const CashControlScreen({super.key});
+  const CashControlScreen({super.key, this.initialTab, this.initialPeriod});
+
+  final CashTab? initialTab;
+  final FinancePeriod? initialPeriod;
 
   @override
   ConsumerState<CashControlScreen> createState() => _CashControlScreenState();
 }
 
 class _CashControlScreenState extends ConsumerState<CashControlScreen> {
-  CashTab _tab = CashTab.summary;
+  late CashTab _tab = widget.initialTab ?? CashTab.summary;
+
+  /// Off for the first frame when the link names a period: a provider may not change while the tree
+  /// is being built, and until then the lists would ask for the whole month in vain.
+  late bool _periodSet = widget.initialPeriod == null;
+
+  @override
+  void initState() {
+    super.initState();
+    final period = widget.initialPeriod;
+    if (period == null) return;
+    // Held by the screen: with no list on it yet, the period would be dropped as soon as it is set.
+    ref.listenManual(cashControlPeriodProvider, (_, _) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(cashControlPeriodProvider.notifier).set(period);
+      setState(() => _periodSet = true);
+    });
+  }
 
   /// A cashier's button in the summary: only their top-ups and refunds without a receipt.
   void _openWithoutReceipt(int cashierId) {
@@ -34,6 +58,7 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_periodSet) return const Scaffold();
     final l10n = context.l10n;
     final summary = ref.watch(cashControlSummaryProvider).value;
     final exports = {

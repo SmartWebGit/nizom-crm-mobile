@@ -1,5 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/notification_category.dart';
@@ -7,6 +12,7 @@ import 'package:nizom_crm_mobile/features/notifications/domain/notification_dest
 import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 
 import '../../support/test_app.dart';
 
@@ -51,6 +57,8 @@ class _FakeRepo extends NotificationsRepository {
   _FakeRepo() : super(Dio());
 
   final read = <int>[];
+  final archived = <int>[];
+  Object? archiveError;
   final unreadOnlyCalls = <bool>[];
   var readAllCalls = 0;
   var seenCalls = 0;
@@ -61,12 +69,29 @@ class _FakeRepo extends NotificationsRepository {
   ];
 
   @override
-  Future<List<AppNotification>> list({
+  Future<PaginatedResponse<AppNotification>> page({
+    required int pageNumber,
+    required int pageSize,
     bool unreadOnly = false,
-    int pageSize = 50,
   }) async {
     unreadOnlyCalls.add(unreadOnly);
-    return unreadOnly ? _items.where((item) => !item.isRead).toList() : _items;
+    final data = [
+      for (final item in _items)
+        if (!archived.contains(item.id) && !(unreadOnly && item.isRead)) item,
+    ];
+    return PaginatedResponse(
+      pageNumber: 1,
+      pageSize: pageSize,
+      totalPages: 1,
+      totalRecords: data.length,
+      data: data,
+    );
+  }
+
+  @override
+  Future<void> archive(int id) async {
+    if (archiveError case final error?) throw error;
+    archived.add(id);
   }
 
   @override
@@ -85,12 +110,15 @@ class _FakeRepo extends NotificationsRepository {
   Future<void> readAll() async => readAllCalls++;
 }
 
-Future<_FakeRepo> _pump(WidgetTester tester) async {
+Future<_FakeRepo> _pump(WidgetTester tester, {Role? role}) async {
   final repo = _FakeRepo();
   await pumpApp(
     tester,
     const NotificationsScreen(),
-    overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      notificationsRepositoryProvider.overrideWithValue(repo),
+      if (role != null) currentRoleProvider.overrideWithValue(role),
+    ],
     scaffold: false,
   );
   return repo;
@@ -101,9 +129,9 @@ void main() {
     'unknown type and category are a plain notice; only "came in" leads on',
     () {
       final items = fixtureNotifications();
-      expect(notificationLocation(items[0]), '/groups/20');
-      expect(notificationLocation(items[1]), isNull);
-      expect(notificationLocation(items[2]), isNull);
+      expect(notificationLocation(items[0], Role.mentor), '/groups/20');
+      expect(notificationLocation(items[1], Role.mentor), isNull);
+      expect(notificationLocation(items[2], Role.mentor), isNull);
       expect(items[2].category, NotificationCategory.system);
       expect(items[0].category, NotificationCategory.academic);
     },
@@ -131,7 +159,7 @@ void main() {
     expect(item.link?.entityId, 9);
     expect(item.link?.extra, {'targetGroupId': '20'});
     expect(item.read(), item.copyWith(isRead: true));
-    expect(notificationLocation(item.read()), '/groups/20');
+    expect(notificationLocation(item.read(), Role.mentor), '/groups/20');
   });
 
   testWidgets('opening the list clears the badge, the rows stay unread', (
@@ -187,5 +215,60 @@ void main() {
     // Already read: no request.
     expect(repo.read, isEmpty);
     expect(find.byType(NotificationsScreen), findsOneWidget);
+  });
+
+  testWidgets('a swipe to the left takes the row out for good', (tester) async {
+    final repo = await _pump(tester);
+    final row = find.text('Сабина Юсупова покинула группу');
+    await tester.drag(row, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    expect(repo.archived, [40]);
+    expect(row, findsNothing);
+    expect(find.text('Нигина Алиева переведена в вашу группу'), findsOneWidget);
+  });
+
+  testWidgets('a swipe the server refused brings the row back and says why', (
+    tester,
+  ) async {
+    const error = ApiException(kind: ApiErrorKind.noConnection);
+    final repo = await _pump(tester);
+    repo.archiveError = error;
+    final row = find.text('Сабина Юсупова покинула группу');
+    final before = tester.getTopLeft(row);
+    await tester.drag(row, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text(errorMessage(_l10n, error)), findsOneWidget);
+    expect(tester.getTopLeft(row), before);
+  });
+
+  testWidgets('a screen reader removes a row without a swipe', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final repo = await _pump(tester);
+    final action = CustomSemanticsAction(label: _l10n.notificationsArchive);
+    tester.semantics.customAction(
+      find.semantics.byAction(SemanticsAction.customAction).last,
+      action,
+    );
+    await tester.pumpAndSettle();
+
+    expect(repo.archived, hasLength(1));
+    semantics.dispose();
+  });
+
+  testWidgets('the branch is named only when the list mixes several', (
+    tester,
+  ) async {
+    // Only one of the notices has a branch.
+    await _pump(tester);
+    expect(find.textContaining('Сино'), findsNothing);
+  });
+
+  testWidgets('whoever watches every branch always sees which one it is', (
+    tester,
+  ) async {
+    await _pump(tester, role: Role.superAdmin);
+    expect(find.textContaining('Сино'), findsOneWidget);
   });
 }

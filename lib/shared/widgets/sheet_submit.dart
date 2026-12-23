@@ -28,15 +28,23 @@ mixin SheetSubmit<T extends StatefulWidget> on State<T> {
 
   /// Sends [request] unless one is already on its way; closes the sheet with `true` on success and
   /// keeps the error for [submitError] otherwise.
-  Future<void> submitAndClose(Future<void> Function() request) async {
+  Future<void> submitAndClose(Future<void> Function() request) =>
+      submitUnlessDeclined(() async {
+        await request();
+        return true;
+      });
+
+  /// Like [submitAndClose], for a request that may ask the person first (a busy mentor): when it
+  /// answers `false`, nothing was sent and the sheet stays open with what was typed.
+  Future<void> submitUnlessDeclined(Future<bool> Function() request) async {
     if (_submitting) return;
     setState(() {
       _submitting = true;
       _submitError = null;
     });
     try {
-      await request();
-      if (mounted) Navigator.of(context).pop(true);
+      final sent = await request();
+      if (sent && mounted) Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (mounted) showSubmitError(error);
     } finally {

@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:nizom_crm_mobile/features/clusters/data/cohort_discounts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/lesson_dates_result.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_plan.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
@@ -12,6 +14,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort
 import 'package:nizom_crm_mobile/features/groups/data/transfer_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 
@@ -41,12 +44,28 @@ class CohortActions {
     _reloadLists();
   }
 
-  /// Returns the server's account of the charges, if it sent one.
-  Future<String?> activate(int id) async {
-    final message = await _repository.activate(id);
-    _reload(id);
-    _ref.invalidate(cohortStudentsProvider(id));
+  /// Returns the server's account of the charges, if it sent one. See
+  /// [CohortsRepository.activate].
+  Future<String?> activate(
+    ClusterGroup cohort, {
+    FirstPeriod? firstPeriod,
+  }) async {
+    final message = await _repository.activate(
+      cohort.id,
+      firstPeriod: firstPeriod,
+    );
+    _reloadBilling(cohort);
     return message;
+  }
+
+  /// See [CohortsRepository.setBillingStart].
+  Future<void> setBillingStart(
+    ClusterGroup cohort,
+    DateTime date, {
+    int? months,
+  }) async {
+    await _repository.setBillingStart(cohort.id, date, months: months);
+    _reloadBilling(cohort);
   }
 
   Future<void> addSubgroup(
@@ -92,24 +111,37 @@ class CohortActions {
     _reload(cohortId);
   }
 
-  Future<void> setLessonDates(
+  /// Lessons on picked dates; returns who got which of them.
+  Future<LessonDatesResult> setLessonDates(
     int cohortId,
-    int subgroupId, {
-    required Set<DateTime> dates,
-    required TimeOfDay start,
-    required TimeOfDay end,
+    int subgroupId,
+    SubgroupDatesPlan plan, {
     bool confirmMentorConflict = false,
   }) async {
-    await _repository.setLessonDates(
+    final result = await _repository.setLessonDates(
       cohortId,
       subgroupId,
-      dates: dates,
-      start: start,
-      end: end,
+      plan,
       confirmMentorConflict: confirmMentorConflict,
     );
-    _reload(cohortId);
-    _ref.invalidate(subgroupScheduleProvider((cohortId, subgroupId)));
+    _reloadSchedule(cohortId, subgroupId);
+    return result;
+  }
+
+  /// Lessons on days of the week inside a term.
+  Future<void> reschedule(
+    int cohortId,
+    int subgroupId,
+    SubgroupWeekPlan plan, {
+    bool confirmMentorConflict = false,
+  }) async {
+    await _repository.reschedule(
+      cohortId,
+      subgroupId,
+      plan,
+      confirmMentorConflict: confirmMentorConflict,
+    );
+    _reloadSchedule(cohortId, subgroupId);
   }
 
   /// Reloads a cohort after one of its subgroups was started from the group activation sheet.
@@ -192,5 +224,20 @@ class CohortActions {
     _ref
       ..invalidate(cohortStudentsProvider(id))
       ..invalidate(cohortLeftStudentsProvider(id));
+  }
+
+  /// The launch and the billing start move the students' payments and every subgroup's journal.
+  void _reloadBilling(ClusterGroup cohort) {
+    _reloadStudents(cohort.id);
+    for (final subgroup in cohort.subgroups) {
+      reloadGroupData(_ref, subgroup.groupId);
+    }
+  }
+
+  /// New lessons of one subgroup: its card, its own screen and its journal.
+  void _reloadSchedule(int cohortId, int subgroupId) {
+    _reload(cohortId);
+    _ref.invalidate(subgroupScheduleProvider((cohortId, subgroupId)));
+    reloadGroupData(_ref, subgroupId);
   }
 }

@@ -23,7 +23,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_memb
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_menu.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_header.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_table_skeleton.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/widgets/roster_payment_badge.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/roster_payment_line.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_group_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
@@ -35,7 +35,8 @@ import 'package:nizom_crm_mobile/shared/widgets/student_selection_bar.dart';
 
 /// The "Students" tab of the group (DESIGN.md, "Группа"): a row card per student with "in the
 /// group since …", this month's attendance and the average grade. Three or more absences in a row
-/// turn the row red. The numbers come from the journal's month table.
+/// turn the row red. The numbers come from the journal's month table. Those who see money also see
+/// what the student owes or has paid ([RosterPaymentLine]).
 class GroupStudentsTable extends ConsumerWidget {
   const GroupStudentsTable({super.key, required this.groupId});
 
@@ -47,7 +48,7 @@ class GroupStudentsTable extends ConsumerWidget {
     final month = JournalMonth.currentInDushanbe();
     final students = ref.watch(groupStudentsProvider(groupId));
     final grid = ref
-        .watch(journalGridProvider((groupId: groupId, month: month)))
+        .watch(journalGridProvider((groupId: groupId, period: month)))
         .value;
     final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
     final manages = canChangeGroupMembers(ref);
@@ -173,7 +174,6 @@ class GroupStudentsTable extends ConsumerWidget {
                     final joined = student.joinDate;
                     final alert = month?.isAbsentTooLong ?? false;
                     final ticked = selection?.contains(student.studentId);
-                    final payment = student.paymentState;
                     return GroupMemberRow(
                       leading: ticked == null
                           ? null
@@ -210,13 +210,12 @@ class GroupStudentsTable extends ConsumerWidget {
                           : joined == null
                           ? null
                           : l10n.groupInGroupSince(formatDate(joined)),
-                      badge: payment == null
-                          ? null
-                          : RosterPaymentBadge(
-                              state: payment,
-                              dueDate: student.upcomingDueDate,
-                              amount: student.upcomingAmount,
-                            ),
+                      badge: RosterPaymentLine.shows(student)
+                          ? RosterPaymentLine(
+                              student: student,
+                              group: group?.billingPeriod,
+                            )
+                          : null,
                       columns: [
                         GroupAttendanceText(month?.attendancePercent),
                         if (grade == null)

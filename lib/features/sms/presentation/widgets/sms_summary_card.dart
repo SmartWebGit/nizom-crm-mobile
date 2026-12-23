@@ -8,8 +8,9 @@ import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_balance_l
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/info_item.dart';
 
-/// The period in numbers (sent, delivered, not sent) and the branch's SMS balance. Nothing while
-/// it loads or fails: the log below is what matters.
+/// The period in numbers (sent, delivered, not sent) and the branch's SMS balance. For "all time" the
+/// server counts the last 30 days, and the card says so. Nothing while it loads or fails: the log
+/// below is what matters.
 class SmsSummaryCard extends ConsumerWidget {
   const SmsSummaryCard({super.key});
 
@@ -48,9 +49,21 @@ class SmsSummaryCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (ref.watch(smsPeriodProvider) == null) ...[
+            const SizedBox(height: AppSpacing.s1),
+            Text(
+              l10n.smsSummaryLast30,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           if (balance != null) ...[
             const SizedBox(height: AppSpacing.s2),
-            SmsBalanceLine(balance: balance, blocked: totals.blocked),
+            SmsBalanceLine(
+              balance: balance,
+              blocked: summary.isBalanceOut ? totals.blocked : 0,
+            ),
           ],
         ],
       ),

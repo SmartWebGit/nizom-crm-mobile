@@ -1,3 +1,5 @@
+import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
+
 /// Sizes of the month table (DESIGN.md, "Журнал · месяц"). The names column and the scrolling part
 /// are separate columns that must line up row by row, so every row has the same fixed height in
 /// both.
@@ -18,4 +20,8 @@ abstract final class JournalGridMetrics {
   static const double tileWidth = 34;
   static const double examTileWidth = 46;
   static const double tileHeight = 32;
+
+  /// The width of a lesson's column.
+  static double lessonWidth(LessonType type) =>
+      type == LessonType.exam ? examWidth : cellWidth;
 }

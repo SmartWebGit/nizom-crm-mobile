@@ -20,6 +20,7 @@ _GroupStudent _$GroupStudentFromJson(Map<String, dynamic> json) =>
       ),
       upcomingDueDate: parseDate(_readStudentField(json, 'upcomingDueDate')),
       upcomingAmount: looseNum(_readStudentField(json, 'upcomingAmount')),
+      billing: _parseBilling(_readStudentField(json, 'billing')),
     );
 
 _LeftGroupStudent _$LeftGroupStudentFromJson(Map<String, dynamic> json) =>

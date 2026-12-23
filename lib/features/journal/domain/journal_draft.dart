@@ -1,6 +1,7 @@
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 
@@ -28,6 +29,15 @@ class JournalEntryEdit {
       comment == null &&
       category == null;
 
+  /// This edit with [grade] in place of its own; `null`: the grade is untouched.
+  JournalEntryEdit withGrade(double? grade) => JournalEntryEdit(
+    attendance: attendance,
+    grade: grade,
+    bonusPoints: bonusPoints,
+    comment: comment,
+    category: category,
+  );
+
   /// This edit with [other] on top: its fields win where it has them.
   JournalEntryEdit merge(JournalEntryEdit other) => JournalEntryEdit(
     attendance: other.attendance ?? attendance,
@@ -45,11 +55,39 @@ class JournalDraft {
     this.topic,
     this.homework,
     this.lessonType,
+    this.gradeResetAgreed = false,
+    this.ownGrades = const {},
     this.mentorId,
     this.entries = const {},
     this.saving = false,
     this.queued = false,
+    this.inQueue = false,
   });
+
+  /// The changes that wait in the phone's queue, as they were typed: [body] is what [toUpdate] made
+  /// of them (`QueuedLesson.body`).
+  factory JournalDraft.fromQueue(Map<String, dynamic> body) => JournalDraft(
+    topic: body['topic'] as String?,
+    homework: body['homework'] as String?,
+    lessonType: body['lessonType'] == null
+        ? null
+        : LessonType.fromValue(body['lessonType']),
+    gradeResetAgreed: body['confirmGradeReset'] == true,
+    mentorId: looseInt(body['mentorId']),
+    entries: {
+      for (final cell in (body['entries'] as List? ?? const []))
+        if (cell case {'entryId': final num id})
+          id.toInt(): JournalEntryEdit(
+            attendance: AttendanceStatus.fromValue(cell['attendanceStatus']),
+            grade: looseNum(cell['grade'])?.toDouble(),
+            bonusPoints: looseNum(cell['bonusPoints'])?.toDouble(),
+            comment: cell['comment'] as String?,
+            category: CommentCategory.fromValue(cell['commentCategory']),
+          ),
+    },
+    queued: true,
+    inQueue: true,
+  );
 
   /// `null`: untouched.
   final String? topic;
@@ -57,6 +95,14 @@ class JournalDraft {
 
   /// `null`: untouched, or back to the lesson's own type (then nothing is sent).
   final LessonType? lessonType;
+
+  /// The person has already agreed, for this [lessonType], that the grades of the exam are reset:
+  /// the server is told so with the save instead of asking the same again.
+  final bool gradeResetAgreed;
+
+  /// The grades typed on the lesson's own scale before [lessonType] was changed, by `entryId`: they
+  /// come back together with the own type.
+  final Map<int, double> ownGrades;
 
   /// `null`: untouched, or back to the lesson's own teacher.
   final int? mentorId;
@@ -69,7 +115,15 @@ class JournalDraft {
   /// makes a draft that is not queued yet, so this is `false` again.
   final bool queued;
 
-  bool get isDirty =>
+  /// The queue has this lesson, maybe as it was before the last edits. Everything that waits is in
+  /// the draft too, so the next save takes its place.
+  final bool inQueue;
+
+  /// Something here is neither on the server nor in the queue. A change that was queued and then
+  /// taken back is such a thing as well: the queue still has it.
+  bool get isDirty => !queued && (inQueue || _hasChanges);
+
+  bool get _hasChanges =>
       topic != null ||
       homework != null ||
       lessonType != null ||
@@ -78,48 +132,67 @@ class JournalDraft {
 
   /// How many things wait to be saved: each changed cell counts once, and so does the topic, the
   /// homework, the lesson type and the teacher. For "4 changes · not saved".
-  int get changeCount =>
-      (topic != null ? 1 : 0) +
-      (homework != null ? 1 : 0) +
-      (lessonType != null ? 1 : 0) +
-      (mentorId != null ? 1 : 0) +
-      entries.values.where((edit) => !edit.isEmpty).length;
+  int get changeCount {
+    final count =
+        (topic != null ? 1 : 0) +
+        (homework != null ? 1 : 0) +
+        (lessonType != null ? 1 : 0) +
+        (mentorId != null ? 1 : 0) +
+        entries.values.where((edit) => !edit.isEmpty).length;
+    // Everything queued was taken back: that is the change.
+    return count == 0 && inQueue ? 1 : count;
+  }
 
+  /// [type] and [mentor] are records, because their value may be `null`: back to the lesson's own.
   JournalDraft copyWith({
     String? topic,
     String? homework,
+    ({LessonType? value, bool gradeResetAgreed})? type,
+    ({int? id})? mentor,
+    Map<int, double>? ownGrades,
     Map<int, JournalEntryEdit>? entries,
     bool? saving,
+    bool? inQueue,
     bool queued = false,
   }) => JournalDraft(
     topic: topic ?? this.topic,
     homework: homework ?? this.homework,
-    lessonType: lessonType,
-    mentorId: mentorId,
+    lessonType: type == null ? lessonType : type.value,
+    gradeResetAgreed: type == null ? gradeResetAgreed : type.gradeResetAgreed,
+    mentorId: mentor == null ? mentorId : mentor.id,
+    ownGrades: ownGrades ?? this.ownGrades,
     entries: entries ?? this.entries,
     saving: saving ?? this.saving,
+    inQueue: inQueue ?? this.inQueue,
     queued: queued,
   );
 
-  /// The draft with the lesson type set to [value]; `null` drops the change.
-  JournalDraft withLessonType(LessonType? value) => JournalDraft(
-    topic: topic,
-    homework: homework,
-    lessonType: value,
-    mentorId: mentorId,
-    entries: entries,
-    saving: saving,
+  /// The draft with the lesson type changed to [value].
+  JournalDraft withLessonType(
+    LessonType value, {
+    bool gradeResetAgreed = false,
+  }) => copyWith(
+    type: (value: value, gradeResetAgreed: gradeResetAgreed),
+    ownGrades: lessonType != null
+        ? null
+        : {for (final entry in entries.entries) entry.key: ?entry.value.grade},
   );
 
+  /// The lesson's own type again: the change is dropped with what was agreed to for it, and the
+  /// grades are what they were before it.
+  JournalDraft withOwnLessonType() => lessonType == null
+      ? this
+      : copyWith(
+          type: (value: null, gradeResetAgreed: false),
+          ownGrades: const {},
+          entries: {
+            for (final entry in entries.entries)
+              entry.key: entry.value.withGrade(ownGrades[entry.key]),
+          },
+        );
+
   /// The draft with the teacher set to [value]; `null` drops the change.
-  JournalDraft withMentorId(int? value) => JournalDraft(
-    topic: topic,
-    homework: homework,
-    lessonType: lessonType,
-    mentorId: value,
-    entries: entries,
-    saving: saving,
-  );
+  JournalDraft withMentorId(int? value) => copyWith(mentor: (id: value));
 
   /// Adds [change] to what is already changed in the cell [entryId].
   JournalDraft withEntry(int entryId, JournalEntryEdit change) {
@@ -157,24 +230,27 @@ class JournalDraft {
   int gradedCount(List<JournalStudentEntry> students) =>
       students.where((student) => (gradeOf(student) ?? 0) > 0).length;
 
-  JournalLessonUpdate toUpdate({bool confirmMentorConflict = false}) =>
-      JournalLessonUpdate(
-        topic: topic,
-        homework: homework,
-        lessonType: lessonType,
-        mentorId: mentorId,
-        confirmMentorConflict: confirmMentorConflict,
-        entries: [
-          for (final entry in entries.entries)
-            if (!entry.value.isEmpty)
-              JournalEntryUpdate(
-                entryId: entry.key,
-                grade: entry.value.grade,
-                bonusPoints: entry.value.bonusPoints,
-                attendance: entry.value.attendance,
-                comment: entry.value.comment,
-                category: entry.value.category,
-              ),
-        ],
-      );
+  JournalLessonUpdate toUpdate({
+    bool confirmMentorConflict = false,
+    bool confirmGradeReset = false,
+  }) => JournalLessonUpdate(
+    topic: topic,
+    homework: homework,
+    lessonType: lessonType,
+    confirmGradeReset: confirmGradeReset || gradeResetAgreed,
+    mentorId: mentorId,
+    confirmMentorConflict: confirmMentorConflict,
+    entries: [
+      for (final entry in entries.entries)
+        if (!entry.value.isEmpty)
+          JournalEntryUpdate(
+            entryId: entry.key,
+            grade: entry.value.grade,
+            bonusPoints: entry.value.bonusPoints,
+            attendance: entry.value.attendance,
+            comment: entry.value.comment,
+            category: entry.value.category,
+          ),
+    ],
+  );
 }

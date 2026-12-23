@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_cell_change.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
@@ -42,6 +43,15 @@ abstract class JournalStudentEntry with _$JournalStudentEntry {
       _$JournalStudentEntryFromJson(json);
 
   bool get hasEntry => entryId != null;
+
+  /// See [lastCellChange].
+  AuditStamp? get lastChange => lastCellChange(
+    audit,
+    attendance: attendance,
+    grade: grade,
+    bonusPoints: bonusPoints,
+    comment: comment,
+  );
 }
 
 /// One lesson with its students (`GET /api/Journal/{groupId}/lesson`).

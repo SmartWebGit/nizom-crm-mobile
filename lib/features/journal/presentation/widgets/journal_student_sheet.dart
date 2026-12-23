@@ -29,6 +29,7 @@ class JournalStudentSheet extends ConsumerStatefulWidget {
     required this.groupId,
     required this.day,
     required this.entryId,
+    this.historyOf,
   });
 
   final int groupId;
@@ -37,16 +38,25 @@ class JournalStudentSheet extends ConsumerStatefulWidget {
   /// The cell the sheet opens on.
   final int entryId;
 
+  /// What opens every change of a student's cell; `null` (here or as the answer) for a person who
+  /// may not read them.
+  final VoidCallback? Function(JournalStudentEntry student)? historyOf;
+
   static Future<void> show(
     BuildContext context, {
     required int groupId,
     required JournalDay day,
     required int entryId,
+    VoidCallback? Function(JournalStudentEntry student)? historyOf,
   }) {
     return showAppSheet<void>(
       context,
-      builder: (_) =>
-          JournalStudentSheet(groupId: groupId, day: day, entryId: entryId),
+      builder: (_) => JournalStudentSheet(
+        groupId: groupId,
+        day: day,
+        entryId: entryId,
+        historyOf: historyOf,
+      ),
     );
   }
 
@@ -154,7 +164,8 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
           ),
           Center(
             child: JournalAuditLine(
-              audit: student.attendance == null ? null : student.audit,
+              audit: student.lastChange,
+              onHistory: widget.historyOf?.call(student),
             ),
           ),
         ],

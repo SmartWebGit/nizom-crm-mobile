@@ -67,6 +67,15 @@ extension SmsSourceLabel on SmsSource {
   };
 }
 
+extension SmsLedgerTypeLabel on SmsLedgerType {
+  String label(AppLocalizations l10n) => switch (this) {
+    SmsLedgerType.grant => l10n.smsLedgerGrant,
+    SmsLedgerType.send => l10n.smsLedgerSend,
+    SmsLedgerType.refund => l10n.smsLedgerRefund,
+    SmsLedgerType.adminAdjust => l10n.smsLedgerAdjust,
+  };
+}
+
 extension SmsRecipientTypeLabel on SmsRecipientType {
   String label(AppLocalizations l10n) => switch (this) {
     SmsRecipientType.phoneNumber => l10n.smsRecipientPhoneNumber,
