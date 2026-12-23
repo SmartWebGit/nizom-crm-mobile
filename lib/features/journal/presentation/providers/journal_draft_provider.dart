@@ -42,14 +42,6 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
     state = state.withEntry(entryId, JournalEntryEdit(attendance: status));
   }
 
-  /// Tap on the attendance chip: next status in the cycle (`AttendanceStatus.next`).
-  void cycleAttendance(JournalStudentEntry student) {
-    final entryId = student.entryId;
-    if (entryId == null) return;
-    final next = AttendanceStatus.next(state.attendanceOf(student));
-    state = state.withEntry(entryId, JournalEntryEdit(attendance: next));
-  }
-
   /// "All present": marks everyone who has no mark yet. Marks already set are kept.
   void markUnmarkedPresent(List<JournalStudentEntry> students) {
     var draft = state;

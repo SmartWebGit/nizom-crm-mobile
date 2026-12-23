@@ -11,8 +11,7 @@ import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// An attendance status: a 40-high pill with its color, icon and text (so it does not rely on color
-/// alone). Read-only, or one option of `JournalAttendancePicker`: a tap picks the status it shows and
-/// sounds like it.
+/// alone). Read-only when [onTap] is `null`; otherwise a tap sounds like the status it shows.
 ///
 /// `status == null` is "not marked": a dashed pill with "Mark".
 class AttendanceChip extends StatelessWidget {
