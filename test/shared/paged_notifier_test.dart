@@ -165,6 +165,18 @@ void main() {
       expect(items(), [9, 8]);
     });
 
+    test('an old row in the place of a gone one is not new', () async {
+      var top = [1, 2];
+      final container = _container((page) async => _page(page, top));
+      await container.read(_numbersProvider.future);
+      final notifier = container.read(_numbersProvider.notifier)
+        ..removeItems((item) => item == 1);
+      // 9 has just come, 3 has moved up from the next page.
+      top = [9, 2, 3];
+      await notifier.addNewest();
+      expect(container.read(_numbersProvider).requireValue.items, [9, 2]);
+    });
+
     test('a failure keeps the list', () async {
       var fail = false;
       final (container, items) = await loaded(

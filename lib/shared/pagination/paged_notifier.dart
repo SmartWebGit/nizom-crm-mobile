@@ -75,7 +75,8 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   }
 
   /// Puts on top what has appeared since the list was read; the loaded pages and the person's place
-  /// in them stay. Needs [idOf]. A failure changes nothing: the list on screen is still right.
+  /// in them stay. For a list with the newest first, needs [idOf]. A failure changes nothing: the
+  /// list on screen is still right.
   Future<void> addNewest() async {
     if (state.value == null) return ref.invalidateSelf();
     final generation = _generation;
@@ -87,7 +88,12 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
     }
     if (!ref.mounted || generation != _generation) return;
     final now = state.requireValue;
-    final fresh = _newOnly(now.items, page.data).toList();
+    // Only what stands above the first known row is new. An unknown row below it is an old one from
+    // the next page, moved up into the place of a row that is gone.
+    final known = {for (final item in now.items) idOf(item)};
+    final fresh = page.data
+        .takeWhile((item) => !known.contains(idOf(item)))
+        .toList();
     if (fresh.isEmpty) return;
     if (fresh.length == page.data.length) {
       // Nothing in common with the rows on screen: there may be a gap, so the list starts anew.
