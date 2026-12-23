@@ -35,7 +35,7 @@ Future<void> openJournalCell(
   final l10n = context.l10n;
   final role = ref.read(currentRoleProvider);
   final day = journalLessonDay(l10n, lesson);
-  final audit = cell.attendance == null ? null : cell.audit;
+  final audit = cell.lastChange;
   final onHistory = journalCellHistory(
     context,
     role,

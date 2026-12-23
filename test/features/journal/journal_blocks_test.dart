@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart
 import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_view.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
@@ -145,8 +146,38 @@ void main() {
       );
       expect(
         activePeriod([longer, _second], picked: _first, current: current),
-        longer,
+        same(longer),
       );
+    });
+
+    test(
+      'what is on screen stays when another block becomes the current one',
+      () {
+        final blocks = [_first, _second, _third];
+        expect(
+          activePeriod(blocks, picked: null, shown: _first, current: current),
+          _first,
+        );
+        expect(
+          activePeriod(
+            [_second],
+            picked: null,
+            shown: _first,
+            current: current,
+          ),
+          _second,
+        );
+      },
+    );
+
+    test('months: the pick, else what is on screen, else the default one', () {
+      const months = [JournalMonth(2026, 10), JournalMonth(2026, 11)];
+      JournalPeriod? open({JournalMonth? picked, JournalMonth? shown}) =>
+          activePeriod(months, picked: picked, shown: shown, current: current);
+      expect(open(), months.last);
+      expect(open(shown: months.first), months.first);
+      expect(open(shown: const JournalMonth(2026, 9)), months.last);
+      expect(open(picked: current, shown: months.first), current);
     });
 
     test('a picked block that is gone gives way to the default one', () {
@@ -316,9 +347,59 @@ void main() {
     expect(container.read(journalActivePeriodProvider(1)).value, _first);
     expect(container.read(journalActiveLessonProvider(1)).value?.id, 12);
   });
+
+  testWidgets('a reload keeps the lesson and what is typed on it', (
+    tester,
+  ) async {
+    JournalLesson lesson(int id, String date) =>
+        JournalLesson.fromJson({'id': id, 'lessonDate': date, 'dayOfWeek': 2});
+    final repo = _BlockLessons(
+      {
+        1: [lesson(11, '2000-01-03'), lesson(12, '2000-01-05')],
+        2: [lesson(21, '2000-01-15')],
+      },
+      blocks: [
+        _block(1, 'A', DateTime(2000), DateTime(2000, 1, 5), isCurrent: true),
+        _block(2, 'B', DateTime(2000, 1, 15), DateTime(2000, 1, 20)),
+      ],
+    );
+    final container = await _pump(
+      tester,
+      repo,
+      const JournalMonthBar(groupId: 1),
+    );
+    container.listen(journalActiveLessonProvider(1), (_, _) {});
+    await tester.pumpAndSettle();
+    final shown = container.read(journalActiveLessonProvider(1)).value!;
+    expect(shown.id, 12);
+    final draft = journalDraftProvider((groupId: 1, lessonId: shown.id));
+    container.listen(draft, (_, _) {});
+    container.read(draft.notifier).setTopic('Списки');
+
+    // The first block got a lesson and another name, and the second one is the current now.
+    repo.blocks = [
+      _block(1, 'A+', DateTime(2000), DateTime(2000, 1, 8)),
+      _block(
+        2,
+        'B',
+        DateTime(2000, 1, 15),
+        DateTime(2000, 1, 20),
+        isCurrent: true,
+      ),
+    ];
+    repo.byBlock[1]!.add(lesson(13, '2000-01-08'));
+    container
+      ..invalidate(journalBlocksProvider(1))
+      ..invalidate(journalLessonsProvider);
+    await tester.pumpAndSettle();
+
+    expect(find.text('A+'), findsOneWidget);
+    expect(container.read(journalActiveLessonProvider(1)).value?.id, 12);
+    expect(container.read(draft).topic, 'Списки');
+  });
 }
 
-/// Lessons by the id of the block they were asked for.
+/// Lessons by the id of the block they were asked for; `blocks` may change between the calls.
 class _BlockLessons extends FakeJournalRepository {
   _BlockLessons(this.byBlock, {required super.blocks});
 

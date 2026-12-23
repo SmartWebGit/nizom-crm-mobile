@@ -52,6 +52,9 @@ class FakeJournalRepository implements JournalRepository {
   /// The lesson is an exam with grades: a new type is refused until the body agrees to the reset.
   bool refuseGradeReset = false;
 
+  /// Lessons the queue may not save (closed meanwhile).
+  final Set<int> refusedLessons = {};
+
   /// When set, `getMonths` waits for it (a slow network).
   Completer<void>? monthsGate;
 
@@ -137,6 +140,9 @@ class FakeJournalRepository implements JournalRepository {
   Future<void> saveLessonBody(int lessonId, Map<String, dynamic> body) async {
     final error = saveError;
     if (error != null) throw error;
+    if (refusedLessons.contains(lessonId)) {
+      throw const ApiException(kind: ApiErrorKind.forbidden, statusCode: 403);
+    }
     if (refuseGradeReset &&
         body.containsKey('lessonType') &&
         body['confirmGradeReset'] != true) {

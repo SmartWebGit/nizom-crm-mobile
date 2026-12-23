@@ -58,18 +58,13 @@ class JournalBlock implements JournalPeriod {
   String stepLabel(AppLocalizations l10n, {required bool last}) =>
       formatDayMonthShort(l10n, last ? to : from);
 
+  /// The same block however it has changed: a lesson added to it, a new "current" one. What is
+  /// loaded for a block (its lessons, its table) and what is typed on its day stay with it.
   @override
-  bool operator ==(Object other) =>
-      other is JournalBlock &&
-      other.id == id &&
-      other.name == name &&
-      other.from == from &&
-      other.to == to &&
-      other.lessonCount == lessonCount &&
-      other.isCurrent == isCurrent;
+  bool operator ==(Object other) => other is JournalBlock && other.id == id;
 
   @override
-  int get hashCode => Object.hash(id, name, from, to, lessonCount, isCurrent);
+  int get hashCode => id.hashCode;
 
   @override
   String toString() => 'JournalBlock($id: $name)';

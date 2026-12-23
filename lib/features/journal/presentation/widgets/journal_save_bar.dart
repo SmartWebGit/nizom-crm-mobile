@@ -42,9 +42,8 @@ class JournalSaveBar extends ConsumerWidget {
     final counts = JournalCounts.of(
       day.students.where((s) => s.hasEntry).map(draft.attendanceOf),
     );
-    final dirty = draft.isDirty && !draft.queued;
     // Nothing changed and nothing waiting: the summary above already says how many are marked.
-    if (!dirty && !draft.queued && !draft.saving) {
+    if (!draft.isDirty && !draft.queued && !draft.saving) {
       return const SizedBox.shrink();
     }
 
@@ -110,7 +109,7 @@ class JournalSaveBar extends ConsumerWidget {
                 size: AppButtonSize.medium,
                 expanded: false,
                 loading: draft.saving,
-                onPressed: dirty
+                onPressed: draft.isDirty
                     ? () => saveJournalDraft(context, ref, key)
                     : null,
               ),

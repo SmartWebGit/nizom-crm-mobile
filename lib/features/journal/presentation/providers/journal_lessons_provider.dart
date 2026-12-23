@@ -18,29 +18,45 @@ final journalLessonsProvider = FutureProvider.autoDispose
           .getLessons(key.groupId, key.period),
     );
 
-/// The lesson on screen: the user's pick, else the default one. `null` data: the group has no
-/// lessons (in this period, or at all).
-final journalActiveLessonProvider = Provider.autoDispose
-    .family<AsyncValue<JournalLesson?>, int>((ref, groupId) {
-      final period = ref.watch(journalActivePeriodProvider(groupId));
-      return period.when(
-        loading: () => const AsyncLoading<JournalLesson?>(),
-        // "Retry" on a failed months load reloads it: show that as loading, not as the old error.
-        error: (error, stack) => period.isLoading
-            ? const AsyncLoading<JournalLesson?>()
-            : AsyncError<JournalLesson?>(error, stack),
-        data: (value) {
-          if (value == null) return const AsyncData<JournalLesson?>(null);
-          final lessons = ref.watch(
-            journalLessonsProvider((groupId: groupId, period: value)),
-          );
-          final pickedId = ref.watch(journalNavProvider(groupId)).lessonId;
-          return lessons.whenData((list) {
-            for (final lesson in list) {
-              if (lesson.id == pickedId) return lesson;
-            }
-            return pickDefaultLesson(list);
-          });
-        },
-      );
-    });
+/// The lesson on screen: the user's pick, else the one shown so far, else the default one. `null`
+/// data: the group has no lessons (in this period, or at all).
+final journalActiveLessonProvider = NotifierProvider.autoDispose
+    .family<JournalActiveLesson, AsyncValue<JournalLesson?>, int>(
+      JournalActiveLesson.new,
+    );
+
+class JournalActiveLesson extends Notifier<AsyncValue<JournalLesson?>> {
+  JournalActiveLesson(this.groupId);
+
+  final int groupId;
+
+  /// Outlives a reload of the list: what is typed belongs to this lesson.
+  int? _shownId;
+
+  @override
+  AsyncValue<JournalLesson?> build() {
+    final period = ref.watch(journalActivePeriodProvider(groupId));
+    return period.when(
+      loading: () => const AsyncLoading<JournalLesson?>(),
+      // "Retry" on a failed months load reloads it: show that as loading, not as the old error.
+      error: (error, stack) => period.isLoading
+          ? const AsyncLoading<JournalLesson?>()
+          : AsyncError<JournalLesson?>(error, stack),
+      data: (value) {
+        if (value == null) return const AsyncData<JournalLesson?>(null);
+        final lessons = ref.watch(
+          journalLessonsProvider((groupId: groupId, period: value)),
+        );
+        final pickedId = ref.watch(journalNavProvider(groupId)).lessonId;
+        return lessons.whenData((list) {
+          final lesson =
+              lessonById(list, pickedId) ??
+              lessonById(list, _shownId) ??
+              pickDefaultLesson(list);
+          _shownId = lesson?.id;
+          return lesson;
+        });
+      },
+    );
+  }
+}

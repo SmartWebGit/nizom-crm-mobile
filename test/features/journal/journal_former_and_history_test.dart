@@ -223,6 +223,22 @@ void main() {
     });
   });
 
+  test('the stamp of a cell nobody has touched is not shown', () {
+    JournalStudentEntry cell(Map<String, Object?> json) =>
+        JournalStudentEntry.fromJson({
+          'studentId': 1,
+          'entryId': 100,
+          'audit': sampleAuditJson(),
+          ...json,
+        });
+    expect(cell({}).lastChange, isNull);
+    expect(cell({'grade': 0, 'bonusPoints': 0}).lastChange, isNull);
+    expect(cell({'attendanceStatus': 1}).lastChange, isNotNull);
+    expect(cell({'grade': 7}).lastChange, isNotNull);
+    expect(cell({'bonusPoints': 2}).lastChange, isNotNull);
+    expect(cell({'comment': 'Заболел'}).lastChange, isNotNull);
+  });
+
   group('the change history', () {
     /// Whether the line under the name reads as a button to a screen reader.
     bool isLink(WidgetTester tester) => tester

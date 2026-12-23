@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/student_membership.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_cell_change.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 
@@ -40,6 +41,15 @@ abstract class JournalCell with _$JournalCell {
       _$JournalCellFromJson(json);
 
   bool get hasComment => comment != null;
+
+  /// See [lastCellChange].
+  AuditStamp? get lastChange => lastCellChange(
+    audit,
+    attendance: attendance,
+    grade: grade,
+    bonusPoints: bonusPoints,
+    comment: comment,
+  );
 }
 
 /// A student's row of the month: the cells by lesson and the total of the month.

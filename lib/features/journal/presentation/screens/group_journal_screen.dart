@@ -83,7 +83,7 @@ class GroupJournalScreen extends ConsumerWidget {
         ref.watch(
           // Changes that wait in the offline queue are safe: leaving does not lose them.
           journalDraftProvider((groupId: groupId, lessonId: lesson.id))
-              .select((draft) => draft.isDirty && !draft.queued),
+              .select((draft) => draft.isDirty),
         );
     final offline = ref.watch(isOnlineProvider).value == false;
     final queued = ref.watch(journalOutboxCountProvider) > 0;

@@ -450,7 +450,7 @@
   "journalSavedLater": "No connection · changes will be saved later",
   "journalQueueSent": "Sent · changes are saved",
   "journalQueueRefused": "Changes not sent: {count}",
-  "journalQueueTypeKept": "Marks are sent, but the lesson type has not changed: the lesson has grades. Change the type in the journal again.",
+  "journalQueueTypeKept": "Attendance is sent, but the new lesson type and grades are not: the lesson already has grades. Change the type again.",
   "monthShortJan": "Jan",
   "monthShortFeb": "Feb",
   "monthShortMar": "Mar",

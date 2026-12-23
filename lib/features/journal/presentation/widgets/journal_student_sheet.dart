@@ -164,7 +164,7 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
           ),
           Center(
             child: JournalAuditLine(
-              audit: student.attendance == null ? null : student.audit,
+              audit: student.lastChange,
               onHistory: widget.historyOf?.call(student),
             ),
           ),

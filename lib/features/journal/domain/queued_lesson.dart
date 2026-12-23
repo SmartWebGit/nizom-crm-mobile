@@ -60,13 +60,24 @@ class QueuedLesson {
     );
   }
 
+  bool get _hasGrades => (body['entries'] as List? ?? const []).any(
+    (cell) => (cell as Map).containsKey('grade'),
+  );
+
   /// This entry with [newer] (a later save of the same lesson) on top: lesson fields of the newer
   /// one win, and cells are merged field by field, so marks queued earlier are not lost when the
   /// mentor saves again from a fresh screen.
+  ///
+  /// Grades go only with the lesson type they were typed for: a 9 out of 10 must not be sent as a 9
+  /// out of 100. A later save on another scale takes the older type and grades out.
   QueuedLesson mergedWith(QueuedLesson newer) {
-    final merged = {...body, ...newer.body}..remove('entries');
+    final type = newer.body['lessonType'];
+    final rescaled =
+        type != body['lessonType'] && (type != null || newer._hasGrades);
+    final older = rescaled ? withoutLessonType().body : body;
+    final merged = {...older, ...newer.body}..remove('entries');
     final cells = <int, Map<String, dynamic>>{};
-    for (final source in [body, newer.body]) {
+    for (final source in [older, newer.body]) {
       for (final cell in (source['entries'] as List? ?? const [])) {
         final map = Map<String, dynamic>.from(cell as Map);
         final id = (map['entryId'] as num).toInt();

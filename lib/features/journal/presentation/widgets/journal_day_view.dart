@@ -82,7 +82,7 @@ class JournalDayView extends ConsumerWidget {
       bonusPoints: student.bonusPoints,
       comment: student.comment,
       category: student.category,
-      audit: student.attendance == null ? null : student.audit,
+      audit: student.lastChange,
       onHistory: _historyOf(context, role, student),
     ).open(context);
   }

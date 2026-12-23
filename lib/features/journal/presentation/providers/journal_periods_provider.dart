@@ -26,17 +26,39 @@ final journalPeriodsProvider = Provider.autoDispose
       return blocks.whenData((list) => list);
     });
 
-/// The month or the lesson block on screen: the user's pick, else the default one. `null` data: no
-/// lessons at all.
-final journalActivePeriodProvider = Provider.autoDispose
-    .family<AsyncValue<JournalPeriod?>, int>((ref, groupId) {
-      final periods = ref.watch(journalPeriodsProvider(groupId));
-      final picked = ref.watch(journalNavProvider(groupId)).period;
-      return periods.whenData(
-        (list) => activePeriod(
-          list,
-          picked: picked,
-          current: JournalMonth.currentInDushanbe(),
-        ),
-      );
-    });
+/// The month or the lesson block on screen: the user's pick, else the one shown so far, else the
+/// default one. `null` data: no lessons at all.
+final journalActivePeriodProvider = NotifierProvider.autoDispose
+    .family<JournalActivePeriod, AsyncValue<JournalPeriod?>, int>(
+      JournalActivePeriod.new,
+    );
+
+class JournalActivePeriod extends Notifier<AsyncValue<JournalPeriod?>> {
+  JournalActivePeriod(this.groupId);
+
+  final int groupId;
+
+  /// Outlives a reload of the list, so the screen stays where it was.
+  JournalPeriod? _shown;
+
+  @override
+  AsyncValue<JournalPeriod?> build() {
+    final periods = ref.watch(journalPeriodsProvider(groupId));
+    final picked = ref.watch(journalNavProvider(groupId)).period;
+    return periods.whenData(
+      (list) => _shown = activePeriod(
+        list,
+        picked: picked,
+        shown: _shown,
+        current: JournalMonth.currentInDushanbe(),
+      ),
+    );
+  }
+
+  /// A block equals itself after a change (its id is the same), but its new name must be shown.
+  @override
+  bool updateShouldNotify(
+    AsyncValue<JournalPeriod?> previous,
+    AsyncValue<JournalPeriod?> next,
+  ) => previous != next || !identical(previous.value, next.value);
+}

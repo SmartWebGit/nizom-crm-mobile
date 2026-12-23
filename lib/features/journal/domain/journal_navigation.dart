@@ -5,23 +5,25 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 
-/// The period on screen: the user's pick, else the default one. [periods] are all blocks or all
-/// months. A picked block is looked up again by its id, because the list may have changed since
-/// (a lesson was added, the block got longer); a picked month stays, even one that has just got its
-/// first lesson. `null` when the group has no lessons at all.
+/// The period on screen: the user's pick, else the one [shown] before the list was loaded again
+/// (the screen does not jump under the person when another block became the current one), else the
+/// default one. [periods] are all blocks or all months. A block is looked up again by its id,
+/// because it may have changed since (a lesson was added, it got longer); a picked month stays, even
+/// one that has just got its first lesson. `null` when the group has no lessons at all.
 JournalPeriod? activePeriod(
   List<JournalPeriod> periods, {
   required JournalPeriod? picked,
+  JournalPeriod? shown,
   required JournalMonth current,
 }) {
   final blocks = periods.whereType<JournalBlock>().toList();
-  if (blocks.isNotEmpty) {
-    for (final block in blocks) {
-      if (picked is JournalBlock && block.id == picked.id) return block;
+  if (blocks.isEmpty && picked is JournalMonth) return picked;
+  for (final wanted in [picked, shown]) {
+    for (final period in periods) {
+      if (period == wanted) return period;
     }
-    return pickDefaultBlock(blocks);
   }
-  if (picked is JournalMonth) return picked;
+  if (blocks.isNotEmpty) return pickDefaultBlock(blocks);
   return pickDefaultMonth(periods.whereType<JournalMonth>().toList(), current);
 }
 
@@ -55,6 +57,14 @@ JournalMonth? pickDefaultMonth(
     if (month.compareTo(current) < 0) latestBefore = month;
   }
   return latestBefore ?? sorted.first;
+}
+
+/// The lesson with [id], if [lessons] have it.
+JournalLesson? lessonById(List<JournalLesson> lessons, int? id) {
+  for (final lesson in lessons) {
+    if (lesson.id == id) return lesson;
+  }
+  return null;
 }
 
 /// The lesson on [date] (a calendar day), if the month has one. [lessons] come from the API.

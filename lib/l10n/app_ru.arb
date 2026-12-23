@@ -1076,7 +1076,7 @@
       }
     }
   },
-  "journalQueueTypeKept": "Отметки отправлены, но тип урока не сменился: на уроке есть оценки. Смените тип в журнале ещё раз.",
+  "journalQueueTypeKept": "Посещаемость отправлена, а новый тип урока и оценки — нет: на уроке уже есть оценки. Смените тип ещё раз.",
   "monthShortJan": "янв",
   "@monthShortJan": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
