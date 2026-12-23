@@ -163,7 +163,7 @@ dart format .
 
 ## Работа с Claude Code
 
-Код пишет Claude в Claude Code, владелец ставит задачи, проверяет на телефоне и принимает PR. Основной режим: Claude Code локально в папке репозитория (Flutter установлен, проверки Claude гоняет сам). С телефона можно работать через claude.ai/code: там Flutter нет, `analyze` и `test` проверяет CI.
+Код пишет Claude в Claude Code, владелец ставит задачи и проверяет на телефоне. Основной режим: Claude Code локально в папке репозитория (Flutter установлен, проверки Claude гоняет сам). С телефона можно работать через claude.ai/code: там Flutter нет, `analyze` и `test` проверяет CI.
 
 - Правила для Claude: `CLAUDE.md` (единственный источник), `AGENTS.md` отсылает туда же.
 - Навык сборки экрана: `/build-screen <экран>` (`.claude/skills/build-screen/`).
