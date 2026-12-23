@@ -178,10 +178,17 @@ void main() {
       Role role = Role.manager,
       int? centerId,
       int detailsStatus = 200,
+      int Function()? summaryStatus,
+      Size size = const Size(400, 2400),
+      double textScale = 1,
     }) async {
       final adapter = FakeHttpAdapter((options) async {
         final path = options.path;
-        if (path == '/sms/summary') return jsonBody({'data': _summary});
+        if (path == '/sms/summary') {
+          return jsonBody({
+            'data': _summary,
+          }, statusCode: summaryStatus?.call() ?? 200);
+        }
         if (path == '/sms/balance/transactions') {
           return jsonBody(_page([_movement, _grant]));
         }
@@ -200,7 +207,9 @@ void main() {
         }
         return jsonBody(_page([_details]));
       });
-      await tester.binding.setSurfaceSize(const Size(400, 2400));
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpApp(
         tester,
@@ -281,6 +290,44 @@ void main() {
       expect(request.queryParameters['ledgerType'], 2);
       expect(request.queryParameters['from'], isNotNull);
     });
+
+    testWidgets('the balance that did not load says so and is asked again', (
+      tester,
+    ) async {
+      var status = 500;
+      await pump(tester, SmsTab.balance, summaryStatus: () => status);
+      // The movements are a request of their own: they are there.
+      expect(find.text('−2'), findsOneWidget);
+      expect(find.text('40 SMS'), findsNothing);
+
+      status = 200;
+      await tester.tap(find.text(_l10n.retry));
+      await tester.pumpAndSettle();
+      expect(find.text('40 SMS'), findsOneWidget);
+    });
+
+    for (final tab in [SmsTab.balance, SmsTab.summary]) {
+      testWidgets('$tab: a small phone with the largest font', (tester) async {
+        await pump(tester, tab, size: const Size(360, 640), textScale: 2);
+        expect(tester.takeException(), isNull);
+        if (tab == SmsTab.balance) {
+          // The figure scrolls away, the movements are reached.
+          await tester.dragUntilVisible(
+            find.text('+500'),
+            find.byType(CustomScrollView),
+            const Offset(0, -200),
+          );
+        } else {
+          await tester.fling(
+            find.byType(ListView),
+            const Offset(0, -3000),
+            3000,
+          );
+        }
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('a charge opens its SMS with the whole story', (tester) async {
       await pump(tester, SmsTab.balance);

@@ -48,6 +48,11 @@ class SmsBalanceMovementsNotifier extends PagedNotifier<SmsBalanceMovement> {
         type: ref.read(smsLedgerTypeProvider),
         centerId: ref.read(centerIdFilterProvider),
       );
+
+  /// A campaign on its way charges the balance while the list is read: a new row pushes the last
+  /// ones to the next page.
+  @override
+  Object? idOf(SmsBalanceMovement item) => item.id;
 }
 
 final smsBalanceMovementsProvider =

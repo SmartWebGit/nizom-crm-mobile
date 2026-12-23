@@ -166,7 +166,7 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s1),
-                      Text(parts[row], style: muted),
+                      Flexible(child: Text(parts[row], style: muted)),
                     ],
                   ),
               ],

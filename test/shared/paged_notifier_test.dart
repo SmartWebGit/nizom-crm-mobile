@@ -126,6 +126,56 @@ void main() {
     expect(container.read(_numbersProvider).requireValue.items, [10, 2, 3, 4]);
   });
 
+  group('addNewest', () {
+    /// A list with both pages loaded; then the server's first page becomes [top].
+    Future<(ProviderContainer, List<int> Function())> loaded(
+      List<int> Function() top,
+    ) async {
+      final container = _container(
+        (page) async => page == 1 ? _page(1, top()) : _page(2, [3, 4]),
+      );
+      await container.read(_numbersProvider.future);
+      await container.read(_numbersProvider.notifier).loadMore();
+      return (
+        container,
+        () => container.read(_numbersProvider).requireValue.items,
+      );
+    }
+
+    test('a new row comes on top, the loaded pages stay', () async {
+      var top = [1, 2];
+      final (container, items) = await loaded(() => top);
+      top = [9, 1];
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(items(), [9, 1, 2, 3, 4]);
+    });
+
+    test('nothing new: the state is not touched', () async {
+      final (container, _) = await loaded(() => [1, 2]);
+      final before = container.read(_numbersProvider);
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(container.read(_numbersProvider), same(before));
+    });
+
+    test('a whole page of new rows: the list starts anew, no gap', () async {
+      var top = [1, 2];
+      final (container, items) = await loaded(() => top);
+      top = [9, 8];
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(items(), [9, 8]);
+    });
+
+    test('a failure keeps the list', () async {
+      var fail = false;
+      final (container, items) = await loaded(
+        () => fail ? throw Exception('network') : [1, 2],
+      );
+      fail = true;
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(items(), [1, 2, 3, 4]);
+    });
+  });
+
   test('the last row on screen gone: the rest is loaded again', () async {
     var firstPage = [1];
     final container = _container((page) async => _page(page, firstPage));

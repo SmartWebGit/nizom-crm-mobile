@@ -74,6 +74,36 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
     }
   }
 
+  /// Puts on top what has appeared since the list was read; the loaded pages and the person's place
+  /// in them stay. Needs [idOf]. A failure changes nothing: the list on screen is still right.
+  Future<void> addNewest() async {
+    if (state.value == null) return ref.invalidateSelf();
+    final generation = _generation;
+    final PaginatedResponse<T> page;
+    try {
+      page = await fetchPage(1, defaultPageSize);
+    } on Object {
+      return;
+    }
+    if (!ref.mounted || generation != _generation) return;
+    final now = state.requireValue;
+    final fresh = _newOnly(now.items, page.data).toList();
+    if (fresh.isEmpty) return;
+    if (fresh.length == page.data.length) {
+      // Nothing in common with the rows on screen: there may be a gap, so the list starts anew.
+      _generation++;
+      state = AsyncData(_toState(page));
+      return;
+    }
+    state = AsyncData(
+      now.copyWith(
+        items: [...fresh, ...now.items],
+        totalPages: page.totalPages,
+        totalRecords: page.totalRecords,
+      ),
+    );
+  }
+
   Iterable<T> _newOnly(List<T> items, List<T> page) {
     final known = {for (final item in items) idOf(item)};
     return page.where((item) {

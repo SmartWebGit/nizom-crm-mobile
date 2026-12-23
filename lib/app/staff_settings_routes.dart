@@ -23,9 +23,10 @@ List<RouteBase> staffSettingsRoutes(GlobalKey<NavigatorState> root) => [
   GoRoute(
     path: AppRoutes.sms,
     parentNavigatorKey: root,
-    // A link opens one tab; the key makes the open screen follow another link.
+    // A link opens one tab; the key makes the open screen follow another link (and not `sms/new`
+    // opened over it).
     builder: (_, state) => SmsScreen(
-      key: ValueKey(state.uri),
+      key: ValueKey(state.uri.queryParameters['tab']),
       initialTab: SmsTab.values.asNameMap()[state.uri.queryParameters['tab']],
     ),
     routes: [
