@@ -548,6 +548,18 @@
   "journalSetHeld": "Отметить проведённым",
   "journalUnsetHeld": "Снять отметку",
   "journalColStudent": "Ученик",
+  "journalFormerTitle": "Уже не в группе — {count}",
+  "@journalFormerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipStudying": "Учится",
+  "membershipLeft": "Ушёл",
+  "membershipRemoved": "Удалён",
+  "membershipTransferred": "Переведён",
   "journalCountPresent": "Были",
   "journalCountAbsent": "Не были",
   "journalCountLate": "Опоздали",
@@ -621,6 +633,7 @@
   "lessonTypePractice": "Практика",
   "journalViewDay": "День",
   "journalViewMonth": "Месяц",
+  "journalViewBlock": "Блок",
   "journalEntryAttendance": "Посещаемость",
   "journalEntrySave": "Сохранить",
   "journalEntryClose": "Закрыть",
@@ -697,6 +710,7 @@
     }
   },
   "journalSwitchAndReset": "Сменить и сбросить",
+  "journalGradesResetDesc": "Урок перестаёт быть экзаменом: шкала оценок станет 0–10, оценки урока будут обнулены.",
   "journalCancelLessonButton": "Отменить урок",
   "journalCancelLessonTitle": "Отменить урок?",
   "journalCancelLessonDesc": "Урок и все его оценки, посещаемость и комментарии будут удалены.",
@@ -712,7 +726,7 @@
       }
     }
   },
-  "journalMarkHeldEmpty": "Все уроки месяца уже отмечены или ещё не прошли",
+  "journalMarkHeldEmpty": "Все уроки уже отмечены или ещё не прошли",
   "@journalMarkHeldEmpty": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
@@ -1061,6 +1075,7 @@
       }
     }
   },
+  "journalQueueTypeKept": "Отметки отправлены, но тип урока не сменился: на уроке есть оценки. Смените тип в журнале ещё раз.",
   "monthShortJan": "янв",
   "@monthShortJan": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
@@ -1113,6 +1128,7 @@
   "@journalMoreActions": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
   },
+  "journalLessonHistory": "История урока",
   "journalPickLesson": "Выбрать урок",
   "@journalPickLesson": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
@@ -1200,6 +1216,9 @@
   "@journalHeldAutoHint": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03)."
   },
+  "journalHeldWindowHint": "Прошло больше 7 дней: отметить урок может администратор или менеджер",
+  "journalHeldWindowNote": "Урок не будет отмечен проведённым: прошло больше 7 дней. Посещаемость сохранится. Чтобы урок засчитался, обратитесь к администратору или менеджеру.",
+  "journalHeldWindowSaved": "Посещаемость сохранена, но урок не отмечен проведённым: прошло больше 7 дней. Обратитесь к администратору или менеджеру.",
   "journalStudentPosition": "{index} из {total}",
   "@journalStudentPosition": {
     "description": "Journal and group by the Mentor canvas (2026-11-26). Tajik reviewed (2026-12-03).",
@@ -1452,6 +1471,7 @@
   "@journalPickMonth": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."
   },
+  "journalPickBlock": "Выбрать блок занятий",
   "journalGrades": "Оценки",
   "@journalGrades": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."

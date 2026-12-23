@@ -22,6 +22,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_stat
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
@@ -48,6 +49,7 @@ class GroupDetailScreen extends ConsumerWidget {
     ref.invalidate(journalLessonsProvider);
     ref.invalidate(journalGridProvider);
     ref.invalidate(journalMonthsProvider(groupId));
+    ref.invalidate(journalBlocksProvider(groupId));
     ref.invalidate(subgroupScheduleProvider);
     final _ = await ref.refresh(groupDetailProvider(groupId).future);
   }

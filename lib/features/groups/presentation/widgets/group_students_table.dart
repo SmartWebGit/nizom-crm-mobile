@@ -47,7 +47,7 @@ class GroupStudentsTable extends ConsumerWidget {
     final month = JournalMonth.currentInDushanbe();
     final students = ref.watch(groupStudentsProvider(groupId));
     final grid = ref
-        .watch(journalGridProvider((groupId: groupId, month: month)))
+        .watch(journalGridProvider((groupId: groupId, period: month)))
         .value;
     final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
     final manages = canChangeGroupMembers(ref);

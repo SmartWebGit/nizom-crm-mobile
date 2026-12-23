@@ -48,7 +48,7 @@ class _StudentGroupLessonsState extends ConsumerState<StudentGroupLessons> {
       current,
     );
     final month = _picked ?? (months.isEmpty ? current : months.last);
-    final key = (groupId: widget.groupId, month: month);
+    final key = (groupId: widget.groupId, period: month);
     final selfId = ref.watch(selfStudentIdProvider);
     final lessons = ref
         .watch(journalGridProvider(key))

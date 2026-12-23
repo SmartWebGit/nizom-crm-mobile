@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_list.dart';
 
-/// The days of the chosen month. Draws nothing until they are known; a failed load is shown by
-/// the day below, once. [onPicked] runs after another lesson was chosen (the "Pick a lesson"
+/// The days of the chosen month or lesson block. Draws nothing until they are known; a failed load
+/// is shown by the day below, once. [onPicked] runs after another lesson was chosen (the "Pick a lesson"
 /// sheet closes then).
 class JournalLessonStrip extends ConsumerWidget {
   const JournalLessonStrip({super.key, required this.groupId, this.onPicked});
@@ -18,11 +18,11 @@ class JournalLessonStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(journalActiveMonthProvider(groupId)).value;
-    if (month == null) return const SizedBox.shrink();
+    final period = ref.watch(journalActivePeriodProvider(groupId)).value;
+    if (period == null) return const SizedBox.shrink();
 
     final lessons = ref
-        .watch(journalLessonsProvider((groupId: groupId, month: month)))
+        .watch(journalLessonsProvider((groupId: groupId, period: period)))
         .value;
     if (lessons == null || lessons.isEmpty) return const SizedBox.shrink();
 
@@ -32,7 +32,7 @@ class JournalLessonStrip extends ConsumerWidget {
         ?.id;
 
     return JournalLessonList(
-      key: ValueKey(month),
+      key: ValueKey(period),
       lessons: lessons,
       selectedId: selectedId,
       onSelect: (lessonId) async {

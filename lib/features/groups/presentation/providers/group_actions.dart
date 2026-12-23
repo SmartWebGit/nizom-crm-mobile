@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/groups_l
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 
 final groupActionsProvider = Provider<GroupActions>(GroupActions.new);
 
@@ -100,5 +101,6 @@ void reloadGroupData(Ref ref, int id) {
     ..invalidate(groupLeftStudentsProvider(id))
     ..invalidate(journalLessonsProvider)
     ..invalidate(journalGridProvider)
-    ..invalidate(journalMonthsProvider(id));
+    ..invalidate(journalMonthsProvider(id))
+    ..invalidate(journalBlocksProvider(id));
 }

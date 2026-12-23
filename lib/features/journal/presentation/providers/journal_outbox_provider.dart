@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/grade_reset.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
@@ -111,10 +112,11 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     final repository = ref.read(journalRepositoryProvider);
     final sent = <QueuedLesson>[];
     final refused = <(QueuedLesson, Object)>[];
+    var typesKept = 0;
     try {
       for (final item in [...state]) {
         try {
-          await repository.saveLessonBody(item.lessonId, item.body);
+          if (!await _send(repository, item)) typesKept++;
           sent.add(item);
         } on ApiException catch (error) {
           if (error.kind == ApiErrorKind.noConnection ||
@@ -155,8 +157,24 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
         '${errorMessage(l10n, refused.first.$2)}',
         kind: AppTone.error,
       );
+    } else if (typesKept > 0) {
+      AppToast.show(l10n.journalQueueTypeKept, kind: AppTone.warning);
     } else {
       AppToast.show(l10n.journalQueueSent, kind: AppTone.success);
+    }
+  }
+
+  /// Sends one lesson. `false`: saved without its new type and the grades on the new scale, because
+  /// the lesson has grades which the type would reset, and here nobody can be asked.
+  Future<bool> _send(JournalRepository repository, QueuedLesson item) async {
+    try {
+      await repository.saveLessonBody(item.lessonId, item.body);
+      return true;
+    } on ApiException catch (error) {
+      if (!error.asksGradeReset) rethrow;
+      final rest = item.withoutLessonType().body;
+      if (rest.isNotEmpty) await repository.saveLessonBody(item.lessonId, rest);
+      return false;
     }
   }
 

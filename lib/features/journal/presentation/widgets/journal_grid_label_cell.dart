@@ -13,6 +13,9 @@ enum JournalGridLabelKind {
 
   /// A column caption in capitals, muted.
   caption,
+
+  /// A few words in two lines, muted: the title of the rows under it.
+  note,
 }
 
 /// A text cell of the month table: a student, a total or a column caption.
@@ -85,6 +88,26 @@ class JournalGridLabelCell extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        );
+      case JournalGridLabelKind.note:
+        return SizedBox(
+          width: width,
+          height: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),

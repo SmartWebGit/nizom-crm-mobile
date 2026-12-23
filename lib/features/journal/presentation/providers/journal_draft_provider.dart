@@ -31,6 +31,10 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
     return const JournalDraft();
   }
 
+  /// Whether the last save waits in the phone for a connection. Safe to ask after the widget that
+  /// saved is gone.
+  bool get isQueued => !_disposed && state.queued;
+
   /// The person chose not to save: back to what the server has.
   void discard() => state = const JournalDraft();
 
@@ -81,14 +85,19 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
 
   /// The lesson type, as the exam switch sets it. Moving to a scale of another size (0–10 or
   /// 0–100) resets the grades, as on the web: every cell with a grade gets 0 in the draft.
-  /// Picking the lesson's own type again drops the change.
+  /// Picking the lesson's own type again drops the change. The caller has asked first and named the
+  /// number of grades, so an exam with grades goes to the server as agreed to.
   void setLessonType(
     LessonType next, {
     required LessonType original,
     required List<JournalStudentEntry> students,
   }) {
     final previous = state.lessonType ?? original;
-    var draft = state.withLessonType(next == original ? null : next);
+    var draft = state.withLessonType(
+      next == original ? null : next,
+      gradeResetAgreed:
+          previous == LessonType.exam && state.gradedCount(students) > 0,
+    );
     if (next.maxGrade != previous.maxGrade) {
       for (final student in students) {
         final entryId = student.entryId;
@@ -107,14 +116,21 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
 
   /// Sends the draft. Returns `false` when there was nothing to send. Throws `ApiException` and
   /// keeps the draft when the server refuses, so nothing the mentor typed is lost; a clash of the
-  /// new teacher (409 `MENTOR_TIME_CONFLICT`) comes back the same way, and the caller asks the
-  /// user and calls again with [confirmMentorConflict]. On success the lesson is reloaded and the
+  /// new teacher (409 `MENTOR_TIME_CONFLICT`) and grades that would be reset (409
+  /// `LESSON_GRADES_RESET`) come back the same way, and the caller asks the user and calls again
+  /// with [confirmMentorConflict] or [confirmGradeReset]. On success the lesson is reloaded and the
   /// draft cleared.
-  Future<bool> save({bool confirmMentorConflict = false}) async {
+  Future<bool> save({
+    bool confirmMentorConflict = false,
+    bool confirmGradeReset = false,
+  }) async {
     final draft = state;
     if (draft.saving || !draft.isDirty) return false;
     state = draft.copyWith(saving: true);
-    final update = draft.toUpdate(confirmMentorConflict: confirmMentorConflict);
+    final update = draft.toUpdate(
+      confirmMentorConflict: confirmMentorConflict,
+      confirmGradeReset: confirmGradeReset,
+    );
     try {
       await ref
           .read(journalRepositoryProvider)

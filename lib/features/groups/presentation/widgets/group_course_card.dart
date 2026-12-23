@@ -44,7 +44,7 @@ class GroupCourseCard extends ConsumerWidget {
               .watch(
                 journalLessonsProvider((
                   groupId: group.id,
-                  month: JournalMonth.currentInDushanbe(),
+                  period: JournalMonth.currentInDushanbe(),
                 )),
               )
               .value

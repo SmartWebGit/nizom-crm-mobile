@@ -7,7 +7,8 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_d
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_discard_guard.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
-/// "‹" or "›" next to the lesson day: to the previous or next lesson, or into the next month.
+/// "‹" or "›" next to the lesson day: to the previous or next lesson, or into the next month
+/// (lesson block).
 /// Asks before leaving unsaved marks; disabled when there is nowhere to go.
 class JournalDayStepButton extends ConsumerWidget {
   const JournalDayStepButton({
@@ -33,19 +34,19 @@ class JournalDayStepButton extends ConsumerWidget {
       nav.selectLesson(lesson.id);
       return;
     }
-    final month = step.month;
-    if (month == null) return;
+    final period = step.period;
+    if (period == null) return;
     try {
       final lessons = await ref.read(
-        journalLessonsProvider((groupId: groupId, month: month)).future,
+        journalLessonsProvider((groupId: groupId, period: period)).future,
       );
-      nav.selectMonth(month);
+      nav.selectPeriod(period);
       if (lessons.isNotEmpty) {
         nav.selectLesson(step.last ? lessons.last.id : lessons.first.id);
       }
     } on Object {
-      // The month opens on its default lesson; a failed load is shown by the day below.
-      nav.selectMonth(month);
+      // The period opens on its default lesson; a failed load is shown by the day below.
+      nav.selectPeriod(period);
     }
   }
 

@@ -45,6 +45,7 @@ class JournalDraft {
     this.topic,
     this.homework,
     this.lessonType,
+    this.gradeResetAgreed = false,
     this.mentorId,
     this.entries = const {},
     this.saving = false,
@@ -57,6 +58,10 @@ class JournalDraft {
 
   /// `null`: untouched, or back to the lesson's own type (then nothing is sent).
   final LessonType? lessonType;
+
+  /// The person has already agreed, for this [lessonType], that the grades of the exam are reset:
+  /// the server is told so with the save instead of asking the same again.
+  final bool gradeResetAgreed;
 
   /// `null`: untouched, or back to the lesson's own teacher.
   final int? mentorId;
@@ -95,17 +100,23 @@ class JournalDraft {
     topic: topic ?? this.topic,
     homework: homework ?? this.homework,
     lessonType: lessonType,
+    gradeResetAgreed: gradeResetAgreed,
     mentorId: mentorId,
     entries: entries ?? this.entries,
     saving: saving ?? this.saving,
     queued: queued,
   );
 
-  /// The draft with the lesson type set to [value]; `null` drops the change.
-  JournalDraft withLessonType(LessonType? value) => JournalDraft(
+  /// The draft with the lesson type set to [value]; `null` drops the change and what was agreed to
+  /// for it.
+  JournalDraft withLessonType(
+    LessonType? value, {
+    bool gradeResetAgreed = false,
+  }) => JournalDraft(
     topic: topic,
     homework: homework,
     lessonType: value,
+    gradeResetAgreed: value != null && gradeResetAgreed,
     mentorId: mentorId,
     entries: entries,
     saving: saving,
@@ -116,6 +127,7 @@ class JournalDraft {
     topic: topic,
     homework: homework,
     lessonType: lessonType,
+    gradeResetAgreed: gradeResetAgreed,
     mentorId: value,
     entries: entries,
     saving: saving,
@@ -157,24 +169,27 @@ class JournalDraft {
   int gradedCount(List<JournalStudentEntry> students) =>
       students.where((student) => (gradeOf(student) ?? 0) > 0).length;
 
-  JournalLessonUpdate toUpdate({bool confirmMentorConflict = false}) =>
-      JournalLessonUpdate(
-        topic: topic,
-        homework: homework,
-        lessonType: lessonType,
-        mentorId: mentorId,
-        confirmMentorConflict: confirmMentorConflict,
-        entries: [
-          for (final entry in entries.entries)
-            if (!entry.value.isEmpty)
-              JournalEntryUpdate(
-                entryId: entry.key,
-                grade: entry.value.grade,
-                bonusPoints: entry.value.bonusPoints,
-                attendance: entry.value.attendance,
-                comment: entry.value.comment,
-                category: entry.value.category,
-              ),
-        ],
-      );
+  JournalLessonUpdate toUpdate({
+    bool confirmMentorConflict = false,
+    bool confirmGradeReset = false,
+  }) => JournalLessonUpdate(
+    topic: topic,
+    homework: homework,
+    lessonType: lessonType,
+    confirmGradeReset: confirmGradeReset || gradeResetAgreed,
+    mentorId: mentorId,
+    confirmMentorConflict: confirmMentorConflict,
+    entries: [
+      for (final entry in entries.entries)
+        if (!entry.value.isEmpty)
+          JournalEntryUpdate(
+            entryId: entry.key,
+            grade: entry.value.grade,
+            bonusPoints: entry.value.bonusPoints,
+            attendance: entry.value.attendance,
+            comment: entry.value.comment,
+            category: entry.value.category,
+          ),
+    ],
+  );
 }

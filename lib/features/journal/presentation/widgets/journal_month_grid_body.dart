@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_legend.dart';
@@ -15,7 +15,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_m
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 
-/// One month of the journal: loads it and shows loading (skeleton), a failure with "Retry", "no
+/// One month (or lesson block) of the journal: loads it and shows loading (skeleton), a failure with "Retry", "no
 /// lessons" (a month the server has none for is not an error), or the legend and the table.
 ///
 /// A reload of the same month (after a cell was saved) keeps the table on screen; only another
@@ -24,16 +24,16 @@ class JournalMonthGridBody extends ConsumerWidget {
   const JournalMonthGridBody({
     super.key,
     required this.groupId,
-    required this.month,
+    required this.period,
   });
 
   final int groupId;
-  final JournalMonth month;
+  final JournalPeriod period;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final key = (groupId: groupId, month: month);
+    final key = (groupId: groupId, period: period);
     final grid = ref.watch(journalGridProvider(key));
 
     return grid.when(
@@ -66,9 +66,9 @@ class JournalMonthGridBody extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.s2),
             JournalGridTable(
-              key: ValueKey(month),
+              key: ValueKey(period),
               groupId: groupId,
-              month: key,
+              period: key,
               grid: data,
             ),
           ],

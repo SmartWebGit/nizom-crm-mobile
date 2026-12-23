@@ -23,6 +23,10 @@ _JournalGridStudent _$JournalGridStudentFromJson(Map<String, dynamic> json) =>
       name: json['studentName'] as String? ?? '',
       totalPoints: (json['monthlyTotalScores'] as num?)?.toDouble() ?? 0,
       cells: _cellsByLesson(json['studentEntries']),
+      membership: json['membership'] == null
+          ? StudentMembership.studying
+          : StudentMembership.fromValue(json['membership']),
+      leftDate: parseDay(json['leftDate']),
     );
 
 _JournalMonthGrid _$JournalMonthGridFromJson(Map<String, dynamic> json) =>

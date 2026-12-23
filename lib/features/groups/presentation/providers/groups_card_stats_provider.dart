@@ -10,7 +10,7 @@ final groupCardStatsProvider = FutureProvider.autoDispose
       final grid = await ref.watch(
         journalGridProvider((
           groupId: groupId,
-          month: JournalMonth.currentInDushanbe(),
+          period: JournalMonth.currentInDushanbe(),
         )).future,
       );
       return grid == null ? const GroupCardStats() : GroupCardStats.of(grid);

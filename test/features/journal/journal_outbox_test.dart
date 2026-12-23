@@ -188,6 +188,34 @@ void main() {
         expect(await store.load(), isEmpty);
       },
     );
+
+    test('a type that would reset grades is left out, the marks go', () async {
+      await start(
+        seed: [
+          _queued(
+            body: {
+              'lessonType': 0,
+              'entries': [
+                {'entryId': 1, 'attendanceStatus': 0, 'grade': 0},
+              ],
+            },
+          ),
+        ],
+        offline: true,
+      );
+      // Here nobody can be asked whether the grades may go.
+      repo
+        ..saveError = null
+        ..refuseGradeReset = true;
+      await container.read(journalOutboxProvider.notifier).flush();
+
+      expect(repo.savedBodies.single.$2, {
+        'entries': [
+          {'entryId': 1, 'attendanceStatus': 0},
+        ],
+      });
+      expect(container.read(journalOutboxCountProvider), 0);
+    });
   });
 
   test(

@@ -46,7 +46,7 @@ class _StudentCardMonthState extends ConsumerState<StudentCardMonth> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final month = _monthBack(_back);
-    final key = (groupId: widget.groupId, month: month);
+    final key = (groupId: widget.groupId, period: month);
     final grid = ref.watch(journalGridProvider(key));
 
     return Column(

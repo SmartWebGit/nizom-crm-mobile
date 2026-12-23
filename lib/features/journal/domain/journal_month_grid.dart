@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
+import 'package:nizom_crm_mobile/core/enums/student_membership.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
@@ -55,12 +57,23 @@ abstract class JournalGridStudent with _$JournalGridStudent {
     /// By lesson id. A lesson the student has no cell in is missing.
     @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)
     required Map<int, JournalCell> cells,
+
+    /// Whether the student is in the group now (not in the month on screen).
+    @JsonKey(fromJson: StudentMembership.fromValue)
+    @Default(StudentMembership.studying)
+    StudentMembership membership,
+
+    /// When they left, were removed or moved; `null` for a student of the group.
+    @JsonKey(fromJson: parseDay) DateTime? leftDate,
   }) = _JournalGridStudent;
 
   const JournalGridStudent._();
 
   factory JournalGridStudent.fromJson(Map<String, dynamic> json) =>
       _$JournalGridStudentFromJson(json);
+
+  /// Not in the group any more: only the marks of the month are left.
+  bool get isFormer => membership != StudentMembership.studying;
 
   /// Present or late out of the marked lessons where the student was expected (an excused absence
   /// is not counted either way). `null`: nothing marked yet this month.
@@ -110,11 +123,25 @@ abstract class JournalMonthGrid with _$JournalMonthGrid {
   /// Nothing to draw: no lessons or no students.
   bool get isEmpty => lessons.isEmpty || students.isEmpty;
 
+  /// The class as it is now, in the server's order.
+  List<JournalGridStudent> get currentStudents => [
+    for (final student in students)
+      if (!student.isFormer) student,
+  ];
+
+  /// Those who have marks in the month but are not in the group any more.
+  List<JournalGridStudent> get formerStudents => [
+    for (final student in students)
+      if (student.isFormer) student,
+  ];
+
   /// Whether [studentId] is the only one left without a mark in the lesson, so that marking them
-  /// finishes it. A student without a cell there does not count.
+  /// finishes it. A student without a cell there does not count, nor does one who has left the
+  /// group: nobody waits for their mark.
   bool isLastUnmarked({required int lessonId, required int studentId}) =>
       students.every((student) {
         final isThis = student.studentId == studentId;
+        if (student.isFormer && !isThis) return true;
         final cell = student.cells[lessonId];
         if (cell == null || cell.entryId == 0) return !isThis;
         return (cell.attendance == null) == isThis;

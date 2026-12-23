@@ -10,23 +10,19 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month_grid.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_navigation.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_navigation_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_columns.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_metrics.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_names.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_swipe_hint.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_open_cell.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// The month as a table (DESIGN.md, "Журнал · месяц"): a white card with a column of students that
 /// stays in place, and next to it the part that scrolls sideways: one column per lesson and the
@@ -42,12 +38,12 @@ class JournalGridTable extends ConsumerStatefulWidget {
   const JournalGridTable({
     super.key,
     required this.groupId,
-    required this.month,
+    required this.period,
     required this.grid,
   });
 
   final int groupId;
-  final JournalMonthKey month;
+  final JournalPeriodKey period;
   final JournalMonthGrid grid;
 
   @override
@@ -83,10 +79,6 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     _more.value = position.pixels < position.maxScrollExtent - 1;
   }
 
-  static double _widthOf(JournalLesson lesson) => lesson.type == LessonType.exam
-      ? JournalGridMetrics.examWidth
-      : JournalGridMetrics.cellWidth;
-
   /// A month is up to a few dozen lessons wide and a phone shows three of them: open the table
   /// scrolled so the lesson the day view would open (the last one that has begun) is the last
   /// column on screen. Done once, when the table appears; a reload after a save keeps the place.
@@ -99,18 +91,16 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     final position = _scroll.position;
     final end = lessons
         .take(lessons.indexOf(current) + 1)
-        .fold<double>(0, (sum, lesson) => sum + _widthOf(lesson));
+        .fold<double>(
+          0,
+          (sum, lesson) => sum + JournalGridMetrics.lessonWidth(lesson.type),
+        );
     final target = (end - position.viewportDimension).clamp(
       0.0,
       position.maxScrollExtent,
     );
     _scroll.jumpTo(target);
   }
-
-  /// "Mon, 10 Nov": which lesson a sheet is about.
-  String _lessonTitle(BuildContext context, JournalLesson lesson) =>
-      formatLessonDay(context.l10n, lesson.date, lesson.weekday) ??
-      context.l10n.notSpecified;
 
   String _cellLabel(
     BuildContext context,
@@ -123,7 +113,7 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
     final grade = cell?.grade;
     return [
       student.name,
-      _lessonTitle(context, lesson),
+      journalLessonDay(l10n, lesson),
       status,
       if (grade != null) formatScore(grade),
     ].join(', ');
@@ -140,61 +130,16 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
   }) {
     if (cell == null || cell.entryId == 0 || private) return null;
     if (!editable && cell.attendance == null && !cell.hasComment) return null;
-    return () => _openCell(student, lesson, cell, editable: editable);
-  }
-
-  Future<void> _openCell(
-    JournalGridStudent student,
-    JournalLesson lesson,
-    JournalCell cell, {
-    required bool editable,
-  }) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final actions = ref.read(journalActionsProvider);
-    final month = widget.month;
-    // Read before the save: the table loads again with it.
-    final isLast = widget.grid.isLastUnmarked(
-      lessonId: lesson.id,
-      studentId: student.studentId,
-    );
-
-    final saved = await JournalEntrySheet.show(
+    return () => openJournalCell(
       context,
-      studentName: student.name,
-      studentId: student.studentId,
-      subtitle: _lessonTitle(context, lesson),
-      maxGrade: lesson.type.maxGrade,
-      attendance: cell.attendance,
-      editAttendance: editable,
-      readOnly: !editable,
-      onSave: editable
-          ? (result) => actions.saveEntry(
-              month,
-              JournalEntryUpdate(
-                entryId: cell.entryId,
-                grade: result.grade,
-                bonusPoints: result.bonusPoints,
-                attendance: result.attendance,
-                comment: result.comment,
-                category: result.category,
-              ),
-            )
-          : null,
-      grade: cell.grade,
-      bonusPoints: cell.bonusPoints,
-      comment: cell.comment,
-      category: cell.category,
-      audit: cell.attendance == null ? null : cell.audit,
+      ref,
+      period: widget.period,
+      grid: widget.grid,
+      student: student,
+      lesson: lesson,
+      cell: cell,
+      editable: editable,
     );
-    if (saved != null) {
-      messenger.showSuccess(
-        l10n.journalSaved,
-        event: isLast && saved.attendance != null
-            ? ToastEvent.lessonDone
-            : ToastEvent.saved,
-      );
-    }
   }
 
   @override
@@ -250,7 +195,7 @@ class _JournalGridTableState extends ConsumerState<JournalGridTable> {
                   ),
                 ),
                 child: JournalGridNames(
-                  students: grid.students,
+                  grid: grid,
                   headerHeight: headerHeight,
                   rowHeight: rowHeight,
                   ownId: ownId,

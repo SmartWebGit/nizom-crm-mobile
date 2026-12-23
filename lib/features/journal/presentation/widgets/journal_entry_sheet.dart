@@ -12,7 +12,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_e
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_comment.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_grade.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_header.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_view.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_window_note.dart';
 import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
@@ -33,7 +33,7 @@ typedef JournalEntrySave = Future<void> Function(JournalEntryResult result);
 ///    shows a failure inside and stays open, closes when the server agrees;
 ///  - without [onSave] the sheet closes with a [JournalEntryResult] and the caller keeps it.
 ///
-/// With [readOnly] the cell is shown as text, with no fields.
+/// A cell that cannot be changed is shown by `JournalEntryReadSheet`.
 ///
 /// The grade and the bonus are off for an absent or not marked student (the web does the same):
 /// only the comment can be written.
@@ -46,13 +46,14 @@ class JournalEntrySheet extends StatefulWidget {
     this.studentId = 0,
     this.subtitle,
     this.editAttendance = false,
-    this.readOnly = false,
     this.onSave,
     this.grade,
     this.bonusPoints,
     this.comment,
     this.category,
     this.audit,
+    this.heldWindowClosed = false,
+    this.onHistory,
   });
 
   final String studentName;
@@ -69,13 +70,19 @@ class JournalEntrySheet extends StatefulWidget {
   /// `null`: not marked yet.
   final AttendanceStatus? attendance;
   final bool editAttendance;
-  final bool readOnly;
   final JournalEntrySave? onSave;
   final double? grade;
   final double? bonusPoints;
   final String? comment;
   final CommentCategory? category;
   final AuditStamp? audit;
+
+  /// The marks will not make the lesson held any more: a note says so (`isHeldWindowClosed`).
+  final bool heldWindowClosed;
+
+  /// Opens every change of the cell (after this sheet has closed); `null` for a person who may not
+  /// read them. Off while something is changed here: closing would lose it.
+  final VoidCallback? onHistory;
 
   /// Opens the sheet; `null` when it was dismissed (or, with [onSave], closed after saving).
   static Future<JournalEntryResult?> show(
@@ -86,13 +93,14 @@ class JournalEntrySheet extends StatefulWidget {
     int studentId = 0,
     String? subtitle,
     bool editAttendance = false,
-    bool readOnly = false,
     JournalEntrySave? onSave,
     double? grade,
     double? bonusPoints,
     String? comment,
     CommentCategory? category,
     AuditStamp? audit,
+    bool heldWindowClosed = false,
+    VoidCallback? onHistory,
   }) {
     return showAppSheet<JournalEntryResult>(
       context,
@@ -103,13 +111,14 @@ class JournalEntrySheet extends StatefulWidget {
         maxGrade: maxGrade,
         attendance: attendance,
         editAttendance: editAttendance,
-        readOnly: readOnly,
         onSave: onSave,
         grade: grade,
         bonusPoints: bonusPoints,
         comment: comment,
         category: category,
         audit: audit,
+        heldWindowClosed: heldWindowClosed,
+        onHistory: onHistory,
       ),
     );
   }
@@ -223,6 +232,10 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
           onChanged: _saving ? null : _pickAttendance,
         ),
         const SizedBox(height: AppSpacing.s3),
+        if (widget.heldWindowClosed) ...[
+          const JournalHeldWindowNote(),
+          const SizedBox(height: AppSpacing.s3),
+        ],
       ],
       JournalEntryGrade(
         type: _type,
@@ -270,23 +283,14 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
         type: _type,
         subtitle: widget.subtitle,
         audit: widget.audit,
+        onHistory: _saving || !_collect().isEmpty ? null : widget.onHistory,
       ),
       gap: AppSpacing.s3,
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: widget.readOnly
-              ? [
-                  JournalEntryReadView(
-                    attendance: widget.attendance,
-                    grade: widget.grade,
-                    bonusPoints: widget.bonusPoints,
-                    comment: widget.comment,
-                    category: widget.category,
-                  ),
-                ]
-              : _formBody(),
+          children: _formBody(),
         ),
       ),
     );

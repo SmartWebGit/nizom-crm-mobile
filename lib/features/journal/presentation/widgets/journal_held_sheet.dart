@@ -6,7 +6,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_lesson_check.dart';
@@ -19,18 +19,18 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
-/// Marks several past lessons of the month as held in one go: a checkbox per lesson. Every
-/// lesson that can be marked starts checked (the usual case is "everything that has taken place");
+/// Marks several past lessons of the month (the lesson block) as held in one go: a checkbox per
+/// lesson. Every lesson that can be marked starts checked (the usual case is "everything that has taken place");
 /// the person unticks the ones that did not happen.
 class JournalHeldSheet extends ConsumerStatefulWidget {
   const JournalHeldSheet({
     super.key,
     required this.groupId,
-    required this.month,
+    required this.period,
   });
 
   final int groupId;
-  final JournalMonth month;
+  final JournalPeriod period;
 
   /// Lessons the person may mark now: the server allows it for this lesson, its day has come,
   /// and it is not marked yet.
@@ -46,11 +46,11 @@ class JournalHeldSheet extends ConsumerStatefulWidget {
   static Future<void> show(
     BuildContext context, {
     required int groupId,
-    required JournalMonth month,
+    required JournalPeriod period,
   }) {
     return showAppSheet<void>(
       context,
-      builder: (_) => JournalHeldSheet(groupId: groupId, month: month),
+      builder: (_) => JournalHeldSheet(groupId: groupId, period: period),
     );
   }
 
@@ -63,7 +63,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
   Set<int>? _picked;
   bool _busy = false;
 
-  JournalMonthKey get _key => (groupId: widget.groupId, month: widget.month);
+  JournalPeriodKey get _key => (groupId: widget.groupId, period: widget.period);
 
   /// The checked ids among the candidates. A lesson that left the list is dropped from the set.
   Set<int> _checkedIn(List<JournalLesson> candidates) {

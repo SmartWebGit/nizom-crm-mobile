@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/enums/lesson_status.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -49,6 +51,31 @@ bool canSetJournalHeld(WidgetRef ref, JournalDay day) {
       can(role, AppAction.journalEdit) &&
       !readOnly;
 }
+
+/// Whether a mentor looks at their own past lesson that is not held and whose 7-day window is over
+/// (`nizom-docs/api/journal.md`, §13): the marks are still saved, but they no longer make the lesson
+/// held, only the staff can. The staff have no window, so for them it is never so.
+bool isHeldWindowClosed(
+  Role? role, {
+  required LessonStatus status,
+  required bool canEdit,
+  required bool canSetHeld,
+  required bool isInFuture,
+}) =>
+    role == Role.mentor &&
+    canEdit &&
+    !canSetHeld &&
+    status != LessonStatus.held &&
+    !isInFuture;
+
+/// [isHeldWindowClosed] for the lesson on the day screen.
+bool isDayHeldWindowClosed(Role? role, JournalDay day) => isHeldWindowClosed(
+  role,
+  status: day.status,
+  canEdit: day.canEdit,
+  canSetHeld: day.canSetHeld,
+  isInFuture: day.isInFuture,
+);
 
 /// Whether the person only reads this journal, whatever the lesson: the role has no journal action
 /// (a student). Such a person sees their own row picked out, a classmate's cell does not open, and
