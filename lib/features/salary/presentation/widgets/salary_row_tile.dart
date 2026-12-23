@@ -8,16 +8,28 @@ import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/salary_labels.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/rounded_payout_note.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// A person's month: who, the sum to pay, the status, and what is wrong (red or yellow). A tap opens
-/// the card, or counts the month when there is no record yet.
+/// A person's month: who, the sum to pay, the status, and what is wrong (red or yellow). What a tap
+/// and a long press do is up to the row (`SalaryPersonRow`); while it is [busy] the sum is a grey
+/// block, because it is about to change.
 class SalaryRowTile extends StatelessWidget {
-  const SalaryRowTile({super.key, required this.row, required this.onTap});
+  const SalaryRowTile({
+    super.key,
+    required this.row,
+    this.onTap,
+    this.onLongPress,
+    this.busy = false,
+  });
 
   final PayrollCloseRow row;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool busy;
+
+  static const double _sumWidth = 72;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +44,9 @@ class SalaryRowTile extends StatelessWidget {
         imageUrl: row.imageUrl,
         id: row.mentorId ?? row.employeeUserId,
       ),
-      trailing: row.recordId == null
+      trailing: busy
+          ? const SkeletonBox(width: _sumWidth)
+          : row.recordId == null
           ? null
           : Text(formatTjs(row.netAmount), style: theme.textTheme.titleSmall),
       state: switch (row.level) {
@@ -41,6 +55,7 @@ class SalaryRowTile extends StatelessWidget {
         PayrollCloseLevel.ready => TileState.normal,
       },
       onTap: onTap,
+      onLongPress: onLongPress,
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

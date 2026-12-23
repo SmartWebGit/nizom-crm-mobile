@@ -10,10 +10,14 @@ bool canViewAuditHistory(Role? role) => can(role, AppAction.auditView);
 
 /// The "History" item of a card's "⋯" menu, for [value] of that menu's own actions. Reading is not
 /// a change, so it stays in the menu while the subscription is paused; the caller shows it only
-/// when [canViewAuditHistory].
-AppMenuItem<T> auditHistoryMenuItem<T>(AppLocalizations l10n, T value) =>
-    AppMenuItem(
-      value: value,
-      label: l10n.auditHistoryAction,
-      icon: LucideIcons.history,
-    );
+/// when [canViewAuditHistory]. [label]: another name, for a card that already has a "History" of its
+/// own.
+AppMenuItem<T> auditHistoryMenuItem<T>(
+  AppLocalizations l10n,
+  T value, {
+  String? label,
+}) => AppMenuItem(
+  value: value,
+  label: label ?? l10n.auditHistoryAction,
+  icon: LucideIcons.history,
+);

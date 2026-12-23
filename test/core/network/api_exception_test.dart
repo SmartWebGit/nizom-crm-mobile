@@ -41,6 +41,25 @@ void main() {
       expect(exception.errors?['StartDate'], ['Санаи оғоз ҳатмист']);
     });
 
+    test('knows when nobody can tell whether the request worked', () {
+      final options = RequestOptions(path: '/test');
+      ApiException answered(int? status) => ApiException.fromDio(
+        DioException(
+          requestOptions: options,
+          response: status == null
+              ? null
+              : Response(requestOptions: options, statusCode: status),
+        ),
+      );
+      for (final status in [null, 502, 503, 504]) {
+        expect(answered(status).isAnswerLost, isTrue, reason: '$status');
+      }
+      // The server itself refused, or broke and took everything back.
+      for (final status in [400, 409, 500]) {
+        expect(answered(status).isAnswerLost, isFalse, reason: '$status');
+      }
+    });
+
     test('reads the JSON error of a file request sent as bytes', () {
       final requestOptions = RequestOptions(path: '/file.pdf');
       final exception = ApiException.fromDio(

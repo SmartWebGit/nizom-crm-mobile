@@ -171,6 +171,41 @@ void main() {
     });
   });
 
+  testWidgets('no more people at a time than the server takes', (tester) async {
+    await _pump(
+      tester,
+      SingleChildScrollView(
+        child: SalaryPeopleSheet(
+          rows: [
+            for (var id = 1; id <= 202; id++)
+              PayrollCloseRow.fromJson({
+                'recordId': id,
+                'fullName': 'P$id.',
+                'status': 1,
+                'netAmount': 1,
+              }),
+          ],
+          approving: true,
+        ),
+      ),
+    );
+    expect(_inPicker(_l10n.salaryApproveMany(200)), findsOneWidget);
+
+    await tester.ensureVisible(find.text('P201.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('P201.'));
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.salaryPickLimit(200)), findsOneWidget);
+    expect(_inPicker(_l10n.salaryApproveMany(200)), findsOneWidget);
+
+    // One is left out: there is room for another.
+    await tester.tap(find.text('P200.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('P201.'));
+    await tester.pumpAndSettle();
+    expect(_inPicker(_l10n.salaryApproveMany(200)), findsOneWidget);
+  });
+
   testWidgets('who did not go through is listed with the reason', (
     tester,
   ) async {

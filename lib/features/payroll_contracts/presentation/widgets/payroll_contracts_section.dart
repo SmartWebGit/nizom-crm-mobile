@@ -7,8 +7,11 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/payroll_labels.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/providers/payroll_contracts_providers.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contract_sheet.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contract_tile.dart';
@@ -19,7 +22,9 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// "Payroll contract" on a teacher's or an employee's card: the versions, the newest first, and a
-/// button for a new one. For those who may set pay (SuperAdmin, Manager); nobody else sees it.
+/// button for a new one: with a version in force it reads "change the terms from a date", because
+/// an edit of that version changes the months already behind. For those who may set pay
+/// (SuperAdmin, Manager); nobody else sees it.
 class PayrollContractsSection extends ConsumerWidget {
   const PayrollContractsSection({super.key, required this.subject});
 
@@ -29,7 +34,12 @@ class PayrollContractsSection extends ConsumerWidget {
   static bool visibleFor(WidgetRef ref) =>
       can(ref.watch(currentRoleProvider), AppAction.employeesContract);
 
-  void _open(BuildContext context, WidgetRef ref, PayrollContract? contract) {
+  void _open(
+    BuildContext context,
+    WidgetRef ref, {
+    PayrollContract? contract,
+    List<PayrollContract> versions = const [],
+  }) {
     final l10n = context.l10n;
     if (ref.read(isReadOnlyProvider)) {
       ScaffoldMessenger.of(context)
@@ -40,13 +50,21 @@ class PayrollContractsSection extends ConsumerWidget {
       ScaffoldMessenger.of(context).showInfo(l10n.payrollLockedHint);
       return;
     }
-    PayrollContractSheet.show(context, subject: subject, contract: contract);
+    PayrollContractSheet.show(
+      context,
+      subject: subject,
+      contract: contract,
+      versions: versions,
+    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final contracts = ref.watch(payrollContractsProvider(subject));
+    final history = canViewAuditHistory(ref.watch(currentRoleProvider));
+    final versions = contracts.value ?? const <PayrollContract>[];
+    final current = versions.current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -72,7 +90,15 @@ class PayrollContractsSection extends ConsumerWidget {
               for (final contract in items) ...[
                 PayrollContractTile(
                   contract: contract,
-                  onTap: () => _open(context, ref, contract),
+                  onTap: () => _open(context, ref, contract: contract),
+                  onHistory: history
+                      ? () => AuditHistorySheet.show(
+                          context,
+                          entityType: 'PayrollContract',
+                          entityId: contract.id,
+                          title: payrollPeriod(l10n, contract),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.s2),
               ],
@@ -80,10 +106,10 @@ class PayrollContractsSection extends ConsumerWidget {
           ),
         ),
         AppButton(
-          label: l10n.payrollAdd,
-          icon: LucideIcons.plus,
+          label: current == null ? l10n.payrollAdd : l10n.payrollChangeFromDate,
+          icon: current == null ? LucideIcons.plus : LucideIcons.calendarClock,
           variant: AppButtonVariant.outline,
-          onPressed: () => _open(context, ref, null),
+          onPressed: () => _open(context, ref, versions: versions),
         ),
       ],
     );

@@ -4627,6 +4627,7 @@
   "@payrollAdd": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
+  "payrollChangeFromDate": "Изменить условия с даты",
   "payrollCurrent": "Действует",
   "@payrollCurrent": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
@@ -4668,6 +4669,7 @@
   "@payrollCreateTitle": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
+  "payrollNewTermsTitle": "Новые условия",
   "payrollEditTitle": "Договор",
   "@payrollEditTitle": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
@@ -4675,6 +4677,14 @@
   "payrollTerm": "Срок действия",
   "@payrollTerm": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
+  },
+  "payrollCurrentEnds": "Текущий договор закончится {date}",
+  "@payrollCurrentEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "payrollComponents": "За что платим",
   "@payrollComponents": {
@@ -4705,10 +4715,12 @@
   "@payrollFixedFull": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
-  "payrollFixedByDays": "По отработанным дням",
+  "payrollFixedByDays": "По дням",
   "@payrollFixedByDays": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
+  "payrollFixedFullHint": "Оклад платится полностью, пропуски его не уменьшают",
+  "payrollFixedByDaysHint": "Оклад × отработанные дни / план по табелю",
   "payrollNote": "Заметка",
   "@payrollNote": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
@@ -4812,10 +4824,16 @@
       }
     }
   },
+  "salaryMonthClosed": "Месяц закрыт: всем выплачено",
+  "salarySumBonuses": "В том числе премии",
+  "salarySumFines": "Штрафы",
+  "salarySumAdvances": "Авансы",
   "salaryCalculateAll": "Рассчитать всех",
   "@salaryCalculateAll": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryCalculateAllTitle": "Рассчитать зарплату всем?",
+  "salaryCalculateAllMessage": "Посчитаются все, у кого в этом месяце есть договор. Утверждённые и выплаченные записи не изменятся.",
   "salaryCalculate": "Рассчитать",
   "@salaryCalculate": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
@@ -4828,6 +4846,15 @@
   "@salaryCalculated": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryCalcFailuresTitle": "Не удалось рассчитать: {count}",
+  "@salaryCalcFailuresTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salaryCalcFailuresHint": "Остальные рассчитаны. Исправьте причину и рассчитайте этих людей ещё раз.",
   "salaryApproveMany": "{count, plural, one{Утвердить {count}} few{Утвердить {count}} many{Утвердить {count}} other{Утвердить {count}}}",
   "@salaryApproveMany": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
@@ -4850,6 +4877,7 @@
       }
     }
   },
+  "salaryApproveLessonsHint": "За них не начислено. После утверждения месяц закроется, и отметить их уже не получится.",
   "salaryApprovedMany": "{count, plural, one{Утверждена {count} запись} few{Утверждено записей: {count}} many{Утверждено записей: {count}} other{Утверждено записей: {count}}}",
   "@salaryApprovedMany": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
@@ -4961,7 +4989,7 @@
   "@salaryReasonMissing": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryNegativeHint": "К выплате минус: штрафы и авансы больше начисленного. Перенесите долг на следующий месяц.",
+  "salaryNegativeHint": "Штрафы и авансы больше начисленного. Уменьшите их или перенесите долг на следующий месяц.",
   "@salaryNegativeHint": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
@@ -4977,21 +5005,218 @@
   "@salaryRecordTitle": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryMoreActions": "Действия с зарплатой",
+  "salaryApproveStale": "Утвердить без пересчёта",
+  "salarySave": "Сохранить",
+  "salaryTabCalculation": "Расчёт",
+  "salaryTabGroups": "Группы",
+  "salaryStaleTitle": "Данные изменились после расчёта",
+  "salaryStaleHint": "Суммы ниже могли устареть. Пересчитайте зарплату.",
+  "salaryNegativeTitle": "К выплате −{amount}",
+  "@salaryNegativeTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryDraftHint": "Здесь пока только то, что добавили вручную. Рассчитайте месяц, чтобы увидеть сумму к выплате.",
+  "salaryCorrectionsHint": "Расчёт изменился после ваших исправлений. Решите по каждой отмеченной строке ниже.",
+  "salaryUnconfirmedHint": "За них не начислено. Отметьте уроки проведёнными и пересчитайте зарплату.",
+  "salaryUnconfirmedOpen": "Показать уроки",
+  "salaryDatesMore": "и ещё {count}",
+  "@salaryDatesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "salaryAmountGross": "Начислено",
   "@salaryAmountGross": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryAmountCorrections": "Исправления",
+  "salaryAmountCorrections": "Исправления строк",
   "@salaryAmountCorrections": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
+  },
+  "salaryNoAccruals": "Начислений нет",
+  "salaryNoSchedule": "Нет графика (у ментора — нет уроков): оклад начислен полностью.",
+  "salaryHintNoEffect": "на оклад не влияет",
+  "salaryHintHours": "{hours} ч",
+  "@salaryHintHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryHintPayments": "от {amount}",
+  "@salaryHintPayments": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryHintLate": "в т. ч. поздние оплаты {amount}",
+  "@salaryHintLate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "salaryLinesTitle": "Из чего сложилась сумма",
   "@salaryLinesTitle": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryLineLate": "поздняя оплата за {period}",
-  "@salaryLineLate": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
+  "salaryFormulaFixed": "{quantity} из {base} дн. × {rate}",
+  "@salaryFormulaFixed": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryFormulaFixedByDays": "{quantity} из {base} раб. дн. × {rate}",
+  "@salaryFormulaFixedByDays": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryFormulaDaily": "{quantity} дн. × {rate}",
+  "@salaryFormulaDaily": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryFormulaHourly": "{quantity} ч × {rate}",
+  "@salaryFormulaHourly": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryFormulaPerLesson": "{quantity} ур. × {rate}",
+  "@salaryFormulaPerLesson": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryFormulaPerGroup": "{quantity} из {base} ур. × {rate}",
+  "@salaryFormulaPerGroup": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryFormulaPercentage": "{rate}% от {amount} · {quantity} из {base} ур.",
+  "@salaryFormulaPercentage": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryLineCorrect": "Исправить сумму",
+  "salaryLineNewAmount": "Новая сумма",
+  "salaryLineAmountHint": "0 — не платить по этой строке. При пересчёте останется ваша сумма.",
+  "salaryLineAmountInvalid": "Введите сумму от 0",
+  "salaryLineCountedLabel": "Посчитано системой",
+  "salaryLineCounted": "посчитано {amount}",
+  "@salaryLineCounted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryLineReason": "Исправлено: {reason}",
+  "@salaryLineReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryLineSaved": "Сумма строки исправлена",
+  "salaryLineRevert": "Вернуть как посчитано",
+  "salaryLineRevertMessage": "Строка вернётся к сумме, которую посчитала система.",
+  "salaryLineReverted": "Строка возвращена к расчёту",
+  "salaryLineChanged": "Расчёт изменился: было {was}, стало {now}. Оставлено {amount}.",
+  "@salaryLineChanged": {
+    "placeholders": {
+      "was": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryLineMissing": "Строки больше нет в расчёте, оставлено {amount}.",
+  "@salaryLineMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryLineKeep": "Оставить",
+  "salaryLineKept": "Исправление оставлено",
+  "salaryLineTakeNew": "Взять новый расчёт",
+  "salaryLateTitle": "Поздние оплаты",
+  "salaryLateHint": "Ученики оплатили уже утверждённые месяцы. Процент за них начислен в этом месяце по ставке и урокам того месяца.",
+  "salaryLateFor": "Оплата за {period}",
+  "@salaryLateFor": {
     "placeholders": {
       "period": {
         "type": "String"
@@ -5018,10 +5243,6 @@
   "@salaryAdjustmentsEmpty": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryAdjustmentAdd": "Добавить премию, штраф или аванс",
-  "@salaryAdjustmentAdd": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
-  },
   "salaryAdjustmentTitle": "Премия, штраф или аванс",
   "@salaryAdjustmentTitle": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
@@ -5042,11 +5263,28 @@
   "@salaryAdjustmentAdded": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryAdjustmentAddNext": "Добавить в следующий месяц",
+  "salaryAdjustmentNextHint": "Этот месяц утверждён или выплачен. Строка попадёт в следующий и будет отмечена как исправление этого.",
+  "salaryAdjustmentDraftHint": "Месяц ещё не рассчитан. Строка сохранится и войдёт в расчёт.",
+  "salaryAdjustmentEdit": "Изменить",
+  "salaryAdjustmentSaved": "Изменения сохранены",
+  "salaryAdjustmentDeleted": "Удалено из зарплаты",
+  "salaryAdvanceDeleteMessage": "Аванс пропадёт из зарплаты, и его расход из кассы тоже удалится: деньги вернутся в кассу.",
+  "salaryDebtDeleteMessage": "Перенос долга отменится в обоих месяцах.",
+  "salaryAdvanceAction": "Выдать аванс",
+  "salaryBonusAction": "Премия или штраф",
+  "salaryManualTitle": "Название",
+  "salaryManualTitleHint": "Например: замена урока",
+  "salaryManualTitleMissing": "Введите название",
+  "salaryManualPlus": "Доплата",
+  "salaryManualMinus": "Удержание",
+  "salaryManualPlusHint": "Прибавится к начисленному",
+  "salaryManualMinusHint": "Вычтется из начисленного",
   "salaryAdjustmentDelete": "Удалить",
   "@salaryAdjustmentDelete": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryAdjustmentDeleteMessage": "Строка пропадёт из зарплаты. Аванс вернётся в кассу.",
+  "salaryAdjustmentDeleteMessage": "Строка пропадёт из зарплаты. В истории она останется.",
   "@salaryAdjustmentDeleteMessage": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
@@ -5063,6 +5301,7 @@
   "@salaryAdvanceHint": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
+  "salaryAdjustmentUnsure": "Ответ сервера не пришёл. Проверьте в расчёте, не появилась ли запись, и только потом повторите.",
   "salaryAdjBonus": "Премия",
   "@salaryAdjBonus": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
@@ -5087,13 +5326,49 @@
   "@salaryAdjLineCorrection": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryAdjManualLine": "Своя строка",
+  "salaryAdjManualLine": "Другое",
   "@salaryAdjManualLine": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
   "salaryHistoryTitle": "История",
   "@salaryHistoryTitle": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
+  },
+  "salaryGroupsEmpty": "В этом месяце у ментора нет групп",
+  "salaryGroupCollected": "Собрано {paid} из {expected}",
+  "@salaryGroupCollected": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "salaryGroupPaid": "Оплатили {paid} из {total}",
+  "@salaryGroupPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salaryGroupLessons": "Уроков проведено",
+  "salaryGroupHours": "Часов",
+  "salaryGroupDates": "Даты занятий",
+  "salarySubstitutionsTitle": "Замены уроков",
+  "salarySubstitutionsHint": "Урок уже начислен тому, кто его провёл. Если договорились платить иначе, исправьте строку расчёта.",
+  "salarySubstitutionBy": "Вместо ментора — {name}",
+  "@salarySubstitutionBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "salaryEventCalculated": "Рассчитано",
   "@salaryEventCalculated": {
@@ -5111,17 +5386,29 @@
   "@salaryEventPaid": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryEventAdjustmentAdded": "Добавлена строка",
-  "@salaryEventAdjustmentAdded": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
+  "salaryEventAdded": "Добавлено: {what}",
+  "@salaryEventAdded": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
   },
-  "salaryEventAdjustmentChanged": "Строка изменена",
-  "@salaryEventAdjustmentChanged": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
+  "salaryEventChanged": "Изменено: {what}",
+  "@salaryEventChanged": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
   },
-  "salaryEventAdjustmentDeleted": "Строка удалена",
-  "@salaryEventAdjustmentDeleted": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
+  "salaryEventDeleted": "Удалено: {what}",
+  "@salaryEventDeleted": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
   },
   "salaryEventDebtCarried": "Долг перенесён",
   "@salaryEventDebtCarried": {
@@ -5165,24 +5452,19 @@
   "@salaryWithoutContractTitle": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryWithoutContractLessons": "{count, plural, one{{count} урок без договора: зарплата не считается} few{Уроков без договора: {count}. Зарплата не считается} many{Уроков без договора: {count}. Зарплата не считается} other{Уроков без договора: {count}. Зарплата не считается}}",
+  "salaryWithoutContractHint": "Им зарплата не считается. Создайте договор с даты первого урока, и ментор появится в расчёте.",
+  "salaryWithoutContractLessons": "{count, plural, one{{count} урок, проведено {held}} few{{count} урока, проведено {held}} many{{count} уроков, проведено {held}} other{{count} урока, проведено {held}}}",
   "@salaryWithoutContractLessons": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "held": {
         "type": "int"
       }
     }
   },
-  "salaryCalculatedWithErrors": "{count, plural, one{Рассчитано, но {count} человека не удалось посчитать} few{Рассчитано, но {count} человека не удалось посчитать} many{Рассчитано, но {count} человек не удалось посчитать} other{Рассчитано, но {count} человека не удалось посчитать}}",
-  "@salaryCalculatedWithErrors": {
-    "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "salaryWithoutContractAdd": "Создать договор",
   "timesheetTitle": "Табель",
   "@timesheetTitle": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -5528,15 +5810,15 @@
   "@timesheetReasonOther": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "salaryPayslip": "Расчётный лист",
+  "salaryPayslip": "Расчётный листок (PDF)",
   "@salaryPayslip": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "salaryPayslipAll": "Все листы месяца (PDF)",
+  "salaryPayslipAll": "Все листки месяца (PDF)",
   "@salaryPayslipAll": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "salaryPayslipError": "Не удалось получить расчётный лист. Попробуйте ещё раз",
+  "salaryPayslipError": "Не удалось получить расчётный листок. Попробуйте ещё раз",
   "@salaryPayslipError": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
@@ -5544,6 +5826,8 @@
   "@salaryPayslipNone": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "salaryReceiptNone": "Онлайн-чека по этой выплате нет",
+  "salaryReceiptError": "Не удалось получить ссылку на чек",
   "coursesTitle": "Курсы",
   "@coursesTitle": {
     "description": "Study and catalogs for Admin/Manager: courses (2026-12-15)."
@@ -8835,6 +9119,9 @@
   "@salaryLevelBlocked": {
     "description": "Salary month: the search and the chips above the people"
   },
+  "salaryPersonFilter": "Кто",
+  "salaryRowMentorCard": "Карточка ментора",
+  "salaryRowEmployeeCard": "Карточка сотрудника",
   "salaryNoPeopleFound": "Никого не нашли. Измените поиск или фильтры",
   "@salaryNoPeopleFound": {
     "description": "Salary month: the search and the chips above the people"
@@ -9994,6 +10281,14 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salaryPickLimit": "За один раз можно выбрать не больше {count} человек",
+  "@salaryPickLimit": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

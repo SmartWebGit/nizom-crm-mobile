@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_link.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
 /// The people ticked in [SalaryPeopleSheet] and, when approving, whether to keep the exact sums.
 typedef SalaryPick = ({List<PayrollCloseRow> rows, bool exact});
@@ -32,6 +33,9 @@ class SalaryPeopleSheet extends StatefulWidget {
   /// Approving asks about rounding and names what is wrong with a month; paying does not.
   final bool approving;
 
+  /// The server takes no more records in one request.
+  static const maxPeople = 200;
+
   /// `null`: closed without going on.
   static Future<SalaryPick?> show(
     BuildContext context, {
@@ -47,19 +51,30 @@ class SalaryPeopleSheet extends StatefulWidget {
 }
 
 class _SalaryPeopleSheetState extends State<SalaryPeopleSheet> {
-  late final Set<int> _ids = {for (final row in widget.rows) row.recordId!};
+  /// Everyone, or as many as the server takes at once: the rest are left for the next press.
+  late final List<int> _all = [
+    for (final row in widget.rows.take(SalaryPeopleSheet.maxPeople))
+      row.recordId!,
+  ];
+  late final Set<int> _ids = {..._all};
   bool _exact = false;
 
-  void _toggle(int id) => setState(() {
-    if (!_ids.remove(id)) _ids.add(id);
-  });
+  void _toggle(int id) {
+    if (!_ids.contains(id) && _ids.length >= SalaryPeopleSheet.maxPeople) {
+      ScaffoldMessenger.of(
+        context,
+      ).showWarning(context.l10n.salaryPickLimit(SalaryPeopleSheet.maxPeople));
+      return;
+    }
+    setState(() {
+      if (!_ids.remove(id)) _ids.add(id);
+    });
+  }
 
   void _toggleAll() => setState(() {
-    if (_ids.length == widget.rows.length) {
-      _ids.clear();
-    } else {
-      _ids.addAll([for (final row in widget.rows) row.recordId!]);
-    }
+    final everyone = _ids.length == _all.length;
+    _ids.clear();
+    if (!everyone) _ids.addAll(_all);
   });
 
   @override
@@ -139,7 +154,7 @@ class _SalaryPeopleSheetState extends State<SalaryPeopleSheet> {
             alignment: AlignmentDirectional.centerStart,
             child: AppTextLink(
               button: AppButton(
-                label: picked.length == widget.rows.length
+                label: picked.length == _all.length
                     ? l10n.salaryPickClear
                     : l10n.groupSelectAll,
                 variant: AppButtonVariant.text,

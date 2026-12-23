@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
+import 'package:nizom_crm_mobile/features/unmarked/domain/unmarked_filter.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/widgets/unmarked_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/widgets/unmarked_lesson_row.dart';
@@ -27,11 +28,38 @@ final _skeletonLesson = UnmarkedLesson.fromJson(const {
 /// their teachers are not paid for them yet; newest first, by period, group and teacher. A row
 /// opens the group's journal; "Pick" in the header turns the rows into a choice and the panel at
 /// the bottom marks the picked ones held at once, as the web does.
-class UnmarkedLessonsScreen extends ConsumerWidget {
-  const UnmarkedLessonsScreen({super.key});
+class UnmarkedLessonsScreen extends ConsumerStatefulWidget {
+  const UnmarkedLessonsScreen({super.key, this.initialFilter});
+
+  /// Opened from a teacher's salary: their lessons of that month.
+  final UnmarkedFilter? initialFilter;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<UnmarkedLessonsScreen> createState() =>
+      _UnmarkedLessonsScreenState();
+}
+
+class _UnmarkedLessonsScreenState extends ConsumerState<UnmarkedLessonsScreen> {
+  late bool _filterSet = widget.initialFilter == null;
+
+  @override
+  void initState() {
+    super.initState();
+    final filter = widget.initialFilter;
+    if (filter == null) return;
+    // Held by the screen: with no list on it yet, the filter would be dropped as soon as it is set.
+    ref.listenManual(unmarkedFilterProvider, (_, _) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(unmarkedFilterProvider.notifier).set(filter);
+      setState(() => _filterSet = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // One frame: the list of the whole branch is not asked for before the link's filter is set.
+    if (!_filterSet) return const Scaffold();
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final needsBranch = ref.watch(unmarkedNeedsBranchProvider);

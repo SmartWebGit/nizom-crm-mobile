@@ -1,42 +1,93 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/enums/payroll_component_kind_label.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
-import 'package:nizom_crm_mobile/features/salary/domain/payroll_record.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_line.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_correction_providers.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/salary_line_text.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/salary_steps.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_line_correction_sheet.dart';
+import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_line_warning.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
-/// The lines a sum came from: a kind of pay, its group and period, how much of what, and the sum.
-class SalaryLineTile extends StatelessWidget {
-  const SalaryLineTile({super.key, required this.line});
+/// A line the sum came from: a kind of pay, its group, how much of what, and the money. A tap
+/// corrects the money by hand while the month is open; a corrected line shows what was counted, why
+/// it was changed and, when the calculation has moved on since, asks what to do.
+class SalaryLineTile extends ConsumerWidget {
+  const SalaryLineTile({
+    super.key,
+    required this.recordId,
+    required this.line,
+    required this.locked,
+  });
 
+  final int recordId;
   final PayrollLine line;
 
+  /// The month is approved or paid.
+  final bool locked;
+
+  Future<void> _correct(BuildContext context, WidgetRef ref) async {
+    final actions = ref.read(salaryCorrectionActionsProvider);
+    final saved = await SalaryLineCorrectionSheet.show(
+      context,
+      recordId: recordId,
+      line: line,
+    );
+    // "Back to the calculated sum" was pressed: its reason is asked after the form is closed, one
+    // sheet does not open over another.
+    if (saved == false && context.mounted) {
+      await revertSalaryLine(context, actions, line);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final from = line.periodFrom;
-    final to = line.periodTo;
-    final quantity = line.quantity;
-    final base = line.base;
-    final parts = [
-      if (line.sourcePeriod case final source?) l10n.salaryLineLate(source),
-      if (from != null && to != null)
-        l10n.payrollPeriodRange(formatDate(from), formatDate(to)),
-      if (quantity != null)
-        base == null
-            ? formatScore(quantity)
-            : l10n.salaryLineOf(formatScore(quantity), formatScore(base)),
-    ];
+    final theme = Theme.of(context);
+    final counted = line.calculatedAmount;
+    final details = line.details(l10n);
+    final canCorrect =
+        !locked &&
+        line.key != null &&
+        can(ref.watch(currentRoleProvider), AppAction.financeSalaryAdjust);
+    final asks = line.calculationChanged || line.missingFromCalculation;
     return AppTile(
-      title: line.groupName == null
-          ? line.kind.label(l10n)
-          : '${line.kind.label(l10n)} · ${line.groupName}',
-      subtitle: parts.isEmpty ? null : parts.join(' · '),
-      trailing: Text(
-        formatTjs(line.amount),
-        style: Theme.of(context).textTheme.titleSmall,
+      title: line.title(l10n),
+      titleMaxLines: 2,
+      subtitle: [
+        if (details.isNotEmpty) details,
+        if (line.isCorrected)
+          if (line.correctionReason case final reason?)
+            l10n.salaryLineReason(reason),
+      ].join('\n'),
+      subtitleMaxLines: 4,
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(formatTjs(line.amount), style: theme.textTheme.titleSmall),
+          if (line.isCorrected && counted != null)
+            Text(
+              formatTjs(counted),
+              semanticsLabel: l10n.salaryLineCounted(formatTjs(counted)),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                decoration: TextDecoration.lineThrough,
+              ),
+            ),
+        ],
       ),
+      state: asks ? TileState.attention : TileState.normal,
+      // Beside the sum the tile leaves its arrow out, and nothing would say that it can be changed.
+      showChevron: canCorrect,
+      onTap: canCorrect ? () => _correct(context, ref) : null,
+      bottom: asks
+          ? SalaryLineWarning(line: line, canDecide: canCorrect)
+          : null,
     );
   }
 }
