@@ -168,15 +168,16 @@ class JournalDraft {
     queued: queued,
   );
 
-  /// The draft with the lesson type changed to [value].
+  /// The draft with the lesson type changed to [value], off the lesson's own scale: the grades typed
+  /// on it are remembered for the way back.
   JournalDraft withLessonType(
     LessonType value, {
     bool gradeResetAgreed = false,
   }) => copyWith(
     type: (value: value, gradeResetAgreed: gradeResetAgreed),
-    ownGrades: lessonType != null
-        ? null
-        : {for (final entry in entries.entries) entry.key: ?entry.value.grade},
+    ownGrades: {
+      for (final entry in entries.entries) entry.key: ?entry.value.grade,
+    },
   );
 
   /// The lesson's [own] type again, and the grades are what they were before the change: the typed

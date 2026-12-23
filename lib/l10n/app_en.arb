@@ -310,6 +310,7 @@
   "journalDiscardTitle": "Unsaved changes",
   "journalDiscardMessage": "Your journal changes are not saved. If you continue, they will be lost.",
   "journalDiscardConfirm": "Discard",
+  "journalKeptUnsaved": "Your journal changes are not saved, but not lost: they are still in the lesson",
   "journalNoLessons": "No lessons in the journal yet",
   "journalNoStudents": "This group has no students",
   "journalGradeAbsentNote": "No grade is given when absent",

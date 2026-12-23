@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/network/mentor_conflict.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/grade_reset.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
@@ -11,6 +12,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
@@ -44,19 +46,21 @@ Future<bool> saveJournalDraft(
   // Both questions may come up in one save: what was agreed to is not asked again.
   var resetAgreed = false;
   Future<bool> send({required bool confirmMentorConflict}) async {
-    try {
-      return await notifier.save(
-        confirmMentorConflict: confirmMentorConflict,
-        confirmGradeReset: resetAgreed,
-      );
-    } on ApiException catch (error) {
-      if (!error.asksGradeReset || resetAgreed) rethrow;
-      if (!context.mounted || !await _askGradeReset(context)) return false;
-      resetAgreed = true;
-      return notifier.save(
-        confirmMentorConflict: confirmMentorConflict,
-        confirmGradeReset: true,
-      );
+    while (true) {
+      try {
+        return await notifier.save(
+          confirmMentorConflict: confirmMentorConflict,
+          confirmGradeReset: resetAgreed,
+        );
+      } on ApiException catch (error) {
+        if (!context.mounted) {
+          messenger.showError(_leftMessage(l10n, error));
+          return false;
+        }
+        if (!error.asksGradeReset || resetAgreed) rethrow;
+        if (!await _askGradeReset(context)) return false;
+        resetAgreed = true;
+      }
     }
   }
 
@@ -81,6 +85,13 @@ Future<bool> saveJournalDraft(
     return false;
   }
 }
+
+/// The lesson was left before the answer came: nobody can be asked any more, but what was typed
+/// waits in the lesson.
+String _leftMessage(AppLocalizations l10n, ApiException error) => [
+  if (!error.asksGradeReset && !error.isTimeConflict) errorMessage(l10n, error),
+  l10n.journalKeptUnsaved,
+].join('\n');
 
 /// The lesson stops being an exam while it has grades: they are reset, and the server saves nothing
 /// until the person agrees.

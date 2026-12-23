@@ -39,6 +39,12 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
   /// The queue is on its way to the server.
   Completer<void>? _sending;
 
+  /// Lessons whose newer version is being saved past the queue ([hold]).
+  final _held = <int>{};
+
+  /// Those of [_held] that [flush] has gone without.
+  final _passedOver = <int>{};
+
   /// Completes when the signed-in user's queue has been read from the phone. [enqueue] and [flush]
   /// wait for it, so nothing is written over a queue that is still being read.
   Future<void> _ready = Future.value();
@@ -127,12 +133,27 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
   }
 
   /// Completes when nothing of the queue is on its way to the server.
-  Future<void> get idle => _sending?.future ?? Future.value();
+  Future<void> get _idle => _sending?.future ?? Future.value();
 
-  /// Sends the queue, oldest first. Stops at the first lost connection and keeps the rest. A
-  /// refusal of the server (the lesson is closed, the month is closed in payroll, not your lesson)
-  /// drops that entry: sending it again would never work, and a draft on screen turns into unsaved
-  /// changes. Tells the person once how it went.
+  /// A newer version of [lessonId] is about to be saved past the queue: what waits for it stays here
+  /// until [release]. Completes when no older version of it is on its way any more.
+  Future<void> hold(int lessonId) {
+    _held.add(lessonId);
+    return _idle;
+  }
+
+  /// That save has been answered. What still waits for the lesson goes now, if the queue has been
+  /// sent without it.
+  void release(int lessonId) {
+    _held.remove(lessonId);
+    if (_passedOver.remove(lessonId)) unawaited(_idle.then((_) => flush()));
+  }
+
+  /// Sends the queue, oldest first. Stops at the first lost connection and keeps the rest; so it
+  /// does with what the server could not take for a while. A refusal of the server (the lesson is
+  /// closed, the month is closed in payroll, not your lesson) drops that entry: sending it again
+  /// would never work, and a draft on screen turns into unsaved changes. Tells the person once how
+  /// it went.
   Future<void> flush() async {
     await _ready;
     if (_sending != null || state.isEmpty) return;
@@ -143,6 +164,10 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     final refused = <(QueuedLesson, Object)>[];
     try {
       for (final item in [...state]) {
+        if (_held.contains(item.lessonId)) {
+          _passedOver.add(item.lessonId);
+          continue;
+        }
         // Saved again or taken back while the others were on their way.
         if (!state.contains(item)) continue;
         try {
@@ -152,7 +177,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
               error.kind == ApiErrorKind.unauthorized) {
             break;
           }
-          refused.add((item, error));
+          if (!_isPassing(error)) refused.add((item, error));
         }
       }
     } finally {
@@ -198,6 +223,11 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
       );
     }
   }
+
+  /// The server is down or busy: the entry is fine and goes with the next [flush].
+  static bool _isPassing(ApiException error) =>
+      error.kind == ApiErrorKind.tooManyRequests ||
+      (error.statusCode ?? 0) >= 500;
 
   static JournalLessonKey _keyOf(QueuedLesson item) =>
       (groupId: item.groupId, lessonId: item.lessonId);

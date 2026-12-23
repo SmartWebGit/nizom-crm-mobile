@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,9 +39,13 @@ class _AskingRepository extends FakeJournalRepository {
 
   final List<JournalLessonUpdate> asked = [];
 
+  /// When set, the answer waits for it (a slow network).
+  Completer<void>? askGate;
+
   @override
-  Future<void> saveLesson(int lessonId, JournalLessonUpdate update) {
+  Future<void> saveLesson(int lessonId, JournalLessonUpdate update) async {
     asked.add(update);
+    await askGate?.future;
     if (update.lessonType == LessonType.regular && !update.confirmGradeReset) {
       throw _asksReset;
     }
@@ -80,11 +86,12 @@ class _SaveButton extends ConsumerWidget {
 
 Future<JournalDraftNotifier> _pump(
   WidgetTester tester,
-  FakeJournalRepository repo,
-) async {
+  FakeJournalRepository repo, {
+  Widget child = const _SaveButton(),
+}) async {
   await pumpApp(
     tester,
-    const _SaveButton(),
+    child,
     overrides: [
       journalRepositoryProvider.overrideWithValue(repo),
       currentRoleProvider.overrideWithValue(Role.mentor),
@@ -159,6 +166,48 @@ void main() {
     await tester.tap(find.text(_l10n.journalSwitchAndReset));
     await tester.pumpAndSettle();
     expect(repo.saved.single.$2.confirmGradeReset, isTrue);
+  });
+
+  testWidgets('left before the server asks: told that it is not saved', (
+    tester,
+  ) async {
+    final repo = _AskingRepository(day: _exam())..askGate = Completer<void>();
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final notifier = await _pump(
+      tester,
+      repo,
+      child: ValueListenableBuilder(
+        valueListenable: shown,
+        builder: (_, value, _) =>
+            value ? const _SaveButton() : const SizedBox.shrink(),
+      ),
+    );
+    notifier.setLessonType(
+      LessonType.regular,
+      original: LessonType.exam,
+      students: repo.day.students,
+    );
+    await tester.tap(find.text('save'));
+    await tester.pump();
+    shown.value = false;
+    await tester.pump();
+    repo.askGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.journalSwitchLessonTitle), findsNothing);
+    expect(find.text(_l10n.journalKeptUnsaved), findsOneWidget);
+    expect(repo.saved, isEmpty);
+    // Opened again, the lesson has the change.
+    shown.value = true;
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(_SaveButton)),
+    );
+    expect(
+      container.read(journalDraftProvider(_key)).lessonType,
+      LessonType.regular,
+    );
   });
 
   testWidgets('"Cancel" sends nothing and keeps the changes', (tester) async {

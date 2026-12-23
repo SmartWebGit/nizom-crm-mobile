@@ -103,6 +103,23 @@ void main() {
       expect(draft().isDirty, isFalse);
     });
 
+    test('the scale it is on already: the grades typed on it stay', () {
+      notifier()
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        )
+        ..setEntryDetails(100, grade: 85)
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        );
+
+      expect(draft().gradeOf(sharipov), 85);
+    });
+
     test('a test there and back stays a test and keeps its grades', () {
       notifier()
         ..setEntryDetails(100, grade: 8)
@@ -200,6 +217,48 @@ void main() {
       expect(draft().lessonType, LessonType.regular);
       expect(draft().mentorId, 3);
       expect(draft().isDirty, isTrue);
+    });
+
+    test('an exam saved while something was typed is an exam', () async {
+      await container.read(journalDayProvider(_key).future);
+      notifier()
+        ..setEntryDetails(100, grade: 8)
+        ..setLessonType(
+          LessonType.exam,
+          original: LessonType.regular,
+          students: day.students,
+        );
+      final saving = notifier().save();
+      notifier().setTopic('Списки');
+      await saving;
+
+      // The lesson's own type is the exam now: the 8 was typed on the scale it has left.
+      void setType(LessonType type) => notifier().setLessonType(
+        type,
+        original: LessonType.exam,
+        students: day.students,
+      );
+      setType(LessonType.regular);
+      setType(LessonType.exam);
+      expect(draft().gradeOf(sharipov), 0);
+    });
+
+    test('thrown away during the request: only what is typed since', () async {
+      await container.read(journalDayProvider(_key).future);
+      notifier().setTopic('Списки');
+      final saving = notifier().save();
+      expect(notifier().hasUnsent, isFalse);
+      notifier().setHomework('Стр. 4');
+      expect(notifier().hasUnsent, isTrue);
+
+      notifier().discard();
+      expect(draft().saving, isTrue);
+      expect(draft().topic, 'Списки');
+      expect(draft().homework, isNull);
+      expect(notifier().hasUnsent, isFalse);
+      await saving;
+      expect(repo.saved.single.$2.topic, 'Списки');
+      expect(draft().isDirty, isFalse);
     });
 
     test('returns false and sends nothing when nothing changed', () async {

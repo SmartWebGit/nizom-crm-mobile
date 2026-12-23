@@ -39,6 +39,9 @@ void main() {
   late ProviderContainer container;
   late JournalOutboxStore store;
 
+  /// Who is signed in; `container.invalidate(currentUserProvider)` after a change.
+  late AuthUser? user;
+
   JournalDraft draft() => container.read(journalDraftProvider(_key));
   JournalDraftNotifier notifier() =>
       container.read(journalDraftProvider(_key).notifier);
@@ -65,6 +68,7 @@ void main() {
   void goOffline() => repo.saveError = _noConnection;
 
   setUp(() async {
+    user = _mentor;
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final database = memoryDatabase();
@@ -74,7 +78,7 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         appDatabaseProvider.overrideWithValue(database),
-        currentUserProvider.overrideWithValue(_mentor),
+        currentUserProvider.overrideWith((ref) => user),
         journalRepositoryProvider.overrideWithValue(repo),
         isOnlineProvider.overrideWith((ref) => const Stream<bool>.empty()),
       ],
@@ -225,6 +229,29 @@ void main() {
       expect(draft().isDirty, isFalse);
     });
 
+    test('the scale changed again and again: the grades are there', () async {
+      await openLesson();
+      goOffline();
+      final students = repo.day.students;
+      void setType(LessonType type) => notifier().setLessonType(
+        type,
+        original: LessonType.regular,
+        students: students,
+      );
+
+      notifier().setEntryDetails(100, grade: 8);
+      await notifier().save();
+      setType(LessonType.exam);
+      await notifier().save();
+      setType(LessonType.regular);
+      expect(draft().gradeOf(students.first), 8);
+
+      setType(LessonType.exam);
+      expect(draft().gradeOf(students.first), 0);
+      setType(LessonType.regular);
+      expect(draft().gradeOf(students.first), 8);
+    });
+
     test('the same with the teacher', () async {
       await openLesson();
       goOffline();
@@ -276,6 +303,61 @@ void main() {
     expect(await saving, isTrue);
 
     expect(waiting(), {'topic': 'Списки'});
+  });
+
+  group('refused after the lesson was left', () {
+    /// Saves a topic and leaves before the server refuses it.
+    Future<void> refuseLeft() async {
+      final close = await openLesson();
+      notifier().setTopic('Списки');
+      repo
+        ..saveGate = Completer<void>()
+        ..saveError = _forbidden;
+      final saving = expectLater(notifier().save(), throwsA(_forbidden));
+      expect(notifier().hasUnsent, isFalse, reason: 'it is on its way');
+      close();
+      await container.pump();
+      repo.saveGate!.complete();
+      await saving;
+      await container.pump();
+    }
+
+    bool isKept() => container.read(journalDraftProvider(_key).exists);
+
+    test('the changes are in the lesson, not saved', () async {
+      await refuseLeft();
+      final close = await openLesson();
+      expect(draft().topic, 'Списки');
+      expect(draft().saving, isFalse);
+      expect(notifier().hasUnsent, isTrue);
+
+      repo.saveError = null;
+      await notifier().save();
+      close();
+      await container.pump();
+      expect(repo.saved.single.$2.topic, 'Списки');
+      expect(isKept(), isFalse);
+    });
+
+    test('thrown away, they are gone', () async {
+      await refuseLeft();
+      final close = await openLesson();
+      notifier().discard();
+      expect(draft().isDirty, isFalse);
+      close();
+      await container.pump();
+      expect(isKept(), isFalse);
+    });
+
+    test('another account does not see them', () async {
+      await refuseLeft();
+      user = const AuthUser(id: '8', fullName: 'Другой', role: Role.mentor);
+      container.invalidate(currentUserProvider);
+      await outbox().ready;
+      await openLesson();
+      expect(draft().topic, isNull);
+      expect(draft().isDirty, isFalse);
+    });
   });
 
   group('the queue goes to the server', () {
@@ -375,6 +457,97 @@ void main() {
       expect(repo.saved, hasLength(1));
       expect(draft().isDirty, isFalse);
       expect(draft().saving, isFalse);
+    });
+
+    test('saved again while the lesson was read: that version waits', () async {
+      await openLesson();
+      goOffline();
+      notifier().setTopic('Один');
+      await notifier().save();
+      repo
+        ..saveError = null
+        ..dayGate = Completer<void>();
+      await outbox().flush();
+      // The connection is lost again before the lesson has been read.
+      goOffline();
+      notifier().setTopic('Два');
+      await notifier().save();
+      repo.dayGate!.complete();
+      await pumpEventQueue();
+      expect(draft().queued, isTrue);
+      expect(draft().inQueue, isTrue);
+
+      repo.saveError = null;
+      notifier().setTopic('Три');
+      await notifier().save();
+      await outbox().flush();
+      expect(repo.savedBodies.single.$2, {'topic': 'Один'});
+      expect(repo.saved.single.$2.topic, 'Три');
+      expect(await store.load(), isEmpty);
+    });
+
+    group('sent while a newer version is being saved', () {
+      late Future<bool> saving;
+
+      /// "Один" waits, "Два" is on its way to the server past the queue.
+      Future<void> saveNewer() async {
+        await openLesson();
+        goOffline();
+        notifier().setTopic('Один');
+        await notifier().save();
+        repo
+          ..saveError = null
+          ..saveGate = Completer<void>();
+        notifier().setTopic('Два');
+        saving = notifier().save();
+        await pumpEventQueue();
+        await outbox().flush();
+        expect(repo.savedBodies, isEmpty, reason: 'would undo the newer one');
+      }
+
+      test('the older one never goes', () async {
+        await saveNewer();
+        repo.saveGate!.complete();
+        expect(await saving, isTrue);
+        await pumpEventQueue();
+
+        expect(repo.saved.single.$2.topic, 'Два');
+        expect(repo.savedBodies, isEmpty);
+        expect(await store.load(), isEmpty);
+      });
+
+      test('the newer one is refused: what waited goes', () async {
+        await saveNewer();
+        repo
+          ..saveError = _forbidden
+          ..queueGate = Completer<void>();
+        repo.saveGate!.complete();
+        await expectLater(saving, throwsA(_forbidden));
+        repo.saveError = null;
+        repo.queueGate!.complete();
+        await pumpEventQueue();
+
+        expect(repo.savedBodies.single.$2, {'topic': 'Один'});
+        expect(draft().topic, 'Два');
+        expect(draft().isDirty, isTrue);
+        expect(draft().inQueue, isFalse);
+      });
+
+      test('the newer one finds no connection: it goes instead', () async {
+        await saveNewer();
+        goOffline();
+        repo.queueGate = Completer<void>();
+        repo.saveGate!.complete();
+        expect(await saving, isTrue);
+        repo.saveError = null;
+        repo.queueGate!.complete();
+        await pumpEventQueue();
+
+        expect(repo.savedBodies.single.$2, {'topic': 'Два'});
+        expect(draft().isDirty, isFalse);
+        expect(draft().queued, isFalse);
+        expect(await store.load(), isEmpty);
+      });
     });
 
     test('saved again while it was on its way: the newer one waits', () async {

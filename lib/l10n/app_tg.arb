@@ -310,6 +310,7 @@
   "journalDiscardTitle": "Тағйироти сабтнашуда",
   "journalDiscardMessage": "Тағйирот дар журнал сабт нашудаанд. Агар идома диҳед, онҳо гум мешаванд.",
   "journalDiscardConfirm": "Сабт накардан",
+  "journalKeptUnsaved": "Тағйирот дар журнал сабт нашуд, аммо гум нашудааст: он дар дарс мондааст",
   "journalNoLessons": "Дар журнал ҳанӯз дарс нест",
   "journalNoStudents": "Дар гурӯҳ хонанда нест",
   "journalGradeAbsentNote": "Ҳангоми ғоибӣ баҳо гузошта намешавад",

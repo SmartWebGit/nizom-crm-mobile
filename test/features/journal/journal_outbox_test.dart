@@ -227,6 +227,31 @@ void main() {
       },
     );
 
+    test('a server that is down for a while loses nothing', () async {
+      await start(
+        seed: [
+          _queued(body: {'topic': 'A'}),
+        ],
+        offline: true,
+      );
+      final outbox = container.read(journalOutboxProvider.notifier);
+      for (final status in [429, 500, 502, 503, 504]) {
+        repo.saveError = ApiException(
+          kind: status == 429
+              ? ApiErrorKind.tooManyRequests
+              : ApiErrorKind.unknown,
+          statusCode: status,
+        );
+        await outbox.flush();
+        expect(await store.load(), hasLength(1), reason: '$status');
+      }
+
+      repo.saveError = null;
+      await outbox.flush();
+      expect(repo.savedBodies.single.$2, {'topic': 'A'});
+      expect(await store.load(), isEmpty);
+    });
+
     test('one lesson refused does not stop the others', () async {
       await start(
         seed: [

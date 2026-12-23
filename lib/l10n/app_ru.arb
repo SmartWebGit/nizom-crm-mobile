@@ -592,6 +592,7 @@
   "@journalDiscardConfirm": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
+  "journalKeptUnsaved": "Изменения в журнале не сохранены, но не потеряны: они остались в уроке",
   "journalNoLessons": "В журнале пока нет уроков",
   "@journalNoLessons": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
