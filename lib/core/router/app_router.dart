@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/app/app_shell.dart';
+import 'package:nizom_crm_mobile/app/group_routes.dart';
 import 'package:nizom_crm_mobile/app/staff_routes.dart';
 import 'package:nizom_crm_mobile/app/student_card_route.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/navigation/over_bar.dart';
 import 'package:nizom_crm_mobile/core/navigation/staff_cluster_path.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
@@ -14,13 +16,9 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/login_screen.dart';
-import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_screen.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/more/presentation/screens/more_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
@@ -50,7 +48,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(languageChosenProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  final router = GoRouter(
+  late final GoRouter router;
+  router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
@@ -80,10 +79,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       final staffPath = staffClusterPath(session.user.role, location);
       if (staffPath != null) return staffPath;
-      if (!canAccessPath(session.user.role, location)) {
+      if (!canAccessPath(session.user.role, withoutOverBar(location))) {
         return AppRoutes.home;
       }
-      return null;
+      return overBarPath(
+        state.uri,
+        router.routeInformationProvider.value.state,
+      );
     },
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
@@ -126,37 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'students',
                     builder: (_, _) => const MyStudentsScreen(),
                   ),
-                  GoRoute(
-                    path: ':id',
-                    builder: (_, state) => GroupDetailScreen(
-                      groupId:
-                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-                    ),
-                    routes: [
-                      // Not in `routeRoles` (generated from the web): the screen checks the role.
-                      GoRoute(
-                        path: 'students/:studentId',
-                        builder: (_, state) => GroupStudentScreen(
-                          groupId:
-                              int.tryParse(state.pathParameters['id'] ?? '') ??
-                              0,
-                          studentId:
-                              int.tryParse(
-                                state.pathParameters['studentId'] ?? '',
-                              ) ??
-                              0,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'journal',
-                        builder: (_, state) => GroupJournalScreen(
-                          groupId:
-                              int.tryParse(state.pathParameters['id'] ?? '') ??
-                              0,
-                        ),
-                      ),
-                    ],
-                  ),
+                  groupRoute(),
                 ],
               ),
             ],
@@ -174,17 +146,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.clusterGroups,
                 builder: (_, _) => const ClusterGroupsScreen(),
-                // A subject of the cluster is an ordinary group: it opens as `/groups/:id`, pushed
-                // here, so the bar stays on this section.
-                routes: [
-                  GoRoute(
-                    path: ':id',
-                    builder: (_, state) => ClusterGroupScreen(
-                      clusterGroupId:
-                          int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
-                    ),
-                  ),
-                ],
+                routes: [clusterGroupRoute()],
               ),
             ],
           ),
@@ -262,6 +224,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const NotificationsScreen(),
       ),
+      ...overBarRoutes(_rootNavigatorKey),
       ...staffScreenRoutes(_rootNavigatorKey),
       if (kDebugMode)
         GoRoute(

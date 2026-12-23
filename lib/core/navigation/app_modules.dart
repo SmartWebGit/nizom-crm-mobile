@@ -17,6 +17,10 @@ abstract final class AppRoutes {
   static const home = '/';
   static const groups = '/groups';
 
+  /// Prefix of a group's screens opened over a screen without the bottom bar (`overBarPath`). Not to
+  /// be typed in a link: the router adds it by itself.
+  static const overBar = '/over';
+
   /// The mentor's students (a button in the header of "My groups").
   static const myStudents = '$groups/students';
 

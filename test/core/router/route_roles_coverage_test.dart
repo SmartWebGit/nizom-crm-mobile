@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nizom_crm_mobile/core/navigation/over_bar.dart';
 import 'package:nizom_crm_mobile/core/permissions/mobile_route_roles.dart';
 import 'package:nizom_crm_mobile/core/permissions/route_roles.dart';
 import 'package:nizom_crm_mobile/core/router/app_router.dart';
 
-/// Every full path the app registers in the router, nested routes and shell branches included.
+/// Every full path the app registers in the router, nested routes and shell branches included. A twin
+/// of a section's screen (`/over/groups/:id`) counts as that screen: the redirect checks its rule.
 Set<String> _registeredPaths(List<RouteBase> routes, [String parent = '']) {
   final paths = <String>{};
   for (final route in routes) {
@@ -13,7 +15,7 @@ Set<String> _registeredPaths(List<RouteBase> routes, [String parent = '']) {
       final full = route.path.startsWith('/')
           ? route.path
           : '$parent/${route.path}';
-      paths.add(full);
+      paths.add(withoutOverBar(full));
       paths.addAll(_registeredPaths(route.routes, full));
     } else if (route is StatefulShellRoute) {
       for (final branch in route.branches) {

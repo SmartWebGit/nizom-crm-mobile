@@ -17,10 +17,14 @@ import 'package:nizom_crm_mobile/core/router/app_router.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
 import 'package:nizom_crm_mobile/core/settings/language_refetch.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/features/activity/presentation/screens/activity_screen.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/screens/audit_screen.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/language_choice_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_groups_screen.dart';
+import 'package:nizom_crm_mobile/features/courses/presentation/screens/course_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/screens/group_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
@@ -29,6 +33,11 @@ import 'package:nizom_crm_mobile/features/notifications/domain/unread_notificati
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_log.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_screen.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_log_sheet.dart';
+import 'package:nizom_crm_mobile/features/unmarked/presentation/screens/unmarked_lessons_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_nav_bar.dart';
@@ -46,11 +55,15 @@ const _clusters = 2;
 const _salary = 3;
 const _profile = 4;
 
-class _SignedInMentor extends AuthController {
+class _SignedIn extends AuthController {
+  _SignedIn(this.role);
+
+  final Role role;
+
   @override
-  Future<AuthSession?> build() async => const AuthSession(
+  Future<AuthSession?> build() async => AuthSession(
     token: 'token',
-    user: AuthUser(id: '1', fullName: 'Test Mentor', role: Role.mentor),
+    user: AuthUser(id: '1', fullName: 'Test User', role: role),
   );
 }
 
@@ -136,8 +149,12 @@ const _week = MentorDashboard(
   ],
 );
 
-/// The whole app with its real router, signed in as a mentor and standing on "Today".
-Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
+/// The whole app with its real router, signed in as [role] and standing on the start screen
+/// ("Today" of a mentor).
+Future<ProviderContainer> _pumpApp(
+  WidgetTester tester, {
+  Role role = Role.mentor,
+}) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = const Size(412, 1000);
@@ -151,7 +168,7 @@ Future<ProviderContainer> _pumpApp(WidgetTester tester) async {
     overrides: [
       languageRefetchProvider.overrideWithValue(refetch),
       sharedPreferencesProvider.overrideWithValue(prefs),
-      authControllerProvider.overrideWith(_SignedInMentor.new),
+      authControllerProvider.overrideWith(() => _SignedIn(role)),
       splashDoneProvider.overrideWith(_SplashPlayed.new),
       dioProvider.overrideWithValue(_offlineDio()),
       isOnlineProvider.overrideWith((ref) => Stream.value(true)),
@@ -467,6 +484,94 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GroupDetailScreen), findsNothing);
     expect(_selected(tester), _today);
+  });
+
+  group('a group opened from a screen that covers the bar', () {
+    // The frame with the bar can be on the screen only once, so the group comes without it.
+    for (final (cover, screen) in [
+      (AppRoutes.unmarkedLessons, UnmarkedLessonsScreen),
+      (AppRoutes.activity, ActivityScreen),
+      (AppRoutes.audit, AuditScreen),
+      (AppRoutes.courseCard(3), CourseScreen),
+      (AppRoutes.cohort(4), ClusterGroupScreen),
+    ]) {
+      testWidgets('$cover: opens over it, back returns to it', (tester) async {
+        final container = await _pumpApp(tester, role: Role.manager);
+        await _push(tester, container, cover);
+        await _push(tester, container, '${AppRoutes.groups}/1');
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(GroupDetailScreen), findsOneWidget);
+        expect(find.byType(AppNavBar), findsNothing);
+
+        // From the group on to its journal and one of its students.
+        await _push(tester, container, AppRoutes.groupJournal(1));
+        expect(find.byType(GroupJournalScreen), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await _push(tester, container, AppRoutes.groupStudent(1, 5));
+        expect(find.byType(GroupStudentScreen), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(screen), findsOneWidget);
+        expect(find.byType(GroupDetailScreen), findsNothing);
+      });
+    }
+
+    testWidgets('from the SMS about it', (tester) async {
+      final container = await _pumpApp(tester, role: Role.manager);
+      await _push(tester, container, AppRoutes.sms);
+      final context = tester.element(find.byType(SmsScreen));
+      unawaited(
+        SmsLogSheet.show(
+          context,
+          const SmsLog(
+            id: 7,
+            status: SmsLogStatus.sent,
+            text: 'A lesson is moved',
+            phoneNumber: '+992900000000',
+            relatedEntityName: 'English B1',
+            relatedEntityType: SmsRelatedEntityType.group,
+            relatedEntityId: 1,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('English B1'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(GroupDetailScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(SmsScreen), findsOneWidget);
+    });
+
+    testWidgets('a push notification leaves the covering screen for the '
+        'group with the bar', (tester) async {
+      final container = await _pumpApp(tester, role: Role.manager);
+      await _push(tester, container, AppRoutes.unmarkedLessons);
+
+      container.read(routerProvider).go('${AppRoutes.groups}/1');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(GroupDetailScreen), findsOneWidget);
+      expect(find.byType(AppNavBar), findsOneWidget);
+    });
+
+    testWidgets('the role rules are those of the group itself', (tester) async {
+      final container = await _pumpApp(tester, role: Role.user);
+      container.read(routerProvider).go('${AppRoutes.overBar}/groups/1');
+      await tester.pumpAndSettle();
+      expect(find.byType(GroupDetailScreen), findsNothing);
+      expect(find.byType(AppNavBar), findsOneWidget);
+    });
   });
 
   testWidgets('a lesson of the week opens its group; back returns', (
