@@ -1,6 +1,6 @@
 ---
 name: sync-prs
-description: After the owner merges a PR of Nizom CRM Mobile, brings the other open PR branches up to date - merges fresh main into each, resolves the usual conflicts (pubspec, ARB, generated code, doc tables), runs the checks and pushes. Use when the owner says a PR was merged, when GitHub reports a PR as merged while others are open, or when a PR shows a conflict with main.
+description: After a PR of Nizom CRM Mobile is merged, brings the other open PR branches up to date - merges fresh main into each, resolves the usual conflicts (pubspec, ARB, generated code, doc tables), runs the checks and pushes. Use when the owner says a PR was merged, when GitHub reports a PR as merged while others are open, or when a PR shows a conflict with main.
 ---
 
 # Обновить ветки открытых PR после мёржа
@@ -63,7 +63,7 @@ description: After the owner merges a PR of Nizom CRM Mobile, brings the other o
 
 ## Не делай
 
-- Не мёржи PR и не пушь в `main`: это только владелец.
+- Этот навык PR не мёржит (когда можно мёржить, сказано в `CLAUDE.md`, п. 1). Прямой push в `main` не делай.
 - Не делай rebase, `git push --force`, `git reset --hard` в ветке PR.
 - Не решай конфликт целиком в пользу одной стороны (`--ours`, `--theirs`) в коде и документах: пропадёт чужая правка. Исключения — сгенерированные файлы и `pubspec.lock` из таблицы.
 - Не трогай ветки без открытого PR и ветки из форков.

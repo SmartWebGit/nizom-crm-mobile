@@ -46,21 +46,8 @@ void main() {
     expect(draft().isDirty, isFalse);
   });
 
-  test('a tap on the chip walks the cycle', () {
-    notifier().cycleAttendance(sharipov);
-    expect(draft().attendanceOf(sharipov), AttendanceStatus.present);
-
-    notifier().cycleAttendance(sharipov);
-    expect(draft().attendanceOf(sharipov), AttendanceStatus.late);
-
-    // Another student keeps her saved mark until she is tapped.
-    expect(draft().attendanceOf(karimova), AttendanceStatus.absent);
-    notifier().cycleAttendance(karimova);
-    expect(draft().attendanceOf(karimova), AttendanceStatus.excused);
-  });
-
   test('a student without a cell is never marked', () {
-    notifier().cycleAttendance(nazarov);
+    notifier().setAttendance(nazarov, AttendanceStatus.present);
     expect(draft().entries, isEmpty);
 
     notifier().markUnmarkedPresent(day.students);
@@ -76,7 +63,7 @@ void main() {
 
   test('the cell sheet result is merged into the cell, not replacing it', () {
     notifier()
-      ..cycleAttendance(sharipov)
+      ..setAttendance(sharipov, AttendanceStatus.present)
       ..setEntryDetails(100, grade: 8)
       ..setEntryDetails(
         100,
@@ -105,7 +92,7 @@ void main() {
 
       notifier()
         ..setTopic('Состояние')
-        ..cycleAttendance(sharipov)
+        ..setAttendance(sharipov, AttendanceStatus.present)
         ..setEntryDetails(100, grade: 9);
       await notifier().save();
 
@@ -128,7 +115,7 @@ void main() {
     repo.saveError = _forbidden;
     notifier()
       ..setTopic('Состояние')
-      ..cycleAttendance(sharipov);
+      ..setAttendance(sharipov, AttendanceStatus.present);
 
     await expectLater(notifier().save(), throwsA(_forbidden));
 
