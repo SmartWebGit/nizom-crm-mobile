@@ -34,22 +34,19 @@ void main() {
   });
 
   group('repository', () {
-    test(
-      'calculate-all counts the people the server could not count',
-      () async {
-        final adapter = FakeHttpAdapter.json({
-          'data': [
-            {'id': 1, 'calculationError': null},
-            {'id': null, 'calculationError': 'Нет договора'},
-            {'id': 3, 'calculationError': '  '},
-          ],
-        });
-        final failed = await SalaryRepository(fakeDio(adapter))
-            .calculateAll(month: 11, year: 2026, centerId: 3);
-        expect(failed, 1);
-        expect(adapter.requests.single.path, '/Payroll/calculate-all');
-      },
-    );
+    test('calculate-all says who the server could not count and why', () async {
+      final adapter = FakeHttpAdapter.json({
+        'data': [
+          {'fullName': 'Алиев Фаррух', 'calculationError': null},
+          {'fullName': 'Каримова Нигора', 'calculationError': 'Нет договора'},
+          {'fullName': 'Рахимов Дилшод', 'calculationError': '  '},
+        ],
+      });
+      final failed = await SalaryRepository(fakeDio(adapter))
+          .calculateAll(month: 11, year: 2026, centerId: 3);
+      expect(failed, [(name: 'Каримова Нигора', message: 'Нет договора')]);
+      expect(adapter.requests.single.path, '/Payroll/calculate-all');
+    });
 
     test('payslip PDFs are read as bytes, one or the whole month', () async {
       final adapter = FakeHttpAdapter(

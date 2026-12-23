@@ -1,22 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/enums/payroll_component_kind.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
-import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/payroll_contract_draft.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/payroll_labels.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/providers/payroll_contracts_providers.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_components_field.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_term_field.dart';
 import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_date_range_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
@@ -27,25 +25,52 @@ import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
-/// "New contract" and "Contract" (a version of a person's pay terms): the period, what it pays for
-/// with the rates, a note. An edit can also delete the version. The server refuses a period that
-/// touches an approved or paid month; its words reach the plate under the form.
+/// "New contract", "New terms" and "Contract" (a version of a person's pay terms): the period, what
+/// it pays for with the rates, a note. An edit can also delete the version. The server refuses a
+/// period that touches an approved or paid month; its words reach the plate under the form.
 class PayrollContractSheet extends ConsumerStatefulWidget {
-  const PayrollContractSheet({super.key, required this.subject, this.contract});
+  const PayrollContractSheet({
+    super.key,
+    required this.subject,
+    this.contract,
+    this.versions = const [],
+    this.from,
+    this.personName,
+  });
 
   final PayrollSubject subject;
 
   /// The version to edit; `null` for a new one.
   final PayrollContract? contract;
 
+  /// The versions the person already has: a new one starts with the pay in force and ends before
+  /// the next of them.
+  final List<PayrollContract> versions;
+
+  /// The day a new contract starts, today by default: a teacher who has already held lessons needs
+  /// one from the first of them.
+  final DateTime? from;
+
+  /// Said under the title of a new contract when the screen behind is not about one person.
+  final String? personName;
+
   static Future<void> show(
     BuildContext context, {
     required PayrollSubject subject,
     PayrollContract? contract,
+    List<PayrollContract> versions = const [],
+    DateTime? from,
+    String? personName,
   }) => showAppSheet<bool>(
     context,
     guarded: true,
-    builder: (_) => PayrollContractSheet(subject: subject, contract: contract),
+    builder: (_) => PayrollContractSheet(
+      subject: subject,
+      contract: contract,
+      versions: versions,
+      from: from,
+      personName: personName,
+    ),
   );
 
   @override
@@ -56,47 +81,23 @@ class PayrollContractSheet extends ConsumerStatefulWidget {
 class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     with SheetSubmit<PayrollContractSheet> {
   final _formKey = GlobalKey<FormState>();
-  late final _rates = {
-    for (final kind in widget.subject.kinds) kind: TextEditingController(),
+  late final _draft = switch (widget.contract) {
+    final contract? => PayrollContractDraft.edit(
+      contract,
+      kinds: widget.subject.kinds,
+    ),
+    null => PayrollContractDraft.create(
+      kinds: widget.subject.kinds,
+      versions: widget.versions,
+      from: widget.from,
+    ),
   };
-  late final _description = TextEditingController(
-    text: widget.contract?.description,
-  );
-  final _selected = <PayrollComponentKind>{};
-  late DateTime _from;
-  DateTime? _to;
-  bool _byWorkedDays = false;
   bool _tried = false;
 
   @override
-  void initState() {
-    super.initState();
-    final contract = widget.contract;
-    _from = contract?.effectiveFrom ?? parseDate(dushanbeToday())!;
-    _to = contract?.effectiveTo;
-    for (final item in contract?.components ?? const <PayrollComponent>[]) {
-      final controller = _rates[item.kind];
-      if (controller == null) continue;
-      _selected.add(item.kind);
-      controller.text = formatAmountInput(item.rate);
-      if (item.kind.hasWorkedDaysMode) _byWorkedDays = item.fixedByWorkedDays;
-    }
-  }
-
-  @override
   void dispose() {
-    for (final controller in _rates.values) {
-      controller.dispose();
-    }
-    _description.dispose();
+    _draft.dispose();
     super.dispose();
-  }
-
-  /// The latest day the calendar offers: five years ahead, or the end the contract already has.
-  DateTime get _latestDay {
-    final limit = DateTime(parseDate(dushanbeToday())!.year + 5, 12, 31);
-    final end = _to ?? _from;
-    return end.isAfter(limit) ? end : limit;
   }
 
   void _edit(VoidCallback change) {
@@ -107,22 +108,9 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
   Future<void> _submit() async {
     setState(() => _tried = true);
     final valid = validateForm(_formKey);
-    if (!valid || _selected.isEmpty) return invalidFormFeedback();
-    if (!PayrollContractRules.validPeriod(_from, _to)) return;
-    final form = PayrollContractForm(
-      effectiveFrom: _from,
-      effectiveTo: _to,
-      components: [
-        for (final kind in widget.subject.kinds)
-          if (_selected.contains(kind))
-            PayrollComponent(
-              kind: kind,
-              rate: PayrollContractRules.parseRate(_rates[kind]!.text)!,
-              fixedByWorkedDays: kind.hasWorkedDaysMode && _byWorkedDays,
-            ),
-      ],
-      description: _description.text,
-    );
+    if (!valid || _draft.selected.isEmpty) return invalidFormFeedback();
+    if (!PayrollContractRules.validPeriod(_draft.from, _draft.to)) return;
+    final form = _draft.toForm();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(payrollContractActionsProvider);
@@ -163,6 +151,8 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     final l10n = context.l10n;
     final contract = widget.contract;
     final isNew = contract == null;
+    final current = isNew ? widget.versions.current : null;
+    final isFirst = isNew && current == null;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final enabled = !submitting && !isReadOnly;
     final error = submitError;
@@ -171,19 +161,14 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
 
     return UnsavedSheetGuard(
       isBusy: submitting,
-      values: () => [
-        _from,
-        _to,
-        _byWorkedDays,
-        _description.text,
-        for (final kind in widget.subject.kinds) ...[
-          _selected.contains(kind),
-          _rates[kind]!.text,
-        ],
-      ],
+      values: () => _draft.values,
       child: AppSheetFrame(
-        title: isNew ? l10n.payrollCreateTitle : l10n.payrollEditTitle,
-        subtitle: isNew ? null : payrollPeriod(l10n, contract),
+        title: !isNew
+            ? l10n.payrollEditTitle
+            : isFirst
+            ? l10n.payrollCreateTitle
+            : l10n.payrollNewTermsTitle,
+        subtitle: isNew ? widget.personName : payrollPeriod(l10n, contract),
         child: Form(
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -191,17 +176,15 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // From is required, the end may stay empty ("no end"): one calendar for both.
-              AppDateRangeField(
-                label: l10n.payrollTerm,
-                from: _from,
-                to: _to,
-                openEnd: true,
-                maxDate: _latestDay,
+              PayrollTermField(
+                from: _draft.from,
+                to: _draft.to,
+                current: current,
                 enabled: enabled,
                 onChanged: (from, to) => _edit(() {
-                  _from = from;
-                  _to = to;
+                  _draft
+                    ..from = from
+                    ..to = to;
                 }),
               ),
               gap,
@@ -209,19 +192,16 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
               const SizedBox(height: AppSpacing.s2),
               PayrollComponentsField(
                 kinds: widget.subject.kinds,
-                selected: _selected,
-                rates: _rates,
-                byWorkedDays: _byWorkedDays,
+                selected: _draft.selected,
+                rates: _draft.rates,
+                byWorkedDays: _draft.byWorkedDays,
                 enabled: enabled,
-                onToggle: (kind) => _edit(
-                  () => _selected.contains(kind)
-                      ? _selected.remove(kind)
-                      : _selected.add(kind),
-                ),
-                onModeChanged: (value) => _edit(() => _byWorkedDays = value),
+                onToggle: (kind) => _edit(() => _draft.toggle(kind)),
+                onModeChanged: (value) =>
+                    _edit(() => _draft.byWorkedDays = value),
                 onEdited: clearSubmitError,
               ),
-              if (_tried && _selected.isEmpty)
+              if (_tried && _draft.selected.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s2),
                   child: Text(
@@ -232,7 +212,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
                   ),
                 ),
               AppTextField(
-                controller: _description,
+                controller: _draft.note,
                 label: l10n.payrollNote,
                 hint: l10n.fieldOptional,
                 enabled: enabled,
@@ -257,7 +237,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
               ],
               const SizedBox(height: AppSpacing.s5),
               AppButton(
-                label: isNew
+                label: isFirst
                     ? l10n.payrollCreateSubmit
                     : l10n.studentSaveSubmit,
                 loading: submitting,

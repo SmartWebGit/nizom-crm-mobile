@@ -11,7 +11,7 @@ import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
-import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
+import 'package:nizom_crm_mobile/features/salary/domain/payroll_failures.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_bulk_failures_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -24,6 +24,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Pay": the method and a note for one record or for every approved one of the month. Money
 /// leaves the cash desk, so a single payout carries one `Idempotency-Key` per press (the same on a
@@ -47,6 +48,7 @@ class SalaryPaySheet extends ConsumerStatefulWidget {
     required num amount,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => SalaryPaySheet(recordIds: recordIds, amount: amount),
   );
 
@@ -128,58 +130,62 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final enabled = !submitting && !isReadOnly;
     final error = submitError;
-    return AppSheetFrame(
-      title: l10n.salaryPayTitle,
-      subtitle: l10n.salaryPaySubtitle(
-        widget.recordIds.length,
-        formatTjs(widget.amount),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppChoiceChips<PaymentMethod>(
-            label: l10n.salaryPayMethod,
-            options: [
-              for (final method in PaymentMethod.values)
-                AppSelectOption(value: method, label: method.label(l10n)),
-            ],
-            value: _method,
-            enabled: enabled,
-            onChanged: (method) => setState(() {
-              _method = method;
-              _changed();
-            }),
-          ),
-          const SizedBox(height: AppSpacing.s3),
-          AppTextField(
-            controller: _notes,
-            label: l10n.salaryPayNote,
-            hint: l10n.fieldOptional,
-            enabled: enabled,
-            minLines: 2,
-            maxLines: 3,
-            onChanged: (_) => _changed(),
-          ),
-          if (error != null) ...[
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [_method, _notes.text.trim()],
+      child: AppSheetFrame(
+        title: l10n.salaryPayTitle,
+        subtitle: l10n.salaryPaySubtitle(
+          widget.recordIds.length,
+          formatTjs(widget.amount),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppChoiceChips<PaymentMethod>(
+              label: l10n.salaryPayMethod,
+              options: [
+                for (final method in PaymentMethod.values)
+                  AppSelectOption(value: method, label: method.label(l10n)),
+              ],
+              value: _method,
+              enabled: enabled,
+              onChanged: (method) {
+                _method = method;
+                _changed();
+              },
+            ),
             const SizedBox(height: AppSpacing.s3),
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.salaryPayError,
+            AppTextField(
+              controller: _notes,
+              label: l10n.salaryPayNote,
+              hint: l10n.fieldOptional,
+              enabled: enabled,
+              minLines: 2,
+              maxLines: 3,
+              onChanged: (_) => _changed(),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.s3),
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.salaryPayError,
+                ),
               ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.salaryPaySubmit(formatTjs(widget.amount)),
+              variant: AppButtonVariant.success,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: submitting ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.salaryPaySubmit(formatTjs(widget.amount)),
-            variant: AppButtonVariant.success,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: submitting ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contract_sheet.dart';
@@ -42,6 +43,44 @@ void main() {
         PayrollComponentKind.percentage,
       ]);
       expect(contract.components.first.fixedByWorkedDays, isTrue);
+    });
+
+    test('a new version cuts the one it starts inside of, the day before', () {
+      final open = PayrollContract.fromJson(_version);
+      expect(
+        open.endsWhenReplacedOn(DateTime(2026, 12)),
+        DateTime(2026, 11, 30),
+      );
+      // The same day or an earlier one: the server refuses, there is no end to show.
+      expect(open.endsWhenReplacedOn(DateTime(2026, 11)), isNull);
+      expect(open.endsWhenReplacedOn(DateTime(2026, 10, 5)), isNull);
+
+      final closed = open.copyWith(effectiveTo: DateTime(2026, 11, 20));
+      expect(
+        closed.endsWhenReplacedOn(DateTime(2026, 11, 20)),
+        DateTime(2026, 11, 19),
+      );
+      expect(closed.endsWhenReplacedOn(DateTime(2026, 11, 21)), isNull);
+    });
+
+    test('a version ends the day before the next one starts', () {
+      PayrollContract from(DateTime day) => PayrollContract.fromJson({
+        ..._version,
+        'effectiveFrom': formatApiDate(day),
+      });
+      final versions = [
+        from(DateTime(2027)),
+        from(DateTime(2026, 11)),
+        from(DateTime(2026, 6)),
+      ];
+      expect(
+        versions.lastFreeDay(DateTime(2026, 8, 4)),
+        DateTime(2026, 10, 31),
+      );
+      // The version of the same day is not after it: the server refuses such a period itself.
+      expect(versions.lastFreeDay(DateTime(2026, 11)), DateTime(2026, 12, 31));
+      expect(versions.lastFreeDay(DateTime(2027, 2)), isNull);
+      expect(const <PayrollContract>[].lastFreeDay(DateTime(2027)), isNull);
     });
 
     test('an employee may hold a salary, a day rate and an hour rate only', () {
@@ -149,7 +188,7 @@ void main() {
       await tester.tap(find.text('Оклад'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).first, '2000');
-      await tester.tap(find.text('По отработанным дням'));
+      await tester.tap(find.text('По дням'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(AppButton, 'Добавить договор').last);
       await tester.pumpAndSettle();
@@ -193,6 +232,70 @@ void main() {
         final body = put.data as Map<String, dynamic>;
         expect(body['effectiveFrom'], '2026-11-01');
         expect(body['effectiveTo'], '2026-11-20');
+      },
+    );
+
+    testWidgets('new terms start with the pay in force and say when it ends', (
+      tester,
+    ) async {
+      final adapter = await pump(
+        tester,
+        const SingleChildScrollView(
+          child: PayrollContractsSection(subject: PayrollSubject.mentor(12)),
+        ),
+        history: [_version],
+      );
+      // An edit of the version in force would change the months behind.
+      expect(find.widgetWithText(AppButton, 'Добавить договор'), findsNothing);
+      await tester.tap(
+        find.widgetWithText(AppButton, 'Изменить условия с даты'),
+      );
+      await tester.pumpAndSettle();
+
+      final today = parseDay(dushanbeToday())!;
+      final yesterday = DateTime(today.year, today.month, today.day - 1);
+      expect(
+        find.text('Текущий договор закончится ${formatDate(yesterday)}'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Оклад × отработанные дни / план по табелю'),
+        findsOneWidget,
+      );
+      expect(find.text('Новые условия'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).first, '2500');
+      await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+      await tester.pumpAndSettle();
+
+      final body =
+          adapter.requests.firstWhere((r) => r.method == 'POST').data as Map;
+      expect(body['effectiveFrom'], formatApiDate(today));
+      expect(body['components'], [
+        {'kind': 0, 'rate': 2500.0, 'fixedByWorkedDays': true},
+        {'kind': 5, 'rate': 10.0},
+      ]);
+      // The note is about the old terms.
+      expect(body.containsKey('description'), isFalse);
+    });
+
+    testWidgets(
+      'a version shows its note, and the clock opens who changed it',
+      (tester) async {
+        final adapter = await pump(
+          tester,
+          const SingleChildScrollView(
+            child: PayrollContractsSection(subject: PayrollSubject.mentor(12)),
+          ),
+          history: [_version],
+        );
+        expect(
+          find.textContaining('после испытательного срока'),
+          findsOneWidget,
+        );
+        await tester.tap(find.byTooltip('История изменений'));
+        await tester.pumpAndSettle();
+        expect(adapter.requests.last.path, '/Audit/PayrollContract/41');
+        expect(find.text('История записи'), findsOneWidget);
       },
     );
 

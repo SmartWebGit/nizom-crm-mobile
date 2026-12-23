@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_form_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -80,6 +81,12 @@ class PayrollComponentsField extends StatelessWidget {
                 ],
                 selected: byWorkedDays,
                 onChanged: enabled ? onModeChanged : (_) {},
+              ),
+              const SizedBox(height: AppSpacing.s1),
+              AppFormHint(
+                byWorkedDays
+                    ? l10n.payrollFixedByDaysHint
+                    : l10n.payrollFixedFullHint,
               ),
             ],
           ],
