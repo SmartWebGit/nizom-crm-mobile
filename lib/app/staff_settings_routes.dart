@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_campaign_new_screen.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_screen.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/screens/sms_templates_screen.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/sms_tab.dart';
 
 /// The branch's SMS, settings and journals ("More" → "Settings"). Same rules as
 /// [staffScreenRoutes]: each covers the whole app and comes back with "‹".
@@ -22,7 +23,11 @@ List<RouteBase> staffSettingsRoutes(GlobalKey<NavigatorState> root) => [
   GoRoute(
     path: AppRoutes.sms,
     parentNavigatorKey: root,
-    builder: (_, _) => const SmsScreen(),
+    // A link opens one tab; the key makes the open screen follow another link.
+    builder: (_, state) => SmsScreen(
+      key: ValueKey(state.uri),
+      initialTab: SmsTab.values.asNameMap()[state.uri.queryParameters['tab']],
+    ),
     routes: [
       GoRoute(
         path: 'new',

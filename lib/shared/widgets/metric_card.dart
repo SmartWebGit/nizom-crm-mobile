@@ -14,12 +14,16 @@ class MetricCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.icon,
+    this.note,
     this.onTap,
   });
 
   final String label;
   final String value;
   final IconData? icon;
+
+  /// What the number is made of, in a quiet line under it (`Доставлено: 40`).
+  final String? note;
 
   /// Makes the whole tile tappable (for example, opens the matching list).
   final VoidCallback? onTap;
@@ -96,6 +100,15 @@ class MetricCard extends StatelessWidget {
               ],
             ],
           ),
+          if (note case final note?) ...[
+            const SizedBox(height: AppSpacing.s1),
+            Text(
+              note,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -1,6 +1,10 @@
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_balance_movement.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
+
+/// One step in the life of an SMS; the title comes from the server in the language of the app.
+typedef SmsTimelineStep = ({DateTime? at, String title});
 
 /// One SMS of the log (`GET /api/sms/logs`, `GET /api/sms/logs/{id}`). Why it did not go is read
 /// from [status], [skipReason] and [deliveryStatus], not from the server's phrases.
@@ -24,9 +28,14 @@ class SmsLog {
     this.sentAt,
     this.deliveredAt,
     this.canResend = false,
-    this.isResend = false,
+    this.resendOfLogId,
     this.initiatedByName,
     this.relatedEntityName,
+    this.relatedEntityType,
+    this.relatedEntityId,
+    this.charCount,
+    this.timeline = const [],
+    this.movements = const [],
   });
 
   factory SmsLog.fromJson(Map<String, dynamic> json) => SmsLog(
@@ -48,10 +57,26 @@ class SmsLog {
     sentAt: parseDate(json['sentAt']),
     deliveredAt: parseDate(json['deliveredAt']),
     canResend: json['canResend'] == true,
-    isResend: json['resendOfLogId'] != null,
+    resendOfLogId: looseInt(json['resendOfLogId']),
     initiatedByName: nonEmptyString(json['initiatedByName']),
     relatedEntityName: nonEmptyString(json['relatedEntityName']),
+    relatedEntityType: SmsRelatedEntityType.parse(json['relatedEntityType']),
+    relatedEntityId: looseInt(json['relatedEntityId']),
+    charCount: looseInt(json['charCount']),
+    timeline: [
+      for (final step in _objects(json, 'timeline'))
+        (at: parseDate(step['at']), title: trimmedString(step['title'])),
+    ],
+    movements: [
+      for (final movement in _objects(json, 'balanceMovements'))
+        SmsBalanceMovement.fromJson(movement),
+    ],
   );
+
+  static List<Map<String, dynamic>> _objects(
+    Map<String, dynamic> json,
+    String key,
+  ) => (objectList(json, key) as List<Map<String, dynamic>>?) ?? const [];
 
   final int id;
   final SmsLogStatus status;
@@ -80,10 +105,23 @@ class SmsLog {
   /// The server allows "Send again" (`canResend`, `api/sms-monitoring.md`).
   final bool canResend;
 
-  /// This SMS is itself a resend of another one.
-  final bool isResend;
+  /// The SMS this one repeats; `null` when it is not a resend.
+  final int? resendOfLogId;
 
-  /// Only in the details: who sent it by hand, and what it is about (a group, a task).
+  // Only in the details (`GET /api/sms/logs/{id}`).
+
+  /// Who sent it by hand; `null`: the system did.
   final String? initiatedByName;
+
+  /// What it is about: a group, a task, a payment.
   final String? relatedEntityName;
+  final SmsRelatedEntityType? relatedEntityType;
+  final int? relatedEntityId;
+  final int? charCount;
+
+  /// What happened to it, the oldest first.
+  final List<SmsTimelineStep> timeline;
+
+  /// What the branch's balance paid for it and got back.
+  final List<SmsBalanceMovement> movements;
 }

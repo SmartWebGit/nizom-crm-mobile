@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/sms/domain/sms_balance_movement.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_preview.dart';
@@ -62,7 +63,8 @@ class SmsRepository {
     });
   }
 
-  /// `GET /logs/{id}`: the SMS with who sent it and what it is about.
+  /// `GET /logs/{id}`: the SMS with who sent it, what it is about, what happened to it and what the
+  /// balance paid.
   Future<SmsLog> log(int id) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>('/sms/logs/$id');
@@ -87,6 +89,30 @@ class SmsRepository {
         queryParameters: {..._range(range), 'centerId': ?centerId},
       );
       return response.dataObject(SmsSummary.fromJson);
+    });
+  }
+
+  /// `GET /balance/transactions`: what was added to the balance and taken from it, newest first. One
+  /// branch at a time: a SuperAdmin without [centerId] gets 400.
+  Future<PaginatedResponse<SmsBalanceMovement>> balanceMovements({
+    required int pageNumber,
+    required int pageSize,
+    SmsRange? range,
+    SmsLedgerType? type,
+    int? centerId,
+  }) {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/sms/balance/transactions',
+        queryParameters: {
+          ..._range(range),
+          'pageNumber': pageNumber,
+          'pageSize': pageSize,
+          'ledgerType': ?type?.index,
+          'centerId': ?centerId,
+        },
+      );
+      return response.page(SmsBalanceMovement.fromJson);
     });
   }
 

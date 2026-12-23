@@ -233,6 +233,16 @@ class AppColors extends ThemeExtension<AppColors> {
     AppTone.neutral => ToneColors(neutralSoft, neutralText),
   };
 
+  /// The full colour of a tone for the marks of a chart: a bar, a column, a legend's square. Text
+  /// next to them stays in the text colours.
+  Color fill(AppTone tone) => switch (tone) {
+    AppTone.success => successFill,
+    AppTone.info => primaryFill,
+    AppTone.warning => warningFill,
+    AppTone.error => errorFill,
+    AppTone.neutral => neutral,
+  };
+
   /// Face, border and edge of a row card in [state].
   TileColors tile(TileState state) => switch (state) {
     TileState.normal => TileColors(fill: card, border: border, edge: border),

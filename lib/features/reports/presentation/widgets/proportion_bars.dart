@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_share_bar.dart';
 
 /// One bar of a [ProportionBars] line: its share of the biggest value (0–1) and its colour.
 typedef ProportionBar = ({double fraction, AppTone tone});
@@ -12,6 +13,7 @@ class ProportionLine {
     required this.label,
     required this.value,
     required this.bars,
+    this.note,
   });
 
   final String label;
@@ -19,6 +21,9 @@ class ProportionLine {
   /// The figures, already written (`1 200 TJS`, `+ 1 200 / − 300`).
   final String value;
   final List<ProportionBar> bars;
+
+  /// More figures in a quiet line under the bars (`Доставлено: 40 · Ошибки: 2`).
+  final String? note;
 }
 
 /// A chart without a chart package (`nizom-docs/mobile`: numbers first): lines of a name and its
@@ -36,15 +41,6 @@ class ProportionBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.appColors;
-    Color fill(AppTone tone) => switch (tone) {
-      AppTone.success => colors.successFill,
-      AppTone.error => colors.errorFill,
-      AppTone.warning => colors.warningFill,
-      AppTone.info => colors.primaryFill,
-      AppTone.neutral => colors.neutral,
-    };
-
     return AppCard(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s3,
@@ -81,20 +77,14 @@ class ProportionBars extends StatelessWidget {
                   ),
                   for (final bar in line.bars) ...[
                     const SizedBox(height: AppSpacing.s1),
-                    ClipRRect(
-                      borderRadius: AppRadius.smBorder,
-                      child: ColoredBox(
-                        color: colors.track,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: FractionallySizedBox(
-                            widthFactor: bar.fraction,
-                            child: SizedBox(
-                              height: AppSpacing.s1h,
-                              child: ColoredBox(color: fill(bar.tone)),
-                            ),
-                          ),
-                        ),
+                    AppShareBar(fraction: bar.fraction, tone: bar.tone),
+                  ],
+                  if (line.note case final note? when note.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.s1),
+                    Text(
+                      note,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
