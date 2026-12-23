@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -109,12 +110,15 @@ class _FakeRepo extends NotificationsRepository {
   Future<void> readAll() async => readAllCalls++;
 }
 
-Future<_FakeRepo> _pump(WidgetTester tester) async {
+Future<_FakeRepo> _pump(WidgetTester tester, {Role? role}) async {
   final repo = _FakeRepo();
   await pumpApp(
     tester,
     const NotificationsScreen(),
-    overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      notificationsRepositoryProvider.overrideWithValue(repo),
+      if (role != null) currentRoleProvider.overrideWithValue(role),
+    ],
     scaffold: false,
   );
   return repo;
@@ -259,5 +263,12 @@ void main() {
     // Only one of the notices has a branch.
     await _pump(tester);
     expect(find.textContaining('Сино'), findsNothing);
+  });
+
+  testWidgets('whoever watches every branch always sees which one it is', (
+    tester,
+  ) async {
+    await _pump(tester, role: Role.superAdmin);
+    expect(find.textContaining('Сино'), findsOneWidget);
   });
 }

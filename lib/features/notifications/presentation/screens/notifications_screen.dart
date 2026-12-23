@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/notification_destination.dart';
@@ -96,12 +97,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     // From the server: the list holds only the pages loaded so far.
     final unread =
         ref.watch(unreadNotificationsCountProvider).value?.total ?? 0;
-    // The branch is said only when the list mixes several of them.
+    // The branch is said when the list mixes several of them, and always to whoever watches all the
+    // branches: one page of one branch does not say which.
     final centers = {
       for (final item in page.value?.items ?? const <AppNotification>[])
         ?item.centerName,
     };
-    final showCenter = centers.length > 1;
+    final showCenter =
+        centers.length > 1 || ref.watch(currentRoleProvider) == Role.superAdmin;
 
     return Scaffold(
       appBar: AppBar(

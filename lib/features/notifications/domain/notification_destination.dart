@@ -71,6 +71,8 @@ String? _location(AppNotification notification, Role role) {
     'PayrollRecord' => _payroll(notification.type, id, role),
     'Task' => id == null ? null : AppRoutes.task(id),
     'ReceiptComplaint' => AppRoutes.complaints,
+    // The branch's receipt printer is silent: its state is on the list of printers.
+    'ReceiptAgent' => AppRoutes.printers,
     'Candidate' => AppRoutes.candidates,
     // The refund or the cancellation itself is the news: "Cancellations and refunds" of its day.
     'AccountLog' => _cashDay(notification.createdAt, tab: 'corrections'),

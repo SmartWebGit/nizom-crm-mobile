@@ -212,7 +212,14 @@ class PushController {
   }
 
   void _showForeground(PushMessage message) {
-    _refreshBell();
+    _ref.invalidate(unreadNotificationsCountProvider);
+    // The list may be open and read far down: the new row comes to its top, the rest stays.
+    for (final unreadOnly in const [false, true]) {
+      final list = notificationsProvider(unreadOnly);
+      if (_ref.read(list.exists)) {
+        unawaited(_ref.read(list.notifier).addNewest());
+      }
+    }
     if (message.title == null && message.body == null) return;
     final channel = pushChannelFor(_l10n, message.channelId);
     unawaited(_guard(() => _messaging.show(message, channel)));

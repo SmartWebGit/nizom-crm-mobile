@@ -264,6 +264,15 @@ void main() {
     );
   });
 
+  test('a silent receipt printer opens the printers', () {
+    final notice = _notice('ReceiptPrinterOffline', {
+      'entityType': 'ReceiptAgent',
+      'entityId': 2,
+    });
+    expect(_managerOpens(notice), '/settings/printers');
+    expect(_mentorOpens(notice), isNull);
+  });
+
   test('a failed receipt opens the student, or the expenses', () {
     final wallet = _notice('PrintJobFailed', {
       'entityType': 'ReceiptPrintJob',
