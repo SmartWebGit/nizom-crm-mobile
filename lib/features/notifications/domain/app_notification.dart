@@ -20,8 +20,24 @@ abstract final class NotificationTypes {
   static const adHocLessonAdded = 'AdHocLessonAdded';
   static const scheduleChanged = 'GroupScheduleChanged';
   static const unmarkedReminder = 'UnmarkedLessonsReminder';
+  static const mentorAssigned = 'MentorAssignedToGroup';
+  static const mentorRemoved = 'MentorRemovedFromGroup';
   static const payrollApproved = 'PayrollApproved';
   static const payrollPaid = 'PayrollPaid';
+  static const payrollFine = 'PayrollFineAdded';
+
+  // To the branch's staff.
+  static const unmarkedDigest = 'UnmarkedLessonsDigest';
+  static const moneyRefunded = 'CashMoneyRefunded';
+  static const paymentReversed = 'CashPaymentReversed';
+  static const newComplaint = 'CashNewComplaint';
+  static const cashDigest = 'CashDailyDigest';
+  static const candidateCreated = 'CandidateCreated';
+  static const printFailed = 'PrintJobFailed';
+  static const printerOffline = 'ReceiptPrinterOffline';
+  static const smsBalanceLow = 'SmsBalanceLow';
+  static const subscriptionGrace = 'SubscriptionGraceStarted';
+  static const subscriptionReadOnly = 'SubscriptionReadOnly';
 
   // To a student (`nizom-docs/changes/2026-12-07-notifications-student.md`).
   static const studentWalletTopUp = 'StudentWalletTopUp';

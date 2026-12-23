@@ -246,13 +246,35 @@ void main() {
       answer: (_) => {'statusCode': 200},
     );
 
+    expect(find.text(_l10n.groupBillingStartJournalActive), findsOneWidget);
     await _press(tester, _l10n.studentSaveSubmit);
+    // The running group's month is charged at once: it asks first.
+    expect(adapter.requests, isEmpty);
+    expect(find.text(_l10n.groupBillingStartConfirmTitle), findsOneWidget);
+    await _press(tester, _l10n.groupBillingStartConfirmSubmit);
 
     final put = adapter.requests.single;
     expect(put.method, 'PUT');
     expect(put.path, '/GroupActivation/billing-start/7');
     expect(put.data, {'billingStartDate': '2026-12-01'});
     expect(find.text(_l10n.groupBillingStartSaved), findsOneWidget);
+  });
+
+  testWidgets('a group not started yet saves the date without a question', (
+    tester,
+  ) async {
+    final adapter = await _open(
+      tester,
+      (context) => GroupBillingStartSheet.show(
+        context,
+        _group(started: false, durationMonth: 3),
+      ),
+      answer: (_) => {'statusCode': 200},
+    );
+
+    expect(find.text(_l10n.groupBillingStartJournalNotStarted), findsOneWidget);
+    await _press(tester, _l10n.studentSaveSubmit);
+    expect(adapter.requests.single.path, '/GroupActivation/billing-start/7');
   });
 
   testWidgets('a changed term goes with the payment start date', (
@@ -268,6 +290,7 @@ void main() {
     await tester.tap(find.byIcon(LucideIcons.plus));
     await tester.pumpAndSettle();
     await _press(tester, _l10n.studentSaveSubmit);
+    await _press(tester, _l10n.groupBillingStartConfirmSubmit);
 
     expect(adapter.requests.single.data, {
       'billingStartDate': '2026-12-01',

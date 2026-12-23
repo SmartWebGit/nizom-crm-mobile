@@ -64,12 +64,10 @@ Widget _app(
 void main() {
   group('JournalExportPeriod', () {
     test('starts with the month on screen, 1st to its last day', () {
-      final leap = JournalExportPeriod.ofMonth(const JournalMonth(2028, 2));
+      final leap = JournalExportPeriod.of(const JournalMonth(2028, 2));
       expect(leap.from, DateTime(2028, 2));
       expect(leap.to, DateTime(2028, 2, 29));
-      final december = JournalExportPeriod.ofMonth(
-        const JournalMonth(2026, 12),
-      );
+      final december = JournalExportPeriod.of(const JournalMonth(2026, 12));
       expect(december.to, DateTime(2026, 12, 31));
       expect(december.error, isNull);
     });
@@ -214,7 +212,7 @@ void main() {
       final repo = FakeJournalRepository();
       await tester.pumpWidget(
         _app(
-          const JournalExportSheet(groupId: 21, month: JournalMonth(2026, 10)),
+          const JournalExportSheet(groupId: 21, period: JournalMonth(2026, 10)),
           repo,
         ),
       );

@@ -1,5 +1,5 @@
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_period.dart';
 
 /// Why a period cannot be exported, checked before asking the server (it refuses the same).
 enum JournalExportPeriodError { fromAfterTo, tooLong }
@@ -9,12 +9,10 @@ enum JournalExportPeriodError { fromAfterTo, tooLong }
 class JournalExportPeriod {
   const JournalExportPeriod({required this.from, required this.to});
 
-  /// The month on screen, its 1st to its last day: what the web offers first too.
-  factory JournalExportPeriod.ofMonth(JournalMonth month) =>
-      JournalExportPeriod(
-        from: DateTime(month.year, month.month),
-        to: DateTime(month.year, month.month + 1, 0),
-      );
+  /// The month or the lesson block on screen, its first to its last day: what the web offers first
+  /// too.
+  factory JournalExportPeriod.of(JournalPeriod period) =>
+      JournalExportPeriod(from: period.from, to: period.to);
 
   final DateTime from;
   final DateTime to;

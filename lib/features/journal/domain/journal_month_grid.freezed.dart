@@ -337,7 +337,9 @@ mixin _$JournalGridStudent {
 /// Used only as a list key, never shown.
 @JsonKey(defaultValue: 0) int get studentId;@JsonKey(name: 'studentName', defaultValue: '') String get name;/// Sum of grades and bonus points of the month, as the server counts it.
 @JsonKey(name: 'monthlyTotalScores', defaultValue: 0) double get totalPoints;/// By lesson id. A lesson the student has no cell in is missing.
-@JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) Map<int, JournalCell> get cells;
+@JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) Map<int, JournalCell> get cells;/// Whether the student is in the group now (not in the month on screen).
+@JsonKey(fromJson: StudentMembership.fromValue) StudentMembership get membership;/// When they left, were removed or moved; `null` for a student of the group.
+@JsonKey(fromJson: parseDay) DateTime? get leftDate;
 /// Create a copy of JournalGridStudent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -349,20 +351,20 @@ $JournalGridStudentCopyWith<JournalGridStudent> get copyWith => _$JournalGridStu
 @override
 bool operator ==(Object other) {
   final _this = this as JournalGridStudent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalGridStudent&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.totalPoints, _this.totalPoints) || other.totalPoints == _this.totalPoints)&&const DeepCollectionEquality().equals(other.cells, _this.cells));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalGridStudent&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.totalPoints, _this.totalPoints) || other.totalPoints == _this.totalPoints)&&const DeepCollectionEquality().equals(other.cells, _this.cells)&&(identical(other.membership, _this.membership) || other.membership == _this.membership)&&(identical(other.leftDate, _this.leftDate) || other.leftDate == _this.leftDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as JournalGridStudent;
-  return Object.hash(runtimeType,_this.studentId,_this.name,_this.totalPoints,const DeepCollectionEquality().hash(_this.cells));
+  return Object.hash(runtimeType,_this.studentId,_this.name,_this.totalPoints,const DeepCollectionEquality().hash(_this.cells),_this.membership,_this.leftDate);
 }
 
 @override
 String toString() {
   final _this = this as JournalGridStudent;
-  return 'JournalGridStudent(studentId: ${_this.studentId}, name: ${_this.name}, totalPoints: ${_this.totalPoints}, cells: ${_this.cells})';
+  return 'JournalGridStudent(studentId: ${_this.studentId}, name: ${_this.name}, totalPoints: ${_this.totalPoints}, cells: ${_this.cells}, membership: ${_this.membership}, leftDate: ${_this.leftDate})';
 }
 
 
@@ -373,7 +375,7 @@ abstract mixin class $JournalGridStudentCopyWith<$Res>  {
   factory $JournalGridStudentCopyWith(JournalGridStudent value, $Res Function(JournalGridStudent) _then) = _$JournalGridStudentCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int studentId,@JsonKey(name: 'studentName', defaultValue: '') String name,@JsonKey(name: 'monthlyTotalScores', defaultValue: 0) double totalPoints,@JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) Map<int, JournalCell> cells
+@JsonKey(defaultValue: 0) int studentId,@JsonKey(name: 'studentName', defaultValue: '') String name,@JsonKey(name: 'monthlyTotalScores', defaultValue: 0) double totalPoints,@JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) Map<int, JournalCell> cells,@JsonKey(fromJson: StudentMembership.fromValue) StudentMembership membership,@JsonKey(fromJson: parseDay) DateTime? leftDate
 });
 
 
@@ -390,13 +392,15 @@ class _$JournalGridStudentCopyWithImpl<$Res>
 
 /// Create a copy of JournalGridStudent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? studentId = null,Object? name = null,Object? totalPoints = null,Object? cells = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? studentId = null,Object? name = null,Object? totalPoints = null,Object? cells = null,Object? membership = null,Object? leftDate = freezed,}) {
   return _then(JournalGridStudent(
 studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,totalPoints: null == totalPoints ? _self.totalPoints : totalPoints // ignore: cast_nullable_to_non_nullable
 as double,cells: null == cells ? _self.cells : cells // ignore: cast_nullable_to_non_nullable
-as Map<int, JournalCell>,
+as Map<int, JournalCell>,membership: null == membership ? _self.membership : membership // ignore: cast_nullable_to_non_nullable
+as StudentMembership,leftDate: freezed == leftDate ? _self.leftDate : leftDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -481,10 +485,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(name: 'studentName', defaultValue: '')  String name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)  double totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)  Map<int, JournalCell> cells)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(name: 'studentName', defaultValue: '')  String name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)  double totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)  Map<int, JournalCell> cells, @JsonKey(fromJson: StudentMembership.fromValue)  StudentMembership membership, @JsonKey(fromJson: parseDay)  DateTime? leftDate)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalGridStudent() when $default != null:
-return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells);case _:
+return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells,_that.membership,_that.leftDate);case _:
   return orElse();
 
 }
@@ -502,10 +506,10 @@ return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(name: 'studentName', defaultValue: '')  String name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)  double totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)  Map<int, JournalCell> cells)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(name: 'studentName', defaultValue: '')  String name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)  double totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)  Map<int, JournalCell> cells, @JsonKey(fromJson: StudentMembership.fromValue)  StudentMembership membership, @JsonKey(fromJson: parseDay)  DateTime? leftDate)  $default,) {final _that = this;
 switch (_that) {
 case _JournalGridStudent():
-return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells);case _:
+return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells,_that.membership,_that.leftDate);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -522,10 +526,10 @@ return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(name: 'studentName', defaultValue: '')  String name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)  double totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)  Map<int, JournalCell> cells)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int studentId, @JsonKey(name: 'studentName', defaultValue: '')  String name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0)  double totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson)  Map<int, JournalCell> cells, @JsonKey(fromJson: StudentMembership.fromValue)  StudentMembership membership, @JsonKey(fromJson: parseDay)  DateTime? leftDate)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalGridStudent() when $default != null:
-return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells);case _:
+return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells,_that.membership,_that.leftDate);case _:
   return null;
 
 }
@@ -537,7 +541,7 @@ return $default(_that.studentId,_that.name,_that.totalPoints,_that.cells);case _
 @JsonSerializable(createToJson: false)
 
 class _JournalGridStudent extends JournalGridStudent {
-  const _JournalGridStudent({@JsonKey(defaultValue: 0) required this.studentId, @JsonKey(name: 'studentName', defaultValue: '') required this.name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0) required this.totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) required  Map<int, JournalCell> cells}): _cells = cells,super._();
+  const _JournalGridStudent({@JsonKey(defaultValue: 0) required this.studentId, @JsonKey(name: 'studentName', defaultValue: '') required this.name, @JsonKey(name: 'monthlyTotalScores', defaultValue: 0) required this.totalPoints, @JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) required  Map<int, JournalCell> cells, @JsonKey(fromJson: StudentMembership.fromValue) this.membership = StudentMembership.studying, @JsonKey(fromJson: parseDay) this.leftDate}): _cells = cells,super._();
   factory _JournalGridStudent.fromJson(Map<String, dynamic> json) => _$JournalGridStudentFromJson(json);
 
 /// Used only as a list key, never shown.
@@ -554,6 +558,10 @@ class _JournalGridStudent extends JournalGridStudent {
   return EqualUnmodifiableMapView(_cells);
 }
 
+/// Whether the student is in the group now (not in the month on screen).
+@override@JsonKey(fromJson: StudentMembership.fromValue) final  StudentMembership membership;
+/// When they left, were removed or moved; `null` for a student of the group.
+@override@JsonKey(fromJson: parseDay) final  DateTime? leftDate;
 
 /// Create a copy of JournalGridStudent
 /// with the given fields replaced by the non-null parameter values.
@@ -565,18 +573,18 @@ _$JournalGridStudentCopyWith<_JournalGridStudent> get copyWith => __$JournalGrid
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalGridStudent&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.name, name) || other.name == name)&&(identical(other.totalPoints, totalPoints) || other.totalPoints == totalPoints)&&const DeepCollectionEquality().equals(other.cells, _cells));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalGridStudent&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.name, name) || other.name == name)&&(identical(other.totalPoints, totalPoints) || other.totalPoints == totalPoints)&&const DeepCollectionEquality().equals(other.cells, _cells)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.leftDate, leftDate) || other.leftDate == leftDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,studentId,name,totalPoints,const DeepCollectionEquality().hash(_cells));
+    return Object.hash(runtimeType,studentId,name,totalPoints,const DeepCollectionEquality().hash(_cells),membership,leftDate);
 }
 
 @override
 String toString() {
-    return 'JournalGridStudent(studentId: $studentId, name: $name, totalPoints: $totalPoints, cells: $cells)';
+    return 'JournalGridStudent(studentId: $studentId, name: $name, totalPoints: $totalPoints, cells: $cells, membership: $membership, leftDate: $leftDate)';
 }
 
 
@@ -587,7 +595,7 @@ abstract mixin class _$JournalGridStudentCopyWith<$Res> implements $JournalGridS
   factory _$JournalGridStudentCopyWith(_JournalGridStudent value, $Res Function(_JournalGridStudent) _then) = __$JournalGridStudentCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int studentId,@JsonKey(name: 'studentName', defaultValue: '') String name,@JsonKey(name: 'monthlyTotalScores', defaultValue: 0) double totalPoints,@JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) Map<int, JournalCell> cells
+@JsonKey(defaultValue: 0) int studentId,@JsonKey(name: 'studentName', defaultValue: '') String name,@JsonKey(name: 'monthlyTotalScores', defaultValue: 0) double totalPoints,@JsonKey(name: 'studentEntries', fromJson: _cellsByLesson) Map<int, JournalCell> cells,@JsonKey(fromJson: StudentMembership.fromValue) StudentMembership membership,@JsonKey(fromJson: parseDay) DateTime? leftDate
 });
 
 
@@ -604,13 +612,15 @@ class __$JournalGridStudentCopyWithImpl<$Res>
 
 /// Create a copy of JournalGridStudent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? studentId = null,Object? name = null,Object? totalPoints = null,Object? cells = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? studentId = null,Object? name = null,Object? totalPoints = null,Object? cells = null,Object? membership = null,Object? leftDate = freezed,}) {
   return _then(_JournalGridStudent(
 studentId: null == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,totalPoints: null == totalPoints ? _self.totalPoints : totalPoints // ignore: cast_nullable_to_non_nullable
 as double,cells: null == cells ? _self._cells : cells // ignore: cast_nullable_to_non_nullable
-as Map<int, JournalCell>,
+as Map<int, JournalCell>,membership: null == membership ? _self.membership : membership // ignore: cast_nullable_to_non_nullable
+as StudentMembership,leftDate: freezed == leftDate ? _self.leftDate : leftDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

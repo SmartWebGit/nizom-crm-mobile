@@ -52,6 +52,7 @@ class JournalLessonUpdate {
     this.topic,
     this.homework,
     this.lessonType,
+    this.confirmGradeReset = false,
     this.mentorId,
     this.confirmMentorConflict = false,
     this.entries = const [],
@@ -63,6 +64,10 @@ class JournalLessonUpdate {
 
   /// `null`: do not change. Every cell of the lesson gets the new scale with it.
   final LessonType? lessonType;
+
+  /// Set once the user has accepted that the grades of an exam are reset when it becomes another
+  /// lesson. Without it the server refuses the change (409) and saves nothing.
+  final bool confirmGradeReset;
 
   /// `null`: do not change. Only staff may send it: the API answers 403 to a mentor.
   final int? mentorId;
@@ -83,7 +88,10 @@ class JournalLessonUpdate {
   Map<String, dynamic> toJson() => {
     'topic': ?topic,
     'homework': ?homework,
-    if (lessonType != null) 'lessonType': lessonType!.value,
+    if (lessonType != null) ...{
+      'lessonType': lessonType!.value,
+      if (confirmGradeReset) 'confirmGradeReset': true,
+    },
     if (mentorId != null) ...{
       'mentorId': mentorId,
       'confirmMentorConflict': confirmMentorConflict,

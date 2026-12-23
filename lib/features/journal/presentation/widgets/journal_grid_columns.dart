@@ -24,7 +24,8 @@ typedef JournalCellTap = VoidCallback? Function(
 );
 
 /// The part of the month table that scrolls sideways: a column per lesson (the date on top, a cell
-/// per student) and the month's total at the end.
+/// per student) and the month's total at the end. The rows go as in `JournalGridNames`: the class, an
+/// empty grey row, those who have left it.
 class JournalGridColumns extends StatelessWidget {
   const JournalGridColumns({
     super.key,
@@ -68,6 +69,11 @@ class JournalGridColumns extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final grades = layer == JournalRowMode.grades;
+    final former = grid.formerStudents;
+    final width = grid.lessons.fold(
+      JournalGridMetrics.totalWidth,
+      (sum, lesson) => sum + JournalGridMetrics.lessonWidth(lesson.type),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -90,38 +96,43 @@ class JournalGridColumns extends StatelessWidget {
             ],
           ),
         ),
-        for (final student in grid.students)
+        for (final student in grid.currentStudents) _row(student, grades),
+        if (former.isNotEmpty)
           JournalGridRow(
             height: rowHeight,
-            own: ownId != null && student.studentId == ownId,
-            child: Row(
-              children: [
-                for (final lesson in grid.lessons)
-                  JournalGridCell(
-                    key: ValueKey((student.studentId, lesson.id)),
-                    cell: student.cells[lesson.id],
-                    layer: layer,
-                    future: lesson.isInFuture,
-                    wide: lesson.type == LessonType.exam,
-                    tint: tintOf(lesson),
-                    showComment: !viewer || student.studentId == ownId,
-                    lockFuture: !viewer,
-                    semanticLabel: labelOf(
-                      student,
-                      lesson,
-                      student.cells[lesson.id],
-                    ),
-                    onTap: tapOf(student, lesson, student.cells[lesson.id]),
-                  ),
-                JournalGridTotalCell(
-                  student: student,
-                  grades: grades,
-                  alert: !viewer || student.studentId == ownId,
-                ),
-              ],
-            ),
+            divider: true,
+            child: SizedBox(width: width),
           ),
+        for (final student in former) _row(student, grades),
       ],
     );
   }
+
+  Widget _row(JournalGridStudent student, bool grades) => JournalGridRow(
+    height: rowHeight,
+    own: ownId != null && student.studentId == ownId,
+    child: Row(
+      children: [
+        for (final lesson in grid.lessons)
+          JournalGridCell(
+            key: ValueKey((student.studentId, lesson.id)),
+            cell: student.cells[lesson.id],
+            layer: layer,
+            future: lesson.isInFuture,
+            wide: lesson.type == LessonType.exam,
+            tint: tintOf(lesson),
+            showComment: !viewer || student.studentId == ownId,
+            lockFuture: !viewer,
+            semanticLabel: labelOf(student, lesson, student.cells[lesson.id]),
+            onTap: tapOf(student, lesson, student.cells[lesson.id]),
+          ),
+        JournalGridTotalCell(
+          student: student,
+          grades: grades,
+          // Nobody worries about the attendance of a student who has left.
+          alert: !student.isFormer && (!viewer || student.studentId == ownId),
+        ),
+      ],
+    ),
+  );
 }

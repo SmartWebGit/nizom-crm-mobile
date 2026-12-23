@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/cover_heading.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
@@ -108,7 +109,14 @@ class CourseScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: context.screenPadding,
               children: [
-                Text(course.name, style: theme.textTheme.headlineSmall),
+                CoverHeading(
+                  imageUrl: course.imageUrl,
+                  icon: LucideIcons.graduationCap,
+                  child: Text(
+                    course.name,
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                ),
                 if (status != null) ...[
                   gap,
                   Align(

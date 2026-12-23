@@ -5,6 +5,10 @@ import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekday_label.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_slide_switcher.dart';
 
+/// A mark of a day in the calendar: a few letters under its number (a mentor's initials) and the
+/// words a screen reader says for them.
+typedef AppCalendarMark = ({String text, String label});
+
 /// The days of one [month] of `AppMonthCalendar`: the weekday names, then always six rows of day
 /// keys (empty cells around the month), so the calendar keeps its height from month to month. A
 /// new month slides in from the side it comes from; the weekday names stay.
@@ -16,6 +20,7 @@ class AppCalendarDaysView extends StatelessWidget {
     required this.isSelected,
     required this.onPicked,
     this.isInRange,
+    this.markOf,
   });
 
   /// The first day of the month on screen.
@@ -26,6 +31,9 @@ class AppCalendarDaysView extends StatelessWidget {
 
   /// For a range: whether [day] lies between its two ends.
   final bool Function(DateTime day)? isInRange;
+
+  /// A short mark under the number of [day] and how a screen reader says it; `null`: none.
+  final AppCalendarMark? Function(DateTime day)? markOf;
 
   /// Gap around each day key (2 on every side: 4 between keys).
   static const double _gap = AppSpacing.s1 / 2;
@@ -84,18 +92,7 @@ class AppCalendarDaysView extends StatelessWidget {
                                         AppCalendarDayCell.keyHeight +
                                         AppSizes.edgeTile,
                                   )
-                                : AppCalendarDayCell(
-                                    day: day,
-                                    enabled: isEnabled(day),
-                                    selected: isSelected(day),
-                                    inRange: isInRange?.call(day) ?? false,
-                                    today:
-                                        day.year == now.year &&
-                                        day.month == now.month &&
-                                        day.day == now.day,
-                                    label: material.formatFullDate(day),
-                                    onTap: () => onPicked(day),
-                                  ),
+                                : _cell(material, now, day),
                           ),
                         ),
                     ],
@@ -105,6 +102,21 @@ class AppCalendarDaysView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _cell(MaterialLocalizations material, DateTime now, DateTime day) {
+    final mark = markOf?.call(day);
+    return AppCalendarDayCell(
+      day: day,
+      enabled: isEnabled(day),
+      selected: isSelected(day),
+      inRange: isInRange?.call(day) ?? false,
+      today:
+          day.year == now.year && day.month == now.month && day.day == now.day,
+      caption: mark?.text,
+      label: [material.formatFullDate(day), ?mark?.label].join(', '),
+      onTap: () => onPicked(day),
     );
   }
 

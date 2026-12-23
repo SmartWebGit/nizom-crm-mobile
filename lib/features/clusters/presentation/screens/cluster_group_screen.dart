@@ -78,7 +78,7 @@ class ClusterGroupScreen extends ConsumerWidget {
             padding: context.screenPadding,
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              ClusterHeader(cluster: data),
+              ClusterHeader(cluster: data, staff: staff),
               const SizedBox(height: AppSpacing.s4),
               ClusterFactsCard(
                 cluster: data,

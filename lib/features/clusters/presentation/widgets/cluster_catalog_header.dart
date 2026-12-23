@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -6,6 +7,7 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_fact.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/cover_heading.dart';
 
 /// Top of a cluster's card: the status, the name, the card of three facts (length, monthly price,
 /// subjects in the menu) and the description, if any.
@@ -28,7 +30,11 @@ class ClusterCatalogHeader extends StatelessWidget {
           child: GroupStatusBadge(status: cluster.status),
         ),
         const SizedBox(height: AppSpacing.s2),
-        Text(cluster.name, style: theme.textTheme.titleLarge),
+        CoverHeading(
+          imageUrl: cluster.imageUrl,
+          icon: LucideIcons.layers,
+          child: Text(cluster.name, style: theme.textTheme.titleLarge),
+        ),
         const SizedBox(height: AppSpacing.s4),
         AppCard(
           padding: const EdgeInsets.all(AppSpacing.s3),

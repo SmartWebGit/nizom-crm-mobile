@@ -1,8 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart'
-    as pagination
-    show PagedListView;
-import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart'
     hide PagedListView;
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -36,6 +33,9 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 /// (deleted, moved to another tab) closes smoothly and a row that appears in the middle or at the
 /// top (just created) grows in, instead of the rows under it jumping. A list that changes wholesale
 /// (another filter, another search) swaps at once, as before.
+///
+/// A [header] (a card with the total, a chip) stands above the rows and scrolls away with them: a
+/// tall block fixed over the list would leave no room for it on a small phone with a large font.
 class PagedListView<T> extends StatefulWidget {
   const PagedListView({
     super.key,
@@ -49,7 +49,11 @@ class PagedListView<T> extends StatefulWidget {
     this.framedEmpty = true,
     this.placeholder,
     this.itemKey,
-  });
+    this.header,
+  }) : assert(
+         header == null || placeholder != null,
+         'The generic skeleton fills the screen: with a header give a placeholder',
+       );
 
   final AsyncValue<PagedState<T>> value;
   final Widget Function(BuildContext context, T item) itemBuilder;
@@ -71,6 +75,9 @@ class PagedListView<T> extends StatefulWidget {
   /// What tells one row from another (an id): turns on the smooth leaving and appearing of rows.
   /// `null`: rows swap at once.
   final Object Function(T item)? itemKey;
+
+  /// Above the rows, in one scroll with them; on screen in every state of the list.
+  final Widget? header;
 
   static const _skeletonRows = 6;
 
@@ -103,19 +110,56 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     if (mounted && _tracker.drop(id)) setState(() {});
   }
 
+  EdgeInsets _padding(BuildContext context) =>
+      widget.padding ?? context.screenPadding;
+
   Widget _loading(BuildContext context) {
     final item = widget.placeholder;
     if (item == null) return const SkeletonList();
+    final underHeader = widget.header != null;
     return AppSkeletonizer(
       child: ListView.separated(
+        shrinkWrap: underHeader,
         physics: const NeverScrollableScrollPhysics(),
-        padding: widget.padding ?? context.screenPadding,
+        padding: underHeader ? EdgeInsets.zero : _padding(context),
         itemCount: PagedListView._skeletonRows,
         separatorBuilder: (_, _) => SizedBox(height: widget.separatorHeight),
         itemBuilder: (context, _) => widget.itemBuilder(context, item),
       ),
     );
   }
+
+  /// [state] (the skeleton, an error) under the header, in one scroll with it.
+  Widget _underHeader(BuildContext context, Widget state) {
+    final header = widget.header;
+    if (header == null) return state;
+    final padding = _padding(context);
+    return ListView(
+      padding: padding,
+      children: [
+        header,
+        SizedBox(height: padding.top),
+        state,
+      ],
+    );
+  }
+
+  Widget _empty(BuildContext context) => ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    children: [
+      if (widget.header case final header?)
+        Padding(padding: _padding(context), child: header)
+      else
+        SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
+        child: EmptyState(
+          message: widget.emptyMessage,
+          framed: widget.framedEmpty,
+        ),
+      ),
+    ],
+  );
 
   /// [rows] as the package's state: one page holding every row loaded so far.
   PagingState<int, T> _pagingState(PagedState<T> data, List<T> rows) =>
@@ -188,7 +232,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         ),
         data: (_) => ('loading', const SizedBox.shrink()),
       );
-      return AppStateFade(state: state, child: child);
+      return AppStateFade(state: state, child: _underHeader(context, child));
     }
 
     return AppStateFade(
@@ -196,52 +240,47 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
       child: AppRefresh(
         onRefresh: widget.onRefresh,
         child: data.items.isEmpty
-            ? ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  SizedBox(height: MediaQuery.sizeOf(context).height * 0.2),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenH,
-                    ),
-                    child: EmptyState(
-                      message: widget.emptyMessage,
-                      framed: widget.framedEmpty,
-                    ),
-                  ),
-                ],
-              )
+            ? _empty(context)
             : AnimatedOpacity(
                 opacity: value.isLoading ? 0.5 : 1,
                 duration: AppMotion.resolve(context, AppMotion.base),
                 curve: AppMotion.curve,
-                child: ListEntrance(
-                  child: pagination.PagedListView<int, T>.separated(
-                    state: _pagingState(data, rows),
-                    fetchNextPage: widget.onLoadMore,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: widget.padding ?? context.screenPadding,
-                    separatorBuilder: (context, index) =>
-                        _separator(context, rows, index),
-                    builderDelegate: PagedChildBuilderDelegate<T>(
-                      invisibleItemsThreshold: PagedListView._prefetchRows,
-                      findChildIndexCallback: _indexOfRow(rows),
-                      itemBuilder: _row,
-                      newPageProgressIndicatorBuilder: (_) => PagedListFooter(
-                        data: data,
-                        onRetry: widget.onLoadMore,
-                      ),
-                      newPageErrorIndicatorBuilder: (_, _) => PagedListFooter(
-                        data: data,
-                        onRetry: widget.onLoadMore,
-                      ),
-                      noMoreItemsIndicatorBuilder: (_) =>
-                          const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
+                child: ListEntrance(child: _list(context, data, rows)),
               ),
       ),
+    );
+  }
+
+  Widget _list(BuildContext context, PagedState<T> data, List<T> rows) {
+    final padding = _padding(context);
+    Widget footer(BuildContext _) =>
+        PagedListFooter(data: data, onRetry: widget.onLoadMore);
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        if (widget.header case final header?)
+          SliverPadding(
+            padding: padding.copyWith(bottom: 0),
+            sliver: SliverToBoxAdapter(child: header),
+          ),
+        SliverPadding(
+          padding: padding,
+          sliver: PagedSliverList<int, T>.separated(
+            state: _pagingState(data, rows),
+            fetchNextPage: widget.onLoadMore,
+            separatorBuilder: (context, index) =>
+                _separator(context, rows, index),
+            builderDelegate: PagedChildBuilderDelegate<T>(
+              invisibleItemsThreshold: PagedListView._prefetchRows,
+              findChildIndexCallback: _indexOfRow(rows),
+              itemBuilder: _row,
+              newPageProgressIndicatorBuilder: footer,
+              newPageErrorIndicatorBuilder: (context, _) => footer(context),
+              noMoreItemsIndicatorBuilder: (_) => const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

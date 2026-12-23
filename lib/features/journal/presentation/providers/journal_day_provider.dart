@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.d
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 
 /// One lesson of one group.
@@ -53,6 +54,7 @@ class JournalActions {
     await _ref.read(journalRepositoryProvider).createLesson(groupId, create);
     _ref
       ..invalidate(journalMonthsProvider(groupId))
+      ..invalidate(journalBlocksProvider(groupId))
       ..invalidate(journalLessonsProvider)
       ..invalidate(journalGridProvider)
       ..invalidate(unmarkedCountProvider);
@@ -67,6 +69,8 @@ class JournalActions {
         .read(journalRepositoryProvider)
         .cancelLesson(key.lessonId, reason: reason);
     _ref
+      ..invalidate(journalMonthsProvider(key.groupId))
+      ..invalidate(journalBlocksProvider(key.groupId))
       ..invalidate(journalLessonsProvider)
       ..invalidate(journalGridProvider)
       ..invalidate(unmarkedCountProvider);
@@ -89,7 +93,7 @@ class JournalActions {
   /// stays open. Marking attendance may make the server count the lesson as held, and a loaded day
   /// is now old, so both are reloaded; the table is reloaded first, so it never shows the old value.
   Future<void> saveEntry(
-    JournalMonthKey month,
+    JournalPeriodKey period,
     JournalEntryUpdate update,
   ) async {
     await _ref.read(journalRepositoryProvider).saveEntry(update);
@@ -98,7 +102,7 @@ class JournalActions {
       ..invalidate(journalLessonsProvider)
       ..invalidate(unmarkedCountProvider);
     try {
-      final _ = await _ref.refresh(journalGridProvider(month).future);
+      final _ = await _ref.refresh(journalGridProvider(period).future);
     } on Object {
       // The cell is saved; a failed reload is shown by the table, with a retry.
     }

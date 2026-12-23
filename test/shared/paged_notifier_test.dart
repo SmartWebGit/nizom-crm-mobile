@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
@@ -15,6 +17,9 @@ class _Numbers extends PagedNotifier<int> {
   @override
   Future<PaginatedResponse<int>> fetchPage(int pageNumber, int pageSize) =>
       ref.read(_fetchProvider)(pageNumber);
+
+  @override
+  Object? idOf(int item) => item;
 }
 
 final _numbersProvider =
@@ -93,5 +98,102 @@ void main() {
     await container.read(_numbersProvider.future);
     await container.read(_numbersProvider.notifier).loadMore();
     expect(calls, 1);
+  });
+
+  test('a row pushed to the next page by a new one is not doubled', () async {
+    final container = _container(
+      // 0 has come to the top meanwhile: 2 is on page 2 now.
+      (page) async => page == 1 ? _page(1, [1, 2]) : _page(2, [2, 3]),
+    );
+    await container.read(_numbersProvider.future);
+    await container.read(_numbersProvider.notifier).loadMore();
+    expect(container.read(_numbersProvider).requireValue.items, [1, 2, 3]);
+  });
+
+  test('a row changed while the next page loads stays changed', () async {
+    final gate = Completer<void>();
+    final container = _container((page) async {
+      if (page == 1) return _page(1, [1, 2]);
+      await gate.future;
+      return _page(2, [3, 4]);
+    });
+    await container.read(_numbersProvider.future);
+    final notifier = container.read(_numbersProvider.notifier);
+    final loading = notifier.loadMore();
+    notifier.updateItems((item) => item == 1 ? 10 : item);
+    gate.complete();
+    await loading;
+    expect(container.read(_numbersProvider).requireValue.items, [10, 2, 3, 4]);
+  });
+
+  group('addNewest', () {
+    /// A list with both pages loaded; then the server's first page becomes [top].
+    Future<(ProviderContainer, List<int> Function())> loaded(
+      List<int> Function() top,
+    ) async {
+      final container = _container(
+        (page) async => page == 1 ? _page(1, top()) : _page(2, [3, 4]),
+      );
+      await container.read(_numbersProvider.future);
+      await container.read(_numbersProvider.notifier).loadMore();
+      return (
+        container,
+        () => container.read(_numbersProvider).requireValue.items,
+      );
+    }
+
+    test('a new row comes on top, the loaded pages stay', () async {
+      var top = [1, 2];
+      final (container, items) = await loaded(() => top);
+      top = [9, 1];
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(items(), [9, 1, 2, 3, 4]);
+    });
+
+    test('nothing new: the state is not touched', () async {
+      final (container, _) = await loaded(() => [1, 2]);
+      final before = container.read(_numbersProvider);
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(container.read(_numbersProvider), same(before));
+    });
+
+    test('a whole page of new rows: the list starts anew, no gap', () async {
+      var top = [1, 2];
+      final (container, items) = await loaded(() => top);
+      top = [9, 8];
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(items(), [9, 8]);
+    });
+
+    test('an old row in the place of a gone one is not new', () async {
+      var top = [1, 2];
+      final container = _container((page) async => _page(page, top));
+      await container.read(_numbersProvider.future);
+      final notifier = container.read(_numbersProvider.notifier)
+        ..removeItems((item) => item == 1);
+      // 9 has just come, 3 has moved up from the next page.
+      top = [9, 2, 3];
+      await notifier.addNewest();
+      expect(container.read(_numbersProvider).requireValue.items, [9, 2]);
+    });
+
+    test('a failure keeps the list', () async {
+      var fail = false;
+      final (container, items) = await loaded(
+        () => fail ? throw Exception('network') : [1, 2],
+      );
+      fail = true;
+      await container.read(_numbersProvider.notifier).addNewest();
+      expect(items(), [1, 2, 3, 4]);
+    });
+  });
+
+  test('the last row on screen gone: the rest is loaded again', () async {
+    var firstPage = [1];
+    final container = _container((page) async => _page(page, firstPage));
+    await container.read(_numbersProvider.future);
+    firstPage = [2, 3];
+    container.read(_numbersProvider.notifier).removeItems((item) => item == 1);
+    expect((await container.read(_numbersProvider.future)).items, [2, 3]);
   });
 }

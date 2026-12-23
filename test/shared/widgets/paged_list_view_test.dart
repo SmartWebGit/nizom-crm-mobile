@@ -119,6 +119,47 @@ void main() {
     expect(find.text(AppLocalizationsRu().retry), findsNothing);
   });
 
+  group('header', () {
+    Widget under(AsyncValue<PagedState<String>> value) => PagedListView<String>(
+      value: value,
+      placeholder: 'Sample',
+      header: const SizedBox(height: 300, child: Text('Total')),
+      emptyMessage: 'Nothing',
+      onRefresh: () async {},
+      onLoadMore: () {},
+      itemBuilder: (context, item) => SizedBox(height: 80, child: Text(item)),
+    );
+
+    testWidgets('stands above every state of the list', (tester) async {
+      for (final (value, text) in [
+        (const AsyncLoading<PagedState<String>>(), 'Sample'),
+        (AsyncData(_page(0, totalPages: 1)), 'Nothing'),
+        (AsyncData(_page(20)), 'Row 0'),
+        (
+          AsyncError<PagedState<String>>(Exception('x'), StackTrace.empty),
+          AppLocalizationsRu().retry,
+        ),
+      ]) {
+        await tester.pumpWidget(testApp(under(value), scaffold: false));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Total'), findsOneWidget, reason: text);
+        expect(find.text(text), findsWidgets, reason: text);
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('scrolls away with the rows', (tester) async {
+      await tester.pumpWidget(
+        testApp(under(AsyncData(_page(20))), scaffold: false),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      expect(find.text('Total'), findsNothing);
+      expect(find.text('Row 10'), findsOneWidget);
+    });
+  });
+
   group('rows coming and going (itemKey)', () {
     PagedState<String> rows(List<String> items) => PagedState(
       items: items,

@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_days_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_months_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_range.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_years_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_header.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_zoom_switcher.dart';
@@ -40,6 +41,8 @@ class AppMonthCalendar extends StatefulWidget {
     this.pickMonth = false,
     this.isMonthEnabled,
     this.isInRange,
+    this.markOf,
+    this.onMonthShown,
   }) : assert(
          !pickMonth || startView != AppCalendarView.days,
          'A month picker has no days to start with',
@@ -74,12 +77,19 @@ class AppMonthCalendar extends StatefulWidget {
   /// For a range: whether a day lies between its two ends (the ends are [isSelected]).
   final bool Function(DateTime day)? isInRange;
 
+  /// A few letters under a day's number, e.g. who teaches then.
+  final AppCalendarMark? Function(DateTime day)? markOf;
+
+  /// Told the first day of a month when another month of days comes on screen, for controls outside
+  /// the calendar that act on it. The first one is the month of [initial], inside the range.
+  final ValueChanged<DateTime>? onMonthShown;
+
   @override
   State<AppMonthCalendar> createState() => _AppMonthCalendarState();
 }
 
 class _AppMonthCalendarState extends State<AppMonthCalendar> {
-  late DateTime _month = _clampMonth(
+  late DateTime _month = _range.clampMonth(
     DateTime(widget.initial.year, widget.initial.month),
   );
   late AppCalendarView _view =
@@ -93,22 +103,11 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
   static const double _swipeDistance = 48;
   static const double _swipeVelocity = 300;
 
-  DateTime get _firstMonth => DateTime(widget.first.year, widget.first.month);
-  DateTime get _lastMonth => DateTime(widget.last.year, widget.last.month);
-
-  DateTime _clampMonth(DateTime month) {
-    final first = DateTime(widget.first.year, widget.first.month);
-    final last = DateTime(widget.last.year, widget.last.month);
-    if (month.isBefore(first)) return first;
-    if (month.isAfter(last)) return last;
-    return month;
-  }
-
-  static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
-
-  bool _isDayEnabled(DateTime day) =>
-      !_dayOf(day).isBefore(_dayOf(widget.first)) &&
-      !_dayOf(day).isAfter(_dayOf(widget.last));
+  AppCalendarRange get _range => AppCalendarRange(
+    first: widget.first,
+    last: widget.last,
+    monthAllowed: widget.isMonthEnabled,
+  );
 
   bool _isDaySelected(DateTime day) {
     final many = widget.isSelected;
@@ -120,20 +119,6 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
         one.day == day.day;
   }
 
-  bool _isMonthEnabled(DateTime month) =>
-      !month.isBefore(_firstMonth) &&
-      !month.isAfter(_lastMonth) &&
-      (widget.isMonthEnabled?.call(month) ?? true);
-
-  bool _isYearEnabled(int year) {
-    if (year < widget.first.year || year > widget.last.year) return false;
-    if (widget.isMonthEnabled == null) return true;
-    for (var month = 1; month <= 12; month++) {
-      if (_isMonthEnabled(DateTime(year, month))) return true;
-    }
-    return false;
-  }
-
   /// The page [direction] (-1 back, 1 forward) of the view, or `null` past the range.
   DateTime? _pageFrom(int direction) {
     final next = switch (_view) {
@@ -142,10 +127,11 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
       AppCalendarView.years => null,
     };
     if (next == null) return null;
+    final range = _range;
     if (_view == AppCalendarView.months) {
-      return _isYearEnabled(next.year) ? _clampMonth(next) : null;
+      return range.hasYear(next.year) ? range.clampMonth(next) : null;
     }
-    return next.isBefore(_firstMonth) || next.isAfter(_lastMonth) ? null : next;
+    return next == range.clampMonth(next) ? next : null;
   }
 
   void _turn(int direction) {
@@ -153,6 +139,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
     if (next == null) return;
     AppSounds.play(direction > 0 ? AppSound.up : AppSound.down);
     setState(() => _month = next);
+    if (_view == AppCalendarView.days) widget.onMonthShown?.call(next);
   }
 
   void _onSwipeEnd(DragEndDetails details) {
@@ -187,20 +174,11 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
       _month = month;
       _view = AppCalendarView.days;
     });
+    widget.onMonthShown?.call(month);
   }
 
   void _pickYear(int year) => setState(() {
-    var month = _clampMonth(DateTime(year, _month.month));
-    // A month picker with gaps (the journal): land on a month that can be picked.
-    if (!_isMonthEnabled(month)) {
-      for (var m = 1; m <= 12; m++) {
-        if (_isMonthEnabled(DateTime(year, m))) {
-          month = DateTime(year, m);
-          break;
-        }
-      }
-    }
-    _month = month;
+    _month = _range.monthIn(year, _month.month);
     _view = AppCalendarView.months;
   });
 
@@ -240,14 +218,15 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
     final body = switch (_view) {
       AppCalendarView.days => AppCalendarDaysView(
         month: _month,
-        isEnabled: _isDayEnabled,
+        isEnabled: _range.hasDay,
         isSelected: _isDaySelected,
         isInRange: widget.isInRange,
+        markOf: widget.markOf,
         onPicked: widget.onPicked,
       ),
       AppCalendarView.months => AppCalendarMonthsView(
         year: _month.year,
-        isEnabled: _isMonthEnabled,
+        isEnabled: _range.hasMonth,
         selected: selected == null
             ? null
             : DateTime(selected.year, selected.month),
@@ -257,7 +236,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
         first: widget.first.year,
         last: widget.last.year,
         anchor: _month.year,
-        isEnabled: _isYearEnabled,
+        isEnabled: _range.hasYear,
         selected: selected?.year,
         onPicked: _pickYear,
       ),

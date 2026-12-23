@@ -5,6 +5,8 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_expired_notice.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_form.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_detail_provider.dart';
@@ -20,6 +22,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_stat
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
@@ -38,13 +41,16 @@ class GroupDetailScreen extends ConsumerWidget {
 
   final int groupId;
 
-  /// Pull to refresh: the group, its students and the journal numbers the tables use.
+  /// Pull to refresh: the group, its students, the journal numbers the tables use and whether the
+  /// cluster subgroup has lessons ahead.
   Future<void> _refresh(WidgetRef ref) async {
     ref.invalidate(groupStudentsProvider(groupId));
     ref.invalidate(groupLeftStudentsProvider(groupId));
     ref.invalidate(journalLessonsProvider);
     ref.invalidate(journalGridProvider);
     ref.invalidate(journalMonthsProvider(groupId));
+    ref.invalidate(journalBlocksProvider(groupId));
+    ref.invalidate(subgroupScheduleProvider);
     final _ = await ref.refresh(groupDetailProvider(groupId).future);
   }
 
@@ -100,6 +106,12 @@ class GroupDetailScreen extends ConsumerWidget {
             children: [
               GroupHeader(group: data),
               const SizedBox(height: AppSpacing.s4),
+              if (data.clusterGroupId case final cohortId?)
+                SubgroupExpiredNotice(
+                  cohortId: cohortId,
+                  subgroupId: data.id,
+                  name: data.name,
+                ),
               GroupCourseCard(group: data),
               const SizedBox(height: AppSpacing.s4),
               if (member)

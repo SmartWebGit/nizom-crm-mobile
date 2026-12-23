@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,6 +77,8 @@ class _AppShellState extends ConsumerState<AppShell>
     ref
       ..invalidate(subscriptionStatusProvider)
       ..invalidate(unmarkedCountProvider);
+    // The network may be back without the phone having said so.
+    unawaited(ref.read(journalOutboxProvider.notifier).flush());
     final online = ref.read(isOnlineProvider).value ?? true;
     if (_returnRefresh.takeStale(online: online)) {
       refreshOnReturn(ref, _branchPath(widget.shell.currentIndex));

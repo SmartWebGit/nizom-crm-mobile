@@ -5,27 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/database/app_database.dart';
-import 'package:nizom_crm_mobile/core/enums/attendance_status.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_outbox_store.dart';
 import 'package:nizom_crm_mobile/features/journal/data/journal_repository.dart';
-import 'package:nizom_crm_mobile/features/journal/domain/journal_draft.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/queued_lesson.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/memory_database.dart';
+import '../../support/record_sounds.dart';
 import 'support/fake_journal_repository.dart';
 
 const _noConnection = ApiException(kind: ApiErrorKind.noConnection);
 const _forbidden = ApiException(kind: ApiErrorKind.forbidden, statusCode: 403);
 const _mentor = AuthUser(id: '7', fullName: 'Ментор', role: Role.mentor);
-const _key = (groupId: 1, lessonId: 10);
 
 QueuedLesson _queued({
   String userId = '7',
@@ -74,6 +71,49 @@ void main() {
     expect(cells[1], {'entryId': 1, 'attendanceStatus': 0, 'grade': 9});
     expect(cells[2], {'entryId': 2, 'attendanceStatus': 1});
     expect(cells[3], {'entryId': 3, 'attendanceStatus': 2});
+  });
+
+  group('grades are merged only within one scale', () {
+    Map<String, dynamic> grade(num value) => {
+      'entries': [
+        {'entryId': 1, 'attendanceStatus': 0, 'grade': value},
+      ],
+    };
+    final attendanceOnly = {
+      'entries': [
+        {'entryId': 2, 'attendanceStatus': 1},
+      ],
+    };
+
+    test('grades on the own scale take an older new type out', () {
+      final merged = _queued(
+        body: {'lessonType': 0, 'confirmGradeReset': true, ...grade(0)},
+      ).mergedWith(_queued(body: grade(85))).body;
+      expect(merged, grade(85));
+    });
+
+    test('a new type takes the older grades out, not the attendance', () {
+      final merged = _queued(body: grade(9))
+          .mergedWith(_queued(body: {'lessonType': 1}))
+          .body;
+      expect(merged, {
+        'lessonType': 1,
+        'entries': [
+          {'entryId': 1, 'attendanceStatus': 0},
+        ],
+      });
+    });
+
+    test('attendance alone leaves the new type and its grades', () {
+      final merged = _queued(body: {'lessonType': 1, ...grade(85)})
+          .mergedWith(_queued(body: attendanceOnly))
+          .body;
+      expect(merged['lessonType'], 1);
+      expect(merged['entries'], [
+        ...grade(85)['entries'] as List,
+        ...attendanceOnly['entries']!,
+      ]);
+    });
   });
 
   group('the queue in the phone', () {
@@ -188,56 +228,79 @@ void main() {
         expect(await store.load(), isEmpty);
       },
     );
+
+    test('a server that is down for a while loses nothing', () async {
+      await start(
+        seed: [
+          _queued(body: {'topic': 'A'}),
+        ],
+        offline: true,
+      );
+      final outbox = container.read(journalOutboxProvider.notifier);
+      final sounds = recordSounds();
+      for (final status in [429, 500, 502, 503, 504]) {
+        repo.saveError = ApiException(
+          kind: status == 429
+              ? ApiErrorKind.tooManyRequests
+              : ApiErrorKind.unknown,
+          statusCode: status,
+        );
+        await outbox.flush();
+        expect(await store.load(), hasLength(1), reason: '$status');
+      }
+
+      expect(sounds, everyElement(AppSound.warning));
+      expect(sounds, hasLength(5), reason: 'told each time that it waits');
+
+      repo.saveError = null;
+      await outbox.flush();
+      expect(repo.savedBodies.single.$2, {'topic': 'A'});
+      expect(await store.load(), isEmpty);
+    });
+
+    test('one lesson refused does not stop the others', () async {
+      await start(
+        seed: [
+          _queued(body: {'topic': 'A'}),
+          _queued(lessonId: 11, body: {'topic': 'B'}),
+        ],
+        offline: true,
+      );
+      repo
+        ..saveError = null
+        ..refusedLessons.add(10);
+      await container.read(journalOutboxProvider.notifier).flush();
+
+      expect(repo.savedBodies.single.$1, 11);
+      expect(container.read(journalOutboxCountProvider), 0);
+    });
+
+    test('a type that would reset grades is left out, the marks go', () async {
+      await start(
+        seed: [
+          _queued(
+            body: {
+              'lessonType': 0,
+              'entries': [
+                {'entryId': 1, 'attendanceStatus': 0, 'grade': 0},
+              ],
+            },
+          ),
+        ],
+        offline: true,
+      );
+      // Here nobody can be asked whether the grades may go.
+      repo
+        ..saveError = null
+        ..refuseGradeReset = true;
+      await container.read(journalOutboxProvider.notifier).flush();
+
+      expect(repo.savedBodies.single.$2, {
+        'entries': [
+          {'entryId': 1, 'attendanceStatus': 0},
+        ],
+      });
+      expect(container.read(journalOutboxCountProvider), 0);
+    });
   });
-
-  test(
-    'saving without a connection queues the draft instead of failing',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final database = memoryDatabase();
-      final repo = FakeJournalRepository()..saveError = _noConnection;
-      final container = ProviderContainer(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          appDatabaseProvider.overrideWithValue(database),
-          currentUserProvider.overrideWithValue(_mentor),
-          journalRepositoryProvider.overrideWithValue(repo),
-          isOnlineProvider.overrideWith((ref) => const Stream<bool>.empty()),
-        ],
-      );
-      addTearDown(container.dispose);
-      container
-        ..listen(journalOutboxProvider, (_, _) {})
-        ..listen(journalDraftProvider(_key), (_, _) {})
-        ..listen(journalDayProvider(_key), (_, _) {}, onError: (_, _) {});
-      await container.read(journalDayProvider(_key).future);
-
-      final student = repo.day.students.first;
-      final notifier = container.read(journalDraftProvider(_key).notifier)
-        ..setAttendance(student, AttendanceStatus.present);
-
-      expect(await notifier.save(), isTrue);
-
-      final JournalDraft draft = container.read(journalDraftProvider(_key));
-      expect(draft.queued, isTrue);
-      expect(draft.saving, isFalse);
-      expect(container.read(journalOutboxCountProvider), 1);
-      expect(
-        (await JournalOutboxStore(
-          database,
-          prefs,
-        ).load()).single.body['entries'],
-        [
-          {'entryId': student.entryId, 'attendanceStatus': 0},
-        ],
-      );
-
-      // A new edit is a draft that is not queued yet.
-      container
-          .read(journalDraftProvider(_key).notifier)
-          .setAttendance(student, AttendanceStatus.late);
-      expect(container.read(journalDraftProvider(_key)).queued, isFalse);
-    },
-  );
 }

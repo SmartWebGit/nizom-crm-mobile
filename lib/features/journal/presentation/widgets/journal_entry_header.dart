@@ -19,6 +19,7 @@ class JournalEntryHeader extends StatelessWidget {
     required this.type,
     this.subtitle,
     this.audit,
+    this.onHistory,
   });
 
   final String studentName;
@@ -30,6 +31,9 @@ class JournalEntryHeader extends StatelessWidget {
   /// Under the name: which lesson this is.
   final String? subtitle;
   final AuditStamp? audit;
+
+  /// Makes the line "who marked it last" a link to all changes of the cell.
+  final VoidCallback? onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +81,7 @@ class JournalEntryHeader extends StatelessWidget {
             ),
           ],
         ),
-        JournalAuditLine(audit: audit),
+        JournalAuditLine(audit: audit, onHistory: onHistory),
       ],
     );
   }

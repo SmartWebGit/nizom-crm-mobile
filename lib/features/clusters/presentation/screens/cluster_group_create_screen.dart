@@ -226,6 +226,8 @@ class _ClusterGroupCreateScreenState
           SubgroupDraftsBlock(
             subjects: cluster?.subjects,
             drafts: drafts,
+            termStart: _start,
+            termEnd: _end,
             missing: _tried,
             enabled: enabled,
             onChanged: (list) => _edit(() => _drafts = list),

@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_state.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_billing.dart';
 
 part 'group_student.freezed.dart';
 part 'group_student.g.dart';
@@ -9,7 +10,7 @@ part 'group_student.g.dart';
 /// A student in the group, from `GET /api/StudentGroup/group/{groupId}` (`data[]` is a
 /// membership: `{ id, groupId, student: { id, fullName, imagePath, joinedDate, ... }, isLeft,
 /// joinDate, ... }`, as `StudentGroup` in the web's `types/studentGroup.ts`). Only the fields the
-/// group screen shows; phone and finances are left out on purpose.
+/// group screen shows.
 @Freezed(toJson: false)
 abstract class GroupStudent with _$GroupStudent {
   const factory GroupStudent({
@@ -38,6 +39,10 @@ abstract class GroupStudent with _$GroupStudent {
     DateTime? upcomingDueDate,
     @JsonKey(readValue: _readStudentField, fromJson: looseNum)
     num? upcomingAmount,
+
+    /// What the student pays for now and owes; `null` for those who do not see money.
+    @JsonKey(readValue: _readStudentField, fromJson: _parseBilling)
+    StudentBilling? billing,
   }) = _GroupStudent;
 
   factory GroupStudent.fromJson(Map<String, dynamic> json) =>
@@ -71,11 +76,16 @@ Object? _readStudentField(Map<dynamic, dynamic> json, String key) {
   };
 }
 
-/// The membership's own `joinDate`, else the student's `joinedDate`.
+StudentBilling? _parseBilling(Object? value) {
+  final json = jsonObject(value);
+  return json == null ? null : StudentBilling.fromJson(json);
+}
+
 Object? _readDiscountField(Map<dynamic, dynamic> json, String key) {
   final discount = jsonObject(jsonObject(json['student'])?['discount']);
   return discount?[key == 'discountId' ? 'id' : 'discountAmount'];
 }
 
+/// The membership's own `joinDate`, else the student's `joinedDate`.
 Object? _readJoinDate(Map<dynamic, dynamic> json, String key) =>
     json['joinDate'] ?? jsonObject(json['student'])?['joinedDate'];

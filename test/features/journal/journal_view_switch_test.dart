@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,11 +22,14 @@ final _l10n = AppLocalizationsRu();
 const _lesson = (groupId: 1, lessonId: 10);
 
 /// The switch with the providers the screen keeps alive, so an unsaved draft survives a tap.
-Future<ProviderContainer> _pump(WidgetTester tester) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  FakeJournalRepository? repo,
+}) async {
   final container = ProviderContainer(
     overrides: [
       journalRepositoryProvider.overrideWithValue(
-        FakeJournalRepository(lessons: [sampleLesson()]),
+        repo ?? FakeJournalRepository(lessons: [sampleLesson()]),
       ),
     ],
   );
@@ -121,6 +126,54 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_view(container), JournalView.month);
+  });
+
+  group('while the changes are being saved', () {
+    late FakeJournalRepository repo;
+    late ProviderContainer container;
+    late Future<bool> saving;
+
+    Future<void> startSaving(WidgetTester tester) async {
+      repo = FakeJournalRepository(lessons: [sampleLesson()])
+        ..saveGate = Completer<void>();
+      container = await _pump(tester, repo: repo);
+      final notifier = container.read(journalDraftProvider(_lesson).notifier)
+        ..setTopic('Новая тема');
+      saving = notifier.save();
+    }
+
+    Future<void> finish(WidgetTester tester) async {
+      repo.saveGate!.complete();
+      expect(await saving, isTrue);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('leaving asks nothing: they reach the server', (tester) async {
+      await startSaving(tester);
+      await tester.tap(find.text(_l10n.journalViewMonth));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.journalDiscardTitle), findsNothing);
+      expect(_view(container), JournalView.month);
+
+      await finish(tester);
+      expect(repo.saved.single.$2.topic, 'Новая тема');
+    });
+
+    testWidgets('it asks about what was typed since', (tester) async {
+      await startSaving(tester);
+      container
+          .read(journalDraftProvider(_lesson).notifier)
+          .setHomework('Стр. 4');
+      await tester.tap(find.text(_l10n.journalViewMonth));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_l10n.journalDiscardConfirm));
+      await tester.pumpAndSettle();
+      expect(_view(container), JournalView.month);
+
+      await finish(tester);
+      expect(repo.saved.single.$2.topic, 'Новая тема');
+      expect(container.read(journalDraftProvider(_lesson)).isDirty, isFalse);
+    });
   });
 
   testWidgets('the month keeps nothing unsaved, so going back asks nothing', (

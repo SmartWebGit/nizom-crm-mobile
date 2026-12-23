@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_billing_line.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_upcoming_lessons.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_month.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
@@ -17,7 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// The course card of the group screen (DESIGN.md, "Группа"): "Course progress" as a bar with
-/// "Week 9 of 16 · until 20 Jan", the upcoming lessons, and the journal button ("Journal · lesson
+/// "Week 9 of 16 · until 20 Jan", the payment period, the upcoming lessons, and the journal button ("Journal · lesson
 /// today, 14:00" when there is one today). A student opens it too, read only, as on the web: the
 /// server shows a student the whole journal of a group they have not left; a group not started
 /// yet has no lessons, so no button ([seesGroupJournal]).
@@ -44,7 +45,7 @@ class GroupCourseCard extends ConsumerWidget {
               .watch(
                 journalLessonsProvider((
                   groupId: group.id,
-                  month: JournalMonth.currentInDushanbe(),
+                  period: JournalMonth.currentInDushanbe(),
                 )),
               )
               .value
@@ -95,6 +96,10 @@ class GroupCourseCard extends ConsumerWidget {
                 backgroundColor: colors.track,
               ),
             ),
+            const SizedBox(height: AppSpacing.s3),
+          ],
+          if (group.billingPeriod case final billing?) ...[
+            GroupBillingLine(billing: billing),
             const SizedBox(height: AppSpacing.s3),
           ],
           Text(l10n.groupUpcomingLessons, style: caption),

@@ -119,7 +119,9 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
       tone: AppTone.warning,
     );
     if (!confirmed || !mounted) return;
-    _notifier.setLessonType(target, original: day.type, students: day.students);
+    // A save may have been answered while the question was open.
+    final now = ref.read(journalDayProvider(_key)).value ?? day;
+    _notifier.setLessonType(target, original: now.type, students: now.students);
   }
 
   Future<void> _save() async {
@@ -179,7 +181,7 @@ class _JournalLessonSheetState extends ConsumerState<JournalLessonSheet> {
               ? draft.mentorId ?? day.mentorId
               : day.mentorId,
           mentorName: day.mentorName,
-          changed: draft.mentorId != null,
+          changed: (draft.mentorId ?? day.mentorId) != day.mentorId,
           onChanged: (id) => _notifier.setMentor(id, original: day.mentorId),
         ),
       ],

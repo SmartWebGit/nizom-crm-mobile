@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/group_billing.dart';
 
 part 'group.freezed.dart';
 part 'group.g.dart';
@@ -61,6 +62,9 @@ abstract class Group with _$Group {
     /// The day payment periods count from (`group-activation.md` §8); `null` — from the activation.
     @JsonKey(fromJson: parseDate) DateTime? billingStartDate,
 
+    /// What the group pays for now and when the next payment is; only `GET /api/Group/{id}` sends it.
+    @JsonKey(fromJson: _parseBilling) GroupBilling? billingPeriod,
+
     /// The term in whole months (`group-activation.md` §9).
     @JsonKey(fromJson: looseInt) int? durationMonth,
 
@@ -93,6 +97,11 @@ abstract class Group with _$Group {
 GroupMentor _parseMentor(Object? value) {
   final json = jsonObject(value);
   return json == null ? GroupMentor.none : GroupMentor.fromJson(json);
+}
+
+GroupBilling? _parseBilling(Object? value) {
+  final json = jsonObject(value);
+  return json == null ? null : GroupBilling.fromJson(json);
 }
 
 GroupClassroom? _parseClassroom(Object? value) {

@@ -46,7 +46,7 @@ class GroupUpcomingLessons extends ConsumerWidget {
     final theme = Theme.of(context);
     final month = JournalMonth.currentInDushanbe();
     final lessons = ref.watch(
-      journalLessonsProvider((groupId: group.id, month: month)),
+      journalLessonsProvider((groupId: group.id, period: month)),
     );
     final none = Text(
       l10n.groupNoUpcomingLessons,

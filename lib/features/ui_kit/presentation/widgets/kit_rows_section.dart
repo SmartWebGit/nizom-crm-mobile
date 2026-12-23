@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -5,6 +6,7 @@ import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_icon_s
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_popover.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_swipe_away.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
@@ -96,6 +98,14 @@ class _KitRowsSectionState extends State<KitRowsSection> {
           state: TileState.attention,
         ),
         const AppTile(title: 'Row · problem', state: TileState.problem),
+        AppSwipeAway(
+          id: 'kit',
+          icon: LucideIcons.archive,
+          label: 'Remove',
+          // The sample stays: a real list drops the row.
+          onRemove: () async => false,
+          child: const AppTile(title: 'Row · push it to the left'),
+        ),
         LessonRow(
           time: '14:00',
           title: 'Lesson row · now',

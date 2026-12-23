@@ -1,15 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_draft_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_editable.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_row_mode_provider.dart';
-import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_sheet.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_entry_read_sheet.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_future_card.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_held_window_note.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_history.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_lesson_plan_note.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_row.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_sheet.dart';
@@ -30,8 +35,27 @@ class JournalDayView extends ConsumerWidget {
   final int groupId;
   final JournalDay day;
 
+  /// All changes of the student's cell, for those who may read them.
+  VoidCallback? _historyOf(
+    BuildContext context,
+    Role? role,
+    JournalStudentEntry student,
+  ) => journalCellHistory(
+    context,
+    role,
+    entryId: student.entryId,
+    title: [
+      student.studentName,
+      ?formatLessonDay(context.l10n, day.date, day.weekday),
+    ].join(' · '),
+  );
+
   /// The student sheet: status, grade, bonus and comment, written to the draft as they change.
-  Future<void> _editEntry(BuildContext context, JournalStudentEntry student) {
+  Future<void> _editEntry(
+    BuildContext context,
+    Role? role,
+    JournalStudentEntry student,
+  ) {
     final entryId = student.entryId;
     if (entryId == null) return Future.value();
     return JournalStudentSheet.show(
@@ -39,30 +63,36 @@ class JournalDayView extends ConsumerWidget {
       groupId: groupId,
       day: day,
       entryId: entryId,
+      historyOf: (student) => _historyOf(context, role, student),
     );
   }
 
   /// The cell as text, for someone who cannot change it.
-  Future<void> _viewEntry(BuildContext context, JournalStudentEntry student) {
-    return JournalEntrySheet.show(
-      context,
+  Future<void> _viewEntry(
+    BuildContext context,
+    Role? role,
+    JournalStudentEntry student,
+  ) {
+    return JournalEntryReadSheet(
       studentName: student.studentName,
-      maxGrade: day.type.maxGrade,
+      studentId: student.studentId,
+      type: day.type,
       attendance: student.attendance,
-      readOnly: true,
       grade: student.grade,
       bonusPoints: student.bonusPoints,
       comment: student.comment,
       category: student.category,
-      audit: student.attendance == null ? null : student.audit,
-    );
+      audit: student.lastChange,
+      onHistory: _historyOf(context, role, student),
+    ).open(context);
   }
 
   /// What a tap on the name or the grade does. An editable cell opens the student sheet (the
   /// status is there too). A cell that cannot be changed opens only when there is a comment to
   /// read. A student reads only their own: the mentor's word about a classmate is not theirs.
   VoidCallback? _studentTap(
-    BuildContext context, {
+    BuildContext context,
+    Role? role, {
     required bool editable,
     required JournalStudentEntry student,
     required bool private,
@@ -71,9 +101,9 @@ class JournalDayView extends ConsumerWidget {
     if (!editable) {
       return student.comment == null
           ? null
-          : () => _viewEntry(context, student);
+          : () => _viewEntry(context, role, student);
     }
-    return () => _editEntry(context, student);
+    return () => _editEntry(context, role, student);
   }
 
   @override
@@ -82,6 +112,7 @@ class JournalDayView extends ConsumerWidget {
     final draft = ref.watch(journalDraftProvider(key));
     final notifier = ref.read(journalDraftProvider(key).notifier);
     final editable = isJournalEditable(ref, day);
+    final role = ref.watch(currentRoleProvider);
     final mode = ref.watch(journalRowModeProvider(groupId));
     final viewer = isJournalViewer(ref);
     final selfId = viewer ? ref.watch(selfStudentIdProvider) : null;
@@ -101,6 +132,10 @@ class JournalDayView extends ConsumerWidget {
         JournalLessonPlanNote(groupId: groupId),
         JournalTopicTile(groupId: groupId, day: day),
         const SizedBox(height: AppSpacing.s2),
+        if (editable && isDayHeldWindowClosed(role, day)) ...[
+          const JournalHeldWindowNote(),
+          const SizedBox(height: AppSpacing.s2),
+        ],
         JournalSummary(groupId: groupId, day: day),
         const SizedBox(height: AppSpacing.s3),
         if (day.students.isEmpty)
@@ -132,6 +167,7 @@ class JournalDayView extends ConsumerWidget {
                   : null,
               onGradeTap: _studentTap(
                 context,
+                role,
                 editable: editable,
                 student: student,
                 private: _private(viewer, selfId, student),

@@ -158,7 +158,7 @@ void main() {
     test('starts on the day, with nothing picked', () {
       final state = container().read(journalNavProvider(1));
       expect(state.view, JournalView.day);
-      expect(state.month, isNull);
+      expect(state.period, isNull);
       expect(state.lessonId, isNull);
     });
 
@@ -166,13 +166,13 @@ void main() {
       final c = container();
       final nav = c.read(journalNavProvider(1).notifier);
       nav
-        ..selectMonth(const JournalMonth(2000, 1))
+        ..selectPeriod(const JournalMonth(2000, 1))
         ..selectLesson(10)
         ..selectView(JournalView.month);
 
       final state = c.read(journalNavProvider(1));
       expect(state.view, JournalView.month);
-      expect(state.month, const JournalMonth(2000, 1));
+      expect(state.period, const JournalMonth(2000, 1));
       expect(state.lessonId, 10);
     });
 
@@ -182,7 +182,7 @@ void main() {
       nav
         ..selectView(JournalView.month)
         ..selectLesson(10)
-        ..selectMonth(const JournalMonth(2000, 2));
+        ..selectPeriod(const JournalMonth(2000, 2));
 
       final state = c.read(journalNavProvider(1));
       expect(state.view, JournalView.month);
@@ -193,14 +193,14 @@ void main() {
       final c = container();
       final nav = c.read(journalNavProvider(1).notifier);
       nav
-        ..selectMonth(const JournalMonth(2000, 1))
+        ..selectPeriod(const JournalMonth(2000, 1))
         ..selectView(JournalView.month)
         ..openLesson(11);
 
       final state = c.read(journalNavProvider(1));
       expect(state.view, JournalView.day);
       expect(state.lessonId, 11);
-      expect(state.month, const JournalMonth(2000, 1));
+      expect(state.period, const JournalMonth(2000, 1));
     });
   });
 

@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_day_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_months_provider.dart';
+import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_skeleton.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -34,6 +35,7 @@ class JournalDayBody extends ConsumerWidget {
           message: errorMessage(l10n, error),
           onRetry: () {
             ref.invalidate(journalMonthsProvider(groupId));
+            ref.invalidate(journalBlocksProvider(groupId));
             ref.invalidate(journalLessonsProvider);
           },
         );

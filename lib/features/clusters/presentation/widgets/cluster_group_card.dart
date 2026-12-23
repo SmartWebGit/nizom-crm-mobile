@@ -7,9 +7,10 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/cover_thumb.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// A cluster group in the list: an icon tile, the name, "program · dates", the subjects the mentor
+/// A cluster group in the list: its picture (or an icon tile), the name, "program · dates", the subjects the mentor
 /// teaches in it and badges (students, groups, "block expired" of an own subject). The whole card
 /// opens the cluster.
 class ClusterGroupCard extends StatelessWidget {
@@ -29,7 +30,6 @@ class ClusterGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.appColors;
 
     final mine = cluster.subgroupsIn(myGroupIds ?? const {});
     final blockOver = mine.any((subgroup) => subgroup.blockOver);
@@ -53,10 +53,9 @@ class ClusterGroupCard extends StatelessWidget {
     return AppTile(
       onTap: onTap,
       state: blockOver ? TileState.attention : TileState.normal,
-      leading: AppIconSquare(
+      leading: CoverThumb(
+        imageUrl: cluster.imageUrl,
         icon: LucideIcons.layers,
-        background: colors.primarySoft,
-        foreground: colors.primaryText,
         size: AppIconSquareSize.card,
       ),
       title: cluster.name,

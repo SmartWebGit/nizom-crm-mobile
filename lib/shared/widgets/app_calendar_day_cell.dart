@@ -17,6 +17,7 @@ class AppCalendarDayCell extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.inRange = false,
+    this.caption,
   });
 
   final DateTime day;
@@ -24,6 +25,9 @@ class AppCalendarDayCell extends StatelessWidget {
   final bool selected;
   final bool today;
   final bool inRange;
+
+  /// A few letters under the number (see [AppCalendarKey.caption]).
+  final String? caption;
 
   /// The full date for screen readers.
   final String label;
@@ -41,6 +45,7 @@ class AppCalendarDayCell extends StatelessWidget {
       selected: selected,
       current: today,
       inRange: inRange,
+      caption: caption,
       alert: day.weekday == DateTime.sunday,
       onTap: onTap,
     );
