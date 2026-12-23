@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -6,6 +8,7 @@ import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cohort_more_button.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/widgets/activation_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
@@ -27,6 +30,7 @@ Future<FakeHttpAdapter> _openMenu(
   required ClusterGroup cohort,
   required Map<String, dynamic> preview,
   Object? activated = const {'statusCode': 200},
+  Future<void>? until,
   Role role = Role.manager,
 }) async {
   tester.view
@@ -37,6 +41,7 @@ Future<FakeHttpAdapter> _openMenu(
     if (request.path.endsWith('/activation-preview')) {
       return jsonBody({'data': preview});
     }
+    await until;
     return jsonBody(activated);
   });
   await pumpApp(
@@ -99,6 +104,35 @@ void main() {
     expect(find.text(account), findsOneWidget);
     await _tap(tester, find.text(_l10n.done));
     expect(find.text(account), findsNothing);
+  });
+
+  testWidgets('the sheet waits for the answer: nothing closes it before', (
+    tester,
+  ) async {
+    const account = 'Запущено подгрупп: 2.';
+    final answer = Completer<void>();
+    await _openMenu(
+      tester,
+      cohort: _cohort(),
+      preview: {'choiceRequired': false, 'studentCount': 24},
+      activated: {'statusCode': 200, 'message': account},
+      until: answer.future,
+    );
+    await _tap(tester, find.text(_l10n.clustersCohortActivate));
+    await tester.tap(find.widgetWithText(AppButton, _l10n.groupActivateSubmit));
+    await tester.pump();
+
+    // "×", the system's back, a tap outside.
+    await tester.tap(find.byTooltip(_l10n.actionClose));
+    await tester.binding.handlePopRoute();
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ActivationSheet), findsOneWidget);
+
+    answer.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(ActivationSheet), findsNothing);
+    expect(find.text(account), findsOneWidget);
   });
 
   group('a payment start the server refuses', () {

@@ -35,6 +35,7 @@ abstract final class CohortActivateSheet {
 
     await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => ActivationSheet(
         name: cohort.name,
         preview: cohortActivationPreviewProvider(cohort.id),

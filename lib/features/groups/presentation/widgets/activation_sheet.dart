@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Sends the start with the answer to "how is the first period paid" and tells how it went.
 typedef ActivationRequest = Future<void> Function(
@@ -29,7 +30,9 @@ typedef ActivationRequest = Future<void> Function(
 /// (`nizom-docs/api/group-activation.md` §8.1, `clusters.md` §14.2). A billing start the server
 /// would refuse is said before the button, with a way to correct it.
 ///
-/// Opened through `GroupActivateSheet` and `CohortActivateSheet`, which know what is started.
+/// Opened through `GroupActivateSheet` and `CohortActivateSheet`, which know what is started. While
+/// the start is on its way the sheet stays: closed, it would take the server's answer with it.
+/// Open it with `showAppSheet(guarded: true)`.
 class ActivationSheet extends ConsumerStatefulWidget {
   const ActivationSheet({
     super.key,
@@ -97,91 +100,99 @@ class _ActivationSheetState extends ConsumerState<ActivationSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.groupActivateTitle,
-      subtitle: widget.name,
-      child: ref
-          .watch(widget.preview)
-          .when(
-            loading: () => const Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [SkeletonBox(height: 44), gap, SkeletonBox(height: 54)],
-            ),
-            error: (error, _) => BlockErrorCard(
-              message: errorMessage(l10n, error),
-              onRetry: () => ref.invalidate(widget.preview),
-            ),
-            data: (preview) {
-              final refused = preview.activationError;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
+    return UnsavedSheetGuard(
+      values: () => const [],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.groupActivateTitle,
+        subtitle: widget.name,
+        child: ref
+            .watch(widget.preview)
+            .when(
+              loading: () => const Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    widget.message(preview),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  if (refused != null) ...[
-                    gap,
-                    AppErrorPlate(message: refused),
-                    gap,
+                  SkeletonBox(height: 44),
+                  gap,
+                  SkeletonBox(height: 54),
+                ],
+              ),
+              error: (error, _) => BlockErrorCard(
+                message: errorMessage(l10n, error),
+                onRetry: () => ref.invalidate(widget.preview),
+              ),
+              data: (preview) {
+                final refused = preview.activationError;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Text(
-                      l10n.groupActivateFixBillingStart,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      widget.message(preview),
+                      style: theme.textTheme.bodyMedium,
                     ),
-                  ] else if (preview.choiceRequired) ...[
-                    gap,
-                    GroupFirstPeriodChoice(
-                      preview: preview,
-                      value: _firstPeriod,
-                      enabled: !submitting,
-                      onChanged: (period) {
-                        _firstPeriod = period;
-                        clearSubmitError();
-                      },
-                    ),
-                    if (_tried && _firstPeriod == null) ...[
-                      const SizedBox(height: AppSpacing.s1),
+                    if (refused != null) ...[
+                      gap,
+                      AppErrorPlate(message: refused),
+                      gap,
                       Text(
-                        l10n.groupFirstPeriodMissing,
+                        l10n.groupActivateFixBillingStart,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.error,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ] else if (preview.choiceRequired) ...[
+                      gap,
+                      GroupFirstPeriodChoice(
+                        preview: preview,
+                        value: _firstPeriod,
+                        enabled: !submitting,
+                        onChanged: (period) {
+                          _firstPeriod = period;
+                          clearSubmitError();
+                        },
+                      ),
+                      if (_tried && _firstPeriod == null) ...[
+                        const SizedBox(height: AppSpacing.s1),
+                        Text(
+                          l10n.groupFirstPeriodMissing,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                      ],
+                    ],
+                    if (error != null) ...[
+                      gap,
+                      AppErrorPlate(
+                        message: formReasonMessage(
+                          l10n,
+                          error,
+                          fallback: l10n.groupActivateError,
                         ),
                       ),
                     ],
-                  ],
-                  if (error != null) ...[
-                    gap,
-                    AppErrorPlate(
-                      message: formReasonMessage(
-                        l10n,
-                        error,
-                        fallback: l10n.groupActivateError,
+                    const SizedBox(height: AppSpacing.s5),
+                    if (refused != null && widget.onEditBillingStart != null)
+                      AppButton(
+                        label: l10n.groupBillingStartAction,
+                        locked: isReadOnly,
+                        onPressed: _editBillingStart,
+                      )
+                    else
+                      AppButton(
+                        label: l10n.groupActivateSubmit,
+                        loading: submitting,
+                        locked: isReadOnly,
+                        onPressed: refused != null || submitting
+                            ? null
+                            : () => _submit(preview),
                       ),
-                    ),
                   ],
-                  const SizedBox(height: AppSpacing.s5),
-                  if (refused != null && widget.onEditBillingStart != null)
-                    AppButton(
-                      label: l10n.groupBillingStartAction,
-                      locked: isReadOnly,
-                      onPressed: _editBillingStart,
-                    )
-                  else
-                    AppButton(
-                      label: l10n.groupActivateSubmit,
-                      loading: submitting,
-                      locked: isReadOnly,
-                      onPressed: refused != null || submitting
-                          ? null
-                          : () => _submit(preview),
-                    ),
-                ],
-              );
-            },
-          ),
+                );
+              },
+            ),
+      ),
     );
   }
 }

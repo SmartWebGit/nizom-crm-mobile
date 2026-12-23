@@ -60,6 +60,7 @@ abstract final class GroupActivateSheet {
 
     return showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => ActivationSheet(
         name: name,
         preview: activationPreviewProvider(groupId),

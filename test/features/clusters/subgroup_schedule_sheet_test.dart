@@ -68,6 +68,7 @@ Future<FakeHttpAdapter> _pump(
   Widget Function(BuildContext context) build, {
   required Map<String, dynamic> subgroup,
   Object? Function(RequestOptions put)? onPut,
+  bool Function(RequestOptions get)? fails,
   Role role = Role.admin,
   bool readOnly = false,
   Locale locale = AppLocales.ru,
@@ -83,7 +84,7 @@ Future<FakeHttpAdapter> _pump(
     }
     return jsonBody({
       'data': request.path.contains('/subgroups/') ? subgroup : _cohort(),
-    });
+    }, statusCode: fails?.call(request) ?? false ? 500 : 200);
   });
   await pumpApp(
     tester,
@@ -142,6 +143,33 @@ void main() {
     });
     expect(find.text(_l10n.clustersScheduleSaved), findsOneWidget);
   });
+
+  for (final (failed, inPath) in [
+    ('the schedule', '/subgroups/'),
+    ('the cluster group', '/ClusterGroup/4'),
+  ]) {
+    testWidgets('"Retry" asks again for what did not load: $failed', (
+      tester,
+    ) async {
+      var broken = true;
+      await _pump(
+        tester,
+        _scheduleButton,
+        subgroup: _expired(),
+        fails: (get) =>
+            broken &&
+            (inPath.startsWith('/sub')
+                ? get.path.contains(inPath)
+                : get.path.endsWith(inPath)),
+      );
+      await _tap(tester, find.text('open'));
+      expect(find.text(_l10n.clustersSubgroupTerm), findsNothing);
+
+      broken = false;
+      await _tap(tester, find.text(_l10n.retry));
+      expect(find.text(_l10n.clustersSubgroupTerm), findsOneWidget);
+    });
+  }
 
   testWidgets('switching to dates says so and asks for a date', (tester) async {
     final adapter = await _pump(tester, _scheduleButton, subgroup: _expired());

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/lesson_dates_result.dart';
+import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_group_detail_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/lesson_dates_result_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_schedule_form.dart';
@@ -56,13 +57,16 @@ class SubgroupScheduleSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = subgroupScheduleFormProvider((cohortId, subgroupId));
+    final ids = (cohortId, subgroupId);
     return AppSheetFrame(
       title: context.l10n.groupSchedule,
       subtitle: name,
       child: AsyncBlock(
-        value: ref.watch(provider),
-        onRetry: () => ref.invalidate(provider),
+        value: ref.watch(subgroupScheduleFormProvider(ids)),
+        // The form only joins these two; one of them is what failed.
+        onRetry: () => ref
+          ..invalidate(subgroupScheduleProvider(ids))
+          ..invalidate(clusterGroupDetailProvider(cohortId)),
         loading: const SkeletonBox(height: 240),
         data: (data) => SubgroupScheduleForm(
           subgroupId: subgroupId,
