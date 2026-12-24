@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// One printer: its name in the CRM, a test receipt on it, and "Disconnect".
 class ReceiptAgentSheet extends ConsumerStatefulWidget {
@@ -24,6 +25,7 @@ class ReceiptAgentSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, ReceiptAgent agent) =>
       showAppSheet<void>(
         context,
+        guarded: true,
         builder: (_) => ReceiptAgentSheet(agent: agent),
       );
 
@@ -98,66 +100,70 @@ class _ReceiptAgentSheetState extends ConsumerState<ReceiptAgentSheet> {
     final id = widget.agent.id;
     final name = _name.text.trim();
     const gap = SizedBox(height: AppSpacing.s2);
-    return AppSheetFrame(
-      title: widget.agent.name,
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppButton(
-            label: l10n.settingsPrinterTest,
-            icon: LucideIcons.printer,
-            variant: AppButtonVariant.outline,
-            loading: _busy == _Busy.test,
-            locked: isReadOnly,
-            onPressed: _busy != null
-                ? null
-                : () => _run(
-                    _Busy.test,
-                    () => actions.testPrint(id),
-                    done: l10n.settingsPrinterTestSent,
-                    fallback: l10n.settingsPrinterTestError,
-                    close: false,
-                  ),
-          ),
-          gap,
-          AppButton(
-            label: l10n.settingsPrinterDisconnect,
-            variant: AppButtonVariant.dangerOutline,
-            loading: _busy == _Busy.disconnect,
-            locked: isReadOnly,
-            onPressed: _busy != null ? null : _disconnect,
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _name,
-            label: l10n.settingsPrinterName,
-            enabled: _busy == null && !isReadOnly,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: AppSpacing.s3),
-          AppButton(
-            label: l10n.settingsPrinterRename,
-            loading: _busy == _Busy.rename,
-            locked: isReadOnly,
-            onPressed:
-                _busy != null ||
-                    name.isEmpty ||
-                    name.length > 200 ||
-                    name == widget.agent.name
-                ? null
-                : () => _run(
-                    _Busy.rename,
-                    () => actions.renamePrinter(id, name),
-                    done: l10n.settingsPrinterRenamed,
-                    fallback: l10n.settingsPrinterRenameError,
-                  ),
-          ),
-        ],
+    return UnsavedSheetGuard(
+      values: () => [_name.text],
+      isBusy: _busy != null,
+      child: AppSheetFrame(
+        title: widget.agent.name,
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppButton(
+              label: l10n.settingsPrinterTest,
+              icon: LucideIcons.printer,
+              variant: AppButtonVariant.outline,
+              loading: _busy == _Busy.test,
+              locked: isReadOnly,
+              onPressed: _busy != null
+                  ? null
+                  : () => _run(
+                      _Busy.test,
+                      () => actions.testPrint(id),
+                      done: l10n.settingsPrinterTestSent,
+                      fallback: l10n.settingsPrinterTestError,
+                      close: false,
+                    ),
+            ),
+            gap,
+            AppButton(
+              label: l10n.settingsPrinterDisconnect,
+              variant: AppButtonVariant.dangerOutline,
+              loading: _busy == _Busy.disconnect,
+              locked: isReadOnly,
+              onPressed: _busy != null ? null : _disconnect,
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _name,
+              label: l10n.settingsPrinterName,
+              enabled: _busy == null && !isReadOnly,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: AppSpacing.s3),
+            AppButton(
+              label: l10n.settingsPrinterRename,
+              loading: _busy == _Busy.rename,
+              locked: isReadOnly,
+              onPressed:
+                  _busy != null ||
+                      name.isEmpty ||
+                      name.length > 200 ||
+                      name == widget.agent.name
+                  ? null
+                  : () => _run(
+                      _Busy.rename,
+                      () => actions.renamePrinter(id, name),
+                      done: l10n.settingsPrinterRenamed,
+                      fallback: l10n.settingsPrinterRenameError,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

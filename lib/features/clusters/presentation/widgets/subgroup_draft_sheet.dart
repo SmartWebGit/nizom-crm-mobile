@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// A new subgroup: the subject (of the cluster's menu, not yet taken), the mentor, the classroom,
 /// the lesson time and the dates.
@@ -57,6 +58,7 @@ class SubgroupDraftSheet extends ConsumerStatefulWidget {
     DateTime? termEnd,
   }) => showAppSheet<SubgroupDraft>(
     context,
+    guarded: true,
     builder: (_) => SubgroupDraftSheet(
       subjects: subjects,
       draft: draft,
@@ -158,85 +160,96 @@ class _SubgroupDraftSheetState extends ConsumerState<SubgroupDraftSheet> {
     final error = _error;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.clustersSubgroupAdd,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.subjects.isEmpty) ...[
-            AppErrorPlate(message: l10n.clustersSubgroupNoFreeSubjects),
-            gap,
-          ],
-          AppSelect<int>(
-            label: l10n.clustersSubjectPick,
-            labelAbove: true,
-            hint: l10n.groupFormPick,
-            enabled: enabled,
-            options: [
-              for (final subject in widget.subjects)
-                AppSelectOption(
-                  value: subject.subjectId,
-                  label: subject.subjectName,
-                ),
+    return UnsavedSheetGuard(
+      values: () => [
+        _subjectId,
+        _mentorId,
+        _classroomId,
+        _start,
+        _end,
+        ...(_dates.toList()..sort()),
+      ],
+      isBusy: _busy,
+      child: AppSheetFrame(
+        title: l10n.clustersSubgroupAdd,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.subjects.isEmpty) ...[
+              AppErrorPlate(message: l10n.clustersSubgroupNoFreeSubjects),
+              gap,
             ],
-            value: _subjectId,
-            errorText: _tried && _subjectId == null
-                ? l10n.clustersSubgroupSubjectMissing
-                : null,
-            onChanged: (id) => _edit(() => _subjectId = id),
-          ),
-          gap,
-          GroupMentorSelect(
-            value: _mentorId,
-            enabled: enabled,
-            missing: _tried,
-            onChanged: (id) => _edit(() => _mentorId = id),
-          ),
-          gap,
-          GroupClassroomSelect(
-            value: _classroomId,
-            enabled: enabled,
-            onChanged: (id) => _edit(() => _classroomId = id),
-          ),
-          gap,
-          GroupTimeRow(
-            start: _start,
-            end: _end,
-            missing: _tried,
-            enabled: enabled,
-            onStart: (time) => _edit(() => _start = time),
-            onEnd: (time) => _edit(() => _end = time),
-          ),
-          gap,
-          LessonDatesField(
-            value: LessonDatesPick(dates: _dates),
-            termStart: widget.termStart,
-            termEnd: widget.termEnd,
-            missing: _tried,
-            enabled: enabled,
-            onChanged: (pick) => _edit(() => _dates = pick.dates),
-          ),
-          if (error != null) ...[
+            AppSelect<int>(
+              label: l10n.clustersSubjectPick,
+              labelAbove: true,
+              hint: l10n.groupFormPick,
+              enabled: enabled,
+              options: [
+                for (final subject in widget.subjects)
+                  AppSelectOption(
+                    value: subject.subjectId,
+                    label: subject.subjectName,
+                  ),
+              ],
+              value: _subjectId,
+              errorText: _tried && _subjectId == null
+                  ? l10n.clustersSubgroupSubjectMissing
+                  : null,
+              onChanged: (id) => _edit(() => _subjectId = id),
+            ),
             gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.clustersSubgroupAddError,
+            GroupMentorSelect(
+              value: _mentorId,
+              enabled: enabled,
+              missing: _tried,
+              onChanged: (id) => _edit(() => _mentorId = id),
+            ),
+            gap,
+            GroupClassroomSelect(
+              value: _classroomId,
+              enabled: enabled,
+              onChanged: (id) => _edit(() => _classroomId = id),
+            ),
+            gap,
+            GroupTimeRow(
+              start: _start,
+              end: _end,
+              missing: _tried,
+              enabled: enabled,
+              onStart: (time) => _edit(() => _start = time),
+              onEnd: (time) => _edit(() => _end = time),
+            ),
+            gap,
+            LessonDatesField(
+              value: LessonDatesPick(dates: _dates),
+              termStart: widget.termStart,
+              termEnd: widget.termEnd,
+              missing: _tried,
+              enabled: enabled,
+              onChanged: (pick) => _edit(() => _dates = pick.dates),
+            ),
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.clustersSubgroupAddError,
+                ),
               ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: widget.cohortId == null
+                  ? l10n.done
+                  : l10n.clustersSubgroupAdd,
+              loading: _busy,
+              locked: isReadOnly,
+              onPressed: _busy || widget.subjects.isEmpty ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: widget.cohortId == null
-                ? l10n.done
-                : l10n.clustersSubgroupAdd,
-            loading: _busy,
-            locked: isReadOnly,
-            onPressed: _busy || widget.subjects.isEmpty ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

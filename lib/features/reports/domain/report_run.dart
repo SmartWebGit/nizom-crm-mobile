@@ -69,16 +69,51 @@ class ReportFigure {
   );
 }
 
-/// One row: column key -> value. Its link (`_ref`) is not followed on the phone yet.
+/// Which card a row leads to (`rows[]._ref.type`). Money lines of the journal (`transaction`,
+/// `accountLog`) have no page of their own, on the web too.
+enum ReportRefType {
+  student,
+  group,
+  clusterGroup;
+
+  static ReportRefType? parse(Object? value) {
+    for (final type in values) {
+      if (type.name == value) return type;
+    }
+    return null;
+  }
+}
+
+/// The student or the group a row is about.
+typedef ReportRef = ({ReportRefType type, int id});
+
+/// One row: column key -> value, and the card it leads to.
 class ReportRow {
-  const ReportRow(this.values);
+  const ReportRow(this.values, {this.ref});
 
   final Map<String, Object?> values;
 
-  factory ReportRow.fromJson(Map<String, dynamic> json) => ReportRow({
-    for (final entry in json.entries)
-      if (!entry.key.startsWith('_')) entry.key: entry.value,
-  });
+  /// `null`: a summed row, or a row about something without a card.
+  final ReportRef? ref;
+
+  /// Fewer students than it takes to cover the mentor's pay ("Окупаемость группы" of
+  /// `nizom-docs/api/reports.md`): worth a warning on that column.
+  bool isBelowBreakEven(String columnKey) {
+    if (columnKey != 'breakEvenStudents') return false;
+    final needed = looseNum(values[columnKey]);
+    final now = looseNum(values['studentsCount']);
+    return needed != null && now != null && now < needed;
+  }
+
+  factory ReportRow.fromJson(Map<String, dynamic> json) {
+    final ref = jsonObject(json['_ref']);
+    final type = ReportRefType.parse(ref?['type']);
+    final id = looseInt(ref?['id']);
+    return ReportRow({
+      for (final entry in json.entries)
+        if (!entry.key.startsWith('_')) entry.key: entry.value,
+    }, ref: type == null || id == null ? null : (type: type, id: id));
+  }
 }
 
 /// A page of a report (`POST /api/Reports/{key}/run`): its texts, columns and summary, the page's

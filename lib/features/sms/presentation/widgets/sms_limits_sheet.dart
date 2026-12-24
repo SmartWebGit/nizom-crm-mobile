@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The branch's limits of campaigns: SMS a day, SMS per person, quiet hours. A SuperAdmin only
 /// reads them: the branch sets them, and they do not apply to the SuperAdmin.
@@ -32,6 +33,7 @@ class SmsLimitsSheet extends ConsumerStatefulWidget {
     SmsCampaignSettings settings,
   ) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => SmsLimitsSheet(settings: settings),
   );
 
@@ -84,85 +86,89 @@ class _SmsLimitsSheetState extends ConsumerState<SmsLimitsSheet>
     final enabled = !readOnly && !submitting;
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
-    return AppSheetFrame(
-      title: l10n.smsLimitsTitle,
-      footer: readOnly
-          ? null
-          : AppButton(
-              label: l10n.smsLimitsSave,
-              loading: submitting,
-              locked: ref.watch(isReadOnlyProvider),
-              onPressed: submitting ? null : _save,
-            ),
-      child: Form(
-        key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              readOnly ? l10n.smsLimitsReadOnly : l10n.smsLimitsHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+    return UnsavedSheetGuard(
+      values: () => [_daily.text, _maxParts.text, _quietFrom, _quietTo],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.smsLimitsTitle,
+        footer: readOnly
+            ? null
+            : AppButton(
+                label: l10n.smsLimitsSave,
+                loading: submitting,
+                locked: ref.watch(isReadOnlyProvider),
+                onPressed: submitting ? null : _save,
               ),
-            ),
-            gap,
-            AppTextField(
-              controller: _daily,
-              label: l10n.smsLimitsDaily,
-              hint: l10n.smsLimitsDailyHint,
-              enabled: enabled,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) {
-                final text = value?.trim() ?? '';
-                if (text.isEmpty) return null;
-                final number = int.tryParse(text);
-                return number == null || number < 1
-                    ? l10n.smsLimitsDailyError
-                    : null;
-              },
-            ),
-            gap,
-            AppTextField(
-              controller: _maxParts,
-              label: l10n.smsLimitsMaxParts,
-              enabled: enabled,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) {
-                final number = int.tryParse(value?.trim() ?? '');
-                return number == null ||
-                        number < 1 ||
-                        number > SmsCampaignSettings.maxPartsLimit
-                    ? l10n.smsLimitsMaxPartsError
-                    : null;
-              },
-            ),
-            gap,
-            SmsQuietHoursField(
-              from: _quietFrom,
-              to: _quietTo,
-              enabled: enabled,
-              onChanged: (from, to) => setState(() {
-                _quietFrom = from;
-                _quietTo = to;
-                clearSubmitError();
-              }),
-            ),
-            if (error != null) ...[
-              gap,
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.smsLimitsError,
+        child: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                readOnly ? l10n.smsLimitsReadOnly : l10n.smsLimitsHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+              gap,
+              AppTextField(
+                controller: _daily,
+                label: l10n.smsLimitsDaily,
+                hint: l10n.smsLimitsDailyHint,
+                enabled: enabled,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty) return null;
+                  final number = int.tryParse(text);
+                  return number == null || number < 1
+                      ? l10n.smsLimitsDailyError
+                      : null;
+                },
+              ),
+              gap,
+              AppTextField(
+                controller: _maxParts,
+                label: l10n.smsLimitsMaxParts,
+                enabled: enabled,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) {
+                  final number = int.tryParse(value?.trim() ?? '');
+                  return number == null ||
+                          number < 1 ||
+                          number > SmsCampaignSettings.maxPartsLimit
+                      ? l10n.smsLimitsMaxPartsError
+                      : null;
+                },
+              ),
+              gap,
+              SmsQuietHoursField(
+                from: _quietFrom,
+                to: _quietTo,
+                enabled: enabled,
+                onChanged: (from, to) => setState(() {
+                  _quietFrom = from;
+                  _quietTo = to;
+                  clearSubmitError();
+                }),
+              ),
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.smsLimitsError,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

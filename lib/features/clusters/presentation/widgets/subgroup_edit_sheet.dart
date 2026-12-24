@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/picked_image_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Edit subgroup": the name, the classroom and the mentor team (the first is the main one). The
 /// lesson dates have their own sheet. A mentor busy elsewhere at that time is asked about.
@@ -40,6 +41,7 @@ class SubgroupEditSheet extends ConsumerStatefulWidget {
     required ClusterSubgroup subgroup,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => SubgroupEditSheet(cohortId: cohortId, subgroup: subgroup),
   );
 
@@ -132,64 +134,73 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
     final error = _error;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.clustersSubgroupEditTitle,
-      subtitle: widget.subgroup.subject,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _name,
-            label: l10n.groupFormName,
-            enabled: enabled,
-            hasError: _tried && _name.text.trim().isEmpty,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(CohortFormRules.nameMax),
-            ],
-            onChanged: (_) => _edit(() {}),
-          ),
-          gap,
-          GroupClassroomSelect(
-            value: _classroomId,
-            enabled: enabled,
-            onChanged: (id) => _edit(() => _classroomId = id),
-          ),
-          gap,
-          PickedImageField(
-            label: l10n.courseImageLabel,
-            emptyText: l10n.clustersImageKeep,
-            pickText: l10n.courseImagePick,
-            removeText: l10n.courseImageRemove,
-            value: _image,
-            enabled: enabled,
-            onChanged: (file) => _edit(() => _image = file),
-          ),
-          const SizedBox(height: AppSpacing.s4),
-          SubgroupMentorTeam(
-            team: _team,
-            missing: _tried,
-            enabled: enabled,
-            onChanged: (team) => _edit(() => _team = team),
-          ),
-          if (error != null) ...[
+    return UnsavedSheetGuard(
+      values: () => [
+        _name.text,
+        _classroomId,
+        _image,
+        for (final mentor in _team) mentor.id,
+      ],
+      isBusy: _busy,
+      child: AppSheetFrame(
+        title: l10n.clustersSubgroupEditTitle,
+        subtitle: widget.subgroup.subject,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _name,
+              label: l10n.groupFormName,
+              enabled: enabled,
+              hasError: _tried && _name.text.trim().isEmpty,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(CohortFormRules.nameMax),
+              ],
+              onChanged: (_) => _edit(() {}),
+            ),
             gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.clustersSubgroupEditError,
+            GroupClassroomSelect(
+              value: _classroomId,
+              enabled: enabled,
+              onChanged: (id) => _edit(() => _classroomId = id),
+            ),
+            gap,
+            PickedImageField(
+              label: l10n.courseImageLabel,
+              emptyText: l10n.clustersImageKeep,
+              pickText: l10n.courseImagePick,
+              removeText: l10n.courseImageRemove,
+              value: _image,
+              enabled: enabled,
+              onChanged: (file) => _edit(() => _image = file),
+            ),
+            const SizedBox(height: AppSpacing.s4),
+            SubgroupMentorTeam(
+              team: _team,
+              missing: _tried,
+              enabled: enabled,
+              onChanged: (team) => _edit(() => _team = team),
+            ),
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.clustersSubgroupEditError,
+                ),
               ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.studentSaveSubmit,
+              loading: _busy,
+              locked: isReadOnly,
+              onPressed: _busy ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.studentSaveSubmit,
-            loading: _busy,
-            locked: isReadOnly,
-            onPressed: _busy ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

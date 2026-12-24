@@ -1,7 +1,9 @@
-import 'dart:convert';
-
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/report_sort.dart';
+
+part 'report_query.freezed.dart';
 
 /// `YYYY-MM` of [month] (its day is ignored).
 String formatApiMonth(DateTime month) =>
@@ -18,41 +20,38 @@ DateTime? parseApiMonth(Object? value) {
   return DateTime(year, month);
 }
 
-/// What a report is asked for: its period, filters and grouping — the body of
-/// `POST /api/Reports/{key}/run` and `/export` without the branch and the page
+/// What a report is asked for: its period, filters, grouping, columns and order — the body of
+/// `POST /api/Reports/{key}/run`, `/export` and `/pdf` without the branch and the page
 /// (`nizom-docs/api/reports.md`). An empty field is "not set": the server then takes its default
-/// (the current month for every kind of period).
-class ReportQuery {
-  const ReportQuery({
-    this.from,
-    this.to,
-    this.month,
-    this.fromMonth,
-    this.toMonth,
-    this.filters = const {},
-    this.groupBy,
-    this.sort,
-  });
+/// (the current month for every kind of period, the catalog's default columns and order).
+@Freezed(fromJson: false, toJson: false)
+abstract class ReportQuery with _$ReportQuery {
+  const ReportQuery._();
 
-  /// A [ReportPeriodType.range] period, both days included.
-  final DateTime? from;
-  final DateTime? to;
+  const factory ReportQuery({
+    /// A [ReportPeriodType.range] period, both days included.
+    DateTime? from,
+    DateTime? to,
 
-  /// A [ReportPeriodType.month] period (its first day).
-  final DateTime? month;
+    /// A [ReportPeriodType.month] period (its first day).
+    DateTime? month,
 
-  /// A [ReportPeriodType.months] period (first days).
-  final DateTime? fromMonth;
-  final DateTime? toMonth;
+    /// A [ReportPeriodType.months] period (first days).
+    DateTime? fromMonth,
+    DateTime? toMonth,
 
-  /// Filter key -> JSON value: a value, a list, a bool, `{from, to}`, `{min, max}` or a string.
-  final Map<String, Object?> filters;
+    /// Filter key -> JSON value: a value, a list, a bool, `{from, to}`, `{min, max}` or a string.
+    @Default(<String, Object?>{}) Map<String, Object?> filters,
 
-  /// A grouping key; `null` is the detailed list.
-  final String? groupBy;
+    /// A grouping key; `null` is the detailed list.
+    String? groupBy,
 
-  /// `{ key, direction }` as a link sent it; the screen itself keeps the report's default.
-  final Map<String, Object?>? sort;
+    /// The picked columns in the catalog's order; `null` is the report's own set.
+    List<String>? columns,
+
+    /// `null` is the report's own order.
+    ReportSort? sort,
+  }) = _ReportQuery;
 
   bool get hasPeriod =>
       from != null ||
@@ -61,7 +60,7 @@ class ReportQuery {
       fromMonth != null ||
       toMonth != null;
 
-  /// How many filters are set (the count on the "Filters" button).
+  /// How many filters are set (the count on the "Filters" key).
   int get activeFilters => filters.values.where(isFilterSet).length;
 
   ReportQuery withPeriod({
@@ -70,41 +69,34 @@ class ReportQuery {
     DateTime? month,
     DateTime? fromMonth,
     DateTime? toMonth,
-  }) => ReportQuery(
+  }) => copyWith(
     from: from,
     to: to,
     month: month,
     fromMonth: fromMonth,
     toMonth: toMonth,
-    filters: filters,
-    groupBy: groupBy,
-    sort: sort,
   );
 
-  ReportQuery withFilters(Map<String, Object?> value) => ReportQuery(
-    from: from,
-    to: to,
-    month: month,
-    fromMonth: fromMonth,
-    toMonth: toMonth,
+  /// The period of [other], everything else as it is.
+  ReportQuery withPeriodOf(ReportQuery other) => withPeriod(
+    from: other.from,
+    to: other.to,
+    month: other.month,
+    fromMonth: other.fromMonth,
+    toMonth: other.toMonth,
+  );
+
+  ReportQuery withFilters(Map<String, Object?> value) => copyWith(
     filters: {
       for (final entry in value.entries)
         if (isFilterSet(entry.value)) entry.key: entry.value,
     },
-    groupBy: groupBy,
-    sort: sort,
   );
 
-  /// A grouping changes the columns, so a sort by a detailed column would be refused (400): it goes.
-  ReportQuery withGroupBy(String? value) => ReportQuery(
-    from: from,
-    to: to,
-    month: month,
-    fromMonth: fromMonth,
-    toMonth: toMonth,
-    filters: filters,
-    groupBy: value,
-  );
+  /// A grouping has its own columns: the picked ones and an order by one of them would be refused
+  /// (400), so they go.
+  ReportQuery withGroupBy(String? value) =>
+      copyWith(groupBy: value, columns: null, sort: null);
 
   Map<String, Object?>? get _period => hasPeriod
       ? {
@@ -116,6 +108,14 @@ class ReportQuery {
         }
       : null;
 
+  /// What a template keeps and `/run` takes alike: everything but the period.
+  Map<String, Object?> toSettings() => {
+    'filters': filters,
+    'columns': columns ?? const <String>[],
+    'groupBy': groupBy,
+    'sort': sort?.toJson(),
+  };
+
   /// The request body. [centerId] only for a SuperAdmin; the paging is ignored by `/export`.
   Map<String, Object?> toRequest({
     int? centerId,
@@ -124,47 +124,30 @@ class ReportQuery {
   }) => {
     'centerId': centerId,
     'period': _period,
-    'filters': filters,
-    'columns': const <String>[],
-    'groupBy': groupBy,
-    'sort': sort,
+    ...toSettings(),
     'pageNumber': pageNumber,
     'pageSize': pageSize,
   };
 
-  /// A ready request of a link (analytics, "needs attention"): its period, filters, grouping and
-  /// sort; the branch and the paging are the screen's.
+  /// A ready request of a link (analytics, "needs attention") or the settings of a template: its
+  /// period, filters, columns, grouping and sort; the branch and the paging are the screen's.
   factory ReportQuery.fromRequest(Map<String, dynamic>? json) {
     final period = jsonObject(json?['period']);
-    final sort = jsonObject(json?['sort']);
+    final columns = [
+      for (final key in json?['columns'] as List? ?? const [])
+        if (key is String) key,
+    ];
     return ReportQuery(
       from: parseDate(period?['from']),
       to: parseDate(period?['to']),
       month: parseApiMonth(period?['month']),
       fromMonth: parseApiMonth(period?['fromMonth']),
       toMonth: parseApiMonth(period?['toMonth']),
-      filters: {
-        for (final entry in (jsonObject(json?['filters']) ?? const {}).entries)
-          if (isFilterSet(entry.value)) entry.key: entry.value,
-      },
       groupBy: nonEmptyString(json?['groupBy']),
-      sort: sort == null || nonEmptyString(sort['key']) == null ? null : sort,
-    );
+      columns: columns.isEmpty ? null : columns,
+      sort: ReportSort.fromJson(json?['sort']),
+    ).withFilters(jsonObject(json?['filters']) ?? const {});
   }
-
-  String get _identity => jsonEncode({
-    'period': _period,
-    'filters': filters,
-    'groupBy': groupBy,
-    'sort': sort,
-  });
-
-  @override
-  bool operator ==(Object other) =>
-      other is ReportQuery && other._identity == _identity;
-
-  @override
-  int get hashCode => _identity.hashCode;
 }
 
 /// An empty string, an empty list, `null` and a range with both ends empty do not filter
@@ -179,11 +162,12 @@ bool isFilterSet(Object? value) => switch (value) {
 
 /// A report and the request it opens with: the key of a route, and what a link of the analytics
 /// or of "Needs attention" asked for (empty when opened from the list).
-class ReportLink {
-  const ReportLink(this.reportKey, [this.query = const ReportQuery()]);
-
-  final String reportKey;
-  final ReportQuery query;
+@Freezed(fromJson: false, toJson: false)
+abstract class ReportLink with _$ReportLink {
+  const factory ReportLink(
+    String reportKey, [
+    @Default(ReportQuery()) ReportQuery query,
+  ]) = _ReportLink;
 
   /// `link` of an analytics card or an attention item; `null` when it has none.
   static ReportLink? fromJson(Object? value) {
@@ -195,13 +179,4 @@ class ReportLink {
       ReportQuery.fromRequest(jsonObject(json['request'])),
     );
   }
-
-  @override
-  bool operator ==(Object other) =>
-      other is ReportLink &&
-      other.reportKey == reportKey &&
-      other.query == query;
-
-  @override
-  int get hashCode => Object.hash(reportKey, query);
 }

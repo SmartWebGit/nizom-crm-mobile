@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The student's discount in the group (`discounts.md`): so many somoni off each month, not a
 /// percent. Saving replaces the discount the student had; "Remove" takes it off. When this month
@@ -37,6 +38,7 @@ class GroupDiscountSheet extends ConsumerStatefulWidget {
     required GroupStudent student,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => GroupDiscountSheet(groupId: groupId, student: student),
   );
 
@@ -107,59 +109,65 @@ class _GroupDiscountSheetState extends ConsumerState<GroupDiscountSheet>
     final theme = Theme.of(context);
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.groupStudentDiscount,
-      subtitle: widget.student.fullName,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _amount,
-            label: l10n.groupDiscountAmount,
-            hint: '0',
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [const AmountInputFormatter()],
-            enabled: enabled,
-            hasError: invalid,
-            onChanged: (_) => clearSubmitError(),
-          ),
-          const SizedBox(height: AppSpacing.s1),
-          Text(
-            invalid ? l10n.groupDiscountInvalid : l10n.groupDiscountNote,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: invalid
-                  ? theme.colorScheme.error
-                  : theme.colorScheme.onSurfaceVariant,
+    return UnsavedSheetGuard(
+      values: () => [_amount.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.groupStudentDiscount,
+        subtitle: widget.student.fullName,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _amount,
+              label: l10n.groupDiscountAmount,
+              hint: '0',
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [const AmountInputFormatter()],
+              enabled: enabled,
+              hasError: invalid,
+              onChanged: (_) => clearSubmitError(),
             ),
-          ),
-          if (error != null) ...[
-            gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.groupDiscountError,
+            const SizedBox(height: AppSpacing.s1),
+            Text(
+              invalid ? l10n.groupDiscountInvalid : l10n.groupDiscountNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: invalid
+                    ? theme.colorScheme.error
+                    : theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.studentSaveSubmit,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: submitting ? null : _save,
-          ),
-          if (discountId != null) ...[
-            const SizedBox(height: AppSpacing.s2),
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.groupDiscountError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
             AppButton(
-              label: l10n.groupDiscountRemove,
-              variant: AppButtonVariant.dangerOutline,
+              label: l10n.studentSaveSubmit,
+              loading: submitting,
               locked: isReadOnly,
-              onPressed: submitting ? null : () => _remove(discountId),
+              onPressed: submitting ? null : _save,
             ),
+            if (discountId != null) ...[
+              const SizedBox(height: AppSpacing.s2),
+              AppButton(
+                label: l10n.groupDiscountRemove,
+                variant: AppButtonVariant.dangerOutline,
+                locked: isReadOnly,
+                onPressed: submitting ? null : () => _remove(discountId),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

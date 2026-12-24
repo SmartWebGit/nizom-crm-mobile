@@ -11,7 +11,9 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/core/utils/provider_retry.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 
 import '../../../support/fake_http_adapter.dart';
 
@@ -206,4 +208,11 @@ Future<void> pumpSalary(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// The key of the payout form: the sum and how it is paid (cash until another way is picked).
+String payoutKey(num amount) {
+  final l10n = AppLocalizationsRu();
+  return '${l10n.salaryPaySubmit(formatTjs(amount))} · '
+      '${l10n.paymentMethodCash}';
 }

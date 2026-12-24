@@ -424,10 +424,7 @@ void main() {
         _l10n.salaryRowMentorCard,
       ]);
       await _tap(tester, find.text(_l10n.salaryPay));
-      await _tap(
-        tester,
-        find.widgetWithText(AppButton, _l10n.salaryPaySubmit(formatTjs(3000))),
-      );
+      await _tap(tester, find.widgetWithText(AppButton, payoutKey(3000)));
       final post = server.requests.firstWhere((r) => r.method == 'POST');
       expect(post.path, '/Payroll/42/pay');
       expect(post.headers['Idempotency-Key'], isNotEmpty);

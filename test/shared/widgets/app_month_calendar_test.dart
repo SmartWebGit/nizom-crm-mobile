@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_days_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_key.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekday_label.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_month_calendar.dart';
 
 import '../../support/record_sounds.dart';
@@ -48,6 +50,50 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('the weekdays are named in the language of the app', (
+    tester,
+  ) async {
+    Future<List<String>> names(Locale locale) async {
+      await pumpApp(
+        tester,
+        SingleChildScrollView(
+          child: AppMonthCalendar(
+            initial: DateTime(2026, 11),
+            first: DateTime(2020),
+            last: DateTime(2026, 12, 31),
+            onPicked: (_) {},
+          ),
+        ),
+        locale: locale,
+      );
+      return [
+        for (final label in tester.widgetList<AppCalendarWeekdayLabel>(
+          find.byType(AppCalendarWeekdayLabel),
+        ))
+          label.text,
+      ];
+    }
+
+    expect(await names(AppLocales.ru), [
+      'Пн',
+      'Вт',
+      'Ср',
+      'Чт',
+      'Пт',
+      'Сб',
+      'Вс',
+    ]);
+    expect(await names(AppLocales.tg), [
+      'Дш',
+      'Сш',
+      'Чш',
+      'Пш',
+      'Ҷм',
+      'Шн',
+      'Як',
+    ]);
+  });
 
   testWidgets('with isSelected several days are filled in', (tester) async {
     final picked = {DateTime(2026, 11, 3), DateTime(2026, 11, 5)};

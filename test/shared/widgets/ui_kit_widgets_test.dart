@@ -284,6 +284,27 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('AppIconButton spins while it is busy and takes no tap', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _wrap(
+          AppIconButton(
+            icon: LucideIcons.download,
+            tooltip: 'Скачать',
+            loading: true,
+            onPressed: () => taps++,
+          ),
+        ),
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byIcon(LucideIcons.download), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Скачать'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(taps, 0);
+    });
+
     testWidgets('EmptyState shows the hint and the outline action', (
       tester,
     ) async {

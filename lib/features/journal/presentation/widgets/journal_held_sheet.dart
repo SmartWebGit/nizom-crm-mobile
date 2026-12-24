@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Marks several past lessons of the month (the lesson block) as held in one go: a checkbox per
 /// lesson. Every lesson that can be marked starts checked (the usual case is "everything that has taken place");
@@ -50,6 +51,7 @@ class JournalHeldSheet extends ConsumerStatefulWidget {
   }) {
     return showAppSheet<void>(
       context,
+      guarded: true,
       builder: (_) => JournalHeldSheet(groupId: groupId, period: period),
     );
   }
@@ -59,24 +61,15 @@ class JournalHeldSheet extends ConsumerStatefulWidget {
 }
 
 class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
-  /// `null` until the person touches a checkbox; then the set of ids that stay checked.
-  Set<int>? _picked;
+  /// The lessons the person took the check off; all the others are marked as held.
+  final _unchecked = <int>{};
   bool _busy = false;
 
   JournalPeriodKey get _key => (groupId: widget.groupId, period: widget.period);
 
-  /// The checked ids among the candidates. A lesson that left the list is dropped from the set.
-  Set<int> _checkedIn(List<JournalLesson> candidates) {
-    final all = {for (final lesson in candidates) lesson.id};
-    final picked = _picked;
-    return picked == null ? all : picked.intersection(all);
-  }
-
-  void _toggle(int id, Set<int> checked) {
-    final next = {...checked};
-    if (!next.remove(id)) next.add(id);
-    setState(() => _picked = next);
-  }
+  void _toggle(int id) => setState(() {
+    if (!_unchecked.remove(id)) _unchecked.add(id);
+  });
 
   Future<void> _submit(Set<int> ids) async {
     if (_busy || ids.isEmpty) return;
@@ -104,17 +97,21 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
     final l10n = context.l10n;
     final lessons = ref.watch(journalLessonsProvider(_key));
 
-    return AppSheetFrame(
-      title: l10n.journalUnmarkedTitle,
-      subtitle: l10n.journalUnmarkedNote,
-      gap: AppSpacing.s3,
-      child: lessons.when(
-        loading: () => const JournalHeldLessonsSkeleton(),
-        error: (error, _) => ErrorState(
-          message: errorMessage(l10n, error),
-          onRetry: () => ref.invalidate(journalLessonsProvider(_key)),
+    return UnsavedSheetGuard(
+      values: () => _unchecked.toList()..sort(),
+      isBusy: _busy,
+      child: AppSheetFrame(
+        title: l10n.journalUnmarkedTitle,
+        subtitle: l10n.journalUnmarkedNote,
+        gap: AppSpacing.s3,
+        child: lessons.when(
+          loading: () => const JournalHeldLessonsSkeleton(),
+          error: (error, _) => ErrorState(
+            message: errorMessage(l10n, error),
+            onRetry: () => ref.invalidate(journalLessonsProvider(_key)),
+          ),
+          data: (all) => _dataBody(context, all),
         ),
-        data: (all) => _dataBody(context, all),
       ),
     );
   }
@@ -131,7 +128,10 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
       );
     }
 
-    final checked = _checkedIn(candidates);
+    final checked = {
+      for (final lesson in candidates)
+        if (!_unchecked.contains(lesson.id)) lesson.id,
+    };
     final maxListHeight = MediaQuery.sizeOf(context).height * 0.5;
 
     return Column(
@@ -149,7 +149,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
               return JournalHeldLessonCheck(
                 lesson: lesson,
                 checked: checked.contains(lesson.id),
-                onTap: _busy ? null : () => _toggle(lesson.id, checked),
+                onTap: _busy ? null : () => _toggle(lesson.id),
               );
             },
           ),

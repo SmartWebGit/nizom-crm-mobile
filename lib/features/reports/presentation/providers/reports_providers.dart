@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/core/network/server_file.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
+import 'package:nizom_crm_mobile/features/reports/data/report_templates_repository.dart';
 import 'package:nizom_crm_mobile/features/reports/data/reports_repository.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/attention_item.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
@@ -10,6 +12,7 @@ import 'package:nizom_crm_mobile/features/reports/domain/report_analytics.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_query.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_run.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/report_template.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
@@ -71,9 +74,14 @@ class ReportRowsNotifier extends PagedNotifier<ReportRow> {
 
   final ReportLink link;
 
+  /// Its first page comes with the texts and the summary, and a run is heavy: not by itself.
   @override
-  Future<PagedState<ReportRow>> build() async {
-    await ref.watch(reportFirstPageProvider(link).future);
+  bool get keepsPages => false;
+
+  @override
+  Future<PagedState<ReportRow>> build() {
+    // Not awaited: a run that fails must fail in `loadFirstPage`, which waits for the same future.
+    ref.watch(reportFirstPageProvider(link).future);
     return loadFirstPage();
   }
 
@@ -137,19 +145,18 @@ final analyticsPeriodProvider =
       AnalyticsPeriodController.new,
     );
 
-/// The analytics of the chosen period against the one before.
-final reportAnalyticsProvider = FutureProvider.autoDispose<ReportAnalytics>((
-  ref,
-) {
-  final range = ref.watch(analyticsPeriodProvider).range();
-  return ref
-      .watch(reportsRepositoryProvider)
-      .analytics(
-        from: range.from,
-        to: range.to,
-        centerId: ref.watch(centerIdFilterProvider),
-      );
-});
+/// The analytics of a period (up to [ReportAnalytics.maxDays] days) against the one before.
+final periodAnalyticsProvider = FutureProvider.autoDispose
+    .family<ReportAnalytics, FinancePeriod>((ref, period) {
+      final range = period.range();
+      return ref
+          .watch(reportsRepositoryProvider)
+          .analytics(
+            from: range.from,
+            to: range.to,
+            centerId: ref.watch(centerIdFilterProvider),
+          );
+    });
 
 /// What needs attention in the branch today.
 final attentionProvider = FutureProvider.autoDispose<List<AttentionItem>>(
@@ -158,7 +165,15 @@ final attentionProvider = FutureProvider.autoDispose<List<AttentionItem>>(
       .attention(centerId: ref.watch(centerIdFilterProvider)),
 );
 
-/// What the report screens do besides reading: the Excel file of a report.
+/// The saved templates of a report: the person's own and the branch's shared ones.
+final reportTemplatesProvider = FutureProvider.autoDispose
+    .family<List<ReportTemplate>, String>(
+      (ref, reportKey) => ref
+          .watch(reportTemplatesRepositoryProvider)
+          .list(reportKey, centerId: ref.watch(centerIdFilterProvider)),
+    );
+
+/// What the report screens do besides reading: the files of a report and its templates.
 class ReportsActions {
   ReportsActions(this._ref);
 
@@ -166,7 +181,39 @@ class ReportsActions {
 
   Future<ExcelFile> export(String key, ReportQuery query) => _ref
       .read(reportsRepositoryProvider)
-      .export(key, query, centerId: _ref.read(centerIdFilterProvider));
+      .export(key, query, centerId: _center);
+
+  Future<ServerFile> pdf(String key, ReportQuery query) =>
+      _ref.read(reportsRepositoryProvider).pdf(key, query, centerId: _center);
+
+  /// The analytics of the period on screen.
+  Future<ServerFile> analyticsPdf(FinancePeriod period) {
+    final range = period.range();
+    return _ref
+        .read(reportsRepositoryProvider)
+        .analyticsPdf(from: range.from, to: range.to, centerId: _center);
+  }
+
+  /// Creates a template of [reportKey], or changes the one with [id].
+  Future<void> saveTemplate(
+    String reportKey,
+    ReportTemplateDraft draft, {
+    int? id,
+  }) async {
+    await _ref
+        .read(reportTemplatesRepositoryProvider)
+        .save(draft, reportKey: reportKey, id: id, centerId: _center);
+    _ref.invalidate(reportTemplatesProvider(reportKey));
+  }
+
+  Future<void> deleteTemplate(String reportKey, int id) async {
+    await _ref
+        .read(reportTemplatesRepositoryProvider)
+        .delete(id, centerId: _center);
+    _ref.invalidate(reportTemplatesProvider(reportKey));
+  }
+
+  int? get _center => _ref.read(centerIdFilterProvider);
 }
 
 final reportsActionsProvider = Provider<ReportsActions>(ReportsActions.new);

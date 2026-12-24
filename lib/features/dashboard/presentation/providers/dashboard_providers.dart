@@ -72,7 +72,7 @@ final moneyPeriodProvider =
     );
 
 /// The chosen period's days with money.
-final moneyDaysProvider = FutureProvider.autoDispose<MoneyDays>((ref) {
+final moneyDaysProvider = FutureProvider.autoDispose<List<MoneyDay>>((ref) {
   final range = ref.watch(moneyPeriodProvider).range();
   return ref
       .watch(dashboardRepositoryProvider)

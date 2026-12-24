@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmark
 import 'package:nizom_crm_mobile/features/unmarked/presentation/widgets/unmarked_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/widgets/unmarked_lesson_row.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/widgets/unmarked_mark_bar.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -64,9 +65,7 @@ class _UnmarkedLessonsScreenState extends ConsumerState<UnmarkedLessonsScreen> {
     final theme = Theme.of(context);
     final needsBranch = ref.watch(unmarkedNeedsBranchProvider);
     final page = needsBranch ? null : ref.watch(unmarkedLessonsProvider);
-    final total = page == null || page.isLoading
-        ? null
-        : page.value?.totalRecords;
+    final total = page?.shownTotal;
     final picked = ref.watch(unmarkedSelectionProvider);
     final selection = ref.read(unmarkedSelectionProvider.notifier);
 

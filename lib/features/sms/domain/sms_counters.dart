@@ -42,18 +42,6 @@ class SmsCounters {
 
   /// Did not go at all: refused by the provider, no balance, or skipped on purpose.
   int get notSent => failed + blocked + skipped;
-
-  SmsCounters operator +(SmsCounters other) => SmsCounters(
-    total: total + other.total,
-    queued: queued + other.queued,
-    sent: sent + other.sent,
-    failed: failed + other.failed,
-    blocked: blocked + other.blocked,
-    skipped: skipped + other.skipped,
-    delivered: delivered + other.delivered,
-    undelivered: undelivered + other.undelivered,
-    chargedParts: chargedParts + other.chargedParts,
-  );
 }
 
 /// The counters of one event, one source and one day of the summary.

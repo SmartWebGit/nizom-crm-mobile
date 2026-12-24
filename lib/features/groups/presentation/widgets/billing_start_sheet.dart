@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Saves the day payments count from; `months` only when the term was changed.
 typedef BillingStartRequest = Future<void> Function(
@@ -45,6 +46,7 @@ class BillingStartSheet extends ConsumerStatefulWidget {
     required BillingStartRequest save,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => BillingStartSheet(subject: subject, save: save),
   );
 
@@ -89,72 +91,76 @@ class _BillingStartSheetState extends ConsumerState<BillingStartSheet>
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.groupBillingStartAction,
-      subtitle: l10n.groupBillingStartSubtitle,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppDatePickerField(
-            label: l10n.groupBillingStartDate,
-            value: _date,
-            minDate: widget.subject.earliest,
-            maxDate: widget.subject.startDate,
-            enabled: enabled,
-            onChanged: (day) {
-              _date = day;
-              clearSubmitError();
-            },
-          ),
-          const SizedBox(height: AppSpacing.s1h),
-          // What happens to the journal differs: built from this day at the start, or only the
-          // days ahead now.
-          Text(
-            widget.subject.started
-                ? l10n.groupBillingStartJournalActive
-                : l10n.groupBillingStartJournalNotStarted,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+    return UnsavedSheetGuard(
+      values: () => [_date, _months],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.groupBillingStartAction,
+        subtitle: l10n.groupBillingStartSubtitle,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppDatePickerField(
+              label: l10n.groupBillingStartDate,
+              value: _date,
+              minDate: widget.subject.earliest,
+              maxDate: widget.subject.startDate,
+              enabled: enabled,
+              onChanged: (day) {
+                _date = day;
+                clearSubmitError();
+              },
             ),
-          ),
-          gap,
-          AppLabeledField(
-            label: l10n.groupTermMonths,
-            enabled: enabled,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppStepper(
-                value: _months,
-                min: 1,
-                max: GroupTermSheet.maxMonths,
-                onChanged: enabled
-                    ? (months) {
-                        _months = months;
-                        clearSubmitError();
-                      }
-                    : null,
+            const SizedBox(height: AppSpacing.s1h),
+            // What happens to the journal differs: built from this day at the start, or only the
+            // days ahead now.
+            Text(
+              widget.subject.started
+                  ? l10n.groupBillingStartJournalActive
+                  : l10n.groupBillingStartJournalNotStarted,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          ),
-          if (error != null) ...[
             gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.groupBillingStartError,
+            AppLabeledField(
+              label: l10n.groupTermMonths,
+              enabled: enabled,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppStepper(
+                  value: _months,
+                  min: 1,
+                  max: GroupTermSheet.maxMonths,
+                  onChanged: enabled
+                      ? (months) {
+                          _months = months;
+                          clearSubmitError();
+                        }
+                      : null,
+                ),
               ),
+            ),
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.groupBillingStartError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.studentSaveSubmit,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: _date == null || submitting ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.studentSaveSubmit,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: _date == null || submitting ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

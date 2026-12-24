@@ -28,8 +28,56 @@ const catalogBody = {
           },
           {'key': 'weird', 'title': 'Новое', 'type': 'heatmap'},
         ],
+        'columns': [
+          {
+            'key': 'student',
+            'title': 'Студент',
+            'type': 'text',
+            'default': true,
+            'required': true,
+            'sortable': true,
+          },
+          {
+            'key': 'amount',
+            'title': 'Сумма',
+            'type': 'money',
+            'default': true,
+            'required': false,
+            'sortable': true,
+          },
+          {
+            'key': 'paidAt',
+            'title': 'Дата оплаты',
+            'type': 'date',
+            'default': false,
+            'required': false,
+            'sortable': true,
+          },
+          {
+            'key': 'comment',
+            'title': 'Комментарий',
+            'type': 'text',
+            'default': false,
+            'required': false,
+            'sortable': false,
+          },
+        ],
+        'defaultSort': {'key': 'paidAt', 'direction': 'desc'},
         'groupings': [
-          {'key': 'byDay', 'title': 'По дням'},
+          {
+            'key': 'byDay',
+            'title': 'По дням',
+            'columns': [
+              {
+                'key': 'day',
+                'title': 'День',
+                'type': 'date',
+                'default': true,
+                'required': true,
+                'sortable': true,
+              },
+            ],
+          },
         ],
       },
       {
@@ -38,6 +86,10 @@ const catalogBody = {
         'sectionTitle': 'Студенты',
         'title': 'Долги студентов',
         'period': {'type': 'month'},
+        'filters': [
+          {'key': 'search', 'title': 'Имя или телефон', 'type': 'text'},
+          {'key': 'onlyActive', 'title': 'Только активные', 'type': 'bool'},
+        ],
       },
       {'key': '', 'title': 'Без ключа'},
     ],
@@ -79,6 +131,49 @@ const runBody = {
   },
 };
 
+/// The templates of `payments`: a shared one of the manager and a personal one.
+const templatesBody = {
+  'statusCode': 200,
+  'pageNumber': 1,
+  'pageSize': 200,
+  'totalPages': 1,
+  'totalRecords': 2,
+  'data': [
+    {
+      'id': 1,
+      'name': 'Наличные за прошлый месяц',
+      'reportKey': 'payments',
+      'isShared': true,
+      'canEdit': false,
+      'ownerName': 'Сафаров Далер',
+      'periodPreset': 'lastMonth',
+      'settings': {
+        'filters': {
+          'method': ['cash'],
+        },
+        'columns': ['student', 'paidAt'],
+        'groupBy': null,
+        'sort': {'key': 'amount', 'direction': 'desc'},
+      },
+    },
+    {
+      'id': 2,
+      'name': 'По дням',
+      'reportKey': 'payments',
+      'isShared': false,
+      'canEdit': true,
+      'ownerName': 'Каримова Мадина',
+      'periodPreset': null,
+      'settings': {
+        'filters': <String, Object?>{},
+        'columns': <String>[],
+        'groupBy': 'byDay',
+        'sort': null,
+      },
+    },
+  ],
+};
+
 const analyticsBody = {
   'statusCode': 200,
   'data': {
@@ -88,7 +183,7 @@ const analyticsBody = {
     'previousTo': '2026-11-30',
     'cards': [
       {
-        'key': 'income',
+        'key': 'cashIncome',
         'title': 'Доход',
         'valueType': 'money',
         'value': 12000,
@@ -107,6 +202,24 @@ const analyticsBody = {
       },
     ],
     'charts': [
+      {
+        'key': 'cashFlow',
+        'title': 'Доход и расход',
+        'series': [
+          {'key': 'income', 'title': 'Доход', 'type': 'money'},
+          {'key': 'expense', 'title': 'Расход', 'type': 'money'},
+        ],
+        'points': [
+          {
+            'label': '01.12.2026',
+            'values': {'income': 1500, 'expense': 0},
+          },
+          {
+            'label': '02.12.2026',
+            'values': {'income': 0, 'expense': 300},
+          },
+        ],
+      },
       {
         'key': 'incomeByCourse',
         'title': 'Доход по курсам',

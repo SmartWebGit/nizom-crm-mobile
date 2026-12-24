@@ -16,9 +16,9 @@ String formatReportValue(
   final number = looseNum(value);
   return switch (type) {
     ReportValueType.money when number != null => formatTjs(number),
-    ReportValueType.percent when number != null => '${formatScore(number)} %',
-    ReportValueType.integer when number != null => '${number.round()}',
-    ReportValueType.number when number != null => formatScore(number),
+    ReportValueType.percent when number != null => formatPercent(number),
+    ReportValueType.integer when number != null => formatAmount(number.round()),
+    ReportValueType.number when number != null => formatAmount(number),
     ReportValueType.date => formatDate(value),
     ReportValueType.dateTime => formatDateTime(value),
     ReportValueType.boolean => value == true ? l10n.reportsYes : l10n.reportsNo,

@@ -10,23 +10,42 @@ import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
-/// The search and the folder tab above the clusters: active first.
+/// The search, the length and the folder tab above the clusters: active first.
 class ClustersFilter {
-  const ClustersFilter({this.search = '', this.status = GroupStatus.active});
+  const ClustersFilter({
+    this.search = '',
+    this.status = GroupStatus.active,
+    this.months,
+  });
 
   final String search;
   final GroupStatus status;
+
+  /// The length in whole months; `null` is any.
+  final int? months;
 }
 
 class ClustersFilterController extends Notifier<ClustersFilter> {
   @override
   ClustersFilter build() => const ClustersFilter();
 
-  void setSearch(String value) =>
-      state = ClustersFilter(search: value.trim(), status: state.status);
+  void setSearch(String value) => state = ClustersFilter(
+    search: value.trim(),
+    status: state.status,
+    months: state.months,
+  );
 
-  void setStatus(GroupStatus value) =>
-      state = ClustersFilter(search: state.search, status: value);
+  void setStatus(GroupStatus value) => state = ClustersFilter(
+    search: state.search,
+    status: value,
+    months: state.months,
+  );
+
+  void setMonths(int? value) => state = ClustersFilter(
+    search: state.search,
+    status: state.status,
+    months: value,
+  );
 }
 
 final clustersFilterProvider =
@@ -54,6 +73,7 @@ class ClustersListNotifier extends PagedNotifier<Cluster> {
           pageSize: pageSize,
           search: filter.search,
           status: filter.status,
+          durationInMonth: filter.months,
           centerId: ref.read(centerIdFilterProvider),
         );
   }

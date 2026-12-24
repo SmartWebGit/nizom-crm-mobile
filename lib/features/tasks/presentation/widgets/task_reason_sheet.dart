@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Why a reviewer sends a task back, or cancels it. The server wants a few words for both.
 enum TaskReasonKind { sendBack, cancel }
@@ -31,6 +32,7 @@ class TaskReasonSheet extends ConsumerStatefulWidget {
     required TaskReasonKind kind,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => TaskReasonSheet(taskId: taskId, kind: kind),
   );
 
@@ -74,45 +76,50 @@ class _TaskReasonSheetState extends ConsumerState<TaskReasonSheet>
     final sendBack = widget.kind == TaskReasonKind.sendBack;
     final error = submitError;
 
-    return AppSheetFrame(
-      title: sendBack ? l10n.tasksReturnTitle : l10n.tasksCancelTitle,
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: _text,
-              label: sendBack ? l10n.tasksReturnHint : l10n.tasksCancelHint,
-              enabled: !submitting && !isReadOnly,
-              minLines: 3,
-              maxLines: 6,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  (value ?? '').trim().isEmpty ? l10n.tasksReasonMissing : null,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.tasksActionError,
+    return UnsavedSheetGuard(
+      values: () => [_text.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: sendBack ? l10n.tasksReturnTitle : l10n.tasksCancelTitle,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _text,
+                label: sendBack ? l10n.tasksReturnHint : l10n.tasksCancelHint,
+                enabled: !submitting && !isReadOnly,
+                minLines: 3,
+                maxLines: 6,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.tasksReasonMissing
+                    : null,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.tasksActionError,
+                  ),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.tasksReasonSubmit,
+                variant: sendBack
+                    ? AppButtonVariant.primary
+                    : AppButtonVariant.danger,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.tasksReasonSubmit,
-              variant: sendBack
-                  ? AppButtonVariant.primary
-                  : AppButtonVariant.danger,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

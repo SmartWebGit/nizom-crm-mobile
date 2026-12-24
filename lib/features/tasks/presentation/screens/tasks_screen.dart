@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/tasks/presentation/task_access.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/task_row.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/widgets/tasks_scope_bar.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
@@ -37,7 +38,7 @@ class TasksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final page = ref.watch(tasksProvider);
-    final total = page.isLoading ? null : page.value?.totalRecords;
+    final total = page.shownTotal;
     final mayCreate = isTaskReviewer(ref.watch(currentRoleProvider));
 
     return AppListScreen(

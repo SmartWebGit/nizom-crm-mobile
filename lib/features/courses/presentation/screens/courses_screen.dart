@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/features/courses/presentation/providers/courses
 import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_list_row.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/widgets/courses_filters_bar.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -29,7 +30,7 @@ class CoursesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final page = ref.watch(coursesProvider);
-    final total = page.isLoading ? null : page.value?.totalRecords;
+    final total = page.shownTotal;
     final mayCreate = can(
       ref.watch(currentRoleProvider),
       AppAction.coursesCreate,

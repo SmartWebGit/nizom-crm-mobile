@@ -239,7 +239,7 @@ void main() {
     // Both sums are shown, "for the lessons left" picked as the server's default.
     expect(find.text(_l10n.joinChoiceOptional), findsOneWidget);
     expect(
-      find.text('${_l10n.groupFirstPeriodFull} · 500 TJS'),
+      find.text('${_l10n.groupFirstPeriodFull} · 500\u00A0TJS'),
       findsOneWidget,
     );
     expect(find.textContaining('10.12.2026 – 31.12.2026'), findsOneWidget);

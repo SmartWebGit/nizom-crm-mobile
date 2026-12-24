@@ -68,9 +68,23 @@ void main() {
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Отмена'));
+    await tester.tap(find.byTooltip('Закрыть'));
     await tester.pumpAndSettle();
 
     expect(results, [null]);
+  });
+
+  testWidgets('a typed reason is not lost without a question', (tester) async {
+    final results = <String?>[];
+    await tester.pumpWidget(_host(results.add));
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Урок был');
+    await tester.tap(find.byTooltip('Закрыть'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Закрыть без сохранения?'), findsOneWidget);
+    expect(results, isEmpty);
   });
 }

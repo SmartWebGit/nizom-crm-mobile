@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/activity/domain/activity_item.dart';
 import 'package:nizom_crm_mobile/features/activity/presentation/providers/activity_providers.dart';
 import 'package:nizom_crm_mobile/features/activity/presentation/widgets/activity_row.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
@@ -30,7 +31,7 @@ class ActivityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final page = ref.watch(activityProvider);
-    final total = page.value?.totalRecords;
+    final total = page.shownTotal;
 
     return AppListScreen(
       title: l10n.activityTitle,

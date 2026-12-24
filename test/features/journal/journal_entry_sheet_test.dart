@@ -323,6 +323,26 @@ void main() {
     expect(find.text(errorMessage(_l10n, error)), findsOneWidget);
   });
 
+  testWidgets('a changed cell is asked about before it closes, an untouched '
+      'one closes at once', (tester) async {
+    final untouched = await _openForDay(tester, comment: 'Молодец');
+    await tester.tap(find.byTooltip(_l10n.actionClose));
+    await tester.pumpAndSettle();
+    expect(untouched.closed, isTrue);
+
+    final outcome = await _openForDay(tester, comment: 'Молодец');
+    await tester.enterText(_comment(), 'Опоздал на 5 минут');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(_l10n.actionClose));
+    await tester.pumpAndSettle();
+    expect(outcome.closed, isFalse);
+
+    await tester.tap(find.text(_l10n.formLeaveConfirm));
+    await tester.pumpAndSettle();
+    expect(outcome.closed, isTrue);
+    expect(outcome.result, isNull);
+  });
+
   testWidgets('read-only: the cell as text, nothing to type, "Close"', (
     tester,
   ) async {

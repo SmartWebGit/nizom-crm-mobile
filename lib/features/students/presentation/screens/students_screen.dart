@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/students/presentation/providers/my_stu
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_list_row.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/students_filters_bar.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
@@ -36,7 +37,7 @@ class StudentsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final page = ref.watch(myStudentsProvider);
-    final total = page.isLoading ? null : page.value?.totalRecords;
+    final total = page.shownTotal;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

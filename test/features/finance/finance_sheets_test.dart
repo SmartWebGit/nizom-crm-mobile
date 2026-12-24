@@ -86,7 +86,9 @@ void main() {
       final played = recordSounds();
 
       await _type(tester, _l10n.topUpAmountLabel, '1 500');
-      await tester.tap(find.text(_l10n.txSaveIncome));
+      await tester.tap(
+        find.text('${_l10n.txSaveIncome} · ${_l10n.paymentMethodCash}'),
+      );
       await tester.pumpAndSettle();
       // The hint and the error say the same: "pick a category".
       expect(find.text(_l10n.txCategoryMissing), findsNWidgets(2));
@@ -96,7 +98,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(_l10n.txCategoryGrant));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(_l10n.txSaveIncome));
+      await tester.tap(
+        find.text('${_l10n.txSaveIncome} · ${_l10n.paymentMethodCash}'),
+      );
       await tester.pumpAndSettle();
 
       final request = adapter.requests.single;
@@ -134,7 +138,9 @@ void main() {
       await tester.pumpAndSettle();
       await _type(tester, _l10n.topUpAmountLabel, '1 500');
       final played = recordSounds();
-      await tester.tap(find.text(_l10n.txSaveExpense));
+      await tester.tap(
+        find.text('${_l10n.txSaveExpense} · ${_l10n.paymentMethodCash}'),
+      );
       await tester.pumpAndSettle();
       expect(find.text(_l10n.txExpenseBooked(formatTjs(1500))), findsOneWidget);
       expect(played, [AppSound.moneyOut]);
@@ -185,7 +191,9 @@ void main() {
       await _type(tester, _l10n.topUpAmountLabel, '300');
       await _type(tester, _l10n.reverseReasonLabel, 'Ученик уходит');
       final played = recordSounds();
-      await tester.tap(find.text(_l10n.withdrawSubmit(formatTjs(300))));
+      await tester.tap(
+        find.text('${_l10n.withdrawSubmit(formatTjs(300))} · Наличными'),
+      );
       await tester.pumpAndSettle();
       expect(played, [AppSound.moneyOut]);
 

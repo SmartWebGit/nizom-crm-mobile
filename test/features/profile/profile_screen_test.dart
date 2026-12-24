@@ -978,7 +978,10 @@ void main() {
         expect(find.text(_l10n.changeEmailError), findsOneWidget);
         expect(find.text('RAW SERVER EMAIL ERROR'), findsNothing);
 
+        // The typed address is not lost by a tap outside.
         await tester.tapAt(const Offset(10, 10));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(_l10n.formLeaveConfirm));
         await tester.pumpAndSettle();
 
         await _tapRow(tester, _l10n.profileChangePassword);
@@ -1298,7 +1301,7 @@ void main() {
         // "Study": the wallet row of the home and the comments with the latest one.
         expect(find.text(_l10n.profileSectionStudy), findsOneWidget);
         expect(find.byType(StudentWalletTile), findsOneWidget);
-        expect(find.textContaining('1\u00A0200 TJS'), findsOneWidget);
+        expect(find.textContaining('1\u00A0200\u00A0TJS'), findsOneWidget);
         expect(
           find.text(_l10n.studentWalletWillCharge(formatTjs(250))),
           findsOneWidget,

@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/complaints/presentation/providers/comp
 import 'package:nizom_crm_mobile/features/complaints/presentation/widgets/complaint_row.dart';
 import 'package:nizom_crm_mobile/features/complaints/presentation/widgets/complaint_sheet.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
@@ -31,7 +32,7 @@ class ComplaintsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final page = ref.watch(complaintsProvider);
-    final total = page.isLoading ? null : page.value?.totalRecords;
+    final total = page.shownTotal;
 
     return AppListScreen(
       title: l10n.complaintsTitle,

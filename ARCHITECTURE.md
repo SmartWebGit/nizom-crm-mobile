@@ -44,7 +44,7 @@ lib/
   app/             app_shell.dart (нижнее меню и разделы), section_refresh.dart: сборка приложения, им можно знать фичи
   core/
     config/        env.dart                # API_URL, WEB_URL из --dart-define
-    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart, file_download.dart (файл целиком, токен только своему серверу)
+    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart, file_download.dart (файл целиком, токен только своему серверу), server_file.dart (файл, который сервер собрал по запросу: Excel, PDF; имя из ответа)
     auth/          auth_controller.dart, auth_repository.dart (вход, refresh, выход), auth_session.dart (разбор JWT), auth_tokens.dart (пара токенов), auth_token_manager.dart (обновление токена), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
     router/        app_router.dart, splash_done.dart (заставка доиграла: до этого роутер держит её)
@@ -110,12 +110,12 @@ lib/
 | mentors, employees | списки, карточки (ментор: вкладки «Работа», «Неделя», «Данные», «Зарплата», «Активность»; сотрудник: табель, последние входы), формы, фото, документ (открыть, загрузить); общие виджеты карточки человека, документ в `features/people` | 4 |
 | salary | зарплата месяца (`features/salary`): закрытие месяца, карточка записи с вкладками «Расчёт», «Группы», «История», правка строки, премии, штрафы, авансы и свои строки (`SalaryCorrectionsRepository`; кому и за какой месяц — `PayrollTarget`), выплата, листок PDF, онлайн-чек | 4 |
 | timesheet | табель месяца: «проверен», праздники, график и отметки сотрудника, дни учителя из журнала (`features/timesheet`) | 4 |
-| reports | отчёты по каталогу сервера (`/api/Reports`): список по разделам, отчёт по ключу (период, фильтры, группировка, итоги, строки карточками, Excel через `share_plus`), аналитика периода с прошлым, «Требует внимания»; полосы-доли без пакета графиков (`features/reports`) | 4 |
+| reports | отчёты по каталогу сервера (`/api/Reports`): список по разделам с поиском, отчёт по ключу (период, фильтры, группировка, сортировка, столбцы, итоги, строки карточками, Excel и PDF через `share_plus`, сохранённые шаблоны), аналитика периода с прошлым, «Требует внимания»; столбцы и полосы-доли без пакета графиков (`features/reports`) | 4 |
 | dashboard | вкладки дашборда веба, которых нет на главной: финансы центра (деньги по дням, оплата месяца, доход по курсам), динамика по месяцам, журнал за день, темы и задания за день, кабинеты за день (`features/dashboard`) | 4 |
 | payroll_contracts | версии договора зарплаты ментора и сотрудника (список на карточке, шторка версии, составляющие) | 4 |
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |
 | courses, auditoriums, subjects, unmarked | курсы (список с фильтрами статуса и длительности, карточка с доходом месяца и группами, форма), аудитории (список, карточка с занятостью дня, форма), предметы, не отмеченные уроки филиала с отметкой «проведён» пачкой (`features/courses`, `features/classrooms`, `features/subjects`, `features/unmarked`) | 4 |
-| sms, settings | SMS-шаблоны, все SMS и рассылки, новая рассылка (`features/sms`); уведомления филиала, принтеры чеков и настройки чека (`features/settings`) | 5 |
+| sms, settings | SMS-шаблоны, все SMS и рассылки, новая рассылка (`features/sms`); уведомления филиала, принтеры чеков и настройки чека (`features/settings`), язык филиала (`features/centers`) | 5 |
 | audit | журналы только для чтения: история изменений по действиям (фильтр по сотруднику), журнал выгрузок, журнал входов (фильтры по сотруднику и IP), «История» одной записи из «⋯» карточки ученика, группы, ментора, сотрудника, курса, аудитории, кластера и группы кластера (`AuditHistorySheet`; Manager, SuperAdmin; `features/audit`) | 5 |
 | clusters, cluster-groups | программы с подгруппами, их журнал (`features/clusters`): у ментора свои кластеры (вкладка); у Admin и Manager справочник кластеров (список, карточка, форма, меню предметов), все группы кластеров филиала (`/cohorts`), создание с подгруппами, правка группы и подгрупп (менторы, аудитория, даты), картинки кластера, группы и подгруппы (`PickedImageField`), запуск, ученики (добавить, перевести, «ушёл», вернуть) | 3 (cluster-groups), 5 (clusters) |
 | activity | лента действий филиала (`GET /api/Activities/recent`, Admin, Manager, SuperAdmin; раздел «Ещё» → «Отчёты»): записи новые сверху, заголовок и описание как пришли с сервера (по-русски), тап ведёт на карточку ученика, группы или группы кластера (`features/activity`); чип «Тип события» (9 частых типов, сервер фильтрует по одному точному `type`) | 5 |
@@ -176,7 +176,8 @@ lib/
 ## Эталонный модуль и общие кирпичи
 
 - Эталон: `lib/features/groups` (список + детали). Новые модули копируют его структуру, свою не придумывать (таблица ниже).
-- Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
+- Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`. После правки в карточке список просто `invalidate`: он перечитывает все загруженные страницы сразу (до 480 строк, по 96 в запросе), прокрутка остаётся. Число строк в заголовке — `page.shownTotal`, строки на экране — `page.shown`: когда новый фильтр не загрузился, там `null`, а не строки старого фильтра.
+- Возврат в приложение после минуты: раздел на экране и открытые карточки перечисляет `refreshOnReturn` (`lib/app/section_refresh.dart`), списки узнают сами через `appReturnsProvider`. Новая карточка с данными — строка в `refreshOnReturn`.
 - Поиск по имени в уже загруженном списке: `matchesSearch` (`lib/core/utils/search_text.dart`: любой регистр, ё = е, «гурух» находит «гурӯҳ»); текст, похожий на телефон, для сервера чистит `personSearchText`. Свой `toLowerCase().contains` не писать.
 - Быстрые действия (главная, поиск): одно место `lib/features/desk/domain/quick_action.dart` — право, запись или нет, подпись; новое действие добавляется туда и в `run_quick_action.dart`.
 - Экран попал в `moreEntries` — он сам находится и в поиске по всему (`search_pages.dart`).

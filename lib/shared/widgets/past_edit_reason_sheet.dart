@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Asks for the reason of a change to the past and returns it, trimmed. Returns `null` when the user
 /// closes the sheet without confirming. Use it where the reason is the only thing to type, e.g.
@@ -18,6 +18,7 @@ Future<String?> showPastEditReasonSheet(
 }) {
   return showAppSheet<String>(
     context,
+    guarded: true,
     builder: (_) => PastEditReasonSheet(
       title: title,
       description: description,
@@ -65,53 +66,25 @@ class _PastEditReasonSheetState extends State<PastEditReasonSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.screenH,
-          0,
-          AppSpacing.screenH,
-          AppSpacing.s4 + keyboard,
-        ),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(widget.title, style: theme.textTheme.titleMedium),
-              if (widget.description != null) ...[
-                const SizedBox(height: AppSpacing.s2),
-                Text(widget.description!, style: theme.textTheme.bodyMedium),
-              ],
-              const SizedBox(height: AppSpacing.s4),
-              PastEditReasonField(
-                controller: _controller,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-              ),
-              const SizedBox(height: AppSpacing.s4),
-              AppButton(
-                label: widget.confirmLabel,
-                onPressed: _confirm,
-                variant: widget.danger
-                    ? AppButtonVariant.danger
-                    : AppButtonVariant.primary,
-              ),
-              const SizedBox(height: AppSpacing.s2),
-              AppButton(
-                label: l10n.cancel,
-                variant: AppButtonVariant.text,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => UnsavedSheetGuard(
+    values: () => [_controller.text],
+    child: AppSheetFrame(
+      title: widget.title,
+      subtitle: widget.description,
+      footer: AppButton(
+        label: widget.confirmLabel,
+        onPressed: _confirm,
+        variant: widget.danger
+            ? AppButtonVariant.danger
+            : AppButtonVariant.primary,
+      ),
+      child: Form(
+        key: _formKey,
+        child: PastEditReasonField(
+          controller: _controller,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
       ),
-    );
-  }
+    ),
+  );
 }

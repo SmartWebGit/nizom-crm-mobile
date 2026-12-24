@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -14,13 +12,12 @@ import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart'
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_confirm_card.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_holidays_section.dart';
-import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_person_tile.dart';
+import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_people_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
-import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// "Timesheet" of a month for the manager: is it checked, the holidays, and every person with worked
@@ -33,7 +30,6 @@ class TimesheetScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     const sectionGap = SizedBox(height: AppSpacing.s4);
-    const gap = SizedBox(height: AppSpacing.s2);
     final month = ref.watch(reportMonthProvider);
     final controller = ref.read(reportMonthProvider.notifier);
 
@@ -85,22 +81,23 @@ class TimesheetScreen extends ConsumerWidget {
                         sectionGap,
                         TimesheetHolidaysSection(month: sheet),
                         sectionGap,
-                        SectionDivider(label: l10n.timesheetPeopleTitle),
-                        gap,
                         if (sheet.people.isEmpty)
                           EmptyState(message: l10n.timesheetPeopleEmpty),
-                        for (final person in sheet.people) ...[
-                          TimesheetPersonTile(
-                            person: person,
-                            onTap: () => context.push(
-                              AppRoutes.timesheetPerson(
-                                mentor: person.isMentor,
-                                id: person.id,
-                              ),
-                            ),
+                        if (sheet.employees case final employees
+                            when employees.isNotEmpty) ...[
+                          TimesheetPeopleSection(
+                            title: l10n.timesheetStaffTitle,
+                            people: employees,
                           ),
-                          gap,
+                          sectionGap,
                         ],
+                        if (sheet.mentors case final mentors
+                            when mentors.isNotEmpty)
+                          TimesheetPeopleSection(
+                            title: l10n.timesheetMentorsTitle,
+                            hint: l10n.timesheetMentorHint,
+                            people: mentors,
+                          ),
                       ],
                     ),
                   ),

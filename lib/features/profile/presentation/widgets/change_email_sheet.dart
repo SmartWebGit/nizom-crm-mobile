@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Bottom sheet for `PUT /api/User/change-email` (matches the web's `ChangeMailModal`).
 class ChangeEmailSheet extends ConsumerStatefulWidget {
@@ -33,6 +34,7 @@ class ChangeEmailSheet extends ConsumerStatefulWidget {
   static Future<bool> show(BuildContext context, {String? initialEmail}) async {
     final changed = await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => ChangeEmailSheet(initialEmail: initialEmail),
     );
     return changed ?? false;
@@ -90,47 +92,51 @@ class _ChangeEmailSheetState extends ConsumerState<ChangeEmailSheet>
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
 
-    return AppSheetFrame(
-      title: l10n.profileChangeEmail,
-      subtitle: l10n.changeEmailSubtitle,
-      child: Form(
-        key: _formKey,
-        // Messages appear while the user types and go away as soon as the value is fixed.
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: _email,
-              label: l10n.changeEmailNew,
-              hint: 'example@gmail.com',
-              prefixIcon: LucideIcons.mail,
-              keyboardType: TextInputType.emailAddress,
-              enabled: !submitting && !isReadOnly,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.email],
-              onChanged: (_) => clearSubmitError(),
-              onSubmitted: (_) => _submit(),
-              validator: (value) => _validateEmail(l10n, value),
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formErrorMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.changeEmailError,
+    return UnsavedSheetGuard(
+      values: () => [_email.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.profileChangeEmail,
+        subtitle: l10n.changeEmailSubtitle,
+        child: Form(
+          key: _formKey,
+          // Messages appear while the user types and go away as soon as the value is fixed.
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _email,
+                label: l10n.changeEmailNew,
+                hint: 'example@gmail.com',
+                prefixIcon: LucideIcons.mail,
+                keyboardType: TextInputType.emailAddress,
+                enabled: !submitting && !isReadOnly,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.email],
+                onChanged: (_) => clearSubmitError(),
+                onSubmitted: (_) => _submit(),
+                validator: (value) => _validateEmail(l10n, value),
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formErrorMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.changeEmailError,
+                  ),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.forgotSave,
+                loading: submitting,
+                onPressed: (isReadOnly || !_canSave) ? null : _submit,
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.forgotSave,
-              loading: submitting,
-              onPressed: (isReadOnly || !_canSave) ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

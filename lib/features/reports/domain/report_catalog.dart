@@ -1,4 +1,6 @@
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/report_column_spec.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/report_sort.dart';
 
 /// How a report asks for its period (`period.type` of `GET /api/Reports/catalog`,
 /// `nizom-docs/api/reports.md`).
@@ -128,14 +130,22 @@ class ReportFilterSpec {
 
 /// A way to sum the rows up (by day, by course...).
 class ReportGrouping {
-  const ReportGrouping({required this.key, required this.title});
+  const ReportGrouping({
+    required this.key,
+    required this.title,
+    this.columns = const [],
+  });
 
   final String key;
   final String title;
 
+  /// The columns of the summed rows: other ones than the detailed list has.
+  final List<ReportColumnSpec> columns;
+
   factory ReportGrouping.fromJson(Map<String, dynamic> json) => ReportGrouping(
     key: trimmedString(json['key']),
     title: trimmedString(json['title']),
+    columns: ReportColumnSpec.listFromJson(json['columns']),
   );
 }
 
@@ -149,7 +159,9 @@ class ReportDef {
     required this.period,
     this.notice,
     this.filters = const [],
+    this.columns = const [],
     this.groupings = const [],
+    this.defaultSort,
   });
 
   final String key;
@@ -159,13 +171,54 @@ class ReportDef {
   final String? notice;
   final ReportPeriodSpec period;
   final List<ReportFilterSpec> filters;
+
+  /// The columns of the detailed list.
+  final List<ReportColumnSpec> columns;
   final List<ReportGrouping> groupings;
+
+  /// The order of the detailed list until the person picks one.
+  final ReportSort? defaultSort;
 
   ReportFilterSpec? filter(String key) {
     for (final filter in filters) {
       if (filter.key == key) return filter;
     }
     return null;
+  }
+
+  /// The filter by a name or a phone: it stands above the rows as a search field.
+  ReportFilterSpec? get search {
+    final search = filter('search');
+    return search?.type == ReportFilterType.text ? search : null;
+  }
+
+  /// What a "Reset" leaves of [filters]: the search, which has a cross of its own.
+  Map<String, Object?> onlySearch(Map<String, Object?> filters) => {
+    for (final entry in filters.entries)
+      if (entry.key == search?.key) entry.key: entry.value,
+  };
+
+  /// [filters] with [key] set to [value] (`null` takes it off). The filters that depend on it (the
+  /// group on the course) go too, so no stale value stays picked.
+  Map<String, Object?> changeFilter(
+    Map<String, Object?> filters,
+    String key,
+    Object? value,
+  ) => {
+    for (final entry in filters.entries)
+      if (entry.key != key &&
+          !(filter(entry.key)?.dependsOn.contains(key) ?? false))
+        entry.key: entry.value,
+    key: ?value,
+  };
+
+  /// The columns to pick from with this grouping ([groupBy] `null`: the detailed list).
+  List<ReportColumnSpec> columnsFor(String? groupBy) {
+    if (groupBy == null) return columns;
+    for (final grouping in groupings) {
+      if (grouping.key == groupBy) return grouping.columns;
+    }
+    return const [];
   }
 
   factory ReportDef.fromJson(Map<String, dynamic> json) => ReportDef(
@@ -185,6 +238,8 @@ class ReportDef {
               (f) => f.key.isNotEmpty && f.type != ReportFilterType.unknown,
             )
             .toList(),
+    columns: ReportColumnSpec.listFromJson(json['columns']),
+    defaultSort: ReportSort.fromJson(json['defaultSort']),
     groupings: [
       for (final item in json['groupings'] as List? ?? const [])
         if (item is Map<String, dynamic>) ReportGrouping.fromJson(item),

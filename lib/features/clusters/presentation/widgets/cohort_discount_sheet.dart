@@ -28,6 +28,7 @@ class CohortDiscountSheet extends ConsumerWidget {
     required CohortStudent student,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => CohortDiscountSheet(cohortId: cohortId, student: student),
   );
 

@@ -229,7 +229,8 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
               AppButton(
                 label: typed == null
                     ? l10n.topUpTitle
-                    : l10n.topUpSubmit(formatTjs(typed)),
+                    : '${l10n.topUpSubmit(formatTjs(typed))} · '
+                          '${_method.label(l10n)}',
                 loading: submitting,
                 locked: isReadOnly,
                 onPressed: submitting ? null : _submit,

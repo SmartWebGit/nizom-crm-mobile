@@ -26,13 +26,3 @@ class MoneyDay {
     );
   }
 }
-
-/// The days of a period and their sums.
-class MoneyDays {
-  const MoneyDays(this.days);
-
-  final List<MoneyDay> days;
-
-  num get income => days.fold<num>(0, (sum, day) => sum + day.income);
-  num get expense => days.fold<num>(0, (sum, day) => sum + day.expense);
-}

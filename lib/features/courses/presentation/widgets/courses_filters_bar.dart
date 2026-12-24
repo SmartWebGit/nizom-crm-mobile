@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/courses_providers.dart';
+import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_months_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 
@@ -27,13 +28,8 @@ class CoursesFiltersBar extends ConsumerWidget {
           ],
           onChanged: ref.read(coursesStatusProvider.notifier).set,
         ),
-        FilterOptionChip<int>(
-          title: l10n.coursesFilterDuration,
+        CourseMonthsChip(
           value: ref.watch(coursesDurationProvider),
-          options: [
-            for (final months in coursesDurationOptions)
-              FilterOption(value: months, label: l10n.coursesMonths(months)),
-          ],
           onChanged: ref.read(coursesDurationProvider.notifier).set,
         ),
       ],

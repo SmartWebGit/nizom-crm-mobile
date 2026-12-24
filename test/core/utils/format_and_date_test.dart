@@ -62,7 +62,7 @@ void main() {
         expect(sanitizeBackendText('ID=276'), '');
         expect(
           sanitizeBackendText('Оплата (ID=276) · 300 сомони'),
-          'Оплата · 300 TJS',
+          'Оплата · 300\u00A0TJS',
         );
         expect(sanitizeBackendText('Урок · ID=276'), 'Урок');
         expect(

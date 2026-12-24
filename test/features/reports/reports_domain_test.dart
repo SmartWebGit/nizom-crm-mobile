@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/network/server_file.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/attention_item.dart';
-import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_analytics.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_period_rules.dart';
@@ -159,7 +159,8 @@ void main() {
       final card = analytics.cards.single;
       expect(card.figure.value, 12000);
       expect(card.deltaPercent, 20);
-      final chart = analytics.charts.single;
+      expect(analytics.charts.first.isCashFlow, isTrue);
+      final chart = analytics.charts.last;
       expect(chart.series.single.key, 'income');
       expect(chart.points.map((p) => p.label), ['Английский', 'Математика']);
     });
