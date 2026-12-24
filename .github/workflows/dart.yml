@@ -218,9 +218,11 @@ jobs:
       - name: Build the APK
         env:
           API_URL: ${{ secrets.API_URL }}
+          # Optional: without it the app does not offer links to the web (the application form).
+          WEB_URL: ${{ secrets.WEB_URL }}
         run: |
           test -n "$API_URL" || { echo "Secret API_URL is not set"; exit 1; }
-          bash tool/ci_retry.sh flutter build apk --release --dart-define=API_URL="$API_URL"
+          bash tool/ci_retry.sh flutter build apk --release --dart-define=API_URL="$API_URL" --dart-define=WEB_URL="$WEB_URL"
 
       # Gradle signs with a debug key of its own and may replace the one made above (the first try
       # showed a certificate made at build time, 30 years long). So the APK is signed again here with
