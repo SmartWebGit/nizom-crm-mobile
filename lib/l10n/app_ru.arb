@@ -7922,6 +7922,10 @@
   "@smsTemplatesLanguageHint": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
+  "centerLanguageTitle": "Язык филиала",
+  "centerLanguageHint": "На этом языке уходят SMS и письма ученикам и родителям и печатаются чеки. Язык приложения не изменится",
+  "centerLanguageSaved": "Язык филиала изменён",
+  "centerLanguageError": "Не удалось изменить язык филиала",
   "smsTemplatesAllBranches": "Выбраны все филиалы: переключатель меняет событие сразу во всех. Текст и тест — в выбранном филиале (профиль).",
   "@smsTemplatesAllBranches": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"

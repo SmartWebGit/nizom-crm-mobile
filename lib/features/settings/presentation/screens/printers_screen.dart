@@ -7,6 +7,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_card_provider.dart';
+import 'package:nizom_crm_mobile/features/centers/presentation/widgets/center_language_tile.dart';
 import 'package:nizom_crm_mobile/features/settings/domain/receipt_agent.dart';
 import 'package:nizom_crm_mobile/features/settings/presentation/providers/settings_providers.dart';
 import 'package:nizom_crm_mobile/features/settings/presentation/widgets/receipt_agent_sheet.dart';
@@ -55,6 +57,7 @@ class _PrintersScreenState extends ConsumerState<PrintersScreen> {
 
   Future<void> _refresh() async {
     ref
+      ..invalidate(centerCardProvider)
       ..invalidate(receiptAgentsProvider)
       ..invalidate(receiptSettingsProvider);
     try {
@@ -130,6 +133,8 @@ class _PrintersScreenState extends ConsumerState<PrintersScreen> {
                   const SizedBox(height: AppSpacing.s4),
                   SectionDivider(label: l10n.settingsReceiptTitle),
                   const ReceiptSettingsTile(),
+                  const SizedBox(height: AppSpacing.s1h),
+                  const CenterLanguageTile(),
                 ],
               ),
             ),

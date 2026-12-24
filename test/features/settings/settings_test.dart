@@ -128,6 +128,11 @@ void main() {
         if (path == '/notifications/settings') return jsonBody(_settings);
         if (path == '/Center/receipt-agents') return jsonBody(_agents);
         if (path == '/Center/receipt-settings') return jsonBody(_receipt);
+        if (path == '/Center/by-id') {
+          return jsonBody({
+            'data': {'id': 3, 'language': 'tg'},
+          });
+        }
         if (path.endsWith('/pairing-code')) {
           return jsonBody({
             'data': {'code': '295763', 'expiresAt': '2026-10-25T09:54:27Z'},
@@ -195,6 +200,7 @@ void main() {
       expect(find.text('На связи'), findsOneWidget);
       expect(find.text('Не на связи'), findsOneWidget);
       expect(find.text('Печать чеков включена'), findsOneWidget);
+      expect(find.text('Язык филиала'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(AppButton, 'Подключить принтер'));
       await tester.pumpAndSettle();
