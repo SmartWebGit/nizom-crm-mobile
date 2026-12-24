@@ -32,6 +32,7 @@ class ClustersRepository {
     required int pageSize,
     String search = '',
     GroupStatus? status,
+    int? durationInMonth,
     int? centerId,
   }) {
     return guardApi(() async {
@@ -42,6 +43,7 @@ class ClustersRepository {
           'pageSize': pageSize,
           if (search.isNotEmpty) 'Name': search,
           if (status != null) 'Status': status.value,
+          'DurationInMonth': ?durationInMonth,
           'CenterId': ?centerId,
         },
       );
