@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,9 @@ import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_more_button.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/files/app_file_picker.dart';
 
+import '../../support/fake_file_picker.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
 
@@ -33,6 +36,7 @@ Future<FakeHttpAdapter> _pump(
   required Role role,
   bool readOnly = false,
   int? centerId = 3,
+  FakeFilePicker? picker,
 }) async {
   final adapter = FakeHttpAdapter((_) async => jsonBody({'statusCode': 200}));
   await pumpApp(
@@ -43,6 +47,7 @@ Future<FakeHttpAdapter> _pump(
       isReadOnlyProvider.overrideWithValue(readOnly),
       currentRoleProvider.overrideWithValue(role),
       effectiveCenterIdProvider.overrideWithValue(centerId),
+      appFilePickerProvider.overrideWithValue(picker ?? FakeFilePicker()),
     ],
   );
   await tester.tap(find.byTooltip(_l10n.studentMoreActions));
@@ -68,6 +73,21 @@ void main() {
     expect(delete.method, 'DELETE');
     expect(delete.path, '/Student/52');
     expect(find.text(_l10n.studentDeleted), findsOneWidget);
+  });
+
+  testWidgets('the document of a student goes to the server', (tester) async {
+    final adapter = await _pump(
+      tester,
+      role: Role.admin,
+      picker: FakeFilePicker(file: FakeFilePicker.pdf()),
+    );
+    await tester.tap(find.text(_l10n.mentorDocumentUpload));
+    await tester.pumpAndSettle();
+
+    final put = adapter.requests.singleWhere((r) => r.method == 'PUT');
+    expect(put.path, '/Student/document/52');
+    expect((put.data as FormData).files.single.value.filename, 'contract.pdf');
+    expect(find.text(_l10n.mentorDocumentSaved), findsOneWidget);
   });
 
   testWidgets('a paused subscription says why instead of the menu', (

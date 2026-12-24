@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_pr
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_actions.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_document_row.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_menu.dart';
@@ -36,12 +37,13 @@ enum _StudentAction {
   writeOff,
   edit,
   photo,
+  document,
   delete,
   history,
 }
 
 /// "⋯" on the staff's student card: write an SMS, add to a group, forgive a debt (when the server allows one),
-/// change the details, change the photo, delete the student.
+/// change the details, the photo or the document, delete the student.
 /// Only for those who may, and not while the branch's subscription is paused (then the button
 /// says why).
 class StaffStudentMoreButton extends ConsumerWidget {
@@ -118,6 +120,11 @@ class StaffStudentMoreButton extends ConsumerWidget {
             label: l10n.studentPhotoAction,
             icon: LucideIcons.camera,
           ),
+          AppMenuItem(
+            value: _StudentAction.document,
+            label: l10n.mentorDocumentUpload,
+            icon: LucideIcons.fileUp,
+          ),
         ],
         if (history) auditHistoryMenuItem(l10n, _StudentAction.history),
         if (!readOnly && can(role, AppAction.studentsDelete))
@@ -160,6 +167,8 @@ class StaffStudentMoreButton extends ConsumerWidget {
         await StudentFormSheet.edit(context, student);
       case _StudentAction.photo:
         await _changePhoto(context, ref);
+      case _StudentAction.document:
+        await StaffStudentDocumentRow.upload(context, ref, student.id);
       case _StudentAction.delete:
         await _delete(context, ref);
     }

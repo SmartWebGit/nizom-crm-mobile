@@ -82,10 +82,14 @@ class UserRepository {
     });
   }
 
-  /// `GET /api/Mentor/dashboard`
-  Future<MentorDashboard> mentorDashboard() {
+  /// `GET /api/Mentor/dashboard`: the signed-in mentor's own, or, for the branch's staff, the one
+  /// of [mentorId] (they have to name it).
+  Future<MentorDashboard> mentorDashboard({int? mentorId}) {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>('/Mentor/dashboard');
+      final response = await _dio.get<JsonObject>(
+        '/Mentor/dashboard',
+        queryParameters: {'mentorId': ?mentorId},
+      );
       return response.dataObject(MentorDashboard.fromJson);
     });
   }

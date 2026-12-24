@@ -10,9 +10,16 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 /// charge of every group, paid ones too, so the student sees what each group costs and until when.
 /// Whether the balance covers it is said once, on the card above.
 class StudentDueSection extends StatelessWidget {
-  const StudentDueSection({super.key, required this.payment});
+  const StudentDueSection({
+    super.key,
+    required this.payment,
+    this.framed = true,
+  });
 
   final StudentPaymentSummary payment;
+
+  /// `false` on a white panel: "nothing to pay" then needs no card of its own.
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +45,9 @@ class StudentDueSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionDivider(label: l10n.studentToPay),
+        const SizedBox(height: AppSpacing.s2),
         if (pastSum == null && past.isEmpty && payment.items.isEmpty)
-          EmptyState(message: l10n.studentPaymentEmpty)
+          EmptyState(message: l10n.studentPaymentEmpty, framed: framed)
         else ...[
           if (pastSum != null)
             WalletDueRow(item: pastSum, title: l10n.studentPreviousDebt),

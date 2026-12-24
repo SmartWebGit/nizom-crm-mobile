@@ -13,7 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// How to reach a person and who they are: the phone with the call button, the email, the address,
-/// the gender and the birthday. A missing value reads "Not set".
+/// the gender and the birthday with the age. A missing value reads "Not set".
 class PersonContactsCard extends StatelessWidget {
   const PersonContactsCard({
     super.key,
@@ -22,6 +22,8 @@ class PersonContactsCard extends StatelessWidget {
     this.address,
     this.gender,
     this.birthday,
+    this.showPhone = true,
+    this.framed = true,
   });
 
   final String? phone;
@@ -30,9 +32,16 @@ class PersonContactsCard extends StatelessWidget {
   final Gender? gender;
   final DateTime? birthday;
 
+  /// `false` where the phones stand elsewhere on the card (a student with the parents).
+  final bool showPhone;
+
+  /// `false` where the surface is already a card (the panel under folder tabs).
+  final bool framed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final age = ageFromBirthday(birthday);
     final rows = <(IconData, String, String?, ProfileFieldKind)>[
       (LucideIcons.mail, l10n.fieldEmail, email, ProfileFieldKind.email),
       (
@@ -50,16 +59,20 @@ class PersonContactsCard extends StatelessWidget {
       (
         LucideIcons.cake,
         l10n.fieldBirthday,
-        birthday == null ? null : formatDate(birthday),
+        birthday == null
+            ? null
+            : [
+                formatDate(birthday),
+                if (age != null && age > 0) l10n.profileAgeYears(age),
+              ].join(' · '),
         ProfileFieldKind.birthday,
       ),
     ];
 
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.s3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showPhone)
           Row(
             children: [
               const ProfileIconTile(icon: LucideIcons.phone),
@@ -74,24 +87,26 @@ class PersonContactsCard extends StatelessWidget {
               PhoneCallButton(phone: phone),
             ],
           ),
-          for (final (icon, label, value, kind) in rows) ...[
-            const Divider(height: AppSpacing.s4h),
-            Row(
-              children: [
-                ProfileIconTile(icon: icon),
-                const SizedBox(width: AppSpacing.s3),
-                Expanded(
-                  child: ProfileInfoRow(
-                    label: label,
-                    value: value,
-                    fieldKind: kind,
-                  ),
+        for (final (index, (icon, label, value, kind)) in rows.indexed) ...[
+          if (showPhone || index > 0) const Divider(height: AppSpacing.s4h),
+          Row(
+            children: [
+              ProfileIconTile(icon: icon),
+              const SizedBox(width: AppSpacing.s3),
+              Expanded(
+                child: ProfileInfoRow(
+                  label: label,
+                  value: value,
+                  fieldKind: kind,
                 ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ],
-      ),
+      ],
     );
+    return framed
+        ? AppCard(padding: const EdgeInsets.all(AppSpacing.s3), child: content)
+        : content;
   }
 }

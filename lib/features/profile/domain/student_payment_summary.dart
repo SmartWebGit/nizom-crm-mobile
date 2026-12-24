@@ -52,6 +52,11 @@ abstract class StudentPaymentItem with _$StudentPaymentItem {
     @JsonKey(fromJson: parseDate) DateTime? dueDate,
     @Default(false) bool isOverdue,
 
+    /// The days the charge is for (since 2026-12-21); [periodEnd] is the day the next period
+    /// starts. They tell two charges of one group in one month apart. `null`: not charged yet.
+    @JsonKey(fromJson: parseDate) DateTime? periodStart,
+    @JsonKey(fromJson: parseDate) DateTime? periodEnd,
+
     /// The month of the charge (since 2026-12-02); `null` from an older server.
     int? year,
     int? month,

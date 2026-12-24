@@ -5,10 +5,15 @@ import 'package:nizom_crm_mobile/core/enums/role_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/providers/audit_providers.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/widgets/recent_logins_section.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employees_providers.dart';
+import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_document_row.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_more_button.dart';
+import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_timesheet_tile.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract_form.dart';
+import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/providers/payroll_contracts_providers.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/presentation/widgets/payroll_contracts_section.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_contacts_card.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
@@ -20,14 +25,20 @@ import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
-/// An employee's card for the branch's staff: who it is, how to reach them and what they do at
-/// the center; "⋯" changes, re-photos and deletes (for a role below one's own).
+/// An employee's card for the branch's staff: who it is, how to reach them, what they do at the
+/// center, the document, the timesheet, the contract and the last sign-ins (each for those who may
+/// see it); "⋯" changes, re-photos, uploads and deletes (for a role below one's own).
 class EmployeeScreen extends ConsumerWidget {
   const EmployeeScreen({super.key, required this.employeeId});
 
   final int employeeId;
 
   Future<void> _refresh(WidgetRef ref) async {
+    ref
+      ..invalidate(
+        payrollContractsProvider(PayrollSubject.employee(employeeId)),
+      )
+      ..invalidate(recentLoginsProvider(employeeId));
     try {
       final _ = await ref.refresh(employeeDetailProvider(employeeId).future);
     } on Object {
@@ -99,6 +110,7 @@ class EmployeeScreen extends ConsumerWidget {
                 imageUrl: employee.imageUrl,
                 status: employee.activeStatus,
                 caption: employee.role?.label(l10n),
+                phone: employee.phone,
               ),
               sectionGap,
               SectionDivider(label: l10n.mentorContacts),
@@ -114,12 +126,16 @@ class EmployeeScreen extends ConsumerWidget {
               SectionDivider(label: l10n.mentorWork),
               gap,
               PersonFactsCard(facts: _facts(l10n, employee)),
+              gap,
+              EmployeeDocumentRow(employee: employee),
+              EmployeeTimesheetTile(employeeId: employee.id),
               if (PayrollContractsSection.visibleFor(ref)) ...[
                 sectionGap,
                 PayrollContractsSection(
                   subject: PayrollSubject.employee(employee.id),
                 ),
               ],
+              RecentLoginsSection(userId: employee.id),
             ],
           ),
         ),

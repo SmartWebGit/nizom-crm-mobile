@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/audit/data/audit_repository.dart';
 import 'package:nizom_crm_mobile/features/audit/domain/audit_logs.dart';
 import 'package:nizom_crm_mobile/features/audit/domain/audit_record.dart';
@@ -39,6 +40,28 @@ class AuditPickNotifier<T> extends Notifier<AuditPick<T>?> {
 
   void clear() => state = null;
 }
+
+const _recentLogins = 10;
+
+/// The last sign-ins of one person ([userId]) for their card. Without dates the server gives only
+/// the current month, and on the 1st it would look as if nobody ever came in; so a year back, the
+/// longest period it takes.
+final recentLoginsProvider = FutureProvider.autoDispose
+    .family<List<LoginLog>, int>((ref, userId) async {
+      final today = dushanbeNow();
+      final page = await ref
+          .watch(auditRepositoryProvider)
+          .logins(
+            pageNumber: 1,
+            pageSize: _recentLogins,
+            range: (
+              from: DateTime(today.year, today.month, today.day - 364),
+              to: today,
+            ),
+            userId: userId,
+          );
+      return page.data;
+    });
 
 /// The employee the change history is narrowed to (`userId`).
 final auditActionUserProvider =

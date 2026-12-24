@@ -24,6 +24,17 @@ final studentUpcomingLessonsProvider =
       return ref.watch(studentRepositoryProvider).upcomingLessons(id);
     });
 
+/// The next lessons of any student, for the staff's card of them.
+final studentNextLessonsProvider = FutureProvider.autoDispose
+    .family<List<StudentUpcomingLesson>, int>(
+      (ref, studentId) => ref
+          .watch(studentRepositoryProvider)
+          .upcomingLessons(studentId, limit: studentNextLessonsShown),
+    );
+
+/// Enough to answer "when is the next lesson": about a week of them.
+const int studentNextLessonsShown = 5;
+
 /// The newest five past lessons with their homework and the student's mark.
 final studentRecentLessonsProvider =
     FutureProvider.autoDispose<List<StudentRecentLesson>>((ref) {

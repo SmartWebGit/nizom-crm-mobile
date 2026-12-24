@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_histo
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employee_actions.dart';
+import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_document_row.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -21,9 +22,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
-enum _EmployeeAction { edit, photo, delete, history }
+enum _EmployeeAction { edit, photo, document, delete, history }
 
-/// The "⋯" of an employee's card: edit, change the photo and delete. Only for
+/// The "⋯" of an employee's card: edit, change the photo, upload the document and delete. Only for
 /// those who may, and not while the branch's subscription is paused (then the button says why).
 class EmployeeMoreButton extends ConsumerWidget {
   const EmployeeMoreButton({super.key, required this.employee});
@@ -67,6 +68,11 @@ class EmployeeMoreButton extends ConsumerWidget {
             label: l10n.employeePhotoAction,
             icon: LucideIcons.camera,
           ),
+          AppMenuItem(
+            value: _EmployeeAction.document,
+            label: l10n.mentorDocumentUpload,
+            icon: LucideIcons.fileUp,
+          ),
         ],
         if (history) auditHistoryMenuItem(l10n, _EmployeeAction.history),
         if (!readOnly && can(role, AppAction.employeesDelete))
@@ -91,6 +97,8 @@ class EmployeeMoreButton extends ConsumerWidget {
         await EmployeeFormSheet.edit(context, employee);
       case _EmployeeAction.photo:
         await _changePhoto(context, ref);
+      case _EmployeeAction.document:
+        await EmployeeDocumentRow.upload(context, ref, employee.id);
       case _EmployeeAction.delete:
         await _delete(context, ref);
     }

@@ -5,7 +5,7 @@ import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 part 'student_upcoming_lesson.freezed.dart';
 part 'student_upcoming_lesson.g.dart';
 
-/// One coming lesson of the signed-in student (`GET /api/Student/{id}/upcoming-lessons`,
+/// One coming lesson of a student (`GET /api/Student/{id}/upcoming-lessons`,
 /// `nizom-docs/api/students.md` §12): from the journal, or from the group's timetable when the
 /// journal of that month is not made yet ([isPlanned]).
 @Freezed(toJson: false)
@@ -19,6 +19,7 @@ abstract class StudentUpcomingLesson with _$StudentUpcomingLesson {
     @JsonKey(defaultValue: 0) required int groupId,
     @JsonKey(defaultValue: '') required String groupName,
     @JsonKey(defaultValue: false) required bool isCluster,
+    int? clusterGroupId,
     @JsonKey(fromJson: nonEmptyString) String? clusterGroupName,
 
     /// The subject of a cluster subgroup.

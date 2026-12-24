@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate_search.dart';
@@ -8,6 +9,7 @@ import 'package:nizom_crm_mobile/features/sms/data/sms_repository.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/students/data/students_repository.dart';
 import 'package:nizom_crm_mobile/features/students/domain/students_filter.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/providers/students_filter_provider.dart';
 
 import '../support/fake_http_adapter.dart';
 
@@ -201,5 +203,38 @@ void main() {
     expect(queries[4].containsKey('minAge'), isFalse);
     expect(queries[4].containsKey('maxAge'), isFalse);
     expect(const StudentsFilter(age: StudentAgeRange.teen).isSet, isTrue);
+  });
+
+  test('students: a year of birth as its first and last day', () async {
+    final adapter = FakeHttpAdapter.json({'data': <Object>[]});
+    await StudentsRepository(fakeDio(adapter)).getPage(
+      pageNumber: 1,
+      pageSize: 20,
+      filter: const StudentsFilter(birthYear: 2012),
+    );
+    final query = adapter.requests.single.queryParameters;
+    expect(query['birthdayFrom'], '2012-01-01');
+    expect(query['birthdayTo'], '2012-12-31');
+  });
+
+  test('students: the year of birth is set, cleared and reset on its own', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.listen(studentsFilterProvider, (_, _) {});
+    final controller = container.read(studentsFilterProvider.notifier);
+    StudentsFilter filter() => container.read(studentsFilterProvider);
+
+    controller
+      ..setAge(StudentAgeRange.teen)
+      ..setBirthYear(2012);
+    expect(filter().birthYear, 2012);
+    expect(filter().age, StudentAgeRange.teen);
+    controller
+      ..setAge(null)
+      ..setBirthYear(2013);
+    expect(filter().birthYear, 2013);
+    expect(filter().isSet, isTrue);
+    controller.reset();
+    expect(filter().isSet, isFalse);
   });
 }

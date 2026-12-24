@@ -435,8 +435,41 @@
   "studentTabPayment": "Оплата",
   "studentTabHistory": "Операции",
   "studentTabDetails": "Данные",
+  "studentTabSms": "SMS",
   "studentPaymentEmpty": "В этом месяце платить не за что",
   "studentPreviousDebt": "Долг за прошлые месяцы",
+  "studentPreviousDebtIncluded": "Из них за прошлые месяцы: {amount}",
+  "@studentPreviousDebtIncluded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "studentAutoCharge": "Спишется из кошелька {date}",
+  "@studentAutoCharge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "studentPaymentPeriod": "за {period}",
+  "@studentPaymentPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "studentWalletAccountNumber": "счёт {code}",
+  "@studentWalletAccountNumber": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "studentRowPaid": "оплачено",
   "studentRowOverdue": "просрочено · {date}",
   "@studentRowOverdue": {
@@ -1654,6 +1687,14 @@
       }
     }
   },
+  "studentPointsPerMonth": "{points} б./мес",
+  "@studentPointsPerMonth": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
   "groupsJournalMissing": "журнал не заполнен",
   "@groupsJournalMissing": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."
@@ -1961,6 +2002,25 @@
   "profileStatGradeHint": "Средняя оценка за все ваши уроки, где стоит оценка.",
   "@profileStatGradeHint": {
     "description": "Profile: what the student's average grade counts"
+  },
+  "studentStatAttendanceHint": "Ученик был на {present} из {total} уроков. Опоздание не считается присутствием, уважительная причина не учитывается.",
+  "@studentStatAttendanceHint": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "studentStatGradeHint": "{count, plural, one{Средняя оценка из 100 по {count} уроку} few{Средняя оценка из 100 по {count} урокам} other{Средняя оценка из 100 по {count} урокам}}",
+  "@studentStatGradeHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "profileStatAttendanceHint": "Доля уроков, на которых вы были, по всем вашим группам.",
   "@profileStatAttendanceHint": {
@@ -4443,6 +4503,10 @@
   "@mentorDocumentOpenError": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
   },
+  "actionOpen": "Открыть",
+  "mentorDocumentUploaded": "Загружен",
+  "mentorTabWeek": "Неделя",
+  "mentorStatLessonsHint": "Уроки во всех группах ментора, дата которых уже прошла, вместе с завершёнными группами.",
   "mentorCreateTitle": "Новый ментор",
   "@mentorCreateTitle": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
@@ -4642,6 +4706,9 @@
   "@employeeDeleteError": {
     "description": "Employees (staff logins) of the branch for Admin/Manager (2026-12-12)."
   },
+  "employeeRecentLogins": "Последние входы",
+  "employeeNoLogins": "За последний год входов не было",
+  "employeeTimesheetHint": "График работы и отметки за месяц",
   "payrollKindFixed": "Оклад",
   "@payrollKindFixed": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
@@ -9146,6 +9213,15 @@
   "filterAge": "Возраст",
   "@filterAge": {
     "description": "Filter chip above the students list (web parity, 2026-12-19). Tajik needs review."
+  },
+  "filterBirthYear": "Год рождения",
+  "studentBirthYear": "{year} г. р.",
+  "@studentBirthYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
   },
   "studentAgeUnder12": "До 12 лет",
   "@studentAgeUnder12": {

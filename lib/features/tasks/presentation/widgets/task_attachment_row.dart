@@ -9,7 +9,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/features/mentors/domain/document_kind.dart';
+import 'package:nizom_crm_mobile/features/people/domain/document_kind.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_attachment.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/providers/task_actions.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/task_access.dart';

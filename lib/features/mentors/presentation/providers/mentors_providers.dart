@@ -3,6 +3,8 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
+import 'package:nizom_crm_mobile/features/profile/data/user_repository.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
@@ -63,6 +65,14 @@ final mentorsProvider =
 final mentorDetailProvider = FutureProvider.autoDispose
     .family<MentorProfile, int>(
       (ref, id) => ref.watch(mentorsRepositoryProvider).getById(id),
+    );
+
+/// A teacher's work as the staff see it: the numbers, the groups, the week, the last lessons, what
+/// happened lately and, for those who may see pay, the salary month by month.
+final mentorOverviewProvider = FutureProvider.autoDispose
+    .family<MentorDashboard, int>(
+      (ref, id) =>
+          ref.watch(userRepositoryProvider).mentorDashboard(mentorId: id),
     );
 
 /// The Excel file of the teachers on screen: the same search and chip, every page.

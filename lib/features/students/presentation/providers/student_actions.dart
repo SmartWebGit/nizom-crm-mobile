@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/students/data/students_repository.dart';
@@ -36,6 +38,15 @@ class StudentActions {
       ..invalidate(studentDetailProvider(id))
       ..invalidate(myStudentsProvider);
   }
+
+  /// Only the card shows the document, so the lists stay as they are.
+  Future<void> updateDocument(int id, List<int> bytes, String fileName) async {
+    await _repository.updateDocument(id, bytes, fileName);
+    _ref.invalidate(studentDetailProvider(id));
+  }
+
+  /// The student's document file, to show or share.
+  Future<Uint8List> document(int id) => _repository.document(id);
 
   Future<void> delete(int id) async {
     await _repository.delete(id);

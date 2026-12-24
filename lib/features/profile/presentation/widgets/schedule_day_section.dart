@@ -1,8 +1,5 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
-import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_week.dart';
@@ -13,9 +10,15 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 /// One day of the week: "Monday · 23 Nov" ("Today · 23 Nov") and its lessons. A lesson opens its
 /// group.
 class ScheduleDaySection extends StatelessWidget {
-  const ScheduleDaySection({super.key, required this.day, this.today = false});
+  const ScheduleDaySection({
+    super.key,
+    required this.day,
+    required this.onOpenGroup,
+    this.today = false,
+  });
 
   final MentorWeekDay day;
+  final ValueChanged<int> onOpenGroup;
   final bool today;
 
   @override
@@ -45,10 +48,7 @@ class ScheduleDaySection extends StatelessWidget {
           ScheduleLessonTile(
             lesson: lesson,
             onTap: lesson.item.groupId > 0
-                ? () => closeAndPush(
-                    GoRouter.of(context),
-                    '${AppRoutes.groups}/${lesson.item.groupId}',
-                  )
+                ? () => onOpenGroup(lesson.item.groupId)
                 : null,
           ),
         ],
