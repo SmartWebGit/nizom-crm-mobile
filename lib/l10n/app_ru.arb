@@ -5697,14 +5697,12 @@
   "@timesheetHolidayDeleted": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetPeopleTitle": "Сотрудники и менторы",
-  "@timesheetPeopleTitle": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
   "timesheetPeopleEmpty": "В этом месяце в табеле никого нет",
   "@timesheetPeopleEmpty": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetStaffTitle": "Сотрудники",
+  "timesheetMentorsTitle": "Менторы",
   "timesheetPersonDays": "{worked} из {planned} дн.",
   "@timesheetPersonDays": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14).",
@@ -5725,10 +5723,16 @@
   "@timesheetPayrollLocked": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetFromJournal": "По журналу",
-  "@timesheetFromJournal": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
+  "timesheetUnmarkedDays": "{count, plural, one{Не отмечен {count} день} few{Не отмечено {count} дня} many{Не отмечено {count} дней} other{Не отмечено {count} дня}}",
+  "@timesheetUnmarkedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
+  "timesheetUnmarkedHint": "Уроки этих дней не отмечены проведёнными, за них не начислено. Отметьте те, что прошли.",
+  "timesheetUnmarkedOpen": "Показать уроки",
   "timesheetSummaryDays": "Рабочие дни",
   "@timesheetSummaryDays": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -5871,14 +5875,16 @@
   "@timesheetDaysTitle": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetDaysMentorTitle": "Дни с уроками",
-  "@timesheetDaysMentorTitle": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetDaysEmpty": "Отметок нет: все дни идут по графику",
-  "@timesheetDaysEmpty": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
+  "timesheetCalendarHint": "Нажмите на день, чтобы отметить его",
+  "timesheetKindWorked": "Отработан",
+  "timesheetKindExtra": "Сверх графика",
+  "timesheetKindHours": "Другие часы",
+  "timesheetKindAbsent": "Не отработан",
+  "timesheetKindHoliday": "Праздник",
+  "timesheetKindOff": "Выходной по графику",
+  "timesheetKindHeld": "Уроки проведены",
+  "timesheetKindUnmarked": "Уроки не отмечены",
+  "timesheetKindAhead": "Уроки впереди",
   "timesheetDaysMentorEmpty": "В этом месяце уроков не было",
   "@timesheetDaysMentorEmpty": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -5898,14 +5904,6 @@
   },
   "timesheetDayAbsent": "Не работал",
   "@timesheetDayAbsent": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetDayLessons": "Проведены уроки",
-  "@timesheetDayLessons": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetDayNoLessons": "Уроки не проведены",
-  "@timesheetDayNoLessons": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
   "timesheetMentorHint": "Табель ментора считается по журналу: отмечайте уроки там",
@@ -5932,18 +5930,22 @@
   "@timesheetReasonSick": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonSickShort": "Б",
   "timesheetReasonLeave": "Отгул",
   "@timesheetReasonLeave": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonLeaveShort": "О",
   "timesheetReasonTruancy": "Прогул",
   "@timesheetReasonTruancy": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonTruancyShort": "П",
   "timesheetReasonOther": "Другое",
   "@timesheetReasonOther": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonOtherShort": "Д",
   "salaryPayslip": "Расчётный листок (PDF)",
   "@salaryPayslip": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."

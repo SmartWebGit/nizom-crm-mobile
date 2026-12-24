@@ -58,7 +58,8 @@ class TimesheetActions {
 
   int? get _centerId => _ref.read(effectiveCenterIdProvider);
 
-  void _reload() {
+  /// Asks for the month again, after a change here or lessons marked on another screen.
+  void reload() {
     _ref
       ..invalidate(timesheetProvider)
       ..invalidate(salaryCloseProvider);
@@ -66,7 +67,7 @@ class TimesheetActions {
 
   Future<void> markDays(TimesheetMarkForm form) async {
     await _repository.markDays(form);
-    _reload();
+    reload();
   }
 
   Future<void> setSchedule(
@@ -74,17 +75,17 @@ class TimesheetActions {
     TimesheetScheduleForm form,
   ) async {
     await _repository.setSchedule(employeeUserId, form);
-    _reload();
+    reload();
   }
 
   Future<void> addHoliday(DateTime date, String name) async {
     await _repository.addHoliday(date, name, centerId: _centerId);
-    _reload();
+    reload();
   }
 
   Future<void> deleteHoliday(int id) async {
     await _repository.deleteHoliday(id);
-    _reload();
+    reload();
   }
 
   /// Marks the month of the stepper as checked, or takes the mark off.
@@ -96,6 +97,6 @@ class TimesheetActions {
       month: month.month,
       centerId: _centerId,
     );
-    _reload();
+    reload();
   }
 }

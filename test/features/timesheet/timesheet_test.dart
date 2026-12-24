@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
@@ -8,15 +9,21 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/timesheet/data/timesheet_repository.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_forms.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_person_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
+import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_calendar.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_mark_sheet.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_choice_pill.dart';
+import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 
 import '../../support/fake_http_adapter.dart';
+import '../../support/routed_app.dart';
 import '../../support/test_app.dart';
 
 Map<String, Object?> _day(
@@ -109,12 +116,86 @@ void main() {
         Weekday.thursday,
         Weekday.friday,
       });
-      expect(employee.notable.single.reason, TimesheetAbsenceReason.sick);
-      expect(employee.notable.single.comment, 'справка');
+      expect(employee.marks.single.reason, TimesheetAbsenceReason.sick);
+      expect(employee.marks.single.comment, 'справка');
       final mentor = month.person(mentor: true, id: 7)!;
       expect(mentor.isReadOnly, isTrue);
-      expect(mentor.notable, hasLength(2));
+      expect(mentor.marks, isEmpty);
+      expect([for (final person in month.employees) person.id], [50, 51]);
+      expect([for (final person in month.mentors) person.id], [7]);
       expect(month.person(mentor: true, id: 50), isNull);
+    });
+
+    test('every day of an employee has its kind', () {
+      final person = TimesheetPerson.fromJson({
+        'kind': 'Employee',
+        'employeeUserId': 1,
+        'hoursPerDay': 8,
+        'plannedDays': 3,
+        'workedDays': 2,
+        'days': [
+          _day('2026-10-01'),
+          _day('2026-10-02', worked: false, reason: 2, exception: true),
+          _day('2026-10-03', planned: false, exception: true),
+          _day('2026-10-04', planned: false, worked: false),
+          {
+            ..._day('2026-10-05', planned: false, worked: false),
+            'isHoliday': true,
+          },
+          {..._day('2026-10-06', exception: true), 'hours': 4},
+        ],
+      });
+      expect(person.days.map(person.kindOf), [
+        TimesheetDayKind.worked,
+        TimesheetDayKind.absent,
+        TimesheetDayKind.extra,
+        TimesheetDayKind.off,
+        TimesheetDayKind.holiday,
+        TimesheetDayKind.worked,
+      ]);
+      expect(person.days.map(person.hasOwnHours), [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+      ]);
+      expect(person.unmarkedDays, 0);
+      expect(person.isShort, isTrue);
+    });
+
+    test('lessons that are still ahead are not unmarked ones', () {
+      final mentor = TimesheetPerson.fromJson({
+        'kind': 'Mentor',
+        'mentorId': 7,
+        'plannedDays': 3,
+        'workedDays': 1,
+        'days': [
+          _day('2026-10-05'),
+          _day('2026-10-07', worked: false),
+          _day(dushanbeToday(), worked: false),
+          _day('2099-10-07', worked: false),
+        ],
+      });
+      expect(mentor.days.map(mentor.kindOf), [
+        TimesheetDayKind.lessonHeld,
+        TimesheetDayKind.lessonUnmarked,
+        TimesheetDayKind.lessonAhead,
+        TimesheetDayKind.lessonAhead,
+      ]);
+      expect(mentor.unmarkedDays, 1);
+      expect(mentor.isShort, isTrue);
+
+      final ahead = TimesheetPerson.fromJson({
+        'kind': 'Mentor',
+        'mentorId': 7,
+        'plannedDays': 2,
+        'workedDays': 1,
+        'days': [_day('2026-10-05'), _day('2099-10-07', worked: false)],
+      });
+      expect(ahead.unmarkedDays, 0);
+      expect(ahead.isShort, isFalse);
     });
 
     test('the mark body leaves out what does not belong to the status', () {
@@ -229,6 +310,35 @@ void main() {
   });
 
   group('screens', () {
+    FakeHttpAdapter serverOf(Map<String, Object?>? sheet, int writeStatus) =>
+        FakeHttpAdapter(
+          (options) async => options.method == 'GET'
+              ? jsonBody({'statusCode': 200, 'data': sheet ?? _sheet()})
+              : jsonBody({
+                  'statusCode': writeStatus,
+                  'data': null,
+                  'message': writeStatus == 200
+                      ? null
+                      : 'Табель месяца проверен',
+                }, statusCode: writeStatus),
+        );
+
+    List<Override> overridesOf(
+      FakeHttpAdapter adapter, {
+      bool readOnly = false,
+      Role role = Role.manager,
+    }) => [
+      dioProvider.overrideWithValue(fakeDio(adapter)),
+      isReadOnlyProvider.overrideWithValue(readOnly),
+      currentRoleProvider.overrideWithValue(role),
+      effectiveCenterIdProvider.overrideWithValue(3),
+    ];
+
+    Future<void> tallScreen(WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 2600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+    }
+
     Future<FakeHttpAdapter> pump(
       WidgetTester tester,
       Widget child, {
@@ -237,26 +347,12 @@ void main() {
       Role role = Role.manager,
       int writeStatus = 200,
     }) async {
-      final adapter = FakeHttpAdapter(
-        (options) async => options.method == 'GET'
-            ? jsonBody({'statusCode': 200, 'data': sheet ?? _sheet()})
-            : jsonBody({
-                'statusCode': writeStatus,
-                'data': null,
-                'message': writeStatus == 200 ? null : 'Табель месяца проверен',
-              }, statusCode: writeStatus),
-      );
-      await tester.binding.setSurfaceSize(const Size(400, 2600));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final adapter = serverOf(sheet, writeStatus);
+      await tallScreen(tester);
       await pumpApp(
         tester,
         child,
-        overrides: [
-          dioProvider.overrideWithValue(fakeDio(adapter)),
-          isReadOnlyProvider.overrideWithValue(readOnly),
-          currentRoleProvider.overrideWithValue(role),
-          effectiveCenterIdProvider.overrideWithValue(3),
-        ],
+        overrides: overridesOf(adapter, readOnly: readOnly, role: role),
       );
       await tester.pumpAndSettle();
       return adapter;
@@ -270,8 +366,23 @@ void main() {
       expect(find.text('Наврӯз'), findsOneWidget);
       expect(find.text('Алиев Али'), findsOneWidget);
       expect(find.text('Каримов Акбар'), findsOneWidget);
-      expect(find.text('По журналу'), findsOneWidget);
+      expect(find.text('Сотрудники'), findsOneWidget);
+      expect(find.text('Менторы'), findsOneWidget);
+      expect(find.text('Администратор'), findsOneWidget);
       expect(find.text('Нет графика'), findsOneWidget);
+      expect(find.text('Не отмечен 1 день'), findsOneWidget);
+    });
+
+    testWidgets('a checked month says who checked it and when', (tester) async {
+      await pump(
+        tester,
+        const TimesheetScreen(),
+        sheet: {..._sheet(confirmed: true), 'confirmedAt': '2026-11-02'},
+      );
+      expect(
+        find.text('Кто проверил: Менеджер Один, 02.11.2026'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('"checked" sends one confirm request', (tester) async {
@@ -320,7 +431,7 @@ void main() {
       expect(find.textContaining('снимите отметку'), findsOneWidget);
     });
 
-    testWidgets('a teacher\'s card only shows the days from the journal', (
+    testWidgets('a mentor\'s calendar explains the days from the journal', (
       tester,
     ) async {
       await pump(
@@ -328,8 +439,99 @@ void main() {
         const TimesheetPersonScreen(isMentor: true, personId: 7),
       );
       expect(find.widgetWithText(AppButton, 'Отметить дни'), findsNothing);
-      expect(find.text('Проведены уроки'), findsOneWidget);
-      expect(find.text('Уроки не проведены'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TimesheetCalendar),
+          matching: find.byType(EdgePressable),
+        ),
+        findsNothing,
+      );
+      expect(find.text('Октябрь 2026'), findsOneWidget);
+      expect(find.text('Уроки проведены'), findsOneWidget);
+      expect(find.text('Уроки не отмечены'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp(r'\b5 октября 2026.*Уроки проведены$')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the notice opens the unmarked lessons of the mentor and asks '
+        'for the month again', (tester) async {
+      final adapter = serverOf(null, 200);
+      await tallScreen(tester);
+      final opened = await pumpRoutedApp(
+        tester,
+        const TimesheetPersonScreen(isMentor: true, personId: 7),
+        overrides: overridesOf(adapter),
+        scaffold: false,
+      );
+      expect(find.text('Не отмечен 1 день'), findsOneWidget);
+      final before = adapter.requests.length;
+      await tester.tap(find.text('Показать уроки'));
+      await tester.pumpAndSettle();
+      expect(
+        opened.single.location,
+        '/unmarked-lessons?mentorId=7&from=2026-10-01&to=2026-10-31',
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(adapter.requests.length, greaterThan(before));
+    });
+
+    testWidgets('a tap on a day marks this very day', (tester) async {
+      final adapter = await pump(
+        tester,
+        const TimesheetPersonScreen(isMentor: false, personId: 50),
+      );
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'\b1 октября 2026')).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(AppButton, 'Сохранить'));
+      await tester.pumpAndSettle();
+      final put = adapter.requests.firstWhere((r) => r.method == 'PUT');
+      expect((put.data as Map)['dates'], ['2026-10-01']);
+      expect((put.data as Map)['status'], 1);
+    });
+
+    testWidgets('a marked day opens with its mark, and a changed form asks '
+        'before it closes', (tester) async {
+      await pump(
+        tester,
+        const TimesheetPersonScreen(isMentor: false, personId: 50),
+      );
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'\b6 октября 2026')).first,
+      );
+      await tester.pumpAndSettle();
+      final reason = tester.widget<AppChoicePill>(
+        find.widgetWithText(AppChoicePill, 'Больничный'),
+      );
+      expect(reason.selected, isTrue);
+      expect(find.widgetWithText(TextFormField, 'справка'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'справка'),
+        'справка до пятницы',
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesheetMarkSheet), findsOneWidget);
+      expect(find.text(AppLocalizationsRu().formLeaveTitle), findsOneWidget);
+    });
+
+    testWidgets('a day of a checked month cannot be tapped', (tester) async {
+      await pump(
+        tester,
+        const TimesheetPersonScreen(isMentor: false, personId: 50),
+        sheet: _sheet(confirmed: true),
+      );
+      await tester.tap(
+        find.bySemanticsLabel(RegExp(r'\b1 октября 2026')).first,
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesheetMarkSheet), findsNothing);
     });
 
     testWidgets('a refusal (409) stays in the sheet with the server reason', (

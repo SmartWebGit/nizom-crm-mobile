@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -83,7 +84,13 @@ class _TimesheetConfirmCardState extends ConsumerState<TimesheetConfirmCard> {
           ),
           const SizedBox(height: AppSpacing.s1),
           if (confirmed && by != null)
-            Text(l10n.timesheetConfirmedBy(by), style: muted),
+            Text(
+              [
+                l10n.timesheetConfirmedBy(by),
+                if (month.confirmedAt case final at?) formatDate(at),
+              ].join(', '),
+              style: muted,
+            ),
           Text(
             confirmed
                 ? l10n.timesheetConfirmedHint

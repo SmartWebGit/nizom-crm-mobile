@@ -20,10 +20,6 @@
 
 - [ ] Язык филиала (на нём уходят SMS). Веб: `CenterLanguagePanel` (`PATCH Center/{id}/language`).
 
-## Содержимое экранов
-
-- [ ] Табель: счётчик непроставленных уроков, легенда. Веб: `timesheet/components/TimesheetPersonRow.tsx`, `TimesheetLegend.tsx`.
-
 ## Целых модулей нет (низкий приоритет, в основном SuperAdmin)
 
 - [ ] Вход и кабинет родителя: вход по коду из SMS, дети, уведомления (`nizom-docs/api/parent-auth.md`; на вебе его тоже нет, роль сделана для приложения).
