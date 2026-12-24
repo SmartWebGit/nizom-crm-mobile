@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/upload_person_document.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_document_row.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
@@ -34,6 +35,7 @@ class StaffStudentDocumentRow extends ConsumerWidget {
       framed: false,
       load: () => ref.read(studentActionsProvider).document(student.id),
       onUpload: mayEdit ? () => upload(context, ref, student.id) : null,
+      uploadLocked: ref.watch(isReadOnlyProvider),
     );
   }
 }

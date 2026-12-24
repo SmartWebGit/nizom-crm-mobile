@@ -148,6 +148,39 @@ void main() {
     expect(screen.opened.single.location, '${AppRoutes.groups}/41');
   });
 
+  testWidgets('a group without hours shows its days alone', (tester) async {
+    await pump(
+      tester,
+      Role.admin,
+      overview: (_) => {
+        ..._overview,
+        'groups': [
+          {
+            'groupId': 41,
+            'groupName': 'English A1',
+            'courseName': 'English',
+            'lessonDays': '1,3',
+            'studentCount': 12,
+          },
+        ],
+      },
+    );
+    expect(find.text('English\nПн · Ср'), findsOneWidget);
+  });
+
+  testWidgets('a tab opened once is not asked for again', (tester) async {
+    final screen = await pump(tester, Role.manager);
+    int asked(String path) =>
+        screen.adapter.requests.where((r) => r.path == path).length;
+    expect(asked('/Mentor/dashboard'), 1);
+    await openTab(tester, _l10n.studentTabDetails);
+    await openTab(tester, _l10n.mentorSalaryTitle);
+    final all = screen.adapter.requests.length;
+    await openTab(tester, _l10n.profileSectionWork);
+    await openTab(tester, _l10n.mentorSalaryTitle);
+    expect(screen.adapter.requests, hasLength(all));
+  });
+
   testWidgets('an Admin gets no pay, a Manager opens a month of it', (
     tester,
   ) async {

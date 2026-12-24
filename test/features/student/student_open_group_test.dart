@@ -179,11 +179,8 @@ void main() {
           ...json,
         });
 
-    StudentGroupRow row(Map<String, Object?> json, {bool forSelf = false}) =>
-        StudentGroupRow(
-          entry: StudentGroupEntry([item(json)]),
-          forSelf: forSelf,
-        );
+    StudentGroupRow row(Map<String, Object?> json) =>
+        StudentGroupRow(entry: StudentGroupEntry([item(json)]));
 
     const cluster = {
       'groupName': 'Кластер 5 — Математика',
@@ -193,28 +190,17 @@ void main() {
       'clusterGroupName': 'К5 1',
     };
 
-    testWidgets('the student opens a subject of their cluster group', (
+    testWidgets('a cluster group opens as a whole, by a subject too', (
       tester,
     ) async {
-      await _pumpRouted(tester, row(cluster, forSelf: true));
-      await tester.tap(find.text('Математика'));
-      await tester.pumpAndSettle();
-      expect(find.text('group 21'), findsOneWidget);
-    });
-
-    testWidgets('the staff open the cluster group as a whole', (tester) async {
       await _pumpRouted(tester, row(cluster));
-      await tester.tap(find.text('К5 1'));
+      await tester.tap(find.text('Математика'));
       await tester.pumpAndSettle();
       expect(find.text('cluster group 3'), findsOneWidget);
     });
 
-    testWidgets('a group the student left stays shut for them', (tester) async {
-      const left = {'isActiveMembership': false};
-      await _pumpRouted(tester, row(left, forSelf: true));
-      expect(tester.widget<AppTile>(find.byType(AppTile)).onTap, isNull);
-
-      await _pumpRouted(tester, row(left));
+    testWidgets('a group the student left opens for the staff', (tester) async {
+      await _pumpRouted(tester, row({'isActiveMembership': false}));
       await tester.tap(find.byType(AppTile));
       await tester.pumpAndSettle();
       expect(find.text('group 21'), findsOneWidget);

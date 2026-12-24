@@ -15,7 +15,8 @@ import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 enum _StudentTab { study, payment, details, sms }
 
 /// The parts of the staff's student card as folder tabs, the web's columns and tabs in one row: the
-/// studies, the payment (not for a mentor), the details, and the SMS for those who see them.
+/// studies, the payment (not for a mentor), the details, and the SMS for those who see them. A tab
+/// opened once stays as it was left.
 class StaffStudentTabs extends ConsumerStatefulWidget {
   const StaffStudentTabs({
     super.key,
@@ -37,7 +38,7 @@ class _StaffStudentTabsState extends ConsumerState<StaffStudentTabs> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final student = widget.student;
-    return FolderTabs<_StudentTab>(
+    return FolderTabs<_StudentTab>.kept(
       tabs: [
         FolderTab(value: _StudentTab.study, label: l10n.profileSectionStudy),
         if (widget.seesMoney)
@@ -48,9 +49,9 @@ class _StaffStudentTabsState extends ConsumerState<StaffStudentTabs> {
       ],
       selected: _tab,
       onChanged: (tab) => setState(() => _tab = tab),
-      child: Padding(
+      builder: (tab) => Padding(
         padding: const EdgeInsets.all(AppSpacing.s3),
-        child: switch (_tab) {
+        child: switch (tab) {
           _StudentTab.study => StaffStudentStudyTab(studentId: student.id),
           _StudentTab.payment => StaffStudentPaymentTab(studentId: student.id),
           _StudentTab.details => StaffStudentDetailsTab(student: student),

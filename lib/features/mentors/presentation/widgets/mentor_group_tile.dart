@@ -25,10 +25,11 @@ class MentorGroupTile extends StatelessWidget {
       for (final day in Weekday.values)
         if (lessonDays.contains(day)) day.shortLabel(l10n),
     ].join(' · ');
+    // A group may have no hours yet.
     final hours = [
-      formatTime(group.startTime),
-      formatTime(group.endTime),
-    ].where((time) => time.isNotEmpty).join('–');
+      for (final time in [group.startTime, group.endTime])
+        if (parseTime(time) != null) formatTime(time),
+    ].join('–');
     final schedule = [
       [days, hours].where((part) => part.isNotEmpty).join(', '),
       group.classroomName ?? '',

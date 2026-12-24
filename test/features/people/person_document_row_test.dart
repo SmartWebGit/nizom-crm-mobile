@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_document_row.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
 import '../../support/test_app.dart';
 
@@ -58,6 +59,39 @@ void main() {
     );
     expect(find.text(l10n.mentorDocumentNone), findsOneWidget);
     expect(find.text(l10n.photoUpload), findsNothing);
+  });
+
+  testWidgets('a pause locks the upload, a stored file still opens', (
+    tester,
+  ) async {
+    bool locked() => tester.widget<AppButton>(find.byType(AppButton)).locked;
+
+    var uploads = 0;
+    await pumpApp(
+      tester,
+      PersonDocumentRow(
+        personId: 7,
+        path: null,
+        load: nothing,
+        onUpload: () => uploads++,
+        uploadLocked: true,
+      ),
+    );
+    expect(locked(), isTrue);
+    await tester.tap(find.text(l10n.photoUpload));
+    await tester.pump(const Duration(seconds: 1));
+    expect(uploads, 0);
+
+    await pumpApp(
+      tester,
+      PersonDocumentRow(
+        personId: 7,
+        path: '/uploads/a.pdf',
+        load: nothing,
+        uploadLocked: true,
+      ),
+    );
+    expect(locked(), isFalse);
   });
 
   testWidgets('a double tap asks once, a failure is said', (tester) async {

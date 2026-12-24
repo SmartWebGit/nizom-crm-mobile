@@ -10,17 +10,10 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_g
 /// A student's groups: the current ones (three, the rest unfold in place) and the past ones folded
 /// under "Past groups (N)".
 class StudentGroupEntryList extends StatefulWidget {
-  const StudentGroupEntryList({
-    super.key,
-    required this.groups,
-    this.forSelf = false,
-  });
+  const StudentGroupEntryList({super.key, required this.groups});
 
   /// Current and past together, as the server sends them.
   final List<StudentGroupOverviewItem> groups;
-
-  /// The student looks at their own groups: see [StudentGroupRow.forSelf].
-  final bool forSelf;
 
   @override
   State<StudentGroupEntryList> createState() => _StudentGroupEntryListState();
@@ -31,10 +24,7 @@ class _StudentGroupEntryListState extends State<StudentGroupEntryList> {
 
   Widget _rows(List<StudentGroupEntry> entries) => DeskPreviewList(
     showAllLabel: context.l10n.deskShowAll,
-    rows: [
-      for (final entry in entries)
-        StudentGroupRow(entry: entry, forSelf: widget.forSelf),
-    ],
+    rows: [for (final entry in entries) StudentGroupRow(entry: entry)],
   );
 
   @override

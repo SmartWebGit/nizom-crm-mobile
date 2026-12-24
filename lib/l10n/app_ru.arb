@@ -352,8 +352,6 @@
       }
     }
   },
-  "mentorTotalStudents": "Ученики",
-  "mentorActiveGroups": "Группы",
   "mentorCompletedLessons": "Уроки",
   "mentorAverageRating": "Рейтинг",
   "mentorSalaryHistory": "История зарплаты",
@@ -4481,10 +4479,6 @@
   },
   "mentorDocumentNone": "Не загружен",
   "@mentorDocumentNone": {
-    "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
-  },
-  "mentorDocumentOpen": "Открыть документ",
-  "@mentorDocumentOpen": {
     "description": "Mentors (teachers) of the branch for Admin/Manager (2026-12-12)."
   },
   "mentorDocumentUpload": "Загрузить документ",

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_actions.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/upload_person_document.dart';
@@ -39,6 +40,7 @@ class MentorDocumentRow extends ConsumerWidget {
       framed: framed,
       load: () => ref.read(mentorActionsProvider).document(mentor.id),
       onUpload: mayEdit ? () => upload(context, ref, mentor.id) : null,
+      uploadLocked: ref.watch(isReadOnlyProvider),
     );
   }
 }

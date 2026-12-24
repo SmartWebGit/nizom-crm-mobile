@@ -8,7 +8,6 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/roster_payment_badge.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_group_entry.dart';
-import 'package:nizom_crm_mobile/features/profile/domain/student_group_overview_item.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_group_marks.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_subject_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -18,28 +17,18 @@ import 'package:nizom_crm_mobile/shared/widgets/cover_thumb.dart';
 /// payment mark with the next sum ("Pay by 30 Nov: 400 TJS"), the attendance and the points. A
 /// cluster's group is one row: its payment once, then every subject with its own marks.
 ///
-/// The staff open the group, or the cluster's group as a whole. The student ([forSelf]) opens a
-/// group of theirs and each subject of a cluster; one they left stays shut, its journal is closed
-/// to them.
+/// A tap opens the group, or the cluster's group as a whole.
 class StudentGroupRow extends StatelessWidget {
-  const StudentGroupRow({super.key, required this.entry, this.forSelf = false});
+  const StudentGroupRow({super.key, required this.entry});
 
   final StudentGroupEntry entry;
-  final bool forSelf;
 
   String? get _location {
-    if (!entry.isCluster) return _groupLocation(entry.main);
+    final group = entry.main;
     // The router sends the staff on to their own page of the cluster's group.
-    return forSelf ? null : AppRoutes.clusterGroup(entry.main.clusterGroupId!);
+    if (entry.isCluster) return AppRoutes.clusterGroup(group.clusterGroupId!);
+    return group.groupId > 0 ? '${AppRoutes.groups}/${group.groupId}' : null;
   }
-
-  String? _groupLocation(StudentGroupOverviewItem group) =>
-      group.groupId > 0 && (!forSelf || group.isActiveMembership)
-      ? '${AppRoutes.groups}/${group.groupId}'
-      : null;
-
-  VoidCallback? _opens(BuildContext context, String? location) =>
-      location == null ? null : () => context.push(location);
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +40,7 @@ class StudentGroupRow extends StatelessWidget {
     final mark = group.paymentMark;
     final course = group.courseName.trim();
     final marks = !entry.isCluster && group.hasMarks;
+    final location = _location;
 
     final subtitle = [
       if (course.isNotEmpty) course,
@@ -76,7 +66,7 @@ class StudentGroupRow extends StatelessWidget {
         imageUrl: entry.isCluster ? group.courseImageUrl : group.groupImageUrl,
         icon: entry.isCluster ? LucideIcons.layers : LucideIcons.users,
       ),
-      onTap: _opens(context, _location),
+      onTap: location == null ? null : () => context.push(location),
       bottom: mark == null && !marks && !entry.isCluster
           ? null
           : Column(
@@ -116,12 +106,7 @@ class StudentGroupRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (final subject in entry.rows)
-                            StudentSubjectRow(
-                              subject: subject,
-                              onTap: forSelf
-                                  ? _opens(context, _groupLocation(subject))
-                                  : null,
-                            ),
+                            StudentSubjectRow(subject: subject),
                         ],
                       ),
                     ),

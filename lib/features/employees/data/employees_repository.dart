@@ -127,28 +127,39 @@ class EmployeesRepository {
     });
   }
 
-  /// `PUT /Employees` with only the photo (`Image`): the rest stays as it is.
-  Future<void> updatePhoto(int id, List<int> bytes, String fileName) {
-    return guardApi(() async {
-      await _dio.put<JsonObject>(
-        '/Employees',
-        data: FormData.fromMap({
-          'Id': id,
-          'Image': MultipartFile.fromBytes(bytes, filename: fileName),
-        }),
-      );
-    });
-  }
+  /// `PUT /Employees` with a new photo (`Image`): the rest stays as it is.
+  Future<void> updatePhoto(
+    int id,
+    List<int> bytes,
+    String fileName, {
+    required String? address,
+  }) => _updateFile(id, 'Image', bytes, fileName, address: address);
 
-  /// `PUT /Employees` with only the document (`Document`: pdf, Word, Excel or a picture, up to
+  /// `PUT /Employees` with a new document (`Document`: pdf, Word, Excel or a picture, up to
   /// 50 MB): the old file is replaced, the rest stays as it is.
-  Future<void> updateDocument(int id, List<int> bytes, String fileName) {
+  Future<void> updateDocument(
+    int id,
+    List<int> bytes,
+    String fileName, {
+    required String? address,
+  }) => _updateFile(id, 'Document', bytes, fileName, address: address);
+
+  /// One new file of an employee. The server takes a form without `Address` for an empty address
+  /// and wipes the old one (the other fields it keeps), so the present [address] goes along.
+  Future<void> _updateFile(
+    int id,
+    String field,
+    List<int> bytes,
+    String fileName, {
+    required String? address,
+  }) {
     return guardApi(() async {
       await _dio.put<JsonObject>(
         '/Employees',
         data: FormData.fromMap({
           'Id': id,
-          'Document': MultipartFile.fromBytes(bytes, filename: fileName),
+          'Address': address ?? '',
+          field: MultipartFile.fromBytes(bytes, filename: fileName),
         }),
       );
     });

@@ -96,13 +96,13 @@ class _MentorCardTabsState extends ConsumerState<MentorCardTabs> {
     final selected = tabs.any((tab) => tab.value == _tab)
         ? _tab!
         : tabs.first.value;
-    return FolderTabs<_MentorTab>(
+    return FolderTabs<_MentorTab>.kept(
       tabs: tabs,
       selected: selected,
       onChanged: (tab) => setState(() => _tab = tab),
-      child: Padding(
+      builder: (tab) => Padding(
         padding: const EdgeInsets.all(AppSpacing.s3),
-        child: _content(selected),
+        child: _content(tab),
       ),
     );
   }

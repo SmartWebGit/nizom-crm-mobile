@@ -169,6 +169,63 @@ void main() {
     expect(find.text('content b'), findsOneWidget);
   });
 
+  testWidgets('FolderTabs.kept leaves an opened tab as it was', (tester) async {
+    var selected = 'a';
+    var tabs = const [
+      FolderTab(value: 'a', label: 'Данные'),
+      FolderTab(value: 'b', label: 'Оплата'),
+      FolderTab(value: 'c', label: 'SMS'),
+    ];
+    final built = <String>{};
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = setState;
+          return _wrap(
+            SizedBox(
+              width: 360,
+              child: FolderTabs<String>.kept(
+                tabs: tabs,
+                selected: selected,
+                onChanged: (value) => setState(() => selected = value),
+                builder: (tab) {
+                  built.add(tab);
+                  return _Unfolding(name: tab);
+                },
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    // Only the open tab is built, and it is there at once.
+    expect(built, {'a'});
+    await tester.tap(find.text('a: more'));
+    await tester.pump();
+    expect(find.text('a: unfolded'), findsOneWidget);
+
+    await tester.tap(find.text('Оплата'));
+    await tester.pumpAndSettle();
+    expect(built, {'a', 'b'});
+    expect(find.text('b: more'), findsOneWidget);
+    expect(find.text('a: unfolded'), findsNothing);
+
+    await tester.tap(find.text('Данные'));
+    await tester.pumpAndSettle();
+    expect(find.text('a: unfolded'), findsOneWidget);
+    expect(
+      find.text('b: more', skipOffstage: false),
+      findsOneWidget,
+      reason: 'the tab left behind waits mounted',
+    );
+
+    // A tab that is gone takes its panel with it.
+    rebuild(() => tabs = [tabs.first, tabs.last]);
+    await tester.pumpAndSettle();
+    expect(find.text('b: more', skipOffstage: false), findsNothing);
+  });
+
   group('small parts', () {
     testWidgets('StatusBadge uses the soft plate of its tone', (tester) async {
       await tester.pumpWidget(
@@ -299,4 +356,24 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+}
+
+/// A panel with a state of its own: a tap unfolds it.
+class _Unfolding extends StatefulWidget {
+  const _Unfolding({required this.name});
+
+  final String name;
+
+  @override
+  State<_Unfolding> createState() => _UnfoldingState();
+}
+
+class _UnfoldingState extends State<_Unfolding> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => setState(() => _open = true),
+    child: Text(_open ? '${widget.name}: unfolded' : '${widget.name}: more'),
+  );
 }

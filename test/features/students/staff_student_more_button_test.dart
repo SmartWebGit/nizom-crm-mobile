@@ -86,7 +86,9 @@ void main() {
 
     final put = adapter.requests.singleWhere((r) => r.method == 'PUT');
     expect(put.path, '/Student/document/52');
-    expect((put.data as FormData).files.single.value.filename, 'contract.pdf');
+    final file = (put.data as FormData).files.single;
+    expect(file.key, 'document');
+    expect(file.value.filename, 'contract.pdf');
     expect(find.text(_l10n.mentorDocumentSaved), findsOneWidget);
   });
 

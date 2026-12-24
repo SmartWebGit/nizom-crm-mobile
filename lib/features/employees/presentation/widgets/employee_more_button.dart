@@ -98,7 +98,7 @@ class EmployeeMoreButton extends ConsumerWidget {
       case _EmployeeAction.photo:
         await _changePhoto(context, ref);
       case _EmployeeAction.document:
-        await EmployeeDocumentRow.upload(context, ref, employee.id);
+        await EmployeeDocumentRow.upload(context, ref, employee);
       case _EmployeeAction.delete:
         await _delete(context, ref);
     }
@@ -113,7 +113,7 @@ class EmployeeMoreButton extends ConsumerWidget {
       currentImageUrl: employee.imageUrl,
       userName: employee.fullName,
       upload: (bytes, fileName) =>
-          actions.updatePhoto(employee.id, bytes, fileName),
+          actions.updatePhoto(employee, bytes, fileName),
     );
     if (updated) messenger.showSuccess(saved);
   }

@@ -22,6 +22,7 @@ class PersonDocumentRow extends StatefulWidget {
     required this.path,
     required this.load,
     this.onUpload,
+    this.uploadLocked = false,
     this.framed = true,
   });
 
@@ -34,6 +35,9 @@ class PersonDocumentRow extends StatefulWidget {
 
   /// `null` for those who may not upload.
   final VoidCallback? onUpload;
+
+  /// The branch's subscription is paused: "Upload" wears the lock. A stored file still opens.
+  final bool uploadLocked;
 
   /// `false` where the surface is already a card (the panel under folder tabs).
   final bool framed;
@@ -106,6 +110,7 @@ class _PersonDocumentRowState extends State<PersonDocumentRow> {
             size: AppButtonSize.small,
             expanded: false,
             loading: _opening,
+            locked: !has && widget.uploadLocked,
             onPressed: has ? _open : upload,
           ),
         ],

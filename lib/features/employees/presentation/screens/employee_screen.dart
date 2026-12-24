@@ -128,7 +128,7 @@ class EmployeeScreen extends ConsumerWidget {
               PersonFactsCard(facts: _facts(l10n, employee)),
               gap,
               EmployeeDocumentRow(employee: employee),
-              EmployeeTimesheetTile(employeeId: employee.id),
+              EmployeeTimesheetTile(employee: employee),
               if (PayrollContractsSection.visibleFor(ref)) ...[
                 sectionGap,
                 PayrollContractsSection(

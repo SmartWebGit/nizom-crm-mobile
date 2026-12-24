@@ -66,7 +66,8 @@ class WalletDueRow extends StatelessWidget {
             l10n.joinDiscount(formatTjs(item.discountAmount)),
         ].join(' · '),
       ].where((line) => line.isNotEmpty).join('\n'),
-      subtitleMaxLines: 3,
+      // Each of the two lines may wrap once on a narrow phone.
+      subtitleMaxLines: 4,
       state: overdue ? TileState.attention : TileState.normal,
       leading: AppIconSquare(
         icon: item.isPaid
