@@ -122,6 +122,16 @@ void main() {
     expect(adapter.requests.single.queryParameters['search'], '992900101039');
   });
 
+  testWidgets('more people fit than are shown: the list says so', (
+    tester,
+  ) async {
+    await _open(tester, found: {..._found, 'totalRecords': 27});
+
+    await _type(tester, 'Фари');
+
+    expect(find.text(_l10n.searchMore(1, 27)), findsOneWidget);
+  });
+
   testWidgets('nobody found says so', (tester) async {
     await _open(
       tester,

@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_pickers_provider.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/payment_student_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_form_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
@@ -81,6 +82,16 @@ class _PaymentStudentSheetState extends ConsumerState<PaymentStudentSheet> {
                               PaymentStudentRow(
                                 student: student,
                                 onTap: () => Navigator.of(context).pop(student),
+                              ),
+                            ],
+                            // The money must not go to a namesake: say there are more of them.
+                            if (page.totalRecords > page.data.length) ...[
+                              const SizedBox(height: AppSpacing.s2),
+                              AppFormHint(
+                                l10n.searchMore(
+                                  page.data.length,
+                                  page.totalRecords,
+                                ),
                               ),
                             ],
                           ],

@@ -32,6 +32,8 @@ class StudentTopUpSheet extends ConsumerWidget {
   }) async {
     final done = await showAppSheet<bool>(
       context,
+      // The form inside must not be dragged away while the money is on its way.
+      guarded: true,
       builder: (_) =>
           StudentTopUpSheet(studentId: studentId, studentName: studentName),
     );
