@@ -6,10 +6,13 @@ import 'package:nizom_crm_mobile/shared/widgets/filter_option_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
 class FilterOption<T> {
-  const FilterOption({required this.value, required this.label});
+  const FilterOption({required this.value, required this.label, this.caption});
 
   final T value;
   final String label;
+
+  /// A second line in the sheet only, telling apart options that may bear the same name.
+  final String? caption;
 }
 
 /// A filter shown as a key with an edge ("Course ▾"), like a row of the app. Tapping opens a sheet

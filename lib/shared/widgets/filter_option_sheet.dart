@@ -26,7 +26,11 @@ class FilterOptionSheet<T> extends StatelessWidget {
       clearLabel: context.l10n.filterAll,
       options: [
         for (final option in options)
-          AppSelectOption<T>(value: option.value, label: option.label),
+          AppSelectOption<T>(
+            value: option.value,
+            label: option.label,
+            caption: option.caption,
+          ),
       ],
     );
   }

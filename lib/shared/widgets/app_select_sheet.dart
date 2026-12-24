@@ -47,13 +47,14 @@ class _AppSelectSheetState<T> extends State<AppSelectSheet<T>> {
     Navigator.of(context).pop(SheetChoice<T>(value));
   }
 
-  Widget _row(String label, T? value) {
+  Widget _row(String label, T? value, {String? caption}) {
     final selected = value == widget.value;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
       child: AppTile(
         title: label,
         titleMaxLines: 2,
+        subtitle: caption,
         state: selected ? TileState.selected : TileState.normal,
         showChevron: false,
         trailing: selected
@@ -100,7 +101,8 @@ class _AppSelectSheetState<T> extends State<AppSelectSheet<T>> {
         children: [
           if (clearLabel != null && _query.trim().isEmpty)
             _row(clearLabel, null),
-          for (final option in shown) _row(option.label, option.value),
+          for (final option in shown)
+            _row(option.label, option.value, caption: option.caption),
           if (shown.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),

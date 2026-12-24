@@ -90,7 +90,11 @@ class _KitControlsSectionState extends State<KitControlsSection> {
               value: _level,
               options: const [
                 FilterOption(value: 'a1', label: 'Beginner'),
-                FilterOption(value: 'b1', label: 'Intermediate'),
+                FilterOption(
+                  value: 'b1',
+                  label: 'Intermediate',
+                  caption: 'With a caption',
+                ),
               ],
               onChanged: (value) => setState(() => _level = value),
             ),
