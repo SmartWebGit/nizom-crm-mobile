@@ -157,10 +157,16 @@ void main() {
     expect(_asked(adapter)['clusterGroupId'], 9);
     expect(_asked(adapter).containsKey('groupId'), isFalse);
     expect(find.text('Кластер 5'), findsOneWidget);
+    expect(find.text(_l10n.moneyLinkCohort), findsNothing);
 
-    // A course group and a cluster group may have the same number.
+    // A course group and a cluster group may have the same number and even the same name.
     await tester.tap(find.text('Кластер 5'));
     await tester.pumpAndSettle();
+    expect(
+      find.text(_l10n.moneyLinkCohort),
+      findsNWidgets(2),
+      reason: 'the list tells the cluster groups from the course ones',
+    );
     await tester.tap(find.text('Кластер 1'));
     await tester.pumpAndSettle();
     expect(_asked(adapter)['clusterGroupId'], 46);

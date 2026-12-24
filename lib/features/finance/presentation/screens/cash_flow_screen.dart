@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_flow_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_row_sheet.dart';
@@ -142,7 +143,10 @@ class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
               emptyMessage: l10n.cashEmpty,
               placeholder: _skeletonRow,
               header: CashFlowSummary(type: type),
-              onRefresh: () => ref.refresh(cashFlowProvider(type).future),
+              onRefresh: () {
+                ref.invalidate(periodWriteOffsProvider);
+                return ref.refresh(cashFlowProvider(type).future);
+              },
               onLoadMore: () =>
                   ref.read(cashFlowProvider(type).notifier).loadMore(),
               itemBuilder: (context, row) => CashFlowRowTile(

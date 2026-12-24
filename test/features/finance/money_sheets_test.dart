@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_operation_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_phone_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/money_details_sheet.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/money_link_tile.dart';
 import 'package:nizom_crm_mobile/features/student/domain/wallet_log.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/wallet_log_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_top_up_sheet.dart';
@@ -213,6 +214,35 @@ void main() {
     expect(find.byType(StudentTopUpSheet), findsOneWidget);
   });
 
+  testWidgets('a card closed to the role: the row only tells the name', (
+    tester,
+  ) async {
+    final (_, opened) = await _open(
+      tester,
+      (context) => showCashFlowRowSheet(
+        context,
+        CashFlowRow.fromJson(const {
+          'id': 78,
+          'fullName': 'Рустам Назаров',
+          'amount': -900,
+          'typeKey': 'Salary',
+          'recipientType': 'Employee',
+          'recipientId': 12,
+        }),
+      ),
+      role: Role.mentor,
+    );
+    final row = find.byType(MoneyLinkTile);
+    expect(
+      find.descendant(of: row, matching: find.text('Рустам Назаров')),
+      findsOneWidget,
+    );
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byType(CashFlowRowSheet), findsOneWidget);
+    expect(opened, isEmpty);
+  });
+
   testWidgets('a suspicious number has a row for each student it is on', (
     tester,
   ) async {
@@ -318,7 +348,11 @@ void main() {
           }),
         ),
       );
-      expect(find.text(_l10n.moneyLinkCohort), findsOneWidget);
+      expect(
+        find.text(_l10n.cashStudentGroup),
+        findsNWidgets(2),
+        reason: 'where they study, not what the money was for',
+      );
       expect(find.text(_l10n.auditTitle), findsNothing, reason: 'no record');
       await tester.tap(find.text('English A1'));
       await tester.pumpAndSettle();
@@ -347,7 +381,8 @@ void main() {
     testWidgets('a student sees only the operation', (tester) async {
       await _open(
         tester,
-        (context) => showWalletLogSheet(context, log),
+        // As if the screen named the wallet's owner: the role alone must be enough.
+        (context) => showWalletLogSheet(context, log, studentId: 52),
         role: Role.student,
       );
       expect(find.byType(WalletLogDetails), findsOneWidget);

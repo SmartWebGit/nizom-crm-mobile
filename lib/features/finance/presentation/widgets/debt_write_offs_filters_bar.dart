@@ -46,7 +46,11 @@ class DebtWriteOffsFiltersBar extends ConsumerWidget {
           value: group,
           options: [
             for (final option in ref.watch(writeOffGroupOptionsProvider))
-              FilterOption(value: option, label: option.name),
+              FilterOption(
+                value: option,
+                label: option.name,
+                caption: option.isCluster ? l10n.moneyLinkCohort : null,
+              ),
           ],
           onChanged: ref.read(debtWriteOffsGroupProvider.notifier).set,
         ),

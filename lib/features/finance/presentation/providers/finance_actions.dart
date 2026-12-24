@@ -86,6 +86,7 @@ class FinanceActions {
       ..invalidate(attentionProvider)
       ..invalidate(monthlyReportProvider);
     reloadRosters(_ref);
+    reloadCashControl(_ref);
   }
 
   void _reloadMoney() => reloadCashReports(_ref);

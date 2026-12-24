@@ -3907,6 +3907,7 @@
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
   "moneyLinkCohort": "Группа кластера",
+  "cashStudentGroup": "Группа ученика",
   "cashTabSummary": "Сводка",
   "@cashTabSummary": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."

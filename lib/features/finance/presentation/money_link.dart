@@ -48,17 +48,19 @@ class MoneyLink {
   }
 
   /// A course group or, for [isCluster], a cluster group (a cohort): two ids for the server.
+  /// [caption]: other words under the name than what the group is.
   factory MoneyLink.group(
     AppLocalizations l10n, {
     required int id,
     required bool isCluster,
     required String? name,
+    String? caption,
   }) {
-    final caption = isCluster ? l10n.moneyLinkCohort : l10n.filterGroup;
+    final kind = isCluster ? l10n.moneyLinkCohort : l10n.filterGroup;
     return MoneyLink(
       icon: isCluster ? LucideIcons.layers : LucideIcons.users,
-      title: name ?? caption,
-      caption: name == null ? null : caption,
+      title: name ?? kind,
+      caption: caption ?? (name == null ? null : kind),
       path: isCluster ? AppRoutes.cohort(id) : '${AppRoutes.groups}/$id',
     );
   }

@@ -94,12 +94,14 @@ class CashFlowRowSheet extends ConsumerWidget {
             id: recipient.id,
             name: row.fullName,
           ),
+        // Where the student studies today, not what this money was for.
         for (final group in row.groups)
           MoneyLink.group(
             l10n,
             id: group.id,
             isCluster: group.isCluster,
             name: group.name,
+            caption: l10n.cashStudentGroup,
           ),
       ],
       receiptCode: row.receiptCode,
