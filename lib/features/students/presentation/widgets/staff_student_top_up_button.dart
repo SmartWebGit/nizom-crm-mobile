@@ -71,7 +71,6 @@ class StaffStudentTopUpButton extends ConsumerWidget {
               flex: 2,
               child: AppButton(
                 label: l10n.withdrawShort,
-                icon: LucideIcons.minus,
                 variant: AppButtonVariant.outline,
                 locked: isReadOnly,
                 onPressed: () => WithdrawSheet.show(

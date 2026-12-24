@@ -15,6 +15,7 @@ _StudentUpcomingLesson _$StudentUpcomingLessonFromJson(
   groupId: (json['groupId'] as num?)?.toInt() ?? 0,
   groupName: json['groupName'] as String? ?? '',
   isCluster: json['isCluster'] as bool? ?? false,
+  clusterGroupId: (json['clusterGroupId'] as num?)?.toInt(),
   clusterGroupName: nonEmptyString(json['clusterGroupName']),
   subjectName: nonEmptyString(json['subjectName']),
   classroomName: nonEmptyString(json['classroomName']),

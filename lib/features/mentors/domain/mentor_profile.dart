@@ -26,10 +26,9 @@ abstract class MentorProfile with _$MentorProfile {
     @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,
     @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
 
-    /// Whether a file is on record; it is fetched through `GET /Mentor/document/{id}`.
-    @JsonKey(name: 'document', fromJson: _hasDocument)
-    @Default(false)
-    bool hasDocument,
+    /// Where the server keeps the document, `null` without one; the file itself comes from
+    /// `GET /Mentor/document/{id}`.
+    @JsonKey(name: 'document', fromJson: nonEmptyString) String? documentPath,
     int? centerId,
     @JsonKey(fromJson: nonEmptyString) String? username,
     @JsonKey(fromJson: nonEmptyString) String? centerName,
@@ -43,5 +42,3 @@ abstract class MentorProfile with _$MentorProfile {
   factory MentorProfile.fromJson(Map<String, dynamic> json) =>
       _$MentorProfileFromJson(json);
 }
-
-bool _hasDocument(Object? value) => nonEmptyString(value) != null;

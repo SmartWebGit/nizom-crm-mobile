@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
@@ -13,6 +12,7 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_group_entry.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_self_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/student_group_row.dart';
@@ -45,6 +45,11 @@ Future<void> _pumpRouted(
         path: '${AppRoutes.groups}/:id',
         builder: (_, state) =>
             Scaffold(body: Text('group ${state.pathParameters['id']}')),
+      ),
+      GoRoute(
+        path: '${AppRoutes.clusterGroups}/:id',
+        builder: (_, state) =>
+            Scaffold(body: Text('cluster group ${state.pathParameters['id']}')),
       ),
     ],
   );
@@ -165,66 +170,52 @@ void main() {
     expect(tester.widget<AppTile>(find.byType(AppTile)).onTap, isNull);
   });
 
-  group('my groups', () {
+  group('groups of a student', () {
     StudentGroupOverviewItem item(Map<String, Object?> json) =>
         StudentGroupOverviewItem.fromJson({
           'groupId': 21,
-          'groupName': 'Математика',
-          'courseName': '',
+          'groupName': 'Английский B1',
+          'courseName': 'Английский',
           ...json,
         });
 
-    Finder chevron() => find.byWidgetPredicate(
-      (widget) => widget is Icon && widget.icon == LucideIcons.chevronRight,
-    );
+    StudentGroupRow row(Map<String, Object?> json) =>
+        StudentGroupRow(entry: StudentGroupEntry([item(json)]));
 
-    testWidgets('the student opens a cluster subject of his own', (
+    const cluster = {
+      'groupName': 'Кластер 5 — Математика',
+      'courseName': 'Кластер 5',
+      'isCluster': true,
+      'clusterGroupId': 3,
+      'clusterGroupName': 'К5 1',
+    };
+
+    testWidgets('a cluster group opens as a whole, by a subject too', (
       tester,
     ) async {
-      await _pumpRouted(
-        tester,
-        StudentGroupRow(
-          group: item({'isCluster': true, 'clusterGroupId': 3}),
-          forSelf: true,
-        ),
-      );
+      await _pumpRouted(tester, row(cluster));
       await tester.tap(find.text('Математика'));
+      await tester.pumpAndSettle();
+      expect(find.text('cluster group 3'), findsOneWidget);
+    });
+
+    testWidgets('a group the student left opens for the staff', (tester) async {
+      await _pumpRouted(tester, row({'isActiveMembership': false}));
+      await tester.tap(find.byType(AppTile));
       await tester.pumpAndSettle();
       expect(find.text('group 21'), findsOneWidget);
     });
 
-    testWidgets('a group he left and, for staff, a cluster subject stay', (
+    testWidgets('a coming payment is said with its day and sum', (
       tester,
     ) async {
       await _pumpRouted(
         tester,
-        StudentGroupRow(
-          group: item({'isActiveMembership': false}),
-          forSelf: true,
-        ),
-      );
-      expect(chevron(), findsNothing);
-
-      await _pumpRouted(
-        tester,
-        StudentGroupRow(group: item({'isCluster': true, 'clusterGroupId': 3})),
-      );
-      expect(chevron(), findsNothing);
-    });
-
-    testWidgets('a coming payment is shown instead of "unpaid"', (
-      tester,
-    ) async {
-      await _pumpRouted(
-        tester,
-        StudentGroupRow(
-          group: item({
-            'paymentStatus': 2,
-            'upcomingDueDate': '2026-12-30',
-            'upcomingAmount': 400,
-          }),
-          forSelf: true,
-        ),
+        row({
+          'paymentStatus': 2,
+          'upcomingDueDate': '2026-12-30',
+          'upcomingAmount': 400,
+        }),
       );
       expect(
         find.text(
@@ -235,25 +226,23 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text(_l10n.studentUnpaid), findsNothing);
       expect(find.byType(StatusBadge), findsOneWidget);
     });
 
-    testWidgets('a debt without a coming sum stays "unpaid"', (tester) async {
-      await _pumpRouted(
-        tester,
-        StudentGroupRow(group: item({'paymentStatus': 2}), forSelf: true),
-      );
-      expect(find.text(_l10n.studentUnpaid), findsOneWidget);
+    testWidgets('a debt without a coming sum is overdue', (tester) async {
+      await _pumpRouted(tester, row({'paymentStatus': 2}));
+      expect(find.text(_l10n.paymentStateOverdue), findsOneWidget);
 
       await _pumpRouted(
         tester,
-        StudentGroupRow(
-          group: item({'paymentStatus': 2, 'upcomingDueDate': '2026-12-30'}),
-          forSelf: true,
-        ),
+        row({'paymentStatus': 2, 'upcomingDueDate': '2026-12-30'}),
       );
-      expect(find.text(_l10n.studentUnpaid), findsOneWidget);
+      expect(find.text(_l10n.paymentStateOverdue), findsOneWidget);
+    });
+
+    testWidgets('a mentor gets no payment mark', (tester) async {
+      await _pumpRouted(tester, row(const {}));
+      expect(find.byType(StatusBadge), findsNothing);
     });
   });
 }

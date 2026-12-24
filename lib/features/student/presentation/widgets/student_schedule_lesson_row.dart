@@ -13,9 +13,24 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 /// "selected" row with "Now"; one taken from the timetable (not yet in the journal) says so. A
 /// tap opens the lesson's group.
 class StudentScheduleLessonRow extends StatelessWidget {
-  const StudentScheduleLessonRow({super.key, required this.entry});
+  const StudentScheduleLessonRow({
+    super.key,
+    required this.entry,
+    this.forStaff = false,
+  });
 
   final StudentScheduleLesson entry;
+
+  /// On the student's card the staff open a cluster's group as a whole; the student opens the
+  /// subject, a group of their own.
+  final bool forStaff;
+
+  String? get _location {
+    final lesson = entry.lesson;
+    final clusterId = lesson.isCluster ? lesson.clusterGroupId : null;
+    if (forStaff && clusterId != null) return AppRoutes.clusterGroup(clusterId);
+    return lesson.groupId > 0 ? '${AppRoutes.groups}/${lesson.groupId}' : null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,21 +39,21 @@ class StudentScheduleLessonRow extends StatelessWidget {
     final details = [
       if (parseTime(lesson.endTime) != null)
         l10n.scheduleUntil(formatTime(lesson.endTime)),
-      if (lesson.subjectName != null) lesson.groupName,
+      // A subgroup's own name repeats the subject ("Cluster 5 — Math").
+      if (lesson.subjectName != null)
+        lesson.clusterGroupName ?? lesson.groupName,
       ?lesson.classroomName,
       ?lesson.mentorName,
     ].join(' · ');
 
-    final groupId = lesson.groupId;
+    final location = _location;
 
     return LessonRow(
       time: formatTime(lesson.startTime),
       title: lesson.title,
       subtitle: details.isEmpty ? null : details,
       live: entry.live,
-      onTap: groupId > 0
-          ? () => context.push('${AppRoutes.groups}/$groupId')
-          : null,
+      onTap: location == null ? null : () => context.push(location),
       badge: entry.live
           ? StatusBadge(
               label: l10n.todayBadgeNow,

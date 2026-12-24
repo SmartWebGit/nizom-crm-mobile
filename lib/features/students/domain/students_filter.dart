@@ -18,7 +18,8 @@ enum StudentAgeRange {
 
 /// The chips above the staff's students list, as the web's filters
 /// (`GET /Student/filter`: `active`, `paymentStatus`, `groupId`, `courseId`, `gender`,
-/// `minAge`, `maxAge`). `null` = no filter. The search lives in `myStudentsSearchProvider`.
+/// `minAge`, `maxAge`, `birthdayFrom`, `birthdayTo`). `null` = no filter. The search lives in
+/// `myStudentsSearchProvider`.
 class StudentsFilter {
   const StudentsFilter({
     this.status,
@@ -27,6 +28,7 @@ class StudentsFilter {
     this.courseId,
     this.gender,
     this.age,
+    this.birthYear,
   });
 
   /// The student's own status (`ActiveStatus`, same values as [GroupStatus]).
@@ -37,11 +39,16 @@ class StudentsFilter {
   final Gender? gender;
   final StudentAgeRange? age;
 
+  /// Born in this year. The web asks for two full dates; children are gathered by the year, and on
+  /// a phone it is one tap.
+  final int? birthYear;
+
   bool get isSet =>
       status != null ||
       payment != null ||
       groupId != null ||
       courseId != null ||
       gender != null ||
-      age != null;
+      age != null ||
+      birthYear != null;
 }

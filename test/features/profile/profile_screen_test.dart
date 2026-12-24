@@ -426,7 +426,8 @@ class _FakeUserRepository extends UserRepository {
   Future<void> logoutAll() async => logoutAllCalls++;
 
   @override
-  Future<MentorDashboard> mentorDashboard() => _onMentorDashboard();
+  Future<MentorDashboard> mentorDashboard({int? mentorId}) =>
+      _onMentorDashboard();
 
   @override
   Future<List<MentorSalaryItem>> myPayrollRecords({int? year}) {

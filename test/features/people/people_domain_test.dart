@@ -6,8 +6,8 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
-import 'package:nizom_crm_mobile/features/mentors/domain/document_kind.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
+import 'package:nizom_crm_mobile/features/people/domain/document_kind.dart';
 
 void main() {
   group('documentKind', () {

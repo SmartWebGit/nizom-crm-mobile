@@ -44,7 +44,7 @@ lib/
   app/             app_shell.dart (нижнее меню и разделы), section_refresh.dart: сборка приложения, им можно знать фичи
   core/
     config/        env.dart                # API_URL, WEB_URL из --dart-define
-    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart
+    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart, file_download.dart (файл целиком, токен только своему серверу)
     auth/          auth_controller.dart, auth_repository.dart (вход, refresh, выход), auth_session.dart (разбор JWT), auth_tokens.dart (пара токенов), auth_token_manager.dart (обновление токена), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
     router/        app_router.dart, splash_done.dart (заставка доиграла: до этого роутер держит её)
@@ -107,7 +107,7 @@ lib/
 | student | приложение студента: главная (ближайший урок, кошелёк, «Что задали»), расписание, история кошелька (`features/student`) | 3 |
 | payments / finance | доходы и расходы (список, ручной доход или расход), касса за день, отчёт за месяц, списания долгов, контроль кассы (`features/finance`); возврат и отмена операции кошелька — `features/students`; зарплата — позже | 4 |
 | lesson-plans | планы занятий | 3 |
-| mentors, employees | списки, карточки, формы, фото; документ ментора (скачать и поделиться); общие виджеты карточки человека в `features/people` | 4 |
+| mentors, employees | списки, карточки (ментор: вкладки «Работа», «Неделя», «Данные», «Зарплата», «Активность»; сотрудник: табель, последние входы), формы, фото, документ (открыть, загрузить); общие виджеты карточки человека, документ в `features/people` | 4 |
 | salary | зарплата месяца (`features/salary`): закрытие месяца, карточка записи с вкладками «Расчёт», «Группы», «История», правка строки, премии, штрафы, авансы и свои строки (`SalaryCorrectionsRepository`; кому и за какой месяц — `PayrollTarget`), выплата, листок PDF, онлайн-чек | 4 |
 | timesheet | табель месяца: «проверен», праздники, график и отметки сотрудника, дни учителя из журнала (`features/timesheet`) | 4 |
 | reports | отчёты по каталогу сервера (`/api/Reports`): список по разделам, отчёт по ключу (период, фильтры, группировка, итоги, строки карточками, Excel через `share_plus`), аналитика периода с прошлым, «Требует внимания»; полосы-доли без пакета графиков (`features/reports`) | 4 |

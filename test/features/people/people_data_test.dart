@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/data/payroll_contracts_repository.dart';
 import 'package:nizom_crm_mobile/features/payroll_contracts/domain/payroll_contract.dart';
+import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 
 import '../../support/fake_http_adapter.dart';
 
@@ -41,17 +42,25 @@ void main() {
       expect(Employee.fromJson({'id': 1, 'role': 'Nobody'}).role, isNull);
     });
 
-    test('a mentor has a document when the path is not blank', () {
+    test('a person has a document when the path is not blank', () {
+      const blank = {'id': 1, 'document': '  '};
+      const some = {'id': 1, 'document': '/uploads/documents/a.pdf'};
       expect(
-        MentorProfile.fromJson({'id': 1, 'document': 'files/a.pdf'})
-            .hasDocument,
-        isTrue,
+        MentorProfile.fromJson(some).documentPath,
+        '/uploads/documents/a.pdf',
       );
+      expect(MentorProfile.fromJson(blank).documentPath, isNull);
+      expect(MentorProfile.fromJson({'id': 1}).documentPath, isNull);
       expect(
-        MentorProfile.fromJson({'id': 1, 'document': '  '}).hasDocument,
-        isFalse,
+        StudentProfileDetail.fromJson(some).documentPath,
+        '/uploads/documents/a.pdf',
       );
-      expect(MentorProfile.fromJson({'id': 1}).hasDocument, isFalse);
+      expect(StudentProfileDetail.fromJson(blank).documentPath, isNull);
+      expect(
+        Employee.fromJson({'id': 1, 'documentPath': '/uploads/b.docx'})
+            .documentPath,
+        '/uploads/b.docx',
+      );
     });
 
     test('a contract rate may come as a string or a number', () {

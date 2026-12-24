@@ -28,11 +28,22 @@ class ProfileStatTile extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
 
+  /// The height of a row of tiles, for its place while the numbers load.
+  static const double skeletonHeight = 132;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final labelStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
+    );
+
+    final word = Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: labelStyle,
     );
 
     return Expanded(
@@ -64,13 +75,11 @@ class ProfileStatTile extends StatelessWidget {
                       child: Text('\n', maxLines: 2, style: labelStyle),
                     ),
                   ),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: labelStyle,
-                  ),
+                  // One long word would break in the middle on a narrow phone: it shrinks.
+                  if (label.trim().contains(' '))
+                    word
+                  else
+                    FittedBox(fit: BoxFit.scaleDown, child: word),
                 ],
               ),
             ],

@@ -3,11 +3,12 @@ import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
-/// The top of a person's card for the staff (a teacher, an employee): the photo (or the initials),
-/// the name, the status and an optional line under it (the role).
+/// The top of a person's card for the staff (a teacher, an employee, a student): the photo (or the
+/// initials), the name, the status, an optional line under it (the role) and the phone at hand.
 class PersonHeader extends StatelessWidget {
   const PersonHeader({
     super.key,
@@ -16,6 +17,7 @@ class PersonHeader extends StatelessWidget {
     this.imageUrl,
     this.status,
     this.caption,
+    this.phone,
   });
 
   final int id;
@@ -23,6 +25,9 @@ class PersonHeader extends StatelessWidget {
   final String? imageUrl;
   final GroupStatus? status;
   final String? caption;
+
+  /// The number the button at the end rings; without one there is no button.
+  final String? phone;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +72,10 @@ class PersonHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (phone != null) ...[
+          const SizedBox(width: AppSpacing.s2),
+          PhoneCallButton(phone: phone),
+        ],
       ],
     );
   }

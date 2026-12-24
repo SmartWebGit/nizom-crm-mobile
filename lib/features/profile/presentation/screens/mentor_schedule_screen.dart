@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/navigation/close_and_push.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_week.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_schedule_title.dart';
-import 'package:nizom_crm_mobile/features/profile/presentation/widgets/schedule_day_section.dart';
+import 'package:nizom_crm_mobile/features/profile/presentation/widgets/mentor_week_days.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
@@ -80,14 +82,12 @@ class MentorScheduleScreen extends ConsumerWidget {
     }
     return [
       MentorScheduleTitle(subtitle: l10n.scheduleWeekCount(week.lessonsCount)),
-      ScheduleDaySection(day: week.today, today: true),
-      for (final day in week.upcoming) ScheduleDaySection(day: day),
-      if (week.past.isNotEmpty) ...[
-        // A heading: a second divider right over the day's own would melt into it.
-        Text(l10n.schedulePast, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.s3),
-        for (final day in week.past) ScheduleDaySection(day: day),
-      ],
+      MentorWeekDays(
+        week: week,
+        // The schedule covers the bar: a group opens in its own section, with the bar.
+        onOpenGroup: (id) =>
+            closeAndPush(GoRouter.of(context), '${AppRoutes.groups}/$id'),
+      ),
     ];
   }
 }

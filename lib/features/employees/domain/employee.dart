@@ -27,6 +27,9 @@ abstract class Employee with _$Employee {
     @JsonKey(fromJson: Gender.fromValue) Gender? gender,
     @JsonKey(fromJson: GroupStatus.fromValue) GroupStatus? activeStatus,
     @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
+
+    /// Where the server keeps the document (a copy of the passport, a diploma); `null` without one.
+    @JsonKey(fromJson: nonEmptyString) String? documentPath,
     int? centerId,
     @JsonKey(fromJson: nonEmptyString) String? centerName,
   }) = _Employee;

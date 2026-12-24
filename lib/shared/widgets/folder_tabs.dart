@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tab_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/folder_tab_panels.dart';
 
 /// One tab of [FolderTabs].
 class FolderTab<T> {
@@ -28,9 +29,21 @@ class FolderTabs<T> extends StatelessWidget {
     required this.tabs,
     required this.selected,
     required this.onChanged,
-    required this.child,
+    required Widget this.child,
     this.expand = false,
-  });
+  }) : builder = null;
+
+  /// The tabs of a card: [builder] draws the panel of a tab, and a tab once opened stays as it was
+  /// left (its data, what was unfolded) while the card is open. Going back and forth between the
+  /// parts of one person asks the server for nothing twice.
+  const FolderTabs.kept({
+    super.key,
+    required this.tabs,
+    required this.selected,
+    required this.onChanged,
+    required Widget Function(T tab) this.builder,
+  }) : child = null,
+       expand = false;
 
   /// The panel takes all the height left and [child] scrolls inside it (a long list).
   final bool expand;
@@ -40,7 +53,10 @@ class FolderTabs<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   /// The card under the tabs: the content of the selected tab.
-  final Widget child;
+  final Widget? child;
+
+  /// The content of any tab ([FolderTabs.kept]).
+  final Widget Function(T tab)? builder;
 
   static const double _activeHeight = 38;
   static const double _height = 32;
@@ -52,6 +68,7 @@ class FolderTabs<T> extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final border = BorderSide(color: colors.border, width: AppSizes.border);
     const top = Radius.circular(AppRadius.md);
+    final panel = builder;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,16 +130,25 @@ class FolderTabs<T> extends StatelessWidget {
                   bottomRight: top,
                 ),
               ),
-              child: AnimatedSwitcher(
-                duration: AppMotion.resolve(context, AppMotion.base),
-                switchInCurve: AppMotion.curve,
-                switchOutCurve: AppMotion.curve,
-                layoutBuilder: (current, previous) => Stack(
-                  alignment: Alignment.topCenter,
-                  children: [...previous, ?current],
-                ),
-                child: KeyedSubtree(key: ValueKey(selected), child: child),
-              ),
+              child: panel != null
+                  ? FolderTabPanels<T>(
+                      tabs: [for (final tab in tabs) tab.value],
+                      selected: selected,
+                      builder: panel,
+                    )
+                  : AnimatedSwitcher(
+                      duration: AppMotion.resolve(context, AppMotion.base),
+                      switchInCurve: AppMotion.curve,
+                      switchOutCurve: AppMotion.curve,
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previous, ?current],
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey(selected),
+                        child: child!,
+                      ),
+                    ),
             ),
           ),
         ),

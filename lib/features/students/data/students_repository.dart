@@ -1,10 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/enums/top_up_method.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/network/file_download.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
@@ -39,6 +43,10 @@ class StudentsRepository {
     'gender': ?filter.gender?.value,
     'minAge': ?filter.age?.minAge,
     'maxAge': ?filter.age?.maxAge,
+    if (filter.birthYear case final year?) ...{
+      'birthdayFrom': formatApiDate(DateTime(year)),
+      'birthdayTo': formatApiDate(DateTime(year, 12, 31)),
+    },
   };
 
   /// `GET /api/Student/filter` -> a page of students. The server keeps to the role: a mentor
@@ -192,6 +200,23 @@ class StudentsRepository {
       );
     });
   }
+
+  /// `PUT /api/Student/document/{id}`: the student's document (`document`: pdf, Word, Excel or a
+  /// picture, up to 50 MB); the old file is replaced.
+  Future<void> updateDocument(int id, List<int> bytes, String fileName) {
+    return guardApi(() async {
+      await _dio.put<JsonObject>(
+        '/Student/document/$id',
+        data: FormData.fromMap({
+          'document': MultipartFile.fromBytes(bytes, filename: fileName),
+        }),
+      );
+    });
+  }
+
+  /// `GET /api/Student/document/{id}`: the document's bytes; without a file the server says 404.
+  Future<Uint8List> document(int id) =>
+      downloadBytes(_dio, '/Student/document/$id');
 
   /// `DELETE /api/Student/{id}`: hides the student and their login (a soft delete).
   Future<void> delete(int id) {

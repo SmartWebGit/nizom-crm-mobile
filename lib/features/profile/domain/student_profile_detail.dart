@@ -22,6 +22,10 @@ abstract class StudentProfileDetail with _$StudentProfileDetail {
 
     /// The photo: from the login, else from the student's card.
     @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
+
+    /// Where the server keeps the document, `null` without one; the file itself comes from
+    /// `GET /Student/document/{id}` (the staff and the student, not a mentor).
+    @JsonKey(name: 'document', fromJson: nonEmptyString) String? documentPath,
     @JsonKey(fromJson: nonEmptyString) String? centerName,
     @JsonKey(fromJson: parseDate) DateTime? createdAt,
 
