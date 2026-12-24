@@ -1,5 +1,8 @@
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -8,7 +11,8 @@ import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_figure.
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// "Till today": money in and out of the branch today, each with yesterday's beside it for scale,
-/// and the difference for those who see salaries (an Admin gets no `netBalance`).
+/// and the difference for those who see salaries (an Admin gets no `netBalance`). A tap opens the
+/// till of the day with every line behind the sums.
 class DeskCashCard extends StatelessWidget {
   const DeskCashCard({super.key, required this.cash});
 
@@ -28,10 +32,25 @@ class DeskCashCard extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.s3),
+      onTap: () => context.push(AppRoutes.financeDay),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.deskCashTitle, style: theme.textTheme.titleSmall),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.deskCashTitle,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              Icon(
+                LucideIcons.chevronRight,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.s2),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

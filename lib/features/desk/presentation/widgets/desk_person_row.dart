@@ -1,14 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/person_menu.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// A person to act on from the staff home (a debtor, an absent student, a payment coming up): the
 /// avatar, the name and why they are here, a sum on the right and the phone. A tap opens the
-/// student's card.
-class DeskPersonRow extends StatelessWidget {
+/// student's card, a long press what can be done at once ([showPersonMenu]): take the money, write.
+class DeskPersonRow extends ConsumerWidget {
   const DeskPersonRow({
     super.key,
     required this.id,
@@ -20,7 +22,7 @@ class DeskPersonRow extends StatelessWidget {
     this.onTap,
   });
 
-  /// Picks the avatar colors; never shown.
+  /// The student; never shown.
   final int id;
   final String name;
   final String caption;
@@ -34,12 +36,21 @@ class DeskPersonRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final sum = amount;
     return AppTile.custom(
       onTap: onTap,
+      onLongPress: id > 0
+          ? () => showPersonMenu(
+              context,
+              ref,
+              studentId: id,
+              name: name,
+              phone: phone,
+            )
+          : null,
       state: alert ? TileState.problem : TileState.normal,
       child: Row(
         children: [

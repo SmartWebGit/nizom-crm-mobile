@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/staff_cluster_path.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cluster_groups_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/clusters_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
@@ -197,6 +198,42 @@ void main() {
       expect(request.method, 'POST');
       expect(request.path, '/ClusterGroup');
       expect(_fields(request.data)['subgroups[0].dates[0]'], '2027-02-01');
+    });
+
+    test('subgroups running out are asked for a week ahead', () async {
+      final adapter = FakeHttpAdapter.json({
+        'pageNumber': 1,
+        'pageSize': 50,
+        'totalPages': 1,
+        'totalRecords': 2,
+        'data': [
+          {
+            'groupId': 31,
+            'clusterGroupId': 15,
+            'clusterGroupName': 'Кластер 5',
+            'subjectName': 'Физика',
+            'mentorName': 'Рустам Назаров',
+            'endDate': '2027-02-03',
+            'scheduleExpired': true,
+            'started': true,
+          },
+          {'groupId': 32, 'clusterGroupId': 15, 'mentorName': ' '},
+        ],
+      });
+
+      final found = await ClusterGroupsRepository(fakeDio(adapter))
+          .expiringSubgroups();
+
+      final request = adapter.requests.single;
+      expect(request.path, '/ClusterGroup/expiring-subgroups');
+      expect(request.queryParameters['daysAhead'], 7);
+      expect(found.first.endDate, DateTime(2027, 2, 3));
+      expect(found.first.scheduleExpired, isTrue);
+      // A bare row stays readable: launched, not expired, no made-up mentor or date.
+      expect(found.last.mentorName, isNull);
+      expect(found.last.endDate, isNull);
+      expect(found.last.scheduleExpired, isFalse);
+      expect(found.last.started, isTrue);
     });
 
     test('lesson dates and students', () async {

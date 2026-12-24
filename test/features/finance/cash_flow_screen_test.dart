@@ -137,6 +137,34 @@ void main() {
     expect(find.text(_l10n.cashTotal), findsNothing);
   });
 
+  testWidgets('the switch turns to the expenses of the same period', (
+    tester,
+  ) async {
+    final adapter = await _pump(tester, role: Role.manager);
+    await tester.tap(find.text(_l10n.periodThisMonth));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_l10n.periodLastMonth).last);
+    await tester.pumpAndSettle();
+    final income = adapter.requests.last.queryParameters;
+
+    await tester.tap(find.text(_l10n.financeExpensesTitle));
+    await tester.pumpAndSettle();
+
+    final expense = adapter.requests.last.queryParameters;
+    expect(expense['type'], isNot(income['type']));
+    expect(expense['from'], income['from']);
+    expect(expense['to'], income['to']);
+    expect(find.byTooltip(_l10n.txCreateExpense), findsOneWidget);
+    expect(find.byTooltip(_l10n.txCreateIncome), findsNothing);
+
+    // Back: the income keeps the lines it had.
+    final before = adapter.requests.length;
+    await tester.tap(find.text(_l10n.financeIncomeTitle));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(_l10n.txCreateIncome), findsOneWidget);
+    expect(adapter.requests.length, greaterThanOrEqualTo(before));
+  });
+
   testWidgets('a mentor cannot book money here', (tester) async {
     await _pump(tester, role: Role.mentor);
     expect(find.byTooltip(_l10n.txCreateIncome), findsNothing);

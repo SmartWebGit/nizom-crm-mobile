@@ -11,18 +11,23 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// "Needs a look" of the cash control's summary: each counter is a row that opens its tab
-/// ([onOpen]); the open complaints open their own screen ([onOpenComplaints]).
+/// ([onOpen]); the open complaints open their own screen ([onOpenComplaints]). The manager's home
+/// shows the same block under its own [title].
 class CashAttentionBlock extends StatelessWidget {
   const CashAttentionBlock({
     super.key,
     required this.summary,
     required this.onOpen,
     required this.onOpenComplaints,
+    this.title,
   });
 
   final CashControlSummary summary;
   final ValueChanged<CashTab> onOpen;
   final VoidCallback onOpenComplaints;
+
+  /// "Needs a look" when not given.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +71,7 @@ class CashAttentionBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpacing.s4),
-        SectionDivider(label: l10n.cashNeedsLook),
+        SectionDivider(label: title ?? l10n.cashNeedsLook),
         const SizedBox(height: AppSpacing.s2),
         for (final (label, count, icon, onTap) in rows) ...[
           AppTile(
