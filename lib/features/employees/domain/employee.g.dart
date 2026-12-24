@@ -19,6 +19,7 @@ _Employee _$EmployeeFromJson(Map<String, dynamic> json) => _Employee(
   gender: Gender.fromValue(json['gender']),
   activeStatus: GroupStatus.fromValue(json['activeStatus']),
   imageUrl: fileUrl(json['imagePath']),
+  documentPath: nonEmptyString(json['documentPath']),
   centerId: (json['centerId'] as num?)?.toInt(),
   centerName: nonEmptyString(json['centerName']),
 );

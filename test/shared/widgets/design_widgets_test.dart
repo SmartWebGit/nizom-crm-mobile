@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,6 +60,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(find.text('Go')).dy, faceTop);
       expect(taps, 1);
+    });
+
+    testWidgets('a label wider than the button shrinks and is never cut', (
+      tester,
+    ) async {
+      const long = 'Баргардонидани маблағ';
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(
+            width: 140,
+            child: AppButton(label: long, onPressed: () {}),
+          ),
+        ),
+      );
+      final button = tester.getRect(find.byType(AppButton));
+      final label = tester.getRect(find.text(long));
+      expect(label.left, greaterThan(button.left));
+      expect(label.right, lessThan(button.right));
+      expect(
+        tester.renderObject<RenderParagraph>(find.text(long)).didExceedMaxLines,
+        isFalse,
+      );
+
+      // A short one keeps the size of its style.
+      await tester.pumpWidget(_wrap(AppButton(label: 'Go', onPressed: () {})));
+      expect(
+        tester.getSize(find.text('Go')).height,
+        tester.getRect(find.text('Go')).height,
+      );
     });
 
     testWidgets('does not call onPressed while loading', (tester) async {

@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/network/file_download.dart';
 import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_option.dart';
@@ -182,19 +183,8 @@ class MentorsRepository {
   }
 
   /// `GET /Mentor/document/{id}`: the document's bytes. Without a file the server says 404.
-  Future<Uint8List> getDocument(int id) {
-    return guardApi(() async {
-      final response = await _dio.get<List<int>>(
-        '/Mentor/document/$id',
-        options: Options(responseType: ResponseType.bytes),
-      );
-      final bytes = response.data;
-      if (bytes == null || bytes.isEmpty) {
-        throw const ApiException(kind: ApiErrorKind.unknown);
-      }
-      return Uint8List.fromList(bytes);
-    });
-  }
+  Future<Uint8List> getDocument(int id) =>
+      downloadBytes(_dio, '/Mentor/document/$id');
 
   /// A teacher the API did not send: as the 404 it answers for another branch's teacher.
   static const _notFound = ApiException(

@@ -18,9 +18,7 @@ _MentorProfile _$MentorProfileFromJson(Map<String, dynamic> json) =>
       gender: Gender.fromValue(json['gender']),
       activeStatus: GroupStatus.fromValue(json['activeStatus']),
       imageUrl: fileUrl(json['imagePath']),
-      hasDocument: json['document'] == null
-          ? false
-          : _hasDocument(json['document']),
+      documentPath: nonEmptyString(json['document']),
       centerId: (json['centerId'] as num?)?.toInt(),
       username: nonEmptyString(json['username']),
       centerName: nonEmptyString(json['centerName']),

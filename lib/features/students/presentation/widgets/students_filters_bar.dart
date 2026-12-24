@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/enums/group_status_label.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_status.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_status_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_option.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/providers/course_options_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group_option.dart';
@@ -19,15 +20,21 @@ import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 
 /// The search and the chips above the staff's students, as the web's filters: status, payment,
-/// group, course, gender. While the options of a chip load (or fail) it simply has none.
+/// group, course, gender, age, the year of birth. While the options of a chip load (or fail) it
+/// simply has none.
 class StudentsFiltersBar extends ConsumerWidget {
   const StudentsFiltersBar({super.key});
+
+  /// The ages the years of birth are offered for: from a toddler to a grown-up student.
+  static const int _youngest = 3;
+  static const int _oldest = 60;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final filter = ref.watch(studentsFilterProvider);
     final controller = ref.read(studentsFilterProvider.notifier);
+    final thisYear = dushanbeNow().year;
     final groups =
         ref.watch(groupOptionsProvider).value ?? const <GroupOption>[];
     final courses =
@@ -91,6 +98,18 @@ class StudentsFiltersBar extends ConsumerWidget {
               FilterOption(value: range, label: range.label(l10n)),
           ],
           onChanged: controller.setAge,
+        ),
+        FilterOptionChip<int>(
+          title: l10n.filterBirthYear,
+          value: filter.birthYear,
+          options: [
+            for (var age = _youngest; age <= _oldest; age++)
+              FilterOption(
+                value: thisYear - age,
+                label: l10n.studentBirthYear('${thisYear - age}'),
+              ),
+          ],
+          onChanged: controller.setBirthYear,
         ),
       ],
     );

@@ -17,6 +17,7 @@ class StudentsFilterController extends Notifier<StudentsFilter> {
     int? Function()? courseId,
     Gender? Function()? gender,
     StudentAgeRange? Function()? age,
+    int? Function()? birthYear,
   }) => state = StudentsFilter(
     status: status != null ? status() : state.status,
     payment: payment != null ? payment() : state.payment,
@@ -24,6 +25,7 @@ class StudentsFilterController extends Notifier<StudentsFilter> {
     courseId: courseId != null ? courseId() : state.courseId,
     gender: gender != null ? gender() : state.gender,
     age: age != null ? age() : state.age,
+    birthYear: birthYear != null ? birthYear() : state.birthYear,
   );
 
   void setStatus(GroupStatus? value) => _set(status: () => value);
@@ -37,6 +39,8 @@ class StudentsFilterController extends Notifier<StudentsFilter> {
   void setGender(Gender? value) => _set(gender: () => value);
 
   void setAge(StudentAgeRange? value) => _set(age: () => value);
+
+  void setBirthYear(int? value) => _set(birthYear: () => value);
 
   void reset() => state = const StudentsFilter();
 }

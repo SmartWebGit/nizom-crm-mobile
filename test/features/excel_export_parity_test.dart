@@ -57,6 +57,7 @@ void main() {
         gender: Gender.female,
         groupId: 12,
         age: StudentAgeRange.teen,
+        birthYear: 2012,
       ),
     );
 
@@ -69,6 +70,8 @@ void main() {
       'gender': Gender.female.value,
       'minAge': 12,
       'maxAge': 17,
+      'birthdayFrom': '2012-01-01',
+      'birthdayTo': '2012-12-31',
     });
   });
 

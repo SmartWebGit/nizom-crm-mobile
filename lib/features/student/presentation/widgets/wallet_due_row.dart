@@ -4,13 +4,14 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/groups/presentation/billing_period_text.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
 /// One month to pay of one group in the wallet: the group, until when (or that the date has passed,
-/// or that it is paid) and what is left to pay. A debt of a past month names its month. Only an
-/// unpaid month past its date is the "attention" row.
+/// or that it is paid), the days it is for, the discount, and what is left to pay. A debt of a past
+/// month names its month. Only an unpaid month past its date is the "attention" row.
 class WalletDueRow extends StatelessWidget {
   const WalletDueRow({
     super.key,
@@ -46,6 +47,7 @@ class WalletDueRow extends StatelessWidget {
     final monthText = pastMonth && year != null && month != null
         ? formatMonthYear(l10n, month, year)
         : null;
+    final period = billingPeriodText(l10n, item.periodStart, item.periodEnd);
     final groupName = item.groupName.trim();
     final name = title ?? (groupName.isEmpty ? null : groupName);
     final tone = colors.soft(
@@ -57,9 +59,15 @@ class WalletDueRow extends StatelessWidget {
     return AppTile(
       title: name ?? monthText ?? l10n.studentToPay,
       subtitle: [
-        if (name != null && monthText != null) monthText,
-        status,
-      ].join(' · '),
+        [if (name != null && monthText != null) monthText, status].join(' · '),
+        [
+          if (period != null) l10n.studentPaymentPeriod(period),
+          if (item.discountAmount > 0)
+            l10n.joinDiscount(formatTjs(item.discountAmount)),
+        ].join(' · '),
+      ].where((line) => line.isNotEmpty).join('\n'),
+      // Each of the two lines may wrap once on a narrow phone.
+      subtitleMaxLines: 4,
       state: overdue ? TileState.attention : TileState.normal,
       leading: AppIconSquare(
         icon: item.isPaid

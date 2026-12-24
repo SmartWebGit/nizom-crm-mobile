@@ -38,6 +38,8 @@ _StudentPaymentItem _$StudentPaymentItemFromJson(Map<String, dynamic> json) =>
       isCluster: json['isCluster'] as bool? ?? false,
       dueDate: parseDate(json['dueDate']),
       isOverdue: json['isOverdue'] as bool? ?? false,
+      periodStart: parseDate(json['periodStart']),
+      periodEnd: parseDate(json['periodEnd']),
       year: (json['year'] as num?)?.toInt(),
       month: (json['month'] as num?)?.toInt(),
       cycleId: (json['cycleId'] as num?)?.toInt(),

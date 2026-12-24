@@ -12,9 +12,16 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
 /// The coming lessons under a divider per day, and a note when some come from the timetable.
 class StudentScheduleDays extends StatelessWidget {
-  const StudentScheduleDays({super.key, required this.lessons});
+  const StudentScheduleDays({
+    super.key,
+    required this.lessons,
+    this.forStaff = false,
+  });
 
   final List<StudentUpcomingLesson> lessons;
+
+  /// See [StudentScheduleLessonRow.forStaff].
+  final bool forStaff;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +50,10 @@ class StudentScheduleDays extends StatelessWidget {
             for (final entry in day.lessons) ...[
               FadeSlideIn(
                 index: index++,
-                child: StudentScheduleLessonRow(entry: entry),
+                child: StudentScheduleLessonRow(
+                  entry: entry,
+                  forStaff: forStaff,
+                ),
               ),
               const SizedBox(height: AppSpacing.s1h),
             ],
