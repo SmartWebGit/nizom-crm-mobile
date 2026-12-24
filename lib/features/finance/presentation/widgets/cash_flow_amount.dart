@@ -25,16 +25,11 @@ class CashFlowAmount extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.appColors;
-    final sign = switch (amount) {
-      > 0 when signed => '+',
-      < 0 when signed => '−',
-      _ => '',
-    };
     final base = large
         ? theme.textTheme.headlineSmall
         : theme.textTheme.titleSmall;
     return Text(
-      '$sign${formatTjs(amount.abs())}',
+      signed ? formatSignedTjs(amount) : formatTjs(amount.abs()),
       maxLines: 1,
       style: base?.copyWith(
         fontWeight: FontWeight.w800,

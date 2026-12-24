@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_columns_chart.dart';
 import 'package:nizom_crm_mobile/shared/widgets/kpi_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/time_columns.dart';
 
 /// The period's SMS in figures, day by day, by event and by source (the web's "Summary" tab).
 class SmsSummaryBody extends StatelessWidget {
@@ -82,7 +83,7 @@ class SmsSummaryBody extends StatelessWidget {
         if (totals.total > 0) ...[
           gap,
           SectionDivider(
-            label: smsColumnsByMonth(summary.byDay)
+            label: isDrawnByMonth(summary.byDay.length)
                 ? l10n.smsSummaryByMonth
                 : l10n.smsSummaryByDay,
           ),

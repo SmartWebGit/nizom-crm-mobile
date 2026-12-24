@@ -3,7 +3,8 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_columns_painter.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_columns_plot.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_columns_scale.dart';
 
 /// One series of an [AppColumnsChart]: what it counts and its tone.
 typedef ColumnsSeries = ({String label, AppTone tone});
@@ -18,25 +19,35 @@ typedef ColumnsEntry = ({String mark, String title, List<num> values});
 /// lets it go. A screen reader steps through the columns like through a slider.
 ///
 /// A series without a single figure is left out. The tones are the app's status tones, so the
-/// chart is for states (sent, failed), or for one series.
+/// chart is for states (sent, failed), for one series, or for income and expense: then it is
+/// [mirrored], what came in stands on the line and what went out hangs under it, by one scale.
 class AppColumnsChart extends StatefulWidget {
   const AppColumnsChart({
     super.key,
     required this.series,
     required this.entries,
     required this.totalTitle,
+    this.mirrored = false,
+    this.total,
     this.formatValue = _plain,
-  });
+    this.formatMark,
+  }) : assert(!mirrored || series.length == 2, 'A mirror has two sides');
 
-  /// From the bottom of a column to its top.
+  /// From the bottom of a column to its top; over the line and under it when [mirrored].
   final List<ColumnsSeries> series;
   final List<ColumnsEntry> entries;
 
   /// The heading while no column is picked ("За период").
   final String totalTitle;
+  final bool mirrored;
+
+  /// The figure beside the heading from the figures per series, `null` for none; without it, their
+  /// sum.
+  final String? Function(List<num> values)? total;
   final String Function(num value) formatValue;
 
-  static const double plotHeight = 132;
+  /// The figures of the scale, when they are to be shorter than [formatValue].
+  final String Function(num value)? formatMark;
 
   static String _plain(num value) => '$value';
 
@@ -60,31 +71,29 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
     setState(() => _picked = index);
   }
 
-  int _columnAt(double x, double width) => (x / width * widget.entries.length)
-      .floor()
-      .clamp(0, widget.entries.length - 1);
+  /// The figures per series of one column, or of the whole period (`null`).
+  List<num> _values(int? column) => column != null
+      ? widget.entries[column].values
+      : [
+          for (var i = 0; i < widget.series.length; i++)
+            widget.entries.fold<num>(0, (sum, entry) => sum + entry.values[i]),
+        ];
 
-  static num _height(ColumnsEntry entry) =>
-      entry.values.fold<num>(0, (sum, value) => sum + value);
-
-  num _sum(int series) =>
-      widget.entries.fold<num>(0, (sum, entry) => sum + entry.values[series]);
-
-  /// The figures of one column, or of the whole period (`null`), for the [shown] series.
-  ({String title, String total, List<String> parts}) _figures(
+  /// The heading of one column, or of the whole period (`null`), for the [shown] series.
+  ({String title, String? total, List<String> parts}) _figures(
     int? column,
     List<int> shown,
   ) {
-    num value(int series) =>
-        column == null ? _sum(series) : widget.entries[column].values[series];
+    final values = _values(column);
+    final total = widget.total;
     return (
       title: column == null ? widget.totalTitle : widget.entries[column].title,
-      total: widget.formatValue(
-        shown.fold<num>(0, (sum, series) => sum + value(series)),
-      ),
+      total: total != null
+          ? total(values)
+          : widget.formatValue(values.fold<num>(0, (sum, v) => sum + v)),
       parts: [
-        for (final series in shown)
-          '${widget.series[series].label} ${widget.formatValue(value(series))}',
+        for (final i in shown)
+          '${widget.series[i].label} ${widget.formatValue(values[i])}',
       ],
     );
   }
@@ -98,8 +107,8 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
   }
 
   String _spoken(int? column, List<int> shown) {
-    final figures = _figures(column, shown);
-    return ['${figures.title}: ${figures.total}', ...figures.parts].join(', ');
+    final (:title, :total, :parts) = _figures(column, shown);
+    return [total == null ? title : '$title: $total', ...parts].join(', ');
   }
 
   @override
@@ -108,23 +117,16 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
     if (entries.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final colors = context.appColors;
+    final sums = _values(null);
     final shown = [
-      for (var i = 0; i < widget.series.length; i++)
-        if (_sum(i) > 0) i,
+      for (final (i, sum) in sums.indexed)
+        if (widget.mirrored || sum > 0) i,
+    ];
+    final columns = [
+      for (final entry in entries) [for (final i in shown) entry.values[i]],
     ];
     final picked = _picked;
     final (:title, :total, :parts) = _figures(picked, shown);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final top = AppColumnsPainter.scaleTop(
-      entries.map(_height).reduce((a, b) => a > b ? a : b),
-    );
-    final half = top / 2 % 1 == 0 ? top ~/ 2 : top / 2;
-    // The figures of the scale stand level with its lines, so the plot is inset by half a line.
-    final label =
-        MediaQuery.textScalerOf(context).scale(muted?.fontSize ?? 0) *
-        (muted?.height ?? 1);
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.s3),
@@ -145,7 +147,8 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
               children: [
                 Expanded(child: Text(title, style: theme.textTheme.bodyMedium)),
                 const SizedBox(width: AppSpacing.s2),
-                Text(total, style: theme.textTheme.titleMedium),
+                // An empty text keeps the height: the plot must not jump under the finger.
+                Text(total ?? '', style: theme.textTheme.titleMedium),
               ],
             ),
             const SizedBox(height: AppSpacing.s1),
@@ -166,101 +169,33 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s1),
-                      Flexible(child: Text(parts[row], style: muted)),
+                      Flexible(
+                        child: Text(
+                          parts[row],
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
               ],
             ),
             const SizedBox(height: AppSpacing.s3),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: AppColumnsChart.plotHeight + label,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (final value in [top, half, 0])
-                        Text(widget.formatValue(value), style: muted),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s1h),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(vertical: label / 2),
-                        child: LayoutBuilder(
-                          builder: (context, box) => GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            excludeFromSemantics: true,
-                            onTapUp: (details) {
-                              final column = _columnAt(
-                                details.localPosition.dx,
-                                box.maxWidth,
-                              );
-                              _pick(column == picked ? null : column);
-                            },
-                            onHorizontalDragStart: (details) => _pick(
-                              _columnAt(details.localPosition.dx, box.maxWidth),
-                            ),
-                            onHorizontalDragUpdate: (details) => _pick(
-                              _columnAt(details.localPosition.dx, box.maxWidth),
-                            ),
-                            child: CustomPaint(
-                              size: Size(
-                                box.maxWidth,
-                                AppColumnsChart.plotHeight,
-                              ),
-                              painter: AppColumnsPainter(
-                                columns: [
-                                  for (final entry in entries)
-                                    [for (final i in shown) entry.values[i]],
-                                ],
-                                fills: [
-                                  for (final i in shown)
-                                    colors.fill(widget.series[i].tone),
-                                ],
-                                top: top,
-                                picked: picked,
-                                gridColor: colors.border,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s1),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          for (final mark in _marks(entries))
-                            Flexible(
-                              child: Text(
-                                mark,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: muted,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+            AppColumnsPlot(
+              columns: columns,
+              names: [for (final entry in entries) entry.mark],
+              fills: [
+                for (final i in shown) colors.fill(widget.series[i].tone),
               ],
+              scale: AppColumnsScale.fit(columns, mirrored: widget.mirrored),
+              picked: picked,
+              onPick: _pick,
+              formatMark: widget.formatMark ?? widget.formatValue,
             ),
           ],
         ),
       ),
     );
   }
-
-  /// The first, the middle and the last column by name; the others by a tap.
-  static List<String> _marks(List<ColumnsEntry> entries) => [
-    if (entries.isNotEmpty) entries.first.mark,
-    if (entries.length > 2) entries[(entries.length - 1) ~/ 2].mark,
-    if (entries.length > 1) entries.last.mark,
-  ];
 }

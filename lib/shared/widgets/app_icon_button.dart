@@ -28,6 +28,7 @@ class AppIconButton extends StatelessWidget {
     this.variant = AppIconButtonVariant.outline,
     this.badge = 0,
     this.size,
+    this.loading = false,
   });
 
   final IconData icon;
@@ -42,6 +43,9 @@ class AppIconButton extends StatelessWidget {
 
   /// Overrides the side of the face (rarely needed: the bell in a header is 44).
   final double? size;
+
+  /// A spinner instead of the icon, taps ignored (the file behind the button is on its way).
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -92,8 +96,8 @@ class AppIconButton extends StatelessWidget {
       message: tooltip,
       triggerMode: onLongPress == null ? null : TooltipTriggerMode.manual,
       child: EdgePressable(
-        onTap: onPressed,
-        onLongPress: onLongPress,
+        onTap: loading ? null : onPressed,
+        onLongPress: loading ? null : onLongPress,
         face: face,
         edge: edge,
         border: border,
@@ -102,7 +106,17 @@ class AppIconButton extends StatelessWidget {
         semanticLabel: tooltip,
         child: SizedBox.square(
           dimension: dimension,
-          child: Icon(icon, color: iconColor, size: dimension * 0.5),
+          child: loading
+              ? Center(
+                  child: SizedBox.square(
+                    dimension: dimension * 0.5,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: iconColor,
+                    ),
+                  ),
+                )
+              : Icon(icon, color: iconColor, size: dimension * 0.5),
         ),
       ),
     );

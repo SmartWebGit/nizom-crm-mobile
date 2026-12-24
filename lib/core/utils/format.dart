@@ -1,6 +1,19 @@
-/// Money as the web shows it: `1 234 TJS`, `1 234,5 TJS` (non-breaking space between thousands, so
-/// a number never wraps in the middle).
-String formatTjs(num value) {
+/// Money as the web shows it: `1 234 TJS`, `1 234,5 TJS`.
+String formatTjs(num value) => '${formatAmount(value)} TJS';
+
+/// A sum that says which way the money went: `+1 200 TJS`, `−300 TJS`, `0 TJS`.
+String formatSignedTjs(num value) {
+  final sign = switch (value) {
+    > 0 => '+',
+    < 0 => '−',
+    _ => '',
+  };
+  return '$sign${formatTjs(value.abs())}';
+}
+
+/// A sum without the currency, for places too narrow for it (the scale of a chart): `1 234`,
+/// `1 234,5`. A non-breaking space stands between thousands, so a number never wraps in the middle.
+String formatAmount(num value) {
   final fixed = value.abs().toStringAsFixed(2);
   final parts = fixed.split('.');
   final integer = parts[0].replaceAllMapped(
@@ -10,12 +23,16 @@ String formatTjs(num value) {
   final fraction = parts[1].replaceFirst(RegExp(r'0+$'), '');
   final number = fraction.isEmpty ? integer : '$integer,$fraction';
   final sign = value < 0 ? '-' : '';
-  return '$sign$number TJS';
+  return '$sign$number';
 }
 
 /// A grade or a sum of points: `8`, `7.5`. A whole number has no fraction.
 String formatScore(num value) =>
     value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
+
+/// A share: `88 %`, `88,8 %`. The space is a non-breaking one, the comma as in [formatAmount].
+String formatPercent(num value) =>
+    '${formatScore(value).replaceFirst('.', ',')}\u00A0%';
 
 /// The text of a score field: empty for no grade and for 0, so the field stays blank.
 String formatScoreField(num? value) =>
