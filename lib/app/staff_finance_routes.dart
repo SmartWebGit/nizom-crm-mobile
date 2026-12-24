@@ -55,7 +55,14 @@ List<RouteBase> staffFinanceRoutes(GlobalKey<NavigatorState> root) => [
   GoRoute(
     path: AppRoutes.debtWriteOffs,
     parentNavigatorKey: root,
-    builder: (_, _) => const DebtWriteOffsScreen(),
+    // A money screen opens it for its own days (`AppRoutes.debtWriteOffsOf`).
+    builder: (_, state) => DebtWriteOffsScreen(
+      key: ValueKey(state.uri),
+      initialPeriod: FinancePeriod.fromLink(
+        from: state.uri.queryParameters['from'],
+        to: state.uri.queryParameters['to'],
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoutes.salary,

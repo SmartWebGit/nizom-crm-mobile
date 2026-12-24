@@ -13,6 +13,10 @@ abstract class DebtWriteOff with _$DebtWriteOff {
     @JsonKey(defaultValue: 0) required int id,
     int? studentId,
     @JsonKey(defaultValue: '') required String studentName,
+
+    /// A course group or a cluster group (cohort): one of the two.
+    int? groupId,
+    int? clusterGroupId,
     @JsonKey(fromJson: nonEmptyString) String? groupName,
     int? month,
     int? year,

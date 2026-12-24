@@ -97,6 +97,19 @@ void main() {
     expect(find.text('88 %'), findsOneWidget);
   });
 
+  testWidgets('trends: the legend tells an Admin the expenses are without '
+      'salaries', (tester) async {
+    final note = find.textContaining(_l10n.dashboardExpenseNoSalary);
+    await _pump(tester, const DashboardTrendsScreen());
+    expect(note, findsNothing, reason: 'a manager sees the salaries');
+
+    await _pump(tester, const DashboardTrendsScreen(), role: Role.admin);
+    expect(note, findsOneWidget);
+    await tester.tap(find.text(_l10n.dashboardTrendAttendance));
+    await tester.pumpAndSettle();
+    expect(note, findsNothing, reason: 'only money has expenses');
+  });
+
   testWidgets('journal: the groups of the day and who did not come', (
     tester,
   ) async {

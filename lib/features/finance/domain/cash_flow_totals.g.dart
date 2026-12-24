@@ -24,6 +24,8 @@ _CashFlowTotals _$CashFlowTotalsFromJson(Map<String, dynamic> json) =>
           const <CashFlowShare>[],
       writtenOffAmount: json['writtenOffAmount'] as num? ?? 0,
       notice: nonEmptyString(json['notice']),
+      salaryExcluded: json['salaryExcluded'] as bool? ?? false,
+      expenseTitle: nonEmptyString(json['expenseTitle']),
     );
 
 _CashFlowShare _$CashFlowShareFromJson(Map<String, dynamic> json) =>

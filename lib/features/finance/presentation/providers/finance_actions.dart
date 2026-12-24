@@ -78,12 +78,15 @@ class FinanceActions {
       ..invalidate(studentPaymentSummaryProvider(studentId))
       ..invalidate(studentGroupsOverviewProvider(studentId))
       ..invalidate(debtWriteOffsProvider)
+      ..invalidate(periodWriteOffsProvider)
+      ..invalidate(dailyCashProvider)
       ..invalidate(studentDebtWriteOffsProvider(studentId))
       ..invalidate(deskDebtsProvider)
       ..invalidate(debtorsProvider)
       ..invalidate(attentionProvider)
       ..invalidate(monthlyReportProvider);
     reloadRosters(_ref);
+    reloadCashControl(_ref);
   }
 
   void _reloadMoney() => reloadCashReports(_ref);

@@ -16,10 +16,14 @@ class MonthlyTrendsView extends StatelessWidget {
     super.key,
     required this.months,
     required this.metric,
+    required this.withSalary,
   });
 
   final List<MonthlyTrend> months;
   final TrendMetric metric;
+
+  /// The expenses hold salaries (SuperAdmin, Manager); an Admin's do not, and the legend says so.
+  final bool withSalary;
 
   String _label(AppLocalizations l10n, MonthlyTrend month) {
     final name = formatMonthYear(l10n, month.month.month, month.month.year);
@@ -104,7 +108,10 @@ class MonthlyTrendsView extends StatelessWidget {
     final theme = Theme.of(context);
     final max = _max();
     final legend = switch (metric) {
-      TrendMetric.money => l10n.dashboardIncomeExpenseLegend,
+      TrendMetric.money => [
+        l10n.dashboardIncomeExpenseLegend,
+        if (!withSalary) l10n.dashboardExpenseNoSalary,
+      ].join('. '),
       TrendMetric.collection => l10n.dashboardCollectionLegend,
       TrendMetric.students => l10n.dashboardStudentsLegend,
       TrendMetric.attendance => l10n.dashboardAttendanceLegend,

@@ -15,23 +15,14 @@
 ## Фильтры и поиск
 
 - [ ] Кластеры: длительность, цена. Веб: `clusters/configs/filters.ts`.
-- [ ] Списания долгов: фильтр по ученику. Веб: `debt-write-offs/components/DebtWriteOffsToolbar.tsx`.
 - [ ] Отчёты: поиск по каталогу и чипы разделов (`reports/components/ReportCatalogFilters.tsx`); сортировка по колонке (`reports/id/components/SortHeader.tsx`, в модели `report_query.dart` поле `sort` уже есть); PDF (`ReportDownloadMenu.tsx`); сохранённые шаблоны (`ReportTemplates.tsx`).
 
 ## Действия
 
-- [ ] История изменений у операции кошелька. Веб: `AuditHistoryModal` с `AccountLog`.
 - [ ] Язык филиала (на нём уходят SMS). Веб: `CenterLanguagePanel` (`PATCH Center/{id}/language`).
-- [ ] Когорта: сумма к оплате с учётом скидки до сохранения. Веб: `ClusterDiscountModal`.
-- [ ] Доходы и расходы: история изменений строки. Веб: `finance/components/CashFlowPage.tsx`.
-- [ ] Контроль кассы: «История» расходов (аудит транзакции, `Action.AUDIT_VIEW`); имя ученика на «Номерах» ссылкой; на «Ошибках списаний» список списаний «сумма · дата» со ссылкой на онлайн-чек и ссылка на группу; ссылка на группу на «Не платят»; тип получателя (ученик/родитель) в «SMS не дошли» вместо префикса «Родитель:» от сервера. Веб: `cash-control/components/ExpensesTab.tsx`, `SuspiciousPhoneItem.tsx`, `AttendingNotPayingTab.tsx`, `ReceiptLink`.
-- [ ] Списания долгов когорт: фильтр журнала по когорте (`clusterGroupId`). Веб: `debt-write-offs/*`.
 
 ## Содержимое экранов
 
-- [ ] Доходы: плашка «Списано долгов за период» со ссылкой в журнал списаний (`writtenOffAmount` уже разбирается в `cash_flow_totals.dart`, не выводится). Веб: `finance/components/CashFlowPage.tsx` (`WrittenOffDebtsSummary`).
-- [ ] Расходы у Admin: пояснение, что зарплата исключена из списка и файла (`salary-visibility.md`). Веб: `finance/components/CashFlowPage.tsx` (`notice`, `expenseTitle`).
-- [ ] Подсказка «точно …» у долгов и аномалий кассы (`exactAmount`, `exactBalance`, `exactCycleAmount`; у списаний на карточке ученика уже есть). Веб: `debtors/*`, `cash-control/*`.
 - [ ] Табель: счётчик непроставленных уроков, легенда. Веб: `timesheet/components/TimesheetPersonRow.tsx`, `TimesheetLegend.tsx`.
 
 ## Целых модулей нет (низкий приоритет, в основном SuperAdmin)
@@ -61,3 +52,4 @@
 - Ученики: дата рождения «с — по» двумя полными датами. На телефоне это год рождения одним нажатием (`birthdayFrom/To` = первый и последний день года): детей собирают в группы по году.
 - Перевод: переключатель «точные суммы без округления» (`useExactAmounts`). Веб его тоже не показывает.
 - Перевод нескольких: кнопка «убрать ученика из списка» прямо в окне перевода. На телефоне снимают галочку в списке.
+- Контроль кассы, «SMS не дошли»: строка «родитель» или «ученик» под именем (`cash-control/configs/smsProblemsColumns.tsx`). Имя родителя сервер и так присылает со словом: «Родитель: …».

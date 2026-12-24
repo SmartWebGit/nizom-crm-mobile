@@ -138,28 +138,31 @@ abstract class CashCorrection with _$CashCorrection {
     int? studentId,
     @JsonKey(fromJson: nonEmptyString) String? studentName,
     @JsonKey(fromJson: nonEmptyString) String? reason,
-    @JsonKey(fromJson: _original) CorrectedOperation? original,
+    @JsonKey(fromJson: nonEmptyString) String? receiptCode,
+    @JsonKey(fromJson: _original) CashEntry? original,
   }) = _CashCorrection;
 
   factory CashCorrection.fromJson(Map<String, dynamic> json) =>
       _$CashCorrectionFromJson(json);
 }
 
-CorrectedOperation? _original(Object? value) {
+CashEntry? _original(Object? value) {
   final json = jsonObject(value);
-  return json == null ? null : CorrectedOperation.fromJson(json);
+  return json == null ? null : CashEntry.fromJson(json);
 }
 
-/// The operation a cancellation undid.
+/// An operation another line of the cash control points to: the one a cancellation undid, a charge
+/// of a month that looks wrong. With its receipt.
 @Freezed(toJson: false)
-abstract class CorrectedOperation with _$CorrectedOperation {
-  const factory CorrectedOperation({
+abstract class CashEntry with _$CashEntry {
+  const factory CashEntry({
     @JsonKey(defaultValue: '') required String type,
     @Default(0) num amount,
     @JsonKey(fromJson: parseDate) DateTime? createdAt,
     @JsonKey(fromJson: nonEmptyString) String? cashierName,
-  }) = _CorrectedOperation;
+    @JsonKey(fromJson: nonEmptyString) String? receiptCode,
+  }) = _CashEntry;
 
-  factory CorrectedOperation.fromJson(Map<String, dynamic> json) =>
-      _$CorrectedOperationFromJson(json);
+  factory CashEntry.fromJson(Map<String, dynamic> json) =>
+      _$CashEntryFromJson(json);
 }

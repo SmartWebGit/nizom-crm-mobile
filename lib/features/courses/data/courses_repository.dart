@@ -22,10 +22,21 @@ class CoursesRepository {
 
   final Dio _dio;
 
-  /// `GET /api/Course/simple` -> `{ data: [{ id, courseName }] }`
-  Future<List<CourseOption>> simple() {
+  /// The most the short list gives in one page; not asked for a size, it stops at ten courses.
+  static const optionsPageSize = 200;
+
+  /// `GET /api/Course/simple` -> `{ data: [{ id, courseName }] }`: every course by name, to pick
+  /// one. [centerId] narrows a SuperAdmin's list to a branch.
+  Future<List<CourseOption>> simple({int? centerId}) {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>('/Course/simple');
+      final response = await _dio.get<JsonObject>(
+        '/Course/simple',
+        queryParameters: {
+          'pageNumber': 1,
+          'pageSize': optionsPageSize,
+          'centerId': ?centerId,
+        },
+      );
       return response.dataList(CourseOption.fromJson);
     });
   }

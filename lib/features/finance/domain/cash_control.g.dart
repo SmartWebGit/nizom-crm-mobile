@@ -68,13 +68,14 @@ _CashCorrection _$CashCorrectionFromJson(Map<String, dynamic> json) =>
       studentId: (json['studentId'] as num?)?.toInt(),
       studentName: nonEmptyString(json['studentName']),
       reason: nonEmptyString(json['reason']),
+      receiptCode: nonEmptyString(json['receiptCode']),
       original: _original(json['original']),
     );
 
-_CorrectedOperation _$CorrectedOperationFromJson(Map<String, dynamic> json) =>
-    _CorrectedOperation(
-      type: json['type'] as String? ?? '',
-      amount: json['amount'] as num? ?? 0,
-      createdAt: parseDate(json['createdAt']),
-      cashierName: nonEmptyString(json['cashierName']),
-    );
+_CashEntry _$CashEntryFromJson(Map<String, dynamic> json) => _CashEntry(
+  type: json['type'] as String? ?? '',
+  amount: json['amount'] as num? ?? 0,
+  createdAt: parseDate(json['createdAt']),
+  cashierName: nonEmptyString(json['cashierName']),
+  receiptCode: nonEmptyString(json['receiptCode']),
+);

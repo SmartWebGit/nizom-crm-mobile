@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_operation_row.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_operation_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 const _skeletonOperation = CashOperation(
@@ -32,15 +31,10 @@ class CashOperationsList extends ConsumerWidget {
       placeholder: _skeletonOperation,
       onRefresh: () => ref.refresh(cashOperationsProvider.future),
       onLoadMore: () => ref.read(cashOperationsProvider.notifier).loadMore(),
-      itemBuilder: (context, operation) {
-        final studentId = operation.studentId;
-        return CashOperationRow(
-          operation: operation,
-          onTap: studentId == null
-              ? null
-              : () => context.push(AppRoutes.studentCard(studentId)),
-        );
-      },
+      itemBuilder: (context, operation) => CashOperationRow(
+        operation: operation,
+        onTap: () => CashOperationSheet.show(context, operation),
+      ),
     );
   }
 }

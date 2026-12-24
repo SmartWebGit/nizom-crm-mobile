@@ -1,18 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/monthly_report.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_block.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/monthly_checks_block.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/written_off_tile.dart';
 
 /// The month's report, part by part: the till, its income and expenses by kind, tuition and
 /// debts, wallets, salaries (not for an Admin), forgiven debts and the data checks.
 class MonthlyReportView extends StatelessWidget {
-  const MonthlyReportView({super.key, required this.report});
+  const MonthlyReportView({
+    super.key,
+    required this.report,
+    required this.month,
+  });
 
   final MonthlyReport report;
+
+  /// The first day of the month the [report] is about.
+  final DateTime month;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +31,7 @@ class MonthlyReportView extends StatelessWidget {
     final summary = report.summary;
     final net = summary.netCashFlow;
     final payroll = report.payroll;
+    final monthEnd = DateTime(month.year, month.month + 1, 0);
     final notice = report.notice;
 
     return Column(
@@ -155,16 +166,18 @@ class MonthlyReportView extends StatelessWidget {
               ),
             ],
           ),
-        if (report.writtenOff.count > 0)
-          FinanceBlock(
-            title: l10n.debtWriteOffsTitle,
-            children: [
-              FinanceLine(
-                label: l10n.monthWrittenOffCount(report.writtenOff.count),
-                value: formatTjs(report.writtenOff.amount),
-              ),
-            ],
+        if (report.writtenOff.count > 0) ...[
+          const SizedBox(height: AppSpacing.s4),
+          WrittenOffTile(
+            from: month,
+            // This month up to today: the journal then calls it "This month".
+            to: isAfterDushanbeToday(monthEnd)
+                ? parseDate(dushanbeToday())!
+                : monthEnd,
+            amount: report.writtenOff.amount,
+            count: report.writtenOff.count,
           ),
+        ],
         MonthlyChecksBlock(reconciliation: report.reconciliation),
       ],
     );

@@ -875,8 +875,10 @@ as List<SuspiciousPhoneStudent>,
 /// @nodoc
 mixin _$ChargeAnomaly {
 
-@JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? get kind; int? get studentId;@JsonKey(fromJson: nonEmptyString) String? get studentName;@JsonKey(fromJson: nonEmptyString) String? get groupName;@JsonKey(fromJson: parseDate) DateTime? get periodStart;/// The day the next period starts.
-@JsonKey(fromJson: parseDate) DateTime? get periodEnd; num get cycleAmount; num? get chargedAmount;@JsonKey(fromJson: parseDate) DateTime? get leftDate;
+@JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? get kind; int? get studentId;@JsonKey(fromJson: nonEmptyString) String? get studentName;/// A course group or a cluster group: one of the two.
+ int? get groupId; int? get clusterGroupId;@JsonKey(fromJson: nonEmptyString) String? get groupName;@JsonKey(fromJson: parseDate) DateTime? get periodStart;/// The day the next period starts.
+@JsonKey(fromJson: parseDate) DateTime? get periodEnd; num get cycleAmount;/// [cycleAmount] before a transfer rounded it to whole somoni; `null`: it was not rounded.
+ num? get exactCycleAmount; num? get chargedAmount;@JsonKey(fromJson: parseDate) DateTime? get leftDate;@JsonKey(readValue: objectList) List<CashEntry> get charges;
 /// Create a copy of ChargeAnomaly
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -888,20 +890,20 @@ $ChargeAnomalyCopyWith<ChargeAnomaly> get copyWith => _$ChargeAnomalyCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ChargeAnomaly;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChargeAnomaly&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentName, _this.studentName) || other.studentName == _this.studentName)&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.periodStart, _this.periodStart) || other.periodStart == _this.periodStart)&&(identical(other.periodEnd, _this.periodEnd) || other.periodEnd == _this.periodEnd)&&(identical(other.cycleAmount, _this.cycleAmount) || other.cycleAmount == _this.cycleAmount)&&(identical(other.chargedAmount, _this.chargedAmount) || other.chargedAmount == _this.chargedAmount)&&(identical(other.leftDate, _this.leftDate) || other.leftDate == _this.leftDate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChargeAnomaly&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentName, _this.studentName) || other.studentName == _this.studentName)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.clusterGroupId, _this.clusterGroupId) || other.clusterGroupId == _this.clusterGroupId)&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.periodStart, _this.periodStart) || other.periodStart == _this.periodStart)&&(identical(other.periodEnd, _this.periodEnd) || other.periodEnd == _this.periodEnd)&&(identical(other.cycleAmount, _this.cycleAmount) || other.cycleAmount == _this.cycleAmount)&&(identical(other.exactCycleAmount, _this.exactCycleAmount) || other.exactCycleAmount == _this.exactCycleAmount)&&(identical(other.chargedAmount, _this.chargedAmount) || other.chargedAmount == _this.chargedAmount)&&(identical(other.leftDate, _this.leftDate) || other.leftDate == _this.leftDate)&&const DeepCollectionEquality().equals(other.charges, _this.charges));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ChargeAnomaly;
-  return Object.hash(runtimeType,_this.kind,_this.studentId,_this.studentName,_this.groupName,_this.periodStart,_this.periodEnd,_this.cycleAmount,_this.chargedAmount,_this.leftDate);
+  return Object.hash(runtimeType,_this.kind,_this.studentId,_this.studentName,_this.groupId,_this.clusterGroupId,_this.groupName,_this.periodStart,_this.periodEnd,_this.cycleAmount,_this.exactCycleAmount,_this.chargedAmount,_this.leftDate,const DeepCollectionEquality().hash(_this.charges));
 }
 
 @override
 String toString() {
   final _this = this as ChargeAnomaly;
-  return 'ChargeAnomaly(kind: ${_this.kind}, studentId: ${_this.studentId}, studentName: ${_this.studentName}, groupName: ${_this.groupName}, periodStart: ${_this.periodStart}, periodEnd: ${_this.periodEnd}, cycleAmount: ${_this.cycleAmount}, chargedAmount: ${_this.chargedAmount}, leftDate: ${_this.leftDate})';
+  return 'ChargeAnomaly(kind: ${_this.kind}, studentId: ${_this.studentId}, studentName: ${_this.studentName}, groupId: ${_this.groupId}, clusterGroupId: ${_this.clusterGroupId}, groupName: ${_this.groupName}, periodStart: ${_this.periodStart}, periodEnd: ${_this.periodEnd}, cycleAmount: ${_this.cycleAmount}, exactCycleAmount: ${_this.exactCycleAmount}, chargedAmount: ${_this.chargedAmount}, leftDate: ${_this.leftDate}, charges: ${_this.charges})';
 }
 
 
@@ -912,7 +914,7 @@ abstract mixin class $ChargeAnomalyCopyWith<$Res>  {
   factory $ChargeAnomalyCopyWith(ChargeAnomaly value, $Res Function(ChargeAnomaly) _then) = _$ChargeAnomalyCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? kind, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? groupName,@JsonKey(fromJson: parseDate) DateTime? periodStart,@JsonKey(fromJson: parseDate) DateTime? periodEnd, num cycleAmount, num? chargedAmount,@JsonKey(fromJson: parseDate) DateTime? leftDate
+@JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? kind, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName, int? groupId, int? clusterGroupId,@JsonKey(fromJson: nonEmptyString) String? groupName,@JsonKey(fromJson: parseDate) DateTime? periodStart,@JsonKey(fromJson: parseDate) DateTime? periodEnd, num cycleAmount, num? exactCycleAmount, num? chargedAmount,@JsonKey(fromJson: parseDate) DateTime? leftDate,@JsonKey(readValue: objectList) List<CashEntry> charges
 });
 
 
@@ -929,18 +931,22 @@ class _$ChargeAnomalyCopyWithImpl<$Res>
 
 /// Create a copy of ChargeAnomaly
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? kind = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? groupName = freezed,Object? periodStart = freezed,Object? periodEnd = freezed,Object? cycleAmount = null,Object? chargedAmount = freezed,Object? leftDate = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? kind = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? groupName = freezed,Object? periodStart = freezed,Object? periodEnd = freezed,Object? cycleAmount = null,Object? exactCycleAmount = freezed,Object? chargedAmount = freezed,Object? leftDate = freezed,Object? charges = null,}) {
   return _then(ChargeAnomaly(
 kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as ChargeAnomalyKind?,studentId: freezed == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int?,studentName: freezed == studentName ? _self.studentName : studentName // ignore: cast_nullable_to_non_nullable
-as String?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
+as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as int?,clusterGroupId: freezed == clusterGroupId ? _self.clusterGroupId : clusterGroupId // ignore: cast_nullable_to_non_nullable
+as int?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String?,periodStart: freezed == periodStart ? _self.periodStart : periodStart // ignore: cast_nullable_to_non_nullable
 as DateTime?,periodEnd: freezed == periodEnd ? _self.periodEnd : periodEnd // ignore: cast_nullable_to_non_nullable
 as DateTime?,cycleAmount: null == cycleAmount ? _self.cycleAmount : cycleAmount // ignore: cast_nullable_to_non_nullable
-as num,chargedAmount: freezed == chargedAmount ? _self.chargedAmount : chargedAmount // ignore: cast_nullable_to_non_nullable
+as num,exactCycleAmount: freezed == exactCycleAmount ? _self.exactCycleAmount : exactCycleAmount // ignore: cast_nullable_to_non_nullable
+as num?,chargedAmount: freezed == chargedAmount ? _self.chargedAmount : chargedAmount // ignore: cast_nullable_to_non_nullable
 as num?,leftDate: freezed == leftDate ? _self.leftDate : leftDate // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,charges: null == charges ? _self.charges : charges // ignore: cast_nullable_to_non_nullable
+as List<CashEntry>,
   ));
 }
 
@@ -1025,10 +1031,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: ChargeAnomalyKind.fromValue)  ChargeAnomalyKind? kind,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? groupName, @JsonKey(fromJson: parseDate)  DateTime? periodStart, @JsonKey(fromJson: parseDate)  DateTime? periodEnd,  num cycleAmount,  num? chargedAmount, @JsonKey(fromJson: parseDate)  DateTime? leftDate)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: ChargeAnomalyKind.fromValue)  ChargeAnomalyKind? kind,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName,  int? groupId,  int? clusterGroupId, @JsonKey(fromJson: nonEmptyString)  String? groupName, @JsonKey(fromJson: parseDate)  DateTime? periodStart, @JsonKey(fromJson: parseDate)  DateTime? periodEnd,  num cycleAmount,  num? exactCycleAmount,  num? chargedAmount, @JsonKey(fromJson: parseDate)  DateTime? leftDate, @JsonKey(readValue: objectList)  List<CashEntry> charges)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChargeAnomaly() when $default != null:
-return $default(_that.kind,_that.studentId,_that.studentName,_that.groupName,_that.periodStart,_that.periodEnd,_that.cycleAmount,_that.chargedAmount,_that.leftDate);case _:
+return $default(_that.kind,_that.studentId,_that.studentName,_that.groupId,_that.clusterGroupId,_that.groupName,_that.periodStart,_that.periodEnd,_that.cycleAmount,_that.exactCycleAmount,_that.chargedAmount,_that.leftDate,_that.charges);case _:
   return orElse();
 
 }
@@ -1046,10 +1052,10 @@ return $default(_that.kind,_that.studentId,_that.studentName,_that.groupName,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: ChargeAnomalyKind.fromValue)  ChargeAnomalyKind? kind,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? groupName, @JsonKey(fromJson: parseDate)  DateTime? periodStart, @JsonKey(fromJson: parseDate)  DateTime? periodEnd,  num cycleAmount,  num? chargedAmount, @JsonKey(fromJson: parseDate)  DateTime? leftDate)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: ChargeAnomalyKind.fromValue)  ChargeAnomalyKind? kind,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName,  int? groupId,  int? clusterGroupId, @JsonKey(fromJson: nonEmptyString)  String? groupName, @JsonKey(fromJson: parseDate)  DateTime? periodStart, @JsonKey(fromJson: parseDate)  DateTime? periodEnd,  num cycleAmount,  num? exactCycleAmount,  num? chargedAmount, @JsonKey(fromJson: parseDate)  DateTime? leftDate, @JsonKey(readValue: objectList)  List<CashEntry> charges)  $default,) {final _that = this;
 switch (_that) {
 case _ChargeAnomaly():
-return $default(_that.kind,_that.studentId,_that.studentName,_that.groupName,_that.periodStart,_that.periodEnd,_that.cycleAmount,_that.chargedAmount,_that.leftDate);case _:
+return $default(_that.kind,_that.studentId,_that.studentName,_that.groupId,_that.clusterGroupId,_that.groupName,_that.periodStart,_that.periodEnd,_that.cycleAmount,_that.exactCycleAmount,_that.chargedAmount,_that.leftDate,_that.charges);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1066,10 +1072,10 @@ return $default(_that.kind,_that.studentId,_that.studentName,_that.groupName,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: ChargeAnomalyKind.fromValue)  ChargeAnomalyKind? kind,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? groupName, @JsonKey(fromJson: parseDate)  DateTime? periodStart, @JsonKey(fromJson: parseDate)  DateTime? periodEnd,  num cycleAmount,  num? chargedAmount, @JsonKey(fromJson: parseDate)  DateTime? leftDate)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: ChargeAnomalyKind.fromValue)  ChargeAnomalyKind? kind,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName,  int? groupId,  int? clusterGroupId, @JsonKey(fromJson: nonEmptyString)  String? groupName, @JsonKey(fromJson: parseDate)  DateTime? periodStart, @JsonKey(fromJson: parseDate)  DateTime? periodEnd,  num cycleAmount,  num? exactCycleAmount,  num? chargedAmount, @JsonKey(fromJson: parseDate)  DateTime? leftDate, @JsonKey(readValue: objectList)  List<CashEntry> charges)?  $default,) {final _that = this;
 switch (_that) {
 case _ChargeAnomaly() when $default != null:
-return $default(_that.kind,_that.studentId,_that.studentName,_that.groupName,_that.periodStart,_that.periodEnd,_that.cycleAmount,_that.chargedAmount,_that.leftDate);case _:
+return $default(_that.kind,_that.studentId,_that.studentName,_that.groupId,_that.clusterGroupId,_that.groupName,_that.periodStart,_that.periodEnd,_that.cycleAmount,_that.exactCycleAmount,_that.chargedAmount,_that.leftDate,_that.charges);case _:
   return null;
 
 }
@@ -1081,19 +1087,31 @@ return $default(_that.kind,_that.studentId,_that.studentName,_that.groupName,_th
 @JsonSerializable(createToJson: false)
 
 class _ChargeAnomaly implements ChargeAnomaly {
-  const _ChargeAnomaly({@JsonKey(fromJson: ChargeAnomalyKind.fromValue) this.kind, this.studentId, @JsonKey(fromJson: nonEmptyString) this.studentName, @JsonKey(fromJson: nonEmptyString) this.groupName, @JsonKey(fromJson: parseDate) this.periodStart, @JsonKey(fromJson: parseDate) this.periodEnd, this.cycleAmount = 0, this.chargedAmount, @JsonKey(fromJson: parseDate) this.leftDate});
+  const _ChargeAnomaly({@JsonKey(fromJson: ChargeAnomalyKind.fromValue) this.kind, this.studentId, @JsonKey(fromJson: nonEmptyString) this.studentName, this.groupId, this.clusterGroupId, @JsonKey(fromJson: nonEmptyString) this.groupName, @JsonKey(fromJson: parseDate) this.periodStart, @JsonKey(fromJson: parseDate) this.periodEnd, this.cycleAmount = 0, this.exactCycleAmount, this.chargedAmount, @JsonKey(fromJson: parseDate) this.leftDate, @JsonKey(readValue: objectList)  List<CashEntry> charges = const <CashEntry>[]}): _charges = charges;
   factory _ChargeAnomaly.fromJson(Map<String, dynamic> json) => _$ChargeAnomalyFromJson(json);
 
 @override@JsonKey(fromJson: ChargeAnomalyKind.fromValue) final  ChargeAnomalyKind? kind;
 @override final  int? studentId;
 @override@JsonKey(fromJson: nonEmptyString) final  String? studentName;
+/// A course group or a cluster group: one of the two.
+@override final  int? groupId;
+@override final  int? clusterGroupId;
 @override@JsonKey(fromJson: nonEmptyString) final  String? groupName;
 @override@JsonKey(fromJson: parseDate) final  DateTime? periodStart;
 /// The day the next period starts.
 @override@JsonKey(fromJson: parseDate) final  DateTime? periodEnd;
 @override@JsonKey() final  num cycleAmount;
+/// [cycleAmount] before a transfer rounded it to whole somoni; `null`: it was not rounded.
+@override final  num? exactCycleAmount;
 @override final  num? chargedAmount;
 @override@JsonKey(fromJson: parseDate) final  DateTime? leftDate;
+ final  List<CashEntry> _charges;
+@override@JsonKey(readValue: objectList) List<CashEntry> get charges {
+  if (_charges is EqualUnmodifiableListView) return _charges;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_charges);
+}
+
 
 /// Create a copy of ChargeAnomaly
 /// with the given fields replaced by the non-null parameter values.
@@ -1105,18 +1123,18 @@ _$ChargeAnomalyCopyWith<_ChargeAnomaly> get copyWith => __$ChargeAnomalyCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChargeAnomaly&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentName, studentName) || other.studentName == studentName)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.periodStart, periodStart) || other.periodStart == periodStart)&&(identical(other.periodEnd, periodEnd) || other.periodEnd == periodEnd)&&(identical(other.cycleAmount, cycleAmount) || other.cycleAmount == cycleAmount)&&(identical(other.chargedAmount, chargedAmount) || other.chargedAmount == chargedAmount)&&(identical(other.leftDate, leftDate) || other.leftDate == leftDate));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChargeAnomaly&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentName, studentName) || other.studentName == studentName)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.clusterGroupId, clusterGroupId) || other.clusterGroupId == clusterGroupId)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.periodStart, periodStart) || other.periodStart == periodStart)&&(identical(other.periodEnd, periodEnd) || other.periodEnd == periodEnd)&&(identical(other.cycleAmount, cycleAmount) || other.cycleAmount == cycleAmount)&&(identical(other.exactCycleAmount, exactCycleAmount) || other.exactCycleAmount == exactCycleAmount)&&(identical(other.chargedAmount, chargedAmount) || other.chargedAmount == chargedAmount)&&(identical(other.leftDate, leftDate) || other.leftDate == leftDate)&&const DeepCollectionEquality().equals(other.charges, _charges));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,kind,studentId,studentName,groupName,periodStart,periodEnd,cycleAmount,chargedAmount,leftDate);
+    return Object.hash(runtimeType,kind,studentId,studentName,groupId,clusterGroupId,groupName,periodStart,periodEnd,cycleAmount,exactCycleAmount,chargedAmount,leftDate,const DeepCollectionEquality().hash(_charges));
 }
 
 @override
 String toString() {
-    return 'ChargeAnomaly(kind: $kind, studentId: $studentId, studentName: $studentName, groupName: $groupName, periodStart: $periodStart, periodEnd: $periodEnd, cycleAmount: $cycleAmount, chargedAmount: $chargedAmount, leftDate: $leftDate)';
+    return 'ChargeAnomaly(kind: $kind, studentId: $studentId, studentName: $studentName, groupId: $groupId, clusterGroupId: $clusterGroupId, groupName: $groupName, periodStart: $periodStart, periodEnd: $periodEnd, cycleAmount: $cycleAmount, exactCycleAmount: $exactCycleAmount, chargedAmount: $chargedAmount, leftDate: $leftDate, charges: $charges)';
 }
 
 
@@ -1127,7 +1145,7 @@ abstract mixin class _$ChargeAnomalyCopyWith<$Res> implements $ChargeAnomalyCopy
   factory _$ChargeAnomalyCopyWith(_ChargeAnomaly value, $Res Function(_ChargeAnomaly) _then) = __$ChargeAnomalyCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? kind, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? groupName,@JsonKey(fromJson: parseDate) DateTime? periodStart,@JsonKey(fromJson: parseDate) DateTime? periodEnd, num cycleAmount, num? chargedAmount,@JsonKey(fromJson: parseDate) DateTime? leftDate
+@JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? kind, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName, int? groupId, int? clusterGroupId,@JsonKey(fromJson: nonEmptyString) String? groupName,@JsonKey(fromJson: parseDate) DateTime? periodStart,@JsonKey(fromJson: parseDate) DateTime? periodEnd, num cycleAmount, num? exactCycleAmount, num? chargedAmount,@JsonKey(fromJson: parseDate) DateTime? leftDate,@JsonKey(readValue: objectList) List<CashEntry> charges
 });
 
 
@@ -1144,18 +1162,22 @@ class __$ChargeAnomalyCopyWithImpl<$Res>
 
 /// Create a copy of ChargeAnomaly
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? kind = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? groupName = freezed,Object? periodStart = freezed,Object? periodEnd = freezed,Object? cycleAmount = null,Object? chargedAmount = freezed,Object? leftDate = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? kind = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? groupName = freezed,Object? periodStart = freezed,Object? periodEnd = freezed,Object? cycleAmount = null,Object? exactCycleAmount = freezed,Object? chargedAmount = freezed,Object? leftDate = freezed,Object? charges = null,}) {
   return _then(_ChargeAnomaly(
 kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as ChargeAnomalyKind?,studentId: freezed == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int?,studentName: freezed == studentName ? _self.studentName : studentName // ignore: cast_nullable_to_non_nullable
-as String?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
+as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as int?,clusterGroupId: freezed == clusterGroupId ? _self.clusterGroupId : clusterGroupId // ignore: cast_nullable_to_non_nullable
+as int?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String?,periodStart: freezed == periodStart ? _self.periodStart : periodStart // ignore: cast_nullable_to_non_nullable
 as DateTime?,periodEnd: freezed == periodEnd ? _self.periodEnd : periodEnd // ignore: cast_nullable_to_non_nullable
 as DateTime?,cycleAmount: null == cycleAmount ? _self.cycleAmount : cycleAmount // ignore: cast_nullable_to_non_nullable
-as num,chargedAmount: freezed == chargedAmount ? _self.chargedAmount : chargedAmount // ignore: cast_nullable_to_non_nullable
+as num,exactCycleAmount: freezed == exactCycleAmount ? _self.exactCycleAmount : exactCycleAmount // ignore: cast_nullable_to_non_nullable
+as num?,chargedAmount: freezed == chargedAmount ? _self.chargedAmount : chargedAmount // ignore: cast_nullable_to_non_nullable
 as num?,leftDate: freezed == leftDate ? _self.leftDate : leftDate // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,charges: null == charges ? _self._charges : charges // ignore: cast_nullable_to_non_nullable
+as List<CashEntry>,
   ));
 }
 
@@ -1166,7 +1188,8 @@ as DateTime?,
 /// @nodoc
 mixin _$AttendingNotPaying {
 
- int? get studentId;@JsonKey(fromJson: nonEmptyString) String? get studentName;@JsonKey(fromJson: nonEmptyString) String? get groupName; int get attendedLessons; int get unpaidLessons;@JsonKey(fromJson: parseDate) DateTime? get firstUnpaidDate;@JsonKey(fromJson: parseDate) DateTime? get lastUnpaidDate;/// Some of the days have no billing period at all: nothing was charged, the strongest signal.
+ int? get studentId;@JsonKey(fromJson: nonEmptyString) String? get studentName;/// A course group or a cluster group: one of the two.
+ int? get groupId; int? get clusterGroupId;@JsonKey(fromJson: nonEmptyString) String? get groupName; int get attendedLessons; int get unpaidLessons;@JsonKey(fromJson: parseDate) DateTime? get firstUnpaidDate;@JsonKey(fromJson: parseDate) DateTime? get lastUnpaidDate;/// Some of the days have no billing period at all: nothing was charged, the strongest signal.
  bool get hasLessonsWithoutBilling; num get overdueAmount; num get walletBalance;
 /// Create a copy of AttendingNotPaying
 /// with the given fields replaced by the non-null parameter values.
@@ -1179,20 +1202,20 @@ $AttendingNotPayingCopyWith<AttendingNotPaying> get copyWith => _$AttendingNotPa
 @override
 bool operator ==(Object other) {
   final _this = this as AttendingNotPaying;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttendingNotPaying&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentName, _this.studentName) || other.studentName == _this.studentName)&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.attendedLessons, _this.attendedLessons) || other.attendedLessons == _this.attendedLessons)&&(identical(other.unpaidLessons, _this.unpaidLessons) || other.unpaidLessons == _this.unpaidLessons)&&(identical(other.firstUnpaidDate, _this.firstUnpaidDate) || other.firstUnpaidDate == _this.firstUnpaidDate)&&(identical(other.lastUnpaidDate, _this.lastUnpaidDate) || other.lastUnpaidDate == _this.lastUnpaidDate)&&(identical(other.hasLessonsWithoutBilling, _this.hasLessonsWithoutBilling) || other.hasLessonsWithoutBilling == _this.hasLessonsWithoutBilling)&&(identical(other.overdueAmount, _this.overdueAmount) || other.overdueAmount == _this.overdueAmount)&&(identical(other.walletBalance, _this.walletBalance) || other.walletBalance == _this.walletBalance));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AttendingNotPaying&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentName, _this.studentName) || other.studentName == _this.studentName)&&(identical(other.groupId, _this.groupId) || other.groupId == _this.groupId)&&(identical(other.clusterGroupId, _this.clusterGroupId) || other.clusterGroupId == _this.clusterGroupId)&&(identical(other.groupName, _this.groupName) || other.groupName == _this.groupName)&&(identical(other.attendedLessons, _this.attendedLessons) || other.attendedLessons == _this.attendedLessons)&&(identical(other.unpaidLessons, _this.unpaidLessons) || other.unpaidLessons == _this.unpaidLessons)&&(identical(other.firstUnpaidDate, _this.firstUnpaidDate) || other.firstUnpaidDate == _this.firstUnpaidDate)&&(identical(other.lastUnpaidDate, _this.lastUnpaidDate) || other.lastUnpaidDate == _this.lastUnpaidDate)&&(identical(other.hasLessonsWithoutBilling, _this.hasLessonsWithoutBilling) || other.hasLessonsWithoutBilling == _this.hasLessonsWithoutBilling)&&(identical(other.overdueAmount, _this.overdueAmount) || other.overdueAmount == _this.overdueAmount)&&(identical(other.walletBalance, _this.walletBalance) || other.walletBalance == _this.walletBalance));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AttendingNotPaying;
-  return Object.hash(runtimeType,_this.studentId,_this.studentName,_this.groupName,_this.attendedLessons,_this.unpaidLessons,_this.firstUnpaidDate,_this.lastUnpaidDate,_this.hasLessonsWithoutBilling,_this.overdueAmount,_this.walletBalance);
+  return Object.hash(runtimeType,_this.studentId,_this.studentName,_this.groupId,_this.clusterGroupId,_this.groupName,_this.attendedLessons,_this.unpaidLessons,_this.firstUnpaidDate,_this.lastUnpaidDate,_this.hasLessonsWithoutBilling,_this.overdueAmount,_this.walletBalance);
 }
 
 @override
 String toString() {
   final _this = this as AttendingNotPaying;
-  return 'AttendingNotPaying(studentId: ${_this.studentId}, studentName: ${_this.studentName}, groupName: ${_this.groupName}, attendedLessons: ${_this.attendedLessons}, unpaidLessons: ${_this.unpaidLessons}, firstUnpaidDate: ${_this.firstUnpaidDate}, lastUnpaidDate: ${_this.lastUnpaidDate}, hasLessonsWithoutBilling: ${_this.hasLessonsWithoutBilling}, overdueAmount: ${_this.overdueAmount}, walletBalance: ${_this.walletBalance})';
+  return 'AttendingNotPaying(studentId: ${_this.studentId}, studentName: ${_this.studentName}, groupId: ${_this.groupId}, clusterGroupId: ${_this.clusterGroupId}, groupName: ${_this.groupName}, attendedLessons: ${_this.attendedLessons}, unpaidLessons: ${_this.unpaidLessons}, firstUnpaidDate: ${_this.firstUnpaidDate}, lastUnpaidDate: ${_this.lastUnpaidDate}, hasLessonsWithoutBilling: ${_this.hasLessonsWithoutBilling}, overdueAmount: ${_this.overdueAmount}, walletBalance: ${_this.walletBalance})';
 }
 
 
@@ -1203,7 +1226,7 @@ abstract mixin class $AttendingNotPayingCopyWith<$Res>  {
   factory $AttendingNotPayingCopyWith(AttendingNotPaying value, $Res Function(AttendingNotPaying) _then) = _$AttendingNotPayingCopyWithImpl;
 @useResult
 $Res call({
- int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? groupName, int attendedLessons, int unpaidLessons,@JsonKey(fromJson: parseDate) DateTime? firstUnpaidDate,@JsonKey(fromJson: parseDate) DateTime? lastUnpaidDate, bool hasLessonsWithoutBilling, num overdueAmount, num walletBalance
+ int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName, int? groupId, int? clusterGroupId,@JsonKey(fromJson: nonEmptyString) String? groupName, int attendedLessons, int unpaidLessons,@JsonKey(fromJson: parseDate) DateTime? firstUnpaidDate,@JsonKey(fromJson: parseDate) DateTime? lastUnpaidDate, bool hasLessonsWithoutBilling, num overdueAmount, num walletBalance
 });
 
 
@@ -1220,11 +1243,13 @@ class _$AttendingNotPayingCopyWithImpl<$Res>
 
 /// Create a copy of AttendingNotPaying
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? studentId = freezed,Object? studentName = freezed,Object? groupName = freezed,Object? attendedLessons = null,Object? unpaidLessons = null,Object? firstUnpaidDate = freezed,Object? lastUnpaidDate = freezed,Object? hasLessonsWithoutBilling = null,Object? overdueAmount = null,Object? walletBalance = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? studentId = freezed,Object? studentName = freezed,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? groupName = freezed,Object? attendedLessons = null,Object? unpaidLessons = null,Object? firstUnpaidDate = freezed,Object? lastUnpaidDate = freezed,Object? hasLessonsWithoutBilling = null,Object? overdueAmount = null,Object? walletBalance = null,}) {
   return _then(AttendingNotPaying(
 studentId: freezed == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int?,studentName: freezed == studentName ? _self.studentName : studentName // ignore: cast_nullable_to_non_nullable
-as String?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
+as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as int?,clusterGroupId: freezed == clusterGroupId ? _self.clusterGroupId : clusterGroupId // ignore: cast_nullable_to_non_nullable
+as int?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String?,attendedLessons: null == attendedLessons ? _self.attendedLessons : attendedLessons // ignore: cast_nullable_to_non_nullable
 as int,unpaidLessons: null == unpaidLessons ? _self.unpaidLessons : unpaidLessons // ignore: cast_nullable_to_non_nullable
 as int,firstUnpaidDate: freezed == firstUnpaidDate ? _self.firstUnpaidDate : firstUnpaidDate // ignore: cast_nullable_to_non_nullable
@@ -1317,10 +1342,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? groupName,  int attendedLessons,  int unpaidLessons, @JsonKey(fromJson: parseDate)  DateTime? firstUnpaidDate, @JsonKey(fromJson: parseDate)  DateTime? lastUnpaidDate,  bool hasLessonsWithoutBilling,  num overdueAmount,  num walletBalance)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName,  int? groupId,  int? clusterGroupId, @JsonKey(fromJson: nonEmptyString)  String? groupName,  int attendedLessons,  int unpaidLessons, @JsonKey(fromJson: parseDate)  DateTime? firstUnpaidDate, @JsonKey(fromJson: parseDate)  DateTime? lastUnpaidDate,  bool hasLessonsWithoutBilling,  num overdueAmount,  num walletBalance)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AttendingNotPaying() when $default != null:
-return $default(_that.studentId,_that.studentName,_that.groupName,_that.attendedLessons,_that.unpaidLessons,_that.firstUnpaidDate,_that.lastUnpaidDate,_that.hasLessonsWithoutBilling,_that.overdueAmount,_that.walletBalance);case _:
+return $default(_that.studentId,_that.studentName,_that.groupId,_that.clusterGroupId,_that.groupName,_that.attendedLessons,_that.unpaidLessons,_that.firstUnpaidDate,_that.lastUnpaidDate,_that.hasLessonsWithoutBilling,_that.overdueAmount,_that.walletBalance);case _:
   return orElse();
 
 }
@@ -1338,10 +1363,10 @@ return $default(_that.studentId,_that.studentName,_that.groupName,_that.attended
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? groupName,  int attendedLessons,  int unpaidLessons, @JsonKey(fromJson: parseDate)  DateTime? firstUnpaidDate, @JsonKey(fromJson: parseDate)  DateTime? lastUnpaidDate,  bool hasLessonsWithoutBilling,  num overdueAmount,  num walletBalance)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName,  int? groupId,  int? clusterGroupId, @JsonKey(fromJson: nonEmptyString)  String? groupName,  int attendedLessons,  int unpaidLessons, @JsonKey(fromJson: parseDate)  DateTime? firstUnpaidDate, @JsonKey(fromJson: parseDate)  DateTime? lastUnpaidDate,  bool hasLessonsWithoutBilling,  num overdueAmount,  num walletBalance)  $default,) {final _that = this;
 switch (_that) {
 case _AttendingNotPaying():
-return $default(_that.studentId,_that.studentName,_that.groupName,_that.attendedLessons,_that.unpaidLessons,_that.firstUnpaidDate,_that.lastUnpaidDate,_that.hasLessonsWithoutBilling,_that.overdueAmount,_that.walletBalance);case _:
+return $default(_that.studentId,_that.studentName,_that.groupId,_that.clusterGroupId,_that.groupName,_that.attendedLessons,_that.unpaidLessons,_that.firstUnpaidDate,_that.lastUnpaidDate,_that.hasLessonsWithoutBilling,_that.overdueAmount,_that.walletBalance);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1358,10 +1383,10 @@ return $default(_that.studentId,_that.studentName,_that.groupName,_that.attended
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? groupName,  int attendedLessons,  int unpaidLessons, @JsonKey(fromJson: parseDate)  DateTime? firstUnpaidDate, @JsonKey(fromJson: parseDate)  DateTime? lastUnpaidDate,  bool hasLessonsWithoutBilling,  num overdueAmount,  num walletBalance)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName,  int? groupId,  int? clusterGroupId, @JsonKey(fromJson: nonEmptyString)  String? groupName,  int attendedLessons,  int unpaidLessons, @JsonKey(fromJson: parseDate)  DateTime? firstUnpaidDate, @JsonKey(fromJson: parseDate)  DateTime? lastUnpaidDate,  bool hasLessonsWithoutBilling,  num overdueAmount,  num walletBalance)?  $default,) {final _that = this;
 switch (_that) {
 case _AttendingNotPaying() when $default != null:
-return $default(_that.studentId,_that.studentName,_that.groupName,_that.attendedLessons,_that.unpaidLessons,_that.firstUnpaidDate,_that.lastUnpaidDate,_that.hasLessonsWithoutBilling,_that.overdueAmount,_that.walletBalance);case _:
+return $default(_that.studentId,_that.studentName,_that.groupId,_that.clusterGroupId,_that.groupName,_that.attendedLessons,_that.unpaidLessons,_that.firstUnpaidDate,_that.lastUnpaidDate,_that.hasLessonsWithoutBilling,_that.overdueAmount,_that.walletBalance);case _:
   return null;
 
 }
@@ -1373,11 +1398,14 @@ return $default(_that.studentId,_that.studentName,_that.groupName,_that.attended
 @JsonSerializable(createToJson: false)
 
 class _AttendingNotPaying implements AttendingNotPaying {
-  const _AttendingNotPaying({this.studentId, @JsonKey(fromJson: nonEmptyString) this.studentName, @JsonKey(fromJson: nonEmptyString) this.groupName, this.attendedLessons = 0, this.unpaidLessons = 0, @JsonKey(fromJson: parseDate) this.firstUnpaidDate, @JsonKey(fromJson: parseDate) this.lastUnpaidDate, this.hasLessonsWithoutBilling = false, this.overdueAmount = 0, this.walletBalance = 0});
+  const _AttendingNotPaying({this.studentId, @JsonKey(fromJson: nonEmptyString) this.studentName, this.groupId, this.clusterGroupId, @JsonKey(fromJson: nonEmptyString) this.groupName, this.attendedLessons = 0, this.unpaidLessons = 0, @JsonKey(fromJson: parseDate) this.firstUnpaidDate, @JsonKey(fromJson: parseDate) this.lastUnpaidDate, this.hasLessonsWithoutBilling = false, this.overdueAmount = 0, this.walletBalance = 0});
   factory _AttendingNotPaying.fromJson(Map<String, dynamic> json) => _$AttendingNotPayingFromJson(json);
 
 @override final  int? studentId;
 @override@JsonKey(fromJson: nonEmptyString) final  String? studentName;
+/// A course group or a cluster group: one of the two.
+@override final  int? groupId;
+@override final  int? clusterGroupId;
 @override@JsonKey(fromJson: nonEmptyString) final  String? groupName;
 @override@JsonKey() final  int attendedLessons;
 @override@JsonKey() final  int unpaidLessons;
@@ -1398,18 +1426,18 @@ _$AttendingNotPayingCopyWith<_AttendingNotPaying> get copyWith => __$AttendingNo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AttendingNotPaying&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentName, studentName) || other.studentName == studentName)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.attendedLessons, attendedLessons) || other.attendedLessons == attendedLessons)&&(identical(other.unpaidLessons, unpaidLessons) || other.unpaidLessons == unpaidLessons)&&(identical(other.firstUnpaidDate, firstUnpaidDate) || other.firstUnpaidDate == firstUnpaidDate)&&(identical(other.lastUnpaidDate, lastUnpaidDate) || other.lastUnpaidDate == lastUnpaidDate)&&(identical(other.hasLessonsWithoutBilling, hasLessonsWithoutBilling) || other.hasLessonsWithoutBilling == hasLessonsWithoutBilling)&&(identical(other.overdueAmount, overdueAmount) || other.overdueAmount == overdueAmount)&&(identical(other.walletBalance, walletBalance) || other.walletBalance == walletBalance));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AttendingNotPaying&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentName, studentName) || other.studentName == studentName)&&(identical(other.groupId, groupId) || other.groupId == groupId)&&(identical(other.clusterGroupId, clusterGroupId) || other.clusterGroupId == clusterGroupId)&&(identical(other.groupName, groupName) || other.groupName == groupName)&&(identical(other.attendedLessons, attendedLessons) || other.attendedLessons == attendedLessons)&&(identical(other.unpaidLessons, unpaidLessons) || other.unpaidLessons == unpaidLessons)&&(identical(other.firstUnpaidDate, firstUnpaidDate) || other.firstUnpaidDate == firstUnpaidDate)&&(identical(other.lastUnpaidDate, lastUnpaidDate) || other.lastUnpaidDate == lastUnpaidDate)&&(identical(other.hasLessonsWithoutBilling, hasLessonsWithoutBilling) || other.hasLessonsWithoutBilling == hasLessonsWithoutBilling)&&(identical(other.overdueAmount, overdueAmount) || other.overdueAmount == overdueAmount)&&(identical(other.walletBalance, walletBalance) || other.walletBalance == walletBalance));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,studentId,studentName,groupName,attendedLessons,unpaidLessons,firstUnpaidDate,lastUnpaidDate,hasLessonsWithoutBilling,overdueAmount,walletBalance);
+    return Object.hash(runtimeType,studentId,studentName,groupId,clusterGroupId,groupName,attendedLessons,unpaidLessons,firstUnpaidDate,lastUnpaidDate,hasLessonsWithoutBilling,overdueAmount,walletBalance);
 }
 
 @override
 String toString() {
-    return 'AttendingNotPaying(studentId: $studentId, studentName: $studentName, groupName: $groupName, attendedLessons: $attendedLessons, unpaidLessons: $unpaidLessons, firstUnpaidDate: $firstUnpaidDate, lastUnpaidDate: $lastUnpaidDate, hasLessonsWithoutBilling: $hasLessonsWithoutBilling, overdueAmount: $overdueAmount, walletBalance: $walletBalance)';
+    return 'AttendingNotPaying(studentId: $studentId, studentName: $studentName, groupId: $groupId, clusterGroupId: $clusterGroupId, groupName: $groupName, attendedLessons: $attendedLessons, unpaidLessons: $unpaidLessons, firstUnpaidDate: $firstUnpaidDate, lastUnpaidDate: $lastUnpaidDate, hasLessonsWithoutBilling: $hasLessonsWithoutBilling, overdueAmount: $overdueAmount, walletBalance: $walletBalance)';
 }
 
 
@@ -1420,7 +1448,7 @@ abstract mixin class _$AttendingNotPayingCopyWith<$Res> implements $AttendingNot
   factory _$AttendingNotPayingCopyWith(_AttendingNotPaying value, $Res Function(_AttendingNotPaying) _then) = __$AttendingNotPayingCopyWithImpl;
 @override @useResult
 $Res call({
- int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? groupName, int attendedLessons, int unpaidLessons,@JsonKey(fromJson: parseDate) DateTime? firstUnpaidDate,@JsonKey(fromJson: parseDate) DateTime? lastUnpaidDate, bool hasLessonsWithoutBilling, num overdueAmount, num walletBalance
+ int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName, int? groupId, int? clusterGroupId,@JsonKey(fromJson: nonEmptyString) String? groupName, int attendedLessons, int unpaidLessons,@JsonKey(fromJson: parseDate) DateTime? firstUnpaidDate,@JsonKey(fromJson: parseDate) DateTime? lastUnpaidDate, bool hasLessonsWithoutBilling, num overdueAmount, num walletBalance
 });
 
 
@@ -1437,11 +1465,13 @@ class __$AttendingNotPayingCopyWithImpl<$Res>
 
 /// Create a copy of AttendingNotPaying
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? studentId = freezed,Object? studentName = freezed,Object? groupName = freezed,Object? attendedLessons = null,Object? unpaidLessons = null,Object? firstUnpaidDate = freezed,Object? lastUnpaidDate = freezed,Object? hasLessonsWithoutBilling = null,Object? overdueAmount = null,Object? walletBalance = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? studentId = freezed,Object? studentName = freezed,Object? groupId = freezed,Object? clusterGroupId = freezed,Object? groupName = freezed,Object? attendedLessons = null,Object? unpaidLessons = null,Object? firstUnpaidDate = freezed,Object? lastUnpaidDate = freezed,Object? hasLessonsWithoutBilling = null,Object? overdueAmount = null,Object? walletBalance = null,}) {
   return _then(_AttendingNotPaying(
 studentId: freezed == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int?,studentName: freezed == studentName ? _self.studentName : studentName // ignore: cast_nullable_to_non_nullable
-as String?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
+as String?,groupId: freezed == groupId ? _self.groupId : groupId // ignore: cast_nullable_to_non_nullable
+as int?,clusterGroupId: freezed == clusterGroupId ? _self.clusterGroupId : clusterGroupId // ignore: cast_nullable_to_non_nullable
+as int?,groupName: freezed == groupName ? _self.groupName : groupName // ignore: cast_nullable_to_non_nullable
 as String?,attendedLessons: null == attendedLessons ? _self.attendedLessons : attendedLessons // ignore: cast_nullable_to_non_nullable
 as int,unpaidLessons: null == unpaidLessons ? _self.unpaidLessons : unpaidLessons // ignore: cast_nullable_to_non_nullable
 as int,firstUnpaidDate: freezed == firstUnpaidDate ? _self.firstUnpaidDate : firstUnpaidDate // ignore: cast_nullable_to_non_nullable

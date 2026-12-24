@@ -1,32 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method_label.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/audit/presentation/show_sheet_with_history.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/money_link.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_amount.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/money_details_sheet.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/reverse_operation_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 
-/// Opens one line of the income or expenses: the sum, who, how, by whom and why.
-Future<void> showCashFlowRowSheet(BuildContext context, CashFlowRow row) =>
-    showAppSheet<void>(context, builder: (_) => CashFlowRowSheet(row: row));
+/// Opens one line of the income or expenses: the sum, who, how, by whom and why, the receipt.
+Future<void> showCashFlowRowSheet(BuildContext context, CashFlowRow row) {
+  final type = row.auditEntityType;
+  final id = row.auditEntityId;
+  return showSheetWithHistory(
+    context,
+    record: type == null || id == null
+        ? null
+        : (entityType: type, entityId: id),
+    title: row.fullName ?? cashFlowKindLabel(context.l10n, row),
+    builder: (_) => CashFlowRowSheet(row: row),
+  );
+}
 
-/// The body of [showCashFlowRowSheet]. A student's line leads to their card, and one not
-/// cancelled yet can be cancelled here (`transactions:reverse`).
+/// The body of [showCashFlowRowSheet]. The line leads to the card of its student, mentor or
+/// employee and to the student's groups; a student's operation not cancelled yet can be cancelled
+/// here (`transactions:reverse`).
 class CashFlowRowSheet extends ConsumerWidget {
   const CashFlowRowSheet({super.key, required this.row});
 
@@ -49,80 +57,65 @@ class CashFlowRowSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final studentId = row.studentId;
+    final recipient = row.recipient;
+    final cashier = row.cashierName;
+    final reason = row.reversalReason;
     final mayReverse =
         row.canBeReversed &&
         can(ref.watch(currentRoleProvider), AppAction.transactionsReverse);
-    final cashier = row.cashierName;
-    final reason = row.reversalReason;
-    final facts = [
-      ?row.fullName,
-      ?row.paymentMethod?.label(l10n),
-      if (cashier != null) l10n.walletCashier(cashier),
-      if (row.groupNames.isNotEmpty) row.groupNames.join(', '),
-      ?row.note,
-      if (row.isReversed)
-        reason == null
-            ? l10n.walletReversed
-            : l10n.walletReversedBecause(reason)
-      else if (row.isReversal)
-        ?reason,
-    ];
 
-    return AppSheetFrame(
+    return MoneyDetailsSheet(
       title: row.isReversal
           ? l10n.cashRowReversal
           : cashFlowKindLabel(l10n, row),
       subtitle: row.hasTime
           ? formatDateTime(row.createdAt)
           : formatDate(row.createdAt),
-      footer: studentId == null && !mayReverse
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (studentId != null)
-                  AppButton(
-                    label: l10n.cashOpenStudent,
-                    icon: LucideIcons.user,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () {
-                      final router = GoRouter.of(context);
-                      Navigator.of(context).pop();
-                      router.push(AppRoutes.studentCard(studentId));
-                    },
-                  ),
-                if (studentId != null && mayReverse)
-                  const SizedBox(height: AppSpacing.s2),
-                if (mayReverse)
-                  AppButton(
-                    label: l10n.reverseTitle,
-                    icon: LucideIcons.undo2,
-                    variant: AppButtonVariant.dangerOutline,
-                    locked: ref.watch(isReadOnlyProvider),
-                    onPressed: () => _reverse(context, ref),
-                  ),
-              ],
-            ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CashFlowAmount(
-            amount: row.amount,
-            cancelled: row.isReversed,
-            large: true,
+      amount: row.amount,
+      cancelled: row.isReversed,
+      facts: [
+        // With a card the name stands on its row.
+        if (recipient == null) ?row.fullName,
+        ?row.paymentMethod?.label(l10n),
+        if (cashier != null) l10n.walletCashier(cashier),
+        ?row.note,
+        if (row.isReversed)
+          reason == null
+              ? l10n.walletReversed
+              : l10n.walletReversedBecause(reason)
+        else if (row.isReversal)
+          ?reason,
+      ],
+      links: [
+        if (recipient != null)
+          MoneyLink.person(
+            l10n,
+            recipient.type,
+            id: recipient.id,
+            name: row.fullName,
           ),
-          for (final fact in facts) ...[
-            const SizedBox(height: AppSpacing.s1),
-            Text(fact, style: muted),
-          ],
-        ],
-      ),
+        // Where the student studies today, not what this money was for.
+        for (final group in row.groups)
+          MoneyLink.group(
+            l10n,
+            id: group.id,
+            isCluster: group.isCluster,
+            name: group.name,
+            caption: l10n.cashStudentGroup,
+          ),
+      ],
+      receiptCode: row.receiptCode,
+      actions: [
+        if (mayReverse)
+          AppButton(
+            label: l10n.reverseTitle,
+            icon: LucideIcons.undo2,
+            variant: AppButtonVariant.dangerOutline,
+            locked: ref.watch(isReadOnlyProvider),
+            onPressed: () => _reverse(context, ref),
+          ),
+      ],
+      hasHistory: row.auditEntityType != null && row.auditEntityId != null,
     );
   }
 }

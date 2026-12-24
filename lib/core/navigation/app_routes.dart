@@ -129,6 +129,15 @@ abstract final class AppRoutes {
   /// Forgiven debts of the students.
   static const debtWriteOffs = '/debt-write-offs';
 
+  /// The same journal for the days of a money screen, both included.
+  static String debtWriteOffsOf({
+    required DateTime from,
+    required DateTime to,
+  }) => Uri(
+    path: debtWriteOffs,
+    queryParameters: {'from': formatApiDate(from), 'to': formatApiDate(to)},
+  ).toString();
+
   /// The branch's reports (`/reports/*` of the web): the list, the analytics, "Needs attention"
   /// and one report by its key with filters and Excel.
   static const reports = '/reports';

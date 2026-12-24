@@ -936,7 +936,7 @@ as bool?,
 /// @nodoc
 mixin _$CashCorrection {
 
-@JsonKey(defaultValue: 0) int get accountLogId;@JsonKey(fromJson: CashCorrectionKind.fromValue) CashCorrectionKind? get kind; num get amount;@JsonKey(fromJson: parseDate) DateTime? get createdAt;@JsonKey(fromJson: nonEmptyString) String? get performedByName; int? get studentId;@JsonKey(fromJson: nonEmptyString) String? get studentName;@JsonKey(fromJson: nonEmptyString) String? get reason;@JsonKey(fromJson: _original) CorrectedOperation? get original;
+@JsonKey(defaultValue: 0) int get accountLogId;@JsonKey(fromJson: CashCorrectionKind.fromValue) CashCorrectionKind? get kind; num get amount;@JsonKey(fromJson: parseDate) DateTime? get createdAt;@JsonKey(fromJson: nonEmptyString) String? get performedByName; int? get studentId;@JsonKey(fromJson: nonEmptyString) String? get studentName;@JsonKey(fromJson: nonEmptyString) String? get reason;@JsonKey(fromJson: nonEmptyString) String? get receiptCode;@JsonKey(fromJson: _original) CashEntry? get original;
 /// Create a copy of CashCorrection
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -948,20 +948,20 @@ $CashCorrectionCopyWith<CashCorrection> get copyWith => _$CashCorrectionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as CashCorrection;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CashCorrection&&(identical(other.accountLogId, _this.accountLogId) || other.accountLogId == _this.accountLogId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.performedByName, _this.performedByName) || other.performedByName == _this.performedByName)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentName, _this.studentName) || other.studentName == _this.studentName)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.original, _this.original) || other.original == _this.original));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CashCorrection&&(identical(other.accountLogId, _this.accountLogId) || other.accountLogId == _this.accountLogId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.performedByName, _this.performedByName) || other.performedByName == _this.performedByName)&&(identical(other.studentId, _this.studentId) || other.studentId == _this.studentId)&&(identical(other.studentName, _this.studentName) || other.studentName == _this.studentName)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.receiptCode, _this.receiptCode) || other.receiptCode == _this.receiptCode)&&(identical(other.original, _this.original) || other.original == _this.original));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CashCorrection;
-  return Object.hash(runtimeType,_this.accountLogId,_this.kind,_this.amount,_this.createdAt,_this.performedByName,_this.studentId,_this.studentName,_this.reason,_this.original);
+  return Object.hash(runtimeType,_this.accountLogId,_this.kind,_this.amount,_this.createdAt,_this.performedByName,_this.studentId,_this.studentName,_this.reason,_this.receiptCode,_this.original);
 }
 
 @override
 String toString() {
   final _this = this as CashCorrection;
-  return 'CashCorrection(accountLogId: ${_this.accountLogId}, kind: ${_this.kind}, amount: ${_this.amount}, createdAt: ${_this.createdAt}, performedByName: ${_this.performedByName}, studentId: ${_this.studentId}, studentName: ${_this.studentName}, reason: ${_this.reason}, original: ${_this.original})';
+  return 'CashCorrection(accountLogId: ${_this.accountLogId}, kind: ${_this.kind}, amount: ${_this.amount}, createdAt: ${_this.createdAt}, performedByName: ${_this.performedByName}, studentId: ${_this.studentId}, studentName: ${_this.studentName}, reason: ${_this.reason}, receiptCode: ${_this.receiptCode}, original: ${_this.original})';
 }
 
 
@@ -972,11 +972,11 @@ abstract mixin class $CashCorrectionCopyWith<$Res>  {
   factory $CashCorrectionCopyWith(CashCorrection value, $Res Function(CashCorrection) _then) = _$CashCorrectionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int accountLogId,@JsonKey(fromJson: CashCorrectionKind.fromValue) CashCorrectionKind? kind, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? performedByName, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? reason,@JsonKey(fromJson: _original) CorrectedOperation? original
+@JsonKey(defaultValue: 0) int accountLogId,@JsonKey(fromJson: CashCorrectionKind.fromValue) CashCorrectionKind? kind, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? performedByName, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? reason,@JsonKey(fromJson: nonEmptyString) String? receiptCode,@JsonKey(fromJson: _original) CashEntry? original
 });
 
 
-$CorrectedOperationCopyWith<$Res>? get original;
+$CashEntryCopyWith<$Res>? get original;
 
 }
 /// @nodoc
@@ -989,7 +989,7 @@ class _$CashCorrectionCopyWithImpl<$Res>
 
 /// Create a copy of CashCorrection
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accountLogId = null,Object? kind = freezed,Object? amount = null,Object? createdAt = freezed,Object? performedByName = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? reason = freezed,Object? original = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accountLogId = null,Object? kind = freezed,Object? amount = null,Object? createdAt = freezed,Object? performedByName = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? reason = freezed,Object? receiptCode = freezed,Object? original = freezed,}) {
   return _then(CashCorrection(
 accountLogId: null == accountLogId ? _self.accountLogId : accountLogId // ignore: cast_nullable_to_non_nullable
 as int,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -999,20 +999,21 @@ as DateTime?,performedByName: freezed == performedByName ? _self.performedByName
 as String?,studentId: freezed == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int?,studentName: freezed == studentName ? _self.studentName : studentName // ignore: cast_nullable_to_non_nullable
 as String?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,receiptCode: freezed == receiptCode ? _self.receiptCode : receiptCode // ignore: cast_nullable_to_non_nullable
 as String?,original: freezed == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
-as CorrectedOperation?,
+as CashEntry?,
   ));
 }
 /// Create a copy of CashCorrection
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CorrectedOperationCopyWith<$Res>? get original {
+$CashEntryCopyWith<$Res>? get original {
     if (_self.original == null) {
     return null;
   }
 
-  return $CorrectedOperationCopyWith<$Res>(_self.original!, (value) {
+  return $CashEntryCopyWith<$Res>(_self.original!, (value) {
     return _then(_self.copyWith(original: value));
   });
 }
@@ -1097,10 +1098,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue)  CashCorrectionKind? kind,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? performedByName,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? reason, @JsonKey(fromJson: _original)  CorrectedOperation? original)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue)  CashCorrectionKind? kind,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? performedByName,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? reason, @JsonKey(fromJson: nonEmptyString)  String? receiptCode, @JsonKey(fromJson: _original)  CashEntry? original)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CashCorrection() when $default != null:
-return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that.performedByName,_that.studentId,_that.studentName,_that.reason,_that.original);case _:
+return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that.performedByName,_that.studentId,_that.studentName,_that.reason,_that.receiptCode,_that.original);case _:
   return orElse();
 
 }
@@ -1118,10 +1119,10 @@ return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue)  CashCorrectionKind? kind,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? performedByName,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? reason, @JsonKey(fromJson: _original)  CorrectedOperation? original)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue)  CashCorrectionKind? kind,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? performedByName,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? reason, @JsonKey(fromJson: nonEmptyString)  String? receiptCode, @JsonKey(fromJson: _original)  CashEntry? original)  $default,) {final _that = this;
 switch (_that) {
 case _CashCorrection():
-return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that.performedByName,_that.studentId,_that.studentName,_that.reason,_that.original);case _:
+return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that.performedByName,_that.studentId,_that.studentName,_that.reason,_that.receiptCode,_that.original);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1138,10 +1139,10 @@ return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue)  CashCorrectionKind? kind,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? performedByName,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? reason, @JsonKey(fromJson: _original)  CorrectedOperation? original)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue)  CashCorrectionKind? kind,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? performedByName,  int? studentId, @JsonKey(fromJson: nonEmptyString)  String? studentName, @JsonKey(fromJson: nonEmptyString)  String? reason, @JsonKey(fromJson: nonEmptyString)  String? receiptCode, @JsonKey(fromJson: _original)  CashEntry? original)?  $default,) {final _that = this;
 switch (_that) {
 case _CashCorrection() when $default != null:
-return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that.performedByName,_that.studentId,_that.studentName,_that.reason,_that.original);case _:
+return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that.performedByName,_that.studentId,_that.studentName,_that.reason,_that.receiptCode,_that.original);case _:
   return null;
 
 }
@@ -1153,7 +1154,7 @@ return $default(_that.accountLogId,_that.kind,_that.amount,_that.createdAt,_that
 @JsonSerializable(createToJson: false)
 
 class _CashCorrection implements CashCorrection {
-  const _CashCorrection({@JsonKey(defaultValue: 0) required this.accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue) this.kind, this.amount = 0, @JsonKey(fromJson: parseDate) this.createdAt, @JsonKey(fromJson: nonEmptyString) this.performedByName, this.studentId, @JsonKey(fromJson: nonEmptyString) this.studentName, @JsonKey(fromJson: nonEmptyString) this.reason, @JsonKey(fromJson: _original) this.original});
+  const _CashCorrection({@JsonKey(defaultValue: 0) required this.accountLogId, @JsonKey(fromJson: CashCorrectionKind.fromValue) this.kind, this.amount = 0, @JsonKey(fromJson: parseDate) this.createdAt, @JsonKey(fromJson: nonEmptyString) this.performedByName, this.studentId, @JsonKey(fromJson: nonEmptyString) this.studentName, @JsonKey(fromJson: nonEmptyString) this.reason, @JsonKey(fromJson: nonEmptyString) this.receiptCode, @JsonKey(fromJson: _original) this.original});
   factory _CashCorrection.fromJson(Map<String, dynamic> json) => _$CashCorrectionFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int accountLogId;
@@ -1164,7 +1165,8 @@ class _CashCorrection implements CashCorrection {
 @override final  int? studentId;
 @override@JsonKey(fromJson: nonEmptyString) final  String? studentName;
 @override@JsonKey(fromJson: nonEmptyString) final  String? reason;
-@override@JsonKey(fromJson: _original) final  CorrectedOperation? original;
+@override@JsonKey(fromJson: nonEmptyString) final  String? receiptCode;
+@override@JsonKey(fromJson: _original) final  CashEntry? original;
 
 /// Create a copy of CashCorrection
 /// with the given fields replaced by the non-null parameter values.
@@ -1176,18 +1178,18 @@ _$CashCorrectionCopyWith<_CashCorrection> get copyWith => __$CashCorrectionCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CashCorrection&&(identical(other.accountLogId, accountLogId) || other.accountLogId == accountLogId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.performedByName, performedByName) || other.performedByName == performedByName)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentName, studentName) || other.studentName == studentName)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.original, original) || other.original == original));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CashCorrection&&(identical(other.accountLogId, accountLogId) || other.accountLogId == accountLogId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.performedByName, performedByName) || other.performedByName == performedByName)&&(identical(other.studentId, studentId) || other.studentId == studentId)&&(identical(other.studentName, studentName) || other.studentName == studentName)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.receiptCode, receiptCode) || other.receiptCode == receiptCode)&&(identical(other.original, original) || other.original == original));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accountLogId,kind,amount,createdAt,performedByName,studentId,studentName,reason,original);
+    return Object.hash(runtimeType,accountLogId,kind,amount,createdAt,performedByName,studentId,studentName,reason,receiptCode,original);
 }
 
 @override
 String toString() {
-    return 'CashCorrection(accountLogId: $accountLogId, kind: $kind, amount: $amount, createdAt: $createdAt, performedByName: $performedByName, studentId: $studentId, studentName: $studentName, reason: $reason, original: $original)';
+    return 'CashCorrection(accountLogId: $accountLogId, kind: $kind, amount: $amount, createdAt: $createdAt, performedByName: $performedByName, studentId: $studentId, studentName: $studentName, reason: $reason, receiptCode: $receiptCode, original: $original)';
 }
 
 
@@ -1198,11 +1200,11 @@ abstract mixin class _$CashCorrectionCopyWith<$Res> implements $CashCorrectionCo
   factory _$CashCorrectionCopyWith(_CashCorrection value, $Res Function(_CashCorrection) _then) = __$CashCorrectionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int accountLogId,@JsonKey(fromJson: CashCorrectionKind.fromValue) CashCorrectionKind? kind, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? performedByName, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? reason,@JsonKey(fromJson: _original) CorrectedOperation? original
+@JsonKey(defaultValue: 0) int accountLogId,@JsonKey(fromJson: CashCorrectionKind.fromValue) CashCorrectionKind? kind, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? performedByName, int? studentId,@JsonKey(fromJson: nonEmptyString) String? studentName,@JsonKey(fromJson: nonEmptyString) String? reason,@JsonKey(fromJson: nonEmptyString) String? receiptCode,@JsonKey(fromJson: _original) CashEntry? original
 });
 
 
-@override $CorrectedOperationCopyWith<$Res>? get original;
+@override $CashEntryCopyWith<$Res>? get original;
 
 }
 /// @nodoc
@@ -1215,7 +1217,7 @@ class __$CashCorrectionCopyWithImpl<$Res>
 
 /// Create a copy of CashCorrection
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accountLogId = null,Object? kind = freezed,Object? amount = null,Object? createdAt = freezed,Object? performedByName = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? reason = freezed,Object? original = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accountLogId = null,Object? kind = freezed,Object? amount = null,Object? createdAt = freezed,Object? performedByName = freezed,Object? studentId = freezed,Object? studentName = freezed,Object? reason = freezed,Object? receiptCode = freezed,Object? original = freezed,}) {
   return _then(_CashCorrection(
 accountLogId: null == accountLogId ? _self.accountLogId : accountLogId // ignore: cast_nullable_to_non_nullable
 as int,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
@@ -1225,8 +1227,9 @@ as DateTime?,performedByName: freezed == performedByName ? _self.performedByName
 as String?,studentId: freezed == studentId ? _self.studentId : studentId // ignore: cast_nullable_to_non_nullable
 as int?,studentName: freezed == studentName ? _self.studentName : studentName // ignore: cast_nullable_to_non_nullable
 as String?,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,receiptCode: freezed == receiptCode ? _self.receiptCode : receiptCode // ignore: cast_nullable_to_non_nullable
 as String?,original: freezed == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
-as CorrectedOperation?,
+as CashEntry?,
   ));
 }
 
@@ -1234,12 +1237,12 @@ as CorrectedOperation?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CorrectedOperationCopyWith<$Res>? get original {
+$CashEntryCopyWith<$Res>? get original {
     if (_self.original == null) {
     return null;
   }
 
-  return $CorrectedOperationCopyWith<$Res>(_self.original!, (value) {
+  return $CashEntryCopyWith<$Res>(_self.original!, (value) {
     return _then(_self.copyWith(original: value));
   });
 }
@@ -1247,45 +1250,45 @@ $CorrectedOperationCopyWith<$Res>? get original {
 
 
 /// @nodoc
-mixin _$CorrectedOperation {
+mixin _$CashEntry {
 
-@JsonKey(defaultValue: '') String get type; num get amount;@JsonKey(fromJson: parseDate) DateTime? get createdAt;@JsonKey(fromJson: nonEmptyString) String? get cashierName;
-/// Create a copy of CorrectedOperation
+@JsonKey(defaultValue: '') String get type; num get amount;@JsonKey(fromJson: parseDate) DateTime? get createdAt;@JsonKey(fromJson: nonEmptyString) String? get cashierName;@JsonKey(fromJson: nonEmptyString) String? get receiptCode;
+/// Create a copy of CashEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$CorrectedOperationCopyWith<CorrectedOperation> get copyWith => _$CorrectedOperationCopyWithImpl<CorrectedOperation>(this as CorrectedOperation, _$identity);
+$CashEntryCopyWith<CashEntry> get copyWith => _$CashEntryCopyWithImpl<CashEntry>(this as CashEntry, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as CorrectedOperation;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CorrectedOperation&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.cashierName, _this.cashierName) || other.cashierName == _this.cashierName));
+  final _this = this as CashEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CashEntry&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.cashierName, _this.cashierName) || other.cashierName == _this.cashierName)&&(identical(other.receiptCode, _this.receiptCode) || other.receiptCode == _this.receiptCode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-  final _this = this as CorrectedOperation;
-  return Object.hash(runtimeType,_this.type,_this.amount,_this.createdAt,_this.cashierName);
+  final _this = this as CashEntry;
+  return Object.hash(runtimeType,_this.type,_this.amount,_this.createdAt,_this.cashierName,_this.receiptCode);
 }
 
 @override
 String toString() {
-  final _this = this as CorrectedOperation;
-  return 'CorrectedOperation(type: ${_this.type}, amount: ${_this.amount}, createdAt: ${_this.createdAt}, cashierName: ${_this.cashierName})';
+  final _this = this as CashEntry;
+  return 'CashEntry(type: ${_this.type}, amount: ${_this.amount}, createdAt: ${_this.createdAt}, cashierName: ${_this.cashierName}, receiptCode: ${_this.receiptCode})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $CorrectedOperationCopyWith<$Res>  {
-  factory $CorrectedOperationCopyWith(CorrectedOperation value, $Res Function(CorrectedOperation) _then) = _$CorrectedOperationCopyWithImpl;
+abstract mixin class $CashEntryCopyWith<$Res>  {
+  factory $CashEntryCopyWith(CashEntry value, $Res Function(CashEntry) _then) = _$CashEntryCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: '') String type, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? cashierName
+@JsonKey(defaultValue: '') String type, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? cashierName,@JsonKey(fromJson: nonEmptyString) String? receiptCode
 });
 
 
@@ -1293,21 +1296,22 @@ $Res call({
 
 }
 /// @nodoc
-class _$CorrectedOperationCopyWithImpl<$Res>
-    implements $CorrectedOperationCopyWith<$Res> {
-  _$CorrectedOperationCopyWithImpl(this._self, this._then);
+class _$CashEntryCopyWithImpl<$Res>
+    implements $CashEntryCopyWith<$Res> {
+  _$CashEntryCopyWithImpl(this._self, this._then);
 
-  final CorrectedOperation _self;
-  final $Res Function(CorrectedOperation) _then;
+  final CashEntry _self;
+  final $Res Function(CashEntry) _then;
 
-/// Create a copy of CorrectedOperation
+/// Create a copy of CashEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? amount = null,Object? createdAt = freezed,Object? cashierName = freezed,}) {
-  return _then(CorrectedOperation(
+@pragma('vm:prefer-inline') @override $Res call({Object? type = null,Object? amount = null,Object? createdAt = freezed,Object? cashierName = freezed,Object? receiptCode = freezed,}) {
+  return _then(CashEntry(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as num,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,cashierName: freezed == cashierName ? _self.cashierName : cashierName // ignore: cast_nullable_to_non_nullable
+as String?,receiptCode: freezed == receiptCode ? _self.receiptCode : receiptCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1315,8 +1319,8 @@ as String?,
 }
 
 
-/// Adds pattern-matching-related methods to [CorrectedOperation].
-extension CorrectedOperationPatterns on CorrectedOperation {
+/// Adds pattern-matching-related methods to [CashEntry].
+extension CashEntryPatterns on CashEntry {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -1329,10 +1333,10 @@ extension CorrectedOperationPatterns on CorrectedOperation {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CorrectedOperation value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CashEntry value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _CorrectedOperation() when $default != null:
+case _CashEntry() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -1351,10 +1355,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CorrectedOperation value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CashEntry value)  $default,){
 final _that = this;
 switch (_that) {
-case _CorrectedOperation():
+case _CashEntry():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -1372,10 +1376,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CorrectedOperation value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CashEntry value)?  $default,){
 final _that = this;
 switch (_that) {
-case _CorrectedOperation() when $default != null:
+case _CashEntry() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -1393,10 +1397,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String type,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? cashierName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String type,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? cashierName, @JsonKey(fromJson: nonEmptyString)  String? receiptCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _CorrectedOperation() when $default != null:
-return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName);case _:
+case _CashEntry() when $default != null:
+return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName,_that.receiptCode);case _:
   return orElse();
 
 }
@@ -1414,10 +1418,10 @@ return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String type,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? cashierName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: '')  String type,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? cashierName, @JsonKey(fromJson: nonEmptyString)  String? receiptCode)  $default,) {final _that = this;
 switch (_that) {
-case _CorrectedOperation():
-return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName);case _:
+case _CashEntry():
+return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName,_that.receiptCode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1434,10 +1438,10 @@ return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: '')  String type,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? cashierName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: '')  String type,  num amount, @JsonKey(fromJson: parseDate)  DateTime? createdAt, @JsonKey(fromJson: nonEmptyString)  String? cashierName, @JsonKey(fromJson: nonEmptyString)  String? receiptCode)?  $default,) {final _that = this;
 switch (_that) {
-case _CorrectedOperation() when $default != null:
-return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName);case _:
+case _CashEntry() when $default != null:
+return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName,_that.receiptCode);case _:
   return null;
 
 }
@@ -1448,48 +1452,49 @@ return $default(_that.type,_that.amount,_that.createdAt,_that.cashierName);case 
 /// @nodoc
 @JsonSerializable(createToJson: false)
 
-class _CorrectedOperation implements CorrectedOperation {
-  const _CorrectedOperation({@JsonKey(defaultValue: '') required this.type, this.amount = 0, @JsonKey(fromJson: parseDate) this.createdAt, @JsonKey(fromJson: nonEmptyString) this.cashierName});
-  factory _CorrectedOperation.fromJson(Map<String, dynamic> json) => _$CorrectedOperationFromJson(json);
+class _CashEntry implements CashEntry {
+  const _CashEntry({@JsonKey(defaultValue: '') required this.type, this.amount = 0, @JsonKey(fromJson: parseDate) this.createdAt, @JsonKey(fromJson: nonEmptyString) this.cashierName, @JsonKey(fromJson: nonEmptyString) this.receiptCode});
+  factory _CashEntry.fromJson(Map<String, dynamic> json) => _$CashEntryFromJson(json);
 
 @override@JsonKey(defaultValue: '') final  String type;
 @override@JsonKey() final  num amount;
 @override@JsonKey(fromJson: parseDate) final  DateTime? createdAt;
 @override@JsonKey(fromJson: nonEmptyString) final  String? cashierName;
+@override@JsonKey(fromJson: nonEmptyString) final  String? receiptCode;
 
-/// Create a copy of CorrectedOperation
+/// Create a copy of CashEntry
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$CorrectedOperationCopyWith<_CorrectedOperation> get copyWith => __$CorrectedOperationCopyWithImpl<_CorrectedOperation>(this, _$identity);
+_$CashEntryCopyWith<_CashEntry> get copyWith => __$CashEntryCopyWithImpl<_CashEntry>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CorrectedOperation&&(identical(other.type, type) || other.type == type)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.cashierName, cashierName) || other.cashierName == cashierName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CashEntry&&(identical(other.type, type) || other.type == type)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.cashierName, cashierName) || other.cashierName == cashierName)&&(identical(other.receiptCode, receiptCode) || other.receiptCode == receiptCode));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,amount,createdAt,cashierName);
+    return Object.hash(runtimeType,type,amount,createdAt,cashierName,receiptCode);
 }
 
 @override
 String toString() {
-    return 'CorrectedOperation(type: $type, amount: $amount, createdAt: $createdAt, cashierName: $cashierName)';
+    return 'CashEntry(type: $type, amount: $amount, createdAt: $createdAt, cashierName: $cashierName, receiptCode: $receiptCode)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$CorrectedOperationCopyWith<$Res> implements $CorrectedOperationCopyWith<$Res> {
-  factory _$CorrectedOperationCopyWith(_CorrectedOperation value, $Res Function(_CorrectedOperation) _then) = __$CorrectedOperationCopyWithImpl;
+abstract mixin class _$CashEntryCopyWith<$Res> implements $CashEntryCopyWith<$Res> {
+  factory _$CashEntryCopyWith(_CashEntry value, $Res Function(_CashEntry) _then) = __$CashEntryCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: '') String type, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? cashierName
+@JsonKey(defaultValue: '') String type, num amount,@JsonKey(fromJson: parseDate) DateTime? createdAt,@JsonKey(fromJson: nonEmptyString) String? cashierName,@JsonKey(fromJson: nonEmptyString) String? receiptCode
 });
 
 
@@ -1497,21 +1502,22 @@ $Res call({
 
 }
 /// @nodoc
-class __$CorrectedOperationCopyWithImpl<$Res>
-    implements _$CorrectedOperationCopyWith<$Res> {
-  __$CorrectedOperationCopyWithImpl(this._self, this._then);
+class __$CashEntryCopyWithImpl<$Res>
+    implements _$CashEntryCopyWith<$Res> {
+  __$CashEntryCopyWithImpl(this._self, this._then);
 
-  final _CorrectedOperation _self;
-  final $Res Function(_CorrectedOperation) _then;
+  final _CashEntry _self;
+  final $Res Function(_CashEntry) _then;
 
-/// Create a copy of CorrectedOperation
+/// Create a copy of CashEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? amount = null,Object? createdAt = freezed,Object? cashierName = freezed,}) {
-  return _then(_CorrectedOperation(
+@override @pragma('vm:prefer-inline') $Res call({Object? type = null,Object? amount = null,Object? createdAt = freezed,Object? cashierName = freezed,Object? receiptCode = freezed,}) {
+  return _then(_CashEntry(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as num,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,cashierName: freezed == cashierName ? _self.cashierName : cashierName // ignore: cast_nullable_to_non_nullable
+as String?,receiptCode: freezed == receiptCode ? _self.receiptCode : receiptCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

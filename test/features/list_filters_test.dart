@@ -9,6 +9,8 @@ import 'package:nizom_crm_mobile/core/enums/preferred_time.dart';
 import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
+import 'package:nizom_crm_mobile/features/courses/data/courses_repository.dart';
 import 'package:nizom_crm_mobile/features/employees/data/employees_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.dart';
 import 'package:nizom_crm_mobile/features/finance/data/debt_write_offs_repository.dart';
@@ -130,6 +132,24 @@ void main() {
     await repository.getOptions(anyStatus: true);
     expect(adapter.requests[0].queryParameters['Status'], 0);
     expect(adapter.requests[1].queryParameters.containsKey('Status'), isFalse);
+  });
+
+  test('the short lists ask for a whole page: without a size the server '
+      'stops at ten', () async {
+    final adapter = FakeHttpAdapter.json({'data': <Object>[]});
+    await CoursesRepository(fakeDio(adapter)).simple();
+    await CohortsRepository(fakeDio(adapter)).getOptions(centerId: 4);
+    expect(adapter.requests[0].path, '/Course/simple');
+    expect(adapter.requests[0].queryParameters, {
+      'pageNumber': 1,
+      'pageSize': 200,
+    });
+    expect(adapter.requests[1].path, '/ClusterGroup/simple');
+    expect(adapter.requests[1].queryParameters, {
+      'pageNumber': 1,
+      'pageSize': 200,
+      'centerId': 4,
+    });
   });
 
   test('a new period clears the cashier of the cash control', () {

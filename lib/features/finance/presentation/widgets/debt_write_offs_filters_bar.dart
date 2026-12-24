@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/debt_write_offs_filter.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_period_chip.dart';
-import 'package:nizom_crm_mobile/features/groups/domain/group_option.dart';
-import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_pickers_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_picked_chip.dart';
 
-/// The chips above the forgiven debts, as the web's journal: the period (all time by default)
-/// and the group. While the groups load (or fail) the chip simply has no options.
+/// The chips above the forgiven debts, as the web's journal: the student picked from a row (first,
+/// so that it is seen without scrolling the chips), the period (all time by default) and the group,
+/// a course group or a cluster group.
 class DebtWriteOffsFiltersBar extends ConsumerWidget {
   const DebtWriteOffsFiltersBar({super.key});
 
@@ -17,28 +19,38 @@ class DebtWriteOffsFiltersBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final period = ref.watch(debtWriteOffsPeriodProvider);
-    final groupId = ref.watch(debtWriteOffsGroupProvider);
-    final groups =
-        ref.watch(anyStatusGroupOptionsProvider).value ?? const <GroupOption>[];
+    final student = ref.watch(debtWriteOffsStudentProvider);
+    final group = ref.watch(debtWriteOffsGroupProvider);
     return AppFilterBar(
-      onReset: period != null || groupId != null
+      onReset: period != null || student != null || group != null
           ? () {
               ref.read(debtWriteOffsPeriodProvider.notifier).set(null);
+              ref.read(debtWriteOffsStudentProvider.notifier).set(null);
               ref.read(debtWriteOffsGroupProvider.notifier).set(null);
             }
           : null,
       chips: [
+        if (student != null)
+          FilterPickedChip(
+            label: formatShortName(student.name),
+            onClear: () =>
+                ref.read(debtWriteOffsStudentProvider.notifier).set(null),
+          ),
         FinancePeriodChip(
           value: period,
           allTime: true,
           onChanged: ref.read(debtWriteOffsPeriodProvider.notifier).set,
         ),
-        FilterOptionChip<int>(
+        FilterOptionChip<WriteOffGroup>(
           title: l10n.filterGroup,
-          value: groupId,
+          value: group,
           options: [
-            for (final group in groups)
-              FilterOption(value: group.id, label: group.name),
+            for (final option in ref.watch(writeOffGroupOptionsProvider))
+              FilterOption(
+                value: option,
+                label: option.name,
+                caption: option.isCluster ? l10n.moneyLinkCohort : null,
+              ),
           ],
           onChanged: ref.read(debtWriteOffsGroupProvider.notifier).set,
         ),
