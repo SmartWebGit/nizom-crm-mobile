@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cluster_groups_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/clusters_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cohort_students_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_form.dart';
@@ -254,8 +255,9 @@ void main() {
         ),
         confirmMentorConflict: true,
       );
-      final added = await repository.addStudents(4, [15, 16]);
-      await repository.leave(4, 15, 'переехал');
+      final students = CohortStudentsRepository(fakeDio(adapter));
+      final added = await students.addStudents(4, [15, 16]);
+      await students.leave(4, 15, 'переехал');
 
       final [dates, add, leave] = adapter.requests;
       expect(dates.method, 'PUT');

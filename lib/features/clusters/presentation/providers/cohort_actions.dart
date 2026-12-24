@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohort_discounts_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cohort_students_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
@@ -29,6 +30,9 @@ class CohortActions {
   final Ref _ref;
 
   CohortsRepository get _repository => _ref.read(cohortsRepositoryProvider);
+
+  CohortStudentsRepository get _students =>
+      _ref.read(cohortStudentsRepositoryProvider);
 
   Future<void> create(CohortForm form) async {
     await _repository.create(form);
@@ -153,7 +157,7 @@ class CohortActions {
     List<int> studentIds, {
     FirstPeriod? firstPeriod,
   }) async {
-    final result = await _repository.addStudents(
+    final result = await _students.addStudents(
       cohortId,
       studentIds,
       firstPeriod: firstPeriod,
@@ -179,7 +183,7 @@ class CohortActions {
   }
 
   Future<void> leave(int cohortId, int studentId, String reason) async {
-    await _repository.leave(cohortId, studentId, reason);
+    await _students.leave(cohortId, studentId, reason);
     _reloadStudents(cohortId);
   }
 

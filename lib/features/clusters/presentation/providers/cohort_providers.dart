@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohort_discounts_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cohort_students_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cohorts_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_discount.dart';
@@ -17,14 +19,14 @@ import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 final cohortStudentsProvider = FutureProvider.autoDispose
     .family<List<CohortStudent>, int>(
       (ref, cohortId) =>
-          ref.watch(cohortsRepositoryProvider).getStudents(cohortId),
+          ref.watch(cohortStudentsRepositoryProvider).getStudents(cohortId),
     );
 
 /// Those who left it.
 final cohortLeftStudentsProvider = FutureProvider.autoDispose
     .family<List<CohortStudent>, int>(
       (ref, cohortId) => ref
-          .watch(cohortsRepositoryProvider)
+          .watch(cohortStudentsRepositoryProvider)
           .getStudents(cohortId, left: true),
     );
 
@@ -76,9 +78,11 @@ final subgroupLessonsProvider = AsyncNotifierProvider.autoDispose
       SubgroupLessonsNotifier.new,
     );
 
-/// Every cluster group of the branch by name, to move a student to.
+/// Every cluster group of the branch by name: to move a student to, to filter a journal by.
 final cohortOptionsProvider = FutureProvider.autoDispose<List<NamedItem>>(
-  (ref) => ref.watch(cohortsRepositoryProvider).getOptions(),
+  (ref) => ref
+      .watch(cohortsRepositoryProvider)
+      .getOptions(centerId: ref.watch(centerIdFilterProvider)),
 );
 
 /// The discount in force of a student in a cluster group, `(cohortId, studentId)`; `null` when
