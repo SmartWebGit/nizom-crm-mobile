@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/desk/domain/cash_day.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_attendance.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
+import 'package:nizom_crm_mobile/features/desk/domain/staff_birthday.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
@@ -28,6 +29,9 @@ class DeskRepository {
 
   /// Every group whose lesson started today fits one page (as on the web's desk).
   static const int _dayPageSize = 100;
+
+  /// A week's birthdays of one branch fit one page.
+  static const int _birthdaysPageSize = 50;
 
   /// `GET /api/Transaction/daily-summary` for yesterday and today, by Dushanbe.
   Future<CashToday> cashToday() {
@@ -87,6 +91,18 @@ class DeskRepository {
         orElse: () =>
             const DayLessons(summary: DayLessonsSummary(), lessons: []),
       );
+    });
+  }
+
+  /// `GET /api/User/upcoming-birthdays`: the branch's staff and teachers with a birthday in the
+  /// next 7 days, today included, the nearest first.
+  Future<List<StaffBirthday>> birthdays() {
+    return guardApi(() async {
+      final response = await _dio.get<JsonObject>(
+        '/User/upcoming-birthdays',
+        queryParameters: {'page': 1, 'pageSize': _birthdaysPageSize},
+      );
+      return response.page(StaffBirthday.fromJson).data;
     });
   }
 

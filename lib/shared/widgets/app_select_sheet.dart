@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_select.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
@@ -71,13 +72,10 @@ class _AppSelectSheetState<T> extends State<AppSelectSheet<T>> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final searchable = widget.options.length >= AppSelectSheet.searchFrom;
-    final query = _query.trim().toLowerCase();
-    final shown = query.isEmpty
-        ? widget.options
-        : [
-            for (final option in widget.options)
-              if (option.label.toLowerCase().contains(query)) option,
-          ];
+    final shown = [
+      for (final option in widget.options)
+        if (matchesSearch(option.label, _query)) option,
+    ];
     final clearLabel = widget.clearLabel;
 
     // The search sits in the header, out of the scroll: it stays in reach down a long list.
@@ -100,7 +98,8 @@ class _AppSelectSheetState<T> extends State<AppSelectSheet<T>> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (clearLabel != null && query.isEmpty) _row(clearLabel, null),
+          if (clearLabel != null && _query.trim().isEmpty)
+            _row(clearLabel, null),
           for (final option in shown) _row(option.label, option.value),
           if (shown.isEmpty)
             Padding(

@@ -43,7 +43,7 @@ lib/
   app.dart                      # MaterialApp.router, тема, локали
   app/             app_shell.dart (нижнее меню и разделы), section_refresh.dart: сборка приложения, им можно знать фичи
   core/
-    config/        env.dart                # API_URL из --dart-define
+    config/        env.dart                # API_URL, WEB_URL из --dart-define
     network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart
     auth/          auth_controller.dart, auth_repository.dart (вход, refresh, выход), auth_session.dart (разбор JWT), auth_tokens.dart (пара токенов), auth_token_manager.dart (обновление токена), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
@@ -150,6 +150,7 @@ lib/
 - Android: `applicationId` и подпись (keystore) не хранить в git. Сборка `flutter build appbundle`. Нужен аккаунт Google Play Console (разовый платёж, сумму проверить).
 - **iOS: нужен Mac с Xcode и платный Apple Developer Program** [Точно, суммы проверить]. У команды Mac с Xcode есть, первая версия уже выкладывалась в App Store. Твоя машина на Windows, поэтому iOS-сборку и TestFlight делает коллега на Mac; договориться заранее, как он забирает код (git) и как передаёт сборки на проверку.
 - Окружения (`dev`/`prod`) переключаются через `--dart-define=API_URL=...`.
+- `WEB_URL` (`--dart-define`, необязательный, без `/` в конце): адрес веба для ссылки на анкету филиала («Заявки» → «Ссылка на анкету»). Не задан — кнопки нет, остальное работает. В сборку PR его передаёт секрет репозитория `WEB_URL`.
 - Push: Firebase (`firebase_core`, `firebase_messaging`, `flutter_local_notifications`), Android готов (`lib/features/notifications/data/firebase_push_messaging.dart`, `presentation/providers/push_controller.dart`), устройство регистрируется в `POST /api/devices` (`nizom-docs/api/push.md`). `google-services.json` и `lib/firebase_options.dart` не секрет, лежат в git; серверного ключа в приложении нет. iOS (APNs) не сделан.
 - Оффлайн и биометрия: пока не решено. Уточнить у команды, если нужны.
 
@@ -169,13 +170,16 @@ lib/
 - Enum называется `AppAction` (во Flutter уже есть виджет `Action`).
 - Маршруты с ограничением ролей: `routeRoles` в `route_roles.dart` (зеркало `ROUTE_PERMISSIONS` веба). Файл генерирует тот же скрипт, руками не править; `permissions.dart` только читает его.
 - Маршруты, которых нет на вебе (расписание ментора, кошелёк и комментарии студента): `mobileRouteRoles` в `mobile_route_roles.dart`, пишется руками. Если веб получил правило для того же пути, его правило важнее, а строку отсюда убирают (это проверяет `test/core/router/route_roles_coverage_test.dart`).
-- Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles` или `mobileRouteRoles`, если защищён).
+- Адреса экранов: `lib/core/navigation/app_routes.dart` (`AppRoutes`). Видимость модулей в нижней панели: `lib/core/navigation/app_modules.dart`. Новый модуль = пункт в `appModules` + маршрут в `app_router.dart` (+ `routeRoles` или `mobileRouteRoles`, если защищён).
 - Экраны персонала без своей вкладки (2026-12-12): маршрут в `lib/app/staff_routes.dart` (`staffScreenRoutes`, открываются поверх меню; деньги филиала — рядом, в `staff_finance_routes.dart`) и строка в `moreEntries` (`lib/features/more/presentation/more_entries.dart`) с разделом вкладки «Ещё»; строка видна по `canAccessPath`.
 
 ## Эталонный модуль и общие кирпичи
 
 - Эталон: `lib/features/groups` (список + детали). Новые модули копируют его структуру, свою не придумывать (таблица ниже).
 - Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`.
+- Поиск по имени в уже загруженном списке: `matchesSearch` (`lib/core/utils/search_text.dart`: любой регистр, ё = е, «гурух» находит «гурӯҳ»); текст, похожий на телефон, для сервера чистит `personSearchText`. Свой `toLowerCase().contains` не писать.
+- Быстрые действия (главная, поиск): одно место `lib/features/desk/domain/quick_action.dart` — право, запись или нет, подпись; новое действие добавляется туда и в `run_quick_action.dart`.
+- Экран попал в `moreEntries` — он сам находится и в поиске по всему (`search_pages.dart`).
 - Нижнее меню: `AppNavBar` (полоса внизу, активный пункт поднят, пункты листаются свайпом); отступ под него даёт `context.screenPadding`.
 - Детали открываются поверх панели (`parentNavigatorKey` корневого навигатора).
 - Вкладки живут одновременно (`StatefulShellRoute` + `SectionPages`): помнят прокрутку, фильтры и открытые экраны. Движение: `SectionPosition` (одна позиция), `SectionDrag` (палец), `AppNavBar` (плашка). Тап по активной вкладке возвращает в начало раздела. Данные вкладки обновляет `refreshSection` (`lib/app/section_refresh.dart`): новый раздел с цифрами добавить туда.

@@ -7,6 +7,13 @@ const int _visibleEdgeDigits = 2;
 /// Example: `+992 90 012-34-56` -> `+992900123456`, `900123456` -> `900123456`.
 String normalizePhone(String raw) => raw.replaceAll(RegExp(r'[\s\-()]'), '');
 
+/// The number as a messenger's link wants it: digits only, with the country's code. A local
+/// nine-digit number is a Tajik one, as in `formatPhone`.
+String internationalDigits(String raw) {
+  final digits = raw.replaceAll(RegExp(r'\D'), '');
+  return digits.length == 9 ? '992$digits' : digits;
+}
+
 /// Masks a phone number: keeping the first 2 and last 2 digits, replacing middle digits
 /// with `*` while preserving non-digit characters (`+`, spaces, dashes).
 /// Example: `+992900101004` -> `+99********04`.

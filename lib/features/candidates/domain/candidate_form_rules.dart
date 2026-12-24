@@ -7,6 +7,8 @@ abstract final class CandidateFormRules {
   static const int nameMax = 100;
   static const int ageMin = 6;
   static const int ageMax = 100;
+  static const int lessonTimeMax = 50;
+  static const int howFoundMax = 100;
   static const int notesMax = 500;
 
   static final RegExp _phone = RegExp(r'^\+?\d{9,13}$');

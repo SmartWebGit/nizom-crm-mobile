@@ -22,7 +22,6 @@ import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/update_profile_picture_sheet.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_campaign_draft.dart';
-import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_actions.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/student_form_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -133,14 +132,10 @@ class StaffStudentMoreButton extends ConsumerWidget {
     if (action == null || !context.mounted) return;
     switch (action) {
       case _StudentAction.message:
-        final SmsCampaignPrefill prefill = (
-          draft: SmsCampaignDraft(
-            type: SmsAudienceType.students,
-            ids: {student.id},
-          ),
-          names: {student.id: student.fullName},
+        await context.push(
+          AppRoutes.smsNew,
+          extra: smsToStudent(id: student.id, name: student.fullName),
         );
-        await context.push(AppRoutes.smsNew, extra: prefill);
       case _StudentAction.history:
         await AuditHistorySheet.show(
           context,

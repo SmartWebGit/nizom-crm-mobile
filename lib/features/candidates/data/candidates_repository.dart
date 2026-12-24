@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
+import 'package:nizom_crm_mobile/features/candidates/domain/candidate_form.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate_search.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
@@ -114,30 +115,11 @@ class CandidatesRepository {
 
   /// `POST /api/candidates/public`: the web's "Add a candidate" sends the site's form too, with
   /// the branch it goes to. The new application is "New".
-  Future<void> create({
-    required int centerId,
-    required String fullName,
-    required String phoneNumber,
-    required int age,
-    String parentPhoneNumber = '',
-    int? courseId,
-    PreferredTime? preferredTime,
-    String notes = '',
-  }) {
+  Future<void> create(CandidateForm form, {required int centerId}) {
     return guardApi(() async {
       await _dio.post<Object?>(
         '/candidates/public',
-        data: {
-          'centerId': centerId,
-          'fullName': fullName,
-          'phoneNumber': phoneNumber,
-          'age': age,
-          if (parentPhoneNumber.isNotEmpty)
-            'parentPhoneNumber': parentPhoneNumber,
-          'courseId': ?courseId,
-          'preferredTime': ?preferredTime?.value,
-          if (notes.isNotEmpty) 'notes': notes,
-        },
+        data: form.toJson(centerId: centerId),
       );
     });
   }

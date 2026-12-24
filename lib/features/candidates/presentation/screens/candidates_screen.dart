@@ -7,8 +7,10 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
+import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidate_link_provider.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidates_providers.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_create_sheet.dart';
+import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_link_button.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_row.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_sheet.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidates_filters_bar.dart';
@@ -34,15 +36,14 @@ class CandidatesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final mayCreate = can(
-      ref.watch(currentRoleProvider),
-      AppAction.candidatesCreate,
-    );
+    final role = ref.watch(currentRoleProvider);
+    final mayCreate = can(role, AppAction.candidatesCreate);
+    final formLink = ref.watch(candidateFormLinkProvider);
 
     return AppListScreen(
       title: l10n.candidatesTitle,
       actions: [
-        if (can(ref.watch(currentRoleProvider), AppAction.candidatesExport))
+        if (can(role, AppAction.candidatesExport))
           ExcelShareButton(load: ref.read(exportCandidatesProvider)),
       ],
       onAdd: mayCreate ? () => CandidateCreateSheet.show(context) : null,
@@ -53,6 +54,7 @@ class CandidatesScreen extends ConsumerWidget {
         padding: AppListScreen.listPadding,
         separatorHeight: AppSpacing.s1h,
         emptyMessage: l10n.candidatesEmpty,
+        header: formLink == null ? null : CandidateLinkButton(link: formLink),
         placeholder: _skeletonCandidate,
         onRefresh: () => ref.refresh(candidatesProvider.future),
         onLoadMore: () => ref.read(candidatesProvider.notifier).loadMore(),

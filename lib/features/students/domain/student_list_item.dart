@@ -6,7 +6,7 @@ part 'student_list_item.freezed.dart';
 part 'student_list_item.g.dart';
 
 /// One student of `GET /api/Student/filter` (`nizom-docs/api/students.md`, §5): a mentor gets only
-/// those who study in their groups now. Only what the list shows; phone and finances are left out.
+/// those who study in their groups now. Only what the lists show.
 @Freezed(toJson: false)
 abstract class StudentListItem with _$StudentListItem {
   const factory StudentListItem({
@@ -14,6 +14,10 @@ abstract class StudentListItem with _$StudentListItem {
     @JsonKey(defaultValue: 0) required int id,
     @JsonKey(defaultValue: '') required String fullName,
     @JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,
+    @JsonKey(fromJson: nonEmptyString) String? phone,
+
+    /// What the wallet holds; `null` for a mentor and for a student without a wallet.
+    @JsonKey(fromJson: looseNum) num? walletBalance,
 
     /// Current course groups and cluster cohorts, in the server's order.
     @JsonKey(defaultValue: <StudentGroupLink>[])

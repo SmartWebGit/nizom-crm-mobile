@@ -15,9 +15,14 @@ import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_attendance_block.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_attention_block.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_birthdays_block.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_cash_alerts.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_cash_card.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_debts_block.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_expiring_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_lessons_block.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_quick_actions.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_unmarked_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_upcoming_block.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
@@ -25,6 +30,9 @@ import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_bell.d
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_header.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_block_skeleton.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/attention_item.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
+import 'package:nizom_crm_mobile/features/search/presentation/widgets/search_button.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/widgets/subscription_alert.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
@@ -34,14 +42,15 @@ import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
-/// The home of the branch's staff, after the web's desks (`home/configs/desk.ts`). Each block is
-/// one job done from the phone:
+/// The home of the branch's staff, after the web's desks (`home/configs/desk.ts`). On top the
+/// quick actions of the role; each block under them is one job done from the phone:
 ///
 /// - both: the till today; past lessons nobody marked held (only staff may mark those older than
-///   a week); who owes this month, to ring;
+///   a week); who owes this month, to ring; then, when there are any, what needs attention,
+///   subgroups running out of dates and colleagues' birthdays;
 /// - Admin (the front desk): who did not come today, to ring; payments due this week, to remind;
 /// - Manager (the head of the branch): today's lessons and which went by without a topic or
-///   homework.
+///   homework; what the cash control found this month.
 ///
 /// Every block loads on its own and fails on its own; pull to refresh reloads them all.
 class StaffHomeView extends ConsumerWidget {
@@ -61,12 +70,17 @@ class StaffHomeView extends ConsumerWidget {
         ref.refresh(deskCashProvider.future),
         ref.refresh(deskUnmarkedProvider.future),
         ref.refresh(deskDebtsProvider.future),
+        ref.refresh(attentionProvider.future),
+        ref.refresh(deskExpiringSubgroupsProvider.future),
+        ref.refresh(deskBirthdaysProvider.future),
         if (_frontDesk) ...[
           ref.refresh(deskAttendanceProvider.future),
           ref.refresh(deskNewCandidatesProvider.future),
           ref.refresh(deskUpcomingProvider.future),
-        ] else
+        ] else ...[
           ref.refresh(deskLessonsProvider.future),
+          ref.refresh(deskCashAlertsProvider.future),
+        ],
       ]);
     } on Object {
       // Each block shows its own error with "Retry"; the pull gesture just ends.
@@ -92,9 +106,21 @@ class StaffHomeView extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: context.screenPadding,
         children: [
-          TodayHeader(user: user, trailing: const TodayBell()),
+          TodayHeader(
+            user: user,
+            trailing: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SearchButton(),
+                SizedBox(width: AppSpacing.s2),
+                TodayBell(),
+              ],
+            ),
+          ),
           const SizedBox(height: AppSpacing.s3),
           const SubscriptionAlert(),
+          DeskQuickActions(role: user.role),
+          sectionGap,
           AsyncBlock<CashToday>(
             value: ref.watch(deskCashProvider),
             onRetry: () => ref.invalidate(deskCashProvider),
@@ -171,6 +197,16 @@ class StaffHomeView extends ConsumerWidget {
               ),
             ),
           ],
+          // What needs a look now and then: each is there only when it has something to say.
+          DeskAttentionBlock(
+            shownElsewhere: {
+              AttentionItem.lessonsNotHeld,
+              if (_frontDesk) AttentionItem.newCandidates,
+            },
+          ),
+          if (!_frontDesk) const DeskCashAlerts(),
+          const DeskExpiringBlock(),
+          const DeskBirthdaysBlock(),
         ],
       ),
     );

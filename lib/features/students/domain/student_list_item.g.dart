@@ -11,6 +11,8 @@ _StudentListItem _$StudentListItemFromJson(Map<String, dynamic> json) =>
       id: (json['id'] as num?)?.toInt() ?? 0,
       fullName: json['fullName'] as String? ?? '',
       imageUrl: fileUrl(json['imagePath']),
+      phone: nonEmptyString(json['phone']),
+      walletBalance: looseNum(json['walletBalance']),
       groups:
           (json['groups'] as List<dynamic>?)
               ?.map((e) => StudentGroupLink.fromJson(e as Map<String, dynamic>))

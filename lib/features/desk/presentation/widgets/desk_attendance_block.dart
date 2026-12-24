@@ -7,32 +7,23 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_attendance.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_person_row.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_preview_list.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_counter_plate.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 
 /// "Attendance today" of the staff home: came / late / absent over the lessons that have started,
 /// and the absent students to ring, the longest streak first. A few rows, the rest on "Show all".
-class DeskAttendanceBlock extends StatefulWidget {
+class DeskAttendanceBlock extends StatelessWidget {
   const DeskAttendanceBlock({super.key, required this.attendance});
 
   final DayAttendance attendance;
 
   @override
-  State<DeskAttendanceBlock> createState() => _DeskAttendanceBlockState();
-}
-
-class _DeskAttendanceBlockState extends State<DeskAttendanceBlock> {
-  static const int _previewRows = 3;
-
-  bool _all = false;
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.appColors;
-    final summary = widget.attendance.summary;
-    final absent = widget.attendance.absent;
+    final summary = attendance.summary;
+    final absent = attendance.absent;
 
     if (summary.totalStudents == 0) {
       return EmptyState(
@@ -41,7 +32,6 @@ class _DeskAttendanceBlockState extends State<DeskAttendanceBlock> {
       );
     }
 
-    final shown = _all ? absent : absent.take(_previewRows).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -84,31 +74,30 @@ class _DeskAttendanceBlockState extends State<DeskAttendanceBlock> {
             ),
           ],
         ),
-        for (final student in shown) ...[
+        if (absent.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.s1h),
-          DeskPersonRow(
-            id: student.studentId,
-            name: student.fullName,
-            caption: student.consecutiveAbsentDays > 1
-                ? l10n.deskAbsentInARow(
-                    student.groupName,
-                    student.consecutiveAbsentDays,
-                  )
-                : student.groupName,
-            phone: student.phoneNumber,
-            alert: student.consecutiveAbsentDays >= 3,
-            onTap: student.studentId > 0
-                ? () => context.push(AppRoutes.studentCard(student.studentId))
-                : null,
-          ),
-        ],
-        if (!_all && absent.length > _previewRows) ...[
-          const SizedBox(height: AppSpacing.s2),
-          AppButton(
-            label: l10n.deskShowAllAbsent(absent.length),
-            variant: AppButtonVariant.outline,
-            size: AppButtonSize.medium,
-            onPressed: () => setState(() => _all = true),
+          DeskPreviewList(
+            showAllLabel: l10n.deskShowAllAbsent,
+            rows: [
+              for (final student in absent)
+                DeskPersonRow(
+                  id: student.studentId,
+                  name: student.fullName,
+                  caption: student.consecutiveAbsentDays > 1
+                      ? l10n.deskAbsentInARow(
+                          student.groupName,
+                          student.consecutiveAbsentDays,
+                        )
+                      : student.groupName,
+                  phone: student.phoneNumber,
+                  alert: student.consecutiveAbsentDays >= 3,
+                  onTap: student.studentId > 0
+                      ? () => context.push(
+                          AppRoutes.studentCard(student.studentId),
+                        )
+                      : null,
+                ),
+            ],
           ),
         ],
       ],

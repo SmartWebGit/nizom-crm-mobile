@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cohort_providers.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/groups/data/transfer_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
@@ -209,10 +210,12 @@ class CohortActions {
     return result;
   }
 
+  /// The lists of cluster groups and the home's "dates run out", which new dates empty.
   void _reloadLists() => _ref
     ..invalidate(clusterGroupsListProvider)
     ..invalidate(clusterCohortsProvider)
-    ..invalidate(cohortOptionsProvider);
+    ..invalidate(cohortOptionsProvider)
+    ..invalidate(deskExpiringSubgroupsProvider);
 
   void _reload(int id) {
     _reloadLists();

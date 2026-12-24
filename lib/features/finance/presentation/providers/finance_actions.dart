@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/money_moved.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_payment_summary.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/student_wallet_actions.dart';
 
 final financeActionsProvider = Provider<FinanceActions>(FinanceActions.new);
@@ -80,6 +81,7 @@ class FinanceActions {
       ..invalidate(studentDebtWriteOffsProvider(studentId))
       ..invalidate(deskDebtsProvider)
       ..invalidate(debtorsProvider)
+      ..invalidate(attentionProvider)
       ..invalidate(monthlyReportProvider);
     reloadRosters(_ref);
   }

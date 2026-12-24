@@ -1,4 +1,5 @@
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
+import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/salary/domain/payroll_close.dart';
 
 /// The status chip of the month's people, as the web: a draft counts as "not calculated", like
@@ -34,14 +35,11 @@ List<PayrollCloseRow> filterSalaryRows(
   PayrollCloseLevel? level,
   SalaryRowStatus? status,
   SalaryPersonKind? person,
-}) {
-  final query = search.trim().toLowerCase();
-  return [
-    for (final row in rows)
-      if ((query.isEmpty || row.fullName.toLowerCase().contains(query)) &&
-          (level == null || row.level == level) &&
-          (status == null || status.matches(row.status)) &&
-          (person == null || person.matches(row)))
-        row,
-  ];
-}
+}) => [
+  for (final row in rows)
+    if (matchesSearch(row.fullName, search) &&
+        (level == null || row.level == level) &&
+        (status == null || status.matches(row.status)) &&
+        (person == null || person.matches(row)))
+      row,
+];

@@ -14,7 +14,7 @@ import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_control_summary_body.dart';
 import 'package:nizom_crm_mobile/features/more/domain/more_entry.dart';
-import 'package:nizom_crm_mobile/features/more/presentation/more_entries.dart';
+import 'package:nizom_crm_mobile/features/more/presentation/more_lines.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 
