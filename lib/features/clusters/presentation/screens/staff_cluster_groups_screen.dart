@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluster_groups_list_provider.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_group_card.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_pick_select.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
@@ -44,9 +45,7 @@ class StaffClusterGroupsScreen extends ConsumerWidget {
     final page = ref.watch(clusterGroupsListProvider);
 
     FolderTab<GroupStatus> tab(GroupStatus value, String name) {
-      final count = value == current.status && !page.isLoading
-          ? page.value?.totalRecords
-          : null;
+      final count = value == current.status ? page.shownTotal : null;
       return FolderTab(
         value: value,
         label: count == null ? name : '$name · $count',

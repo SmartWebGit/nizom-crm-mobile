@@ -54,7 +54,6 @@ class AnalyticsSeries {
 }
 
 /// A chart of the analytics: `cashFlow` (by day or month), `expenseByCategory`, `incomeByMethod`.
-/// The phone shows it as lines of figures with proportional bars.
 class AnalyticsChart {
   const AnalyticsChart({
     required this.key,
@@ -67,6 +66,14 @@ class AnalyticsChart {
   final String title;
   final List<AnalyticsSeries> series;
   final List<AnalyticsPoint> points;
+
+  /// Income and expense over time; the other charts have one value per category.
+  bool get isCashFlow => key == 'cashFlow';
+
+  /// No money moved: there is nothing to draw.
+  bool get isEmpty =>
+      series.isEmpty ||
+      points.every((point) => point.values.values.every((value) => value == 0));
 
   factory AnalyticsChart.fromJson(Map<String, dynamic> json) => AnalyticsChart(
     key: trimmedString(json['key']),
@@ -99,6 +106,9 @@ class ReportAnalytics {
     this.notice,
   });
 
+  /// The longest period the server counts (`nizom-docs/api/reports.md`).
+  static const maxDays = 92;
+
   final DateTime? from;
   final DateTime? to;
   final DateTime? previousFrom;
@@ -107,12 +117,11 @@ class ReportAnalytics {
   final List<AnalyticsCard> cards;
   final List<AnalyticsChart> charts;
 
-  AnalyticsChart? chart(String key) {
-    for (final chart in charts) {
-      if (chart.key == key) return chart;
-    }
-    return null;
-  }
+  AnalyticsChart? chart(String key) =>
+      charts.where((chart) => chart.key == key).firstOrNull;
+
+  AnalyticsCard? card(String key) =>
+      cards.where((card) => card.figure.key == key).firstOrNull;
 
   factory ReportAnalytics.fromJson(Map<String, dynamic> json) =>
       ReportAnalytics(

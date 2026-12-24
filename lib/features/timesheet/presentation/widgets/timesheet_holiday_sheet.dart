@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// A holiday of the branch: a date inside the shown month and a name.
 class TimesheetHolidaySheet extends ConsumerStatefulWidget {
@@ -33,6 +34,7 @@ class TimesheetHolidaySheet extends ConsumerStatefulWidget {
     required int month,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => TimesheetHolidaySheet(year: year, month: month),
   );
 
@@ -71,56 +73,60 @@ class _TimesheetHolidaySheetState extends ConsumerState<TimesheetHolidaySheet>
     final enabled = !submitting && !isReadOnly;
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
-    return AppSheetFrame(
-      title: l10n.timesheetHolidayAdd,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppDatePickerField(
-              label: l10n.timesheetHolidayDate,
-              value: _date,
-              minDate: DateTime(widget.year, widget.month),
-              maxDate: DateTime(widget.year, widget.month + 1, 0),
-              enabled: enabled,
-              onChanged: (day) => setState(() {
-                _date = day;
-                clearSubmitError();
-              }),
-            ),
-            gap,
-            AppTextField(
-              controller: _name,
-              label: l10n.timesheetHolidayName,
-              hint: l10n.timesheetHolidayNameHint,
-              enabled: enabled,
-              inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.timesheetHolidayNameMissing
-                  : null,
-            ),
-            if (error != null) ...[
+    return UnsavedSheetGuard(
+      values: () => [_date, _name.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.timesheetHolidayAdd,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppDatePickerField(
+                label: l10n.timesheetHolidayDate,
+                value: _date,
+                minDate: DateTime(widget.year, widget.month),
+                maxDate: DateTime(widget.year, widget.month + 1, 0),
+                enabled: enabled,
+                onChanged: (day) => setState(() {
+                  _date = day;
+                  clearSubmitError();
+                }),
+              ),
               gap,
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.timesheetActionError,
+              AppTextField(
+                controller: _name,
+                label: l10n.timesheetHolidayName,
+                hint: l10n.timesheetHolidayNameHint,
+                enabled: enabled,
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.timesheetHolidayNameMissing
+                    : null,
+              ),
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.timesheetActionError,
+                  ),
                 ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.timesheetSave,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.timesheetSave,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

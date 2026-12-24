@@ -31,6 +31,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_time_picker_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/past_edit_reason_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The form of an extra lesson: a lesson on a date outside the schedule, opened from the day screen
 /// as a bottom sheet. Only from today on, unless the person may edit the past (Manager and
@@ -44,6 +45,7 @@ class JournalAddLessonSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, {required int groupId}) {
     return showAppSheet<void>(
       context,
+      guarded: true,
       builder: (_) => JournalAddLessonSheet(groupId: groupId),
     );
   }
@@ -151,89 +153,101 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
     final canPast = can(role, AppAction.scheduleEditPast);
     final canChangeMentor = can(role, AppAction.journalLessonMentor);
 
-    return AppSheetFrame(
-      title: l10n.journalAddLessonTitle,
-      subtitle: l10n.journalAddLessonHint,
-      footer: AppButton(
-        label: l10n.journalAddLessonSubmit,
-        icon: LucideIcons.plus,
-        loading: _busy,
-        onPressed: _busy ? null : _submit,
-      ),
-      child: Form(
-        key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppDatePickerField(
-              label: l10n.journalLessonDate,
-              value: _date,
-              minDate: canPast ? null : parseDate(dushanbeToday()),
-              onChanged: (date) => setState(() => _date = date),
-            ),
-            const SizedBox(height: AppSpacing.s3),
-            Row(
-              children: [
-                Expanded(
-                  child: AppTimePickerField(
-                    label: l10n.journalLessonStart,
-                    hint: '--:--',
-                    value: _start,
-                    onChanged: (time) => setState(() => _start = time),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s3),
-                Expanded(
-                  child: AppTimePickerField(
-                    label: l10n.journalLessonEnd,
-                    hint: '--:--',
-                    value: _end,
-                    errorText: _endBeforeStart
-                        ? l10n.journalEndBeforeStart
-                        : null,
-                    onChanged: (time) => setState(() => _end = time),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s3),
-            AppTextField(
-              controller: _topic,
-              label: l10n.journalTopic,
-              hint: l10n.journalTopicHint,
-              maxLines: 2,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(
-                  JournalLessonTexts.maxTextLength,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s3),
-            AppChoiceChips<LessonType>(
-              label: l10n.journalLessonTypeField,
-              value: _type,
-              options: [
-                for (final type in LessonType.values)
-                  AppSelectOption<LessonType>(
-                    value: type,
-                    label: type.label(l10n),
-                  ),
-              ],
-              onChanged: (type) => setState(() => _type = type),
-            ),
-            if (canChangeMentor) ...[
-              const SizedBox(height: AppSpacing.s3),
-              JournalMentorPicker(
-                value: _mentorId,
-                onChanged: (id) => setState(() => _mentorId = id),
+    return UnsavedSheetGuard(
+      values: () => [
+        _date,
+        _start,
+        _end,
+        _topic.text,
+        _type,
+        _mentorId,
+        _reason.text,
+      ],
+      isBusy: _busy,
+      child: AppSheetFrame(
+        title: l10n.journalAddLessonTitle,
+        subtitle: l10n.journalAddLessonHint,
+        footer: AppButton(
+          label: l10n.journalAddLessonSubmit,
+          icon: LucideIcons.plus,
+          loading: _busy,
+          onPressed: _busy ? null : _submit,
+        ),
+        child: Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppDatePickerField(
+                label: l10n.journalLessonDate,
+                value: _date,
+                minDate: canPast ? null : parseDate(dushanbeToday()),
+                onChanged: (date) => setState(() => _date = date),
               ),
-            ],
-            if (_isPast) ...[
               const SizedBox(height: AppSpacing.s3),
-              PastEditReasonField(controller: _reason),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppTimePickerField(
+                      label: l10n.journalLessonStart,
+                      hint: '--:--',
+                      value: _start,
+                      onChanged: (time) => setState(() => _start = time),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.s3),
+                  Expanded(
+                    child: AppTimePickerField(
+                      label: l10n.journalLessonEnd,
+                      hint: '--:--',
+                      value: _end,
+                      errorText: _endBeforeStart
+                          ? l10n.journalEndBeforeStart
+                          : null,
+                      onChanged: (time) => setState(() => _end = time),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.s3),
+              AppTextField(
+                controller: _topic,
+                label: l10n.journalTopic,
+                hint: l10n.journalTopicHint,
+                maxLines: 2,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    JournalLessonTexts.maxTextLength,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.s3),
+              AppChoiceChips<LessonType>(
+                label: l10n.journalLessonTypeField,
+                value: _type,
+                options: [
+                  for (final type in LessonType.values)
+                    AppSelectOption<LessonType>(
+                      value: type,
+                      label: type.label(l10n),
+                    ),
+                ],
+                onChanged: (type) => setState(() => _type = type),
+              ),
+              if (canChangeMentor) ...[
+                const SizedBox(height: AppSpacing.s3),
+                JournalMentorPicker(
+                  value: _mentorId,
+                  onChanged: (id) => setState(() => _mentorId = id),
+                ),
+              ],
+              if (_isPast) ...[
+                const SizedBox(height: AppSpacing.s3),
+                PastEditReasonField(controller: _reason),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

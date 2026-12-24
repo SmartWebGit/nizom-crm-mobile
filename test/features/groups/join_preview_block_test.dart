@@ -51,7 +51,9 @@ void main() {
   testWidgets('a period already charged keeps its sum', (tester) async {
     await show(tester, 'Invoiced');
     expect(
-      find.text(_l10n.joinPeriodInvoiced('01.12.2026 – 31.12.2026', '300 TJS')),
+      find.text(
+        _l10n.joinPeriodInvoiced('01.12.2026 – 31.12.2026', '300\u00A0TJS'),
+      ),
       findsOneWidget,
     );
   });

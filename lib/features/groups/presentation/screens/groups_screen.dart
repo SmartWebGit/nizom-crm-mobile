@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_card
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/groups_header.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/student_groups_list.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -85,9 +86,7 @@ class GroupsScreen extends ConsumerWidget {
 
     String tab(GroupStatus value, String name) {
       // The count is known for the tab on screen only.
-      final count = value == status && !page.isLoading
-          ? loaded?.totalRecords
-          : null;
+      final count = value == status ? page.shownTotal : null;
       return count == null ? name : '$name · $count';
     }
 

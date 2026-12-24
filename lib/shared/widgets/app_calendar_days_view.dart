@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/month_weeks.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_calendar_day_cell.dart';
-import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekday_label.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_calendar_weekdays.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_slide_switcher.dart';
 
 /// A mark of a day in the calendar: a few letters under its number (a mentor's initials) and the
@@ -56,21 +57,7 @@ class AppCalendarDaysView extends StatelessWidget {
 
     return Column(
       children: [
-        SizedBox(
-          height: _weekdaysHeight,
-          child: Row(
-            children: [
-              for (var column = 0; column < 7; column++)
-                Expanded(
-                  child: AppCalendarWeekdayLabel(
-                    // narrowWeekdays starts on Sunday; the first column is the locale's first day.
-                    text: material.narrowWeekdays[(firstDay + column) % 7],
-                    isSunday: (firstDay + column) % 7 == 0,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        const SizedBox(height: _weekdaysHeight, child: AppCalendarWeekdays()),
         const SizedBox(height: AppSpacing.s1),
         Expanded(
           child: AppSlideSwitcher<DateTime>(
@@ -79,7 +66,11 @@ class AppCalendarDaysView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final week in _weeks(firstDay))
+                for (final week in monthWeeks(
+                  month,
+                  firstDayOfWeek: firstDay,
+                  minWeeks: 6,
+                ))
                   Row(
                     children: [
                       for (final day in week)
@@ -118,20 +109,5 @@ class AppCalendarDaysView extends StatelessWidget {
       label: [material.formatFullDate(day), ?mark?.label].join(', '),
       onTap: () => onPicked(day),
     );
-  }
-
-  /// Six weeks around the month, each a list of seven cells (`null` = an empty cell).
-  List<List<DateTime?>> _weeks(int firstDayOfWeek) {
-    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-    final leading = (month.weekday % 7 - firstDayOfWeek + 7) % 7;
-    final cells = <DateTime?>[
-      for (var i = 0; i < leading; i++) null,
-      for (var d = 1; d <= daysInMonth; d++)
-        DateTime(month.year, month.month, d),
-    ];
-    while (cells.length < 6 * 7) {
-      cells.add(null);
-    }
-    return [for (var i = 0; i < cells.length; i += 7) cells.sublist(i, i + 7)];
   }
 }

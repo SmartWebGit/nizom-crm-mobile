@@ -170,6 +170,24 @@ void main() {
     expect(find.byType(ClusterScreen), findsOneWidget);
   });
 
+  testWidgets('the clusters are filtered by length, whatever the folder', (
+    tester,
+  ) async {
+    final adapter = await _pump(tester, AppRoutes.clusters);
+    await tester.tap(find.text(_l10n.coursesFilterDuration));
+    await tester.pumpAndSettle();
+    final tenMonths = find.text(_l10n.coursesMonths(10));
+    await tester.ensureVisible(tenMonths.last);
+    await tester.tap(tenMonths.last);
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.path, '/Cluster/filter');
+    expect(adapter.requests.last.queryParameters['DurationInMonth'], 10);
+
+    await tester.tap(find.text(_l10n.groupsTabDone));
+    await tester.pumpAndSettle();
+    expect(adapter.requests.last.queryParameters['DurationInMonth'], 10);
+  });
+
   testWidgets('a cluster: facts, the subject menu and its cluster groups', (
     tester,
   ) async {

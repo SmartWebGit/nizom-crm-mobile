@@ -130,6 +130,12 @@ class _KitButtonsSectionState extends State<KitButtonsSection> {
               badge: 2,
               onPressed: noop,
             ),
+            AppIconButton(
+              icon: LucideIcons.download,
+              tooltip: 'Loading',
+              loading: true,
+              onPressed: noop,
+            ),
             const PhoneCallButton(phone: '+992900000123'),
             AppButton(
               label: 'Small · 32',

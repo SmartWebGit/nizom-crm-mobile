@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/network/server_file.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/attention_item.dart';
@@ -90,6 +91,50 @@ class ReportsRepository {
         body: query.toRequest(centerId: centerId),
         fallbackName: '${key}_${dushanbeToday()}.xlsx',
       );
+
+  /// `POST /api/Reports/{key}/pdf`: the same request as an A4 file, at most 10 columns and 2000 rows
+  /// (400 with the reason otherwise).
+  Future<ServerFile> pdf(String key, ReportQuery query, {int? centerId}) =>
+      _pdf(
+        '/Reports/$key/pdf',
+        body: query.toRequest(centerId: centerId),
+        name: key,
+      );
+
+  /// `GET /api/Reports/analytics/pdf`: the figures of the analytics beside the period before.
+  Future<ServerFile> analyticsPdf({
+    required DateTime from,
+    required DateTime to,
+    int? centerId,
+  }) => _pdf(
+    '/Reports/analytics/pdf',
+    query: {
+      'from': formatApiDate(from),
+      'to': formatApiDate(to),
+      'centerId': ?centerId,
+    },
+    name: 'analytics',
+  );
+
+  Future<ServerFile> _pdf(
+    String path, {
+    Object? body,
+    Map<String, Object?>? query,
+    required String name,
+  }) async {
+    final file = await requestServerFile(
+      _dio,
+      path,
+      body: body,
+      query: query,
+      fallbackName: '${name}_${dushanbeToday()}.pdf',
+    );
+    return ServerFile(
+      bytes: file.bytes,
+      fileName: file.fileName,
+      mimeType: ServerFile.pdfMimeType,
+    );
+  }
 
   /// `GET /api/Reports/analytics` from [from] to [to] (the server allows 92 days at most).
   Future<ReportAnalytics> analytics({

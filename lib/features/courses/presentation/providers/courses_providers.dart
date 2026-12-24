@@ -34,10 +34,6 @@ final coursesStatusProvider =
       CoursesStatusFilter.new,
     );
 
-/// The lengths the filter offers, in months (a course is a whole number of them, `CourseFormRules`
-/// allows up to 60).
-const coursesDurationOptions = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 18, 24];
-
 /// The length filter above the courses, in whole months (the server matches it exactly); `null` is
 /// "All".
 class CoursesDurationFilter extends Notifier<int?> {

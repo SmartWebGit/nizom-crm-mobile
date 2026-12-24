@@ -5,6 +5,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
+import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_card_provider.dart';
+import 'package:nizom_crm_mobile/features/centers/presentation/widgets/center_language_tile.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_template.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/providers/sms_templates_providers.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_note.dart';
@@ -24,7 +26,9 @@ class SmsTemplatesScreen extends ConsumerWidget {
   const SmsTemplatesScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(smsTemplatesProvider);
+    ref
+      ..invalidate(centerCardProvider)
+      ..invalidate(smsTemplatesProvider);
     try {
       await ref.read(smsTemplatesProvider.future);
     } on Object {
@@ -82,6 +86,11 @@ class SmsTemplatesScreen extends ConsumerWidget {
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
+              ),
+              gap,
+              CenterLanguageTile(
+                // Without a picked language the texts are in the branch's own.
+                onChanged: () => ref.invalidate(smsTemplatesProvider),
               ),
             ],
             gap,

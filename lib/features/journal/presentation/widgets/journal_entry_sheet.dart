@@ -19,9 +19,7 @@ import 'package:nizom_crm_mobile/shared/models/audit_stamp.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
-
-/// Sends what the sheet changed. Throws `ApiException` to keep the sheet open with the reason.
-typedef JournalEntrySave = Future<void> Function(JournalEntryResult result);
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Bottom sheet for one student's cell (DESIGN.md, "Шторка клетки"): who and which lesson, the
 /// four attendance keys with words, the grade (keys 0–10, or a field and quick buttons 0–100 at an
@@ -104,6 +102,7 @@ class JournalEntrySheet extends StatefulWidget {
   }) {
     return showAppSheet<JournalEntryResult>(
       context,
+      guarded: true,
       builder: (_) => JournalEntrySheet(
         studentName: studentName,
         studentId: studentId,
@@ -223,74 +222,76 @@ class _JournalEntrySheetState extends State<JournalEntrySheet> {
     }
   }
 
-  List<Widget> _formBody() {
-    return [
-      if (widget.editAttendance) ...[
-        StatusKeyRow(
-          labeled: true,
-          value: _attendance,
-          onChanged: _saving ? null : _pickAttendance,
-        ),
+  List<Widget> _formBody() => [
+    if (widget.editAttendance) ...[
+      StatusKeyRow(
+        labeled: true,
+        value: _attendance,
+        onChanged: _saving ? null : _pickAttendance,
+      ),
+      const SizedBox(height: AppSpacing.s3),
+      if (widget.heldWindowClosed) ...[
+        const JournalHeldWindowNote(),
         const SizedBox(height: AppSpacing.s3),
-        if (widget.heldWindowClosed) ...[
-          const JournalHeldWindowNote(),
-          const SizedBox(height: AppSpacing.s3),
-        ],
       ],
-      JournalEntryGrade(
-        type: _type,
-        attendance: _attendance,
-        grade: _grade,
-        maxGrade: widget.maxGrade,
-        examController: _examGrade,
-        savedGrade: widget.grade,
-        enabled: _gradeEnabled && !_saving,
-        onChanged: _setGrade,
-        onPick: _setExam,
-      ),
-      const SizedBox(height: AppSpacing.s3),
-      JournalBonusRow(
-        value: (_bonus ?? 0).round(),
-        onChanged: _gradeEnabled && !_saving
-            ? (value) => setState(() => _bonus = value.toDouble())
-            : null,
-      ),
-      const SizedBox(height: AppSpacing.s3),
-      JournalEntryComment(
-        controller: _comment,
-        enabled: !_saving,
-        category: _category,
-        onTextChanged: (_) => setState(() => _error = null),
-        onCategoryChanged: (value) => setState(() => _category = value),
-      ),
-      const SizedBox(height: AppSpacing.s3),
-      JournalEntryActions(
-        saves: widget.onSave != null,
-        saving: _saving,
-        changed: !_collect().isEmpty,
-        onDone: _done,
-        error: _error,
-      ),
-    ];
-  }
+    ],
+    JournalEntryGrade(
+      type: _type,
+      attendance: _attendance,
+      grade: _grade,
+      maxGrade: widget.maxGrade,
+      examController: _examGrade,
+      savedGrade: widget.grade,
+      enabled: _gradeEnabled && !_saving,
+      onChanged: _setGrade,
+      onPick: _setExam,
+    ),
+    const SizedBox(height: AppSpacing.s3),
+    JournalBonusRow(
+      value: (_bonus ?? 0).round(),
+      onChanged: _gradeEnabled && !_saving
+          ? (value) => setState(() => _bonus = value.toDouble())
+          : null,
+    ),
+    const SizedBox(height: AppSpacing.s3),
+    JournalEntryComment(
+      controller: _comment,
+      enabled: !_saving,
+      category: _category,
+      onTextChanged: (_) => setState(() => _error = null),
+      onCategoryChanged: (value) => setState(() => _category = value),
+    ),
+    const SizedBox(height: AppSpacing.s3),
+    JournalEntryActions(
+      saves: widget.onSave != null,
+      saving: _saving,
+      changed: !_collect().isEmpty,
+      onDone: _done,
+      error: _error,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return AppSheetFrame(
-      header: JournalEntryHeader(
-        studentName: widget.studentName,
-        studentId: widget.studentId,
-        type: _type,
-        subtitle: widget.subtitle,
-        audit: widget.audit,
-        onHistory: _saving || !_collect().isEmpty ? null : widget.onHistory,
-      ),
-      gap: AppSpacing.s3,
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: _formBody(),
+    return UnsavedSheetGuard(
+      values: () => [_collect().isEmpty],
+      isBusy: _saving,
+      child: AppSheetFrame(
+        header: JournalEntryHeader(
+          studentName: widget.studentName,
+          studentId: widget.studentId,
+          type: _type,
+          subtitle: widget.subtitle,
+          audit: widget.audit,
+          onHistory: _saving || !_collect().isEmpty ? null : widget.onHistory,
+        ),
+        gap: AppSpacing.s3,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _formBody(),
+          ),
         ),
       ),
     );

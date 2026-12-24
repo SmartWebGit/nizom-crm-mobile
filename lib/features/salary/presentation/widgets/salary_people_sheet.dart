@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_link.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The people ticked in [SalaryPeopleSheet] and, when approving, whether to keep the exact sums.
 typedef SalaryPick = ({List<PayrollCloseRow> rows, bool exact});
@@ -43,6 +44,7 @@ class SalaryPeopleSheet extends StatefulWidget {
     required bool approving,
   }) => showAppSheet<SalaryPick>(
     context,
+    guarded: true,
     builder: (_) => SalaryPeopleSheet(rows: rows, approving: approving),
   );
 
@@ -105,94 +107,97 @@ class _SalaryPeopleSheetState extends State<SalaryPeopleSheet> {
         .where((row) => row.level != PayrollCloseLevel.ready)
         .length;
 
-    return AppSheetFrame(
-      title: approving ? l10n.salaryPickApprove : l10n.salaryPickPay,
-      subtitle: l10n.salaryPickCount(picked.length, widget.rows.length),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (hasDirams) ...[
-            SalaryRoundingChoice(
-              exact: _exact,
-              onChanged: (exact) => setState(() => _exact = exact),
+    return UnsavedSheetGuard(
+      values: () => [...(_ids.toList()..sort()), _exact],
+      child: AppSheetFrame(
+        title: approving ? l10n.salaryPickApprove : l10n.salaryPickPay,
+        subtitle: l10n.salaryPickCount(picked.length, widget.rows.length),
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (hasDirams) ...[
+              SalaryRoundingChoice(
+                exact: _exact,
+                onChanged: (exact) => setState(() => _exact = exact),
+              ),
+              const SizedBox(height: AppSpacing.s2),
+            ],
+            FinanceLine(
+              label: l10n.payslipToPay,
+              value: formatTjs(total),
+              strong: true,
             ),
             const SizedBox(height: AppSpacing.s2),
-          ],
-          FinanceLine(
-            label: l10n.payslipToPay,
-            value: formatTjs(total),
-            strong: true,
-          ),
-          const SizedBox(height: AppSpacing.s2),
-          AppButton(
-            label: approving
-                ? l10n.salaryApproveMany(picked.length)
-                : l10n.salaryPickNext,
-            onPressed: picked.isEmpty
-                ? null
-                : () =>
-                      Navigator.of(context)
-                          .pop<SalaryPick>((rows: picked, exact: _exact)),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (approving) ...[
-            Text(
-              attention == 0
-                  ? l10n.salaryApproveManyMessage
-                  : l10n.salaryApproveManyAttention(attention),
-              style: theme.textTheme.bodyMedium,
+            AppButton(
+              label: approving
+                  ? l10n.salaryApproveMany(picked.length)
+                  : l10n.salaryPickNext,
+              onPressed: picked.isEmpty
+                  ? null
+                  : () =>
+                        Navigator.of(context)
+                            .pop<SalaryPick>((rows: picked, exact: _exact)),
             ),
-            const SizedBox(height: AppSpacing.s2),
           ],
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppTextLink(
-              button: AppButton(
-                label: picked.length == _all.length
-                    ? l10n.salaryPickClear
-                    : l10n.groupSelectAll,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.medium,
-                onPressed: _toggleAll,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (approving) ...[
+              Text(
+                attention == 0
+                    ? l10n.salaryApproveManyMessage
+                    : l10n.salaryApproveManyAttention(attention),
+                style: theme.textTheme.bodyMedium,
               ),
-            ),
-          ),
-          for (final row in widget.rows) ...[
-            AppTile(
-              title: row.fullName,
-              state: _ids.contains(row.recordId)
-                  ? TileState.selected
-                  : TileState.normal,
-              subtitle: approving && row.issues.isNotEmpty
-                  ? row.issues.map((issue) => issue.label(l10n)).join(' · ')
-                  : null,
-              subtitleMaxLines: 3,
-              leading: Icon(
-                _ids.contains(row.recordId)
-                    ? LucideIcons.circleCheck
-                    : LucideIcons.circle,
-              ),
-              trailing: Text(
-                // What this person adds to the total below.
-                formatTjs(
-                  approving && !_exact
-                      ? row.roundedNetAmount ?? row.netAmount
-                      : row.netAmount,
+              const SizedBox(height: AppSpacing.s2),
+            ],
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppTextLink(
+                button: AppButton(
+                  label: picked.length == _all.length
+                      ? l10n.salaryPickClear
+                      : l10n.groupSelectAll,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.medium,
+                  onPressed: _toggleAll,
                 ),
-                style: theme.textTheme.titleSmall,
               ),
-              showChevron: false,
-              onTap: () => _toggle(row.recordId!),
             ),
-            const SizedBox(height: AppSpacing.s2),
+            for (final row in widget.rows) ...[
+              AppTile(
+                title: row.fullName,
+                state: _ids.contains(row.recordId)
+                    ? TileState.selected
+                    : TileState.normal,
+                subtitle: approving && row.issues.isNotEmpty
+                    ? row.issues.map((issue) => issue.label(l10n)).join(' · ')
+                    : null,
+                subtitleMaxLines: 3,
+                leading: Icon(
+                  _ids.contains(row.recordId)
+                      ? LucideIcons.circleCheck
+                      : LucideIcons.circle,
+                ),
+                trailing: Text(
+                  // What this person adds to the total below.
+                  formatTjs(
+                    approving && !_exact
+                        ? row.roundedNetAmount ?? row.netAmount
+                        : row.netAmount,
+                  ),
+                  style: theme.textTheme.titleSmall,
+                ),
+                showChevron: false,
+                onTap: () => _toggle(row.recordId!),
+              ),
+              const SizedBox(height: AppSpacing.s2),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

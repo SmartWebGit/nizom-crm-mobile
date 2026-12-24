@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// A sheet with one text field: what the check of the complaint found. The server needs 1 to 1000
 /// characters; the sheet closes with `true` once the complaint is closed.
@@ -24,6 +25,7 @@ class ComplaintResolveSheet extends ConsumerStatefulWidget {
   static Future<bool?> show(BuildContext context, int complaintId) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => ComplaintResolveSheet(complaintId: complaintId),
       );
 
@@ -57,47 +59,51 @@ class _ComplaintResolveSheetState extends ConsumerState<ComplaintResolveSheet>
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
-    return AppSheetFrame(
-      title: l10n.complaintsResolveTitle,
-      footer: AppButton(
-        label: l10n.complaintsResolveSubmit,
-        loading: submitting,
-        locked: isReadOnly,
-        onPressed: submitting ? null : _submit,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: _note,
-              label: l10n.complaintsResolveHint,
-              enabled: !submitting && !isReadOnly,
-              minLines: 3,
-              maxLines: 6,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(
-                  ComplaintResolveSheet.maxLength,
+    return UnsavedSheetGuard(
+      values: () => [_note.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.complaintsResolveTitle,
+        footer: AppButton(
+          label: l10n.complaintsResolveSubmit,
+          loading: submitting,
+          locked: isReadOnly,
+          onPressed: submitting ? null : _submit,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _note,
+                label: l10n.complaintsResolveHint,
+                enabled: !submitting && !isReadOnly,
+                minLines: 3,
+                maxLines: 6,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    ComplaintResolveSheet.maxLength,
+                  ),
+                ],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.complaintsResolveMissing
+                    : null,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.complaintsResolveError,
+                  ),
                 ),
               ],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.complaintsResolveMissing
-                  : null,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.complaintsResolveError,
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );

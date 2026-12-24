@@ -23,6 +23,31 @@ class TimesheetHoliday {
   final String name;
 }
 
+/// What a day of a person's month was, for the calendar and its legend (the web's `getCellKind`).
+enum TimesheetDayKind {
+  /// A working day of the schedule, worked.
+  worked,
+
+  /// Worked on a day off or a holiday.
+  extra,
+
+  /// A working day of the schedule that was missed; the reason says why.
+  absent,
+  holiday,
+
+  /// A day off by the schedule.
+  off,
+
+  /// A mentor's day with a held lesson.
+  lessonHeld,
+
+  /// A mentor's past day where no lesson is marked as held: it is not paid for.
+  lessonUnmarked,
+
+  /// A mentor's lessons of today or later that nobody could mark yet.
+  lessonAhead,
+}
+
 /// One day of a person in the timesheet.
 class TimesheetDay {
   const TimesheetDay({
@@ -133,11 +158,42 @@ class TimesheetPerson {
   /// The person in the route: `employee` or `mentor`, then the id.
   int get id => (isMentor ? mentorId : employeeUserId) ?? 0;
 
-  /// The days with a manual mark (employees) or the days with lessons (a teacher).
-  List<TimesheetDay> get notable => [
+  /// The days with a manual mark. A mentor has none: their days come from the journal.
+  List<TimesheetDay> get marks => [
     for (final day in days)
-      if (isMentor || day.isException) day,
+      if (day.isException) day,
   ];
+
+  /// What [day] was. The server says "not worked" of a mentor's lessons that are still ahead too, so
+  /// today and later are told apart here.
+  TimesheetDayKind kindOf(TimesheetDay day) {
+    if (isMentor) {
+      if (day.isWorked) return TimesheetDayKind.lessonHeld;
+      return isBeforeDushanbeToday(day.date)
+          ? TimesheetDayKind.lessonUnmarked
+          : TimesheetDayKind.lessonAhead;
+    }
+    if (day.isWorked) {
+      return day.isPlanned ? TimesheetDayKind.worked : TimesheetDayKind.extra;
+    }
+    if (day.isHoliday) return TimesheetDayKind.holiday;
+    return day.isPlanned ? TimesheetDayKind.absent : TimesheetDayKind.off;
+  }
+
+  /// The mark of [day] names hours other than those of the schedule.
+  bool hasOwnHours(TimesheetDay day) =>
+      day.isException &&
+      day.isWorked &&
+      day.hours > 0 &&
+      day.hours != hoursPerDay;
+
+  /// A mentor's past days without a held lesson.
+  int get unmarkedDays => days
+      .where((day) => kindOf(day) == TimesheetDayKind.lessonUnmarked)
+      .length;
+
+  /// Fewer days than planned. A mentor's lessons that are still ahead are not a shortfall.
+  bool get isShort => isMentor ? unmarkedDays > 0 : workedDays < plannedDays;
 }
 
 /// The branch's timesheet of one month (`GET /api/Timesheet`).
@@ -147,6 +203,7 @@ class TimesheetMonth {
     required this.month,
     required this.isConfirmed,
     required this.confirmedByName,
+    required this.confirmedAt,
     required this.holidays,
     required this.people,
   });
@@ -159,6 +216,7 @@ class TimesheetMonth {
       month: looseInt(json['month']) ?? 0,
       isConfirmed: json['isConfirmed'] == true,
       confirmedByName: nonEmptyString(json['confirmedByName']),
+      confirmedAt: parseDate(json['confirmedAt']),
       holidays: [
         if (holidays is List)
           for (final item in holidays)
@@ -178,8 +236,19 @@ class TimesheetMonth {
   /// The month is checked: everything is read-only until the mark is taken off.
   final bool isConfirmed;
   final String? confirmedByName;
+  final DateTime? confirmedAt;
   final List<TimesheetHoliday> holidays;
   final List<TimesheetPerson> people;
+
+  List<TimesheetPerson> get employees => [
+    for (final person in people)
+      if (!person.isMentor) person,
+  ];
+
+  List<TimesheetPerson> get mentors => [
+    for (final person in people)
+      if (person.isMentor) person,
+  ];
 
   /// The person of a route (`mentor` or `employee`) with [id], if the month has them.
   TimesheetPerson? person({required bool mentor, required int id}) {

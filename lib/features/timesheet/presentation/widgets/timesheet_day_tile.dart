@@ -8,26 +8,18 @@ import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_hours.dart'
 import 'package:nizom_crm_mobile/features/timesheet/domain/timesheet_month.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 
-/// A marked day (or, for a teacher, a day with lessons): the date, what was marked and the comment.
-/// Not only colour says it: the icon and the words do too. A tap edits the mark; `null` is read-only.
+/// A marked day of an employee: the date, what was marked and the comment. Not only colour says it:
+/// the icon and the words do too. A tap edits the mark; `null` is read-only.
 class TimesheetDayTile extends StatelessWidget {
-  const TimesheetDayTile({
-    super.key,
-    required this.day,
-    required this.isMentor,
-    required this.onTap,
-  });
+  const TimesheetDayTile({super.key, required this.day, required this.onTap});
 
   final TimesheetDay day;
-  final bool isMentor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final status = isMentor
-        ? (day.isWorked ? l10n.timesheetDayLessons : l10n.timesheetDayNoLessons)
-        : day.isWorked
+    final status = day.isWorked
         ? (day.hours > 0
               ? l10n.timesheetDayWorkedHours(formatHours(day.hours))
               : l10n.timesheetDayWorked)

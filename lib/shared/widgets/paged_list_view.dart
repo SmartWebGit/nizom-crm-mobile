@@ -96,8 +96,8 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   @override
   void didUpdateWidget(PagedListView<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final data = widget.value.value;
-    final before = oldWidget.value.value?.items;
+    final data = widget.value.shown;
+    final before = oldWidget.value.shown?.items;
     final key = _key;
     if (data == null || key == null || before == null || before.isEmpty) {
       _tracker.reset();
@@ -217,7 +217,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
   @override
   Widget build(BuildContext context) {
     final value = widget.value;
-    final data = value.value;
+    final data = value.shown;
     final rows = data == null ? <T>[] : _tracker.rows(_key, data.items);
 
     if (data == null) {
@@ -242,7 +242,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         child: data.items.isEmpty
             ? _empty(context)
             : AnimatedOpacity(
-                opacity: value.isLoading ? 0.5 : 1,
+                opacity: value.isReloading ? 0.5 : 1,
                 duration: AppMotion.resolve(context, AppMotion.base),
                 curve: AppMotion.curve,
                 child: ListEntrance(child: _list(context, data, rows)),

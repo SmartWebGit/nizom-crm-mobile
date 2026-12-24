@@ -26,19 +26,19 @@ void main() {
       );
       expect(
         line(1, {'quantity': 20, 'rate': 150}).details(_l10n),
-        '20 дн. × 150 TJS',
+        '20 дн. × 150\u00A0TJS',
       );
       expect(
         line(2, {'quantity': 12.5, 'rate': 40}).details(_l10n),
-        '12,5 ч × 40 TJS',
+        '12,5 ч × 40\u00A0TJS',
       );
       expect(
         line(3, {'quantity': 7, 'rate': 50}).details(_l10n),
-        '7 ур. × 50 TJS',
+        '7 ур. × 50\u00A0TJS',
       );
       expect(
         line(4, {'quantity': 7, 'base': 8, 'rate': 900}).details(_l10n),
-        '7 из 8 ур. × 900 TJS',
+        '7 из 8 ур. × 900\u00A0TJS',
       );
       expect(
         line(5, {
@@ -64,7 +64,7 @@ void main() {
           'rate': 50,
           'periodTo': '2026-08-15T00:00:00',
         }).details(_l10n),
-        '7 ур. × 50 TJS · 01.08.2026 — 15.08.2026',
+        '7 ур. × 50\u00A0TJS · 01.08.2026 — 15.08.2026',
       );
     });
 
@@ -100,7 +100,7 @@ void main() {
     test('a correction says what it was and what it is', () {
       expect(
         event(4, {'adjustmentType': 0, 'amount': 400}).title(_l10n),
-        'Добавлено: Премия 400 TJS',
+        'Добавлено: Премия 400\u00A0TJS',
       );
       expect(
         event(5, {
@@ -108,7 +108,7 @@ void main() {
           'previousAmount': 400,
           'amount': 500,
         }).title(_l10n),
-        'Изменено: Премия 400 TJS → 500 TJS',
+        'Изменено: Премия 400\u00A0TJS → 500\u00A0TJS',
       );
       expect(
         event(5, {
@@ -116,7 +116,7 @@ void main() {
           'previousAmount': 400,
           'amount': 400,
         }).title(_l10n),
-        'Изменено: Штраф 400 TJS',
+        'Изменено: Штраф 400\u00A0TJS',
       );
       expect(event(6).title(_l10n), 'Удалено: Другое');
     });

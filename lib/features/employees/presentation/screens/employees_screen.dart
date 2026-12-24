@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employe
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_list_row.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employees_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -32,7 +33,7 @@ class EmployeesScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final role = ref.watch(currentRoleProvider);
     final page = ref.watch(employeesProvider);
-    final total = page.isLoading ? null : page.value?.totalRecords;
+    final total = page.shownTotal;
     final mayCreate =
         can(role, AppAction.employeesCreate) &&
         EmployeeRoles.below(role).isNotEmpty;

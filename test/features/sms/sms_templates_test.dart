@@ -110,6 +110,11 @@ void main() {
       final adapter = FakeHttpAdapter((options) async {
         if (options.method != 'GET') return jsonBody({'data': true});
         if (options.path.endsWith('/events')) return jsonBody(_events);
+        if (options.path == '/Center/by-id') {
+          return jsonBody({
+            'data': {'id': 3, 'language': 'tg'},
+          });
+        }
         return jsonBody(_templates(all: all));
       });
       await tester.binding.setSurfaceSize(const Size(400, 2600));
@@ -131,13 +136,26 @@ void main() {
 
     testWidgets('lists the known events with their texts', (tester) async {
       final adapter = await pump(tester);
-      final get = adapter.requests.last;
-      expect(get.path, '/sms-templates');
+      final get = adapter.requests.firstWhere(
+        (request) => request.path == '/sms-templates',
+      );
       expect(get.queryParameters['centerId'], 3);
       expect(find.text('Пополнение кошелька'), findsOneWidget);
       expect(find.text('Салом, {full_name}!'), findsOneWidget);
       expect(find.text('Свой текст'), findsOneWidget);
       expect(find.text('TJ'), findsOneWidget);
+      expect(find.text('Тоҷикӣ'), findsOneWidget);
+    });
+
+    testWidgets('a new branch language opens the texts in it', (tester) async {
+      final adapter = await pump(tester);
+      await tester.tap(find.text('Язык филиала'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Русский'));
+      await tester.pumpAndSettle();
+      final after = adapter.requests.skipWhile((r) => r.method != 'PATCH');
+      expect(after.first.path, '/Center/3/language');
+      expect(after.map((r) => r.path), contains('/sms-templates'));
     });
 
     testWidgets('another language reloads the texts in it', (tester) async {
@@ -192,6 +210,7 @@ void main() {
       await pump(tester, role: Role.superAdmin, all: true);
       expect(find.text('вкл. в 2 из 5'), findsOneWidget);
       expect(find.text('TJ'), findsNothing);
+      expect(find.text('Язык филиала'), findsNothing);
     });
   });
 }

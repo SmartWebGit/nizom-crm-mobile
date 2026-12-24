@@ -6,11 +6,13 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/screens/dashboard_finance_screen.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/screens/dashboard_journal_screen.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/screens/dashboard_lessons_screen.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/screens/dashboard_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/screens/dashboard_trends_screen.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -21,6 +23,7 @@ final _l10n = AppLocalizationsRu();
 
 const _answers = {
   '/Transaction/chart-data': moneyDaysBody,
+  '/Reports/analytics': moneyAnalyticsBody,
   '/Dashboard/payment-debt-status': paymentStatusBody,
   '/Course/income-stats': courseIncomeBody,
   '/Dashboard/monthly-trends': trendsBody,
@@ -34,6 +37,7 @@ Future<FakeHttpAdapter> _pump(
   WidgetTester tester,
   Widget screen, {
   Role role = Role.manager,
+  FinancePeriod? moneyPeriod,
 }) async {
   final adapter = FakeHttpAdapter((options) async {
     final body = _answers[options.path];
@@ -52,6 +56,8 @@ Future<FakeHttpAdapter> _pump(
       isReadOnlyProvider.overrideWithValue(false),
       currentRoleProvider.overrideWithValue(role),
       centerIdFilterProvider.overrideWithValue(null),
+      if (moneyPeriod != null)
+        moneyPeriodProvider.overrideWithBuild((_, _) => moneyPeriod),
     ],
   );
   return adapter;
@@ -72,12 +78,61 @@ void main() {
       ]),
     );
     expect(find.text(_l10n.dashboardMoneyByDay), findsOneWidget);
-    expect(find.text('75 %'), findsOneWidget);
+    expect(find.text(formatSignedTjs(3500)), findsOneWidget);
+    expect(find.text(formatPercent(75)), findsOneWidget);
     expect(find.text(formatTjs(5000)), findsWidgets);
     expect(find.text('30 / 40'), findsOneWidget);
     expect(find.text('Английский'), findsOneWidget);
     expect(find.text(_l10n.dashboardCluster), findsOneWidget);
     expect(find.text(_l10n.dashboardNetIncome), findsOneWidget);
+  });
+
+  testWidgets('finance: against the period before, where it went and how it '
+      'came in', (tester) async {
+    await _pump(tester, const DashboardFinanceScreen());
+
+    expect(
+      find.text(_l10n.reportsComparedWith('28.11.2026 — 30.11.2026')),
+      findsOneWidget,
+    );
+    Finder change(String name, num delta) =>
+        find.text('$name +${formatPercent(delta)}');
+    expect(change(_l10n.financeIncomeTitle, 25), findsOneWidget);
+    expect(change(_l10n.financeExpensesTitle, 8.3), findsOneWidget);
+    expect(change(_l10n.monthNet, 40), findsOneWidget);
+    expect(find.text('Расходы по категориям'), findsOneWidget);
+    expect(find.text('Аренда'), findsOneWidget);
+    expect(find.text('Доход по способам оплаты'), findsOneWidget);
+    // The chart by day is on the screen already.
+    expect(find.text('Доход и расход'), findsNothing);
+  });
+
+  testWidgets('finance: an Admin sees no difference, the salaries are not in '
+      'it', (tester) async {
+    await _pump(tester, const DashboardFinanceScreen(), role: Role.admin);
+
+    expect(find.text(formatSignedTjs(3500)), findsNothing);
+    expect(find.textContaining(_l10n.monthNet), findsNothing);
+    expect(
+      find.text('${_l10n.moneyFlowExpenseNoSalary} +${formatPercent(8.3)}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('finance: a period longer than the server compares is only '
+      'drawn', (tester) async {
+    final adapter = await _pump(
+      tester,
+      const DashboardFinanceScreen(),
+      moneyPeriod: FinancePeriod.custom(
+        from: DateTime(2026, 7),
+        to: DateTime(2026, 12, 3),
+      ),
+    );
+    final paths = adapter.requests.map((r) => r.path);
+    expect(paths, contains('/Transaction/chart-data'));
+    expect(paths, isNot(contains('/Reports/analytics')));
+    expect(find.text('Аренда'), findsNothing);
   });
 
   testWidgets('trends: income and expense by month, then attendance', (
@@ -93,8 +148,8 @@ void main() {
 
     await tester.tap(find.text(_l10n.dashboardTrendAttendance));
     await tester.pumpAndSettle();
-    expect(find.text('91 %'), findsOneWidget);
-    expect(find.text('88 %'), findsOneWidget);
+    expect(find.text(formatPercent(91)), findsOneWidget);
+    expect(find.text(formatPercent(88)), findsOneWidget);
   });
 
   testWidgets('trends: the legend tells an Admin the expenses are without '

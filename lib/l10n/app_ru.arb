@@ -3691,6 +3691,7 @@
   "@periodYesterday": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
+  "periodThisWeek": "Эта неделя",
   "periodThisMonth": "Этот месяц",
   "@periodThisMonth": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
@@ -3993,6 +3994,8 @@
   "@monthNet": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
+  "moneyFlowPeriod": "За период",
+  "moneyFlowExpenseNoSalary": "Расходы без зарплаты",
   "monthIncomeByKind": "Доходы по видам",
   "@monthIncomeByKind": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
@@ -4750,10 +4753,11 @@
   "@payrollSectionTitle": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
-  "payrollEmpty": "Договора пока нет. Без него зарплату не посчитать, а ментора нельзя поставить в группу.",
+  "payrollEmpty": "Договора пока нет. Без него зарплату не посчитать.",
   "@payrollEmpty": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
+  "payrollEmptyMentor": "Договора пока нет. Без него зарплату не посчитать, а ментора нельзя поставить в группу.",
   "payrollAdd": "Добавить договор",
   "@payrollAdd": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
@@ -5694,14 +5698,12 @@
   "@timesheetHolidayDeleted": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetPeopleTitle": "Сотрудники и менторы",
-  "@timesheetPeopleTitle": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
   "timesheetPeopleEmpty": "В этом месяце в табеле никого нет",
   "@timesheetPeopleEmpty": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetStaffTitle": "Сотрудники",
+  "timesheetMentorsTitle": "Менторы",
   "timesheetPersonDays": "{worked} из {planned} дн.",
   "@timesheetPersonDays": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14).",
@@ -5722,10 +5724,16 @@
   "@timesheetPayrollLocked": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetFromJournal": "По журналу",
-  "@timesheetFromJournal": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
+  "timesheetUnmarkedDays": "{count, plural, one{Не отмечен {count} день} few{Не отмечено {count} дня} many{Не отмечено {count} дней} other{Не отмечено {count} дня}}",
+  "@timesheetUnmarkedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
+  "timesheetUnmarkedHint": "Уроки этих дней не отмечены проведёнными, за них не начислено. Отметьте те, что прошли.",
+  "timesheetUnmarkedOpen": "Показать уроки",
   "timesheetSummaryDays": "Рабочие дни",
   "@timesheetSummaryDays": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -5868,14 +5876,16 @@
   "@timesheetDaysTitle": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetDaysMentorTitle": "Дни с уроками",
-  "@timesheetDaysMentorTitle": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetDaysEmpty": "Отметок нет: все дни идут по графику",
-  "@timesheetDaysEmpty": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
+  "timesheetCalendarHint": "Нажмите на день, чтобы отметить его",
+  "timesheetKindWorked": "Отработан",
+  "timesheetKindExtra": "Сверх графика",
+  "timesheetKindHours": "Другие часы",
+  "timesheetKindAbsent": "Не отработан",
+  "timesheetKindHoliday": "Праздник",
+  "timesheetKindOff": "Выходной по графику",
+  "timesheetKindHeld": "Уроки проведены",
+  "timesheetKindUnmarked": "Уроки не отмечены",
+  "timesheetKindAhead": "Уроки впереди",
   "timesheetDaysMentorEmpty": "В этом месяце уроков не было",
   "@timesheetDaysMentorEmpty": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -5895,14 +5905,6 @@
   },
   "timesheetDayAbsent": "Не работал",
   "@timesheetDayAbsent": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetDayLessons": "Проведены уроки",
-  "@timesheetDayLessons": {
-    "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
-  },
-  "timesheetDayNoLessons": "Уроки не проведены",
-  "@timesheetDayNoLessons": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
   "timesheetMentorHint": "Табель ментора считается по журналу: отмечайте уроки там",
@@ -5929,18 +5931,22 @@
   "@timesheetReasonSick": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonSickShort": "Б",
   "timesheetReasonLeave": "Отгул",
   "@timesheetReasonLeave": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonLeaveShort": "О",
   "timesheetReasonTruancy": "Прогул",
   "@timesheetReasonTruancy": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonTruancyShort": "П",
   "timesheetReasonOther": "Другое",
   "@timesheetReasonOther": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
+  "timesheetReasonOtherShort": "Д",
   "salaryPayslip": "Расчётный листок (PDF)",
   "@salaryPayslip": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
@@ -6465,6 +6471,12 @@
   "@reportsNoRows": {
     "description": "Reports: list, one report, analytics, needs attention"
   },
+  "reportsSearch": "Найти отчёт",
+  "reportsSearchEmpty": "Такого отчёта не нашлось",
+  "reportsKindRange": "За период",
+  "reportsKindMonth": "За месяц",
+  "reportsKindMonths": "По месяцам",
+  "reportsKindNone": "На сегодня",
   "reportsFilters": "Фильтры",
   "@reportsFilters": {
     "description": "Reports: list, one report, analytics, needs attention"
@@ -6510,6 +6522,7 @@
   "@reportsMonth": {
     "description": "Reports: list, one report, analytics, needs attention"
   },
+  "reportsQuickPeriod": "Быстрый выбор",
   "reportsFromMonth": "С месяца",
   "@reportsFromMonth": {
     "description": "Reports: list, one report, analytics, needs attention"
@@ -6522,6 +6535,28 @@
   "@reportsDetailed": {
     "description": "Reports: list, one report, analytics, needs attention"
   },
+  "reportsGroupBy": "Группировка",
+  "reportsSortOwn": "Обычный порядок",
+  "reportsSortTextUp": "А → Я",
+  "reportsSortTextDown": "Я → А",
+  "reportsSortNumberUp": "Сначала меньше",
+  "reportsSortNumberDown": "Сначала больше",
+  "reportsSortDateUp": "Сначала старые",
+  "reportsSortDateDown": "Сначала новые",
+  "reportsColumns": "Столбцы",
+  "reportsColumnsCount": "{count, plural, one{{count} столбец} few{{count} столбца} many{{count} столбцов} other{{count} столбца}}",
+  "@reportsColumnsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsColumnsHint": "Что показывать у каждой строки. В PDF помещается не больше 10 столбцов.",
+  "reportsColumnRequired": "Есть всегда",
+  "reportsColumnsAll": "Показать все",
+  "reportsColumnsNone": "Скрыть все",
+  "reportsColumnsDefault": "Как было",
   "reportsFromAfterTo": "Начало позже конца",
   "@reportsFromAfterTo": {
     "description": "Reports: list, one report, analytics, needs attention"
@@ -6534,6 +6569,41 @@
   "@reportsExcel": {
     "description": "Reports: list, one report, analytics, needs attention"
   },
+  "reportsPdf": "PDF",
+  "reportsDownload": "Скачать",
+  "reportsBelowBreakEven": "Учеников меньше, чем нужно",
+  "reportsTemplates": "Шаблоны",
+  "reportsTemplatesHint": "Шаблон помнит фильтры, столбцы и период: отчёт откроется в одно нажатие.",
+  "reportsTemplatesEmpty": "Шаблонов пока нет",
+  "reportsTemplateNew": "Сохранить как шаблон",
+  "reportsTemplateNewHint": "Сохранятся фильтры, столбцы и порядок, которые сейчас на экране.",
+  "reportsTemplateEdit": "Изменить шаблон",
+  "reportsTemplateName": "Название",
+  "reportsTemplateNameHint": "Например: Расходы за месяц",
+  "reportsTemplateNameRequired": "Введите название",
+  "reportsTemplateShare": "Общий для филиала",
+  "reportsTemplateShareHint": "Шаблон увидят и другие сотрудники",
+  "reportsTemplateShared": "Общий",
+  "reportsTemplateFromScreen": "Взять то, что на экране",
+  "reportsTemplateFromScreenHint": "Фильтры, столбцы и порядок шаблона заменятся текущими",
+  "reportsTemplateSaved": "Шаблон сохранён",
+  "reportsTemplateSaveFailed": "Не удалось сохранить шаблон",
+  "reportsTemplateDelete": "Удалить шаблон",
+  "reportsTemplateDeleteAsk": "Удалить шаблон «{name}»?",
+  "@reportsTemplateDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsTemplateDeleted": "Шаблон удалён",
+  "reportsTemplateDeleteFailed": "Не удалось удалить шаблон",
+  "reportsGroupMoney": "Деньги",
+  "reportsGroupPayments": "Оплаты",
+  "reportsGroupStudents": "Ученики",
+  "reportsGroupLeads": "Заявки",
+  "reportsGroupOther": "Другое",
   "reportsTotalOf": "Итого: {column}",
   "@reportsTotalOf": {
     "description": "Reports: list, one report, analytics, needs attention",
@@ -7853,6 +7923,10 @@
   "@smsTemplatesLanguageHint": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
+  "centerLanguageTitle": "Язык филиала",
+  "centerLanguageHint": "На этом языке уходят SMS и письма ученикам и родителям и печатаются чеки. Язык приложения не изменится",
+  "centerLanguageSaved": "Язык филиала изменён",
+  "centerLanguageError": "Не удалось изменить язык филиала",
   "smsTemplatesAllBranches": "Выбраны все филиалы: переключатель меняет событие сразу во всех. Текст и тест — в выбранном филиале (профиль).",
   "@smsTemplatesAllBranches": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"

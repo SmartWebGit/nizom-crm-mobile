@@ -37,7 +37,7 @@ class DashboardRepository {
   static const int trendMonths = 24;
 
   /// `GET /api/Transaction/chart-data`: each day from [from] to [to], empty days too.
-  Future<MoneyDays> moneyDays({
+  Future<List<MoneyDay>> moneyDays({
     required DateTime from,
     required DateTime to,
     int? centerId,
@@ -51,7 +51,7 @@ class DashboardRepository {
           'centerId': ?centerId,
         },
       );
-      return MoneyDays(response.dataList(MoneyDay.fromJson).nonNulls.toList());
+      return response.dataList(MoneyDay.fromJson).nonNulls.toList();
     });
   }
 

@@ -29,6 +29,7 @@ import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// "Add students": the branch's students by name or phone, several at once. Those already in the
@@ -41,6 +42,7 @@ class GroupAddStudentsSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, Group group) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => GroupAddStudentsSheet(group: group),
       );
 
@@ -121,87 +123,91 @@ class _GroupAddStudentsSheetState extends ConsumerState<GroupAddStudentsSheet>
         (preview?.isLoading ?? false) ||
         (data?.choiceRequired == true && _firstPeriod == null);
 
-    return AppSheetFrame(
-      header: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSheetHeader(
-            title: l10n.groupAddStudents,
-            subtitle: widget.group.name,
-          ),
-          const SizedBox(height: AppSpacing.s2),
-          SearchField(
-            hint: l10n.groupAddStudentsSearch,
-            onChanged: (text) => setState(() => _search = text),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          results.when(
-            skipLoadingOnReload: true,
-            loading: () => const Column(
-              children: [
-                SkeletonBox(height: 56),
-                SizedBox(height: AppSpacing.s1h),
-                SkeletonBox(height: 56),
-              ],
+    return UnsavedSheetGuard(
+      values: () => [...(_picked.keys.toList()..sort()), _firstPeriod],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        header: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSheetHeader(
+              title: l10n.groupAddStudents,
+              subtitle: widget.group.name,
             ),
-            error: (e, _) => BlockErrorCard(
-              message: errorMessage(l10n, e),
-              onRetry: () =>
-                  ref.invalidate(studentPickProvider(_search.trim())),
-            ),
-            data: (page) => page.data.isEmpty
-                ? EmptyState(
-                    message: l10n.optionsNothingFound,
-                    icon: LucideIcons.searchX,
-                    framed: false,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (index, student) in page.data.indexed) ...[
-                        if (index > 0) const SizedBox(height: AppSpacing.s1h),
-                        _row(context, student, inGroup.contains(student.id)),
-                      ],
-                    ],
-                  ),
-          ),
-          if (_picked.isNotEmpty) ...[
-            gap,
-            JoinPreviewBlock(
-              target: _join,
-              picked: _firstPeriod,
-              enabled: !submitting,
-              onChanged: (period) {
-                _firstPeriod = period;
-                clearSubmitError();
-              },
+            const SizedBox(height: AppSpacing.s2),
+            SearchField(
+              hint: l10n.groupAddStudentsSearch,
+              onChanged: (text) => setState(() => _search = text),
             ),
           ],
-          if (error != null) ...[
-            gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.groupAddStudentsError,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            results.when(
+              skipLoadingOnReload: true,
+              loading: () => const Column(
+                children: [
+                  SkeletonBox(height: 56),
+                  SizedBox(height: AppSpacing.s1h),
+                  SkeletonBox(height: 56),
+                ],
               ),
+              error: (e, _) => BlockErrorCard(
+                message: errorMessage(l10n, e),
+                onRetry: () =>
+                    ref.invalidate(studentPickProvider(_search.trim())),
+              ),
+              data: (page) => page.data.isEmpty
+                  ? EmptyState(
+                      message: l10n.optionsNothingFound,
+                      icon: LucideIcons.searchX,
+                      framed: false,
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (index, student) in page.data.indexed) ...[
+                          if (index > 0) const SizedBox(height: AppSpacing.s1h),
+                          _row(context, student, inGroup.contains(student.id)),
+                        ],
+                      ],
+                    ),
+            ),
+            if (_picked.isNotEmpty) ...[
+              gap,
+              JoinPreviewBlock(
+                target: _join,
+                picked: _firstPeriod,
+                enabled: !submitting,
+                onChanged: (period) {
+                  _firstPeriod = period;
+                  clearSubmitError();
+                },
+              ),
+            ],
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.groupAddStudentsError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.groupAddStudentsSubmit(_picked.length),
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: _picked.isEmpty || submitting || waiting
+                  ? null
+                  : () => _submit(data?.toSend(_firstPeriod)),
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.groupAddStudentsSubmit(_picked.length),
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: _picked.isEmpty || submitting || waiting
-                ? null
-                : () => _submit(data?.toSend(_firstPeriod)),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -11,11 +11,13 @@ import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/providers/clusters_providers.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_list_row.dart';
+import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_months_chip.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/folder_tabs.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
-import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
 /// A made-up row for the first-load skeleton: only the shape of its texts is drawn.
 final _skeletonCluster = Cluster.fromJson(const {
@@ -26,7 +28,7 @@ final _skeletonCluster = Cluster.fromJson(const {
 });
 
 /// "Clusters" of the branch (from "More"): the programs the cluster groups study by. A search, the
-/// folder tabs by status and a row per cluster; "+" adds one, a row opens its card.
+/// length, the folder tabs by status and a row per cluster; "+" adds one, a row opens its card.
 class ClustersScreen extends ConsumerWidget {
   const ClustersScreen({super.key});
 
@@ -42,9 +44,7 @@ class ClustersScreen extends ConsumerWidget {
 
     FolderTab<GroupStatus> tab(GroupStatus value, String name) {
       // The count is known for the tab on screen only.
-      final count = value == status && !page.isLoading
-          ? page.value?.totalRecords
-          : null;
+      final count = value == status ? page.shownTotal : null;
       return FolderTab(
         value: value,
         label: count == null ? name : '$name · $count',
@@ -74,12 +74,17 @@ class ClustersScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: AppSpacing.s2),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenH),
-            child: SearchField(
-              hint: l10n.clustersCatalogSearch,
-              onChanged: filter.setSearch,
-            ),
+          AppFilterBar(
+            searchHint: l10n.clustersCatalogSearch,
+            onSearch: filter.setSearch,
+            chips: [
+              CourseMonthsChip(
+                value: ref.watch(
+                  clustersFilterProvider.select((filter) => filter.months),
+                ),
+                onChanged: filter.setMonths,
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.s3),
           Expanded(

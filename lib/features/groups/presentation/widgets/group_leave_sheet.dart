@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Left the group" with the reason: the student's future lessons leave the journal, the money
 /// stays where it is. The student moves to the group's "Left" tab, from where they come back.
@@ -44,6 +45,7 @@ class GroupLeaveSheet extends ConsumerStatefulWidget {
     Future<void> Function(String reason)? send,
   }) => showAppSheet<bool>(
     context,
+    guarded: true,
     builder: (_) => GroupLeaveSheet(
       groupId: groupId,
       studentId: studentId,
@@ -95,53 +97,57 @@ class _GroupLeaveSheetState extends ConsumerState<GroupLeaveSheet>
     final missing = _tried && _reason.text.trim().isEmpty;
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.groupStudentLeave,
-      subtitle: l10n.groupLeaveSubtitle(widget.studentName),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppTextField(
-            controller: _reason,
-            label: l10n.groupLeaveReason,
-            hint: l10n.groupLeaveReasonHint,
-            enabled: !submitting && !isReadOnly,
-            hasError: missing,
-            maxLines: 3,
-            minLines: 2,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(GroupLeaveSheet.reasonMax),
-            ],
-            onChanged: (_) => clearSubmitError(),
-          ),
-          if (missing) ...[
-            const SizedBox(height: AppSpacing.s1),
-            Text(
-              l10n.groupLeaveReasonMissing,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+    return UnsavedSheetGuard(
+      values: () => [_reason.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.groupStudentLeave,
+        subtitle: l10n.groupLeaveSubtitle(widget.studentName),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppTextField(
+              controller: _reason,
+              label: l10n.groupLeaveReason,
+              hint: l10n.groupLeaveReasonHint,
+              enabled: !submitting && !isReadOnly,
+              hasError: missing,
+              maxLines: 3,
+              minLines: 2,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(GroupLeaveSheet.reasonMax),
+              ],
+              onChanged: (_) => clearSubmitError(),
             ),
-          ],
-          if (error != null) ...[
-            gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.groupLeaveError,
+            if (missing) ...[
+              const SizedBox(height: AppSpacing.s1),
+              Text(
+                l10n.groupLeaveReasonMissing,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.error),
               ),
+            ],
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.groupLeaveError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.groupLeaveSubmit,
+              variant: AppButtonVariant.danger,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: submitting ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.groupLeaveSubmit,
-            variant: AppButtonVariant.danger,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: submitting ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

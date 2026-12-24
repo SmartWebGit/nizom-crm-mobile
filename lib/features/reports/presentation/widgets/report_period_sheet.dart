@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
-import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/report_period_preset.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_period_rules.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_query.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/report_period_preset_text.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_chips.dart';
@@ -40,22 +40,15 @@ class _ReportPeriodSheetState extends State<ReportPeriodSheet> {
   late ReportQuery _draft = _withDefaults(widget.query);
 
   /// An unset period is the server's default, this month: shown as such.
-  ReportQuery _withDefaults(ReportQuery query) {
-    if (query.hasPeriod) return query;
-    final month = reportThisMonth();
-    return switch (widget.spec.type) {
-      ReportPeriodType.range => query.withPeriod(
-        from: FinancePeriod.thisMonth.range().from,
-        to: FinancePeriod.thisMonth.range().to,
-      ),
-      ReportPeriodType.month => query.withPeriod(month: month),
-      ReportPeriodType.months => query.withPeriod(
-        fromMonth: month,
-        toMonth: month,
-      ),
-      ReportPeriodType.none => query,
-    };
-  }
+  ReportQuery _withDefaults(ReportQuery query) => query.hasPeriod
+      ? query
+      : ReportPeriodPreset.thisMonth.applyTo(query, widget.spec.type);
+
+  /// The quick picks above the calendar: days, or whole months.
+  List<ReportPeriodPreset> get _presets =>
+      widget.spec.type == ReportPeriodType.range
+      ? ReportPeriodPreset.values
+      : ReportPeriodPreset.forTemplate(widget.spec.type);
 
   String? _error(AppLocalizations l10n) =>
       switch (reportPeriodError(widget.spec, _draft)) {
@@ -64,13 +57,10 @@ class _ReportPeriodSheetState extends State<ReportPeriodSheet> {
         null => null,
       };
 
-  FinancePeriod? get _preset {
-    for (final period in FinancePeriod.values) {
-      final range = period.range();
-      if (_draft.from == range.from && _draft.to == range.to) return period;
-    }
-    return null;
-  }
+  /// The quick pick the draft is now, if any.
+  ReportPeriodPreset? get _preset => _presets
+      .where((preset) => preset.applyTo(_draft, widget.spec.type) == _draft)
+      .firstOrNull;
 
   List<AppSelectOption<DateTime>> _months(AppLocalizations l10n) => [
     for (final month in reportMonthChoices())
@@ -81,19 +71,6 @@ class _ReportPeriodSheetState extends State<ReportPeriodSheet> {
   ];
 
   List<Widget> _range(AppLocalizations l10n, String? error) => [
-    AppChoiceChips<FinancePeriod>(
-      label: l10n.periodTitle,
-      options: [
-        for (final period in FinancePeriod.values)
-          AppSelectOption(value: period, label: period.label(l10n)),
-      ],
-      value: _preset,
-      onChanged: (period) => setState(() {
-        final range = period.range();
-        _draft = _draft.withPeriod(from: range.from, to: range.to);
-      }),
-    ),
-    const SizedBox(height: AppSpacing.s3),
     AppDateRangeField(
       label: l10n.dateRangeDays,
       from: _draft.from,
@@ -147,20 +124,35 @@ class _ReportPeriodSheetState extends State<ReportPeriodSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        children: switch (widget.spec.type) {
-          ReportPeriodType.range => _range(l10n, error),
-          ReportPeriodType.months => _monthRange(l10n, error),
-          ReportPeriodType.month => [
-            AppSelect<DateTime>(
-              label: l10n.reportsMonth,
-              options: _months(l10n),
-              value: _draft.month,
-              onChanged: (month) =>
-                  setState(() => _draft = _draft.withPeriod(month: month)),
+        children: [
+          AppChoiceChips<ReportPeriodPreset?>(
+            label: l10n.reportsQuickPeriod,
+            options: [
+              for (final preset in _presets)
+                AppSelectOption(value: preset, label: preset.label(l10n)),
+            ],
+            value: _preset,
+            onChanged: (preset) => setState(
+              () =>
+                  _draft = preset?.applyTo(_draft, widget.spec.type) ?? _draft,
             ),
-          ],
-          ReportPeriodType.none => const [],
-        },
+          ),
+          const SizedBox(height: AppSpacing.s3),
+          ...switch (widget.spec.type) {
+            ReportPeriodType.range => _range(l10n, error),
+            ReportPeriodType.months => _monthRange(l10n, error),
+            ReportPeriodType.month => [
+              AppSelect<DateTime>(
+                label: l10n.reportsMonth,
+                options: _months(l10n),
+                value: _draft.month,
+                onChanged: (month) =>
+                    setState(() => _draft = _draft.withPeriod(month: month)),
+              ),
+            ],
+            ReportPeriodType.none => const [],
+          },
+        ],
       ),
     );
   }

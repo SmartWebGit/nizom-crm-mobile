@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The form inside `CohortDiscountSheet`: the amount per month (starting from the [current]
 /// discount), "Save" and, when there is a discount, "Remove". Both close the sheet.
@@ -90,56 +91,60 @@ class _CohortDiscountFormState extends ConsumerState<CohortDiscountForm>
     final discount = widget.current;
     final theme = Theme.of(context);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppTextField(
-          controller: _amount,
-          label: l10n.groupDiscountAmount,
-          hint: '0',
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [const AmountInputFormatter()],
-          enabled: enabled,
-          hasError: invalid,
-          onChanged: (_) => clearSubmitError(),
-        ),
-        const SizedBox(height: AppSpacing.s1),
-        Text(
-          invalid ? l10n.groupDiscountInvalid : l10n.cohortDiscountNote,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: invalid
-                ? theme.colorScheme.error
-                : theme.colorScheme.onSurfaceVariant,
+    return UnsavedSheetGuard(
+      values: () => [_amount.text],
+      isBusy: submitting,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            controller: _amount,
+            label: l10n.groupDiscountAmount,
+            hint: '0',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [const AmountInputFormatter()],
+            enabled: enabled,
+            hasError: invalid,
+            onChanged: (_) => clearSubmitError(),
           ),
-        ),
-        if (error != null) ...[
-          const SizedBox(height: AppSpacing.s3),
-          AppErrorPlate(
-            message: formReasonMessage(
-              l10n,
-              error,
-              fallback: l10n.groupDiscountError,
+          const SizedBox(height: AppSpacing.s1),
+          Text(
+            invalid ? l10n.groupDiscountInvalid : l10n.cohortDiscountNote,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: invalid
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        ],
-        const SizedBox(height: AppSpacing.s5),
-        AppButton(
-          label: l10n.studentSaveSubmit,
-          loading: submitting,
-          locked: isReadOnly,
-          onPressed: submitting ? null : _save,
-        ),
-        if (discount != null) ...[
-          const SizedBox(height: AppSpacing.s2),
+          if (error != null) ...[
+            const SizedBox(height: AppSpacing.s3),
+            AppErrorPlate(
+              message: formReasonMessage(
+                l10n,
+                error,
+                fallback: l10n.groupDiscountError,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.s5),
           AppButton(
-            label: l10n.groupDiscountRemove,
-            variant: AppButtonVariant.dangerOutline,
+            label: l10n.studentSaveSubmit,
+            loading: submitting,
             locked: isReadOnly,
-            onPressed: enabled ? () => _remove(discount.id) : null,
+            onPressed: submitting ? null : _save,
           ),
+          if (discount != null) ...[
+            const SizedBox(height: AppSpacing.s2),
+            AppButton(
+              label: l10n.groupDiscountRemove,
+              variant: AppButtonVariant.dangerOutline,
+              locked: isReadOnly,
+              onPressed: enabled ? () => _remove(discount.id) : null,
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

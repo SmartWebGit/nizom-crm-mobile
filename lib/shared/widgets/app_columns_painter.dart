@@ -1,28 +1,28 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_columns_scale.dart';
 
-/// Draws the columns of `AppColumnsChart`: hairlines at the top, the middle and the bottom of the
-/// scale, and the columns split by series with a small gap between the parts. While one column is
-/// picked, the others step back.
+/// Draws the columns of `AppColumnsChart`: hairlines at the marks of the scale, and the columns
+/// split by series with a small gap between the parts; on a mirrored scale the last series hangs
+/// under the line of zero ([mirroredSides]). While one column is picked, the others step back.
 class AppColumnsPainter extends CustomPainter {
   const AppColumnsPainter({
     required this.columns,
     required this.fills,
-    required this.top,
+    required this.scale,
     required this.picked,
     required this.gridColor,
   });
 
-  /// Column → its figures from the bottom part to the top one.
+  /// Column → its figures from the bottom part to the top one; over the line and under it on a
+  /// mirrored scale.
   final List<List<num>> columns;
 
   /// One colour per part, in the same order.
   final List<Color> fills;
-
-  /// The figure of the upper line ([scaleTop] of the tallest column).
-  final num top;
+  final AppColumnsScale scale;
   final int? picked;
   final Color gridColor;
 
@@ -31,19 +31,6 @@ class AppColumnsPainter extends CustomPainter {
 
   /// The least height of a part that is not zero: one SMS among hundreds must still be seen.
   static const double _minPart = 2;
-  static const _mantissas = [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10];
-
-  /// The top of the scale: a round figure not less than [max] with a round half.
-  static num scaleTop(num max) {
-    if (max <= 0) return 2;
-    if (max <= 10) return (max / 2).ceil() * 2;
-    final power = math.pow(10, (math.log(max) / math.ln10).floor());
-    for (final mantissa in _mantissas) {
-      final top = mantissa * power;
-      if (top >= max) return top % 1 == 0 ? top.toInt() : top;
-    }
-    return max;
-  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -51,59 +38,88 @@ class AppColumnsPainter extends CustomPainter {
     final line = Paint()
       ..color = gridColor
       ..strokeWidth = 1;
-    for (final share in const [0.0, 0.5, 1.0]) {
-      final y = size.height * (1 - share);
+    for (final mark in scale.marks) {
+      final y = size.height * mark.at;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
     }
 
     final slot = size.width / columns.length;
     final bar = math.min(_maxBar, math.max(2, slot * 0.72)).toDouble();
+    final unit = size.height / (scale.top + scale.bottom);
+    final zero = size.height * scale.zero;
     for (var i = 0; i < columns.length; i++) {
-      final left = slot * i + (slot - bar) / 2;
-      _paintColumn(
+      final foot = Offset(slot * i + (slot - bar) / 2, zero);
+      final faded = picked != null && picked != i;
+      void side(List<ColumnPart> parts, {bool down = false}) => _paintSide(
         canvas,
-        columns[i],
-        left: left,
+        parts,
+        foot: foot,
         width: bar,
-        baseline: size.height,
-        unit: size.height / top,
-        faded: picked != null && picked != i,
+        unit: unit,
+        faded: faded,
+        down: down,
       );
+      if (scale.mirrored) {
+        final (:up, :down) = mirroredSides(columns[i]);
+        side(up);
+        side(down, down: true);
+      } else {
+        side([
+          for (final (series, value) in columns[i].indexed)
+            if (value > 0) (series, value),
+        ]);
+      }
     }
   }
 
-  void _paintColumn(
+  /// [parts] one after another from the line of zero, up or [down].
+  void _paintSide(
     Canvas canvas,
-    List<num> parts, {
-    required double left,
+    List<ColumnPart> parts, {
+    required Offset foot,
     required double width,
-    required double baseline,
     required double unit,
     required bool faded,
+    required bool down,
   }) {
-    final last = parts.lastIndexWhere((value) => value > 0);
-    var bottom = baseline;
-    for (var i = 0; i <= last; i++) {
-      if (parts[i] <= 0) continue;
-      final gap = bottom == baseline ? 0.0 : math.min(_gap, width / 2);
-      final height = math.max(_minPart, parts[i] * unit - gap);
-      bottom -= gap;
-      final rect = Rect.fromLTWH(left, bottom - height, width, height);
-      final radius = i == last
-          ? Radius.circular(math.min(4, math.min(width / 2, height)))
-          : Radius.zero;
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(rect, topLeft: radius, topRight: radius),
-        Paint()..color = fills[i].withValues(alpha: faded ? 0.3 : 1),
+    // On a mirrored scale the two sides are set apart as the parts are.
+    var reach = 0.0;
+    for (final (i, (series, value)) in parts.indexed) {
+      final gap = i > 0
+          ? math.min(_gap, width / 2)
+          : scale.mirrored
+          ? _gap / 2
+          : 0.0;
+      final height = math.max(_minPart, value * unit - gap);
+      reach += gap;
+      final rect = Rect.fromLTWH(
+        foot.dx,
+        down ? foot.dy + reach : foot.dy - reach - height,
+        width,
+        height,
       );
-      bottom -= height;
+      final end = i == parts.length - 1 ? _end(rect) : Radius.zero;
+      canvas.drawRRect(
+        down
+            ? RRect.fromRectAndCorners(rect, bottomLeft: end, bottomRight: end)
+            : RRect.fromRectAndCorners(rect, topLeft: end, topRight: end),
+        _paint(fills[series], faded: faded),
+      );
+      reach += height;
     }
   }
+
+  /// The rounding of the far end of a column.
+  static Radius _end(Rect rect) =>
+      Radius.circular(math.min(4, math.min(rect.width / 2, rect.height)));
+
+  static Paint _paint(Color fill, {required bool faded}) =>
+      Paint()..color = fill.withValues(alpha: faded ? 0.3 : 1);
 
   @override
   bool shouldRepaint(AppColumnsPainter oldDelegate) =>
       oldDelegate.picked != picked ||
-      oldDelegate.top != top ||
+      oldDelegate.scale != scale ||
       oldDelegate.gridColor != gridColor ||
       !listEquals(oldDelegate.fills, fills) ||
       !_sameColumns(oldDelegate.columns);
