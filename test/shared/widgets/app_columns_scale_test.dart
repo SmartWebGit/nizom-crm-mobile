@@ -63,7 +63,8 @@ void main() {
         [-500, 100],
       ], mirrored: true);
       expect(scale.top, greaterThan(0));
-      expect(scale.bottom, 100);
+      // What was taken back goes down beside what was spent.
+      expect(scale.bottom, 600);
     });
   });
 }

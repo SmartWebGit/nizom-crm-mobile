@@ -6,7 +6,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_columns_scale.dart';
 
 /// Draws the columns of `AppColumnsChart`: hairlines at the marks of the scale, and the columns
 /// split by series with a small gap between the parts; on a mirrored scale the last series hangs
-/// under the line of zero. While one column is picked, the others step back.
+/// under the line of zero ([mirroredSides]). While one column is picked, the others step back.
 class AppColumnsPainter extends CustomPainter {
   const AppColumnsPainter({
     required this.columns,
@@ -48,71 +48,65 @@ class AppColumnsPainter extends CustomPainter {
     final unit = size.height / (scale.top + scale.bottom);
     final zero = size.height * scale.zero;
     for (var i = 0; i < columns.length; i++) {
-      final left = slot * i + (slot - bar) / 2;
+      final foot = Offset(slot * i + (slot - bar) / 2, zero);
       final faded = picked != null && picked != i;
-      final standing = scale.mirrored ? columns[i].take(1) : columns[i];
-      _paintStanding(
+      void side(List<ColumnPart> parts, {bool down = false}) => _paintSide(
         canvas,
-        standing.toList(),
-        foot: Offset(left, scale.mirrored ? zero - _gap / 2 : zero),
+        parts,
+        foot: foot,
         width: bar,
         unit: unit,
         faded: faded,
+        down: down,
       );
       if (scale.mirrored) {
-        _paintHanging(
-          canvas,
-          columns[i].last,
-          from: Offset(left, zero + _gap / 2),
-          width: bar,
-          unit: unit,
-          faded: faded,
-        );
+        final (:up, :down) = mirroredSides(columns[i]);
+        side(up);
+        side(down, down: true);
+      } else {
+        side([
+          for (final (series, value) in columns[i].indexed)
+            if (value > 0) (series, value),
+        ]);
       }
     }
   }
 
-  void _paintStanding(
+  /// [parts] one after another from the line of zero, up or [down].
+  void _paintSide(
     Canvas canvas,
-    List<num> parts, {
+    List<ColumnPart> parts, {
     required Offset foot,
     required double width,
     required double unit,
     required bool faded,
+    required bool down,
   }) {
-    final last = parts.lastIndexWhere((value) => value > 0);
-    var bottom = foot.dy;
-    for (var i = 0; i <= last; i++) {
-      if (parts[i] <= 0) continue;
-      final gap = bottom == foot.dy ? 0.0 : math.min(_gap, width / 2);
-      final height = math.max(_minPart, parts[i] * unit - gap);
-      bottom -= gap;
-      final rect = Rect.fromLTWH(foot.dx, bottom - height, width, height);
-      final radius = i == last ? _end(rect) : Radius.zero;
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(rect, topLeft: radius, topRight: radius),
-        _paint(fills[i], faded: faded),
+    // On a mirrored scale the two sides are set apart as the parts are.
+    var reach = 0.0;
+    for (final (i, (series, value)) in parts.indexed) {
+      final gap = i > 0
+          ? math.min(_gap, width / 2)
+          : scale.mirrored
+          ? _gap / 2
+          : 0.0;
+      final height = math.max(_minPart, value * unit - gap);
+      reach += gap;
+      final rect = Rect.fromLTWH(
+        foot.dx,
+        down ? foot.dy + reach : foot.dy - reach - height,
+        width,
+        height,
       );
-      bottom -= height;
+      final end = i == parts.length - 1 ? _end(rect) : Radius.zero;
+      canvas.drawRRect(
+        down
+            ? RRect.fromRectAndCorners(rect, bottomLeft: end, bottomRight: end)
+            : RRect.fromRectAndCorners(rect, topLeft: end, topRight: end),
+        _paint(fills[series], faded: faded),
+      );
+      reach += height;
     }
-  }
-
-  void _paintHanging(
-    Canvas canvas,
-    num value, {
-    required Offset from,
-    required double width,
-    required double unit,
-    required bool faded,
-  }) {
-    if (value <= 0) return;
-    final height = math.max(_minPart, value * unit - _gap / 2);
-    final rect = Rect.fromLTWH(from.dx, from.dy, width, height);
-    final radius = _end(rect);
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(rect, bottomLeft: radius, bottomRight: radius),
-      _paint(fills.last, faded: faded),
-    );
   }
 
   /// The rounding of the far end of a column.

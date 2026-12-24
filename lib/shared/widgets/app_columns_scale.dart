@@ -1,5 +1,19 @@
 import 'dart:math' as math;
 
+/// A part of a column: which series it is and its figure, always over zero.
+typedef ColumnPart = (int series, num value);
+
+/// The two sides of a mirrored column, each from the line of zero outwards. A figure under zero (a
+/// payment of yesterday was cancelled today) is money that went the other way: it stands on the
+/// other side, in its own colour.
+({List<ColumnPart> up, List<ColumnPart> down}) mirroredSides(List<num> column) {
+  final [came, went] = column;
+  return (
+    up: [if (came > 0) (0, came), if (went < 0) (1, -went)],
+    down: [if (went > 0) (1, went), if (came < 0) (0, -came)],
+  );
+}
+
 /// The one scale of an `AppColumnsChart`: the figure of its upper line and, when the second series
 /// hangs under the line of zero, the figure of the lower one.
 class AppColumnsScale {
@@ -21,8 +35,12 @@ class AppColumnsScale {
         ),
       );
     }
-    final up = roundTop(highest((column) => column.first));
-    final down = roundTop(highest((column) => column.last));
+    num reach(List<ColumnPart> side) =>
+        side.fold<num>(0, (sum, part) => sum + part.$2);
+    final up = roundTop(highest((column) => reach(mirroredSides(column).up)));
+    final down = roundTop(
+      highest((column) => reach(mirroredSides(column).down)),
+    );
     // The smaller side keeps a quarter of the other, so that its figure has where to stand.
     final least = roundTop(math.max(up, down) / 4);
     return AppColumnsScale(

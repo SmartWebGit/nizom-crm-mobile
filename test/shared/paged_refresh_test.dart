@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,10 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/platform/app_returns_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/pagination/filter_value.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 import '../support/test_app.dart';
@@ -20,6 +23,9 @@ class _Server {
   List<int> rows;
   bool fails = false;
 
+  /// Requests made now are answered when it is completed.
+  Completer<void>? held;
+
   /// The most rows one page may hold.
   int cap = 200;
 
@@ -28,7 +34,9 @@ class _Server {
 
   Future<PaginatedResponse<int>> page(int number, int size) async {
     asked.add((number, size));
-    if (fails) throw Exception('network');
+    final refused = fails;
+    await held?.future;
+    if (refused) throw Exception('network');
     final taken = math.min(size, cap);
     final from = math.min((number - 1) * taken, rows.length);
     return PaginatedResponse(
@@ -170,14 +178,112 @@ void main() {
     expect(scope.read(_rowsProvider).value?.items, server.rows.take(24));
   });
 
-  test('a list deeper than one request can bring back is left alone', () async {
+  test('a list deeper than one request brings back: the rest comes in '
+      'others', () async {
     server = _Server(200);
     final scope = await loaded(9);
+    expect(shown(scope).items, hasLength(108));
+    server.rows = [0, ...server.rows];
+    scope.invalidate(_rowsProvider);
+    await scope.read(_rowsProvider.future);
+    expect(server.asked, [(1, 96), (2, 96)]);
+    expect(shown(scope).items, server.rows.take(192));
+    expect(shown(scope).pageNumber, 16);
+
+    await scope.read(_rowsProvider.notifier).loadMore();
+    expect(server.asked.last, (17, 12));
+    expect(shown(scope).items, server.rows);
+    expect(shown(scope).hasNextPage, isFalse);
+  });
+
+  test('a list that would not come back whole is left alone', () async {
+    server = _Server(600);
+    final scope = await loaded(41);
     scope.read(appReturnsProvider.notifier).add();
     await pumpEventQueue();
     expect(server.asked, isEmpty);
-    expect(shown(scope).items, hasLength(108));
+    expect(shown(scope).items, hasLength(492));
   });
+
+  test('the end is reached while the list is read again: the next page waits '
+      'for it', () async {
+    server = _Server(40);
+    final scope = await loaded(2);
+    scope.invalidate(_rowsProvider);
+    final more = scope.read(_rowsProvider.notifier).loadMore();
+    await more;
+    expect(server.asked, [(1, 24), (3, 12)]);
+    expect(shown(scope).items, server.rows.take(36));
+  });
+
+  test('a page was loading when the list was read again and that failed: no '
+      'endless spinner', () async {
+    server = _Server(40);
+    final scope = await loaded(1);
+    final page = server.held = Completer();
+    final more = scope.read(_rowsProvider.notifier).loadMore();
+    expect(shown(scope).isLoadingMore, isTrue);
+    server
+      ..held = null
+      ..fails = true;
+    scope.invalidate(_rowsProvider);
+    await pumpEventQueue();
+    page.complete();
+    await more;
+    expect(server.asked, [(2, 12), (1, 12)]);
+    expect(scope.read(_rowsProvider).hasError, isTrue);
+    expect(shown(scope).items, server.rows.take(12));
+    expect(shown(scope).isLoadingMore, isFalse);
+
+    server.fails = false;
+    await scope.read(_rowsProvider.notifier).loadMore();
+    expect(shown(scope).items, server.rows.take(24));
+  });
+
+  test('another filter loads: the old rows do not grow', () async {
+    server = _Server(40);
+    final scope = await loaded(1);
+    scope.read(_filterProvider.notifier).set(1);
+    expect(scope.read(_rowsProvider).isReloading, isTrue);
+    await scope.read(_rowsProvider.notifier).loadMore();
+    await scope.read(_rowsProvider.future);
+    expect(server.asked, [(1, 12)]);
+  });
+
+  test('another filter could not be read: its rows are not known', () async {
+    server = _Server(40);
+    final scope = await loaded(2);
+    server.fails = true;
+    scope.read(_filterProvider.notifier).set(1);
+    await pumpEventQueue();
+    final failed = scope.read(_rowsProvider);
+    expect(failed.hasError, isTrue);
+    expect(failed.shown, isNull);
+    expect(failed.shownTotal, isNull);
+
+    server.fails = false;
+    scope.invalidate(_rowsProvider);
+    await scope.read(_rowsProvider.future);
+    expect(server.asked.last, (1, 12));
+    expect(scope.read(_rowsProvider).shownTotal, 40);
+  });
+
+  test(
+    'a filter picked twice in a row: the first failure does not matter',
+    () async {
+      server = _Server(40);
+      final scope = await loaded(2);
+      server.fails = true;
+      scope.read(_filterProvider.notifier).set(1);
+      // The request of the first pick is out before the second.
+      scope.read(_rowsProvider);
+      server.fails = false;
+      scope.read(_filterProvider.notifier).set(2);
+      await scope.read(_rowsProvider.future);
+      expect(scope.read(_rowsProvider).hasError, isFalse);
+      expect(shown(scope).items, server.rows.take(12));
+    },
+  );
 
   test('a report is not run again by itself', () async {
     server = _Server(40);
@@ -257,6 +363,29 @@ void main() {
       expect(find.text('row 1400'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'a filter that could not be read shows the reason, not the rows '
+      'of the filter before',
+      (tester) async {
+        final scope = await pump(tester);
+        expect(find.text('row 1'), findsOneWidget);
+        server.fails = true;
+        scope.read(_filterProvider.notifier).set(1);
+        await tester.pumpAndSettle();
+        expect(find.text('row 1'), findsNothing);
+        expect(find.byType(ErrorState), findsOneWidget);
+
+        server
+          ..fails = false
+          ..rows = [7, 8];
+        await tester.tap(find.text(AppLocalizationsRu().retry));
+        await tester.pumpAndSettle();
+        expect(find.byType(ErrorState), findsNothing);
+        expect(find.text('row 7'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('a covered list waits until it is shown', (tester) async {
       final scope = await pump(tester);

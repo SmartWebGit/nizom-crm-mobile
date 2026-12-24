@@ -9,7 +9,18 @@ class PagedState<T> {
     required this.totalRecords,
     this.isLoadingMore = false,
     this.loadMoreError,
-  });
+  }) : isUnknown = false;
+
+  /// Nothing is known of the list: the first page of another filter could not be read, and the rows
+  /// on screen before were not its own.
+  const PagedState.unknown()
+    : items = const [],
+      pageNumber = 0,
+      totalPages = 0,
+      totalRecords = 0,
+      isLoadingMore = false,
+      loadMoreError = null,
+      isUnknown = true;
 
   final List<T> items;
   final int pageNumber;
@@ -19,6 +30,9 @@ class PagedState<T> {
 
   /// Set when loading the next page failed; the list shows a retry row at its end.
   final Object? loadMoreError;
+
+  /// Not an empty list: [PagedState.unknown].
+  final bool isUnknown;
 
   bool get hasNextPage => pageNumber < totalPages;
 
@@ -44,8 +58,15 @@ class PagedState<T> {
   }
 }
 
-extension PagedValueTotal<T> on AsyncValue<PagedState<T>> {
+extension PagedValue<T> on AsyncValue<PagedState<T>> {
+  /// The rows to show; `null` when there are none yet: the first load, or a filter that could not be
+  /// read.
+  PagedState<T>? get shown {
+    final state = value;
+    return state == null || state.isUnknown ? null : state;
+  }
+
   /// How many rows there are under the filters on screen, for a title or a tab. `null` while another
   /// filter loads: the old number is not its own. The same list read again keeps its number.
-  int? get shownTotal => isReloading ? null : value?.totalRecords;
+  int? get shownTotal => isReloading ? null : shown?.totalRecords;
 }

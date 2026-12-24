@@ -176,7 +176,7 @@ lib/
 ## Эталонный модуль и общие кирпичи
 
 - Эталон: `lib/features/groups` (список + детали). Новые модули копируют его структуру, свою не придумывать (таблица ниже).
-- Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`. После правки в карточке список просто `invalidate`: он перечитывает все загруженные страницы одним запросом (до 96 строк), прокрутка остаётся. Число строк в заголовке — `page.shownTotal`.
+- Пагинация: `PagedNotifier` (`lib/shared/pagination/`) + `PagedListView`; фильтры: `SearchField`, `FilterOptionChip`. После правки в карточке список просто `invalidate`: он перечитывает все загруженные страницы сразу (до 480 строк, по 96 в запросе), прокрутка остаётся. Число строк в заголовке — `page.shownTotal`, строки на экране — `page.shown`: когда новый фильтр не загрузился, там `null`, а не строки старого фильтра.
 - Возврат в приложение после минуты: раздел на экране и открытые карточки перечисляет `refreshOnReturn` (`lib/app/section_refresh.dart`), списки узнают сами через `appReturnsProvider`. Новая карточка с данными — строка в `refreshOnReturn`.
 - Поиск по имени в уже загруженном списке: `matchesSearch` (`lib/core/utils/search_text.dart`: любой регистр, ё = е, «гурух» находит «гурӯҳ»); текст, похожий на телефон, для сервера чистит `personSearchText`. Свой `toLowerCase().contains` не писать.
 - Быстрые действия (главная, поиск): одно место `lib/features/desk/domain/quick_action.dart` — право, запись или нет, подпись; новое действие добавляется туда и в `run_quick_action.dart`.
