@@ -79,8 +79,9 @@ class ReportRowsNotifier extends PagedNotifier<ReportRow> {
   bool get keepsPages => false;
 
   @override
-  Future<PagedState<ReportRow>> build() async {
-    await ref.watch(reportFirstPageProvider(link).future);
+  Future<PagedState<ReportRow>> build() {
+    // Not awaited: a run that fails must fail in `loadFirstPage`, which waits for the same future.
+    ref.watch(reportFirstPageProvider(link).future);
     return loadFirstPage();
   }
 

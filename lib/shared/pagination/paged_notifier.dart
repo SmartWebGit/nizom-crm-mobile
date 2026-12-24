@@ -213,7 +213,7 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
 
   /// Changes rows in place (one was marked as read), without a request.
   void updateItems(T Function(T item) change) {
-    final current = state.value;
+    final current = state.shown;
     if (current == null) return;
     state = AsyncData(
       current.copyWith(items: [for (final item in current.items) change(item)]),

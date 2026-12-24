@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_ap
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_controls_bar.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_row_card.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_summary_card.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
@@ -38,7 +39,7 @@ class ReportBody extends ConsumerWidget {
     final rows = ref.watch(reportRowsProvider(link));
     final notifier = ref.read(reportRowsProvider(link).notifier);
     final run = first.value;
-    final data = rows.value;
+    final data = rows.shown;
     const gap = SizedBox(height: AppSpacing.s2);
 
     final List<Widget> list;
