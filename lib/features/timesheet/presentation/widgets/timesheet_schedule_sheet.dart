@@ -24,6 +24,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The schedule of an employee: working weekdays, hours a day and the date it starts to count from.
 /// A new version, so the months before it stay as they were.
@@ -35,6 +36,7 @@ class TimesheetScheduleSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, TimesheetPerson person) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => TimesheetScheduleSheet(person: person),
       );
 
@@ -87,102 +89,110 @@ class _TimesheetScheduleSheetState extends ConsumerState<TimesheetScheduleSheet>
     final enabled = !submitting && !isReadOnly;
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
-    return AppSheetFrame(
-      title: l10n.timesheetScheduleTitle,
-      subtitle: widget.person.fullName,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppLabeledField(
-              label: l10n.timesheetScheduleDays,
-              enabled: enabled,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppToggleKeys<Weekday>(
-                    options: [
-                      for (final day in Weekday.values)
-                        AppSelectOption(
-                          value: day,
-                          label: day.shortLabel(l10n),
-                        ),
-                    ],
-                    value: _days,
-                    enabled: enabled,
-                    onChanged: (days) => setState(() {
-                      _days = days;
-                      clearSubmitError();
-                    }),
-                  ),
-                  if (_tried && _days.isEmpty) ...[
-                    const SizedBox(height: AppSpacing.s1),
-                    Text(
-                      l10n.timesheetScheduleDaysMissing,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
+    return UnsavedSheetGuard(
+      values: () => [
+        for (final day in Weekday.values) _days.contains(day),
+        _hours.text,
+        _from,
+      ],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.timesheetScheduleTitle,
+        subtitle: widget.person.fullName,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppLabeledField(
+                label: l10n.timesheetScheduleDays,
+                enabled: enabled,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppToggleKeys<Weekday>(
+                      options: [
+                        for (final day in Weekday.values)
+                          AppSelectOption(
+                            value: day,
+                            label: day.shortLabel(l10n),
+                          ),
+                      ],
+                      value: _days,
+                      enabled: enabled,
+                      onChanged: (days) => setState(() {
+                        _days = days;
+                        clearSubmitError();
+                      }),
                     ),
+                    if (_tried && _days.isEmpty) ...[
+                      const SizedBox(height: AppSpacing.s1),
+                      Text(
+                        l10n.timesheetScheduleDaysMissing,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            gap,
-            AppTextField(
-              controller: _hours,
-              label: l10n.timesheetScheduleHours,
-              hint: '8',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              ],
-              enabled: enabled,
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  TimesheetRules.validScheduleHours(value ?? '')
-                  ? null
-                  : l10n.timesheetScheduleHoursInvalid,
-            ),
-            gap,
-            AppDatePickerField(
-              label: l10n.timesheetScheduleFrom,
-              value: _from,
-              enabled: enabled,
-              onChanged: (day) => setState(() {
-                _from = day;
-                clearSubmitError();
-              }),
-            ),
-            const SizedBox(height: AppSpacing.s2),
-            Text(
-              l10n.timesheetScheduleHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (error != null) ...[
-              gap,
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.timesheetActionError,
                 ),
               ),
+              gap,
+              AppTextField(
+                controller: _hours,
+                label: l10n.timesheetScheduleHours,
+                hint: '8',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+                enabled: enabled,
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    TimesheetRules.validScheduleHours(value ?? '')
+                    ? null
+                    : l10n.timesheetScheduleHoursInvalid,
+              ),
+              gap,
+              AppDatePickerField(
+                label: l10n.timesheetScheduleFrom,
+                value: _from,
+                enabled: enabled,
+                onChanged: (day) => setState(() {
+                  _from = day;
+                  clearSubmitError();
+                }),
+              ),
+              const SizedBox(height: AppSpacing.s2),
+              Text(
+                l10n.timesheetScheduleHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (error != null) ...[
+                gap,
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.timesheetActionError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.timesheetSave,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
+              ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.timesheetSave,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

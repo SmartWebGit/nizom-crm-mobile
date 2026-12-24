@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Bottom sheet for `PUT /api/Account/change-password` (matches the web's `ChangePasswordModal`).
 class ChangePasswordSheet extends ConsumerStatefulWidget {
@@ -25,6 +26,7 @@ class ChangePasswordSheet extends ConsumerStatefulWidget {
   static Future<bool> show(BuildContext context) async {
     final changed = await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => const ChangePasswordSheet(),
     );
     return changed ?? false;
@@ -99,77 +101,85 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
     final error = submitError;
     final canSave = _canSave(l10n);
 
-    return AppSheetFrame(
-      title: l10n.profileChangePassword,
-      subtitle: l10n.changePasswordSubtitle,
-      child: Form(
-        key: _formKey,
-        // Messages appear while the user types and go away as soon as the value is fixed.
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: _oldPassword,
-              label: l10n.changePasswordOld,
-              hint: l10n.authPasswordPlaceholder,
-              prefixIcon: LucideIcons.lock,
-              obscure: true,
-              enabled: !submitting && !isReadOnly,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.password],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => _validateOldPassword(l10n, value),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppTextField(
-              controller: _newPassword,
-              label: l10n.forgotNewPassword,
-              hint: l10n.authPasswordPlaceholder,
-              prefixIcon: LucideIcons.lock,
-              obscure: true,
-              enabled: !submitting && !isReadOnly,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.newPassword],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) => _validateNewPassword(l10n, value),
-            ),
-            AuthFieldHint(l10n.passwordPolicyHint),
-            const SizedBox(height: AppSpacing.s4),
-            AppTextField(
-              controller: _confirmPassword,
-              label: l10n.forgotConfirmPassword,
-              hint: l10n.authPasswordPlaceholder,
-              prefixIcon: LucideIcons.lock,
-              obscure: true,
-              enabled: !submitting && !isReadOnly,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
-              onChanged: (_) => clearSubmitError(),
-              onSubmitted: (_) => _submit(),
-              validator: AuthValidators.passwordConfirmation(
-                l10n,
-                () => _newPassword.text,
+    return UnsavedSheetGuard(
+      values: () => [
+        _oldPassword.text,
+        _newPassword.text,
+        _confirmPassword.text,
+      ],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.profileChangePassword,
+        subtitle: l10n.changePasswordSubtitle,
+        child: Form(
+          key: _formKey,
+          // Messages appear while the user types and go away as soon as the value is fixed.
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _oldPassword,
+                label: l10n.changePasswordOld,
+                hint: l10n.authPasswordPlaceholder,
+                prefixIcon: LucideIcons.lock,
+                obscure: true,
+                enabled: !submitting && !isReadOnly,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.password],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => _validateOldPassword(l10n, value),
               ),
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
+              const SizedBox(height: AppSpacing.s4),
+              AppTextField(
+                controller: _newPassword,
+                label: l10n.forgotNewPassword,
+                hint: l10n.authPasswordPlaceholder,
+                prefixIcon: LucideIcons.lock,
+                obscure: true,
+                enabled: !submitting && !isReadOnly,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.newPassword],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) => _validateNewPassword(l10n, value),
+              ),
+              AuthFieldHint(l10n.passwordPolicyHint),
+              const SizedBox(height: AppSpacing.s4),
+              AppTextField(
+                controller: _confirmPassword,
+                label: l10n.forgotConfirmPassword,
+                hint: l10n.authPasswordPlaceholder,
+                prefixIcon: LucideIcons.lock,
+                obscure: true,
+                enabled: !submitting && !isReadOnly,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.newPassword],
+                onChanged: (_) => clearSubmitError(),
+                onSubmitted: (_) => _submit(),
+                validator: AuthValidators.passwordConfirmation(
                   l10n,
-                  error,
-                  fallback: l10n.changePasswordError,
+                  () => _newPassword.text,
                 ),
               ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.changePasswordError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.forgotSave,
+                loading: submitting,
+                onPressed: (isReadOnly || !canSave) ? null : _submit,
+              ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.forgotSave,
-              loading: submitting,
-              onPressed: (isReadOnly || !canSave) ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

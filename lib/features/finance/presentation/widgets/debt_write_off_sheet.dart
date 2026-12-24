@@ -22,6 +22,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The months of [payment] the server lets forgive (`canWriteOff`), past ones first.
 List<StudentPaymentItem> writableOffDebts(StudentPaymentSummary? payment) => [
@@ -54,6 +55,7 @@ class DebtWriteOffSheet extends ConsumerStatefulWidget {
   }) async {
     final done = await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => DebtWriteOffSheet(
         studentId: studentId,
         studentName: studentName,
@@ -118,80 +120,86 @@ class _DebtWriteOffSheetState extends ConsumerState<DebtWriteOffSheet>
     final error = submitError;
     final enabled = !submitting && !isReadOnly;
 
-    return AppSheetFrame(
-      title: l10n.writeOffTitle,
-      subtitle: widget.studentName,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.writeOffHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: context.appColors.soft(AppTone.warning).foreground,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppSelect<DebtCharge>(
-              label: l10n.writeOffMonthLabel,
-              hint: l10n.writeOffMonthHint,
-              labelAbove: true,
-              enabled: enabled,
-              value: _charge,
-              errorText: _chargeMissing ? l10n.writeOffMonthMissing : null,
-              options: [
-                for (final item in widget.debts)
-                  AppSelectOption(
-                    value: item.charge!,
-                    label: _debtLabel(l10n, item),
-                  ),
-              ],
-              onChanged: (charge) {
-                setState(() {
-                  _charge = charge;
-                  _chargeMissing = false;
-                });
-                clearSubmitError();
-              },
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppTextField(
-              controller: _reason,
-              label: l10n.reverseReasonLabel,
-              hint: l10n.writeOffReasonHint,
-              enabled: enabled,
-              maxLines: 2,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(DebtWriteOff.maxReasonLength),
-              ],
-              onChanged: (_) => clearSubmitError(),
-              validator: (value) =>
-                  (value ?? '').trim().length < DebtWriteOff.minReasonLength
-                  ? l10n.reasonTooShort(DebtWriteOff.minReasonLength)
-                  : null,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.writeOffError,
+    return UnsavedSheetGuard(
+      values: () => [_charge, _reason.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.writeOffTitle,
+        subtitle: widget.studentName,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.writeOffHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.appColors.soft(AppTone.warning).foreground,
                 ),
               ),
+              const SizedBox(height: AppSpacing.s4),
+              AppSelect<DebtCharge>(
+                label: l10n.writeOffMonthLabel,
+                hint: l10n.writeOffMonthHint,
+                labelAbove: true,
+                enabled: enabled,
+                value: _charge,
+                errorText: _chargeMissing ? l10n.writeOffMonthMissing : null,
+                options: [
+                  for (final item in widget.debts)
+                    AppSelectOption(
+                      value: item.charge!,
+                      label: _debtLabel(l10n, item),
+                    ),
+                ],
+                onChanged: (charge) {
+                  setState(() {
+                    _charge = charge;
+                    _chargeMissing = false;
+                  });
+                  clearSubmitError();
+                },
+              ),
+              const SizedBox(height: AppSpacing.s4),
+              AppTextField(
+                controller: _reason,
+                label: l10n.reverseReasonLabel,
+                hint: l10n.writeOffReasonHint,
+                enabled: enabled,
+                maxLines: 2,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    DebtWriteOff.maxReasonLength,
+                  ),
+                ],
+                onChanged: (_) => clearSubmitError(),
+                validator: (value) =>
+                    (value ?? '').trim().length < DebtWriteOff.minReasonLength
+                    ? l10n.reasonTooShort(DebtWriteOff.minReasonLength)
+                    : null,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.writeOffError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.writeOffSubmit,
+                variant: AppButtonVariant.danger,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
+              ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.writeOffSubmit,
-              variant: AppButtonVariant.danger,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Test SMS": the event's text to one number, in the branch's language, even when it is off.
 class SmsTestSheet extends ConsumerStatefulWidget {
@@ -23,7 +24,11 @@ class SmsTestSheet extends ConsumerStatefulWidget {
   final SmsEventType event;
 
   static Future<void> show(BuildContext context, SmsEventType event) =>
-      showAppSheet<bool>(context, builder: (_) => SmsTestSheet(event: event));
+      showAppSheet<bool>(
+        context,
+        guarded: true,
+        builder: (_) => SmsTestSheet(event: event),
+      );
 
   @override
   ConsumerState<SmsTestSheet> createState() => _SmsTestSheetState();
@@ -55,51 +60,55 @@ class _SmsTestSheetState extends ConsumerState<SmsTestSheet>
     final l10n = context.l10n;
     final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
-    return AppSheetFrame(
-      title: l10n.smsTemplateTest,
-      subtitle: widget.event.label(l10n),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.smsTestHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s3),
-          AppTextField(
-            controller: _phone,
-            label: l10n.smsTestPhone,
-            hint: '992 900 00 00 00', // design-ok: a phone number, not a text
-            keyboardType: TextInputType.phone,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[\d+ ]')),
-            ],
-            enabled: !submitting,
-            onChanged: (_) => clearSubmitError(),
-          ),
-          if (error != null) ...[
-            const SizedBox(height: AppSpacing.s3),
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.smsTestError,
+    return UnsavedSheetGuard(
+      values: () => [_phone.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.smsTemplateTest,
+        subtitle: widget.event.label(l10n),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.smsTestHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
+            const SizedBox(height: AppSpacing.s3),
+            AppTextField(
+              controller: _phone,
+              label: l10n.smsTestPhone,
+              hint: '992 900 00 00 00', // design-ok: a phone number, not a text
+              keyboardType: TextInputType.phone,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[\d+ ]')),
+              ],
+              enabled: !submitting,
+              onChanged: (_) => clearSubmitError(),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.s3),
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.smsTestError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.smsTestSend,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: _phone.text.trim().length < 9 || submitting
+                  ? null
+                  : _send,
+            ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.smsTestSend,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: _phone.text.trim().length < 9 || submitting
-                ? null
-                : _send,
-          ),
-        ],
+        ),
       ),
     );
   }

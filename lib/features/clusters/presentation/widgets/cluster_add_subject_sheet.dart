@@ -20,6 +20,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Add subject" to a cluster's menu: one of the catalog that is not in the menu yet, or a new
 /// subject by name (it joins the catalog too).
@@ -31,6 +32,7 @@ class ClusterAddSubjectSheet extends ConsumerStatefulWidget {
   static Future<void> show(BuildContext context, Cluster cluster) =>
       showAppSheet<bool>(
         context,
+        guarded: true,
         builder: (_) => ClusterAddSubjectSheet(cluster: cluster),
       );
 
@@ -85,81 +87,85 @@ class _ClusterAddSubjectSheetState extends ConsumerState<ClusterAddSubjectSheet>
         ref.watch(subjectOptionsProvider).value ?? const <NamedItem>[];
     const gap = SizedBox(height: AppSpacing.s3);
 
-    return AppSheetFrame(
-      title: l10n.clustersSubjectAdd,
-      subtitle: widget.cluster.name,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppSegmented<bool>(
-            segments: [
-              AppSegment(value: true, label: l10n.clustersSubjectFromCatalog),
-              AppSegment(value: false, label: l10n.clustersSubjectNew),
-            ],
-            selected: _fromCatalog,
-            onChanged: (value) => setState(() {
-              _fromCatalog = value;
-              _tried = false;
-            }),
-          ),
-          gap,
-          if (_fromCatalog)
-            AppSelect<int>(
-              label: l10n.clustersSubjectPick,
-              labelAbove: true,
-              hint: l10n.groupFormPick,
-              enabled: enabled,
-              options: [
-                for (final subject in catalog)
-                  if (!inMenu.contains(subject.id))
-                    AppSelectOption(value: subject.id, label: subject.name),
+    return UnsavedSheetGuard(
+      values: () => [_fromCatalog, _subjectId, _name.text],
+      isBusy: submitting,
+      child: AppSheetFrame(
+        title: l10n.clustersSubjectAdd,
+        subtitle: widget.cluster.name,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSegmented<bool>(
+              segments: [
+                AppSegment(value: true, label: l10n.clustersSubjectFromCatalog),
+                AppSegment(value: false, label: l10n.clustersSubjectNew),
               ],
-              value: _subjectId,
-              onChanged: (id) {
-                _subjectId = id;
-                clearSubmitError();
-              },
-            )
-          else
-            AppTextField(
-              controller: _name,
-              label: l10n.clustersSubjectPick,
-              hint: l10n.clustersSubjectNewHint,
-              enabled: enabled,
-              hasError: _tried && _missing,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(ClusterFormRules.nameMax),
-              ],
-              onChanged: (_) => clearSubmitError(),
+              selected: _fromCatalog,
+              onChanged: (value) => setState(() {
+                _fromCatalog = value;
+                _tried = false;
+              }),
             ),
-          if (_tried && _missing) ...[
-            const SizedBox(height: AppSpacing.s1),
-            Text(
-              l10n.clustersSubjectMissing,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            ),
-          ],
-          if (error != null) ...[
             gap,
-            AppErrorPlate(
-              message: formReasonMessage(
-                l10n,
-                error,
-                fallback: l10n.clustersSubjectAddError,
+            if (_fromCatalog)
+              AppSelect<int>(
+                label: l10n.clustersSubjectPick,
+                labelAbove: true,
+                hint: l10n.groupFormPick,
+                enabled: enabled,
+                options: [
+                  for (final subject in catalog)
+                    if (!inMenu.contains(subject.id))
+                      AppSelectOption(value: subject.id, label: subject.name),
+                ],
+                value: _subjectId,
+                onChanged: (id) {
+                  _subjectId = id;
+                  clearSubmitError();
+                },
+              )
+            else
+              AppTextField(
+                controller: _name,
+                label: l10n.clustersSubjectPick,
+                hint: l10n.clustersSubjectNewHint,
+                enabled: enabled,
+                hasError: _tried && _missing,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(ClusterFormRules.nameMax),
+                ],
+                onChanged: (_) => clearSubmitError(),
               ),
+            if (_tried && _missing) ...[
+              const SizedBox(height: AppSpacing.s1),
+              Text(
+                l10n.clustersSubjectMissing,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ],
+            if (error != null) ...[
+              gap,
+              AppErrorPlate(
+                message: formReasonMessage(
+                  l10n,
+                  error,
+                  fallback: l10n.clustersSubjectAddError,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.s5),
+            AppButton(
+              label: l10n.clustersSubjectAdd,
+              loading: submitting,
+              locked: isReadOnly,
+              onPressed: submitting ? null : _submit,
             ),
           ],
-          const SizedBox(height: AppSpacing.s5),
-          AppButton(
-            label: l10n.clustersSubjectAdd,
-            loading: submitting,
-            locked: isReadOnly,
-            onPressed: submitting ? null : _submit,
-          ),
-        ],
+        ),
       ),
     );
   }

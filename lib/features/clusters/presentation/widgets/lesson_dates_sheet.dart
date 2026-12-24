@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_month_calendar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/initials_avatar.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// The lesson dates of a subgroup in a month calendar: a tap picks a day or drops it, a key under
 /// the calendar does it for all such days of the month, "Done · N" returns the days. Closing the
@@ -41,6 +42,7 @@ class LessonDatesSheet extends StatefulWidget {
     List<GroupMentor> mentors = const [],
   }) => showAppSheet<LessonDatesPick>(
     context,
+    guarded: true,
     builder: (_) => LessonDatesSheet(
       initial: initial,
       first: first,
@@ -87,46 +89,51 @@ class _LessonDatesSheetState extends State<LessonDatesSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     const gap = SizedBox(height: AppSpacing.s4);
-    return AppSheetFrame(
-      title: l10n.clustersSubgroupDates,
-      subtitle: l10n.clustersDatesHint,
-      gap: AppSpacing.s3,
-      footer: AppButton(
-        label: l10n.clustersDatesDone(_pick.dates.length),
-        onPressed: () => Navigator.of(context).pop(_pick),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_shared) ...[
-            LessonMentorPills(
-              mentors: widget.mentors,
-              pick: _pick,
-              selected: _mentorId,
-              onSelected: (id) => setState(() => _mentorId = id),
+    return UnsavedSheetGuard(
+      values: () => [
+        for (final day in _pick.sorted) (day, _pick.mentorByDate[day]),
+      ],
+      child: AppSheetFrame(
+        title: l10n.clustersSubgroupDates,
+        subtitle: l10n.clustersDatesHint,
+        gap: AppSpacing.s3,
+        footer: AppButton(
+          label: l10n.clustersDatesDone(_pick.dates.length),
+          onPressed: () => Navigator.of(context).pop(_pick),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_shared) ...[
+              LessonMentorPills(
+                mentors: widget.mentors,
+                pick: _pick,
+                selected: _mentorId,
+                onSelected: (id) => setState(() => _mentorId = id),
+              ),
+              gap,
+            ],
+            AppMonthCalendar(
+              initial: _initialMonth,
+              first: widget.first,
+              last: widget.last,
+              isSelected: _pick.dates.contains,
+              markOf: _shared ? _markOf : null,
+              onPicked: (day) => _change(_pick.toggle(day, _mentorId)),
+              onMonthShown: (month) => setState(() => _month = month),
             ),
             gap,
+            LessonWeekdayKeys(
+              month: _month,
+              first: widget.first,
+              last: widget.last,
+              pick: _pick,
+              mentorId: _mentorId,
+              onChanged: _change,
+            ),
           ],
-          AppMonthCalendar(
-            initial: _initialMonth,
-            first: widget.first,
-            last: widget.last,
-            isSelected: _pick.dates.contains,
-            markOf: _shared ? _markOf : null,
-            onPicked: (day) => _change(_pick.toggle(day, _mentorId)),
-            onMonthShown: (month) => setState(() => _month = month),
-          ),
-          gap,
-          LessonWeekdayKeys(
-            month: _month,
-            first: widget.first,
-            last: widget.last,
-            pick: _pick,
-            mentorId: _mentorId,
-            onChanged: _change,
-          ),
-        ],
+        ),
       ),
     );
   }

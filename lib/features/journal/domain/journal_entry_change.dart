@@ -23,6 +23,9 @@ class JournalEntryValues {
   final CommentCategory? category;
 }
 
+/// Sends what the entry sheet changed. Throws `ApiException` to keep the sheet open with the reason.
+typedef JournalEntrySave = Future<void> Function(JournalEntryResult result);
+
 /// What the entry sheet changed. A field is `null` when the person left it alone, so only real
 /// changes are carried (a comment sent again would change its author on the server).
 class JournalEntryResult {

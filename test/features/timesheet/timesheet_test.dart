@@ -17,6 +17,7 @@ import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timeshe
 import 'package:nizom_crm_mobile/features/timesheet/presentation/screens/timesheet_screen.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_calendar.dart';
 import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_mark_sheet.dart';
+import 'package:nizom_crm_mobile/features/timesheet/presentation/widgets/timesheet_schedule_sheet.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_choice_pill.dart';
@@ -518,6 +519,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TimesheetMarkSheet), findsOneWidget);
       expect(find.text(AppLocalizationsRu().formLeaveTitle), findsOneWidget);
+    });
+
+    testWidgets('a changed schedule asks before it closes; the same days do '
+        'not', (tester) async {
+      await pump(
+        tester,
+        const TimesheetPersonScreen(isMentor: false, personId: 50),
+      );
+      final l10n = AppLocalizationsRu();
+      Future<void> tapAndClose() async {
+        await tester.tap(find.widgetWithText(EdgePressable, 'Вс'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(l10n.actionClose));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byTooltip(l10n.timesheetScheduleEdit));
+      await tester.pumpAndSettle();
+      await tapAndClose();
+      expect(find.text(l10n.formLeaveTitle), findsOneWidget);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+
+      await tapAndClose();
+      expect(find.text(l10n.formLeaveTitle), findsNothing);
+      expect(find.byType(TimesheetScheduleSheet), findsNothing);
     });
 
     testWidgets('a day of a checked month cannot be tapped', (tester) async {
