@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toggle_keys.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_picked_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/metric_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
@@ -35,6 +36,7 @@ class _KitControlsSectionState extends State<KitControlsSection> {
   AttendanceStatus? _status = AttendanceStatus.present;
   int? _course;
   String? _level;
+  bool _onlyOne = true;
   Set<int> _days = {1, 3, 5};
 
   @override
@@ -92,6 +94,11 @@ class _KitControlsSectionState extends State<KitControlsSection> {
               ],
               onChanged: (value) => setState(() => _level = value),
             ),
+            if (_onlyOne)
+              FilterPickedChip(
+                label: 'Only this student',
+                onClear: () => setState(() => _onlyOne = false),
+              ),
             FilterOptionChip<int>(
               title: 'Course',
               value: null,

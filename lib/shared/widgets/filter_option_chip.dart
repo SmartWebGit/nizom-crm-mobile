@@ -1,9 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
-import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_chip_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
@@ -54,41 +52,13 @@ class FilterOptionChip<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = context.appColors;
     final selected = _selectedLabel;
-    final active = selected != null;
-    final tile = colors.tile(active ? TileState.selected : TileState.normal);
-    final foreground = active ? colors.primaryText : scheme.onSurfaceVariant;
-    return EdgePressable(
-      onTap: () => _open(context),
-      face: tile.fill,
-      edge: tile.edge,
-      border: tile.border,
-      selected: active,
+    return FilterChipKey(
+      label: selected ?? title,
+      icon: LucideIcons.chevronDown,
+      active: selected != null,
       semanticLabel: selected == null ? title : '$title: $selected',
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSizes.statusKey),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s3),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  selected ?? title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(color: foreground),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.s1),
-              Icon(LucideIcons.chevronDown, size: 18, color: foreground),
-            ],
-          ),
-        ),
-      ),
+      onTap: () => _open(context),
     );
   }
 }

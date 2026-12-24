@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_picked_chip.dart';
 
 import '../../support/test_app.dart';
 
@@ -52,6 +53,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(level, isNull);
     expect(find.text('Уровень'), findsOneWidget);
+  });
+
+  testWidgets('a filter picked from a row: its name, and a tap takes it off', (
+    tester,
+  ) async {
+    var cleared = 0;
+    await pumpApp(
+      tester,
+      Center(
+        child: FilterPickedChip(
+          label: 'Фаридун Эшонов',
+          onClear: () => cleared++,
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Сбросить: Фаридун Эшонов'), findsOneWidget);
+    await tester.tap(find.text('Фаридун Эшонов'));
+    expect(cleared, 1);
   });
 
   testWidgets('many chips stay in one row that scrolls sideways', (
