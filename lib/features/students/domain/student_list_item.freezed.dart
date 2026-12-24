@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$StudentListItem {
 
 /// `Student.Id`; never shown.
-@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get fullName;@JsonKey(name: 'imagePath', fromJson: fileUrl) String? get imageUrl;/// Current course groups and cluster cohorts, in the server's order.
+@JsonKey(defaultValue: 0) int get id;@JsonKey(defaultValue: '') String get fullName;@JsonKey(name: 'imagePath', fromJson: fileUrl) String? get imageUrl;@JsonKey(fromJson: nonEmptyString) String? get phone;/// What the wallet holds; `null` for a mentor and for a student without a wallet.
+@JsonKey(fromJson: looseNum) num? get walletBalance;/// Current course groups and cluster cohorts, in the server's order.
 @JsonKey(defaultValue: <StudentGroupLink>[]) List<StudentGroupLink> get groups;
 /// Create a copy of StudentListItem
 /// with the given fields replaced by the non-null parameter values.
@@ -30,20 +31,20 @@ $StudentListItemCopyWith<StudentListItem> get copyWith => _$StudentListItemCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as StudentListItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudentListItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&const DeepCollectionEquality().equals(other.groups, _this.groups));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StudentListItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName)&&(identical(other.imageUrl, _this.imageUrl) || other.imageUrl == _this.imageUrl)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.walletBalance, _this.walletBalance) || other.walletBalance == _this.walletBalance)&&const DeepCollectionEquality().equals(other.groups, _this.groups));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as StudentListItem;
-  return Object.hash(runtimeType,_this.id,_this.fullName,_this.imageUrl,const DeepCollectionEquality().hash(_this.groups));
+  return Object.hash(runtimeType,_this.id,_this.fullName,_this.imageUrl,_this.phone,_this.walletBalance,const DeepCollectionEquality().hash(_this.groups));
 }
 
 @override
 String toString() {
   final _this = this as StudentListItem;
-  return 'StudentListItem(id: ${_this.id}, fullName: ${_this.fullName}, imageUrl: ${_this.imageUrl}, groups: ${_this.groups})';
+  return 'StudentListItem(id: ${_this.id}, fullName: ${_this.fullName}, imageUrl: ${_this.imageUrl}, phone: ${_this.phone}, walletBalance: ${_this.walletBalance}, groups: ${_this.groups})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $StudentListItemCopyWith<$Res>  {
   factory $StudentListItemCopyWith(StudentListItem value, $Res Function(StudentListItem) _then) = _$StudentListItemCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(defaultValue: <StudentGroupLink>[]) List<StudentGroupLink> groups
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: nonEmptyString) String? phone,@JsonKey(fromJson: looseNum) num? walletBalance,@JsonKey(defaultValue: <StudentGroupLink>[]) List<StudentGroupLink> groups
 });
 
 
@@ -71,12 +72,14 @@ class _$StudentListItemCopyWithImpl<$Res>
 
 /// Create a copy of StudentListItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? imageUrl = freezed,Object? groups = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fullName = null,Object? imageUrl = freezed,Object? phone = freezed,Object? walletBalance = freezed,Object? groups = null,}) {
   return _then(StudentListItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
-as String?,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
+as String?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,walletBalance: freezed == walletBalance ? _self.walletBalance : walletBalance // ignore: cast_nullable_to_non_nullable
+as num?,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
 as List<StudentGroupLink>,
   ));
 }
@@ -162,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(defaultValue: <StudentGroupLink>[])  List<StudentGroupLink> groups)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: looseNum)  num? walletBalance, @JsonKey(defaultValue: <StudentGroupLink>[])  List<StudentGroupLink> groups)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StudentListItem() when $default != null:
-return $default(_that.id,_that.fullName,_that.imageUrl,_that.groups);case _:
+return $default(_that.id,_that.fullName,_that.imageUrl,_that.phone,_that.walletBalance,_that.groups);case _:
   return orElse();
 
 }
@@ -183,10 +186,10 @@ return $default(_that.id,_that.fullName,_that.imageUrl,_that.groups);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(defaultValue: <StudentGroupLink>[])  List<StudentGroupLink> groups)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: looseNum)  num? walletBalance, @JsonKey(defaultValue: <StudentGroupLink>[])  List<StudentGroupLink> groups)  $default,) {final _that = this;
 switch (_that) {
 case _StudentListItem():
-return $default(_that.id,_that.fullName,_that.imageUrl,_that.groups);case _:
+return $default(_that.id,_that.fullName,_that.imageUrl,_that.phone,_that.walletBalance,_that.groups);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +206,10 @@ return $default(_that.id,_that.fullName,_that.imageUrl,_that.groups);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(defaultValue: <StudentGroupLink>[])  List<StudentGroupLink> groups)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(defaultValue: '')  String fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl)  String? imageUrl, @JsonKey(fromJson: nonEmptyString)  String? phone, @JsonKey(fromJson: looseNum)  num? walletBalance, @JsonKey(defaultValue: <StudentGroupLink>[])  List<StudentGroupLink> groups)?  $default,) {final _that = this;
 switch (_that) {
 case _StudentListItem() when $default != null:
-return $default(_that.id,_that.fullName,_that.imageUrl,_that.groups);case _:
+return $default(_that.id,_that.fullName,_that.imageUrl,_that.phone,_that.walletBalance,_that.groups);case _:
   return null;
 
 }
@@ -218,13 +221,16 @@ return $default(_that.id,_that.fullName,_that.imageUrl,_that.groups);case _:
 @JsonSerializable(createToJson: false)
 
 class _StudentListItem extends StudentListItem {
-  const _StudentListItem({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl) this.imageUrl, @JsonKey(defaultValue: <StudentGroupLink>[]) required  List<StudentGroupLink> groups}): _groups = groups,super._();
+  const _StudentListItem({@JsonKey(defaultValue: 0) required this.id, @JsonKey(defaultValue: '') required this.fullName, @JsonKey(name: 'imagePath', fromJson: fileUrl) this.imageUrl, @JsonKey(fromJson: nonEmptyString) this.phone, @JsonKey(fromJson: looseNum) this.walletBalance, @JsonKey(defaultValue: <StudentGroupLink>[]) required  List<StudentGroupLink> groups}): _groups = groups,super._();
   factory _StudentListItem.fromJson(Map<String, dynamic> json) => _$StudentListItemFromJson(json);
 
 /// `Student.Id`; never shown.
 @override@JsonKey(defaultValue: 0) final  int id;
 @override@JsonKey(defaultValue: '') final  String fullName;
 @override@JsonKey(name: 'imagePath', fromJson: fileUrl) final  String? imageUrl;
+@override@JsonKey(fromJson: nonEmptyString) final  String? phone;
+/// What the wallet holds; `null` for a mentor and for a student without a wallet.
+@override@JsonKey(fromJson: looseNum) final  num? walletBalance;
 /// Current course groups and cluster cohorts, in the server's order.
  final  List<StudentGroupLink> _groups;
 /// Current course groups and cluster cohorts, in the server's order.
@@ -245,18 +251,18 @@ _$StudentListItemCopyWith<_StudentListItem> get copyWith => __$StudentListItemCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudentListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&const DeepCollectionEquality().equals(other.groups, _groups));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StudentListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.fullName, fullName) || other.fullName == fullName)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.walletBalance, walletBalance) || other.walletBalance == walletBalance)&&const DeepCollectionEquality().equals(other.groups, _groups));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,fullName,imageUrl,const DeepCollectionEquality().hash(_groups));
+    return Object.hash(runtimeType,id,fullName,imageUrl,phone,walletBalance,const DeepCollectionEquality().hash(_groups));
 }
 
 @override
 String toString() {
-    return 'StudentListItem(id: $id, fullName: $fullName, imageUrl: $imageUrl, groups: $groups)';
+    return 'StudentListItem(id: $id, fullName: $fullName, imageUrl: $imageUrl, phone: $phone, walletBalance: $walletBalance, groups: $groups)';
 }
 
 
@@ -267,7 +273,7 @@ abstract mixin class _$StudentListItemCopyWith<$Res> implements $StudentListItem
   factory _$StudentListItemCopyWith(_StudentListItem value, $Res Function(_StudentListItem) _then) = __$StudentListItemCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(defaultValue: <StudentGroupLink>[]) List<StudentGroupLink> groups
+@JsonKey(defaultValue: 0) int id,@JsonKey(defaultValue: '') String fullName,@JsonKey(name: 'imagePath', fromJson: fileUrl) String? imageUrl,@JsonKey(fromJson: nonEmptyString) String? phone,@JsonKey(fromJson: looseNum) num? walletBalance,@JsonKey(defaultValue: <StudentGroupLink>[]) List<StudentGroupLink> groups
 });
 
 
@@ -284,12 +290,14 @@ class __$StudentListItemCopyWithImpl<$Res>
 
 /// Create a copy of StudentListItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? imageUrl = freezed,Object? groups = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? fullName = null,Object? imageUrl = freezed,Object? phone = freezed,Object? walletBalance = freezed,Object? groups = null,}) {
   return _then(_StudentListItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,fullName: null == fullName ? _self.fullName : fullName // ignore: cast_nullable_to_non_nullable
 as String,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
-as String?,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
+as String?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,walletBalance: freezed == walletBalance ? _self.walletBalance : walletBalance // ignore: cast_nullable_to_non_nullable
+as num?,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
 as List<StudentGroupLink>,
   ));
 }

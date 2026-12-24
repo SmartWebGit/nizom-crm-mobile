@@ -28,6 +28,7 @@ void main() {
             'fullName': 'Фаридун Эшонов',
             'imagePath': null,
             'phone': '992900101039',
+            'walletBalance': 150.5,
             'groups': [
               {'id': 12, 'name': 'DESIGN 3/1', 'type': 'Group'},
               {'id': 4, 'name': 'К5 1', 'type': 'ClusterGroup'},
@@ -49,6 +50,8 @@ void main() {
       final student = page.data.single;
       expect(student.fullName, 'Фаридун Эшонов');
       expect(student.imageUrl, isNull);
+      expect(student.phone, '992900101039');
+      expect(student.walletBalance, 150.5);
       expect([for (final g in student.groups) g.isCluster], [false, true]);
     });
 
