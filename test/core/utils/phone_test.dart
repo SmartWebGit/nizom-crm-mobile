@@ -15,6 +15,12 @@ void main() {
     });
   });
 
+  test('a messenger gets digits with the country code', () {
+    expect(internationalDigits('+992 90 012-34-56'), '992900123456');
+    expect(internationalDigits('900123456'), '992900123456');
+    expect(internationalDigits('+7 912 345-67-89'), '79123456789');
+  });
+
   group('maskPhoneNumber & hidePhoneNumber', () {
     test('maskPhoneNumber keeps first 2 and last 2 digits', () {
       expect(maskPhoneNumber('+992900101004'), '+99********04');

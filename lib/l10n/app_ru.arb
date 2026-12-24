@@ -2166,6 +2166,24 @@
       }
     }
   },
+  "phoneOwnSms": "SMS с телефона",
+  "phoneCopy": "Скопировать номер",
+  "phoneCopied": "Номер {phone} скопирован",
+  "@phoneCopied": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneAppFailed": "Не удалось открыть {app}",
+  "@phoneAppFailed": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "deskCashTitle": "Касса сегодня",
   "@deskCashTitle": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11)."
@@ -2317,6 +2335,9 @@
   "@deskDebtsSection": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11)."
   },
+  "quickDebtors": "Должники",
+  "quickCashFlow": "Доходы и расходы",
+  "debtorsWriteSms": "SMS должникам",
   "deskNoDebts": "В этом месяце долгов нет",
   "@deskNoDebts": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11)."
@@ -2342,6 +2363,26 @@
       }
     }
   },
+  "deskShowAll": "Показать все · {count}",
+  "@deskShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deskCashAlerts": "Контроль кассы за месяц",
+  "deskExpiringTitle": "Расписание заканчивается",
+  "deskExpiringSoon": "Скоро закончится",
+  "deskExpiringUntil": "до {date}",
+  "@deskExpiringUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deskBirthdaysTitle": "Дни рождения на неделе",
   "deskDueSince": "{group} · срок {date}",
   "@deskDueSince": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11).",
@@ -2437,6 +2478,10 @@
   "@topUpTitle": {
     "description": "Accept a payment on the staff's student card, Admin/Manager (2026-12-11)."
   },
+  "topUpNoWallet": "У ученика нет активного кошелька: принять оплату нельзя",
+  "paymentPickWho": "Кто платит?",
+  "paymentPickHint": "Начните вводить имя или телефон: минимум 2 символа",
+  "paymentPickNobody": "Никого не нашли",
   "topUpSubtitle": "{name} · кошелёк {code}",
   "@topUpSubtitle": {
     "description": "Accept a payment on the staff's student card, Admin/Manager (2026-12-11).",
@@ -2621,7 +2666,7 @@
   "@candidateLevel": {
     "description": "Applications (candidates) for Admin/Manager (2026-12-11)."
   },
-  "candidateLessonTime": "Когда удобно",
+  "candidateLessonTime": "Дни и часы",
   "@candidateLessonTime": {
     "description": "Applications (candidates) for Admin/Manager (2026-12-11)."
   },
@@ -2637,6 +2682,10 @@
   "@candidateNotesHint": {
     "description": "Applications (candidates) for Admin/Manager (2026-12-11)."
   },
+  "candidateLevelMissing": "Выберите уровень",
+  "candidateTimeMissing": "Выберите, когда удобно: утром, днём или вечером",
+  "candidateLessonTimeHint": "Например: Вт/Чт в 16:00",
+  "candidateHowFoundHint": "Например: Инстаграм, друзья",
   "candidateNameInvalid": "Имя — от 2 до 100 символов",
   "@candidateNameInvalid": {
     "description": "Applications (candidates) for Admin/Manager (2026-12-11)."
@@ -2687,6 +2736,12 @@
   "@candidateStatusError": {
     "description": "Applications (candidates) for Admin/Manager (2026-12-11)."
   },
+  "candidateAddStudent": "Создать ученика",
+  "candidateConvertStatusError": "Ученик добавлен, но статус заявки не изменился. Поменяйте его вручную",
+  "candidateFormLink": "Ссылка на анкету",
+  "candidateFormLinkShare": "Отправить ссылку",
+  "candidateFormLinkCopy": "Скопировать ссылку",
+  "candidateFormLinkCopied": "Ссылка на анкету скопирована",
   "deskNewCandidates": "Новые заявки",
   "@deskNewCandidates": {
     "description": "Applications (candidates) for Admin/Manager (2026-12-11)."
@@ -2822,6 +2877,22 @@
     "description": "The picker sheet of every select and filter (2026-12-11)."
   },
   "searchClear": "Очистить поиск",
+  "searchTitle": "Поиск",
+  "searchEverythingHint": "Имя, телефон, группа, раздел",
+  "searchTypeMore": "Людей и группы ищем от 2 символов: по имени, телефону или названию.",
+  "searchQuickActions": "Быстрые действия",
+  "searchPages": "Разделы",
+  "searchMore": "Показаны первые {shown} из {total}. Уточните запрос, чтобы найти остальных.",
+  "@searchMore": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "optionsNothingFound": "Ничего не найдено",
   "@optionsNothingFound": {
     "description": "The picker sheet of every select and filter (2026-12-11)."
@@ -2830,6 +2901,10 @@
   "@navMore": {
     "description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."
   },
+  "morePinned": "Закреплённые",
+  "morePin": "Закрепить сверху",
+  "moreUnpin": "Открепить",
+  "morePinHint": "Нажмите на раздел и удерживайте, чтобы закрепить его сверху.",
   "moreSectionMoney": "Деньги",
   "@moreSectionMoney": {
     "description": "The staff tab \"More\" with every screen that has no tab of its own (2026-12-12)."
