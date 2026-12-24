@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/enums/gender.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_form.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_option.dart';
 import 'package:nizom_crm_mobile/features/mentors/domain/mentor_profile.dart';
@@ -89,7 +90,7 @@ class MentorsRepository {
     required int? centerId,
     required Gender? gender,
   }) => {
-    if (search.isNotEmpty) 'search': search,
+    if (search.isNotEmpty) 'search': personSearchText(search),
     'centerId': ?centerId,
     'gender': ?gender?.value,
   };

@@ -268,13 +268,3 @@ final List<MoreEntry> moreEntries = [
     label: (l10n) => l10n.auditLoginsTitle,
   ),
 ];
-
-/// The entries [role] may open, by section, sections in their order; an empty section is left out.
-Map<MoreSection, List<MoreEntry>> visibleMoreEntries(Role role) => {
-  for (final section in MoreSection.values)
-    if (moreEntries.any((e) => e.section == section && e.shownTo(role)))
-      section: [
-        for (final entry in moreEntries)
-          if (entry.section == section && entry.shownTo(role)) entry,
-      ],
-};
