@@ -16,9 +16,9 @@ void main() {
       'startDate': '2026-12-01',
       'endDate': '2026-12-03',
     });
-    expect(days.days, hasLength(3));
-    expect(days.income, 5000);
-    expect(days.expense, 1500);
+    expect(days.map((day) => day.income), [3000, 0, 2000]);
+    expect(days.map((day) => day.expense), [1000, 0, 500]);
+    expect(days[1].isEmpty, isTrue);
   });
 
   test('payment status: year and month, the summary of data', () async {

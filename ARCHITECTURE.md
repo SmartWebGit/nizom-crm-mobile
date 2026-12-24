@@ -44,7 +44,7 @@ lib/
   app/             app_shell.dart (нижнее меню и разделы), section_refresh.dart: сборка приложения, им можно знать фичи
   core/
     config/        env.dart                # API_URL, WEB_URL из --dart-define
-    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart, file_download.dart (файл целиком, токен только своему серверу)
+    network/       dio_client.dart, auth_interceptor.dart, idempotency_interceptor.dart, api_exception.dart, file_download.dart (файл целиком, токен только своему серверу), server_file.dart (файл, который сервер собрал по запросу: Excel, PDF; имя из ответа)
     auth/          auth_controller.dart, auth_repository.dart (вход, refresh, выход), auth_session.dart (разбор JWT), auth_tokens.dart (пара токенов), auth_token_manager.dart (обновление токена), token_storage.dart
     permissions/   role.dart, permissions.dart (can), app_action.dart и route_roles.dart (генерирует tool/sync_permissions.py)
     router/        app_router.dart, splash_done.dart (заставка доиграла: до этого роутер держит её)
@@ -110,7 +110,7 @@ lib/
 | mentors, employees | списки, карточки (ментор: вкладки «Работа», «Неделя», «Данные», «Зарплата», «Активность»; сотрудник: табель, последние входы), формы, фото, документ (открыть, загрузить); общие виджеты карточки человека, документ в `features/people` | 4 |
 | salary | зарплата месяца (`features/salary`): закрытие месяца, карточка записи с вкладками «Расчёт», «Группы», «История», правка строки, премии, штрафы, авансы и свои строки (`SalaryCorrectionsRepository`; кому и за какой месяц — `PayrollTarget`), выплата, листок PDF, онлайн-чек | 4 |
 | timesheet | табель месяца: «проверен», праздники, график и отметки сотрудника, дни учителя из журнала (`features/timesheet`) | 4 |
-| reports | отчёты по каталогу сервера (`/api/Reports`): список по разделам, отчёт по ключу (период, фильтры, группировка, итоги, строки карточками, Excel через `share_plus`), аналитика периода с прошлым, «Требует внимания»; полосы-доли без пакета графиков (`features/reports`) | 4 |
+| reports | отчёты по каталогу сервера (`/api/Reports`): список по разделам с поиском, отчёт по ключу (период, фильтры, группировка, сортировка, столбцы, итоги, строки карточками, Excel и PDF через `share_plus`, сохранённые шаблоны), аналитика периода с прошлым, «Требует внимания»; столбцы и полосы-доли без пакета графиков (`features/reports`) | 4 |
 | dashboard | вкладки дашборда веба, которых нет на главной: финансы центра (деньги по дням, оплата месяца, доход по курсам), динамика по месяцам, журнал за день, темы и задания за день, кабинеты за день (`features/dashboard`) | 4 |
 | payroll_contracts | версии договора зарплаты ментора и сотрудника (список на карточке, шторка версии, составляющие) | 4 |
 | candidates | заявки (анкеты кандидатов): список по статусам, звонок, смена статуса, создание; блок «Новые заявки» на главной Admin (`features/candidates`) | 4 |

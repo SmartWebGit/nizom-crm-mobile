@@ -31,7 +31,7 @@ class MonthlyTrendsView extends StatelessWidget {
   }
 
   static String _percent(num? value) =>
-      value == null ? '—' : '${formatScore(value)} %';
+      value == null ? '—' : formatPercent(value);
 
   ProportionLine _line(AppLocalizations l10n, MonthlyTrend month, num max) {
     final label = _label(l10n, month);

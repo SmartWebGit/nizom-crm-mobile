@@ -12,9 +12,13 @@ import 'package:nizom_crm_mobile/features/dashboard/domain/money_day.dart';
 import 'package:nizom_crm_mobile/features/dashboard/domain/payment_status.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/course_income_card.dart';
+import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/money_breakdown.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/money_days_block.dart';
 import 'package:nizom_crm_mobile/features/dashboard/presentation/widgets/payment_status_card.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_period_chip.dart';
+import 'package:nizom_crm_mobile/features/reports/domain/report_analytics.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
@@ -24,16 +28,19 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
-/// "Money and courses" (web `/dashboard/finance`): money by day over a period, then a month —
+/// "Money and courses" (web `/dashboard/finance`): money by day over a period, how it moved against
+/// the period before, where it went and how it came in, then a month —
 /// payments due and paid, and each course's expected and paid money (with teachers' pay for those
 /// who see salaries). Each part has its Excel file, as on the web.
 class DashboardFinanceScreen extends ConsumerWidget {
   const DashboardFinanceScreen({super.key});
 
-  Future<void> _refresh(WidgetRef ref) async {
+  Future<void> _refresh(WidgetRef ref, FinancePeriod period) async {
     try {
       await Future.wait<Object?>([
         ref.refresh(moneyDaysProvider.future),
+        if (period.days() <= ReportAnalytics.maxDays)
+          ref.refresh(periodAnalyticsProvider(period).future),
         ref.refresh(paymentStatusProvider.future),
         ref.refresh(courseIncomeProvider.future),
       ]);
@@ -48,6 +55,7 @@ class DashboardFinanceScreen extends ConsumerWidget {
     final role = ref.watch(currentRoleProvider);
     final canExport = can(role, AppAction.financeExport);
     final withSalary = can(role, AppAction.salaryView);
+    final period = ref.watch(moneyPeriodProvider);
     final month = ref.watch(dashboardMonthProvider);
     final monthController = ref.read(dashboardMonthProvider.notifier);
     final actions = ref.read(dashboardActionsProvider);
@@ -60,7 +68,7 @@ class DashboardFinanceScreen extends ConsumerWidget {
         title: Text(l10n.dashboardFinanceTitle),
       ),
       body: AppRefresh(
-        onRefresh: () => _refresh(ref),
+        onRefresh: () => _refresh(ref, period),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: context.screenPadding,
@@ -73,7 +81,7 @@ class DashboardFinanceScreen extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FinancePeriodChip(
-                  value: ref.watch(moneyPeriodProvider),
+                  value: period,
                   onChanged: (period) {
                     if (period != null) {
                       ref.read(moneyPeriodProvider.notifier).set(period);
@@ -84,13 +92,14 @@ class DashboardFinanceScreen extends ConsumerWidget {
               ],
             ),
             gap,
-            AsyncBlock<MoneyDays>(
+            AsyncBlock<List<MoneyDay>>(
               value: ref.watch(moneyDaysProvider),
               onRetry: () => ref.invalidate(moneyDaysProvider),
               loading: const SkeletonBox(height: 200),
-              data: (money) =>
-                  MoneyDaysBlock(money: money, withSalary: withSalary),
+              data: (days) =>
+                  MoneyDaysBlock(days: days, withSalary: withSalary),
             ),
+            MoneyBreakdown(period: period, withSalary: withSalary),
             const SizedBox(height: AppSpacing.s4),
             SectionDivider(label: l10n.dashboardMonthSection),
             gap,

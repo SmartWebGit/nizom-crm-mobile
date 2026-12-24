@@ -100,7 +100,7 @@ class MonthlyReportView extends StatelessWidget {
             ),
             FinanceLine(
               label: l10n.monthCollectionRate,
-              value: '${formatScore(summary.collectionRate)}%',
+              value: formatPercent(summary.collectionRate),
               strong: true,
             ),
             FinanceLine(

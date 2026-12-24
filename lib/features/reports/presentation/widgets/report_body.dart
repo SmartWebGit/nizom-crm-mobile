@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_query.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_applied_filters.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_controls_bar.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_row_card.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_summary_card.dart';
@@ -32,6 +33,7 @@ class ReportBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final query = ref.watch(reportQueryProvider(link));
     final first = ref.watch(reportFirstPageProvider(link));
     final rows = ref.watch(reportRowsProvider(link));
     final notifier = ref.read(reportRowsProvider(link).notifier);
@@ -82,6 +84,16 @@ class ReportBody extends ConsumerWidget {
           padding: context.screenPadding,
           children: [
             ReportControlsBar(report: report, link: link),
+            if (ReportAppliedFilters.of(report, query.filters).isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.s2),
+              ReportAppliedFilters(
+                report: report,
+                filters: query.filters,
+                onChanged: (filters) => ref
+                    .read(reportQueryProvider(link).notifier)
+                    .set(query.withFilters(filters)),
+              ),
+            ],
             if (run != null && !first.isLoading) ...[
               const SizedBox(height: AppSpacing.s3),
               ReportSummaryCard(run: run),

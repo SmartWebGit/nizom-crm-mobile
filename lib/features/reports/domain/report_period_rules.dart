@@ -43,9 +43,3 @@ List<DateTime> reportMonthChoices([DateTime? now]) {
       DateTime(clock.year, clock.month + shift),
   ];
 }
-
-/// This month by Dushanbe, as its first day.
-DateTime reportThisMonth([DateTime? now]) {
-  final clock = now ?? dushanbeNow();
-  return DateTime(clock.year, clock.month);
-}

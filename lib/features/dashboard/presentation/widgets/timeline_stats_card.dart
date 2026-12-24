@@ -39,7 +39,7 @@ class TimelineStatsCard extends StatelessWidget {
           ),
           FinanceLine(
             label: l10n.dashboardStatOccupancy,
-            value: '${formatScore(timeline.occupancyPercent)} %',
+            value: formatPercent(timeline.occupancyPercent),
           ),
           FinanceLine(
             label: l10n.dashboardStatConflicts,

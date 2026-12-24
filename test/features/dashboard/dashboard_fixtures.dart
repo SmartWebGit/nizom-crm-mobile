@@ -9,6 +9,86 @@ const moneyDaysBody = {
   ],
 };
 
+/// `nizom-docs/api/reports.md`, "Аналитика": the same period against the one before.
+const moneyAnalyticsBody = {
+  'statusCode': 200,
+  'data': {
+    'from': '2026-12-01',
+    'to': '2026-12-03',
+    'previousFrom': '2026-11-28',
+    'previousTo': '2026-11-30',
+    'cards': [
+      {
+        'key': 'cashIncome',
+        'title': 'Доход',
+        'type': 'money',
+        'value': 5000,
+        'deltaPercent': 25,
+      },
+      {
+        'key': 'expense',
+        'title': 'Расходы',
+        'type': 'money',
+        'value': 1500,
+        'deltaPercent': 8.3,
+      },
+      {
+        'key': 'net',
+        'title': 'Чистый доход',
+        'type': 'money',
+        'value': 3500,
+        'deltaPercent': 40,
+      },
+    ],
+    'charts': [
+      {
+        'key': 'cashFlow',
+        'title': 'Доход и расход',
+        'series': [
+          {'key': 'income', 'title': 'Доход'},
+          {'key': 'expense', 'title': 'Расход'},
+        ],
+        'points': [
+          {
+            'label': '01.12.2026',
+            'values': {'income': 3000, 'expense': 1000},
+          },
+        ],
+      },
+      {
+        'key': 'expenseByCategory',
+        'title': 'Расходы по категориям',
+        'series': [
+          {'key': 'amount', 'title': 'Сумма'},
+        ],
+        'points': [
+          {
+            'label': 'Аренда',
+            'values': {'amount': 1000},
+          },
+          {
+            'label': 'Реклама',
+            'values': {'amount': 500},
+          },
+        ],
+      },
+      {
+        'key': 'incomeByMethod',
+        'title': 'Доход по способам оплаты',
+        'series': [
+          {'key': 'amount', 'title': 'Сумма'},
+        ],
+        'points': [
+          {
+            'label': 'Наличные',
+            'values': {'amount': 5000},
+          },
+        ],
+      },
+    ],
+  },
+};
+
 const paymentStatusBody = {
   'statusCode': 200,
   'data': {

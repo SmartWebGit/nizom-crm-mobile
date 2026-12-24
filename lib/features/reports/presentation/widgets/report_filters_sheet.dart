@@ -39,19 +39,11 @@ class _ReportFiltersSheetState extends State<ReportFiltersSheet> {
   /// Bumped by "Reset", so the text fields start again empty.
   int _generation = 0;
 
-  void _set(String key, Object? value) => setState(() {
-    _draft = {
-      for (final entry in _draft.entries)
-        if (entry.key != key &&
-            !(widget.report.filter(entry.key)?.dependsOn.contains(key) ??
-                false))
-          entry.key: entry.value,
-      key: value,
-    };
-  });
+  void _set(String key, Object? value) =>
+      setState(() => _draft = widget.report.changeFilter(_draft, key, value));
 
   void _reset() => setState(() {
-    _draft = {};
+    _draft = widget.report.onlySearch(_draft);
     _generation++;
   });
 
@@ -70,14 +62,15 @@ class _ReportFiltersSheetState extends State<ReportFiltersSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final filter in widget.report.filters) ...[
-            ReportFilterField(
-              filter: filter,
-              draft: _draft,
-              onChanged: (value) => _set(filter.key, value),
-            ),
-            const SizedBox(height: AppSpacing.s3),
-          ],
+          for (final filter in widget.report.filters)
+            if (filter != widget.report.search) ...[
+              ReportFilterField(
+                filter: filter,
+                draft: _draft,
+                onChanged: (value) => _set(filter.key, value),
+              ),
+              const SizedBox(height: AppSpacing.s3),
+            ],
           AppButton(
             label: l10n.reportsReset,
             variant: AppButtonVariant.text,

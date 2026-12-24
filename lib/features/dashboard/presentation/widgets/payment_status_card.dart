@@ -26,7 +26,7 @@ class PaymentStatusCard extends StatelessWidget {
           lines: [
             ProportionLine(
               label: l10n.dashboardCollected,
-              value: '${formatScore(status.paidPercentage)} %',
+              value: formatPercent(status.paidPercentage),
               bars: [
                 (
                   fraction: ProportionBars.share(

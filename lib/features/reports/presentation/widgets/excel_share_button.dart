@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/share_server_file.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// "Excel": asks the server for the file of what is on screen ([load]) and hands it to the system
 /// "Share" sheet, from where it is opened or saved (as the payslip PDF). One tap, one file: a second
@@ -28,13 +28,7 @@ class _ExcelShareButtonState extends State<ExcelShareButton> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      final file = await widget.load();
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile.fromData(file.bytes, mimeType: ExcelFile.mimeType)],
-          fileNameOverrides: [file.fileName],
-        ),
-      );
+      await shareServerFile(await widget.load());
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
     } finally {
