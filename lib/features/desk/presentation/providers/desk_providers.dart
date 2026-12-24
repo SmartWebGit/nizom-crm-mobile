@@ -71,13 +71,19 @@ final deskCashAlertsProvider = FutureProvider.autoDispose<CashControlSummary>((
   final range = FinancePeriod.thisMonth.range();
   return ref
       .watch(cashControlRepositoryProvider)
-      .summary(from: range.from, to: range.to);
+      .summary(
+        from: range.from,
+        to: range.to,
+        centerId: ref.watch(centerIdFilterProvider),
+      );
 });
 
 /// Subgroups whose dates ran out or end within a week.
 final deskExpiringSubgroupsProvider =
     FutureProvider.autoDispose<List<ExpiringSubgroup>>(
-      (ref) => ref.watch(clusterGroupsRepositoryProvider).expiringSubgroups(),
+      (ref) => ref
+          .watch(clusterGroupsRepositoryProvider)
+          .expiringSubgroups(centerId: ref.watch(centerIdFilterProvider)),
     );
 
 /// Colleagues' birthdays of the coming week.

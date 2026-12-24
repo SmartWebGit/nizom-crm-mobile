@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/expiring_subgroup.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_alert_section.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_preview_list.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
@@ -14,21 +15,29 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 /// Subgroups whose dates ran out or end within a week (the banner of the web's schedule): give them
 /// new dates before the class comes to a lesson that is not there. A row opens the cluster group.
-/// None, or a failed load, draws nothing.
+/// None draws nothing.
 class DeskExpiringBlock extends ConsumerWidget {
   const DeskExpiringBlock({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final subgroups = ref.watch(deskExpiringSubgroupsProvider).value;
-    if (subgroups == null || subgroups.isEmpty) return const SizedBox.shrink();
-    return DeskSection(
-      title: l10n.deskExpiringTitle,
-      child: DeskPreviewList(
-        showAllLabel: l10n.deskShowAll,
-        rows: [for (final subgroup in subgroups) _row(context, subgroup)],
-      ),
+    final title = l10n.deskExpiringTitle;
+    return DeskAlertSection<List<ExpiringSubgroup>>(
+      title: title,
+      value: ref.watch(deskExpiringSubgroupsProvider),
+      onRetry: () => ref.invalidate(deskExpiringSubgroupsProvider),
+      data: (subgroups) => subgroups.isEmpty
+          ? const SizedBox.shrink()
+          : DeskSection(
+              title: title,
+              child: DeskPreviewList(
+                showAllLabel: l10n.deskShowAll,
+                rows: [
+                  for (final subgroup in subgroups) _row(context, subgroup),
+                ],
+              ),
+            ),
     );
   }
 

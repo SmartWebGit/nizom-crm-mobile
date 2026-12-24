@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_provi
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/money_moved.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/wallet_history_provider.dart';
 import 'package:nizom_crm_mobile/features/students/data/students_repository.dart';
 
@@ -91,6 +92,7 @@ class StudentWalletActions {
       ..invalidate(deskDebtsProvider)
       ..invalidate(deskUpcomingProvider)
       ..invalidate(debtorsProvider)
-      ..invalidate(upcomingPaymentsProvider);
+      ..invalidate(upcomingPaymentsProvider)
+      ..invalidate(attentionProvider);
   }
 }

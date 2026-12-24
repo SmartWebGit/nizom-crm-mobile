@@ -16,7 +16,8 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/user_avatar.dart';
 
 /// Colleagues' birthdays of the coming week, today's first, with the phone beside them: a reason to
-/// ring and say a kind word. None, or a failed load, draws nothing.
+/// ring and say a kind word. None draws nothing, and neither does a failed load: nobody misses
+/// anything they had to do.
 class DeskBirthdaysBlock extends ConsumerWidget {
   const DeskBirthdaysBlock({super.key});
 

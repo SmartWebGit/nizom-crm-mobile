@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
@@ -49,13 +50,18 @@ List<Override> _overrides({
   CashControlSummary? cash,
   List<ExpiringSubgroup> expiring = const [],
   List<StaffBirthday> birthdays = const [],
+  Future<CashControlSummary> Function()? loadCash,
+  Future<List<ExpiringSubgroup>> Function()? loadExpiring,
 }) => [
   isReadOnlyProvider.overrideWithValue(false),
   attentionProvider.overrideWith((ref) async => attention),
   deskCashAlertsProvider.overrideWith(
-    (ref) async => cash ?? CashControlSummary.fromJson(const {}),
+    (ref) async =>
+        await loadCash?.call() ?? cash ?? CashControlSummary.fromJson(const {}),
   ),
-  deskExpiringSubgroupsProvider.overrideWith((ref) async => expiring),
+  deskExpiringSubgroupsProvider.overrideWith(
+    (ref) async => await loadExpiring?.call() ?? expiring,
+  ),
   deskBirthdaysProvider.overrideWith((ref) async => birthdays),
   unreadNotificationsCountProvider.overrideWith(
     (ref) async => UnreadNotifications.none,
@@ -305,6 +311,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened.single.location, AppRoutes.cohort(15));
   });
+
+  testWidgets(
+    'a warning block that did not load says so, with "Retry"; one the '
+    'role may not see stays away',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 3200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var asked = 0;
+      await pumpRoutedApp(
+        tester,
+        StaffHomeView(user: _user(Role.manager)),
+        overrides: _overrides(
+          loadCash: () async {
+            asked++;
+            if (asked > 1) {
+              return CashControlSummary.fromJson(const {'smsProblems': 4});
+            }
+            throw const ApiException(
+              kind: ApiErrorKind.server,
+              statusCode: 500,
+            );
+          },
+          loadExpiring: () async => throw const ApiException(
+            kind: ApiErrorKind.forbidden,
+            statusCode: 403,
+          ),
+        ),
+      );
+
+      expect(find.text(_l10n.deskCashAlerts), findsOneWidget);
+      expect(find.text(_l10n.cashSmsProblems), findsNothing);
+      expect(find.text(_l10n.deskExpiringTitle), findsNothing);
+
+      await tester.tap(find.text(_l10n.retry));
+      await tester.pumpAndSettle();
+      expect(find.text(_l10n.cashSmsProblems), findsOneWidget);
+      expect(find.text(_l10n.retry), findsNothing);
+    },
+  );
 
   testWidgets('birthdays: today\'s is marked, the rest unfold in place', (
     tester,

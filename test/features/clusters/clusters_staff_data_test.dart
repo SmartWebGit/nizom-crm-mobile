@@ -227,6 +227,7 @@ void main() {
       final request = adapter.requests.single;
       expect(request.path, '/ClusterGroup/expiring-subgroups');
       expect(request.queryParameters['daysAhead'], 7);
+      expect(request.queryParameters, isNot(contains('centerId')));
       expect(found.first.endDate, DateTime(2027, 2, 3));
       expect(found.first.scheduleExpired, isTrue);
       // A bare row stays readable: launched, not expired, no made-up mentor or date.

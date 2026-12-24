@@ -50,13 +50,17 @@ class ClusterGroupsRepository {
   }
 
   /// `GET /api/ClusterGroup/expiring-subgroups`: subgroups of the branch whose dates ran out or end
-  /// within [daysAhead] days. The staff's.
-  Future<List<ExpiringSubgroup>> expiringSubgroups({int daysAhead = 7}) {
+  /// within [daysAhead] days. The staff's; [centerId] is the branch a SuperAdmin picked.
+  Future<List<ExpiringSubgroup>> expiringSubgroups({
+    int daysAhead = 7,
+    int? centerId,
+  }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
         '/ClusterGroup/expiring-subgroups',
         queryParameters: {
           'daysAhead': daysAhead,
+          'centerId': ?centerId,
           'pageNumber': 1,
           'pageSize': _expiringPageSize,
         },
