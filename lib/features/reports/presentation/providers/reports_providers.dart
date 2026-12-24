@@ -74,6 +74,10 @@ class ReportRowsNotifier extends PagedNotifier<ReportRow> {
 
   final ReportLink link;
 
+  /// Its first page comes with the texts and the summary, and a run is heavy: not by itself.
+  @override
+  bool get keepsPages => false;
+
   @override
   Future<PagedState<ReportRow>> build() async {
     await ref.watch(reportFirstPageProvider(link).future);

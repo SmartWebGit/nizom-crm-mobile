@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/classrooms/domain/classroom.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/providers/classrooms_providers.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/widgets/classroom_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/widgets/classroom_list_row.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
@@ -28,7 +29,7 @@ class ClassroomsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final page = ref.watch(classroomsProvider);
-    final total = page.isLoading ? null : page.value?.totalRecords;
+    final total = page.shownTotal;
     final mayCreate = can(
       ref.watch(currentRoleProvider),
       AppAction.classroomsCreate,

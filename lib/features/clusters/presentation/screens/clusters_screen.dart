@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/providers/cluste
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_form_sheet.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/cluster_list_row.dart';
 import 'package:nizom_crm_mobile/features/courses/presentation/widgets/course_months_chip.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_filter_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -43,9 +44,7 @@ class ClustersScreen extends ConsumerWidget {
 
     FolderTab<GroupStatus> tab(GroupStatus value, String name) {
       // The count is known for the tab on screen only.
-      final count = value == status && !page.isLoading
-          ? page.value?.totalRecords
-          : null;
+      final count = value == status ? page.shownTotal : null;
       return FolderTab(
         value: value,
         label: count == null ? name : '$name · $count',

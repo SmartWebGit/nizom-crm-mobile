@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 /// What a paginated list screen shows: the pages loaded so far and what is happening next.
 class PagedState<T> {
   const PagedState({
@@ -40,4 +42,10 @@ class PagedState<T> {
           : (loadMoreError ?? this.loadMoreError),
     );
   }
+}
+
+extension PagedValueTotal<T> on AsyncValue<PagedState<T>> {
+  /// How many rows there are under the filters on screen, for a title or a tab. `null` while another
+  /// filter loads: the old number is not its own. The same list read again keeps its number.
+  int? get shownTotal => isReloading ? null : value?.totalRecords;
 }

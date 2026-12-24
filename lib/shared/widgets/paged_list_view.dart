@@ -242,7 +242,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         child: data.items.isEmpty
             ? _empty(context)
             : AnimatedOpacity(
-                opacity: value.isLoading ? 0.5 : 1,
+                opacity: value.isReloading ? 0.5 : 1,
                 duration: AppMotion.resolve(context, AppMotion.base),
                 curve: AppMotion.curve,
                 child: ListEntrance(child: _list(context, data, rows)),

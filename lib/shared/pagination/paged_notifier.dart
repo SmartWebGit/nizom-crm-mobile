@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/platform/app_returns_provider.dart';
 import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
-
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
 /// Base for every paginated list (groups, students, payments...). A feature subclass only says how
@@ -18,8 +18,15 @@ import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 ///   Future<PaginatedResponse<Group>> fetchPage(int pageNumber, int pageSize) => ...;
 /// }
 /// ```
+///
+/// The list stays fresh where it stands: when it is read again with the same filters (something was
+/// saved and it was invalidated, a pull, the app is back after a while), every page on screen comes
+/// back in one request, so the person does not lose their place.
 abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   static const int defaultPageSize = 12;
+
+  /// The most pages one request brings back: some lists of the server give 100 rows at most.
+  static const int _maxPagesAtOnce = 8;
 
   /// Bumped on every reload, so a slow "load more" for old filters is dropped instead of being
   /// appended to the new list.
@@ -32,10 +39,32 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
   /// added as they come.
   Object? idOf(T item) => null;
 
+  /// Off for a list that is always run anew from its first page (a report).
+  bool get keepsPages => true;
+
+  /// What `build` returns: the first page, or every page on screen when the same list is read again.
   Future<PagedState<T>> loadFirstPage() async {
     _generation++;
-    final page = await fetchPage(1, defaultPageSize);
-    return _toState(page);
+    if (!keepsPages) return _toState(await fetchPage(1, defaultPageSize));
+    final pages = _pagesOnScreen;
+    ref.listen(appReturnsProvider, (_, _) => _refreshOnReturn());
+    final page = await fetchPage(1, defaultPageSize * pages);
+    return pages == 1 ? _toState(page) : _splitState(page);
+  }
+
+  int get _pagesOnScreen {
+    final shown = state;
+    // Another filter: the rows on screen are not this list's.
+    if (!shown.isRefreshing) return 1;
+    final rows = shown.value?.items.length ?? 0;
+    return (rows / defaultPageSize).ceil().clamp(1, _maxPagesAtOnce);
+  }
+
+  void _refreshOnReturn() {
+    final rows = state.value?.items.length ?? 0;
+    // Rows past the limit would not come back, and the person's place with them: a pull is theirs.
+    if (rows > defaultPageSize * _maxPagesAtOnce) return;
+    ref.invalidateSelf();
   }
 
   /// Appends the next page. Safe to call on every scroll event: does nothing while a page is
@@ -155,6 +184,22 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
         isLoadingMore: false,
         clearLoadMoreError: true,
       ),
+    );
+  }
+
+  /// The state of several pages that came as one: their number is counted back.
+  PagedState<T> _splitState(PaginatedResponse<T> page) {
+    final rows = page.data;
+    if (rows.length < defaultPageSize) return _toState(page);
+    final totalPages = (page.totalRecords / defaultPageSize).ceil();
+    final isAll = rows.length >= page.totalRecords;
+    // Only whole pages, or the next one would repeat or skip rows.
+    final pages = isAll ? totalPages : rows.length ~/ defaultPageSize;
+    return PagedState(
+      items: isAll ? rows : rows.sublist(0, pages * defaultPageSize),
+      pageNumber: pages,
+      totalPages: totalPages,
+      totalRecords: page.totalRecords,
     );
   }
 
