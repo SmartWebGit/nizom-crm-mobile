@@ -81,7 +81,9 @@ class PayrollContractsSection extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.s2),
                   child: Text(
-                    l10n.payrollEmpty,
+                    subject.isEmployee
+                        ? l10n.payrollEmpty
+                        : l10n.payrollEmptyMentor,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

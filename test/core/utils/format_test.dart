@@ -14,13 +14,13 @@ void main() {
       expect(_plain(formatTjs(1234.5)), '1 234,5 TJS');
     });
     test('handles zero and negatives', () {
-      expect(formatTjs(0), '0 TJS');
+      expect(formatTjs(0), '0\u00A0TJS');
       expect(_plain(formatTjs(-1500)), '-1 500 TJS');
     });
     test('a signed sum says which way the money went', () {
       expect(_plain(formatSignedTjs(1500)), '+1 500 TJS');
       expect(_plain(formatSignedTjs(-1500)), '−1 500 TJS');
-      expect(formatSignedTjs(0), '0 TJS');
+      expect(formatSignedTjs(0), '0\u00A0TJS');
     });
     test('a sum for a narrow place goes without the currency', () {
       expect(_plain(formatAmount(1234.5)), '1 234,5');

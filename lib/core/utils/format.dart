@@ -1,5 +1,6 @@
-/// Money as the web shows it: `1 234 TJS`, `1 234,5 TJS`.
-String formatTjs(num value) => '${formatAmount(value)} TJS';
+/// Money as the web shows it: `1 234 TJS`, `1 234,5 TJS`. Its spaces do not break: a sum never
+/// leaves its currency on the next line.
+String formatTjs(num value) => '${formatAmount(value)}\u00A0TJS';
 
 /// A sum that says which way the money went: `+1 200 TJS`, `−300 TJS`, `0 TJS`.
 String formatSignedTjs(num value) {

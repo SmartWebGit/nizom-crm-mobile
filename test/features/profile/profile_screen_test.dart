@@ -1301,7 +1301,7 @@ void main() {
         // "Study": the wallet row of the home and the comments with the latest one.
         expect(find.text(_l10n.profileSectionStudy), findsOneWidget);
         expect(find.byType(StudentWalletTile), findsOneWidget);
-        expect(find.textContaining('1\u00A0200 TJS'), findsOneWidget);
+        expect(find.textContaining('1\u00A0200\u00A0TJS'), findsOneWidget);
         expect(
           find.text(_l10n.studentWalletWillCharge(formatTjs(250))),
           findsOneWidget,

@@ -4753,10 +4753,11 @@
   "@payrollSectionTitle": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
-  "payrollEmpty": "Договора пока нет. Без него зарплату не посчитать, а ментора нельзя поставить в группу.",
+  "payrollEmpty": "Договора пока нет. Без него зарплату не посчитать.",
   "@payrollEmpty": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."
   },
+  "payrollEmptyMentor": "Договора пока нет. Без него зарплату не посчитать, а ментора нельзя поставить в группу.",
   "payrollAdd": "Добавить договор",
   "@payrollAdd": {
     "description": "Payroll contract versions of a teacher or employee, Manager/SuperAdmin (2026-12-12)."

@@ -177,8 +177,8 @@ void main() {
     await pick(tester, 'English A1 evening');
 
     expect(find.text(_l10n.transferMoved), findsOneWidget);
-    expect(find.text('69 TJS'), findsOneWidget);
-    expect(find.text(_l10n.transferShortfall('35 TJS')), findsOneWidget);
+    expect(find.text('69\u00A0TJS'), findsOneWidget);
+    expect(find.text(_l10n.transferShortfall('35\u00A0TJS')), findsOneWidget);
     expect(find.text(_l10n.transferWarnOtherCourse), findsOneWidget);
     // A code the app does not know is not shown.
     expect(find.textContaining('SOMETHING_NEW'), findsNothing);
@@ -257,7 +257,7 @@ void main() {
     await tester.tap(find.text(_l10n.groupFirstPeriodFull));
     await tester.pumpAndSettle();
     expect(
-      find.text('${_l10n.groupFirstPeriodFull} · 150 TJS'),
+      find.text('${_l10n.groupFirstPeriodFull} · 150\u00A0TJS'),
       findsOneWidget,
     );
     await move(tester);
@@ -284,7 +284,7 @@ void main() {
     await tester.enterText(amount, '130');
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(
-      find.text(_l10n.transferOwnAmountTooLarge('120 TJS')),
+      find.text(_l10n.transferOwnAmountTooLarge('120\u00A0TJS')),
       findsOneWidget,
     );
     expect(tester.widget<AppButton>(submit()).onPressed, isNull);
@@ -373,7 +373,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, '90');
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(
-      find.text(_l10n.transferOwnAmountTooLarge('69 TJS')),
+      find.text(_l10n.transferOwnAmountTooLarge('69\u00A0TJS')),
       findsOneWidget,
     );
 
