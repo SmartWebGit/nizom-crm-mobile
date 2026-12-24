@@ -14,7 +14,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_row_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_row_tile.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_totals_card.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_flow_summary.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/transaction_create_sheet.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
@@ -30,7 +30,6 @@ const _skeletonRow = CashFlowRow(
   typeKey: 'TopUp',
   hasTime: true,
   isReversed: false,
-  groupNames: [],
 );
 
 /// "Income" or "Expenses" of the branch: the period's totals, then every line, newest first; a
@@ -72,7 +71,6 @@ class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
     final l10n = context.l10n;
     final type = _type;
     final income = type == CashFlowType.income;
-    final totals = ref.watch(cashFlowTotalsProvider(type));
     final mayBook = canBookTransactions(
       ref.watch(currentRoleProvider),
       pickedCenterId: ref.watch(centerIdFilterProvider),
@@ -130,16 +128,6 @@ class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
             ),
           ),
           CashFlowFiltersBar(key: ValueKey(type), type: type),
-          if (totals != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenH,
-                AppSpacing.s3,
-                AppSpacing.screenH,
-                0,
-              ),
-              child: CashFlowTotalsCard(type: type, totals: totals),
-            ),
           Expanded(
             child: PagedListView<CashFlowRow>(
               key: ValueKey(type),
@@ -153,6 +141,7 @@ class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
               separatorHeight: AppSpacing.s1h,
               emptyMessage: l10n.cashEmpty,
               placeholder: _skeletonRow,
+              header: CashFlowSummary(type: type),
               onRefresh: () => ref.refresh(cashFlowProvider(type).future),
               onLoadMore: () =>
                   ref.read(cashFlowProvider(type).notifier).loadMore(),

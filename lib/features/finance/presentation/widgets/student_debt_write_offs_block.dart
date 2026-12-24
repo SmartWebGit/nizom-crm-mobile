@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/debt_write_off.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/debt_write_off_row.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/write_off_details_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -44,7 +45,15 @@ class StudentDebtWriteOffsBlock extends ConsumerWidget {
             children: [
               for (final (index, writeOff) in writeOffs.indexed) ...[
                 if (index > 0) const SizedBox(height: AppSpacing.s1h),
-                DebtWriteOffRow(writeOff: writeOff, showStudent: false),
+                DebtWriteOffRow(
+                  writeOff: writeOff,
+                  showStudent: false,
+                  onTap: () => WriteOffDetailsSheet.show(
+                    context,
+                    writeOff,
+                    onOwnCard: true,
+                  ),
+                ),
               ],
               const SizedBox(height: AppSpacing.s3),
               AppButton(

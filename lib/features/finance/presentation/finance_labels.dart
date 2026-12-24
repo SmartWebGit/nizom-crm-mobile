@@ -1,13 +1,16 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart' show IconData;
+import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/enums/transaction_category_label.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation_label.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 
@@ -74,6 +77,29 @@ String cashKindKeyLabel(
         serverLabel ??
         l10n.walletOperationOther,
 };
+
+/// The name of a total: expenses without the salaries (an Admin's) go by the server's own words
+/// for them, "Expenses without salary".
+String cashFlowTotalLabel(
+  AppLocalizations l10n,
+  CashFlowType type,
+  CashFlowTotals totals,
+) {
+  final renamed = type == CashFlowType.expense && totals.salaryExcluded;
+  return (renamed ? totals.expenseTitle : null) ?? l10n.cashTotal;
+}
+
+/// An operation another line points to: what it was and how much, `Пополнение · 500 TJS`.
+String cashEntryTitle(AppLocalizations l10n, CashEntry entry) => [
+  WalletOperation.fromKey(entry.type).label(l10n) ?? l10n.walletOperationOther,
+  formatTjs(entry.amount.abs()),
+].join(' · ');
+
+/// When that operation was made and by which cashier.
+String cashEntryMeta(AppLocalizations l10n, CashEntry entry) => [
+  formatDateTime(entry.createdAt),
+  if (entry.cashierName case final who?) l10n.walletCashier(who),
+].join(' · ');
 
 /// The icon of a line: a wallet operation's own, a coin for the rest.
 IconData cashFlowKindIcon(CashFlowRow row) =>

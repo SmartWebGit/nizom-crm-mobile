@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_expense_row.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_expense_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 const _skeletonExpense = CashExpense(
@@ -29,7 +30,10 @@ class CashExpensesList extends ConsumerWidget {
       placeholder: _skeletonExpense,
       onRefresh: () => ref.refresh(cashExpensesProvider.future),
       onLoadMore: () => ref.read(cashExpensesProvider.notifier).loadMore(),
-      itemBuilder: (context, expense) => CashExpenseRow(expense: expense),
+      itemBuilder: (context, expense) => CashExpenseRow(
+        expense: expense,
+        onTap: () => CashExpenseSheet.show(context, expense),
+      ),
     );
   }
 }

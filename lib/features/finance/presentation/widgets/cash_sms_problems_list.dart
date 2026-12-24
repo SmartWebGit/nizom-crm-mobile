@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_sms_problem_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_tab_hint.dart';
+import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_log_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 const _skeletonProblem = SmsProblem(
@@ -39,15 +38,11 @@ class CashSmsProblemsList extends ConsumerWidget {
             onRefresh: () => ref.refresh(cashSmsProblemsProvider.future),
             onLoadMore: () =>
                 ref.read(cashSmsProblemsProvider.notifier).loadMore(),
-            itemBuilder: (context, problem) {
-              final studentId = problem.studentId;
-              return CashSmsProblemRow(
-                problem: problem,
-                onTap: studentId == null
-                    ? null
-                    : () => context.push(AppRoutes.studentCard(studentId)),
-              );
-            },
+            // The SMS itself: its text, who it was for, "Send again" and the student's card.
+            itemBuilder: (context, problem) => CashSmsProblemRow(
+              problem: problem,
+              onTap: () => SmsLogSheet.showById(context, problem.smsLogId),
+            ),
           ),
         ),
       ],

@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
 
 /// The day's money in one direction: the total (cancellations off), how it was paid and what it
@@ -23,7 +24,7 @@ class DailyCashBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FinanceLine(
-          label: l10n.cashTotal,
+          label: cashFlowTotalLabel(l10n, type, totals),
           value: formatTjs(totals.totalAmount),
           strong: true,
           color: totals.totalAmount == 0

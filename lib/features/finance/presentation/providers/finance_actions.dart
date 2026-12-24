@@ -78,6 +78,8 @@ class FinanceActions {
       ..invalidate(studentPaymentSummaryProvider(studentId))
       ..invalidate(studentGroupsOverviewProvider(studentId))
       ..invalidate(debtWriteOffsProvider)
+      ..invalidate(periodWriteOffsProvider)
+      ..invalidate(dailyCashProvider)
       ..invalidate(studentDebtWriteOffsProvider(studentId))
       ..invalidate(deskDebtsProvider)
       ..invalidate(debtorsProvider)

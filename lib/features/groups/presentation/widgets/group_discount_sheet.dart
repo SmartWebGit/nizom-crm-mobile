@@ -155,7 +155,8 @@ class _GroupDiscountSheetState extends ConsumerState<GroupDiscountSheet>
             AppButton(
               label: l10n.groupDiscountRemove,
               variant: AppButtonVariant.dangerOutline,
-              onPressed: enabled ? () => _remove(discountId) : null,
+              locked: isReadOnly,
+              onPressed: submitting ? null : () => _remove(discountId),
             ),
           ],
         ],

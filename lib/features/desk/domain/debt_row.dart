@@ -22,6 +22,9 @@ abstract class DebtRow with _$DebtRow {
 
     /// What is left to pay: charged minus the discount minus what was paid.
     @Default(0) num balance,
+
+    /// The same before it was rounded to a whole somoni on a transfer; `null` when it was not.
+    num? exactBalance,
     @JsonKey(fromJson: parseDate) DateTime? dueDate,
     @Default(false) bool isOverdue,
   }) = _DebtRow;

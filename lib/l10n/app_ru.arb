@@ -3670,6 +3670,11 @@
   "@debtWriteOffsEmpty": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
+  "writtenOffTitle": "Списано долгов",
+  "writtenOffHint": "Не деньги: в доходы и итоги не входит",
+  "writeOffDetailsTitle": "Списанный долг",
+  "writeOffsOnlyStudent": "Только этот ученик",
+  "writeOffsOnlyGroup": "Только эта группа",
   "periodTitle": "Период",
   "@periodTitle": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
@@ -3901,6 +3906,7 @@
   "@cashOpenStudent": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
+  "moneyLinkCohort": "Группа кластера",
   "cashTabSummary": "Сводка",
   "@cashTabSummary": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
@@ -3917,7 +3923,7 @@
   "@cashCorrectionsEmpty": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
-  "cashCorrectionOf": "Отменили: {what}, провёл {who}",
+  "cashCorrectionOf": "Отменили: {what}. Кассир: {who}",
   "@cashCorrectionOf": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12).",
     "placeholders": {
@@ -3929,6 +3935,7 @@
       }
     }
   },
+  "cashCorrectionOriginal": "Что отменили",
   "cashFilterReceipt": "Чек",
   "@cashFilterReceipt": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
@@ -4053,15 +4060,6 @@
   "@monthPayrollPending": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
-  "monthWrittenOffCount": "Списано месяцев: {count}",
-  "@monthWrittenOffCount": {
-    "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12).",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "monthChecksTitle": "Проверка данных",
   "@monthChecksTitle": {
     "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
@@ -4086,10 +4084,6 @@
         "type": "int"
       }
     }
-  },
-  "writeOffsOfDay": "Списано долгов (не деньги)",
-  "@writeOffsOfDay": {
-    "description": "Money screens of the staff (More → Money), Admin/Manager (2026-12-12)."
   },
   "txCreateIncome": "Новый доход",
   "@txCreateIncome": {
@@ -4390,7 +4384,7 @@
   "@writeOffError": {
     "description": "Money actions of the staff: manual income/expense, refund, cancel, forgive a debt, Admin/Manager (2026-12-12)."
   },
-  "writeOffBy": "списал {name}",
+  "writeOffBy": "Кто списал: {name}",
   "@writeOffBy": {
     "description": "Money actions of the staff: manual income/expense, refund, cancel, forgive a debt, Admin/Manager (2026-12-12).",
     "placeholders": {
@@ -5617,7 +5611,7 @@
   "@timesheetNotConfirmedTitle": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14)."
   },
-  "timesheetConfirmedBy": "Проверил: {name}",
+  "timesheetConfirmedBy": "Кто проверил: {name}",
   "@timesheetConfirmedBy": {
     "description": "Timesheet of the month and the payslip PDF for the Manager (2026-12-14).",
     "placeholders": {
@@ -8178,7 +8172,7 @@
       }
     }
   },
-  "smsLogInitiatedBy": "Отправил",
+  "smsLogInitiatedBy": "Кто отправил",
   "@smsLogInitiatedBy": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
@@ -8270,7 +8264,7 @@
   "@smsCampaignRecipients": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsCampaignBy": "Отправил",
+  "smsCampaignBy": "Кто отправил",
   "@smsCampaignBy": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
@@ -8302,7 +8296,7 @@
   "@smsCampaignCancelError": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsCampaignCancelledBy": "Отменил(а): {name}",
+  "smsCampaignCancelledBy": "Кто отменил: {name}",
   "@smsCampaignCancelledBy": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
     "placeholders": {
@@ -9488,7 +9482,7 @@
   "@tasksAssignedTo": {
     "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
   },
-  "tasksAssignedBy": "Поставил",
+  "tasksAssignedBy": "Кто поставил",
   "@tasksAssignedBy": {
     "description": "Staff tasks (2026-12-19): internal tasks for the branch's staff, /api/tasks."
   },
@@ -9874,7 +9868,7 @@
   "@complaintsCashier": {
     "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
   },
-  "complaintsResolvedBy": "Закрыл",
+  "complaintsResolvedBy": "Кто закрыл",
   "@complaintsResolvedBy": {
     "description": "Client complaints (2026-12-19): GET /api/ReceiptComplaints, read only."
   },
@@ -10032,7 +10026,7 @@
       }
     }
   },
-  "cashPhoneChangedBy": "Менял: {name}, {date}",
+  "cashPhoneChangedBy": "Изменено: {name}, {date}",
   "@cashPhoneChangedBy": {
     "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review.",
     "placeholders": {
@@ -10150,6 +10144,15 @@
       }
     }
   },
+  "cashAnomalyExact": "Точная сумма по циклу: {amount}",
+  "@cashAnomalyExact": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashAnomalyCharges": "Списания за период",
   "cashAnomalyLeft": "ушёл {date}",
   "@cashAnomalyLeft": {
     "description": "Cash control, all tabs of the web (web parity, 2026-12-19).",
@@ -10189,8 +10192,8 @@
   "studentSmsEmpty": "SMS пока не было",
   "studentSmsAll": "Все SMS",
   "studentWriteOffsJournal": "Открыть журнал списаний",
-  "writeOffExactAmount": "точно {amount}",
-  "@writeOffExactAmount": {
+  "moneyExactAmount": "точно {amount}",
+  "@moneyExactAmount": {
     "placeholders": {
       "amount": {
         "type": "String"

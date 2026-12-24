@@ -33,6 +33,10 @@ abstract class CashFlowTotals with _$CashFlowTotals {
 
     /// An Admin sees no salaries: the server says so in its own words (`api/salary-visibility.md`).
     @JsonKey(fromJson: nonEmptyString) String? notice,
+
+    /// The sums are without the salaries; [expenseTitle] is the name they then go by.
+    @Default(false) bool salaryExcluded,
+    @JsonKey(fromJson: nonEmptyString) String? expenseTitle,
   }) = _CashFlowTotals;
 
   factory CashFlowTotals.fromJson(Map<String, dynamic> json) =>

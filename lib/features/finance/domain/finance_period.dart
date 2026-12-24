@@ -20,13 +20,17 @@ class FinancePeriod {
         : FinancePeriod._(_Preset.custom, start, end);
   }
 
-  /// The days a link names (`?from=2026-12-05&to=2026-12-05`); `null` when it names none.
+  /// The days a link names (`?from=2026-12-05&to=2026-12-05`), as a quick pick when they are one
+  /// ("Yesterday", "This month"); `null` when it names none.
   static FinancePeriod? fromLink({String? from, String? to}) {
     final start = parseDay(from);
     final end = parseDay(to) ?? start;
-    return start == null || end == null
-        ? null
-        : FinancePeriod.custom(from: start, to: end);
+    if (start == null || end == null) return null;
+    final days = FinancePeriod.custom(from: start, to: end);
+    for (final pick in values) {
+      if (pick.range() == days.range()) return pick;
+    }
+    return days;
   }
 
   static const today = FinancePeriod._(_Preset.today);

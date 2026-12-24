@@ -61,6 +61,7 @@ Future<FakeHttpAdapter> _open(
   Future<void> Function(BuildContext context, WidgetRef ref) show, {
   required Object? Function(RequestOptions request) answer,
   List<Override> overrides = const [],
+  bool readOnly = false,
 }) async {
   final adapter = FakeHttpAdapter((request) async {
     final body = answer(request);
@@ -78,7 +79,7 @@ Future<FakeHttpAdapter> _open(
     ),
     overrides: [
       dioProvider.overrideWithValue(fakeDio(adapter)),
-      isReadOnlyProvider.overrideWithValue(false),
+      isReadOnlyProvider.overrideWithValue(readOnly),
       currentRoleProvider.overrideWithValue(Role.manager),
       centerIdFilterProvider.overrideWithValue(null),
       ...overrides,
@@ -309,6 +310,34 @@ void main() {
     await _press(tester, _l10n.groupDiscountRemove);
     expect(adapter.requests.last.method, 'DELETE');
     expect(adapter.requests.last.path, '/Discounts/87');
+  });
+
+  testWidgets('a paused subscription: both discount buttons say why nothing '
+      'can be changed', (tester) async {
+    final adapter = await _open(
+      tester,
+      (context, _) =>
+          GroupDiscountSheet.show(context, groupId: 41, student: _student),
+      readOnly: true,
+      answer: (_) => {'statusCode': 200},
+    );
+
+    for (final label in [_l10n.studentSaveSubmit, _l10n.groupDiscountRemove]) {
+      expect(
+        tester
+            .widget<AppButton>(
+              find.ancestor(
+                of: find.text(label),
+                matching: find.byType(AppButton),
+              ),
+            )
+            .locked,
+        isTrue,
+        reason: label,
+      );
+      await _press(tester, label);
+    }
+    expect(adapter.requests, isEmpty);
   });
 
   testWidgets('a wrong discount is not sent', (tester) async {

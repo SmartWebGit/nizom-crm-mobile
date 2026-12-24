@@ -41,12 +41,9 @@ class DebtWriteOffRow extends StatelessWidget {
       subtitle: [
         if (title != period) period,
         writeOff.reason,
-        [
-          formatDate(writeOff.writtenOffAt),
-          if (who != null) l10n.writeOffBy(who),
-        ].join(' · '),
+        [formatDate(writeOff.writtenOffAt), ?who].join(' · '),
         if (exact != null && exact != writeOff.amount)
-          l10n.writeOffExactAmount(formatTjs(exact)),
+          l10n.moneyExactAmount(formatTjs(exact)),
       ].where((line) => line.isNotEmpty).join('\n'),
       subtitleMaxLines: 5,
       leading: AppIconSquare(
