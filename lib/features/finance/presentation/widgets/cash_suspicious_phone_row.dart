@@ -8,13 +8,16 @@ import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dar
 import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
+import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// One suspicious number: why it is suspicious, whose it is (an employee's, the students' and
-/// whether it is a parent's) and, for a changed one, what it was and who changed it.
+/// whether it is a parent's) and, for a changed one, what it was and who changed it. The phone
+/// button rings it: whose it is, is easiest asked.
 class CashSuspiciousPhoneRow extends StatelessWidget {
-  const CashSuspiciousPhoneRow({super.key, required this.phone});
+  const CashSuspiciousPhoneRow({super.key, required this.phone, this.onTap});
 
   final SuspiciousPhone phone;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +49,8 @@ class CashSuspiciousPhoneRow extends StatelessWidget {
         background: tone.background,
         foreground: tone.foreground,
       ),
+      trailing: PhoneCallButton(phone: phone.phone),
+      onTap: onTap,
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_figure.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 
 /// The period's sums over the income or expenses: the total (cancellations already off), how
@@ -39,7 +40,7 @@ class CashFlowTotalsCard extends StatelessWidget {
             children: [
               Expanded(
                 child: DeskFigure(
-                  label: l10n.cashTotal,
+                  label: cashFlowTotalLabel(l10n, type, totals),
                   value: formatTjs(total),
                   hint: totals.reversedAmount > 0
                       ? l10n.cashReversedTotal(formatTjs(totals.reversedAmount))

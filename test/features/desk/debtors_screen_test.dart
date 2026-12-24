@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
@@ -33,6 +34,7 @@ Future<FakeHttpAdapter> _pump(
               'studentName': 'Фотима Каримова',
               'groupName': 'English A1',
               'balance': 350,
+              'exactBalance': 350.4,
               'isOverdue': true,
             },
           ],
@@ -70,6 +72,11 @@ void main() {
       final now = dushanbeNow();
 
       expect(find.text('Фотима Каримова'), findsOneWidget);
+      expect(
+        find.textContaining(_l10n.moneyExactAmount(formatTjs(350.4))),
+        findsOneWidget,
+        reason: 'the debt was rounded on a transfer',
+      );
       expect(find.text(_l10n.reportsExcel), findsOneWidget);
       expect(
         find.text(formatMonthYear(_l10n, now.month, now.year)),

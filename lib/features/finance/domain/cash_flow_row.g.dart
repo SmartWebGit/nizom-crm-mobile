@@ -25,9 +25,13 @@ _CashFlowRow _$CashFlowRowFromJson(Map<String, dynamic> json) => _CashFlowRow(
   reversesTransactionId: (json['reversesTransactionId'] as num?)?.toInt(),
   reversalReason: nonEmptyString(json['reversalReason']),
   receiptCode: nonEmptyString(json['receiptCode']),
-  groupNames:
-      (json['groupNames'] as List<dynamic>?)
-          ?.map((e) => e as String)
+  recipientType: CashRecipientType.fromKey(json['recipientType']),
+  recipientId: (json['recipientId'] as num?)?.toInt(),
+  groups:
+      (objectList(json, 'groups') as List<dynamic>?)
+          ?.map((e) => StudentGroupLink.fromJson(e as Map<String, dynamic>))
           .toList() ??
-      [],
+      const <StudentGroupLink>[],
+  auditEntityType: nonEmptyString(json['auditEntityType']),
+  auditEntityId: (json['auditEntityId'] as num?)?.toInt(),
 );

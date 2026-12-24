@@ -42,7 +42,7 @@ class MonthlyReportScreen extends ConsumerWidget {
                 padding: EdgeInsets.only(top: AppSpacing.s4),
                 child: SkeletonBox(height: 240),
               ),
-              data: (report) => MonthlyReportView(report: report),
+              data: (report) => MonthlyReportView(report: report, month: month),
             ),
           ],
         ),

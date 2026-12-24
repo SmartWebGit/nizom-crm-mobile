@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_anomaly_row.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_anomaly_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_tab_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
@@ -39,18 +38,11 @@ class CashAnomaliesList extends ConsumerWidget {
                       itemCount: anomalies.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(height: AppSpacing.s1h),
-                      itemBuilder: (context, index) {
-                        final anomaly = anomalies[index];
-                        final studentId = anomaly.studentId;
-                        return CashAnomalyRow(
-                          anomaly: anomaly,
-                          onTap: studentId == null
-                              ? null
-                              : () => context.push(
-                                  AppRoutes.studentCard(studentId),
-                                ),
-                        );
-                      },
+                      itemBuilder: (context, index) => CashAnomalyRow(
+                        anomaly: anomalies[index],
+                        onTap: () =>
+                            CashAnomalySheet.show(context, anomalies[index]),
+                      ),
                     ),
             ),
           ),

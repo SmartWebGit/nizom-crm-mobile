@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_attending_row.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_attending_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_tab_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -38,15 +37,10 @@ class CashAttendingList extends ConsumerWidget {
             onRefresh: () => ref.refresh(cashAttendingProvider.future),
             onLoadMore: () =>
                 ref.read(cashAttendingProvider.notifier).loadMore(),
-            itemBuilder: (context, row) {
-              final studentId = row.studentId;
-              return CashAttendingRow(
-                row: row,
-                onTap: studentId == null
-                    ? null
-                    : () => context.push(AppRoutes.studentCard(studentId)),
-              );
-            },
+            itemBuilder: (context, row) => CashAttendingRow(
+              row: row,
+              onTap: () => CashAttendingSheet.show(context, row),
+            ),
           ),
         ),
       ],

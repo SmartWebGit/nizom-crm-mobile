@@ -18,12 +18,16 @@ class DebtPersonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final due = row.dueDate;
+    final exact = row.exactBalance;
+    final caption = due == null
+        ? row.groupName
+        : l10n.deskDueSince(row.groupName, formatDayMonthShort(l10n, due));
     return DeskPersonRow(
       id: row.studentId,
       name: row.studentName,
-      caption: due == null
-          ? row.groupName
-          : l10n.deskDueSince(row.groupName, formatDayMonthShort(l10n, due)),
+      caption: exact == null || exact == row.balance
+          ? caption
+          : '$caption · ${l10n.moneyExactAmount(formatTjs(exact))}',
       amount: formatTjs(row.balance),
       phone: row.phoneNumber ?? row.guardianPhone,
       alert: row.isOverdue,

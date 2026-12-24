@@ -4,11 +4,10 @@ import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_report.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/daily_cash_block.dart';
-import 'package:nizom_crm_mobile/features/finance/presentation/widgets/finance_line.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/written_off_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
@@ -72,16 +71,7 @@ class DailyCashScreen extends ConsumerWidget {
             block(CashFlowType.expense, expense),
             if (writtenOff > 0) ...[
               const SizedBox(height: AppSpacing.s4),
-              AppCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.s3,
-                  vertical: AppSpacing.s2,
-                ),
-                child: FinanceLine(
-                  label: l10n.writeOffsOfDay,
-                  value: formatTjs(writtenOff),
-                ),
-              ),
+              WrittenOffTile(from: day, to: day, amount: writtenOff),
             ],
           ],
         ),

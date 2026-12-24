@@ -13,6 +13,7 @@ _DebtRow _$DebtRowFromJson(Map<String, dynamic> json) => _DebtRow(
   guardianPhone: nonEmptyString(json['guardianPhone']),
   groupName: json['groupName'] as String? ?? '',
   balance: json['balance'] as num? ?? 0,
+  exactBalance: json['exactBalance'] as num?,
   dueDate: parseDate(json['dueDate']),
   isOverdue: json['isOverdue'] as bool? ?? false,
 );

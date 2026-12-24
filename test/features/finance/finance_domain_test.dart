@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/enums/payment_method.dart';
 import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_filter.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
@@ -27,6 +28,26 @@ void main() {
       expect(last.from, DateTime(2025, 12));
       expect(last.to, DateTime(2025, 12, 31));
     });
+  });
+
+  test('the days of a link read as the quick pick they are, or as days', () {
+    ({String from, String to}) days(FinancePeriod period) {
+      final range = period.range();
+      return (from: formatApiDate(range.from), to: formatApiDate(range.to));
+    }
+
+    final last = days(FinancePeriod.lastMonth);
+    expect(
+      FinancePeriod.fromLink(from: last.from, to: last.to),
+      FinancePeriod.lastMonth,
+    );
+    final yesterday = days(FinancePeriod.yesterday).from;
+    expect(FinancePeriod.fromLink(from: yesterday), FinancePeriod.yesterday);
+
+    final other = FinancePeriod.fromLink(from: '2025-03-02', to: '2025-03-04');
+    expect(other!.isCustom, isTrue);
+    expect(days(other), (from: '2025-03-02', to: '2025-03-04'));
+    expect(FinancePeriod.fromLink(from: 'завтра'), isNull);
   });
 
   test('"online" is every method but cash; "unknown" sends none', () {

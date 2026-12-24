@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
-import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_correction_row.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_correction_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 const _skeletonCorrection = CashCorrection(
@@ -32,15 +31,10 @@ class CashCorrectionsList extends ConsumerWidget {
       placeholder: _skeletonCorrection,
       onRefresh: () => ref.refresh(cashCorrectionsProvider.future),
       onLoadMore: () => ref.read(cashCorrectionsProvider.notifier).loadMore(),
-      itemBuilder: (context, correction) {
-        final studentId = correction.studentId;
-        return CashCorrectionRow(
-          correction: correction,
-          onTap: studentId == null
-              ? null
-              : () => context.push(AppRoutes.studentCard(studentId)),
-        );
-      },
+      itemBuilder: (context, correction) => CashCorrectionRow(
+        correction: correction,
+        onTap: () => CashCorrectionSheet.show(context, correction),
+      ),
     );
   }
 }

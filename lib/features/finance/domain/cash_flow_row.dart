@@ -4,9 +4,24 @@ import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
 
 part 'cash_flow_row.freezed.dart';
 part 'cash_flow_row.g.dart';
+
+/// Whose card a line of money leads to (`recipientType`).
+enum CashRecipientType {
+  student,
+  mentor,
+  employee;
+
+  static CashRecipientType? fromKey(Object? value) => switch (value) {
+    'Student' => student,
+    'Mentor' => mentor,
+    'Employee' => employee,
+    _ => null,
+  };
+}
 
 /// One movement of the branch's money in the income or expenses report (`GetAccountLogDto` of
 /// `GET /api/Transaction/report` and `daily-report`, `nizom-docs/api/finance-daily-report.md`):
@@ -46,7 +61,21 @@ abstract class CashFlowRow with _$CashFlowRow {
     int? reversesTransactionId,
     @JsonKey(fromJson: nonEmptyString) String? reversalReason,
     @JsonKey(fromJson: nonEmptyString) String? receiptCode,
-    @JsonKey(defaultValue: <String>[]) required List<String> groupNames,
+
+    /// Who paid or got the money; both `null` for a manual line and when the server cannot tell.
+    @JsonKey(fromJson: CashRecipientType.fromKey)
+    CashRecipientType? recipientType,
+    int? recipientId,
+
+    /// The student's groups and cohorts now: not what the money was for, a top-up goes to the
+    /// wallet.
+    @JsonKey(readValue: objectList)
+    @Default(<StudentGroupLink>[])
+    List<StudentGroupLink> groups,
+
+    /// The record whose history this line has: lines come from several tables, so [id] is not it.
+    @JsonKey(fromJson: nonEmptyString) String? auditEntityType,
+    int? auditEntityId,
   }) = _CashFlowRow;
 
   const CashFlowRow._();
@@ -68,6 +97,15 @@ abstract class CashFlowRow with _$CashFlowRow {
   /// May be cancelled from the phone: a student's operation not cancelled yet and not itself a
   /// cancellation (as the web's `canReverse`).
   bool get canBeReversed => isWalletLine && !isReversed && !isReversal;
+
+  /// Whose card the line leads to: the student whose wallet it moved, else who got the money.
+  ({CashRecipientType type, int id})? get recipient {
+    final student = studentId;
+    if (student != null) return (type: CashRecipientType.student, id: student);
+    final type = recipientType;
+    final id = recipientId;
+    return type == null || id == null ? null : (type: type, id: id);
+  }
 
   /// Who made it; `null` for an automatic line (the server then says "System").
   String? get cashierName => performedByUserId == null ? null : performedByName;

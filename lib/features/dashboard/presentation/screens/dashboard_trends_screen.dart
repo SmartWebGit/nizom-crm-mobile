@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/dashboard/domain/monthly_trend.dart';
@@ -94,6 +97,10 @@ class _DashboardTrendsScreenState extends ConsumerState<DashboardTrendsScreen> {
                     ? months.sublist(months.length - range)
                     : months,
                 metric: _metric,
+                withSalary: can(
+                  ref.watch(currentRoleProvider),
+                  AppAction.salaryView,
+                ),
               ),
             ),
           ],

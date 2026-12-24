@@ -49,18 +49,28 @@ _ChargeAnomaly _$ChargeAnomalyFromJson(Map<String, dynamic> json) =>
       kind: ChargeAnomalyKind.fromValue(json['kind']),
       studentId: (json['studentId'] as num?)?.toInt(),
       studentName: nonEmptyString(json['studentName']),
+      groupId: (json['groupId'] as num?)?.toInt(),
+      clusterGroupId: (json['clusterGroupId'] as num?)?.toInt(),
       groupName: nonEmptyString(json['groupName']),
       periodStart: parseDate(json['periodStart']),
       periodEnd: parseDate(json['periodEnd']),
       cycleAmount: json['cycleAmount'] as num? ?? 0,
+      exactCycleAmount: json['exactCycleAmount'] as num?,
       chargedAmount: json['chargedAmount'] as num?,
       leftDate: parseDate(json['leftDate']),
+      charges:
+          (objectList(json, 'charges') as List<dynamic>?)
+              ?.map((e) => CashEntry.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <CashEntry>[],
     );
 
 _AttendingNotPaying _$AttendingNotPayingFromJson(Map<String, dynamic> json) =>
     _AttendingNotPaying(
       studentId: (json['studentId'] as num?)?.toInt(),
       studentName: nonEmptyString(json['studentName']),
+      groupId: (json['groupId'] as num?)?.toInt(),
+      clusterGroupId: (json['clusterGroupId'] as num?)?.toInt(),
       groupName: nonEmptyString(json['groupName']),
       attendedLessons: (json['attendedLessons'] as num?)?.toInt() ?? 0,
       unpaidLessons: (json['unpaidLessons'] as num?)?.toInt() ?? 0,

@@ -12,9 +12,10 @@ import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 /// One expense paid out of the cash desk: what for, when, who made it and, when no paper receipt
 /// was printed, a warning.
 class CashExpenseRow extends StatelessWidget {
-  const CashExpenseRow({super.key, required this.expense});
+  const CashExpenseRow({super.key, required this.expense, this.onTap});
 
   final CashExpense expense;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +46,7 @@ class CashExpenseRow extends StatelessWidget {
         foreground: tone.foreground,
       ),
       trailing: CashFlowAmount(amount: -expense.amount),
+      onTap: onTap,
     );
   }
 }

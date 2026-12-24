@@ -67,7 +67,7 @@ paths:
 | состояния | `SkeletonTileList`, `SkeletonBox`, `AppSkeletonizer`, `EmptyState`, `ErrorState`, `AsyncValueView`, `AsyncBlock`, `ReadOnlyBanner` |
 | список с пагинацией | `PagedListView` + `PagedNotifier`; `placeholder:` (выдуманный элемент) — первая загрузка рисует настоящую строку скелетоном |
 | экран-список (шапка с числом и «+», фильтры, список) | `AppListScreen(title:, subtitle:, onAdd:, filters:, list:)`, у списка `padding: AppListScreen.listPadding` |
-| фильтры над списком | `AppFilterBar(searchHint:, onSearch:, fields:, chips: [FilterOptionChip…], onReset:)`: каждое поле фильтра веба — чип; значение чипа — `FilterValue<T>` (`lib/shared/pagination/filter_value.dart`) или класс фильтра фичи |
+| фильтры над списком | `AppFilterBar(searchHint:, onSearch:, fields:, chips: [FilterOptionChip…], onReset:)`: каждое поле фильтра веба — чип; фильтр, поставленный из строки списка («только этот ученик»), — `FilterPickedChip` с крестиком; значение чипа — `FilterValue<T>` (`lib/shared/pagination/filter_value.dart`) или класс фильтра фичи |
 | форма | `AppSelect`, `AppChoiceChips`, `AppDatePickerField` (день рождения — `.birthday`; необязательная дата — `onCleared`), `AppDateRangeField` (любое «с — по»: одно поле, один календарь; без конца — `openEnd`), `AppTimePickerField` |
 | появление строк своего списка | `ListEntrance` + `FadeSlideIn(index: i)` (уже внутри `PagedListView`) |
 | новая вкладка нижнего меню | своя `StatefulShellBranch` в `app_router.dart`, пункт в `appModules`, строка в `refreshSection` (`lib/app/section_refresh.dart`) |

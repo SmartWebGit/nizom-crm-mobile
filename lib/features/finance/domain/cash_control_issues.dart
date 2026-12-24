@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:nizom_crm_mobile/core/enums/transaction_category.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
 import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 
 part 'cash_control_issues.freezed.dart';
@@ -136,14 +137,24 @@ abstract class ChargeAnomaly with _$ChargeAnomaly {
     @JsonKey(fromJson: ChargeAnomalyKind.fromValue) ChargeAnomalyKind? kind,
     int? studentId,
     @JsonKey(fromJson: nonEmptyString) String? studentName,
+
+    /// A course group or a cluster group: one of the two.
+    int? groupId,
+    int? clusterGroupId,
     @JsonKey(fromJson: nonEmptyString) String? groupName,
     @JsonKey(fromJson: parseDate) DateTime? periodStart,
 
     /// The day the next period starts.
     @JsonKey(fromJson: parseDate) DateTime? periodEnd,
     @Default(0) num cycleAmount,
+
+    /// [cycleAmount] before a transfer rounded it to whole somoni; `null`: it was not rounded.
+    num? exactCycleAmount,
     num? chargedAmount,
     @JsonKey(fromJson: parseDate) DateTime? leftDate,
+    @JsonKey(readValue: objectList)
+    @Default(<CashEntry>[])
+    List<CashEntry> charges,
   }) = _ChargeAnomaly;
 
   factory ChargeAnomaly.fromJson(Map<String, dynamic> json) =>
@@ -157,6 +168,10 @@ abstract class AttendingNotPaying with _$AttendingNotPaying {
   const factory AttendingNotPaying({
     int? studentId,
     @JsonKey(fromJson: nonEmptyString) String? studentName,
+
+    /// A course group or a cluster group: one of the two.
+    int? groupId,
+    int? clusterGroupId,
     @JsonKey(fromJson: nonEmptyString) String? groupName,
     @Default(0) int attendedLessons,
     @Default(0) int unpaidLessons,

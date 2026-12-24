@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_phone_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_suspicious_phone_row.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
@@ -31,8 +32,10 @@ class CashSuspiciousPhonesList extends ConsumerWidget {
                 itemCount: phones.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(height: AppSpacing.s1h),
-                itemBuilder: (context, index) =>
-                    CashSuspiciousPhoneRow(phone: phones[index]),
+                itemBuilder: (context, index) => CashSuspiciousPhoneRow(
+                  phone: phones[index],
+                  onTap: () => CashPhoneSheet.show(context, phones[index]),
+                ),
               ),
       ),
     );

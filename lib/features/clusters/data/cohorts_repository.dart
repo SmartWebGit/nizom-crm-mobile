@@ -6,7 +6,6 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/form_data_with_image.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cohort_form.dart';
-import 'package:nizom_crm_mobile/features/clusters/domain/cohort_student.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/lesson_dates_result.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/named_item.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
@@ -22,8 +21,9 @@ final cohortsRepositoryProvider = Provider<CohortsRepository>(
 );
 
 /// What the staff change in cluster groups (`clusterGroupApi` on the web, `nizom-docs/api/clusters.md`
-/// and `students.md`): the group, its subgroups, their teachers and dates, and its students. Roles
-/// Admin, Manager and SuperAdmin; a group is always in the branch of its cluster.
+/// and `students.md`): the group, its subgroups, their teachers and dates. Roles Admin, Manager and
+/// SuperAdmin; a group is always in the branch of its cluster. Its students are in
+/// `CohortStudentsRepository`.
 class CohortsRepository {
   CohortsRepository(this._dio);
 
@@ -37,10 +37,21 @@ class CohortsRepository {
   String _subgroup(int cohortId, int subgroupId) =>
       '/ClusterGroup/$cohortId/subgroups/$subgroupId';
 
-  /// `GET /api/ClusterGroup/simple`: every cluster group of the branch by name.
-  Future<List<NamedItem>> getOptions() {
+  /// The most the short list gives in one page; not asked for a size, it stops at ten groups.
+  static const optionsPageSize = 200;
+
+  /// `GET /api/ClusterGroup/simple`: every cluster group of the branch by name, finished ones
+  /// included. [centerId] narrows a SuperAdmin's list to a branch.
+  Future<List<NamedItem>> getOptions({int? centerId}) {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>('/ClusterGroup/simple');
+      final response = await _dio.get<JsonObject>(
+        '/ClusterGroup/simple',
+        queryParameters: {
+          'pageNumber': 1,
+          'pageSize': optionsPageSize,
+          'centerId': ?centerId,
+        },
+      );
       return response.dataList(NamedItem.fromJson);
     });
   }
@@ -245,46 +256,6 @@ class CohortsRepository {
           ...plan.toJson(),
           'confirmMentorConflicts': confirmMentorConflict,
         },
-      );
-    });
-  }
-
-  /// `GET /api/ClusterGroup/{id}/students` (or `/left-students` with [left]), the whole list.
-  Future<List<CohortStudent>> getStudents(int cohortId, {bool left = false}) {
-    return guardApi(() async {
-      final response = await _dio.get<JsonObject>(
-        '/ClusterGroup/$cohortId/${left ? 'left-students' : 'students'}',
-      );
-      return response.page(CohortStudent.fromJson).data;
-    });
-  }
-
-  /// `POST /api/ClusterGroup/{id}/students`: into a running group each pays the current period at
-  /// once, as [firstPeriod] says. A student who left comes back the same way.
-  Future<CohortStudentsAdded> addStudents(
-    int cohortId,
-    List<int> studentIds, {
-    FirstPeriod? firstPeriod,
-  }) {
-    return guardApi(() async {
-      final response = await _dio.post<JsonObject>(
-        '/ClusterGroup/$cohortId/students',
-        data: {'studentIds': studentIds},
-        queryParameters: {'firstPeriod': ?firstPeriod?.apiValue},
-      );
-      return response.dataObject(
-        CohortStudentsAdded.fromJson,
-        orElse: () => const CohortStudentsAdded(),
-      );
-    });
-  }
-
-  /// `POST /api/ClusterGroup/{id}/students/{studentId}/leave` with the reason.
-  Future<void> leave(int cohortId, int studentId, String reason) {
-    return guardApi(() async {
-      await _dio.post<JsonObject>(
-        '/ClusterGroup/$cohortId/students/$studentId/leave',
-        data: {'reason': reason.trim()},
       );
     });
   }

@@ -7,10 +7,17 @@ import 'package:nizom_crm_mobile/shared/widgets/sheet_choice.dart';
 
 /// One choice of an [AppSelect].
 class AppSelectOption<T> {
-  const AppSelectOption({required this.value, required this.label});
+  const AppSelectOption({
+    required this.value,
+    required this.label,
+    this.caption,
+  });
 
   final T value;
   final String label;
+
+  /// A second line in the sheet only, telling apart options that may bear the same name.
+  final String? caption;
 }
 
 /// Field that looks like [AppTextField] and picks one option from a bottom sheet (easier to hit
