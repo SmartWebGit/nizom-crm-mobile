@@ -218,7 +218,8 @@ class _WithdrawSheetState extends ConsumerState<WithdrawSheet>
               AppButton(
                 label: typed == null
                     ? l10n.withdrawTitle
-                    : l10n.withdrawSubmit(formatTjs(typed)),
+                    : '${l10n.withdrawSubmit(formatTjs(typed))} · '
+                          '${_method.label(l10n)}',
                 variant: AppButtonVariant.danger,
                 loading: submitting,
                 locked: isReadOnly,

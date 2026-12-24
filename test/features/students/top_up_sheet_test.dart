@@ -63,7 +63,7 @@ void main() {
     await tester.tap(find.text('Вся сумма к оплате · ${formatTjs(300)}'));
     await tester.pumpAndSettle();
     final played = recordSounds();
-    await tester.tap(find.text('Принять ${formatTjs(300)}'));
+    await tester.tap(find.text('Принять ${formatTjs(300)} · Наличными'));
     await tester.pumpAndSettle();
 
     final request = adapter.requests.single;
@@ -102,7 +102,7 @@ void main() {
     await tester.tap(find.text('Картой'));
     await tester.pumpAndSettle();
     final played = recordSounds();
-    await tester.tap(find.text('Принять ${formatTjs(150)}'));
+    await tester.tap(find.text('Принять ${formatTjs(150)} · Картой'));
     await tester.pumpAndSettle();
     expect(played, [AppSound.error]);
 
@@ -112,7 +112,7 @@ void main() {
     );
     expect(find.byType(TopUpSheet), findsOneWidget);
 
-    await tester.tap(find.text('Принять ${formatTjs(150)}'));
+    await tester.tap(find.text('Принять ${formatTjs(150)} · Картой'));
     await tester.pumpAndSettle();
 
     expect(adapter.requests, hasLength(2));
@@ -137,12 +137,12 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).first, '150');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Принять ${formatTjs(150)}'));
+    await tester.tap(find.text('Принять ${formatTjs(150)} · Наличными'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextFormField).first, '200');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Принять ${formatTjs(200)}'));
+    await tester.tap(find.text('Принять ${formatTjs(200)} · Наличными'));
     await tester.pumpAndSettle();
 
     expect(adapter.requests, hasLength(2));
@@ -181,7 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, '150');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Принять ${formatTjs(150)}'));
+    await tester.tap(find.text('Принять ${formatTjs(150)} · Наличными'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 

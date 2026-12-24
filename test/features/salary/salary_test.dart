@@ -216,7 +216,7 @@ void main() {
       ];
       await tester.tap(_button(_l10n.salaryPay));
       await tester.pumpAndSettle();
-      final submit = _button(_l10n.salaryPaySubmit(formatTjs(3400)));
+      final submit = _button(payoutKey(3400));
       final before = reads();
       await tester.tap(submit);
       await tester.pumpAndSettle();

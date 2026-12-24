@@ -93,6 +93,11 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
 
   bool get _income => widget.type == CashFlowType.income;
 
+  /// The web's names of the two: cash, or online.
+  String _methodLabel(PaymentMethod method) => method == PaymentMethod.cash
+      ? method.label(context.l10n)
+      : context.l10n.cashMethodOnline;
+
   void _formChanged() {
     _idempotencyKey = null;
     clearSubmitError();
@@ -221,12 +226,7 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
                 child: AppSegmented<PaymentMethod>(
                   segments: [
                     for (final method in TransactionCreateSheet.methods)
-                      AppSegment(
-                        value: method,
-                        label: method == PaymentMethod.cash
-                            ? method.label(l10n)
-                            : l10n.cashMethodOnline,
-                      ),
+                      AppSegment(value: method, label: _methodLabel(method)),
                   ],
                   selected: _method,
                   onChanged: (method) {
@@ -269,7 +269,9 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
               ],
               const SizedBox(height: AppSpacing.s5),
               AppButton(
-                label: _income ? l10n.txSaveIncome : l10n.txSaveExpense,
+                label:
+                    '${_income ? l10n.txSaveIncome : l10n.txSaveExpense} · '
+                    '${_methodLabel(_method)}',
                 loading: submitting,
                 locked: isReadOnly,
                 onPressed: submitting ? null : _submit,

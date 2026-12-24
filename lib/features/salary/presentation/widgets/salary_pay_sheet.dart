@@ -178,7 +178,9 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
             ],
             const SizedBox(height: AppSpacing.s5),
             AppButton(
-              label: l10n.salaryPaySubmit(formatTjs(widget.amount)),
+              label:
+                  '${l10n.salaryPaySubmit(formatTjs(widget.amount))} · '
+                  '${_method.label(l10n)}',
               variant: AppButtonVariant.success,
               loading: submitting,
               locked: isReadOnly,

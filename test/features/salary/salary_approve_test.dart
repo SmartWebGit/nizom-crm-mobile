@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
+import 'support/salary_samples.dart';
 
 final _l10n = AppLocalizationsRu();
 
@@ -256,7 +257,7 @@ void main() {
         SalaryMonthActions(month: approved(2)),
       );
       await openPaySheet(tester, 'P1');
-      await tester.tap(find.text(_l10n.salaryPaySubmit(formatTjs(2))));
+      await tester.tap(find.text(payoutKey(2)));
       await tester.pumpAndSettle();
 
       final request = adapter.requests.single;
@@ -280,7 +281,7 @@ void main() {
         },
       );
       await openPaySheet(tester, 'P2');
-      await tester.tap(find.text(_l10n.salaryPaySubmit(formatTjs(4))));
+      await tester.tap(find.text(payoutKey(4)));
       await tester.pumpAndSettle();
 
       expect((adapter.requests.single.data as Map)['recordIds'], [1, 3]);

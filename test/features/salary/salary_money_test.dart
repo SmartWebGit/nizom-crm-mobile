@@ -8,7 +8,6 @@ import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
-import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/salary/data/salary_repository.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_pay_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -16,11 +15,9 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/record_sounds.dart';
 import '../../support/test_app.dart';
+import 'support/salary_samples.dart';
 
-final _payButton = find.widgetWithText(
-  AppButton,
-  'Выплатить ${formatTjs(3000)}',
-);
+final _payButton = find.widgetWithText(AppButton, payoutKey(3000));
 
 void main() {
   group('rights', () {
