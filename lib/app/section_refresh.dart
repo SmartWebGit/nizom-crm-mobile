@@ -13,6 +13,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/providers/my_group
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_grid_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/reports/presentation/providers/reports_providers.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/providers/salary_providers.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
@@ -40,6 +41,10 @@ void refreshSection(WidgetRef ref, String path) {
         ..invalidate(deskDebtsProvider)
         ..invalidate(deskUpcomingProvider)
         ..invalidate(deskNewCandidatesProvider)
+        ..invalidate(deskCashAlertsProvider)
+        ..invalidate(deskExpiringSubgroupsProvider)
+        ..invalidate(deskBirthdaysProvider)
+        ..invalidate(attentionProvider)
         ..invalidate(unreadNotificationsCountProvider)
         ..invalidate(subscriptionStatusProvider)
         ..invalidate(unmarkedCountProvider);

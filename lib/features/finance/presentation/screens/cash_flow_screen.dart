@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/features/finance/presentation/widgets/transacti
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
 /// A made-up line for the first-load skeleton.
@@ -33,15 +34,43 @@ const _skeletonRow = CashFlowRow(
 );
 
 /// "Income" or "Expenses" of the branch: the period's totals, then every line, newest first; a
-/// line opens its details (and the cancel of a student's operation). "+" books a manual one.
-class CashFlowScreen extends ConsumerWidget {
+/// line opens its details (and the cancel of a student's operation). "+" books a manual one. The
+/// switch on top turns to the other side of the same period, as the web's tabs do.
+class CashFlowScreen extends ConsumerStatefulWidget {
   const CashFlowScreen({super.key, required this.type});
 
+  /// The side the screen opens on.
   final CashFlowType type;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CashFlowScreen> createState() => _CashFlowScreenState();
+}
+
+class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
+  late CashFlowType _type = widget.type;
+
+  @override
+  void initState() {
+    super.initState();
+    // Both sides keep their filters while the screen is open.
+    for (final type in CashFlowType.values) {
+      ref.listenManual(cashFlowFilterProvider(type), (_, _) {});
+    }
+  }
+
+  void _turnTo(CashFlowType next) {
+    if (next == _type) return;
+    final period = ref.read(cashFlowFilterProvider(_type)).period;
+    if (ref.read(cashFlowFilterProvider(next)).period != period) {
+      ref.read(cashFlowFilterProvider(next).notifier).setPeriod(period);
+    }
+    setState(() => _type = next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final type = _type;
     final income = type == CashFlowType.income;
     final totals = ref.watch(cashFlowTotalsProvider(type));
     final mayBook = canBookTransactions(
@@ -53,9 +82,7 @@ class CashFlowScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: const AppBackButton(),
         leadingWidth: AppBackButton.width,
-        title: Text(
-          income ? l10n.financeIncomeTitle : l10n.financeExpensesTitle,
-        ),
+        title: Text(l10n.moreSectionMoney),
         actions: [
           if (can(ref.watch(currentRoleProvider), AppAction.financeExport))
             Padding(
@@ -80,8 +107,29 @@ class CashFlowScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppSpacing.s2),
-          CashFlowFiltersBar(type: type),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenH,
+              AppSpacing.s2,
+              AppSpacing.screenH,
+              AppSpacing.s2,
+            ),
+            child: AppSegmented<CashFlowType>(
+              segments: [
+                AppSegment(
+                  value: CashFlowType.income,
+                  label: l10n.financeIncomeTitle,
+                ),
+                AppSegment(
+                  value: CashFlowType.expense,
+                  label: l10n.financeExpensesTitle,
+                ),
+              ],
+              selected: type,
+              onChanged: _turnTo,
+            ),
+          ),
+          CashFlowFiltersBar(key: ValueKey(type), type: type),
           if (totals != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -94,6 +142,7 @@ class CashFlowScreen extends ConsumerWidget {
             ),
           Expanded(
             child: PagedListView<CashFlowRow>(
+              key: ValueKey(type),
               value: ref.watch(cashFlowProvider(type)),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenH,

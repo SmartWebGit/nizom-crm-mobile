@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/enums/group_status.dart';
+import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cluster_groups_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_pickers_provider.dart';
 import 'package:nizom_crm_mobile/features/sms/data/sms_repository.dart';
@@ -23,13 +24,13 @@ class SmsPickOption {
 final smsPickOptionsProvider = FutureProvider.autoDispose
     .family<List<SmsPickOption>, (SmsAudienceType, String)>((ref, key) async {
       final (type, search) = key;
-      final query = search.trim().toLowerCase();
+      final query = search.trim();
       switch (type) {
         case SmsAudienceType.groups:
           final groups = await ref.watch(groupOptionsProvider.future);
           return [
             for (final group in groups)
-              if (query.isEmpty || group.name.toLowerCase().contains(query))
+              if (matchesSearch(group.name, query))
                 SmsPickOption(id: group.id, title: group.name),
           ];
         case SmsAudienceType.clusterGroups:
@@ -38,7 +39,7 @@ final smsPickOptionsProvider = FutureProvider.autoDispose
               .getPage(
                 pageNumber: 1,
                 pageSize: 50,
-                name: query.isEmpty ? null : search.trim(),
+                name: query.isEmpty ? null : query,
                 status: GroupStatus.active,
                 centerId: ref.watch(centerIdFilterProvider),
               );

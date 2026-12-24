@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Sends the cancel with the person's [reason] and the form's [idempotencyKey].
 typedef ReverseSubmit = Future<void> Function({
@@ -48,6 +49,7 @@ class ReverseOperationSheet extends ConsumerStatefulWidget {
   }) async {
     final done = await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) =>
           ReverseOperationSheet(operation: operation, onSubmit: onSubmit),
     );
@@ -99,60 +101,64 @@ class _ReverseOperationSheetState extends ConsumerState<ReverseOperationSheet>
     final error = submitError;
     final enabled = !submitting && !isReadOnly;
 
-    return AppSheetFrame(
-      title: l10n.reverseTitle,
-      subtitle: widget.operation,
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.reverseHint,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [_reason.text.trim()],
+      child: AppSheetFrame(
+        title: l10n.reverseTitle,
+        subtitle: widget.operation,
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.reverseHint,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppTextField(
-              controller: _reason,
-              label: l10n.reverseReasonLabel,
-              hint: l10n.reverseReasonHint,
-              enabled: enabled,
-              maxLines: 2,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(
-                  ReverseOperationSheet.maxReasonLength,
+              const SizedBox(height: AppSpacing.s4),
+              AppTextField(
+                controller: _reason,
+                label: l10n.reverseReasonLabel,
+                hint: l10n.reverseReasonHint,
+                enabled: enabled,
+                maxLines: 2,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(
+                    ReverseOperationSheet.maxReasonLength,
+                  ),
+                ],
+                onChanged: (_) => _formChanged(),
+                validator: (value) =>
+                    (value ?? '').trim().length <
+                        ReverseOperationSheet.minReasonLength
+                    ? l10n.reasonTooShort(ReverseOperationSheet.minReasonLength)
+                    : null,
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.reverseError,
+                  ),
                 ),
               ],
-              onChanged: (_) => _formChanged(),
-              validator: (value) =>
-                  (value ?? '').trim().length <
-                      ReverseOperationSheet.minReasonLength
-                  ? l10n.reasonTooShort(ReverseOperationSheet.minReasonLength)
-                  : null,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.reverseError,
-                ),
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: l10n.reverseSubmit,
+                variant: AppButtonVariant.danger,
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
               ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: l10n.reverseSubmit,
-              variant: AppButtonVariant.danger,
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );

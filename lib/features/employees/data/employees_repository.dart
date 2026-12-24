@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_form.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
@@ -61,7 +62,7 @@ class EmployeesRepository {
     required GroupStatus? status,
     required Gender? gender,
   }) => {
-    if (search.isNotEmpty) 'search': search,
+    if (search.isNotEmpty) 'search': personSearchText(search),
     'centerId': ?centerId,
     if (role != null) 'role': EmployeeRoles.apiValue(role),
     'activeStatus': ?status?.value,

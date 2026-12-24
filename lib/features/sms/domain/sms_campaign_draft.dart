@@ -6,6 +6,18 @@ import 'package:nizom_crm_mobile/features/sms/domain/sms_enums.dart';
 /// (the draft keeps only the ids).
 typedef SmsCampaignPrefill = ({SmsCampaignDraft draft, Map<int, String> names});
 
+/// "Write an SMS" to one student: the form opens with them picked.
+SmsCampaignPrefill smsToStudent({required int id, required String name}) => (
+  draft: SmsCampaignDraft(type: SmsAudienceType.students, ids: {id}),
+  names: {id: name},
+);
+
+/// An SMS to everybody who owes this month; the server picks them by itself.
+const SmsCampaignPrefill smsToDebtors = (
+  draft: SmsCampaignDraft(type: SmsAudienceType.debtors),
+  names: {},
+);
+
 /// What the "New SMS" form holds; the same body goes to the preview and to the campaign, so what
 /// was previewed is what is sent (`api/sms-campaigns.md`).
 class SmsCampaignDraft {

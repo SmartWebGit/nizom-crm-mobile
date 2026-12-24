@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -148,6 +150,54 @@ void main() {
       adapter.requests.last.headers[idempotencyHeader],
       isNot(adapter.requests.first.headers[idempotencyHeader]),
     );
+  });
+
+  testWidgets('nothing closes the sheet while the money is on its way', (
+    tester,
+  ) async {
+    final answer = Completer<ResponseBody>();
+    final adapter = FakeHttpAdapter((_) => answer.future);
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pumpApp(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => TopUpSheet.show(
+            context,
+            studentId: 52,
+            studentName: 'Фаридун Эшонов',
+            accountCode: '674894',
+          ),
+          child: const Text('open'),
+        ),
+      ),
+      overrides: [
+        dioProvider.overrideWithValue(fakeDio(adapter)),
+        isReadOnlyProvider.overrideWithValue(false),
+      ],
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '150');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Принять ${formatTjs(150)}'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // Back, a tap outside and a drag down: a form opened anew would take the money twice.
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(find.byType(TopUpSheet), const Offset(0, 600));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TopUpSheet), findsOneWidget);
+    expect(adapter.requests, hasLength(1));
+
+    answer.complete(jsonBody({'statusCode': 200}));
+    await tester.pumpAndSettle();
+    expect(find.byType(TopUpSheet), findsNothing);
   });
 
   testWidgets('a sum the server would refuse is caught under the field', (

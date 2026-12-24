@@ -1,12 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_member_row.dart';
 import 'package:nizom_crm_mobile/features/students/domain/student_list_item.dart';
+import 'package:nizom_crm_mobile/features/students/presentation/person_menu.dart';
 
-/// One student of the staff's "Students": avatar, name and the groups under it; a tap opens the
-/// student's card.
-class StudentListRow extends StatelessWidget {
+/// One student of the staff's "Students": avatar, name and the groups under it. A tap opens the
+/// student's card, a long press what can be done at once ([showPersonMenu]).
+class StudentListRow extends ConsumerWidget {
   const StudentListRow({
     super.key,
     required this.student,
@@ -19,16 +21,27 @@ class StudentListRow extends StatelessWidget {
   final bool skeleton;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final names = [for (final group in student.groups) group.name];
+    final opens = !skeleton && student.id > 0;
     return GroupMemberRow(
       id: student.id,
       name: student.fullName,
       imageUrl: student.imageUrl,
       caption: names.isEmpty ? null : names.join(' · '),
-      onTap: skeleton || student.id <= 0
-          ? null
-          : () => context.push(AppRoutes.studentCard(student.id)),
+      onTap: opens
+          ? () => context.push(AppRoutes.studentCard(student.id))
+          : null,
+      onLongPress: opens
+          ? () => showPersonMenu(
+              context,
+              ref,
+              studentId: student.id,
+              name: student.fullName,
+              phone: student.phone,
+              withCall: true,
+            )
+          : null,
     );
   }
 }

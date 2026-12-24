@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_sa
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/profile_screen.dart';
+import 'package:nizom_crm_mobile/features/search/presentation/screens/search_screen.dart';
 import 'package:nizom_crm_mobile/features/splash/presentation/screens/splash_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/student_comments_screen.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/screens/student_schedule_screen.dart';
@@ -223,6 +224,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notifications,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (_, _) => const SearchScreen(),
       ),
       ...overBarRoutes(_rootNavigatorKey),
       ...staffScreenRoutes(_rootNavigatorKey),

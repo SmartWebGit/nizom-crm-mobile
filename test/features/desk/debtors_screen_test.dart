@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/screens/debtors_screen.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
@@ -18,13 +19,14 @@ final _l10n = AppLocalizationsRu();
 Future<FakeHttpAdapter> _pump(
   WidgetTester tester, {
   Role role = Role.admin,
+  int debtors = 21,
 }) async {
   final adapter = FakeHttpAdapter((options) async {
     if (options.path == '/Dashboard/debts') {
       return jsonBody({
         'statusCode': 200,
         'data': {
-          'summary': {'uniqueDebtors': 21, 'totalBalance': 8450},
+          'summary': {'uniqueDebtors': debtors, 'totalBalance': 8450},
           'items': [
             {
               'studentId': 501,
@@ -53,6 +55,8 @@ Future<FakeHttpAdapter> _pump(
       dioProvider.overrideWithValue(fakeDio(adapter)),
       currentRoleProvider.overrideWithValue(role),
       centerIdFilterProvider.overrideWithValue(null),
+      effectiveCenterIdProvider.overrideWithValue(3),
+      isReadOnlyProvider.overrideWithValue(false),
     ],
   );
   return adapter;
@@ -99,4 +103,21 @@ void main() {
       );
     },
   );
+
+  testWidgets('an SMS to all debtors is offered for this month only: the '
+      'server picks this month\'s', (tester) async {
+    await _pump(tester);
+    expect(find.text(_l10n.debtorsWriteSms), findsOneWidget);
+
+    await tester.tap(find.byIcon(LucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_l10n.debtorsWriteSms), findsNothing);
+    expect(find.text(_l10n.reportsExcel), findsOneWidget);
+  });
+
+  testWidgets('nobody owes: nobody to write to', (tester) async {
+    await _pump(tester, debtors: 0);
+    expect(find.text(_l10n.debtorsWriteSms), findsNothing);
+  });
 }

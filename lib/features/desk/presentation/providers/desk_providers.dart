@@ -1,11 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
+import 'package:nizom_crm_mobile/features/clusters/data/cluster_groups_repository.dart';
+import 'package:nizom_crm_mobile/features/clusters/domain/expiring_subgroup.dart';
 import 'package:nizom_crm_mobile/features/desk/data/desk_repository.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/cash_day.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_attendance.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
+import 'package:nizom_crm_mobile/features/desk/domain/staff_birthday.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
+import 'package:nizom_crm_mobile/features/finance/data/cash_control_repository.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/cash_control.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_reports_providers.dart';
 import 'package:nizom_crm_mobile/features/home/data/mentor_today_repository.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
@@ -57,6 +63,33 @@ final deskUpcomingProvider =
           .watch(deskRepositoryProvider)
           .upcomingPayments(pageNumber: 1, pageSize: deskPreviewRows),
     );
+
+/// What the cash control has to look at this month (the manager's home).
+final deskCashAlertsProvider = FutureProvider.autoDispose<CashControlSummary>((
+  ref,
+) {
+  final range = FinancePeriod.thisMonth.range();
+  return ref
+      .watch(cashControlRepositoryProvider)
+      .summary(
+        from: range.from,
+        to: range.to,
+        centerId: ref.watch(centerIdFilterProvider),
+      );
+});
+
+/// Subgroups whose dates ran out or end within a week.
+final deskExpiringSubgroupsProvider =
+    FutureProvider.autoDispose<List<ExpiringSubgroup>>(
+      (ref) => ref
+          .watch(clusterGroupsRepositoryProvider)
+          .expiringSubgroups(centerId: ref.watch(centerIdFilterProvider)),
+    );
+
+/// Colleagues' birthdays of the coming week.
+final deskBirthdaysProvider = FutureProvider.autoDispose<List<StaffBirthday>>(
+  (ref) => ref.watch(deskRepositoryProvider).birthdays(),
+);
 
 /// The month "Debtors" shows: this month by Dushanbe at first, never past it (the stepper of the
 /// month report, a state of its own).

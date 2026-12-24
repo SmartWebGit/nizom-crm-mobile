@@ -14,6 +14,7 @@ class SearchField extends StatefulWidget {
     required this.hint,
     required this.onChanged,
     this.initialValue = '',
+    this.autofocus = false,
     this.debounce = const Duration(
       milliseconds: 400,
     ), // design-ok: таймер debounce, не анимация
@@ -22,6 +23,9 @@ class SearchField extends StatefulWidget {
   final String hint;
   final ValueChanged<String> onChanged;
   final String initialValue;
+
+  /// Opens the keyboard at once: for a screen or a sheet opened only to search.
+  final bool autofocus;
   final Duration debounce;
 
   @override
@@ -61,6 +65,7 @@ class _SearchFieldState extends State<SearchField> {
     // 1.5 px border stands out on the grey screen.
     return TextField(
       controller: _controller,
+      autofocus: widget.autofocus,
       onChanged: _onChanged,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(

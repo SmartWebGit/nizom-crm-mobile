@@ -15,6 +15,10 @@ class AttentionItem {
     this.link,
   });
 
+  /// Keys of points that the staff home shows in blocks of their own.
+  static const lessonsNotHeld = 'lessonsNotHeld';
+  static const newCandidates = 'newCandidates';
+
   final String key;
   final String title;
 

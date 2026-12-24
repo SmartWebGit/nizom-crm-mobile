@@ -8,6 +8,10 @@ abstract final class Env {
 
   static bool get isConfigured => apiUrl.isNotEmpty;
 
+  /// The web app's address (`--dart-define=WEB_URL=...`), for the links the staff send to people
+  /// (the public application form). Empty: such links are not offered.
+  static const String webUrl = String.fromEnvironment('WEB_URL');
+
   /// Sentry project key (`--dart-define=SENTRY_DSN=...`). Empty: error reporting is off. The key
   /// only lets the app send events; it still stays out of git, like the server address.
   static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');

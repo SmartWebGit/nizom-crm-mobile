@@ -5,6 +5,7 @@ import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
+import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/excel_file.dart';
@@ -29,7 +30,7 @@ class StudentsRepository {
     required int? centerId,
     required StudentsFilter filter,
   }) => {
-    if (search.isNotEmpty) 'search': search,
+    if (search.isNotEmpty) 'search': personSearchText(search),
     'centerId': ?centerId,
     'active': ?filter.status?.value,
     'paymentStatus': ?filter.payment?.value,

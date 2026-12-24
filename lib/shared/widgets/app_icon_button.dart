@@ -24,6 +24,7 @@ class AppIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.onLongPress,
     this.variant = AppIconButtonVariant.outline,
     this.badge = 0,
     this.size,
@@ -32,6 +33,10 @@ class AppIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
+
+  /// More steps behind the button (the menu of a phone number). It takes the place of the hint a
+  /// long press shows otherwise.
+  final VoidCallback? onLongPress;
   final AppIconButtonVariant variant;
   final int badge;
 
@@ -85,8 +90,10 @@ class AppIconButton extends StatelessWidget {
 
     final button = Tooltip(
       message: tooltip,
+      triggerMode: onLongPress == null ? null : TooltipTriggerMode.manual,
       child: EdgePressable(
         onTap: onPressed,
+        onLongPress: onLongPress,
         face: face,
         edge: edge,
         border: border,

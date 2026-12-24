@@ -26,10 +26,13 @@ import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
+import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// "Accept a payment" at the desk (`POST /api/StudentAccounts/topup`): the sum, how it was paid
 /// and a note; the button says the sum, so the person sees what goes in before pressing. One
 /// `Idempotency-Key` per filled form: a second press after a lost answer brings no second payment.
+/// Nothing closes the sheet while the request is on its way: a form opened anew has a new key, and
+/// the same money would be taken twice.
 class TopUpSheet extends ConsumerStatefulWidget {
   const TopUpSheet({
     super.key,
@@ -57,6 +60,7 @@ class TopUpSheet extends ConsumerStatefulWidget {
   }) async {
     final done = await showAppSheet<bool>(
       context,
+      guarded: true,
       builder: (_) => TopUpSheet(
         studentId: studentId,
         studentName: studentName,
@@ -147,87 +151,91 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
         ? parseTopUpAmount(_amount.text)
         : null;
 
-    return AppSheetFrame(
-      title: l10n.topUpTitle,
-      subtitle: l10n.topUpSubtitle(widget.studentName, widget.accountCode),
-      child: Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              controller: _amount,
-              label: l10n.topUpAmountLabel,
-              hint: '0',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+    return UnsavedSheetGuard(
+      isBusy: submitting,
+      values: () => [_amount.text.trim(), _method, _notes.text.trim()],
+      child: AppSheetFrame(
+        title: l10n.topUpTitle,
+        subtitle: l10n.topUpSubtitle(widget.studentName, widget.accountCode),
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _amount,
+                label: l10n.topUpAmountLabel,
+                hint: '0',
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [const AmountInputFormatter()],
+                enabled: enabled,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => _formChanged(),
+                validator: (value) => _amountError(l10n, value),
               ),
-              inputFormatters: [const AmountInputFormatter()],
-              enabled: enabled,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => _formChanged(),
-              validator: (value) => _amountError(l10n, value),
-            ),
-            if (widget.totalDue > 0) ...[
-              const SizedBox(height: AppSpacing.s2),
-              AppButton(
-                label: l10n.topUpFillDue(formatTjs(widget.totalDue)),
-                variant: AppButtonVariant.secondary,
-                size: AppButtonSize.small,
-                onPressed: enabled ? _fillDue : null,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.s4),
-            AppLabeledField(
-              label: l10n.topUpMethodLabel,
-              enabled: enabled,
-              child: AppSegmented<TopUpMethod>(
-                segments: [
-                  for (final method in TopUpMethod.values)
-                    AppSegment(value: method, label: method.label(l10n)),
-                ],
-                selected: _method,
-                onChanged: (method) {
-                  if (!enabled) return;
-                  setState(() => _method = method);
-                  _formChanged();
-                },
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppTextField(
-              controller: _notes,
-              label: l10n.topUpNotesLabel,
-              hint: l10n.topUpNotesHint,
-              enabled: enabled,
-              maxLines: 2,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(TopUpSheet.maxNotesLength),
+              if (widget.totalDue > 0) ...[
+                const SizedBox(height: AppSpacing.s2),
+                AppButton(
+                  label: l10n.topUpFillDue(formatTjs(widget.totalDue)),
+                  variant: AppButtonVariant.secondary,
+                  size: AppButtonSize.small,
+                  onPressed: enabled ? _fillDue : null,
+                ),
               ],
-              onChanged: (_) => _formChanged(),
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.s3),
-              AppErrorPlate(
-                message: formReasonMessage(
-                  l10n,
-                  error,
-                  fallback: l10n.topUpError,
+              const SizedBox(height: AppSpacing.s4),
+              AppLabeledField(
+                label: l10n.topUpMethodLabel,
+                enabled: enabled,
+                child: AppSegmented<TopUpMethod>(
+                  segments: [
+                    for (final method in TopUpMethod.values)
+                      AppSegment(value: method, label: method.label(l10n)),
+                  ],
+                  selected: _method,
+                  onChanged: (method) {
+                    if (!enabled) return;
+                    setState(() => _method = method);
+                    _formChanged();
+                  },
                 ),
               ),
+              const SizedBox(height: AppSpacing.s4),
+              AppTextField(
+                controller: _notes,
+                label: l10n.topUpNotesLabel,
+                hint: l10n.topUpNotesHint,
+                enabled: enabled,
+                maxLines: 2,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(TopUpSheet.maxNotesLength),
+                ],
+                onChanged: (_) => _formChanged(),
+              ),
+              if (error != null) ...[
+                const SizedBox(height: AppSpacing.s3),
+                AppErrorPlate(
+                  message: formReasonMessage(
+                    l10n,
+                    error,
+                    fallback: l10n.topUpError,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.s5),
+              AppButton(
+                label: typed == null
+                    ? l10n.topUpTitle
+                    : l10n.topUpSubmit(formatTjs(typed)),
+                loading: submitting,
+                locked: isReadOnly,
+                onPressed: submitting ? null : _submit,
+              ),
             ],
-            const SizedBox(height: AppSpacing.s5),
-            AppButton(
-              label: typed == null
-                  ? l10n.topUpTitle
-                  : l10n.topUpSubmit(formatTjs(typed)),
-              loading: submitting,
-              locked: isReadOnly,
-              onPressed: submitting ? null : _submit,
-            ),
-          ],
+          ),
         ),
       ),
     );
