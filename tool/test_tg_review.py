@@ -82,6 +82,32 @@ class Apply(WithArb):
         self.assertIn('Tajik reviewed (', self.ru()['@close']['description'])
         self.assertEqual(tr.flagged_keys(self.ru()), ['retry', 'hello'])
 
+    def test_two_space_indented_arb_is_marked_too(self):
+        (self.dir / 'app_ru.arb').write_text(RU.replace('\t', '  '), encoding='utf-8')
+        (self.dir / 'app_tg.arb').write_text(TG.replace('\t', '  '), encoding='utf-8')
+        self.assertEqual(self.apply({'retry': None, 'close': None}), 0)
+        self.assertIn('Tajik reviewed (', self.ru()['@retry']['description'])
+        self.assertIn('Tajik reviewed (', self.ru()['@close']['description'])
+        self.assertEqual(tr.flagged_keys(self.ru()), ['hello'])
+
+    def test_mixed_indent_stops_at_next_top_level_key(self):
+        mixed_ru = (
+            '{\n'
+            '  "@@locale": "ru",\n'
+            '  "first": "Первый",\n'
+            '  "@first": {\n'
+            '    "description": "No flag here."\n'
+            '  },\n'
+            '\t"second": "Второй",\n'
+            '\t"@second": {"description": "Still waiting. Tajik needs review."}\n'
+            '}\n'
+        )
+        mixed_tg = '{\n  "@@locale": "tg",\n  "first": "Якум",\n  "second": "Дуюм"\n}\n'
+        (self.dir / 'app_ru.arb').write_text(mixed_ru, encoding='utf-8')
+        (self.dir / 'app_tg.arb').write_text(mixed_tg, encoding='utf-8')
+        self.assertEqual(self.apply({'first': None}), 0)
+        self.assertEqual(tr.flagged_keys(self.ru()), ['second'])
+
     def test_a_new_text_is_written_and_the_rest_of_the_file_stays(self):
         self.assertEqual(self.apply({'hello': 'Ассалом, "{name}"'}), 0)
         self.assertEqual(self.tg()['hello'], 'Ассалом, "{name}"')
