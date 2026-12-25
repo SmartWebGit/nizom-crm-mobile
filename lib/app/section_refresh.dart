@@ -43,6 +43,8 @@ void refreshSection(WidgetRef ref, String path) {
         ..invalidate(studentRecentLessonsProvider)
         ..invalidate(studentWalletAccountProvider)
         ..invalidate(studentPaymentSummaryProvider)
+        ..invalidate(studentStudySummaryProvider)
+        ..invalidate(studentCommentsProvider)
         ..invalidate(deskCashProvider)
         ..invalidate(deskAttendanceProvider)
         ..invalidate(deskLessonsProvider)

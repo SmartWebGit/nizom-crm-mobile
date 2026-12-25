@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/platform/clock_provider.dart';
 import 'package:nizom_crm_mobile/features/home/data/mentor_today_repository.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
@@ -23,6 +23,6 @@ final mentorTodayProvider = FutureProvider.autoDispose<MentorToday>((
     dashboard: loaded[0] as MentorDashboard,
     dayLessons: loaded[1] as List<DayLesson>,
     unmarked: loaded[2] as UnmarkedLessons,
-    now: dushanbeNow(),
+    now: ref.read(clockNowProvider)(),
   );
 });

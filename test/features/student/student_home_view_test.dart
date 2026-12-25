@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/platform/clock_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_tones.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
@@ -77,6 +79,17 @@ void main() {
             payment: StudentPaymentSummary.fromJson({'totalDue': 300}),
           ),
         ),
+        studentStudySummaryProvider(52).overrideWith(
+          (ref) async => StudentStudySummary.fromJson({
+            'activeGroupsCount': 2,
+            'presentCount': 9,
+            'lateCount': 0,
+            'absentCount': 1,
+            'attendanceRatePercent': 90,
+            'averageGrade': 8.4,
+          }),
+        ),
+        studentCommentsProvider(52).overrideWith((ref) async => const []),
       ],
     );
 
@@ -86,6 +99,8 @@ void main() {
     expect(find.text('Открыть группу'), findsOneWidget);
     expect(find.text(formatTjs(150)), findsOneWidget);
     expect(find.text('К оплате: ${formatTjs(300)}'), findsOneWidget);
+    expect(find.text('90%'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
     expect(find.text('Что задали'), findsOneWidget);
     expect(find.text('Упр. 14–16'), findsOneWidget);
     expect(find.text('Оценка 8'), findsOneWidget);
@@ -106,12 +121,297 @@ void main() {
           (ref) async =>
               (wallet: null, payment: StudentPaymentSummary.fromJson({})),
         ),
+        studentStudySummaryProvider(52)
+            .overrideWith((ref) async => StudentStudySummary.fromJson({})),
+        studentCommentsProvider(52).overrideWith((ref) async => const []),
       ],
     );
 
     expect(find.text('Ближайших уроков нет'), findsOneWidget);
     expect(find.text('Всё оплачено'), findsOneWidget);
     expect(find.text('Прошедших уроков пока нет'), findsOneWidget);
+    expect(find.text('Комментарии менторов'), findsNothing);
+  });
+
+  testWidgets('student home updates live countdown as clock ticks', (
+    tester,
+  ) async {
+    var current = DateTime(2026, 12, 9, 10, 45);
+    await pumpApp(
+      tester,
+      const StudentHomeView(user: _user, studentId: 52),
+      scaffold: false,
+      overrides: [
+        clockNowProvider.overrideWithValue(() => current),
+        unreadNotificationsCountProvider.overrideWith(
+          (ref) async => UnreadNotifications.none,
+        ),
+        studentUpcomingLessonsProvider.overrideWith(
+          (ref) async => [
+            StudentUpcomingLesson.fromJson({
+              'date': '2026-12-09',
+              'startTime': '11:00:00',
+              'endTime': '12:00:00',
+              'groupId': 12,
+              'groupName': 'Руси 01',
+            }),
+          ],
+        ),
+        studentRecentLessonsProvider.overrideWith((ref) async => const []),
+        studentWalletBlockProvider(52).overrideWith(
+          (ref) async =>
+              (wallet: null, payment: StudentPaymentSummary.fromJson({})),
+        ),
+        studentStudySummaryProvider(52)
+            .overrideWith((ref) async => StudentStudySummary.fromJson({})),
+        studentCommentsProvider(52).overrideWith((ref) async => const []),
+      ],
+    );
+
+    expect(find.text('Следующий урок · через 15 мин'), findsOneWidget);
+
+    current = DateTime(2026, 12, 9, 11);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+
+    expect(find.text('Идёт · ещё 60 мин'), findsOneWidget);
+  });
+
+  testWidgets(
+    'student home shows following lessons, up to 3 comments, and handles narrow 360px at 1.3x',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final now = DateTime(2026, 12, 9, 10, 30);
+      await pumpApp(
+        tester,
+        const MediaQuery(
+          data: MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(1.3),
+          ),
+          child: StudentHomeView(user: _user, studentId: 52),
+        ),
+        scaffold: false,
+        overrides: [
+          clockNowProvider.overrideWithValue(() => now),
+          unreadNotificationsCountProvider.overrideWith(
+            (ref) async => UnreadNotifications.none,
+          ),
+          studentUpcomingLessonsProvider.overrideWith(
+            (ref) async => [
+              StudentUpcomingLesson.fromJson({
+                'date': '2026-12-09',
+                'startTime': '11:00:00',
+                'endTime': '12:00:00',
+                'groupId': 1,
+                'groupName': 'Focus Group',
+              }),
+              StudentUpcomingLesson.fromJson({
+                'date': '2026-12-09',
+                'startTime': '14:00:00',
+                'endTime': '15:00:00',
+                'groupId': 2,
+                'groupName': 'Next Lesson 1',
+              }),
+              StudentUpcomingLesson.fromJson({
+                'date': '2026-12-10',
+                'startTime': '10:00:00',
+                'endTime': '11:00:00',
+                'groupId': 3,
+                'groupName': 'Next Lesson 2',
+              }),
+              StudentUpcomingLesson.fromJson({
+                'date': '2026-12-11',
+                'startTime': '10:00:00',
+                'endTime': '11:00:00',
+                'groupId': 4,
+                'groupName': 'Next Lesson 3',
+              }),
+              StudentUpcomingLesson.fromJson({
+                'date': '2026-12-12',
+                'startTime': '10:00:00',
+                'endTime': '11:00:00',
+                'groupId': 5,
+                'groupName': 'Hidden Lesson 4',
+              }),
+            ],
+          ),
+          studentRecentLessonsProvider.overrideWith((ref) async => const []),
+          studentWalletBlockProvider(52).overrideWith(
+            (ref) async =>
+                (wallet: null, payment: StudentPaymentSummary.fromJson({})),
+          ),
+          studentStudySummaryProvider(52).overrideWith(
+            (ref) async => StudentStudySummary.fromJson({
+              'activeGroupsCount': 3,
+              'presentCount': 8,
+              'lateCount': 1,
+              'absentCount': 1,
+              'attendanceRatePercent': 90,
+              'averageGrade': 9.2,
+            }),
+          ),
+          studentCommentsProvider(52).overrideWith(
+            (ref) async => const [
+              StudentJournalComment(
+                id: 1,
+                groupName: 'English A2',
+                comment: 'Comment 1',
+                commentCategory: 0,
+                commentAuthorName: 'Иванов Иван',
+              ),
+              StudentJournalComment(
+                id: 2,
+                groupName: 'English A2',
+                comment: 'Comment 2',
+                commentCategory: 0,
+                commentAuthorName: 'Иванов Иван',
+              ),
+              StudentJournalComment(
+                id: 3,
+                groupName: 'English A2',
+                comment: 'Comment 3',
+                commentCategory: 0,
+                commentAuthorName: 'Иванов Иван',
+              ),
+              StudentJournalComment(
+                id: 4,
+                groupName: 'English A2',
+                comment: 'Hidden Comment 4',
+                commentCategory: 0,
+                commentAuthorName: 'Иванов Иван',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(find.text('Ближайшие занятия'), findsOneWidget);
+      expect(find.text('Next Lesson 1'), findsOneWidget);
+      expect(find.text('Next Lesson 3'), findsOneWidget);
+      expect(find.text('Hidden Lesson 4'), findsNothing);
+      expect(find.text('Все'), findsWidgets);
+
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Комментарии менторов'),
+        200,
+        scrollable: list,
+      );
+      expect(find.text('Comment 1'), findsOneWidget);
+      expect(find.text('Comment 3'), findsOneWidget);
+      expect(find.text('Hidden Comment 4'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('student home shows retry card when comments fail to load', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await pumpApp(
+      tester,
+      const StudentHomeView(user: _user, studentId: 52),
+      scaffold: false,
+      overrides: [
+        unreadNotificationsCountProvider.overrideWith(
+          (ref) async => UnreadNotifications.none,
+        ),
+        studentUpcomingLessonsProvider.overrideWith((ref) async => const []),
+        studentRecentLessonsProvider.overrideWith((ref) async => const []),
+        studentWalletBlockProvider(52).overrideWith(
+          (ref) async =>
+              (wallet: null, payment: StudentPaymentSummary.fromJson({})),
+        ),
+        studentStudySummaryProvider(52)
+            .overrideWith((ref) async => StudentStudySummary.fromJson({})),
+        studentCommentsProvider(52).overrideWith(
+          (ref) =>
+              Future<List<StudentJournalComment>>.error(Exception('offline')),
+        ),
+      ],
+    );
+
+    expect(find.text('Повторить'), findsOneWidget);
+  });
+
+  testWidgets('student home hides comments block on 403 forbidden', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await pumpApp(
+      tester,
+      const StudentHomeView(user: _user, studentId: 52),
+      scaffold: false,
+      overrides: [
+        unreadNotificationsCountProvider.overrideWith(
+          (ref) async => UnreadNotifications.none,
+        ),
+        studentUpcomingLessonsProvider.overrideWith((ref) async => const []),
+        studentRecentLessonsProvider.overrideWith((ref) async => const []),
+        studentWalletBlockProvider(52).overrideWith(
+          (ref) async =>
+              (wallet: null, payment: StudentPaymentSummary.fromJson({})),
+        ),
+        studentStudySummaryProvider(52)
+            .overrideWith((ref) async => StudentStudySummary.fromJson({})),
+        studentCommentsProvider(52).overrideWith(
+          (ref) => Future<List<StudentJournalComment>>.error(
+            const ApiException(kind: ApiErrorKind.forbidden, statusCode: 403),
+          ),
+        ),
+      ],
+    );
+
+    expect(find.text('Повторить'), findsNothing);
+    expect(find.text('Комментарии менторов'), findsNothing);
+  });
+
+  testWidgets('student home hides "All" on comments when 3 or fewer exist', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await pumpApp(
+      tester,
+      const StudentHomeView(user: _user, studentId: 52),
+      scaffold: false,
+      overrides: [
+        unreadNotificationsCountProvider.overrideWith(
+          (ref) async => UnreadNotifications.none,
+        ),
+        studentUpcomingLessonsProvider.overrideWith((ref) async => const []),
+        studentRecentLessonsProvider.overrideWith((ref) async => const []),
+        studentWalletBlockProvider(52).overrideWith(
+          (ref) async =>
+              (wallet: null, payment: StudentPaymentSummary.fromJson({})),
+        ),
+        studentStudySummaryProvider(52)
+            .overrideWith((ref) async => StudentStudySummary.fromJson({})),
+        studentCommentsProvider(52).overrideWith(
+          (ref) async => const [
+            StudentJournalComment(
+              id: 1,
+              groupName: 'English A2',
+              comment: 'Only comment',
+              commentCategory: 0,
+              commentAuthorName: 'Иванов Иван',
+            ),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text('Комментарии менторов'), findsOneWidget);
+    expect(find.text('Only comment'), findsOneWidget);
+    expect(find.text('Все'), findsNothing);
   });
 
   testWidgets('a cancelled top-up is crossed out with its reason', (

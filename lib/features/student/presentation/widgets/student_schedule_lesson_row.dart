@@ -17,6 +17,7 @@ class StudentScheduleLessonRow extends StatelessWidget {
     super.key,
     required this.entry,
     this.forStaff = false,
+    this.dayLabel,
   });
 
   final StudentScheduleLesson entry;
@@ -24,6 +25,9 @@ class StudentScheduleLessonRow extends StatelessWidget {
   /// On the student's card the staff open a cluster's group as a whole; the student opens the
   /// subject, a group of their own.
   final bool forStaff;
+
+  /// Optional day prefix (e.g. "Tomorrow") when shown outside a day header.
+  final String? dayLabel;
 
   String? get _location {
     final lesson = entry.lesson;
@@ -37,6 +41,7 @@ class StudentScheduleLessonRow extends StatelessWidget {
     final l10n = context.l10n;
     final lesson = entry.lesson;
     final details = [
+      ?dayLabel,
       if (parseTime(lesson.endTime) != null)
         l10n.scheduleUntil(formatTime(lesson.endTime)),
       // A subgroup's own name repeats the subject ("Cluster 5 — Math").

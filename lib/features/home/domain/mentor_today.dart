@@ -34,6 +34,7 @@ class TodayLesson {
     required this.markedCount,
     this.substituteFor,
     this.isUnplanned = false,
+    this.isHeld = false,
   });
 
   final int groupId;
@@ -61,6 +62,37 @@ class TodayLesson {
 
   /// An extra lesson outside the schedule.
   final bool isUnplanned;
+
+  /// Whether the lesson is already marked as held in the journal.
+  final bool isHeld;
+
+  TodayLesson at(int nowMinutes) {
+    final startMinutes = start.hour * 60 + start.minute;
+    final endMinutes = end.hour * 60 + end.minute;
+    final updatedPhase = nowMinutes < startMinutes
+        ? TodayPhase.upcoming
+        : nowMinutes < endMinutes
+        ? TodayPhase.now
+        : isHeld
+        ? TodayPhase.marked
+        : TodayPhase.unmarked;
+    return TodayLesson(
+      groupId: groupId,
+      groupName: groupName,
+      start: start,
+      end: end,
+      classroom: classroom,
+      studentCount: studentCount,
+      phase: updatedPhase,
+      minutesToStart: startMinutes - nowMinutes,
+      minutesToEnd: endMinutes - nowMinutes,
+      presentCount: presentCount,
+      markedCount: markedCount,
+      substituteFor: substituteFor,
+      isUnplanned: isUnplanned,
+      isHeld: isHeld,
+    );
+  }
 }
 
 /// A past lesson of the mentor that nobody marked as held.
@@ -96,6 +128,7 @@ class MentorToday {
     required this.attention,
     required this.attentionTotal,
     required this.activeGroups,
+    this.day,
   });
 
   final List<TodayLesson> lessons;
@@ -106,6 +139,9 @@ class MentorToday {
   /// All unmarked lessons of earlier days, [attention] and the ones not listed.
   final int attentionTotal;
   final int activeGroups;
+
+  /// The UTC calendar day (Dushanbe date) for which [lessons] were loaded.
+  final DateTime? day;
 
   /// For how many days after a lesson its teacher may still mark it as held.
   static const int markWindowDays = 7;
@@ -130,6 +166,30 @@ class MentorToday {
   int get unmarkedCount =>
       lessons.where((lesson) => lesson.phase == TodayPhase.unmarked).length +
       attentionTotal;
+
+  /// Recomputes live lesson phases, countdown minutes, and `adminOnly` flags for [now]
+  /// (Dushanbe wall clock) without reloading from the server. When [now] crosses midnight into a
+  /// new day, yesterday's lessons stay finished instead of rolling back to `upcoming`.
+  MentorToday at(DateTime now) {
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final pastLoadedDay = day != null && today.isAfter(day!);
+    final nowMinutes = pastLoadedDay ? 24 * 60 : now.hour * 60 + now.minute;
+    return MentorToday(
+      lessons: [for (final lesson in lessons) lesson.at(nowMinutes)],
+      attention: [
+        for (final item in attention)
+          AttentionLesson(
+            groupId: item.groupId,
+            groupName: item.groupName,
+            date: item.date,
+            adminOnly: today.difference(item.date).inDays > markWindowDays,
+          ),
+      ],
+      attentionTotal: attentionTotal,
+      activeGroups: activeGroups,
+      day: day,
+    );
+  }
 
   factory MentorToday.from({
     required MentorDashboard dashboard,
@@ -180,6 +240,7 @@ class MentorToday {
           markedCount: markedCount,
           substituteFor: item.isSubstitution ? item.scheduledMentorName : null,
           isUnplanned: item.isUnplanned,
+          isHeld: item.isHeld,
         ),
       );
     }
@@ -209,6 +270,7 @@ class MentorToday {
       attention: attention,
       attentionTotal: unmarked.total,
       activeGroups: dashboard.stats.activeGroups,
+      day: today,
     );
   }
 }
