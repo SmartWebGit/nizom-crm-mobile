@@ -1,0 +1,39 @@
+{
+  "nizom-guard-secrets": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/guard_secrets.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "nizom-format-dart": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/format_dart.py",
+            "timeout": 40
+          }
+        ]
+      }
+    ]
+  },
+  "nizom-stop-checks": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/stop_checks.py",
+        "timeout": 120
+      }
+    ]
+  }
+}
