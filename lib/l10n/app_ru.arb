@@ -9275,7 +9275,7 @@
   },
   "filterAge": "Возраст",
   "@filterAge": {
-    "description": "Filter chip above the students list (web parity, 2026-12-19). Tajik needs review."
+    "description": "Filter chip above the students list (web parity, 2026-12-19). Tajik as on the web (2026-12-25)."
   },
   "filterBirthYear": "Год рождения",
   "studentBirthYear": "{year} г. р.",
@@ -9989,7 +9989,7 @@
   },
   "cashTabSms": "SMS не дошли",
   "@cashTabSms": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik as on the web (2026-12-25)."
   },
   "cashTabPhones": "Номера",
   "@cashTabPhones": {
@@ -10001,7 +10001,7 @@
   },
   "cashTabAnomalies": "Ошибки списаний",
   "@cashTabAnomalies": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik as on the web (2026-12-25)."
   },
   "cashTabExpenses": "Расходы",
   "@cashTabExpenses": {

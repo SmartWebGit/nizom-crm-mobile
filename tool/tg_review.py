@@ -81,15 +81,19 @@ def _mark_reviewed(ru_lines: list, keys: set, note: str) -> int:
     """Replaces the flag in the `@key` entries of these keys; returns how many entries changed.
 
     An entry is one line (`"@key": {"description": ...},`) or a block over several lines; a block
-    ends where the next top-level key (one tab of indent) or the closing brace of the file starts.
+    ends where the next top-level key (same single-level indent: tab or two spaces) or the closing
+    brace of the file starts.
     """
     changed = 0
     for i, line in enumerate(ru_lines):
-        match = re.match(r'^\t"@([^"@]+)":', line)
-        if not match or match.group(1) not in keys:
+        match = re.match(r'^(\t|  )"@([^"@]+)":', line)
+        if not match or match.group(2) not in keys:
             continue
+        indent = match.group(1)
         end = i + 1
-        while end < len(ru_lines) and not re.match(r'^(\t"|})', ru_lines[end]):
+        while end < len(ru_lines) and not (
+            ru_lines[end].startswith(indent + '"') or ru_lines[end].startswith("}")
+        ):
             end += 1
         for j in range(i, end):
             if FLAG.search(ru_lines[j]):
