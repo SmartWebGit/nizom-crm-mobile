@@ -25,10 +25,21 @@ abstract final class Env {
   /// Base URL of every API request.
   static String get apiBaseUrl => '$apiUrl/api';
 
-  /// Turns a server file path (`/uploads/a.png`) into a full URL. Already absolute URLs pass through.
-  static String? fileUrl(String? path) {
+  /// Turns a server file path (`/uploads/a.png` or `uploads/a.png`) into a full URL. Already
+  /// absolute URLs pass through.
+  static String? fileUrl(String? path) => resolveFileUrl(apiUrl, path);
+
+  /// Resolves [path] against [baseUrl], inserting a separating `/` when missing and avoiding
+  /// duplicate slashes. Absolute URLs pass through; when [baseUrl] is empty, [path] is returned
+  /// unchanged (useful in widget tests with no `API_URL`).
+  static String? resolveFileUrl(String baseUrl, String? path) {
     if (path == null || path.isEmpty) return null;
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
-    return '$apiUrl$path';
+    if (baseUrl.isEmpty) return path;
+    final cleanBase = baseUrl.endsWith('/')
+        ? baseUrl.substring(0, baseUrl.length - 1)
+        : baseUrl;
+    final cleanPath = path.startsWith('/') ? path : '/$path';
+    return '$cleanBase$cleanPath';
   }
 }
