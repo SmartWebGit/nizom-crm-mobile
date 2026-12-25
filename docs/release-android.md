@@ -34,10 +34,13 @@ storeFile=upload-keystore.jks
 {
   "API_URL": "https://<адрес сервера без /api>",
   "WEB_URL": "https://<адрес веб-версии без / на конце>",
+  "SUPPORT_PHONE": "",
   "SENTRY_DSN": "<DSN проекта в Sentry>",
   "SENTRY_ENV": "prod"
 }
 ```
+
+`SUPPORT_PHONE` необязателен: если указать номер, в окне «Нужна помощь?» на экране входа и в профиле появится кнопка «Позвонить». Если пусто — кнопка скрыта.
 
 ## 4. Сборка релиза
 - **Для Google Play (`.aab`):**
