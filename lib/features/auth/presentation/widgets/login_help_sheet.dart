@@ -10,11 +10,17 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_menu.dart';
 
+final _dialablePhonePattern = RegExp(r'^\+?[\d\s\-()]+$');
+final _digitPattern = RegExp(r'\d');
+
+bool _isDialablePhone(String value) =>
+    _dialablePhonePattern.hasMatch(value) && _digitPattern.hasMatch(value);
+
 /// Bottom sheet behind "Need help?" on the login and profile screens.
 ///
-/// Shows a "Call" button when [phone] (default: `SUPPORT_PHONE` from `--dart-define`) is set;
-/// hides it when empty so no broken or invented number is ever shown.
-class LoginHelpSheet extends ConsumerWidget {
+/// Shows a "Call" button when [phone] (default: `SUPPORT_PHONE` from `--dart-define`) is a valid
+/// dialable number; hides it when empty or malformed so no broken or invented number is ever shown.
+class LoginHelpSheet extends ConsumerStatefulWidget {
   const LoginHelpSheet({super.key, this.phone = Env.supportPhone});
 
   final String phone;
@@ -30,10 +36,28 @@ class LoginHelpSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LoginHelpSheet> createState() => _LoginHelpSheetState();
+}
+
+class _LoginHelpSheetState extends ConsumerState<LoginHelpSheet> {
+  bool _calling = false;
+
+  Future<void> _call(String cleanPhone) async {
+    if (_calling) return;
+    setState(() => _calling = true);
+    try {
+      await runPhoneAction(context, ref, PhoneAction.call, cleanPhone);
+    } finally {
+      if (mounted) setState(() => _calling = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final cleanPhone = phone.trim();
+    final cleanPhone = widget.phone.trim();
+    final canCall = _isDialablePhone(cleanPhone);
     return AppSheetFrame(
       title: l10n.authNeedHelp,
       gap: AppSpacing.s2,
@@ -47,15 +71,14 @@ class LoginHelpSheet extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          if (cleanPhone.isNotEmpty) ...[
+          if (canCall) ...[
             const SizedBox(height: AppSpacing.s4),
             AppButton(
               label: '${l10n.phoneCallTooltip} · ${formatPhone(cleanPhone)}',
               icon: LucideIcons.phone,
               variant: AppButtonVariant.outline,
               size: AppButtonSize.medium,
-              onPressed: () =>
-                  runPhoneAction(context, ref, PhoneAction.call, cleanPhone),
+              onPressed: _calling ? null : () => _call(cleanPhone),
             ),
           ],
         ],

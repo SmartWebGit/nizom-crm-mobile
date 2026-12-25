@@ -89,11 +89,8 @@ def _mark_reviewed(ru_lines: list, keys: set, note: str) -> int:
         match = re.match(r'^(\t|  )"@([^"@]+)":', line)
         if not match or match.group(2) not in keys:
             continue
-        indent = match.group(1)
         end = i + 1
-        while end < len(ru_lines) and not (
-            ru_lines[end].startswith(indent + '"') or ru_lines[end].startswith("}")
-        ):
+        while end < len(ru_lines) and not re.match(r'^(\t|  )"|^}', ru_lines[end]):
             end += 1
         for j in range(i, end):
             if FLAG.search(ru_lines[j]):
