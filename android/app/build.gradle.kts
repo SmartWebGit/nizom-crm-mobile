@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -5,6 +8,35 @@ plugins {
     // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+val isBundleReleaseTask = gradle.startParameter.taskNames.any {
+    it.contains("bundle", ignoreCase = true) && it.contains("release", ignoreCase = true)
+}
+val hasReleaseSigning = if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+    val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missing = requiredKeys.filter { keystoreProperties.getProperty(it)?.trim().isNullOrEmpty() }
+    if (missing.isNotEmpty()) {
+        throw GradleException(
+            "android/key.properties is missing required keys: ${missing.joinToString(", ")}",
+        )
+    }
+    val storePath = keystoreProperties.getProperty("storeFile").trim()
+    val store = rootProject.file(storePath)
+    if (!store.exists()) {
+        throw GradleException("Release keystore not found at: ${store.absolutePath}")
+    }
+    true
+} else {
+    if (isBundleReleaseTask) {
+        throw GradleException(
+            "android/key.properties is required for bundleRelease (see docs/release-android.md).",
+        )
+    }
+    false
 }
 
 android {
@@ -36,11 +68,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias").trim()
+                keyPassword = keystoreProperties.getProperty("keyPassword").trim()
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile").trim())
+                storePassword = keystoreProperties.getProperty("storePassword").trim()
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Reads release signing credentials from android/key.properties when present;
+            // falls back to the debug key for APK builds when the file is absent (CI/dev).
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("android/key.properties not found: signing release APK with debug key.")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

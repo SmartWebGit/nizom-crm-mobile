@@ -44,6 +44,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+android/.kotlin/
 
 # Claude Code: личные настройки (общие в .claude/settings.json)
 .claude/settings.local.json
