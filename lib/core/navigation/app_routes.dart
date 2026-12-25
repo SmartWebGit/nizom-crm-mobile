@@ -5,6 +5,9 @@ abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
 
+  /// SMS-code login for a parent (`nizom-docs/api/parent-auth.md`).
+  static const parentLogin = '/parent-login';
+
   /// The language choice before the very first login on this phone.
   static const language = '/language';
   static const forgotPassword = '/forgot-password';
@@ -203,5 +206,5 @@ abstract final class AppRoutes {
   static const uiKit = '/ui-kit';
 
   /// Screens a person without a session may open. A new one is added here and in the router.
-  static const Set<String> anonymous = {login, forgotPassword};
+  static const Set<String> anonymous = {login, parentLogin, forgotPassword};
 }

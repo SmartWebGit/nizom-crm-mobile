@@ -16,8 +16,9 @@ void main() {
     }
   });
 
-  test('a student, a plain user and no role do not', () {
+  test('a student, a parent, a plain user and no role do not', () {
     expect(canOpenStudentCard(Role.student), isFalse);
+    expect(canOpenStudentCard(Role.parent), isFalse);
     expect(canOpenStudentCard(Role.user), isFalse);
     expect(canOpenStudentCard(null), isFalse);
   });
@@ -60,6 +61,6 @@ void main() {
 
   test('every role is decided on purpose', () {
     // A new role in the enum must be added to one of the lists above.
-    expect(Role.values, hasLength(6));
+    expect(Role.values, hasLength(7));
   });
 }

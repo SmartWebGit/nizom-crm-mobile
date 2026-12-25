@@ -65,6 +65,7 @@ const Map<String, Set<Role>> mobileRouteRoles = {
 };
 
 /// Roles the mobile app lets onto a route of the web on top of the web's own rule, because the web
-/// has no such screen for them. Empty since the web opened the bell to every role (2026-12-11);
-/// the student's line for `/notifications` went with it.
-const Map<String, Set<Role>> mobileExtraRouteRoles = {};
+/// has no such screen for them. `Parent` exists only in the mobile app (`nizom-docs/api/parent-auth.md`).
+const Map<String, Set<Role>> mobileExtraRouteRoles = {
+  '/notifications': {Role.parent},
+};

@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/centers/presentation/providers/center_options_provider.dart';
+import 'package:nizom_crm_mobile/features/parent/presentation/widgets/parent_profile_view.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/user_profile.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_hero_card.dart';
@@ -92,6 +93,10 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final authUser = ref.watch(currentUserProvider);
+    if (authUser?.role == Role.parent) {
+      return ParentProfileView(user: authUser!);
+    }
     final l10n = context.l10n;
     final profile = ref.watch(userProfileProvider);
     final user = profile.value;

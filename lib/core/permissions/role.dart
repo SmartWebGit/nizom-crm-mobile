@@ -5,6 +5,7 @@ enum Role {
   manager('Manager'),
   mentor('Mentor'),
   student('Student'),
+  parent('Parent'),
   user('User');
 
   const Role(this.claim);

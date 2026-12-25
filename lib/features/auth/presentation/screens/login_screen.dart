@@ -226,6 +226,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.s2),
+                      AppButton(
+                        label: l10n.parentLoginEntry,
+                        variant: AppButtonVariant.text,
+                        size: AppButtonSize.small,
+                        onPressed: _submitting
+                            ? null
+                            : () => context.push(AppRoutes.parentLogin),
+                      ),
                       LoginHelpButton(enabled: !_submitting),
                     ],
                   ),

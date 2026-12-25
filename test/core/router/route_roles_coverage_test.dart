@@ -35,6 +35,7 @@ const openOnPurpose = <String, String>{
   '/splash': 'the start-up screen, before sign-in',
   '/language': 'before sign-in: the language choice on a new phone',
   '/login': 'anonymous: the redirect sends a signed-in user away',
+  '/parent-login': 'anonymous: parent SMS-code sign-in',
   '/forgot-password': 'anonymous: password reset',
   '/profile': 'the own profile of every role',
   '/groups/:id/students/:studentId': 'the screen checks the role itself (app_router.dart, "the screen checks the role")',
