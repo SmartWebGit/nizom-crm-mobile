@@ -1,7 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/platform/clock_provider.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_today.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/providers/mentor_today_provider.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/mentor_today_view.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/mentor_dashboard.dart';
+
+import '../../support/test_app.dart';
 
 /// Wednesday 25 Nov 2026, 14:26 in Dushanbe.
 final _now = DateTime(2026, 11, 25, 14, 26);
@@ -217,6 +226,79 @@ void main() {
       // One of today's ended lessons is not marked, plus all five of earlier days.
       expect(today.unmarkedCount, 6);
       expect(today.activeGroups, 4);
+    },
+  );
+
+  test('at(now) transitions lesson phases and countdowns without reloading', () {
+    final initial = build(
+      lessons: [
+        lesson(10, 1, 'Английский A2', '10:00:00', '11:30:00'),
+        lesson(11, 2, 'Английский B1', '12:00:00', '13:00:00', held: true),
+      ],
+      now: DateTime(2026, 11, 25, 9, 45),
+    );
+
+    expect(initial.focus!.groupName, 'Английский A2');
+    expect(initial.focus!.phase, TodayPhase.upcoming);
+    expect(initial.focus!.minutesToStart, 15);
+
+    final during = initial.at(DateTime(2026, 11, 25, 10));
+    expect(during.focus!.groupName, 'Английский A2');
+    expect(during.focus!.phase, TodayPhase.now);
+    expect(during.focus!.minutesToEnd, 90);
+
+    final afterFirst = initial.at(DateTime(2026, 11, 25, 11, 30));
+    expect(afterFirst.lessons.first.phase, TodayPhase.unmarked);
+    expect(afterFirst.focus!.groupName, 'Английский B1');
+    expect(afterFirst.focus!.minutesToStart, 30);
+
+    final afterAll = initial.at(DateTime(2026, 11, 25, 13));
+    expect(afterAll.lessons[0].phase, TodayPhase.unmarked);
+    expect(afterAll.lessons[1].phase, TodayPhase.marked);
+    expect(afterAll.focus, isNull);
+
+    // Crossing midnight must not roll yesterday's lessons back into `upcoming`.
+    final nextDay = initial.at(DateTime(2026, 11, 26, 0, 1));
+    expect(nextDay.lessons[0].phase, TodayPhase.unmarked);
+    expect(nextDay.lessons[1].phase, TodayPhase.marked);
+    expect(nextDay.focus, isNull);
+  });
+
+  testWidgets(
+    'MentorTodayView updates hero countdown as the live clock ticks',
+    (tester) async {
+      var current = DateTime(2026, 11, 25, 9, 59);
+      final initial = build(
+        lessons: [lesson(10, 1, 'Английский A2', '10:00:00', '11:30:00')],
+        now: current,
+      );
+      const mentor = AuthUser(
+        id: '7',
+        principalId: '7',
+        fullName: 'Карим Шарипов',
+        role: Role.mentor,
+      );
+
+      await pumpApp(
+        tester,
+        const MentorTodayView(user: mentor),
+        scaffold: false,
+        overrides: [
+          clockNowProvider.overrideWithValue(() => current),
+          mentorTodayProvider.overrideWith((ref) async => initial),
+          unreadNotificationsCountProvider.overrideWith(
+            (ref) async => UnreadNotifications.none,
+          ),
+        ],
+      );
+
+      expect(find.text('Следующий урок · через 1 мин'), findsOneWidget);
+
+      current = DateTime(2026, 11, 25, 10);
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pump();
+
+      expect(find.text('Идёт · ещё 90 мин'), findsOneWidget);
     },
   );
 }

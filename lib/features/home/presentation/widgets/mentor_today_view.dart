@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/platform/clock_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
@@ -51,6 +52,8 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final today = ref.watch(mentorTodayProvider);
+    final now =
+        ref.watch(liveClockProvider).value ?? ref.watch(clockNowProvider)();
 
     Future<void> refresh() async {
       ref
@@ -72,7 +75,7 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
             ..invalidate(mentorTodayProvider),
         ),
       ],
-      data: (data) => _content(context, data),
+      data: (data) => _content(context, data.at(now)),
     );
 
     return AppRefresh(

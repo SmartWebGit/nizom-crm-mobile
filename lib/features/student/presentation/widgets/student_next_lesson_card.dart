@@ -40,6 +40,24 @@ class StudentNextLessonCard extends StatelessWidget {
     final date = lesson.date;
     final range = lessonTimeRange(lesson.startTime, lesson.endTime);
     final day = date == null ? null : studentDayLabel(l10n, date, now);
+    final sameDay =
+        date != null &&
+        date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+    final left = entry.live ? entry.minutesToEnd(now) : null;
+    final until = !entry.live && sameDay ? entry.minutesToStart(now) : null;
+    final String badgeText;
+    if (entry.live) {
+      badgeText = left != null ? l10n.todayLiveLeft(left) : l10n.todayBadgeNow;
+    } else if (until != null) {
+      final inText = until < 60
+          ? l10n.todayStartsIn(until)
+          : l10n.todayStartsInHours(until ~/ 60, until % 60);
+      badgeText = '${l10n.studentNextLesson} · $inText';
+    } else {
+      badgeText = [l10n.studentNextLesson, ?day].join(' · ');
+    }
     final openGroup = onOpenGroup;
     final details = [
       if (lesson.subjectName != null) lesson.groupName,
@@ -64,12 +82,7 @@ class StudentNextLessonCard extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TodayLiveBadge(
-                      text: entry.live
-                          ? l10n.todayBadgeNow
-                          : [l10n.studentNextLesson, ?day].join(' · '),
-                      live: entry.live,
-                    ),
+                    child: TodayLiveBadge(text: badgeText, live: entry.live),
                   ),
                 ),
                 if (range != null) ...[

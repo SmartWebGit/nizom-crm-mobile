@@ -104,6 +104,9 @@ void main() {
           payment: StudentPaymentSummary.fromJson({'totalDue': 0}),
         ),
       ),
+      studentStudySummaryProvider(52)
+          .overrideWith((ref) async => StudentStudySummary.fromJson({})),
+      studentCommentsProvider(52).overrideWith((ref) async => const []),
     ];
     const user = AuthUser(
       id: '118',
