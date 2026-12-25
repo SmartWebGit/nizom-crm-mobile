@@ -10536,5 +10536,52 @@
         "type": "int"
       }
     }
-  }
+  },
+  "roleParent": "Родитель",
+  "userHomePendingTitle": "Доступ пока не настроен",
+  "userHomePendingBody": "Вашей учётной записи ещё не назначена роль в филиале. Обратитесь к администратору центра, чтобы он выдал нужный доступ. После этого потяните экран вниз или войдите заново.",
+  "userHomeTasksSubtitle": "Задачи, которые вам поставили",
+  "userHomeNotificationsSubtitle": "Новых сообщений нет",
+  "userHomeUnreadCount": "Непрочитанных: {count}",
+  "@userHomeUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "userHomeProfileSubtitle": "Язык, тема и выход из аккаунта",
+  "parentLoginEntry": "Я родитель — войти по SMS",
+  "parentLoginTitle": "Вход для родителей",
+  "parentLoginSubtitle": "Введите номер телефона, который указан в анкете ребёнка в учебном центре. Мы отправим SMS-код.",
+  "parentLoginPhoneLabel": "Номер телефона",
+  "parentLoginPhoneInvalid": "Введите таджикский номер телефона",
+  "parentLoginSendCode": "Получить код",
+  "parentLoginCodeTitle": "Код из SMS",
+  "parentLoginCodeSentHint": "Если номер {phone} привязан к ребёнку, на него отправлен 6-значный код.",
+  "@parentLoginCodeSentHint": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "parentLoginCodeLabel": "Код подтверждения",
+  "parentLoginCodeInvalid": "Введите 6 цифр кода",
+  "parentLoginChangePhone": "Изменить номер",
+  "parentHomeTitle": "Мои дети",
+  "parentAllChildren": "Все дети",
+  "parentNoChildren": "Нет привязанных детей. Попросите администратора филиала добавить ваш номер в анкету ребёнка.",
+  "parentEventsTitle": "События",
+  "parentAllNotifications": "Все",
+  "parentNoEvents": "Пока нет уведомлений",
+  "parentRelationFather": "Отец",
+  "parentRelationMother": "Мать",
+  "parentRelationGrandfather": "Дедушка",
+  "parentRelationGrandmother": "Бабушка",
+  "parentRelationBrother": "Брат",
+  "parentRelationSister": "Сестра",
+  "parentRelationUncle": "Дядя",
+  "parentRelationAunt": "Тётя",
+  "parentRelationOther": "Опекун"
 }

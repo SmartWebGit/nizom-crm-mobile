@@ -103,8 +103,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       for (final item in page.value?.items ?? const <AppNotification>[])
         ?item.centerName,
     };
+    final role = ref.watch(currentRoleProvider);
     final showCenter =
-        centers.length > 1 || ref.watch(currentRoleProvider) == Role.superAdmin;
+        centers.length > 1 || role == Role.superAdmin || role == Role.parent;
 
     return Scaffold(
       appBar: AppBar(

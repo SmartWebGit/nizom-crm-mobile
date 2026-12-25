@@ -22,9 +22,11 @@ const Map<Role, int> roleRank = {
 int getRoleRank(Role? role) => role == null ? 0 : (roleRank[role] ?? 0);
 
 /// Whether [actorRole] may grant [targetRole] or manage a user who has it —
-/// [Role.superAdmin] may do anything.
+/// [Role.superAdmin] may do anything, except `Role.parent`, which is never granted or edited in CRM
+/// (`nizom-docs/api/parent-auth.md`).
 bool canManageRole(Role? actorRole, Role? targetRole) {
   if (actorRole == null || targetRole == null) return false;
+  if (actorRole == Role.parent || targetRole == Role.parent) return false;
   return actorRole == Role.superAdmin ||
       getRoleRank(actorRole) > getRoleRank(targetRole);
 }

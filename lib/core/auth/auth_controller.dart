@@ -65,6 +65,25 @@ class AuthController extends AsyncNotifier<AuthSession?> {
   Future<void> signIn({required String username, required String password}) =>
       login(username: username, password: password);
 
+  /// Requests an SMS login code for a parent (`POST /api/parent/auth/send-code`).
+  Future<void> sendParentCode(String phone) =>
+      ref.read(authRepositoryProvider).sendParentCode(phone);
+
+  /// Signs in a parent using a verified SMS code (`POST /api/parent/auth/verify`).
+  Future<void> loginParent({
+    required String phone,
+    required String code,
+  }) async {
+    ref.read(subscriptionProvider.notifier).reset();
+    final tokens = await ref
+        .read(authRepositoryProvider)
+        .verifyParentCode(phone: phone, code: code);
+    final session = parseJwt(tokens.accessToken);
+    if (session == null) throw const ApiException(kind: ApiErrorKind.unknown);
+    await _tokens.startSession(tokens);
+    state = AsyncData(session);
+  }
+
   /// "Sign out" on this phone: at once, and the server is told in the background
   /// (`POST /api/Account/logout`). Without a network the refresh token simply runs out unused.
   Future<void> logout() async {

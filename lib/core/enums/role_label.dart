@@ -9,6 +9,7 @@ extension RoleLabel on Role {
     Role.manager => l10n.roleManager,
     Role.mentor => l10n.roleMentor,
     Role.student => l10n.roleStudent,
+    Role.parent => l10n.roleParent,
     Role.user => l10n.roleUser,
   };
 }
