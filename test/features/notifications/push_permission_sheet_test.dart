@@ -39,4 +39,12 @@ void main() {
     expect(find.text(_l10n.pushPermissionTextStudent), findsOneWidget);
     expect(find.text(_l10n.pushPermissionText), findsNothing);
   });
+
+  testWidgets('a parent also hears about lessons, grades and payments', (
+    tester,
+  ) async {
+    await _pump(tester, Role.parent);
+    expect(find.text(_l10n.pushPermissionTextStudent), findsOneWidget);
+    expect(find.text(_l10n.pushPermissionText), findsNothing);
+  });
 }

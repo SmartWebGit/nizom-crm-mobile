@@ -54,4 +54,30 @@ class AuthRepository {
       );
     });
   }
+
+  /// `POST /api/parent/auth/send-code`: sends a 6-digit SMS code to a parent's phone if it is
+  /// linked to at least one student (`nizom-docs/api/parent-auth.md`). Always returns 200 for any
+  /// valid Tajik number so phone numbers cannot be probed.
+  Future<void> sendParentCode(String phone) {
+    return guardApi(() async {
+      await _publicDio.post<Object?>(
+        '/parent/auth/send-code',
+        data: {'phone': phone},
+      );
+    });
+  }
+
+  /// `POST /api/parent/auth/verify`: checks the SMS code and returns a token pair for `Role.parent`.
+  Future<AuthTokens> verifyParentCode({
+    required String phone,
+    required String code,
+  }) {
+    return guardApi(() async {
+      final response = await _publicDio.post<JsonObject>(
+        '/parent/auth/verify',
+        data: {'phone': phone, 'code': code},
+      );
+      return response.dataObject(AuthTokens.fromJson);
+    });
+  }
 }

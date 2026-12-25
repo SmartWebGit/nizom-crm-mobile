@@ -1,0 +1,11 @@
+{
+  "name": "nizom-mobile",
+  "displayName": "Nizom CRM Mobile",
+  "version": "1.0.0",
+  "description": "Project rules, flutter-reviewer subagent, fast MCP dev loop skill, and safety/lint/format hooks for Nizom CRM Mobile (Flutter).",
+  "suggestedPrompts": [
+    "Проведи ревью текущей ветки через flutter-reviewer",
+    "Прогони все проверки перед коммитом (/check)",
+    "Сверь модуль с API-докой и вебом и доработай экран"
+  ]
+}

@@ -30,6 +30,7 @@ class PushPermissionSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final role = ref.watch(currentRoleProvider);
     return AppSheetFrame(
       title: l10n.pushPermissionTitle,
       gap: AppSpacing.s2,
@@ -50,8 +51,8 @@ class PushPermissionSheet extends ConsumerWidget {
         ],
       ),
       child: Text(
-        // A student hears about their lessons, grades and payments, not substitutions and payroll.
-        ref.watch(currentRoleProvider) == Role.student
+        // Students and parents hear about lessons, grades and payments, not substitutions and payroll.
+        role == Role.student || role == Role.parent
             ? l10n.pushPermissionTextStudent
             : l10n.pushPermissionText,
         style: theme.textTheme.bodyMedium?.copyWith(

@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/features/groups/presentation/screens/groups_scr
 import 'package:nizom_crm_mobile/features/home/presentation/screens/home_screen.dart';
 import 'package:nizom_crm_mobile/features/more/presentation/screens/more_screen.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:nizom_crm_mobile/features/parent/presentation/screens/parent_login_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_salary_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/mentor_schedule_screen.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/screens/payslip_screen.dart';
@@ -95,6 +96,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const LanguageChoiceScreen(),
       ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.parentLogin,
+        builder: (_, _) => const ParentLoginScreen(),
+      ),
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (_, state) => ForgotPasswordScreen(

@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/features/desk/presentation/widgets/staff_home_v
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/greeting_card.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/mentor_today_view.dart';
 import 'package:nizom_crm_mobile/features/home/presentation/widgets/module_links.dart';
+import 'package:nizom_crm_mobile/features/home/presentation/widgets/user_home_view.dart';
+import 'package:nizom_crm_mobile/features/parent/presentation/widgets/parent_home_view.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/providers/student_providers.dart';
 import 'package:nizom_crm_mobile/features/student/presentation/widgets/student_home_view.dart';
 
@@ -29,6 +31,12 @@ class HomeScreen extends ConsumerWidget {
     // across branches and gets a desk with that role (ROADMAP, stage 6).
     if (user.role == Role.admin || user.role == Role.manager) {
       return StaffHomeView(user: user);
+    }
+    if (user.role == Role.parent) {
+      return const ParentHomeView();
+    }
+    if (user.role == Role.user) {
+      return UserHomeView(user: user);
     }
 
     return ListView(
