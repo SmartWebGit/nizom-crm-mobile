@@ -124,15 +124,12 @@ Future<void> _fillAndSignIn(WidgetTester tester) async {
 
 void main() {
   group('layout', () {
-    testWidgets('shows the hints, the forgot link and the help link', (
-      tester,
-    ) async {
+    testWidgets('shows the hints and the forgot link', (tester) async {
       await _pumpLogin(tester);
 
       expect(find.text(_l10n.authUsernameHint), findsOneWidget);
       expect(find.text(_l10n.authPasswordHint), findsOneWidget);
       expect(find.text(_l10n.authForgotPassword), findsOneWidget);
-      expect(find.text(_l10n.authNeedHelp), findsOneWidget);
     });
 
     testWidgets('labels stay above the fields, placeholders sit inside', (
@@ -184,17 +181,6 @@ void main() {
       expect(welcome.center.dx, closeTo(centerX, 0.5));
       expect(logo.bottom, lessThanOrEqualTo(welcome.top));
       expect(welcome.bottom, lessThanOrEqualTo(firstLabel.top));
-    });
-
-    testWidgets('"Need help?" opens a sheet that sends to the administrator', (
-      tester,
-    ) async {
-      await _pumpLogin(tester);
-
-      await tester.tap(find.text(_l10n.authNeedHelp));
-      await tester.pumpAndSettle();
-
-      expect(find.text(_l10n.authHelpBody), findsOneWidget);
     });
   });
 

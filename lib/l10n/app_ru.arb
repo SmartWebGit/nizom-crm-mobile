@@ -20,14 +20,6 @@
   "authUsernamePlaceholder": "Например: 992900000123",
   "authPasswordPlaceholder": "••••••••",
   "authForgotPassword": "Забыли пароль?",
-  "authNeedHelp": "Нужна помощь?",
-  "@authNeedHelp": {
-    "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
-  },
-  "authHelpBody": "Обратитесь к администратору вашего центра.",
-  "@authHelpBody": {
-    "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
-  },
   "authErrorAccountLocked": "Аккаунт заблокирован на 15 минут из-за неверных паролей. Подождите или сбросьте пароль.",
   "@authErrorAccountLocked": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
@@ -303,7 +295,6 @@
   "photoUploading": "Загрузка фото…",
   "photoFileSizeExceeded": "Файл превышает допустимый размер (5 МБ)",
   "profileChangePassword": "Сменить пароль",
-  "profileSupport": "Помощь и поддержка",
   "profileLogoutHint": "Чтобы снова войти, понадобятся логин и пароль.",
   "@profileLogoutHint": {
     "description": "Profile by the canvas (2026-11-27). Tajik reviewed (2026-12-03)."

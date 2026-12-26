@@ -14,7 +14,6 @@ import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_background.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_brand_header.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/widgets/auth_field_hint.dart';
-import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_button.dart';
 import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -234,7 +233,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? null
                             : () => context.push(AppRoutes.parentLogin),
                       ),
-                      LoginHelpButton(enabled: !_submitting),
                     ],
                   ),
                 ),
