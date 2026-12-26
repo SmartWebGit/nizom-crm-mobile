@@ -3702,11 +3702,11 @@
   },
   "periodCustom": "Свой период",
   "@periodCustom": {
-    "description": "Money screens: pick any days from — to (web parity, 2026-12-19). Tajik needs review."
+    "description": "Money screens: pick any days from — to (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "periodTooLong": "Период длиннее {days} дн. выбрать нельзя",
   "@periodTooLong": {
-    "description": "Toast: the picked days are more than the server takes (a year; 92 days in analytics). Tajik needs review.",
+    "description": "Toast: the picked days are more than the server takes (a year; 92 days in analytics). Tajik reviewed (2026-12-26).",
     "placeholders": {
       "days": {
         "type": "int"
@@ -9288,7 +9288,7 @@
   },
   "studentAgeUnder12": "До 12 лет",
   "@studentAgeUnder12": {
-    "description": "Age brackets of the students filter (web parity, 2026-12-19). Tajik needs review."
+    "description": "Age brackets of the students filter (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "studentAgeTeen": "12–17 лет",
   "studentAgeYoung": "18–24 года",
@@ -9993,11 +9993,11 @@
   },
   "cashTabPhones": "Номера",
   "@cashTabPhones": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashTabAttending": "Не платят",
   "@cashTabAttending": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashTabAnomalies": "Ошибки списаний",
   "@cashTabAnomalies": {
@@ -10009,7 +10009,7 @@
   },
   "cashSummaryHint": "Кнопка «Без чека» под сотрудником открывает его операции без чека.",
   "@cashSummaryHint": {
-    "description": "Cash control summary hint under the cashiers (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control summary hint under the cashiers (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashSmsHint": "SMS об оплатах, которые не дошли до клиента: он не смог проверить кассу.",
   "@cashSmsHint": {
@@ -10017,7 +10017,7 @@
   },
   "cashSmsEmpty": "За этот период таких SMS нет",
   "@cashSmsEmpty": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashSmsReasonNoPhone": "Нет номера",
   "@cashSmsReasonNoPhone": {
@@ -10061,11 +10061,11 @@
   },
   "cashPhoneReasonEmployee": "Номер сотрудника у ученика",
   "@cashPhoneReasonEmployee": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashPhoneReasonShared": "Один номер у нескольких учеников",
   "@cashPhoneReasonShared": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashPhoneReasonChanged": "Номер меняли",
   "@cashPhoneReasonChanged": {
@@ -10077,11 +10077,11 @@
   },
   "cashPhoneHintShared": "Собственный номер записан сразу у нескольких учеников.",
   "@cashPhoneHintShared": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashPhoneHintChanged": "Номер ученика или родителя поменяли в выбранный период.",
   "@cashPhoneHintChanged": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashPhoneEmployee": "Сотрудник: {name}",
   "@cashPhoneEmployee": {
@@ -10103,7 +10103,7 @@
   },
   "cashPhoneChangedBy": "Изменено: {name}, {date}",
   "@cashPhoneChangedBy": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review.",
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26).",
     "placeholders": {
       "name": {
         "type": "String"
@@ -10123,11 +10123,11 @@
   },
   "cashAttendingEmpty": "Все, кто ходит, оплатили занятия",
   "@cashAttendingEmpty": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "cashAttendingCounts": "Занятий: {attended}, без оплаты: {unpaid}",
   "@cashAttendingCounts": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review.",
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26).",
     "placeholders": {
       "attended": {
         "type": "int"
@@ -10239,7 +10239,7 @@
   },
   "cashExpensesEmpty": "Расходов за этот период нет",
   "@cashExpensesEmpty": {
-    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik needs review."
+    "description": "Cash control, all tabs of the web (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "groupSelect": "Выбрать",
   "@groupSelect": {
@@ -10247,7 +10247,7 @@
   },
   "groupSelectAll": "Выбрать всех",
   "@groupSelectAll": {
-    "description": "Moving several students at once (web parity, 2026-12-19). Tajik needs review."
+    "description": "Moving several students at once (web parity, 2026-12-19). Tajik reviewed (2026-12-26)."
   },
   "groupTransferMany": "Перевести · {count}",
   "@groupTransferMany": {
