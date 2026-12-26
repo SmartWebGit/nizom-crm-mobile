@@ -10,7 +10,6 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
-import 'package:nizom_crm_mobile/features/auth/presentation/widgets/login_help_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/profile_account_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/language_sheet.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_logout_button.dart';
@@ -138,11 +137,6 @@ class ParentProfileView extends ConsumerWidget {
               title: l10n.sounds,
               value: sounds.label(l10n),
               onTap: () => SoundsLevelSheet.show(context),
-            ),
-            ProfileRow(
-              icon: LucideIcons.headset,
-              title: l10n.profileSupport,
-              onTap: () => LoginHelpSheet.show(context),
             ),
           ],
         ),

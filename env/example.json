@@ -1,7 +1,6 @@
 {
   "API_URL": "https://<server, without /api>",
   "WEB_URL": "",
-  "SUPPORT_PHONE": "",
   "SENTRY_DSN": "",
   "SENTRY_ENV": "dev"
 }

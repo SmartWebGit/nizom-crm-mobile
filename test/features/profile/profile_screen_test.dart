@@ -655,7 +655,7 @@ void main() {
         expect(find.text('Русский'), findsOneWidget);
         expect(find.text(_l10n.themeSystem), findsOneWidget);
         // Account and App rows, and the student's mentor comments in "Study".
-        expect(find.byType(ProfileRow), findsNWidgets(8));
+        expect(find.byType(ProfileRow), findsNWidgets(7));
         expect(find.byType(LanguageFlag), findsNothing);
         expect(find.text(_l10n.logout), findsOneWidget);
         expect(find.textContaining('1.0.0'), findsOneWidget);
@@ -897,11 +897,6 @@ void main() {
         expect(container.read(themeModeProvider), ThemeMode.dark);
         // The row shows the new choice.
         expect(find.text(_l10n.themeDark), findsOneWidget);
-
-        // Support sheet opens.
-        await _tapRow(tester, _l10n.profileSupport);
-        expect(find.text(_l10n.authNeedHelp), findsOneWidget);
-        await _closeSheet(tester);
 
         // Change email validation + submission.
         await _tapRow(tester, _l10n.fieldEmail);
