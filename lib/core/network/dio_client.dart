@@ -6,6 +6,8 @@ import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/network/auth_interceptor.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency_interceptor.dart';
 import 'package:nizom_crm_mobile/core/network/language_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/network_gate_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 
@@ -21,6 +23,14 @@ Dio _newDio(Ref ref) {
   return dio
     ..interceptors.add(
       LanguageInterceptor(() => ref.read(localeProvider).languageCode),
+    )
+    ..interceptors.add(
+      NetworkGateInterceptor(
+        onServerReached: () =>
+            ref.read(networkGateProvider.notifier).reportServerReached(),
+        onTransportFailure: () =>
+            ref.read(networkGateProvider.notifier).reportTransportFailure(),
+      ),
     );
 }
 
