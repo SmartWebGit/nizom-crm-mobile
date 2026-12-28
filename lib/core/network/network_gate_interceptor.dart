@@ -27,7 +27,9 @@ class NetworkGateInterceptor extends Interceptor {
     if (err.response != null) {
       onServerReached();
     } else if (err.type == DioExceptionType.connectionError ||
-        err.type == DioExceptionType.connectionTimeout) {
+        err.type == DioExceptionType.connectionTimeout ||
+        err.type == DioExceptionType.sendTimeout ||
+        err.type == DioExceptionType.receiveTimeout) {
       onTransportFailure();
     }
     handler.next(err);

@@ -75,10 +75,8 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   void _onResume() {
-    if (ref.read(networkGateProvider).isBlocked) {
-      unawaited(ref.read(networkGateProvider.notifier).retryNow());
-      return;
-    }
+    // While blocked, OfflineBackGuard re-checks the connection on resume.
+    if (ref.read(networkGateProvider).isBlocked) return;
     _refreshAfterReconnect(staleOnly: true);
   }
 
@@ -88,12 +86,10 @@ class _AppShellState extends ConsumerState<AppShell>
       ..invalidate(unmarkedCountProvider);
     // The network may be back without the phone having said so.
     unawaited(ref.read(journalOutboxProvider.notifier).flush());
-    if (!staleOnly) {
-      refreshOnReturn(ref, _branchPath(widget.shell.currentIndex));
-      return;
-    }
     final online = ref.read(isOnlineProvider).value ?? true;
-    if (_returnRefresh.takeStale(online: online)) {
+    // Always consumed, so an old "left" time cannot cause a second refresh later.
+    final stale = _returnRefresh.takeStale(online: online);
+    if (!staleOnly || stale) {
       refreshOnReturn(ref, _branchPath(widget.shell.currentIndex));
     }
   }

@@ -21,6 +21,10 @@ final networkProbeProvider = Provider<NetworkProbe>((ref) {
             receiveTimeout: _probeTimeout,
             sendTimeout: _probeTimeout,
             validateStatus: (_) => true,
+            // Any body (a proxy page) must not break JSON decoding; no pooled dead sockets.
+            responseType: ResponseType.plain,
+            persistentConnection: false,
+            followRedirects: false,
           ),
         )
       : null;

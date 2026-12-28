@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
-import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 import 'package:nizom_crm_mobile/shared/widgets/offline_blocking_dialog.dart';
 
@@ -97,9 +97,8 @@ class _OfflineGateState extends ConsumerState<OfflineGate>
       final prevTick = previous?.checkFailedTick ?? 0;
       if (next.checkFailedTick > prevTick) {
         _shakeKey.currentState?.shake();
-        if (!AppMotion.reduced(context)) {
-          unawaited(AppHaptics.error());
-        }
+        // The buzz stays when animations are off (DESIGN.md): only the shake is skipped.
+        refusedFormFeedback();
       }
     });
 
@@ -113,35 +112,50 @@ class _OfflineGateState extends ConsumerState<OfflineGate>
           ignoring: state.isBlocked,
           child: ExcludeSemantics(
             excluding: state.isBlocked,
-            child: widget.child,
-          ),
-        ),
-        if (showOverlay) ...[
-          FadeTransition(
-            opacity: _fade,
-            child: ModalBarrier(
-              dismissible: false,
-              color: Theme.of(context).colorScheme.scrim,
+            // Keeps the hardware keyboard (Tab / Enter) from reaching the screen underneath.
+            child: ExcludeFocus(
+              excluding: state.isBlocked,
+              child: widget.child,
             ),
           ),
-          Center(
-            child: FadeTransition(
-              opacity: _fade,
-              child: ScaleTransition(
-                scale: _scale,
-                child: AppShake(
-                  key: _shakeKey,
-                  child: OfflineBlockingDialog(
-                    isChecking: state.isChecking,
-                    onRetry: () => unawaited(
-                      ref.read(networkGateProvider.notifier).retryNow(),
+        ),
+        if (showOverlay)
+          // While the card fades out the retry button must not be tappable any more.
+          IgnorePointer(
+            ignoring: !state.isBlocked,
+            child: ExcludeSemantics(
+              excluding: !state.isBlocked,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  FadeTransition(
+                    opacity: _fade,
+                    child: ModalBarrier(
+                      dismissible: false,
+                      color: Theme.of(context).colorScheme.scrim,
                     ),
                   ),
-                ),
+                  Center(
+                    child: FadeTransition(
+                      opacity: _fade,
+                      child: ScaleTransition(
+                        scale: _scale,
+                        child: AppShake(
+                          key: _shakeKey,
+                          child: OfflineBlockingDialog(
+                            isChecking: state.isChecking,
+                            onRetry: () => unawaited(
+                              ref.read(networkGateProvider.notifier).retryNow(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        ],
       ],
     );
   }

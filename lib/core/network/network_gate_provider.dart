@@ -64,6 +64,10 @@ class NetworkGateController extends Notifier<NetworkGateState> {
   bool _probing = false;
   bool _disposed = false;
 
+  /// Bumped whenever the server is known to answer, so a probe that started earlier and fails
+  /// later (stale) never re-blocks the app.
+  int _reachEpoch = 0;
+
   @override
   NetworkGateState build() {
     _disposed = false;
@@ -115,6 +119,7 @@ class NetworkGateController extends Notifier<NetworkGateState> {
   /// Called by [NetworkGateInterceptor] when any HTTP response arrives from the server.
   void reportServerReached() {
     if (_disposed) return;
+    _reachEpoch++;
     _settleTimer?.cancel();
     _settleTimer = null;
     if (state.isBlocked) {
@@ -124,8 +129,14 @@ class NetworkGateController extends Notifier<NetworkGateState> {
 
   /// Called by [NetworkGateInterceptor] when a request fails to connect with no HTTP response.
   void reportTransportFailure() {
-    if (_disposed || state.isBlocked || _probing) return;
-    unawaited(_verifyTransportFailure());
+    if (_disposed || state.isBlocked || _probing || _settleTimer != null) {
+      return;
+    }
+    // Wait out a brief Wi-Fi -> LTE handoff: only a failure that lasts is verified and blocks.
+    _settleTimer = Timer(settleDelay, () {
+      _settleTimer = null;
+      if (!_disposed && !state.isBlocked) unawaited(_verifyTransportFailure());
+    });
   }
 
   /// Manual check triggered by the user tapping "Check connection" (or on app resume while blocked).
@@ -142,6 +153,7 @@ class NetworkGateController extends Notifier<NetworkGateState> {
   Future<bool> _runManualRetry() async {
     if (_disposed) return false;
     state = state.copyWith(isChecking: true);
+    final epoch = _reachEpoch;
     var alive = false;
     try {
       alive = await ref.read(networkProbeProvider)();
@@ -151,8 +163,15 @@ class NetworkGateController extends Notifier<NetworkGateState> {
     if (_disposed) return alive;
 
     if (alive) {
+      _reachEpoch++;
       _cancelTimers();
       state = state.copyWith(isBlocked: false, isChecking: false);
+      return true;
+    }
+
+    // The server answered while this probe was in flight: the failed probe is stale.
+    if (epoch != _reachEpoch || !state.isBlocked) {
+      state = state.copyWith(isChecking: false);
       return true;
     }
 
@@ -167,15 +186,19 @@ class NetworkGateController extends Notifier<NetworkGateState> {
 
   Future<void> _verifyTransportFailure() async {
     _probing = true;
+    final epoch = _reachEpoch;
     try {
       final alive = await ref.read(networkProbeProvider)();
-      if (!_disposed && !alive) {
+      if (_disposed) return;
+      if (alive) {
+        _reachEpoch++;
+      } else if (epoch == _reachEpoch) {
         _settleTimer?.cancel();
         _settleTimer = null;
         _setBlocked(true);
       }
     } on Object {
-      if (!_disposed) _setBlocked(true);
+      if (!_disposed && epoch == _reachEpoch) _setBlocked(true);
     } finally {
       _probing = false;
     }

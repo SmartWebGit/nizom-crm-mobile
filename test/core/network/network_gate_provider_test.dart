@@ -117,6 +117,9 @@ void main() {
         expect(container.read(networkGateProvider).isBlocked, isFalse);
 
         container.read(networkGateProvider.notifier).reportTransportFailure();
+        await tester.pump(const Duration(seconds: 1));
+        expect(container.read(networkGateProvider).isBlocked, isFalse);
+        await tester.pump(const Duration(seconds: 1));
         await tester.pump();
         expect(container.read(networkGateProvider).isBlocked, isTrue);
 
@@ -176,7 +179,106 @@ void main() {
     );
   });
 
+  group('NetworkGateController races', () {
+    testWidgets('a brief transport failure healed by the server never blocks', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        overrides: [
+          isOnlineProvider.overrideWith((_) => Stream.value(true)),
+          networkProbeProvider.overrideWithValue(() async => false),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(networkGateProvider, (_, _) {}, fireImmediately: true);
+      await tester.pump();
+
+      final gate = container.read(networkGateProvider.notifier)
+        ..reportTransportFailure();
+      await tester.pump(const Duration(milliseconds: 800));
+      gate.reportServerReached();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(container.read(networkGateProvider).isBlocked, isFalse);
+    });
+
+    testWidgets(
+      'a slow failing probe cannot re-block after the server answered',
+      (tester) async {
+        final probe = Completer<bool>();
+        final container = ProviderContainer(
+          overrides: [
+            isOnlineProvider.overrideWith((_) => Stream.value(true)),
+            networkProbeProvider.overrideWithValue(() => probe.future),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(networkGateProvider, (_, _) {}, fireImmediately: true);
+        await tester.pump();
+
+        final gate = container.read(networkGateProvider.notifier)
+          ..reportTransportFailure();
+        await tester.pump(const Duration(seconds: 2));
+        // The probe is in flight; real traffic reaches the server meanwhile.
+        gate.reportServerReached();
+        probe.complete(false);
+        await tester.pump();
+
+        expect(container.read(networkGateProvider).isBlocked, isFalse);
+      },
+    );
+
+    testWidgets('a stale failed manual retry does not shake or re-block', (
+      tester,
+    ) async {
+      final probe = Completer<bool>();
+      final container = ProviderContainer(
+        overrides: [
+          isOnlineProvider.overrideWith((_) => Stream.value(false)),
+          networkProbeProvider.overrideWithValue(() => probe.future),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(networkGateProvider, (_, _) {}, fireImmediately: true);
+      await tester.pump();
+      expect(container.read(networkGateProvider).isBlocked, isTrue);
+
+      final gate = container.read(networkGateProvider.notifier);
+      final retry = gate.retryNow();
+      await tester.pump();
+      gate.reportServerReached();
+      probe.complete(false);
+      final ok = await retry;
+      await tester.pump();
+
+      expect(ok, isTrue);
+      final state = container.read(networkGateProvider);
+      expect(state.isBlocked, isFalse);
+      expect(state.isChecking, isFalse);
+      expect(state.checkFailedTick, 0);
+    });
+  });
+
   group('NetworkGateInterceptor', () {
+    test('timeouts without a response count as transport failures', () {
+      var failed = 0;
+      final interceptor = NetworkGateInterceptor(
+        onServerReached: () {},
+        onTransportFailure: () => failed++,
+      );
+      final options = RequestOptions(path: '/test');
+      for (final type in [
+        DioExceptionType.sendTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.connectionTimeout,
+      ]) {
+        interceptor.onError(
+          DioException(requestOptions: options, type: type),
+          _SwallowErrorHandler(),
+        );
+      }
+      expect(failed, 3);
+    });
     test('notifies transport failure only on connection errors without response', () {
       var reached = 0;
       var failed = 0;

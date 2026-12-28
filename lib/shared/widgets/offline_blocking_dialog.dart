@@ -17,8 +17,6 @@ class OfflineBlockingDialog extends StatelessWidget {
   final bool isChecking;
   final VoidCallback onRetry;
 
-  static const double _iconTile = 52;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -31,55 +29,61 @@ class OfflineBlockingDialog extends StatelessWidget {
         horizontal: AppSpacing.s4h,
         vertical: AppSpacing.s5,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.s4h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            EdgePressable(
-              onTap: null,
-              face: colors.warningFill,
-              edge: colors.warningEdge,
-              borderRadius: AppRadius.lgBorder,
-              edgeHeight: AppSizes.edge,
-              semanticsButton: false,
-              child: SizedBox.square(
-                dimension: _iconTile,
-                child: Icon(
-                  LucideIcons.wifiOff,
-                  color: colors.onWarning,
-                  size: 28,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        // Scrolls on a short screen (landscape, big text) instead of overflowing.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.s4h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EdgePressable(
+                onTap: null,
+                face: colors.warningFill,
+                edge: colors.warningEdge,
+                borderRadius: AppRadius.lgBorder,
+                edgeHeight: AppSizes.edge,
+                semanticsButton: false,
+                child: SizedBox.square(
+                  dimension: AppSizes.iconSquareCard,
+                  child: Icon(
+                    LucideIcons.wifiOff,
+                    color: colors.onWarning,
+                    size: 28,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s3),
-            Semantics(
-              header: true,
-              liveRegion: true,
-              child: Text(
-                l10n.offlineModalTitle,
+              const SizedBox(height: AppSpacing.s3),
+              Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
+                  l10n.offlineModalTitle,
+                  textAlign: TextAlign.center,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s1h),
+              Text(
+                l10n.offlineModalBody,
                 textAlign: TextAlign.center,
-                style: textTheme.titleMedium?.copyWith(color: scheme.onSurface),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s1h),
-            Text(
-              l10n.offlineModalBody,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
+              const SizedBox(height: AppSpacing.s4),
+              AppButton(
+                label: l10n.offlineModalRetry,
+                icon: LucideIcons.refreshCw,
+                size: AppButtonSize.medium,
+                loading: isChecking,
+                onPressed: onRetry,
               ),
-            ),
-            const SizedBox(height: AppSpacing.s4),
-            AppButton(
-              label: l10n.offlineModalRetry,
-              icon: LucideIcons.refreshCw,
-              size: AppButtonSize.medium,
-              loading: isChecking,
-              onPressed: onRetry,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

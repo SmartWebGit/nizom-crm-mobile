@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
+import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 
@@ -17,7 +18,10 @@ import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 /// "lost" that was heard.
 void listenSoundEvents(WidgetRef ref) {
   ref
-    ..listen<AsyncValue<bool>>(isOnlineProvider, _onNetwork)
+    ..listen<AsyncValue<bool>>(
+      isOnlineProvider,
+      (previous, next) => _onNetwork(ref, previous, next),
+    )
     ..listen<AsyncValue<AuthSession?>>(authControllerProvider, _onSession);
 }
 
@@ -29,13 +33,19 @@ Timer? _networkTimer;
 /// Whether the person was told the network is gone, so that "back" has something to answer.
 bool _toldOffline = false;
 
-void _onNetwork(AsyncValue<bool>? previous, AsyncValue<bool> next) {
+void _onNetwork(
+  WidgetRef ref,
+  AsyncValue<bool>? previous,
+  AsyncValue<bool> next,
+) {
   final was = previous?.value;
   final now = next.value;
   if (was == null || now == null || was == now) return;
   _networkTimer?.cancel();
   _networkTimer = Timer(_networkSettle, () {
     _networkTimer = null;
+    // Wi-Fi without internet: the blocking modal is still up, so "back" would be a lie.
+    if (now && ref.read(networkGateProvider).isBlocked) return;
     // "Lost" twice, or "back" with no "lost" before it, says nothing new.
     final nothingNew = now ? !_toldOffline : _toldOffline;
     if (nothingNew) return;
