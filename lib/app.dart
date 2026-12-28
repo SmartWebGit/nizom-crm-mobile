@@ -8,6 +8,8 @@ import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/push_controller.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/offline_back_guard.dart';
+import 'package:nizom_crm_mobile/shared/widgets/offline_gate.dart';
 
 class NizomApp extends ConsumerWidget {
   const NizomApp({super.key});
@@ -26,19 +28,22 @@ class NizomApp extends ConsumerWidget {
           .read(languageRefetchProvider)
           .refetch(ProviderScope.containerOf(context, listen: false)),
     );
-    return MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ref.watch(themeModeProvider),
-      locale: ref.watch(localeProvider),
-      supportedLocales: AppLocales.supported,
-      localizationsDelegates: AppLocales.delegates,
-      routerConfig: ref.watch(routerProvider),
-      // Toasts appear where the finger was (DESIGN.md, "AppToast"): the host sees every tap.
-      builder: (context, child) =>
-          AppToastHost(child: child ?? const SizedBox.shrink()),
+    return OfflineBackGuard(
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ref.watch(themeModeProvider),
+        locale: ref.watch(localeProvider),
+        supportedLocales: AppLocales.supported,
+        localizationsDelegates: AppLocales.delegates,
+        routerConfig: ref.watch(routerProvider),
+        // Toasts appear where the finger was (DESIGN.md, "AppToast"): the host sees every tap.
+        builder: (context, child) => AppToastHost(
+          child: OfflineGate(child: child ?? const SizedBox.shrink()),
+        ),
+      ),
     );
   }
 }

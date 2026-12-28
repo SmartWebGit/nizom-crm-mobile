@@ -10,6 +10,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
+import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/push_permission_sheet.dart';
@@ -74,13 +75,21 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   void _onResume() {
+    // While blocked, OfflineBackGuard re-checks the connection on resume.
+    if (ref.read(networkGateProvider).isBlocked) return;
+    _refreshAfterReconnect(staleOnly: true);
+  }
+
+  void _refreshAfterReconnect({required bool staleOnly}) {
     ref
       ..invalidate(subscriptionStatusProvider)
       ..invalidate(unmarkedCountProvider);
     // The network may be back without the phone having said so.
     unawaited(ref.read(journalOutboxProvider.notifier).flush());
     final online = ref.read(isOnlineProvider).value ?? true;
-    if (_returnRefresh.takeStale(online: online)) {
+    // Always consumed, so an old "left" time cannot cause a second refresh later.
+    final stale = _returnRefresh.takeStale(online: online);
+    if (!staleOnly || stale) {
       refreshOnReturn(ref, _branchPath(widget.shell.currentIndex));
     }
   }
@@ -159,7 +168,13 @@ class _AppShellState extends ConsumerState<AppShell>
 
     // The offline journal queue lives as long as the signed-in app: it sends by itself when the
     // network comes back.
-    ref.watch(journalOutboxProvider);
+    ref
+      ..watch(journalOutboxProvider)
+      ..listen<NetworkGateState>(networkGateProvider, (previous, next) {
+        if ((previous?.isBlocked ?? false) && !next.isBlocked) {
+          _refreshAfterReconnect(staleOnly: false);
+        }
+      });
     // Keeps the subscription's read-only mode right on every screen.
     ref.watch(subscriptionStatusProvider);
     final unmarked = ref.watch(unmarkedCountProvider).value ?? 0;
