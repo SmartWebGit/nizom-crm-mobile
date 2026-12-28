@@ -75,7 +75,6 @@ class OfflineBlockingDialog extends StatelessWidget {
             AppButton(
               label: l10n.offlineModalRetry,
               icon: LucideIcons.refreshCw,
-              variant: AppButtonVariant.primary,
               size: AppButtonSize.medium,
               loading: isChecking,
               onPressed: onRetry,
