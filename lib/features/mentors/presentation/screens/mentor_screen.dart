@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/profile/presentation/widgets/profile_b
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 
 /// A teacher's card for the branch's staff: who it is with the phone at hand, then the tabs (the
 /// work, the week, the details, the pay, the events); "⋯" changes, re-photos, uploads and deletes.
@@ -39,6 +40,16 @@ class MentorScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (mentorId <= 0) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          leadingWidth: AppBackButton.width,
+          title: Text(l10n.mentorCardTitle),
+        ),
+        body: EmptyState(message: l10n.errorNotFound),
+      );
+    }
     final detail = ref.watch(mentorDetailProvider(mentorId));
     final mentor = detail.value;
 

@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -71,8 +72,17 @@ class TimesheetCalendar extends StatelessWidget {
             ),
           const SizedBox(height: AppSpacing.s3),
           TimesheetLegend(
-            looks: {for (final look in looks.values) look.label: look}.values
-                .toList(),
+            looks: {
+              for (final look in looks.values)
+                look.label: look.label == l10n.timesheetKindHours
+                    ? TimesheetDayLook(
+                        label: look.label,
+                        tone: look.tone,
+                        solid: look.solid,
+                        icon: LucideIcons.clock,
+                      )
+                    : look,
+            }.values.toList(),
           ),
         ],
       ),

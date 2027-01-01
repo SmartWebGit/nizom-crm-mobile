@@ -142,10 +142,8 @@ class _GroupJournalScreenState extends ConsumerState<GroupJournalScreen> {
             centerTitle: true,
             title: JournalTitle(groupId: groupId),
             actions: [
-              if (isDay)
-                JournalMoreButton(groupId: groupId)
-              else
-                JournalUnmarkedButton(groupId: groupId),
+              if (!isDay) JournalUnmarkedButton(groupId: groupId),
+              JournalMoreButton(groupId: groupId),
             ],
           ),
           body: AppRefresh(
@@ -173,7 +171,9 @@ class _GroupJournalScreenState extends ConsumerState<GroupJournalScreen> {
                       padding: const EdgeInsets.only(bottom: AppSpacing.s2),
                       child: OfflineBanner(
                         message: offline
-                            ? context.l10n.journalOffline
+                            ? (isDay
+                                  ? context.l10n.journalOffline
+                                  : context.l10n.journalOfflineMonth)
                             : context.l10n.journalSavedLater,
                         hint: isDay ? context.l10n.journalQueueWaiting : null,
                       ),

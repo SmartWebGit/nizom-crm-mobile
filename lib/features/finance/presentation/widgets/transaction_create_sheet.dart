@@ -170,6 +170,14 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
       ],
       child: AppSheetFrame(
         title: _income ? l10n.txCreateIncome : l10n.txCreateExpense,
+        footer: AppButton(
+          label:
+              '${_income ? l10n.txSaveIncome : l10n.txSaveExpense} · '
+              '${_methodLabel(_method)}',
+          loading: submitting,
+          locked: isReadOnly,
+          onPressed: submitting ? null : _submit,
+        ),
         child: Form(
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -267,15 +275,6 @@ class _TransactionCreateSheetState extends ConsumerState<TransactionCreateSheet>
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.s5),
-              AppButton(
-                label:
-                    '${_income ? l10n.txSaveIncome : l10n.txSaveExpense} · '
-                    '${_methodLabel(_method)}',
-                loading: submitting,
-                locked: isReadOnly,
-                onPressed: submitting ? null : _submit,
-              ),
             ],
           ),
         ),

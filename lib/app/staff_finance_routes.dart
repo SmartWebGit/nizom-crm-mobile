@@ -19,12 +19,26 @@ List<RouteBase> staffFinanceRoutes(GlobalKey<NavigatorState> root) => [
   GoRoute(
     path: AppRoutes.financeIncome,
     parentNavigatorKey: root,
-    builder: (_, _) => const CashFlowScreen(type: CashFlowType.income),
+    builder: (_, state) => CashFlowScreen(
+      key: ValueKey(state.uri),
+      type: CashFlowType.income,
+      initialPeriod: FinancePeriod.fromLink(
+        from: state.uri.queryParameters['from'],
+        to: state.uri.queryParameters['to'],
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoutes.financeExpenses,
     parentNavigatorKey: root,
-    builder: (_, _) => const CashFlowScreen(type: CashFlowType.expense),
+    builder: (_, state) => CashFlowScreen(
+      key: ValueKey(state.uri),
+      type: CashFlowType.expense,
+      initialPeriod: FinancePeriod.fromLink(
+        from: state.uri.queryParameters['from'],
+        to: state.uri.queryParameters['to'],
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoutes.financeDay,

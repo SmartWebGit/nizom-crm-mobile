@@ -46,7 +46,7 @@ class DebtorsScreen extends ConsumerWidget {
             child: AppPeriodStepper.month(value: month, onChanged: months.pick),
           ),
           const DebtorsActions(),
-          if (summary != null)
+          if (summary != null && summary.uniqueDebtors > 0)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenH,

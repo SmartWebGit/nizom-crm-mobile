@@ -149,7 +149,7 @@ void main() {
           ),
       ];
       expect(smsColumns(_l10n, days(31)), hasLength(31));
-      expect(smsColumns(_l10n, days(31)).first.mark, '1 окт');
+      expect(smsColumns(_l10n, days(31)).first.mark, '1\u00A0окт');
       final months = smsColumns(_l10n, days(92));
       expect(months.map((column) => column.mark), ['Окт', 'Нояб', 'Дек']);
       expect(months.first.values.first, 62);

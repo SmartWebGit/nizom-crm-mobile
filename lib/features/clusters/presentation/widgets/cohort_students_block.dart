@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -17,8 +18,8 @@ import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 import 'package:nizom_crm_mobile/shared/widgets/student_selection_bar.dart';
 
-/// "Students" of a cluster group for the staff, with "Add students" under them, then "Left" when
-/// somebody left. They study in every subgroup at once.
+/// "Students" of a cluster group for the staff, with "Add students" and "Select" above them, then
+/// "Left" when somebody left. They study in every subgroup at once.
 class CohortStudentsBlock extends ConsumerWidget {
   const CohortStudentsBlock({super.key, required this.cohort});
 
@@ -62,12 +63,59 @@ class CohortStudentsBlock extends ConsumerWidget {
             for (final s in students)
               if (selection.contains(s.studentId)) s.studentId,
           };
+    final adds = cohort.status != GroupStatus.completed;
+    final showSelect = selection != null || students.length > 1;
+    final addButton = AppButton(
+      label: l10n.groupAddStudents,
+      icon: LucideIcons.userPlus,
+      variant: AppButtonVariant.outline,
+      size: AppButtonSize.small,
+      locked: isReadOnly,
+      onPressed: () => CohortAddStudentsSheet.show(context, cohort),
+    );
+    final selectBar = StudentSelectionBar(
+      selected: ticked,
+      locked: isReadOnly,
+      onStart: ticks.start,
+      onCancel: ticks.stop,
+      onSelectAll: () => ticks.setAll([for (final s in students) s.studentId]),
+      onTransfer: () async {
+        final ids = [...?ticked];
+        if (ids.isEmpty) return;
+        final moved = await CohortTransferSheet.showMany(
+          context,
+          cohortId: cohort.id,
+          studentIds: ids,
+        );
+        if (moved == true) {
+          ticks.stop();
+        }
+      },
+    );
+
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.2;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionDivider(label: l10n.groupStudents),
         const SizedBox(height: AppSpacing.s2),
+        if (adds && showSelect && selection == null && !largeText) ...[
+          Row(
+            children: [
+              Expanded(flex: 3, child: addButton),
+              const SizedBox(width: AppSpacing.s2),
+              Expanded(flex: 2, child: selectBar),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s2),
+        ] else ...[
+          if (adds && selection == null) ...[
+            addButton,
+            const SizedBox(height: AppSpacing.s2),
+          ],
+          if (showSelect) ...[selectBar, const SizedBox(height: AppSpacing.s2)],
+        ],
         AsyncBlock<List<CohortStudent>>(
           value: ref.watch(cohortStudentsProvider(cohort.id)),
           onRetry: () => ref.invalidate(cohortStudentsProvider(cohort.id)),
@@ -77,39 +125,6 @@ class CohortStudentsBlock extends ConsumerWidget {
           data: (list) =>
               _rows(list, selection: selection, onToggle: ticks.toggle),
         ),
-        const SizedBox(height: AppSpacing.s3),
-        if (selection != null || students.length > 1) ...[
-          StudentSelectionBar(
-            selected: ticked,
-            locked: isReadOnly,
-            onStart: ticks.start,
-            onCancel: ticks.stop,
-            onSelectAll: () =>
-                ticks.setAll([for (final s in students) s.studentId]),
-            onTransfer: () async {
-              final ids = [...?ticked];
-              if (ids.isEmpty) return;
-              final moved = await CohortTransferSheet.showMany(
-                context,
-                cohortId: cohort.id,
-                studentIds: ids,
-              );
-              if (moved == true) {
-                ticks.stop();
-              }
-            },
-          ),
-          const SizedBox(height: AppSpacing.s2),
-        ],
-        if (selection == null)
-          AppButton(
-            label: l10n.groupAddStudents,
-            icon: LucideIcons.userPlus,
-            variant: AppButtonVariant.outline,
-            size: AppButtonSize.medium,
-            locked: isReadOnly,
-            onPressed: () => CohortAddStudentsSheet.show(context, cohort),
-          ),
         if (left.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.s4),
           SectionDivider(label: l10n.clustersLeftTitle),

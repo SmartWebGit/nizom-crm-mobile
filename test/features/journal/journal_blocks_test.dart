@@ -341,7 +341,7 @@ void main() {
 
     container.read(journalNavProvider(1).notifier).selectLesson(21);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('‹ 5 дек'));
+    await tester.tap(find.text('‹ 5\u00A0дек'));
     await tester.pumpAndSettle();
 
     expect(container.read(journalActivePeriodProvider(1)).value, _first);

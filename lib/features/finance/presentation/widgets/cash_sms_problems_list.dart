@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_sms_problem_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_tab_hint.dart';
 import 'package:nizom_crm_mobile/features/sms/presentation/widgets/sms_log_sheet.dart';
@@ -33,9 +34,13 @@ class CashSmsProblemsList extends ConsumerWidget {
             value: ref.watch(cashSmsProblemsProvider),
             padding: const EdgeInsets.all(AppSpacing.s2),
             separatorHeight: AppSpacing.s1h,
+            framedEmpty: false,
             emptyMessage: l10n.cashSmsEmpty,
             placeholder: _skeletonProblem,
-            onRefresh: () => ref.refresh(cashSmsProblemsProvider.future),
+            onRefresh: () {
+              ref.invalidate(cashControlSummaryProvider);
+              return ref.refresh(cashSmsProblemsProvider.future);
+            },
             onLoadMore: () =>
                 ref.read(cashSmsProblemsProvider.notifier).loadMore(),
             // The SMS itself: its text, who it was for, "Send again" and the student's card.

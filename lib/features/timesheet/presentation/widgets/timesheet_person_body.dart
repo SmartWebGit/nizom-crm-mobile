@@ -72,7 +72,7 @@ class TimesheetPersonBody extends ConsumerWidget {
             person: person,
             // A schedule from a later month is allowed in a checked month: the server refuses (409)
             // only for an approved salary.
-            onEdit: isReadOnly
+            onEdit: isReadOnly || person.isPayrollLocked
                 ? null
                 : () => TimesheetScheduleSheet.show(context, person),
           ),

@@ -73,7 +73,8 @@ class ReportBody extends ConsumerWidget {
 
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
-        if (notification.metrics.extentAfter < _prefetchExtent) {
+        if (notification.metrics.axis == Axis.vertical &&
+            notification.metrics.extentAfter < _prefetchExtent) {
           notifier.loadMore();
         }
         return false;
@@ -95,7 +96,7 @@ class ReportBody extends ConsumerWidget {
                     .set(query.withFilters(filters)),
               ),
             ],
-            if (run != null && !first.isLoading) ...[
+            if (run != null && !first.isLoading && !first.hasError) ...[
               const SizedBox(height: AppSpacing.s3),
               ReportSummaryCard(run: run),
             ],

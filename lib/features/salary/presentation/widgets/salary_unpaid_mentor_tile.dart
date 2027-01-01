@@ -36,6 +36,7 @@ class _SalaryUnpaidMentorTileState
   /// A contract that starts later in the month is asked for first: the new one ends before it and
   /// starts with the same pay.
   Future<void> _addContract() async {
+    if (_loading) return;
     final mentor = widget.mentor;
     final subject = PayrollSubject.mentor(mentor.mentorId);
     setState(() => _loading = true);

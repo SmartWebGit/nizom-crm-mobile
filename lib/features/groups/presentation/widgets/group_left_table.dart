@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/features/groups/domain/student_card_access.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_students_provider.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_member_row.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_student_menu.dart';
@@ -24,6 +28,7 @@ class GroupLeftTable extends ConsumerWidget {
     final l10n = context.l10n;
     final left = ref.watch(groupLeftStudentsProvider(groupId));
     final manages = canChangeGroupMembers(ref);
+    final opens = canOpenStudentCard(ref.watch(currentRoleProvider));
 
     return left.when(
       skipLoadingOnReload: true,
@@ -53,6 +58,18 @@ class GroupLeftTable extends ConsumerWidget {
                 Builder(
                   // The menu hangs from the row itself.
                   builder: (rowContext) => GroupMemberRow(
+                    onTap: manages
+                        ? () => openLeftStudentMenu(
+                            rowContext,
+                            ref,
+                            groupId: groupId,
+                            student: student,
+                          )
+                        : opens
+                        ? () => context.push(
+                            AppRoutes.studentCard(student.studentId),
+                          )
+                        : null,
                     onLongPress: !manages
                         ? null
                         : () => openLeftStudentMenu(
@@ -64,6 +81,10 @@ class GroupLeftTable extends ConsumerWidget {
                     id: student.studentId,
                     name: student.fullName,
                     imageUrl: student.imageUrl,
+                    trailing: manages
+                        ? const Icon(LucideIcons.ellipsisVertical)
+                        : null,
+                    showChevron: !manages && opens,
                     caption: [
                       if (student.leftDate != null)
                         l10n.groupInGroupUntil(

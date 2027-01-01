@@ -34,6 +34,13 @@ class StaffStudentMoneyCard extends StatelessWidget {
     final active = account != null && account.isActive;
     final theme = Theme.of(context);
     final notes = [
+      if (active &&
+          owes &&
+          account.balance > 0 &&
+          account.balance < payment.totalDue)
+        l10n.staffStudentShortfall(
+          formatTjs(payment.totalDue - account.balance),
+        ),
       if (payment.previousDebt > 0)
         l10n.studentPreviousDebtIncluded(formatTjs(payment.previousDebt)),
       if (owes && due != null && walletCoversDue(account, payment))

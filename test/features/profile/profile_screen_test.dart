@@ -1170,7 +1170,7 @@ void main() {
         await _tapRow(tester, _l10n.mentorWeeklySchedule);
         expect(find.byType(MentorScheduleScreen), findsOneWidget);
         expect(find.text(_l10n.scheduleWeekCount(1)), findsOneWidget);
-        expect(find.text('${_l10n.dateToday} · 23 нояб'), findsOneWidget);
+        expect(find.text('${_l10n.dateToday} · 23\u00A0нояб'), findsOneWidget);
         expect(
           find.text('${_l10n.scheduleUntil('16:00')} · Кабинет 204'),
           findsOneWidget,
@@ -1262,7 +1262,7 @@ void main() {
         ),
       ]);
       expect(find.text(_l10n.todayNoLessons), findsOneWidget);
-      expect(find.text('${_l10n.daySunday} · 29 нояб'), findsOneWidget);
+      expect(find.text('${_l10n.daySunday} · 29\u00A0нояб'), findsOneWidget);
 
       await tester.tap(find.text('Sunday group'));
       await tester.pumpAndSettle();

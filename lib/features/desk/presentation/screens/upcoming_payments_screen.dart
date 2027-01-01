@@ -25,7 +25,7 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final head = ref.watch(deskUpcomingProvider).value;
+    final summary = ref.watch(upcomingSummaryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -36,15 +36,15 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (head != null)
+          if (summary != null && summary.totalRecords > 0)
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.screenH,
               ),
               child: Text(
                 l10n.deskUpcomingSummary(
-                  head.page.totalRecords,
-                  formatTjs(head.totalAmount),
+                  summary.totalRecords,
+                  formatTjs(summary.totalAmount),
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -63,10 +63,7 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
               separatorHeight: AppSpacing.s1h,
               emptyMessage: l10n.deskNoUpcoming,
               placeholder: _skeletonRow,
-              onRefresh: () {
-                ref.invalidate(deskUpcomingProvider);
-                return ref.refresh(upcomingPaymentsProvider.future);
-              },
+              onRefresh: () => ref.refresh(upcomingPaymentsProvider.future),
               onLoadMore: () =>
                   ref.read(upcomingPaymentsProvider.notifier).loadMore(),
               itemBuilder: (context, payment) =>
