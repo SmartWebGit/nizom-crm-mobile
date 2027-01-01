@@ -38,7 +38,7 @@ class _SectionScrollHostState extends ConsumerState<SectionScrollHost> {
       _controller.jumpTo(0);
     } else {
       unawaited(
-        _controller.animateTo(0, duration: duration, curve: AppMotion.curve),
+        _controller.animateTo(0, duration: duration, curve: AppMotion.standard),
       );
     }
   }

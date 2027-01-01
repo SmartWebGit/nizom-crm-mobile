@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -27,6 +30,7 @@ Future<bool> showConfirmDialog(
 }) async {
   final effectiveTone = tone ?? (danger ? AppTone.error : AppTone.info);
   final reduced = AppMotion.reduced(context);
+  unawaited(AppHaptics.press());
   final result = await AppSounds.around(
     showGeneralDialog<bool>(
       context: context,
@@ -42,23 +46,50 @@ Future<bool> showConfirmDialog(
         tone: effectiveTone,
         onAnswer: (answer) => Navigator.of(dialogContext).pop(answer),
       ),
-      transitionBuilder: (_, animation, _, child) => FadeTransition(
-        opacity: CurvedAnimation(parent: animation, curve: AppMotion.curve),
-        child: ScaleTransition(
-          scale: Tween(begin: AppMotion.popFrom, end: 1.0).animate(
-            CurvedAnimation(
-              parent: animation,
-              curve: AppMotion.popCurve,
-              reverseCurve: AppMotion.exitCurve,
+      transitionBuilder: (context, animation, _, child) {
+        if (reduced || AppMotion.reduced(context)) return child;
+        return DualTransitionBuilder(
+          animation: animation,
+          forwardBuilder: (context, anim, child) => FadeTransition(
+            opacity: _dialogEnterFade.animate(anim),
+            child: ScaleTransition(
+              scale: _dialogEnterScale.animate(anim),
+              child: child,
             ),
           ),
-          child: child,
-        ),
-      ),
+          reverseBuilder: (context, anim, child) => FadeTransition(
+            opacity: _dialogExitFade.animate(anim),
+            child: ScaleTransition(
+              scale: _dialogExitScale.animate(anim),
+              child: child,
+            ),
+          ),
+          child: RepaintBoundary(child: child),
+        );
+      },
     ),
   );
   return result ?? false;
 }
+
+final Animatable<double> _dialogEnterFade = CurveTween(
+  curve: const Interval(0.0, 0.72, curve: AppMotion.enter),
+);
+
+final Animatable<double> _dialogEnterScale = Tween<double>(
+  begin: AppMotion.popFrom,
+  end: 1.0,
+).chain(CurveTween(curve: AppMotion.popCurve));
+
+final Animatable<double> _dialogExitFade = Tween<double>(
+  begin: 1.0,
+  end: 0.0,
+).chain(CurveTween(curve: const Interval(0.0, 0.74, curve: AppMotion.enter)));
+
+final Animatable<double> _dialogExitScale = Tween<double>(
+  begin: 1.0,
+  end: AppMotion.popFrom,
+).chain(CurveTween(curve: const Interval(0.0, 0.74, curve: AppMotion.enter)));
 
 /// The window of [showConfirmDialog]; public for tests and for the UI-kit screen.
 class AppConfirmDialog extends StatelessWidget {

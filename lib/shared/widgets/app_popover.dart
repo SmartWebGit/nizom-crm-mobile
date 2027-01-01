@@ -8,8 +8,8 @@ import 'package:nizom_crm_mobile/shared/widgets/app_popover_plate.dart';
 
 /// Short details without leaving the screen (DESIGN.md, "AppPopover"): a white plate (radius 14,
 /// 1 px border, soft shadow) with a little tail pointing at the widget of [anchorContext]. It sits
-/// above the anchor, or below when there is no room. It pops in from 0.92 with a slight overshoot.
-/// A tap outside closes it.
+/// above the anchor, or below when there is no room. It pops in from 0.93 with a delicate
+/// micro-overshoot from the anchor contact edge. A tap outside closes it.
 ///
 /// [builder] gets the popover's own context: close it with `Navigator.pop(context)`.
 Future<T?> showAppPopover<T>(

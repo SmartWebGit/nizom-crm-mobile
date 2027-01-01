@@ -44,12 +44,13 @@ class AppSegmentButton<T> extends StatelessWidget {
             height: height,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
-              // The label color follows the thumb instead of switching at once.
+              // The label color follows the spring thumb instead of snapping.
               child: TweenAnimationBuilder<Color?>(
                 tween: ColorTween(end: target),
-                duration: AppMotion.resolve(context, AppMotion.base),
-                curve: AppMotion.curve,
-                builder: (context, color, _) => Row(
+                duration: AppMotion.resolve(context, AppMotion.micro),
+                curve: AppMotion.standard,
+                child: segment.leading,
+                builder: (context, color, leading) => Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -57,8 +58,8 @@ class AppSegmentButton<T> extends StatelessWidget {
                       Icon(segment.icon, size: 16, color: color),
                       const SizedBox(width: AppSpacing.s1h),
                     ],
-                    if (segment.leading != null) ...[
-                      segment.leading!,
+                    if (leading != null) ...[
+                      leading,
                       const SizedBox(width: AppSpacing.s1h),
                     ],
                     Flexible(

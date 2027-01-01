@@ -1,7 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
-import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/nav_bar/app_nav_item.dart';
@@ -20,7 +19,7 @@ class NavBarSection extends StatelessWidget {
   final AppNavItem item;
   final bool selected;
 
-  /// 0 (inactive) … 1 (active), following the plate.
+  /// 0 (inactive) … 1 (active), following the plate 1:1 without overshoot.
   final double activeness;
   final VoidCallback onTap;
 
@@ -38,11 +37,10 @@ class NavBarSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = activeness;
-    // Size and lift pass their target a touch and settle, like a key that springs up. The tile is
-    // placed from the bottom and may stick out of the bar: nothing here depends on the sum of the
-    // heights, so the overshoot or a large text cannot overflow.
-    final pop = AppMotion.popCurve.transform(t);
     final labelSpace = NavBarLabel.heightOf(context) + _gap;
+    final side = _tile + (_activeTile - _tile) * t;
+    final scale = side / _activeTile;
+    final inset = _activeTile - side;
 
     return Semantics(
       button: true,
@@ -75,23 +73,37 @@ class NavBarSection extends StatelessWidget {
                 bottom: AppSpacing.s1h,
                 child: NavBarLabel(text: item.label, activeness: t),
               ),
+            // Fixed layout anchor + GPU translate/scale: zero per-frame relayout during swipes.
             Positioned(
               left: 0,
               right: 0,
-              bottom: AppSpacing.s1h + labelSpace * t + _lift * pop,
-              child: Center(
-                heightFactor: 1,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    _tileFace(context, pop),
-                    if (!_looksActive && item.badge > 0)
-                      Positioned(
-                        top: -7,
-                        right: -9,
-                        child: CountBadge(count: item.badge),
-                      ),
-                  ],
+              bottom: AppSpacing.s1h,
+              child: Transform.translate(
+                offset: Offset(0, -(labelSpace * t + _lift * t)),
+                child: Center(
+                  heightFactor: 1,
+                  child: SizedBox.square(
+                    dimension: _activeTile,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Transform.scale(
+                          scale: scale,
+                          alignment: Alignment.bottomCenter,
+                          child: _tileFace(context),
+                        ),
+                        if (!_looksActive && item.badge > 0)
+                          Positioned(
+                            top: -7,
+                            right: -9,
+                            child: Transform.translate(
+                              offset: Offset(-inset / 2, inset),
+                              child: CountBadge(count: item.badge),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -101,29 +113,30 @@ class NavBarSection extends StatelessWidget {
     );
   }
 
-  Widget _tileFace(BuildContext context, double pop) {
+  Widget _tileFace(BuildContext context) {
     final colors = context.appColors;
     final scheme = Theme.of(context).colorScheme;
-    final side = _tile + (_activeTile - _tile) * pop;
     final face = Color.lerp(colors.track, colors.primaryFill, activeness)!;
     final edge = Color.lerp(colors.thumbEdge, colors.primaryEdge, activeness)!;
-    return Container(
-      width: side,
-      height: side,
+    return DecoratedBox(
       decoration: BoxDecoration(color: edge, borderRadius: AppRadius.mdBorder),
-      padding: const EdgeInsets.only(bottom: _innerEdge),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: face,
-          borderRadius: AppRadius.mdBorder,
-        ),
-        child: Icon(
-          _looksActive ? item.selectedIcon : item.icon,
-          size: 20,
-          color: Color.lerp(
-            scheme.onSurfaceVariant,
-            colors.onSuccess,
-            activeness,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: _innerEdge),
+        child: SizedBox.expand(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: face,
+              borderRadius: AppRadius.mdBorder,
+            ),
+            child: Icon(
+              _looksActive ? item.selectedIcon : item.icon,
+              size: 20,
+              color: Color.lerp(
+                scheme.onSurfaceVariant,
+                colors.onSuccess,
+                activeness,
+              ),
+            ),
           ),
         ),
       ),

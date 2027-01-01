@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// A thin bar as long as a share of the whole ([fraction] 0–1): helps the eye compare rows whose
-/// figures are written next to it.
+/// A thin bar as long as a share of the whole ([fraction] 0–1): glides smoothly when its share or
+/// tone changes so updates read clearly without jumping.
 class AppShareBar extends StatelessWidget {
   const AppShareBar({
     super.key,
@@ -17,17 +18,22 @@ class AppShareBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final duration = AppMotion.resolve(context, AppMotion.base);
     return ClipRRect(
       borderRadius: AppRadius.smBorder,
       child: ColoredBox(
         color: colors.track,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FractionallySizedBox(
-            widthFactor: fraction.clamp(0, 1),
-            child: SizedBox(
+          child: AnimatedFractionallySizedBox(
+            duration: duration,
+            curve: AppMotion.standard,
+            widthFactor: fraction.clamp(0, 1).toDouble(),
+            child: AnimatedContainer(
+              duration: AppMotion.resolve(context, AppMotion.micro),
+              curve: AppMotion.standard,
               height: AppSpacing.s1h,
-              child: ColoredBox(color: colors.fill(tone)),
+              color: colors.fill(tone),
             ),
           ),
         ),

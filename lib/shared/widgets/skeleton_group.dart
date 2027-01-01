@@ -12,8 +12,8 @@ class _SkeletonGroupScope extends InheritedWidget {
   bool updateShouldNotify(_SkeletonGroupScope oldWidget) => false;
 }
 
-/// Drives a single shared opacity pulse for all [SkeletonBox] widgets inside [child] and exposes
-/// one accessible "Loading" semantics node for the whole placeholder block.
+/// Drives a single shared breathing opacity pulse ([AppMotion.skeletonCurve]) for all [SkeletonBox]
+/// widgets inside [child]. Stops its ticker completely when system animations are disabled.
 class SkeletonGroup extends StatefulWidget {
   const SkeletonGroup({super.key, required this.child, this.semanticLabel});
 
@@ -34,12 +34,22 @@ class _SkeletonGroupState extends State<SkeletonGroup>
     vsync: this,
     duration: AppMotion.skeletonPulse,
   );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: AppMotion.skeletonCurve,
+  );
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.5,
+    end: 1.0,
+  ).animate(_curved);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (AppMotion.reduced(context)) {
-      _controller.stop();
+      _controller
+        ..stop()
+        ..value = 1;
     } else if (!_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
@@ -47,6 +57,7 @@ class _SkeletonGroupState extends State<SkeletonGroup>
 
   @override
   void dispose() {
+    _curved.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -57,10 +68,7 @@ class _SkeletonGroupState extends State<SkeletonGroup>
     final label = widget.semanticLabel ?? context.l10n.loadingLabel;
     final body = AppMotion.reduced(context)
         ? scoped
-        : FadeTransition(
-            opacity: Tween<double>(begin: 0.5, end: 1).animate(_controller),
-            child: scoped,
-          );
+        : FadeTransition(opacity: _opacity, child: scoped);
 
     return Semantics(label: label, excludeSemantics: true, child: body);
   }

@@ -25,6 +25,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_u
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
 import 'package:nizom_crm_mobile/shared/widgets/leave_guard_scope.dart';
 import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 
@@ -181,16 +182,23 @@ class _GroupJournalScreenState extends ConsumerState<GroupJournalScreen> {
                     _ => null,
                   },
                 ),
-                if (isDay) ...[
-                  JournalDayNav(groupId: groupId),
-                  const SizedBox(height: AppSpacing.s3),
-                  JournalDayBody(groupId: groupId),
-                ] else
-                  JournalMonthBody(groupId: groupId),
+                AppStateFade(
+                  state: view,
+                  child: isDay
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            JournalDayNav(groupId: groupId),
+                            const SizedBox(height: AppSpacing.s3),
+                            JournalDayBody(groupId: groupId),
+                          ],
+                        )
+                      : JournalMonthBody(groupId: groupId),
+                ),
               ],
             ),
           ),
-          bottomNavigationBar: isDay ? JournalSaveBar(groupId: groupId) : null,
+          bottomNavigationBar: JournalSaveBar(groupId: groupId, visible: isDay),
         ),
       ),
     );

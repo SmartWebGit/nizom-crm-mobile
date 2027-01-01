@@ -82,8 +82,8 @@ class _AppSlideSwitcherState<T extends Comparable<dynamic>>
     final key = _keyOf(widget.group, widget.value);
     final switcher = AnimatedSwitcher(
       duration: AppMotion.resolve(context, AppMotion.base),
-      switchInCurve: AppMotion.curve,
-      switchOutCurve: AppMotion.exitCurve,
+      switchInCurve: AppMotion.enter,
+      switchOutCurve: AppMotion.exitReverse,
       layoutBuilder: (current, previous) =>
           Stack(alignment: widget.alignment, children: [...previous, ?current]),
       // A new builder on every build: the leaving child is rebuilt with the latest direction.

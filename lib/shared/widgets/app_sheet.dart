@@ -10,7 +10,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
 /// Opens [builder] as the app's bottom sheet, the same way everywhere (DESIGN.md, "showAppSheet"):
 /// - from the root navigator, so the bottom bar never covers the sheet;
 /// - with the 40 x 5 drag handle on top; it follows the finger down;
-/// - slides up in 260 ms on the kit's curve;
+/// - slides up in 300 ms with [AppMotion.enter] and dismisses in 230 ms with [AppMotion.exitReverse];
 /// - as tall as its content, up to almost the whole screen (long forms scroll inside).
 ///
 /// The look (card color, radius 24, dimmed background) comes from `bottomSheetTheme`. Start the
@@ -37,9 +37,10 @@ Future<T?> showAppSheet<T>(
       sheetAnimationStyle: reduced
           ? AnimationStyle.noAnimation
           : const AnimationStyle(
-              duration: AppMotion.sheet,
-              curve: AppMotion.sheetCurve,
-              reverseDuration: AppMotion.base,
+              duration: AppMotion.sheetEnter,
+              reverseDuration: AppMotion.sheetExit,
+              curve: AppMotion.enter,
+              reverseCurve: AppMotion.exitReverse,
             ),
       builder: guarded
           ? (context) => Padding(

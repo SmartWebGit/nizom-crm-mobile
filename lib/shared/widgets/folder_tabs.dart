@@ -138,17 +138,37 @@ class FolderTabs<T> extends StatelessWidget {
                       selected: selected,
                       builder: panel,
                     )
-                  : AnimatedSwitcher(
-                      duration: AppMotion.resolve(context, AppMotion.base),
-                      switchInCurve: AppMotion.curve,
-                      switchOutCurve: AppMotion.curve,
-                      layoutBuilder: (current, previous) => Stack(
-                        alignment: Alignment.topCenter,
-                        children: [...previous, ?current],
-                      ),
-                      child: KeyedSubtree(
-                        key: ValueKey(selected),
-                        child: child!,
+                  : _sizedPanel(
+                      context,
+                      AnimatedSwitcher(
+                        duration: AppMotion.resolve(context, AppMotion.base),
+                        reverseDuration: AppMotion.resolve(
+                          context,
+                          AppMotion.fast,
+                        ),
+                        switchInCurve: AppMotion.enter,
+                        switchOutCurve: AppMotion.exitReverse,
+                        layoutBuilder: (current, previous) => Stack(
+                          alignment: Alignment.topCenter,
+                          children: [...previous, ?current],
+                        ),
+                        transitionBuilder: (child, animation) {
+                          final isCurrent = child.key == ValueKey(selected);
+                          return ExcludeSemantics(
+                            excluding: !isCurrent,
+                            child: IgnorePointer(
+                              ignoring: !isCurrent,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
+                              ),
+                            ),
+                          );
+                        },
+                        child: KeyedSubtree(
+                          key: ValueKey(selected),
+                          child: child!,
+                        ),
                       ),
                     ),
             ),
@@ -157,6 +177,15 @@ class FolderTabs<T> extends StatelessWidget {
       ],
     );
   }
+
+  Widget _sizedPanel(BuildContext context, Widget body) => expand
+      ? body
+      : AnimatedSize(
+          duration: AppMotion.resolve(context, AppMotion.base),
+          curve: AppMotion.standard,
+          alignment: Alignment.topCenter,
+          child: body,
+        );
 
   Widget _panelSlot(Widget panel) => expand ? Expanded(child: panel) : panel;
 }

@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/features/home/presentation/widgets/today_lesson
 import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
@@ -69,20 +70,22 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
       await ref.read(mentorTodayProvider.future);
     }
 
-    final List<Widget> body = today.when(
+    final (Object stateKey, Widget body) = today.when(
       skipLoadingOnRefresh: true,
       // Its source is re-read on return to the app: the lessons stay on screen meanwhile.
       skipLoadingOnReload: true,
-      loading: () => const [SkeletonTileList(itemCount: 4, avatar: false)],
-      error: (error, _) => [
+      loading: () =>
+          ('loading', const SkeletonTileList(itemCount: 4, avatar: false)),
+      error: (error, _) => (
+        'error',
         ErrorState(
           message: errorMessage(l10n, error),
           onRetry: () => ref
             ..invalidate(mentorDashboardProvider)
             ..invalidate(mentorTodayProvider),
         ),
-      ],
-      data: (data) => _content(context, data.at(now)),
+      ),
+      data: (data) => ('data', _content(context, data.at(now))),
     );
 
     return AppRefresh(
@@ -96,25 +99,33 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
           children: [
             TodayHeader(user: widget.user, trailing: const TodayBell()),
             const SizedBox(height: AppSpacing.s3),
-            ...body,
+            AppStateFade(
+              state: stateKey,
+              animateIncoming: stateKey != 'data',
+              child: body,
+            ),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _content(BuildContext context, MentorToday data) {
+  Widget _content(BuildContext context, MentorToday data) {
     final l10n = context.l10n;
     final focus = data.focus;
     final rows = <Widget>[];
+    var entranceIndex = 0;
 
     rows
       ..add(
-        TodayCounters(
-          today: data,
-          onLessonsTap: () => context.push(AppRoutes.profileSchedule),
-          onUnmarkedTap: () => scrollToWidget(_attentionKey),
-          onGroupsTap: () => context.go(AppRoutes.groups),
+        FadeSlideIn(
+          index: entranceIndex++,
+          child: TodayCounters(
+            today: data,
+            onLessonsTap: () => context.push(AppRoutes.profileSchedule),
+            onUnmarkedTap: () => scrollToWidget(_attentionKey),
+            onGroupsTap: () => context.go(AppRoutes.groups),
+          ),
         ),
       )
       ..add(const SizedBox(height: AppSpacing.s3));
@@ -122,10 +133,16 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
     if (focus != null) {
       rows
         ..add(
-          TodayHeroCard(
-            lesson: focus,
-            onOpenJournal: () =>
-                _openJournal(context, focus.groupId, lessonId: focus.lessonId),
+          FadeSlideIn(
+            index: entranceIndex++,
+            child: TodayHeroCard(
+              lesson: focus,
+              onOpenJournal: () => _openJournal(
+                context,
+                focus.groupId,
+                lessonId: focus.lessonId,
+              ),
+            ),
           ),
         )
         ..add(const SizedBox(height: AppSpacing.s4));
@@ -133,23 +150,26 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
 
     if (data.lessons.isEmpty) {
       rows.add(
-        EmptyState(
-          message: l10n.todayNoLessons,
-          icon: LucideIcons.calendar,
-          actionLabel: l10n.todayOpenSchedule,
-          onAction: () => context.push(AppRoutes.profileSchedule),
+        FadeSlideIn(
+          index: entranceIndex++,
+          child: EmptyState(
+            message: l10n.todayNoLessons,
+            icon: LucideIcons.calendar,
+            actionLabel: l10n.todayOpenSchedule,
+            onAction: () => context.push(AppRoutes.profileSchedule),
+          ),
         ),
       );
     } else {
       rows
         ..add(SectionDivider(label: l10n.todayLessonsSection))
         ..add(const SizedBox(height: AppSpacing.s2));
-      for (final (index, lesson) in data.lessons.indexed) {
+      for (final lesson in data.lessons) {
         rows.add(
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
             child: FadeSlideIn(
-              index: index,
+              index: entranceIndex++,
               child: TodayLessonRow(
                 lesson: lesson,
                 onTap: () => _openJournal(
@@ -227,13 +247,11 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
       }
     }
 
-    return [
-      ListEntrance(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: rows,
-        ),
+    return ListEntrance(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
       ),
-    ];
+    );
   }
 }

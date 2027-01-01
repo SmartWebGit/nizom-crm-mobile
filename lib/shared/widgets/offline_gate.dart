@@ -22,25 +22,30 @@ class OfflineGate extends ConsumerStatefulWidget {
 class _OfflineGateState extends ConsumerState<OfflineGate>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
-      AnimationController(vsync: this, duration: AppMotion.pop)
-        ..addStatusListener((_) {
-          if (mounted) setState(() {});
-        });
+      AnimationController(
+        vsync: this,
+        duration: AppMotion.pop,
+        reverseDuration: AppMotion.popExit,
+      )..addStatusListener((_) {
+        if (mounted) setState(() {});
+      });
 
-  late final Animation<double> _fade = CurvedAnimation(
+  late final CurvedAnimation _fade = CurvedAnimation(
     parent: _controller,
-    curve: AppMotion.curve,
-    reverseCurve: AppMotion.exitCurve,
+    curve: AppMotion.enter,
+    reverseCurve: AppMotion.exitReverse,
   );
 
-  late final Animation<double> _scale =
-      Tween<double>(begin: AppMotion.popFrom, end: 1.0).animate(
-        CurvedAnimation(
-          parent: _controller,
-          curve: AppMotion.popCurve,
-          reverseCurve: AppMotion.exitCurve,
-        ),
-      );
+  late final CurvedAnimation _scaleCurve = CurvedAnimation(
+    parent: _controller,
+    curve: AppMotion.popCurve,
+    reverseCurve: AppMotion.exitReverse,
+  );
+
+  late final Animation<double> _scale = Tween<double>(
+    begin: AppMotion.popFrom,
+    end: 1.0,
+  ).animate(_scaleCurve);
 
   final _shakeKey = GlobalKey<AppShakeState>();
   bool _initialized = false;
@@ -59,6 +64,8 @@ class _OfflineGateState extends ConsumerState<OfflineGate>
 
   @override
   void dispose() {
+    _fade.dispose();
+    _scaleCurve.dispose();
     _controller.dispose();
     super.dispose();
   }

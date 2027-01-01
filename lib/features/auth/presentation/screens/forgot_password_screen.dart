@@ -101,6 +101,7 @@ class ForgotPasswordScreen extends ConsumerWidget {
                       ),
                       AppCard(
                         child: AppStepSwitcher(
+                          stepIndex: state.step.index,
                           child: KeyedSubtree(
                             key: ValueKey(state.step),
                             child: switch (state.step) {
