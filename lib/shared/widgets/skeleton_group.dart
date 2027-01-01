@@ -33,7 +33,17 @@ class _SkeletonGroupState extends State<SkeletonGroup>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: AppMotion.skeletonPulse,
-  )..repeat(reverse: true);
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.reduced(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -45,7 +55,7 @@ class _SkeletonGroupState extends State<SkeletonGroup>
   Widget build(BuildContext context) {
     final scoped = _SkeletonGroupScope(child: widget.child);
     final label = widget.semanticLabel ?? context.l10n.loadingLabel;
-    final body = MediaQuery.disableAnimationsOf(context)
+    final body = AppMotion.reduced(context)
         ? scoped
         : FadeTransition(
             opacity: Tween<double>(begin: 0.5, end: 1).animate(_controller),

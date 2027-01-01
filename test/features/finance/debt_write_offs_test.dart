@@ -160,7 +160,10 @@ void main() {
     expect(find.text(_l10n.moneyLinkCohort), findsNothing);
 
     // A course group and a cluster group may have the same number and even the same name.
-    await tester.tap(find.text('Кластер 5'));
+    final clusterChip = find.text('Кластер 5');
+    await tester.ensureVisible(clusterChip);
+    await tester.pumpAndSettle();
+    await tester.tap(clusterChip);
     await tester.pumpAndSettle();
     expect(
       find.text(_l10n.moneyLinkCohort),

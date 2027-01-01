@@ -61,7 +61,10 @@ class SectionPosition {
       xMin: math.min(from, end),
       xMax: math.max(from, end),
     );
-    _controller.animateWith(glide).then((_) => onStill?.call());
+    _controller
+        .animateWith(glide)
+        .orCancel
+        .then((_) => onStill?.call(), onError: (_) {});
   }
 
   double get _speed => _controller.velocity;

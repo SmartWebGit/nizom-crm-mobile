@@ -44,15 +44,24 @@ class JournalActivePeriod extends Notifier<AsyncValue<JournalPeriod?>> {
   @override
   AsyncValue<JournalPeriod?> build() {
     final periods = ref.watch(journalPeriodsProvider(groupId));
-    final picked = ref.watch(journalNavProvider(groupId)).period;
-    return periods.whenData(
-      (list) => _shown = activePeriod(
+    final nav = ref.watch(journalNavProvider(groupId));
+    return periods.whenData((list) {
+      final targetDate = nav.targetDate;
+      final picked =
+          nav.period ??
+          (targetDate == null
+              ? null
+              : periodOfDate(
+                  list.whereType<JournalBlock>().toList(),
+                  targetDate,
+                ));
+      return _shown = activePeriod(
         list,
         picked: picked,
         shown: _shown,
         current: JournalMonth.currentInDushanbe(),
-      ),
-    );
+      );
+    });
   }
 
   /// A block equals itself after a change (its id is the same), but its new name must be shown.

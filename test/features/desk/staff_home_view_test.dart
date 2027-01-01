@@ -181,7 +181,8 @@ void main() {
     // An Admin gets no day's result: without salaries it would mislead.
     expect(find.text('Итог дня'), findsNothing);
 
-    expect(find.text('Пришли 10 из 12'), findsOneWidget);
+    expect(find.text('10/12'), findsOneWidget);
+    expect(find.text(_l10n.deskAttendanceArrivedLabel), findsOneWidget);
     expect(find.text('Алишер Рахмонов'), findsOneWidget);
     expect(find.text('English A1 · 3 урока подряд'), findsOneWidget);
 
@@ -416,7 +417,8 @@ void main() {
       );
 
       expect(find.text('Уроки сегодня'), findsOneWidget);
-      expect(find.text('Без темы или Д/З: 3'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text(_l10n.deskLessonsGapsLabel), findsOneWidget);
       expect(find.text('Math 9'), findsOneWidget);
       expect(find.text('Нет темы и Д/З'), findsOneWidget);
 

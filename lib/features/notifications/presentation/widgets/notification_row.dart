@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/notification_look.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
@@ -41,6 +42,9 @@ class NotificationRow extends StatelessWidget {
       if (showCenter) ?notification.centerName,
     ].join(' · ');
 
+    final title = sanitizeBackendText(notification.title);
+    final body = sanitizeBackendText(notification.body);
+
     return AppTile.custom(
       onTap: onTap,
       state: unread ? TileState.selected : TileState.normal,
@@ -61,15 +65,15 @@ class NotificationRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  notification.title,
+                  title.isEmpty ? notification.title : title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall,
                 ),
-                if (notification.body.isNotEmpty) ...[
+                if (body.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.s1 / 2),
                   Text(
-                    notification.body,
+                    body,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodySmall?.copyWith(

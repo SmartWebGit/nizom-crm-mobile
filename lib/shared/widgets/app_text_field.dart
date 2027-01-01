@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
@@ -79,6 +80,7 @@ class AppTextFieldState extends State<AppTextField> {
   late bool _hidden = widget.obscure;
   FocusNode? _internalFocusNode;
   bool _isFocused = false;
+  bool _validatorHasError = false;
   final _shakeKey = GlobalKey<AppShakeState>();
 
   FocusNode get _effectiveFocusNode =>
@@ -119,12 +121,27 @@ class AppTextFieldState extends State<AppTextField> {
     }
   }
 
+  String? _runValidator(String? value) {
+    final result = widget.validator?.call(value);
+    final nextError = result != null && result.isNotEmpty;
+    if (nextError != _validatorHasError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _validatorHasError != nextError) {
+          setState(() => _validatorHasError = nextError);
+        }
+      });
+    }
+    return result;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
 
-    final hasError = widget.hasError;
+    final serverError = widget.hasError;
+    final showErrorTone = serverError || _validatorHasError;
+    final l10n = widget.obscure ? AppLocalizations.of(context) : null;
     final field = AppShake(
       key: _shakeKey,
       child: TextFormField(
@@ -134,7 +151,7 @@ class AppTextFieldState extends State<AppTextField> {
         obscureText: _hidden,
         keyboardType: widget.keyboardType,
         textInputAction: widget.textInputAction,
-        validator: widget.validator,
+        validator: widget.validator == null ? null : _runValidator,
         onChanged: widget.onChanged,
         onFieldSubmitted: widget.onSubmitted,
         autofillHints: widget.autofillHints,
@@ -149,7 +166,7 @@ class AppTextFieldState extends State<AppTextField> {
               ? null
               : TweenAnimationBuilder<Color?>(
                   tween: ColorTween(
-                    end: hasError
+                    end: showErrorTone
                         ? colors.errorText
                         : (_isFocused
                               ? scheme.primary
@@ -163,6 +180,9 @@ class AppTextFieldState extends State<AppTextField> {
                 ),
           suffixIcon: widget.obscure
               ? IconButton(
+                  tooltip: l10n == null
+                      ? null
+                      : (_hidden ? l10n.passwordShow : l10n.passwordHide),
                   icon: AnimatedSwitcher(
                     duration: AppMotion.resolve(context, AppMotion.base),
                     transitionBuilder: (child, animation) {
@@ -186,9 +206,9 @@ class AppTextFieldState extends State<AppTextField> {
                 )
               : null,
           // A server error without text: paint the field as rejected through the theme's borders.
-          fillColor: hasError ? colors.fieldErrorFill : null,
-          enabledBorder: hasError ? _errorBorder(colors) : null,
-          focusedBorder: hasError ? _errorBorder(colors) : null,
+          fillColor: serverError ? colors.fieldErrorFill : null,
+          enabledBorder: serverError ? _errorBorder(colors) : null,
+          focusedBorder: serverError ? _errorBorder(colors) : null,
         ),
       ),
     );
@@ -200,7 +220,7 @@ class AppTextFieldState extends State<AppTextField> {
       decoration: BoxDecoration(
         borderRadius: AppRadius.mdBorder,
         boxShadow: [
-          if (_isFocused && !hasError)
+          if (_isFocused && !showErrorTone)
             BoxShadow(
               color: scheme.primary.withValues(alpha: 0.15),
               spreadRadius: 3,

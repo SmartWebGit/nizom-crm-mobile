@@ -6,7 +6,7 @@ import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
 /// The filters above a list, the same on every screen (DESIGN.md, "Шаблоны экранов"):
 /// a search field, then optional [fields] (a pair of dates), then one row of filter chips
-/// ([FilterOptionChip] and the like) that scrolls sideways, ending with "Reset" while
+/// ([FilterOptionChip] and the like) that scrolls sideways, starting with "Reset" while
 /// [onReset] is given (pass it only when a chip is set). The search keeps its own "×".
 class AppFilterBar extends StatelessWidget {
   const AppFilterBar({
@@ -68,10 +68,10 @@ class AppFilterBar extends StatelessWidget {
   }
 
   /// The chips scroll edge to edge, so a long Tajik label or a sixth chip never wraps the list
-  /// down the screen.
+  /// down the screen. "Reset" sits first when active so it stays reachable without scrolling past
+  /// every chip.
   Widget _chipRow(BuildContext context, EdgeInsets margin) {
     final items = [
-      ...chips,
       if (onReset != null)
         AppButton(
           label: context.l10n.filterReset,
@@ -80,6 +80,7 @@ class AppFilterBar extends StatelessWidget {
           expanded: false,
           onPressed: onReset,
         ),
+      ...chips,
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

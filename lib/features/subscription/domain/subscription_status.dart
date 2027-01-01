@@ -42,7 +42,8 @@ class SubscriptionStatus {
   bool get isGrace => status == grace;
   bool get isReadOnly => status == readOnly;
   bool get isSmsLow => smsBalance <= smsLowThreshold;
-  bool get needsAttention => isGrace || isReadOnly || isSmsLow;
   bool get studentLimitReached =>
       studentCapacity > 0 && studentsUsed >= studentCapacity;
+  bool get needsAttention =>
+      isGrace || isReadOnly || isSmsLow || studentLimitReached;
 }

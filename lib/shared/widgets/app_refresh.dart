@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 
@@ -13,9 +15,13 @@ class AppRefresh extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final Widget child;
 
-  Future<void> _refresh() {
-    AppHaptics.tick();
-    return onRefresh();
+  Future<void> _refresh() async {
+    unawaited(AppHaptics.tick());
+    try {
+      await onRefresh();
+    } on Object {
+      // Providers surface their own error state; pull-to-refresh must never crash unhandled.
+    }
   }
 
   @override

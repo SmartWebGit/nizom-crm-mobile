@@ -119,6 +119,7 @@ void main() {
           '/Group/paginated',
           '/ClusterGroup/filter',
           '/Mentor/paginated',
+          '/Employees',
         },
       );
       final students = screen.adapter.requests.firstWhere(
