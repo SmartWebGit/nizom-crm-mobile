@@ -11,6 +11,7 @@ import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/over_bar.dart';
 import 'package:nizom_crm_mobile/core/navigation/staff_cluster_path.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/router/app_route_pages.dart';
 import 'package:nizom_crm_mobile/core/router/splash_done.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -90,12 +91,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
-      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.splash,
+        pageBuilder: (context, state) => appFadeThroughPage(
+          context: context,
+          key: state.pageKey,
+          child: const SplashScreen(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.language,
-        builder: (_, _) => const LanguageChoiceScreen(),
+        pageBuilder: (context, state) => appFadeThroughPage(
+          context: context,
+          key: state.pageKey,
+          child: const LanguageChoiceScreen(),
+        ),
       ),
-      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: AppRoutes.login,
+        pageBuilder: (context, state) => appFadeThroughPage(
+          context: context,
+          key: state.pageKey,
+          child: const LoginScreen(),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.parentLogin,
         builder: (_, _) => const ParentLoginScreen(),
@@ -109,8 +128,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // One branch per section of the bar, each with its own navigator: a section keeps its
       // scroll, filters and open screens while the person is in another one.
       StatefulShellRoute(
-        builder: (context, state, shell) =>
-            AppShell(location: state.uri.path, shell: shell),
+        pageBuilder: (context, state, shell) => appFadeThroughPage(
+          context: context,
+          key: state.pageKey,
+          child: AppShell(location: state.uri.path, shell: shell),
+        ),
         navigatorContainerBuilder: (context, shell, children) =>
             SectionPages(currentIndex: shell.currentIndex, children: children),
         branches: [
@@ -228,12 +250,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.notifications,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const NotificationsScreen(),
+        pageBuilder: (context, state) => appFadeThroughPage(
+          context: context,
+          key: state.pageKey,
+          child: const NotificationsScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.search,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (_, _) => const SearchScreen(),
+        pageBuilder: (context, state) => appFadeThroughPage(
+          context: context,
+          key: state.pageKey,
+          child: const SearchScreen(),
+        ),
       ),
       ...overBarRoutes(_rootNavigatorKey),
       ...staffScreenRoutes(_rootNavigatorKey),

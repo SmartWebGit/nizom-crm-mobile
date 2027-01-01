@@ -10,6 +10,8 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/push_permission_sheet.dart';
@@ -138,6 +140,7 @@ class _AppShellState extends ConsumerState<AppShell>
     int from,
     int index, {
     double? velocity,
+    bool playSound = false,
   }) async {
     final leave = await ref.read(leaveGuardsProvider).canLeave();
     if (!mounted) return;
@@ -148,6 +151,7 @@ class _AppShellState extends ConsumerState<AppShell>
     // The first time a section loads its data by itself. Later it is refreshed once it stands
     // still: new data must not disturb the movement.
     _toRefresh = _opened.contains(branch) ? modules[index].path : null;
+    if (playSound && index != from) AppSounds.play(AppSound.tap);
     _position.glideTo(index, velocity: velocity, instant: instant);
     widget.shell.goBranch(branch, initialLocation: index == from);
   }
@@ -191,7 +195,8 @@ class _AppShellState extends ConsumerState<AppShell>
       bottomNavigationBar: AppNavBar(
         selectedIndex: selected,
         position: _position.animation,
-        onSelected: (index) => _open(modules, selected, index),
+        playTapSound: false,
+        onSelected: (index) => _open(modules, selected, index, playSound: true),
         onReselected: () => _open(modules, selected, selected),
         items: [
           for (final module in modules)

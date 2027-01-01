@@ -20,9 +20,9 @@ export 'package:nizom_crm_mobile/shared/widgets/nav_bar/app_nav_item.dart';
 ///
 /// One plate glides between sections. With [position] it stands exactly where the screens are, so it
 /// moves with the finger that drags them (`SectionPosition`); without it a new [selectedIndex] makes
-/// it slide there by itself. A horizontal swipe on the bar also moves to the next or previous
-/// section. Every change ticks. A tap on the active section calls [onReselected] (back to the start
-/// of the section).
+/// it glide there with [AppMotion.sectionSpring]. A horizontal swipe on the bar also moves to the
+/// next or previous section. Every change ticks. A tap on the active section calls [onReselected]
+/// (back to the start of the section).
 class AppNavBar extends StatefulWidget {
   const AppNavBar({
     super.key,
@@ -31,6 +31,7 @@ class AppNavBar extends StatefulWidget {
     required this.onSelected,
     this.onReselected,
     this.position,
+    this.playTapSound = true,
   });
 
   final List<AppNavItem> items;
@@ -40,6 +41,10 @@ class AppNavBar extends StatefulWidget {
 
   /// Where the screens stand, in sections (1.5 = halfway between the second and the third).
   final Animation<double>? position;
+
+  /// Whether selecting another section plays [AppSound.tap] immediately. `AppShell` sets this to
+  /// `false` so the sound plays only after a `LeaveGuard` lets the switch happen.
+  final bool playTapSound;
 
   /// Height of the bar without the device's bottom inset, at the normal text size.
   static const double height = 68;
@@ -72,13 +77,23 @@ class _AppNavBarState extends State<AppNavBar>
   @override
   void didUpdateWidget(AppNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedIndex != widget.selectedIndex) {
-      // From wherever the plate is now.
-      _own.animateTo(
-        widget.selectedIndex.toDouble(),
-        duration: AppMotion.resolve(context, AppMotion.tab),
-        curve: AppMotion.curve,
-      );
+    if (widget.position == null &&
+        oldWidget.selectedIndex != widget.selectedIndex) {
+      final target = widget.selectedIndex.toDouble();
+      if (AppMotion.reduced(context)) {
+        _own
+          ..stop()
+          ..value = target;
+      } else {
+        _own.animateWith(
+          AppMotion.spring(
+            AppMotion.sectionSpring,
+            from: _own.value,
+            to: target,
+            velocity: _own.isAnimating ? _own.velocity : 0,
+          ),
+        );
+      }
     }
   }
 
@@ -96,7 +111,7 @@ class _AppNavBarState extends State<AppNavBar>
     }
     AppHaptics.tick();
     widget.onSelected(index);
-    AppSounds.play(AppSound.tap);
+    if (widget.playTapSound) AppSounds.play(AppSound.tap);
   }
 
   void _tap(int index) {
@@ -127,33 +142,35 @@ class _AppNavBarState extends State<AppNavBar>
     final colors = context.appColors;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Semantics(
-      container: true,
-      hint: context.l10n.navSwipeHint,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: _swipe,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.card,
-            border: Border(
-              top: BorderSide(color: colors.border, width: AppSizes.border),
+    return RepaintBoundary(
+      child: Semantics(
+        container: true,
+        hint: context.l10n.navSwipeHint,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: _swipe,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.card,
+              border: Border(
+                top: BorderSide(color: colors.border, width: AppSizes.border),
+              ),
             ),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.s1,
-              0,
-              AppSpacing.s1,
-              bottomInset > 0 ? bottomInset : AppSpacing.s3,
-            ),
-            child: SizedBox(
-              height: AppNavBar.heightOf(context),
-              child: AnimatedBuilder(
-                animation: _position,
-                builder: (context, _) => LayoutBuilder(
-                  builder: (context, constraints) =>
-                      _sections(constraints.maxWidth, _visiblePosition),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.s1,
+                0,
+                AppSpacing.s1,
+                bottomInset > 0 ? bottomInset : AppSpacing.s3,
+              ),
+              child: SizedBox(
+                height: AppNavBar.heightOf(context),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => AnimatedBuilder(
+                    animation: _position,
+                    builder: (context, _) =>
+                        _sections(constraints.maxWidth, _visiblePosition),
+                  ),
                 ),
               ),
             ),

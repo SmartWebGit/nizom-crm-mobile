@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_field_decoration.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
@@ -114,8 +115,8 @@ class AppPickerFieldState extends State<AppPickerField> {
               suffixIcon: widget.turnIcon
                   ? AnimatedRotation(
                       turns: _open ? 0.5 : 0,
-                      duration: AppMotion.resolve(context, AppMotion.base),
-                      curve: AppMotion.curve,
+                      duration: AppMotion.resolve(context, AppMotion.fast),
+                      curve: AppMotion.standard,
                       child: icon,
                     )
                   : icon,
@@ -131,7 +132,27 @@ class AppPickerFieldState extends State<AppPickerField> {
       ),
     );
 
-    if (!widget.labelAbove) return field;
-    return AppLabeledField(label: widget.label, enabled: enabled, child: field);
+    final ringed = AnimatedContainer(
+      duration: AppMotion.resolve(context, AppMotion.micro),
+      curve: AppMotion.standard,
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.mdBorder,
+        boxShadow: [
+          if (_open && !hasError)
+            BoxShadow(
+              color: theme.colorScheme.primary.withValues(alpha: 0.15),
+              spreadRadius: 3,
+            ),
+        ],
+      ),
+      child: field,
+    );
+
+    if (!widget.labelAbove) return ringed;
+    return AppLabeledField(
+      label: widget.label,
+      enabled: enabled,
+      child: ringed,
+    );
   }
 }

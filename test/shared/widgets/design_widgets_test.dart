@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_theme.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_segmented.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_segmented_thumb.dart';
 import 'package:nizom_crm_mobile/shared/widgets/attendance_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/grade_tile.dart';
@@ -53,7 +54,7 @@ void main() {
         tester.getCenter(find.text('Go')),
       );
       await tester.pump();
-      await tester.pump(AppMotion.press);
+      await tester.pump(AppMotion.pressDown);
       expect(tester.getTopLeft(find.text('Go')).dy, faceTop + AppSizes.edge);
 
       await gesture.up();
@@ -273,9 +274,9 @@ void main() {
         ),
       );
       double thumbX() {
-        final align = find.byType(AnimatedAlign);
+        final thumb = find.byType(AppSegmentedThumb);
         final box = tester.renderObject<RenderBox>(
-          find.descendant(of: align, matching: find.byType(DecoratedBox)),
+          find.descendant(of: thumb, matching: find.byType(DecoratedBox)),
         );
         return box.localToGlobal(Offset.zero).dx;
       }
@@ -284,7 +285,7 @@ void main() {
       final start = thumbX();
 
       await tester.pumpWidget(segmented('auto'));
-      await tester.pump(AppMotion.base ~/ 2);
+      await tester.pump(const Duration(milliseconds: 50));
       final middle = thumbX();
       await tester.pumpAndSettle();
       final end = thumbX();

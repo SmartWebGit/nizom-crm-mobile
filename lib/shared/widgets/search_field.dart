@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
-import 'package:nizom_crm_mobile/shared/widgets/fade_in_on_appear.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
 /// Search box that reports the text only after the user stops typing (so a list does not reload on
 /// every letter). Same job as the web's `useDebounce` on the search input.
@@ -61,8 +61,7 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
-    // Face and border come from `inputDecorationTheme`, like every field: a white face with a
-    // 1.5 px border stands out on the grey screen.
+    final hasText = _controller.text.isNotEmpty;
     return TextField(
       controller: _controller,
       autofocus: widget.autofocus,
@@ -71,16 +70,27 @@ class _SearchFieldState extends State<SearchField> {
       decoration: InputDecoration(
         hintText: widget.hint,
         prefixIcon: const Icon(LucideIcons.search),
-        suffixIcon: _controller.text.isEmpty
-            ? null
-            // Fades in with the first letter instead of popping up.
-            : FadeInOnAppear(
-                child: IconButton(
+        suffixIconConstraints: const BoxConstraints(),
+        suffixIcon: AnimatedSwitcher(
+          duration: AppMotion.resolve(context, AppMotion.micro),
+          switchInCurve: AppMotion.enter,
+          switchOutCurve: AppMotion.exitReverse,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.85, end: 1).animate(animation),
+              child: child,
+            ),
+          ),
+          child: hasText
+              ? IconButton(
+                  key: const ValueKey('clear'),
                   icon: const Icon(LucideIcons.x),
                   tooltip: context.l10n.searchClear,
                   onPressed: _clear,
-                ),
-              ),
+                )
+              : const SizedBox.shrink(key: ValueKey('empty')),
+        ),
       ),
     );
   }

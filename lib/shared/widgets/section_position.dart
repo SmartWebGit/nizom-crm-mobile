@@ -50,13 +50,11 @@ class SectionPosition {
     final from = _controller.value;
     // Never past the target: there is nothing (or a third section) behind it.
     final glide = ClampedSimulation(
-      SpringSimulation(
+      AppMotion.spring(
         AppMotion.sectionSpring,
-        from,
-        end,
-        speed,
-        snapToEnd: true,
-        tolerance: const Tolerance(distance: 0.0005, velocity: 0.02),
+        from: from,
+        to: end,
+        velocity: speed,
       ),
       xMin: math.min(from, end),
       xMax: math.max(from, end),

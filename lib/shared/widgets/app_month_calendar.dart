@@ -270,7 +270,11 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
           onHorizontalDragEnd: years ? null : _onSwipeEnd,
           child: SizedBox(
             height: AppCalendarDaysView.height,
-            child: AppZoomSwitcher(state: _view, child: body),
+            child: AppZoomSwitcher(
+              state: _view,
+              depth: _view.index,
+              child: body,
+            ),
           ),
         ),
       ],

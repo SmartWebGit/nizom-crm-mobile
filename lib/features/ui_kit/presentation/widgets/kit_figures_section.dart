@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_section.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_columns_chart.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_segmented_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_share_bar.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_timeline.dart';
 
@@ -72,6 +73,15 @@ class KitFiguresSection extends StatelessWidget {
         ),
         const AppShareBar(fraction: 0.72),
         const AppShareBar(fraction: 0.31, tone: AppTone.success),
+        AppSegmentedBar(
+          emptyColor: context.appColors.track,
+          segments: [
+            (value: 7, color: context.appColors.success),
+            (value: 2, color: context.appColors.warning),
+            (value: 1, color: Theme.of(context).colorScheme.error),
+            (value: 2, color: context.appColors.track),
+          ],
+        ),
         const AppTimeline(
           steps: [
             (title: 'Created', meta: '12.12.2026 10:00'),

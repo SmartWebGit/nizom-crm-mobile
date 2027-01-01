@@ -266,7 +266,7 @@ void main() {
 
       // Typing in username clears the error
       await tester.enterText(find.byType(TextFormField).at(0), 'new_username');
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(_l10n.authLoginError), findsNothing);
     });
 
@@ -414,7 +414,7 @@ void main() {
 
         // One more character: the red and the message are gone, the button works again.
         await tester.enterText(find.byType(TextFormField).at(1), 'secret12');
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(marked(tester), [false, false]);
         expect(find.text(_l10n.authLoginError), findsNothing);
         expect(onSignIn(tester), isNotNull);

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/count_badge.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
@@ -106,17 +107,35 @@ class AppIconButton extends StatelessWidget {
         semanticLabel: tooltip,
         child: SizedBox.square(
           dimension: dimension,
-          child: loading
-              ? Center(
-                  child: SizedBox.square(
-                    dimension: dimension * 0.5,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: iconColor,
+          child: AnimatedSwitcher(
+            duration: AppMotion.resolve(context, AppMotion.micro),
+            switchInCurve: AppMotion.enter,
+            switchOutCurve: AppMotion.exitReverse,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                child: child,
+              ),
+            ),
+            child: loading
+                ? Center(
+                    key: const ValueKey('loading'),
+                    child: SizedBox.square(
+                      dimension: dimension * 0.5,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: iconColor,
+                      ),
                     ),
+                  )
+                : Icon(
+                    icon,
+                    key: ValueKey(icon),
+                    color: iconColor,
+                    size: dimension * 0.5,
                   ),
-                )
-              : Icon(icon, color: iconColor, size: dimension * 0.5),
+          ),
         ),
       ),
     );

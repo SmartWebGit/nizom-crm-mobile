@@ -6,7 +6,6 @@ import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
-import 'package:nizom_crm_mobile/shared/widgets/fade_in_on_appear.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// Renders one independent section of a screen from an [AsyncValue]:
@@ -15,8 +14,8 @@ import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 /// - other errors: [BlockErrorCard] with retry (for both primary and secondary blocks)
 /// - empty: [SizedBox.shrink] when [isSecondary] is true, or [BlockEmptyCard] for primary blocks
 ///
-/// When transitioning from a skeleton to resolved content, fades the content in over
-/// [AppMotion.base] (respecting [MediaQuery.disableAnimationsOf]).
+/// When transitioning from a skeleton to resolved content, fades the content in smoothly over
+/// [AppMotion.base] with [AppMotion.enter] (respecting [MediaQuery.disableAnimationsOf]).
 class AsyncBlock<T> extends StatefulWidget {
   const AsyncBlock({
     super.key,
@@ -45,11 +44,45 @@ class AsyncBlock<T> extends StatefulWidget {
   State<AsyncBlock<T>> createState() => _AsyncBlockState<T>();
 }
 
-class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
+class _AsyncBlockState<T> extends State<AsyncBlock<T>>
+    with SingleTickerProviderStateMixin {
   bool _sawSkeleton = false;
+  String? _lastResolvedState;
+  AnimationController? _fade;
+  CurvedAnimation? _opacity;
 
   bool _isForbidden(Object error) =>
       error is ApiException && error.kind == ApiErrorKind.forbidden;
+
+  @override
+  void dispose() {
+    _opacity?.dispose();
+    _fade?.dispose();
+    super.dispose();
+  }
+
+  Widget _wrapFade({required String state, required Widget child}) {
+    if (!_sawSkeleton) return child;
+    final reduced = AppMotion.reduced(context);
+    var controller = _fade;
+    if (controller == null) {
+      controller = _fade = AnimationController(
+        vsync: this,
+        duration: AppMotion.base,
+        value: reduced ? 1 : 0,
+      );
+      _opacity = CurvedAnimation(parent: controller, curve: AppMotion.enter);
+    }
+    if (_lastResolvedState != state) {
+      _lastResolvedState = state;
+      if (reduced) {
+        controller.value = 1;
+      } else {
+        controller.forward(from: 0);
+      }
+    }
+    return FadeTransition(opacity: _opacity!, child: child);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,12 +90,11 @@ class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
 
     if (value.isLoading) {
       if (widget.skipLoadingOnRefresh && value.hasValue) {
-        return _wrapFade(
-          key: const ValueKey('data'),
-          child: _buildData(context, value.requireValue),
-        );
+        return _wrapFade(state: 'data', child: widget.data(value.requireValue));
       }
+      _fade?.stop();
       _sawSkeleton = true;
+      _lastResolvedState = null;
       return SkeletonGroup(child: widget.loading);
     }
 
@@ -70,7 +102,7 @@ class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
       final error = value.error!;
       if (_isForbidden(error)) return const SizedBox.shrink();
       return _wrapFade(
-        key: const ValueKey('error'),
+        state: 'error',
         child: BlockErrorCard(onRetry: widget.onRetry),
       );
     }
@@ -80,27 +112,18 @@ class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
       if (widget.isEmpty != null && widget.isEmpty!(resolved)) {
         if (widget.isSecondary) return const SizedBox.shrink();
         return _wrapFade(
-          key: const ValueKey('empty'),
+          state: 'empty',
           child: BlockEmptyCard(
             icon: widget.emptyIcon,
             message: widget.emptyMessage ?? context.l10n.noData,
           ),
         );
       }
-      return _wrapFade(
-        key: const ValueKey('data'),
-        child: _buildData(context, resolved),
-      );
+      return _wrapFade(state: 'data', child: widget.data(resolved));
     }
 
     _sawSkeleton = true;
+    _lastResolvedState = null;
     return SkeletonGroup(child: widget.loading);
   }
-
-  Widget _wrapFade({required Key key, required Widget child}) {
-    if (!_sawSkeleton) return child;
-    return FadeInOnAppear(key: key, child: child);
-  }
-
-  Widget _buildData(BuildContext context, T resolved) => widget.data(resolved);
 }

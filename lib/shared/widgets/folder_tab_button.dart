@@ -34,8 +34,8 @@ class FolderTabButton<T> extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: AppMotion.resolve(context, AppMotion.fast),
-          curve: AppMotion.curve,
+          duration: AppMotion.resolve(context, AppMotion.micro),
+          curve: AppMotion.standard,
           height: active ? activeHeight : height,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: decoration,

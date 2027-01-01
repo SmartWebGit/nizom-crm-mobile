@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
@@ -155,8 +156,8 @@ class AppTextFieldState extends State<AppTextField> {
                               ? scheme.primary
                               : scheme.onSurfaceVariant),
                   ),
-                  duration: AppMotion.resolve(context, AppMotion.base),
-                  curve: AppMotion.curve,
+                  duration: AppMotion.resolve(context, AppMotion.micro),
+                  curve: AppMotion.standard,
                   builder: (context, color, _) {
                     return Icon(widget.prefixIcon, color: color);
                   },
@@ -164,13 +165,15 @@ class AppTextFieldState extends State<AppTextField> {
           suffixIcon: widget.obscure
               ? IconButton(
                   icon: AnimatedSwitcher(
-                    duration: AppMotion.resolve(context, AppMotion.base),
+                    duration: AppMotion.resolve(context, AppMotion.micro),
+                    switchInCurve: AppMotion.enter,
+                    switchOutCurve: AppMotion.exitReverse,
                     transitionBuilder: (child, animation) {
                       return FadeTransition(
                         opacity: animation,
                         child: ScaleTransition(
                           scale: Tween<double>(
-                            begin: 0.8,
+                            begin: 0.9,
                             end: 1.0,
                           ).animate(animation),
                           child: child,
@@ -182,7 +185,10 @@ class AppTextFieldState extends State<AppTextField> {
                       key: ValueKey<bool>(_hidden),
                     ),
                   ),
-                  onPressed: () => setState(() => _hidden = !_hidden),
+                  onPressed: () {
+                    AppHaptics.tick();
+                    setState(() => _hidden = !_hidden);
+                  },
                 )
               : null,
           // A server error without text: paint the field as rejected through the theme's borders.
@@ -195,8 +201,8 @@ class AppTextFieldState extends State<AppTextField> {
 
     // The soft focus ring of the kit: 3 px of the accent at 15% around the field.
     final ringed = AnimatedContainer(
-      duration: AppMotion.resolve(context, AppMotion.fast),
-      curve: AppMotion.curve,
+      duration: AppMotion.resolve(context, AppMotion.micro),
+      curve: AppMotion.standard,
       decoration: BoxDecoration(
         borderRadius: AppRadius.mdBorder,
         boxShadow: [

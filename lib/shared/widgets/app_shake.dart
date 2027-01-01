@@ -1,8 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
 /// Shakes its child sideways when [AppShakeState.shake] is called: "this value was not accepted".
-/// Skipped when the user turned animations off. Keep a `GlobalKey<AppShakeState>` to call it.
+///
+/// Uses a lazily created controller (zero idle tickers on untouched form fields) and a damped
+/// sinusoidal curve so the first impulse fires immediately on the haptic/sound frame and decays
+/// smoothly to rest. Skipped when the user turned animations off.
 class AppShake extends StatefulWidget {
   const AppShake({super.key, required this.child});
 
@@ -14,42 +19,41 @@ class AppShake extends StatefulWidget {
 
 class AppShakeState extends State<AppShake>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: AppMotion.shake,
-  );
-
-  late final Animation<double> _offset = TweenSequence<double>([
-    for (var i = 1; i < AppMotion.shakeOffsets.length; i++)
-      TweenSequenceItem(
-        tween: Tween(
-          begin: AppMotion.shakeOffsets[i - 1],
-          end: AppMotion.shakeOffsets[i],
-        ),
-        weight: 1,
-      ),
-  ]).animate(CurvedAnimation(parent: _controller, curve: AppMotion.shakeCurve));
+  AnimationController? _controller;
 
   void shake() {
-    if (mounted && !AppMotion.reduced(context)) {
-      _controller.forward(from: 0.0);
-    }
+    if (!mounted || AppMotion.reduced(context)) return;
+    final created = _controller == null;
+    final controller = _controller ??= AnimationController(
+      vsync: this,
+      duration: AppMotion.shake,
+    );
+    if (created) setState(() {});
+    controller.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
+  }
+
+  double get _dx {
+    final controller = _controller;
+    if (controller == null || !controller.isAnimating) return 0;
+    final t = controller.value;
+    // Immediate impulse synced with the error haptic, decaying cleanly to zero.
+    return math.sin(t * 3 * math.pi) * (1 - t) * AppMotion.shakeAmplitude;
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return AnimatedBuilder(
-      animation: _offset,
-      // Always the same Transform: swapping it in and out would rebuild the child from scratch and
-      // a form field would lose the error text it just got.
+      animation: controller ?? kAlwaysDismissedAnimation,
+      // Always keep the same Transform wrapper so the child form field never loses its state.
       builder: (context, child) =>
-          Transform.translate(offset: Offset(_offset.value, 0), child: child),
+          Transform.translate(offset: Offset(_dx, 0), child: child),
       child: widget.child,
     );
   }

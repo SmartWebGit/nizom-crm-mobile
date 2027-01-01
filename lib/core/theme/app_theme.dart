@@ -1,9 +1,9 @@
-import 'package:animations/animations.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_page_transitions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/app_typography.dart';
 import 'package:nizom_crm_mobile/core/theme/reduced_motion_page_transitions.dart';
@@ -119,18 +119,18 @@ abstract final class AppTheme {
         centerTitle: false,
         titleTextStyle: text.titleMedium?.copyWith(color: scheme.onSurface),
       ),
-      // Screens slide in sideways with a fade (Material "shared axis"); iOS keeps its native
-      // swipe-back. The package is `animations` (flutter.dev); `fillColor` hides what is behind.
+      // Android pushes use our M3 Emphasized horizontal glide + fade; iOS keeps its native
+      // swipe-back while still honoring "Remove animations" on programmatic transitions.
       // Bottom-bar sections follow the finger instead (`SectionPages`).
-      pageTransitionsTheme: PageTransitionsTheme(
+      pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: ReducedMotionPageTransitionsBuilder(
-            SharedAxisPageTransitionsBuilder(
-              transitionType: SharedAxisTransitionType.horizontal,
-              fillColor: scheme.surface,
-            ),
+            AppPageTransitionsBuilder(),
           ),
-          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: ReducedMotionPageTransitionsBuilder(
+            CupertinoPageTransitionsBuilder(),
+            keepPopGesture: true,
+          ),
         },
       ),
       // Plain Material bar. The app itself uses `AppNavBar`; this keeps a stray `NavigationBar`
