@@ -16,6 +16,7 @@ import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_step_switcher.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 
 /// SMS-code login for parents (`nizom-docs/api/parent-auth.md`):
@@ -199,31 +200,37 @@ class _ParentLoginScreenState extends ConsumerState<ParentLoginScreen> {
                       const AuthBrandHeader(),
                       const SizedBox(height: AppSpacing.s4),
                       AppCard(
-                        child: _codeSent
-                            ? ParentCodeStep(
-                                formKey: _codeFormKey,
-                                fieldKey: _codeKey,
-                                controller: _code,
-                                phone: _phone.text.trim(),
-                                secondsLeft: _secondsLeft,
-                                submitting: _submitting,
-                                error: _error,
-                                validator: _validateCode,
-                                onChanged: _clearError,
-                                onResend: _sendCode,
-                                onSubmit: _verifyCode,
-                                onChangePhone: _changePhone,
-                              )
-                            : ParentPhoneStep(
-                                formKey: _phoneFormKey,
-                                fieldKey: _phoneKey,
-                                controller: _phone,
-                                submitting: _submitting,
-                                error: _error,
-                                validator: _validatePhone,
-                                onChanged: _clearError,
-                                onSubmit: _sendCode,
-                              ),
+                        child: AppStepSwitcher(
+                          stepIndex: _codeSent ? 1 : 0,
+                          child: KeyedSubtree(
+                            key: ValueKey(_codeSent),
+                            child: _codeSent
+                                ? ParentCodeStep(
+                                    formKey: _codeFormKey,
+                                    fieldKey: _codeKey,
+                                    controller: _code,
+                                    phone: _phone.text.trim(),
+                                    secondsLeft: _secondsLeft,
+                                    submitting: _submitting,
+                                    error: _error,
+                                    validator: _validateCode,
+                                    onChanged: _clearError,
+                                    onResend: _sendCode,
+                                    onSubmit: _verifyCode,
+                                    onChangePhone: _changePhone,
+                                  )
+                                : ParentPhoneStep(
+                                    formKey: _phoneFormKey,
+                                    fieldKey: _phoneKey,
+                                    controller: _phone,
+                                    submitting: _submitting,
+                                    error: _error,
+                                    validator: _validatePhone,
+                                    onChanged: _clearError,
+                                    onSubmit: _sendCode,
+                                  ),
+                          ),
+                        ),
                       ),
                     ],
                   ),

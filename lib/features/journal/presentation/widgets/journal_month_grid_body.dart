@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_g
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_grid_table.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_controls.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_month_skeleton.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 
@@ -36,44 +37,55 @@ class JournalMonthGridBody extends ConsumerWidget {
     final key = (groupId: groupId, period: period);
     final grid = ref.watch(journalGridProvider(key));
 
-    return grid.when(
+    final (Object stateKey, Widget content) = grid.when(
       skipLoadingOnReload: true,
-      loading: () => const JournalMonthSkeleton(),
+      loading: () => ('loading', const JournalMonthSkeleton()),
       error: (error, _) {
-        if (grid.isLoading) return const JournalMonthSkeleton();
-        return ErrorState(
-          message: errorMessage(l10n, error),
-          onRetry: () => ref.invalidate(journalGridProvider(key)),
+        if (grid.isLoading) return ('loading', const JournalMonthSkeleton());
+        return (
+          'error',
+          ErrorState(
+            message: errorMessage(l10n, error),
+            onRetry: () => ref.invalidate(journalGridProvider(key)),
+          ),
         );
       },
       data: (data) {
         if (data == null || data.isEmpty) {
-          return EmptyState(
-            message: l10n.journalNoLessons,
-            icon: LucideIcons.calendarX,
+          return (
+            'empty',
+            EmptyState(
+              message: l10n.journalNoLessons,
+              icon: LucideIcons.calendarX,
+            ),
           );
         }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            JournalMonthControls(groupId: groupId),
-            const SizedBox(height: AppSpacing.s2),
-            JournalGridLegend(
-              layer: ref.watch(journalMonthLayerProvider(groupId)),
-              hasExam: data.lessons.any(
-                (lesson) => lesson.type == LessonType.exam,
+        return (
+          ('data', period),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              JournalMonthControls(groupId: groupId),
+              const SizedBox(height: AppSpacing.s2),
+              JournalGridLegend(
+                layer: ref.watch(journalMonthLayerProvider(groupId)),
+                hasExam: data.lessons.any(
+                  (lesson) => lesson.type == LessonType.exam,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s2),
-            JournalGridTable(
-              key: ValueKey(period),
-              groupId: groupId,
-              period: key,
-              grid: data,
-            ),
-          ],
+              const SizedBox(height: AppSpacing.s2),
+              JournalGridTable(
+                key: ValueKey(period),
+                groupId: groupId,
+                period: key,
+                grid: data,
+              ),
+            ],
+          ),
         );
       },
     );
+
+    return AppStateFade(state: stateKey, child: content);
   }
 }

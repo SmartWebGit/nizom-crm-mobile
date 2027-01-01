@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_status_badge.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_grade_side.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_student_name_status.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_key_row.dart';
 
@@ -111,35 +112,43 @@ class JournalStudentRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s2),
-          if (student.hasEntry && mode == JournalRowMode.grades)
-            JournalStudentGradeSide(
-              student: student,
-              attendance: attendance,
-              grade: grade,
-              bonus: bonus,
-              maxGrade: maxGrade,
-              onGradeChanged: onGradeChanged,
-              onGradeTap: onGradeTap,
-              future: future,
-              viewer: viewer,
-            )
-          else if (student.hasEntry && viewer)
-            JournalStatusBadge(status: status)
-          else if (student.hasEntry)
-            Opacity(
-              opacity: future ? _dimmed : 1,
-              child: StatusKeyRow(
-                value: status,
-                onChanged: onAttendanceChanged,
+          AppStateFade(
+            state: (student.hasEntry, mode, viewer),
+            alignment: AlignmentDirectional.centerEnd,
+            child: switch ((student.hasEntry, mode, viewer)) {
+              (true, JournalRowMode.grades, _) => JournalStudentGradeSide(
+                student: student,
+                attendance: attendance,
+                grade: grade,
+                bonus: bonus,
+                maxGrade: maxGrade,
+                onGradeChanged: onGradeChanged,
+                onGradeTap: onGradeTap,
+                future: future,
+                viewer: viewer,
               ),
-            )
-          else
-            Text(
-              context.l10n.journalNoEntry,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              (true, _, true) => JournalStatusBadge(status: status),
+              (true, _, false) =>
+                future
+                    ? Opacity(
+                        opacity: _dimmed,
+                        child: StatusKeyRow(
+                          value: status,
+                          onChanged: onAttendanceChanged,
+                        ),
+                      )
+                    : StatusKeyRow(
+                        value: status,
+                        onChanged: onAttendanceChanged,
+                      ),
+              _ => Text(
+                context.l10n.journalNoEntry,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
+            },
+          ),
         ],
       ),
     );
