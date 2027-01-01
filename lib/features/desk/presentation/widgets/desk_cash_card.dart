@@ -81,16 +81,6 @@ class DeskCashCard extends StatelessWidget {
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
-                if (delta != null) ...[
-                  const SizedBox(width: AppSpacing.s1h),
-                  StatusBadge(
-                    label: formatSignedTjs(delta),
-                    icon: delta > 0
-                        ? LucideIcons.trendingUp
-                        : LucideIcons.trendingDown,
-                    tone: delta > 0 ? AppTone.success : AppTone.error,
-                  ),
-                ],
                 const SizedBox(width: AppSpacing.s1),
                 Icon(LucideIcons.chevronRight, size: 18, color: muted),
               ],
@@ -102,23 +92,40 @@ class DeskCashCard extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
               const SizedBox(height: AppSpacing.s1 / 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: AppRollingText(
-                  formatTjs(net),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: netColor,
+              Wrap(
+                spacing: AppSpacing.s2,
+                runSpacing: AppSpacing.s1,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: AppRollingText(
+                      formatTjs(net),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: netColor,
+                      ),
+                    ),
                   ),
-                ),
+                  if (delta != null)
+                    StatusBadge(
+                      label: formatSignedTjs(delta),
+                      icon: delta > 0
+                          ? LucideIcons.trendingUp
+                          : LucideIcons.trendingDown,
+                      tone: delta > 0 ? AppTone.success : AppTone.error,
+                    ),
+                ],
               ),
-              if (yesterday(beforeNet) case final hint?)
+              if (yesterday(beforeNet) case final hint?) ...[
+                const SizedBox(height: AppSpacing.s1 / 2),
                 Text(
                   hint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(color: muted),
                 ),
+              ],
             ],
             const SizedBox(height: AppSpacing.s3),
             IntrinsicHeight(

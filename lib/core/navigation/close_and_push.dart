@@ -17,7 +17,8 @@ const _shellRoots = {
 ///
 /// Shell root tabs switch directly via `router.go` so they are never pushed as duplicate stacks.
 void closeAndPush(GoRouter router, String location) {
-  if (_shellRoots.contains(location)) return router.go(location);
+  final path = Uri.tryParse(location)?.path ?? location;
+  if (_shellRoots.contains(path)) return router.go(location);
   if (router.canPop()) router.pop();
   router.push(location);
 }

@@ -74,7 +74,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .markRead(notification);
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
-      _opening = false;
       return;
     } finally {
       _opening = false;

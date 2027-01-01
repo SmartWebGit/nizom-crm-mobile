@@ -33,6 +33,7 @@ String authErrorMessage(
 
   return switch (error.kind) {
     ApiErrorKind.noConnection => l10n.errorNoConnection,
+    ApiErrorKind.timeout => l10n.errorTimeout,
     ApiErrorKind.server => l10n.errorServer,
     ApiErrorKind.badGateway => l10n.errorBadGateway,
     ApiErrorKind.serviceUnavailable => l10n.errorServiceUnavailable,

@@ -63,11 +63,14 @@ class DeskCashPlate extends StatelessWidget {
             ),
             if (hint case final note?) ...[
               const SizedBox(height: AppSpacing.s1 / 2),
-              Text(
-                note,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  note,
+                  maxLines: 1,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
               ),
             ],
           ],

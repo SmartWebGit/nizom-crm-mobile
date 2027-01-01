@@ -27,6 +27,7 @@ import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
 import 'package:nizom_crm_mobile/shared/widgets/scroll_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_scroll_host.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// The mentor's "Today" (DESIGN.md, "Экраны · Сегодня"): header, three counters, the lesson going
@@ -86,14 +87,18 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
 
     return AppRefresh(
       onRefresh: refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: context.screenPadding,
-        children: [
-          TodayHeader(user: widget.user, trailing: const TodayBell()),
-          const SizedBox(height: AppSpacing.s3),
-          ...body,
-        ],
+      child: SectionScrollHost(
+        path: AppRoutes.home,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: context.screenPadding,
+          children: [
+            TodayHeader(user: widget.user, trailing: const TodayBell()),
+            const SizedBox(height: AppSpacing.s3),
+            ...body,
+          ],
+        ),
       ),
     );
   }

@@ -28,23 +28,22 @@ String formatAmount(num value) {
 }
 
 /// Compact amount for tight chart Y-axis ticks (`150k`, `1,5M`), falling back to [formatAmount]
-/// below 1 000.
+/// below 10 000.
 String formatCompactAmount(num value) {
   final abs = value.abs();
   final sign = value < 0 ? '-' : '';
-  if (abs >= 1000000) {
-    final m = abs / 1000000;
-    final formatted = m % 1 == 0
-        ? m.toInt().toString()
-        : m.toStringAsFixed(1).replaceFirst('.', ',');
-    return '$sign${formatted}M';
+  String trimTenth(double scaled) {
+    final rounded = (scaled * 10).round() / 10;
+    return rounded % 1 == 0
+        ? rounded.toInt().toString()
+        : rounded.toStringAsFixed(1).replaceFirst('.', ',');
+  }
+
+  if (abs >= 999950) {
+    return '$sign${trimTenth(abs / 1000000)}M';
   }
   if (abs >= 10000) {
-    final k = abs / 1000;
-    final formatted = k % 1 == 0
-        ? k.toInt().toString()
-        : k.toStringAsFixed(1).replaceFirst('.', ',');
-    return '$sign${formatted}k';
+    return '$sign${trimTenth(abs / 1000)}k';
   }
   return formatAmount(value);
 }

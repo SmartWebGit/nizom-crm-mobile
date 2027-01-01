@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
@@ -82,7 +85,12 @@ void main() {
   setUp(() {
     repo = _FakeRepo();
     container = ProviderContainer(
-      overrides: [notificationsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        notificationsRepositoryProvider.overrideWithValue(repo),
+        currentUserProvider.overrideWithValue(
+          const AuthUser(id: '1', fullName: 'Тест', role: Role.mentor),
+        ),
+      ],
     );
     addTearDown(container.dispose);
     // Both lists and the badge stay alive, as when the screen and the bell are shown.

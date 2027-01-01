@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidates_providers.dart';
@@ -14,6 +15,7 @@ import 'package:nizom_crm_mobile/features/search/presentation/widgets/search_but
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_form_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_scroll_host.dart';
 
 /// "More", the staff's fifth tab: every screen of the branch that has no tab of its own, grouped
 /// as on the web's side menu (money, people, study, reports, settings). Only what the role may open
@@ -23,16 +25,18 @@ class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(unmarkedCountProvider);
-    if (ref.read(deskCashAlertsProvider.exists)) {
-      ref.invalidate(deskCashAlertsProvider);
-    }
-    if (ref.read(deskDebtsProvider.exists)) ref.invalidate(deskDebtsProvider);
-    if (ref.read(deskNewCandidatesProvider.exists)) {
-      ref.invalidate(deskNewCandidatesProvider);
-    }
-    if (ref.read(attentionProvider.exists)) ref.invalidate(attentionProvider);
-    await ref.read(unmarkedCountProvider.future);
+    final pending = <Future<Object?>>[
+      ref.refresh(unmarkedCountProvider.future),
+      if (ref.read(deskCashAlertsProvider.exists))
+        ref.refresh(deskCashAlertsProvider.future),
+      if (ref.read(deskDebtsProvider.exists))
+        ref.refresh(deskDebtsProvider.future),
+      if (ref.read(deskNewCandidatesProvider.exists))
+        ref.refresh(deskNewCandidatesProvider.future),
+      if (ref.read(attentionProvider.exists))
+        ref.refresh(attentionProvider.future),
+    ];
+    await Future.wait<Object?>(pending);
   }
 
   @override
@@ -45,40 +49,44 @@ class MoreScreen extends ConsumerWidget {
 
     return AppRefresh(
       onRefresh: () => _refresh(ref),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: context.screenPadding,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.navMore,
-                  style: Theme.of(context).textTheme.titleLarge,
+      child: SectionScrollHost(
+        path: AppRoutes.more,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: context.screenPadding,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.navMore,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ),
-              ),
-              const SearchButton(),
+                const SearchButton(),
+              ],
+            ),
+            if (lines != null) ...[
+              if (lines.pinned.isEmpty) ...[
+                const SizedBox(height: AppSpacing.s2),
+                AppFormHint(l10n.morePinHint),
+              ] else
+                MoreSectionBlock(
+                  label: l10n.morePinned,
+                  entries: lines.pinned,
+                  pinned: true,
+                ),
+              for (final MapEntry(key: section, value: entries)
+                  in lines.sections.entries)
+                MoreSectionBlock(
+                  key: ValueKey(section),
+                  label: section.label(l10n),
+                  entries: entries,
+                ),
             ],
-          ),
-          if (lines != null) ...[
-            if (lines.pinned.isEmpty) ...[
-              const SizedBox(height: AppSpacing.s2),
-              AppFormHint(l10n.morePinHint),
-            ] else
-              MoreSectionBlock(
-                label: l10n.morePinned,
-                entries: lines.pinned,
-                pinned: true,
-              ),
-            for (final MapEntry(key: section, value: entries)
-                in lines.sections.entries)
-              MoreSectionBlock(
-                key: ValueKey(section),
-                label: section.label(l10n),
-                entries: entries,
-              ),
           ],
-        ],
+        ),
       ),
     );
   }

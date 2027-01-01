@@ -13,7 +13,8 @@ import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 final unreadNotificationsCountProvider = FutureProvider<UnreadNotifications>((
   ref,
 ) {
-  ref.watch(currentUserProvider.select((user) => user?.id));
+  final userId = ref.watch(currentUserProvider.select((user) => user?.id));
+  if (userId == null) return Future.value(UnreadNotifications.none);
   return ref.watch(notificationsRepositoryProvider).unreadCount();
 });
 

@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
+import 'package:nizom_crm_mobile/core/navigation/section_reselect.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
@@ -165,16 +166,7 @@ class _AppShellState extends ConsumerState<AppShell>
     _position.glideTo(index, velocity: velocity, instant: instant);
     final onStart = modules.any((module) => module.path == widget.location);
     if (index == from && onStart) {
-      final scroll = PrimaryScrollController.maybeOf(context);
-      if (scroll != null && scroll.hasClients && scroll.offset > 0) {
-        unawaited(
-          scroll.animateTo(
-            0,
-            duration: AppMotion.resolve(context, AppMotion.base),
-            curve: AppMotion.curve,
-          ),
-        );
-      }
+      ref.read(sectionReselectProvider.notifier).trigger(modules[index].path);
     }
     widget.shell.goBranch(branch, initialLocation: index == from);
   }

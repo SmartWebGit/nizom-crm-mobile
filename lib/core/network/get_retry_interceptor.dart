@@ -36,12 +36,17 @@ class GetRetryInterceptor extends Interceptor {
       return handler.next(err);
     }
     await Future<void>.delayed(delay);
-    options.extra[_attemptKey] = attempt + 1;
+    if (options.cancelToken?.isCancelled ?? false) {
+      return handler.next(err);
+    }
+    final nextOptions = options.copyWith(
+      extra: {...options.extra, _attemptKey: attempt + 1},
+    );
     try {
-      final response = await dio.fetch<dynamic>(options);
+      final response = await dio.fetch<dynamic>(nextOptions);
       handler.resolve(response);
     } on DioException catch (retryError) {
-      handler.next(retryError);
+      handler.reject(retryError);
     }
   }
 }

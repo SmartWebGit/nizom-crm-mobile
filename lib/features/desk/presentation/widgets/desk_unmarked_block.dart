@@ -28,20 +28,25 @@ class DeskUnmarkedBlock extends StatelessWidget {
         for (final lesson in preview)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
-            child: TodayAttentionRow(
-              title: lesson.groupName,
-              subtitle: [
-                if (lesson.lessonDate != null)
-                  formatDayGroup(l10n, lesson.lessonDate),
-                ?lesson.mentorName,
-              ].join(' · '),
-              onTap: () => context.push(
-                AppRoutes.groupJournal(
-                  lesson.groupId,
-                  lessonId: lesson.lessonId,
-                  date: lesson.lessonDate,
-                ),
-              ),
+            child: Builder(
+              builder: (_) {
+                final parts = [
+                  if (lesson.lessonDate != null)
+                    formatDayGroup(l10n, lesson.lessonDate),
+                  ?lesson.mentorName,
+                ];
+                return TodayAttentionRow(
+                  title: lesson.groupName,
+                  subtitle: parts.isEmpty ? null : parts.join(' · '),
+                  onTap: () => context.push(
+                    AppRoutes.groupJournal(
+                      lesson.groupId,
+                      lessonId: lesson.lessonId,
+                      date: lesson.lessonDate,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         if (unmarked.total > 0)

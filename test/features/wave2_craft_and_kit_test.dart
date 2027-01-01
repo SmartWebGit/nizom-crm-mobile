@@ -3,15 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/navigation/section_reselect.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/network/get_retry_interceptor.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
+import 'package:nizom_crm_mobile/features/auth/presentation/auth_error_message.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/cash_day.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_cash_card.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_cash_plate.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_unmarked_block.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
+import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/subscription/domain/subscription_status.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/widgets/subscription_alert.dart';
@@ -23,6 +28,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/edge_pressable.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_scroll_host.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
 import '../support/fake_http_adapter.dart';
@@ -114,17 +120,24 @@ void main() {
   });
 
   group('Network timeout, GET retry & text sanitization', () {
-    test('ApiException maps Dio timeouts to ApiErrorKind.timeout', () {
-      final ex = ApiException.fromDio(
-        DioException(
-          requestOptions: RequestOptions(path: '/test'),
-          type: DioExceptionType.receiveTimeout,
-        ),
-      );
-      expect(ex.kind, ApiErrorKind.timeout);
-      expect(ex.isAnswerLost, isTrue);
-      expect(ex.message(_l10n), _l10n.errorTimeout);
-    });
+    test(
+      'ApiException and authErrorMessage map Dio timeouts to errorTimeout',
+      () {
+        final ex = ApiException.fromDio(
+          DioException(
+            requestOptions: RequestOptions(path: '/test'),
+            type: DioExceptionType.receiveTimeout,
+          ),
+        );
+        expect(ex.kind, ApiErrorKind.timeout);
+        expect(ex.isAnswerLost, isTrue);
+        expect(ex.message(_l10n), _l10n.errorTimeout);
+        expect(
+          authErrorMessage(_l10n, ex, AuthErrorScope.login),
+          _l10n.errorTimeout,
+        );
+      },
+    );
 
     test(
       'GetRetryInterceptor retries transient GET once and never retries POST',
@@ -165,15 +178,29 @@ void main() {
       },
     );
 
-    test('sanitizeBackendText converts abbreviated сом to TJS safely', () {
+    test('sanitizeBackendText converts abbreviated сом and formatCompactAmount rounds cleanly', () {
       expect(
         sanitizeBackendText('Оплата 500 сом прошла'),
         'Оплата 500\u00A0TJS прошла',
       );
       expect(sanitizeBackendText('Без сомнения'), 'Без сомнения');
+      expect(formatCompactAmount(10001), '10k');
       expect(formatCompactAmount(150000), '150k');
+      expect(formatCompactAmount(999999), '1M');
       expect(formatCompactAmount(1500000), '1,5M');
     });
+
+    test(
+      'unreadNotificationsCountProvider returns none when signed out',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final count = await container.read(
+          unreadNotificationsCountProvider.future,
+        );
+        expect(count, UnreadNotifications.none);
+      },
+    );
   });
 
   group('Shared UI Kit & Subscription fixes', () {
@@ -222,7 +249,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('AsyncBlock keeps cached data on refresh error', (
+    testWidgets('AsyncBlock surfaces localized ApiException timeout message', (
       tester,
     ) async {
       await pumpApp(
@@ -238,6 +265,41 @@ void main() {
       );
       expect(find.text(_l10n.errorTimeout), findsOneWidget);
     });
+
+    testWidgets(
+      'SectionScrollHost scrolls list back to top on active-tab reselect',
+      (tester) async {
+        late WidgetRef capturedRef;
+        late ScrollController capturedController;
+        await pumpApp(
+          tester,
+          Consumer(
+            builder: (context, ref, _) {
+              capturedRef = ref;
+              return SectionScrollHost(
+                path: AppRoutes.home,
+                builder: (_, controller) {
+                  capturedController = controller;
+                  return ListView.builder(
+                    controller: controller,
+                    itemCount: 40,
+                    itemBuilder: (_, i) =>
+                        SizedBox(height: 60, child: Text('Row $i')),
+                  );
+                },
+              );
+            },
+          ),
+        );
+        capturedController.jumpTo(400);
+        expect(capturedController.offset, 400);
+        capturedRef
+            .read(sectionReselectProvider.notifier)
+            .trigger(AppRoutes.home);
+        await tester.pumpAndSettle();
+        expect(capturedController.offset, 0);
+      },
+    );
 
     testWidgets('AppRefresh catches thrown error without crashing', (
       tester,
