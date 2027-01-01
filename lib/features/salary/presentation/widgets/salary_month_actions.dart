@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/payroll_status.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
@@ -28,15 +31,19 @@ class SalaryMonthActions extends ConsumerStatefulWidget {
   ConsumerState<SalaryMonthActions> createState() => _SalaryMonthActionsState();
 }
 
+enum _MonthStep { calculate, approve, pay }
+
 class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
-  bool _busy = false;
+  _MonthStep? _active;
+
+  bool get _busy => _active != null;
 
   /// One step at a time; the buttons wait till the month is read again.
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(_MonthStep step, Future<void> Function() action) async {
     if (_busy) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
+    setState(() => _active = step);
     try {
       await action();
     } on Object catch (error) {
@@ -52,7 +59,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
     } on Object {
       // The month's block says itself that it did not load.
     }
-    if (mounted) setState(() => _busy = false);
+    if (mounted) setState(() => _active = null);
   }
 
   Future<void> _calculate() async {
@@ -66,7 +73,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
       confirmLabel: l10n.salaryCalculate,
     );
     if (!confirmed || !mounted) return;
-    await _run(() async {
+    await _run(_MonthStep.calculate, () async {
       final failures = await ref.read(salaryActionsProvider).calculateAll();
       if (failures.isEmpty) {
         messenger.showSuccess(l10n.salaryCalculated);
@@ -88,7 +95,7 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
       approving: true,
     );
     if (pick == null || !mounted) return;
-    await _run(() async {
+    await _run(_MonthStep.approve, () async {
       final result = await ref.read(salaryActionsProvider).approveBulk([
         for (final row in pick.rows) row.recordId!,
       ], useExactAmounts: pick.exact);
@@ -112,19 +119,23 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
       if (pick == null || !mounted) return;
       picked = pick.rows;
     }
-    await SalaryPaySheet.show(
+    final paid = await SalaryPaySheet.show(
       context,
       recordIds: [for (final row in picked) row.recordId!],
       amount: picked.fold<num>(0, (sum, row) => sum + row.netAmount),
     );
-    if (mounted) await _run(() async {});
+    if (paid && mounted) await _run(_MonthStep.pay, () async {});
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final month = widget.month;
+    final role = ref.watch(currentRoleProvider);
     final isReadOnly = ref.watch(isReadOnlyProvider);
+    final canCalculate = can(role, AppAction.financeSalaryCalculate);
+    final canApprove = can(role, AppAction.financeSalaryApprove);
+    final canPay = can(role, AppAction.financeSalaryPay);
     // A negative sum cannot be approved: it is carried over or corrected first.
     final toApprove = [
       for (final row in month.rows)
@@ -141,33 +152,35 @@ class _SalaryMonthActionsState extends ConsumerState<SalaryMonthActions> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (month.totals.notCalculatedCount > 0 ||
-            month.totals.calculatedCount > 0) ...[
+        if (canCalculate &&
+            (month.totals.notCalculatedCount > 0 ||
+                month.totals.calculatedCount > 0)) ...[
           AppButton(
             label: l10n.salaryCalculateAll,
             variant: AppButtonVariant.outline,
-            loading: _busy,
+            loading: _active == _MonthStep.calculate,
             locked: isReadOnly,
-            onPressed: _calculate,
+            onPressed: _busy ? null : _calculate,
           ),
           gap,
         ],
-        if (toApprove.isNotEmpty) ...[
+        if (canApprove && toApprove.isNotEmpty) ...[
           AppButton(
             label: l10n.salaryApproveMany(toApprove.length),
-            loading: _busy,
+            loading: _active == _MonthStep.approve,
             locked: isReadOnly,
-            onPressed: () => _approve(toApprove),
+            onPressed: _busy ? null : () => _approve(toApprove),
           ),
           gap,
         ],
-        if (toPay.isNotEmpty)
+        if (canPay && toPay.isNotEmpty)
           AppButton(
             label: l10n.salaryPayMany(
               toPay.length,
               formatTjs(month.totals.approvedNetAmount),
             ),
             variant: AppButtonVariant.success,
+            loading: _active == _MonthStep.pay,
             locked: isReadOnly,
             onPressed: _busy ? null : () => _pay(toPay),
           ),

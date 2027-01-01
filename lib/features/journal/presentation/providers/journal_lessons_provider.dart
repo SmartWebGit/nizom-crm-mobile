@@ -47,10 +47,12 @@ class JournalActiveLesson extends Notifier<AsyncValue<JournalLesson?>> {
         final lessons = ref.watch(
           journalLessonsProvider((groupId: groupId, period: value)),
         );
-        final pickedId = ref.watch(journalNavProvider(groupId)).lessonId;
+        final nav = ref.watch(journalNavProvider(groupId));
         return lessons.whenData((list) {
+          final targetDate = nav.targetDate;
           final lesson =
-              lessonById(list, pickedId) ??
+              lessonById(list, nav.lessonId) ??
+              (targetDate == null ? null : lessonOnDate(list, targetDate)) ??
               lessonById(list, _shownId) ??
               pickDefaultLesson(list);
           _shownId = lesson?.id;

@@ -142,16 +142,19 @@ void main() {
     test('the month is said once, after its last day', () {
       expect(
         salaryDays(_l10n, days([(11, 11), (11, 4), (11, 6)])),
-        '4, 6, 11 нояб',
+        '4, 6, 11\u00A0нояб',
       );
-      expect(salaryDays(_l10n, days([(10, 30), (11, 2)])), '30 окт, 2 нояб');
+      expect(
+        salaryDays(_l10n, days([(10, 30), (11, 2)])),
+        '30\u00A0окт, 2\u00A0нояб',
+      );
     });
 
     test('two lessons of a day are one day; the rest is counted', () {
-      expect(salaryDays(_l10n, days([(11, 4), (11, 4)])), '4 нояб');
+      expect(salaryDays(_l10n, days([(11, 4), (11, 4)])), '4\u00A0нояб');
       expect(
         salaryDays(_l10n, days([for (var d = 1; d <= 9; d++) (11, d)])),
-        '1, 2, 3, 4, 5, 6 нояб и ещё 3',
+        '1, 2, 3, 4, 5, 6\u00A0нояб и ещё 3',
       );
       expect(salaryDays(_l10n, const []), isEmpty);
     });
@@ -159,9 +162,9 @@ void main() {
     test('from the first to the last', () {
       final first = DateTime(2026, 11, 4);
       final last = DateTime(2026, 11, 18);
-      expect(salaryDaySpan(_l10n, first, last), '4 нояб — 18 нояб');
-      expect(salaryDaySpan(_l10n, first, first), '4 нояб');
-      expect(salaryDaySpan(_l10n, null, last), '18 нояб');
+      expect(salaryDaySpan(_l10n, first, last), '4\u00A0нояб — 18\u00A0нояб');
+      expect(salaryDaySpan(_l10n, first, first), '4\u00A0нояб');
+      expect(salaryDaySpan(_l10n, null, last), '18\u00A0нояб');
       expect(salaryDaySpan(_l10n, null, null), isEmpty);
     });
   });

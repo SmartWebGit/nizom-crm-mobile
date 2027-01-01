@@ -44,12 +44,12 @@ class JournalViewSwitch extends ConsumerWidget {
         AppSegment(
           value: JournalView.day,
           label: l10n.journalViewDay,
-          icon: LucideIcons.calendarDays,
+          icon: LucideIcons.calendar,
         ),
         AppSegment(
           value: JournalView.month,
           label: byBlocks ? l10n.journalViewBlock : l10n.journalViewMonth,
-          icon: LucideIcons.calendarDays,
+          icon: LucideIcons.calendarRange,
         ),
       ],
     );

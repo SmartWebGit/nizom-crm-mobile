@@ -33,7 +33,7 @@ class DashboardJournalScreen extends ConsumerWidget {
     final courses = ref.watch(courseOptionsProvider).value;
     final canExport = can(
       ref.watch(currentRoleProvider),
-      AppAction.financeExport,
+      AppAction.attendanceExport,
     );
 
     return Scaffold(

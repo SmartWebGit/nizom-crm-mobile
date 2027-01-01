@@ -8,6 +8,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/confirm_dialog.dart';
+import 'package:nizom_crm_mobile/shared/widgets/offline_blocking_dialog.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
 /// Canvas sheet "Тосты, окна, шторки": the notices that stay on a screen, a toast of each kind (it
@@ -98,6 +99,18 @@ class KitFeedbackSection extends StatelessWidget {
         _pair(
           _dialog(context, 'Success', AppTone.success),
           _dialog(context, 'Info', AppTone.info),
+        ),
+        AppButton(
+          label: 'Open the no-internet window',
+          size: AppButtonSize.medium,
+          variant: AppButtonVariant.outline,
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (dialogContext) => OfflineBlockingDialog(
+              isChecking: false,
+              onRetry: () => Navigator.of(dialogContext).pop(),
+            ),
+          ),
         ),
         AppButton(
           label: 'Open a sheet',

@@ -7,7 +7,7 @@ import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
 /// The filters above a list, the same on every screen (DESIGN.md, "Шаблоны экранов"):
 /// a search field, then optional [fields] (a pair of dates), then one row of filter chips
-/// ([FilterOptionChip] and the like) that scrolls sideways, ending with "Reset" while
+/// ([FilterOptionChip] and the like) that scrolls sideways, starting with "Reset" while
 /// [onReset] is given (pass it only when a chip is set). The search keeps its own "×".
 class AppFilterBar extends StatelessWidget {
   const AppFilterBar({
@@ -69,49 +69,55 @@ class AppFilterBar extends StatelessWidget {
   }
 
   /// The chips scroll edge to edge, so a long Tajik label or a sixth chip never wraps the list
-  /// down the screen.
+  /// down the screen. "Reset" sits first when active so it stays reachable without scrolling past
+  /// every chip.
   Widget _chipRow(BuildContext context, EdgeInsets margin) {
     final currentKey = ValueKey(onReset == null ? 'no-reset' : 'reset');
-    final reset = AnimatedSwitcher(
+    final reset = AnimatedSize(
       duration: AppMotion.resolve(context, AppMotion.micro),
-      switchInCurve: AppMotion.enter,
-      switchOutCurve: AppMotion.exitReverse,
-      transitionBuilder: (child, animation) {
-        final isCurrent = child.key == currentKey;
-        return ExcludeSemantics(
-          excluding: !isCurrent,
-          child: IgnorePointer(
-            ignoring: !isCurrent,
-            child: FadeTransition(opacity: animation, child: child),
-          ),
-        );
-      },
-      child: onReset == null
-          ? const SizedBox.shrink(key: ValueKey('no-reset'))
-          : Padding(
-              key: const ValueKey('reset'),
-              padding: EdgeInsetsDirectional.only(
-                start: chips.isNotEmpty ? AppSpacing.s2 : 0,
-              ),
-              child: AppButton(
-                label: context.l10n.filterReset,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.small,
-                expanded: false,
-                onPressed: onReset,
-              ),
+      curve: AppMotion.standard,
+      alignment: AlignmentDirectional.centerStart,
+      child: AnimatedSwitcher(
+        duration: AppMotion.resolve(context, AppMotion.micro),
+        switchInCurve: AppMotion.enter,
+        switchOutCurve: AppMotion.exitReverse,
+        transitionBuilder: (child, animation) {
+          final isCurrent = child.key == currentKey;
+          return ExcludeSemantics(
+            excluding: !isCurrent,
+            child: IgnorePointer(
+              ignoring: !isCurrent,
+              child: FadeTransition(opacity: animation, child: child),
             ),
+          );
+        },
+        child: onReset == null
+            ? const SizedBox.shrink(key: ValueKey('no-reset'))
+            : Padding(
+                key: const ValueKey('reset'),
+                padding: EdgeInsetsDirectional.only(
+                  end: chips.isNotEmpty ? AppSpacing.s2 : 0,
+                ),
+                child: AppButton(
+                  label: context.l10n.filterReset,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  expanded: false,
+                  onPressed: onReset,
+                ),
+              ),
+      ),
     );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: margin,
       child: Row(
         children: [
+          reset,
           for (final (i, item) in chips.indexed) ...[
             if (i > 0) const SizedBox(width: AppSpacing.s2),
             item,
           ],
-          reset,
         ],
       ),
     );

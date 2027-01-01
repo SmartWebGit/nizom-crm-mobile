@@ -70,12 +70,13 @@ class FolderTabs<T> extends StatelessWidget {
     const top = Radius.circular(AppRadius.md);
     final panel = builder;
 
+    final firstSelected = tabs.isNotEmpty && tabs.first.value == selected;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -124,7 +125,8 @@ class FolderTabs<T> extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.card,
                 border: Border.fromBorderSide(border),
-                borderRadius: const BorderRadius.only(
+                borderRadius: BorderRadius.only(
+                  topLeft: firstSelected ? Radius.zero : top,
                   topRight: top,
                   bottomLeft: top,
                   bottomRight: top,

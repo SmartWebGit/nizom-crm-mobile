@@ -21,6 +21,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/cover_heading.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
@@ -74,6 +75,16 @@ class CourseScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (courseId <= 0) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          leadingWidth: AppBackButton.width,
+          title: Text(l10n.coursesCardTitle),
+        ),
+        body: EmptyState(message: l10n.errorNotFound),
+      );
+    }
     final theme = Theme.of(context);
     const sectionGap = SizedBox(height: AppSpacing.s4);
     const gap = SizedBox(height: AppSpacing.s2);

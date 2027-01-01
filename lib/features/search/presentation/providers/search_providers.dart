@@ -4,6 +4,8 @@ import 'package:nizom_crm_mobile/features/candidates/data/candidates_repository.
 import 'package:nizom_crm_mobile/features/candidates/domain/candidate.dart';
 import 'package:nizom_crm_mobile/features/clusters/data/cluster_groups_repository.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster_group.dart';
+import 'package:nizom_crm_mobile/features/employees/data/employees_repository.dart';
+import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
 import 'package:nizom_crm_mobile/features/groups/data/groups_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/group.dart';
 import 'package:nizom_crm_mobile/features/mentors/data/mentors_repository.dart';
@@ -82,6 +84,18 @@ final searchMentorsProvider =
     FutureProvider.autoDispose<PaginatedResponse<MentorProfile>>(
       (ref) => ref
           .watch(mentorsRepositoryProvider)
+          .getPage(
+            pageNumber: 1,
+            pageSize: _rows,
+            search: ref.watch(searchQueryProvider),
+            centerId: ref.watch(centerIdFilterProvider),
+          ),
+    );
+
+final searchEmployeesProvider =
+    FutureProvider.autoDispose<PaginatedResponse<Employee>>(
+      (ref) => ref
+          .watch(employeesRepositoryProvider)
           .getPage(
             pageNumber: 1,
             pageSize: _rows,

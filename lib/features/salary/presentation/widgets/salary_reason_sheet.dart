@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/salary/presentation/widgets/salary_reason_field.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
@@ -15,7 +17,7 @@ import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
 /// Asks the reason (the server wants one for the history) and then runs [onSubmit]: unapprove,
 /// carry a debt, delete a correction, take a line back to the calculated sum.
-class SalaryReasonSheet extends StatefulWidget {
+class SalaryReasonSheet extends ConsumerStatefulWidget {
   const SalaryReasonSheet({
     super.key,
     required this.title,
@@ -57,10 +59,10 @@ class SalaryReasonSheet extends StatefulWidget {
   );
 
   @override
-  State<SalaryReasonSheet> createState() => _SalaryReasonSheetState();
+  ConsumerState<SalaryReasonSheet> createState() => _SalaryReasonSheetState();
 }
 
-class _SalaryReasonSheetState extends State<SalaryReasonSheet>
+class _SalaryReasonSheetState extends ConsumerState<SalaryReasonSheet>
     with SheetSubmit<SalaryReasonSheet> {
   final _formKey = GlobalKey<FormState>();
   final _reason = TextEditingController();
@@ -86,6 +88,7 @@ class _SalaryReasonSheetState extends State<SalaryReasonSheet>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
     return UnsavedSheetGuard(
       isBusy: submitting,
@@ -106,7 +109,7 @@ class _SalaryReasonSheetState extends State<SalaryReasonSheet>
               const SizedBox(height: AppSpacing.s3),
               SalaryReasonField(
                 controller: _reason,
-                enabled: !submitting,
+                enabled: !submitting && !isReadOnly,
                 onChanged: clearSubmitError,
               ),
               if (error != null) ...[
@@ -126,6 +129,7 @@ class _SalaryReasonSheetState extends State<SalaryReasonSheet>
                     ? AppButtonVariant.danger
                     : AppButtonVariant.primary,
                 loading: submitting,
+                locked: isReadOnly,
                 onPressed: submitting ? null : _submit,
               ),
             ],

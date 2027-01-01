@@ -13,6 +13,8 @@ class SearchField extends StatefulWidget {
     super.key,
     required this.hint,
     required this.onChanged,
+    this.onImmediateChanged,
+    this.onSubmitted,
     this.initialValue = '',
     this.autofocus = false,
     this.debounce = const Duration(
@@ -22,6 +24,12 @@ class SearchField extends StatefulWidget {
 
   final String hint;
   final ValueChanged<String> onChanged;
+
+  /// Fired immediately on each keystroke (e.g. local in-memory filtering before debounced API).
+  final ValueChanged<String>? onImmediateChanged;
+
+  /// Fired when the keyboard search action is pressed (after flushing [onChanged] immediately).
+  final ValueChanged<String>? onSubmitted;
   final String initialValue;
 
   /// Opens the keyboard at once: for a screen or a sheet opened only to search.
@@ -46,15 +54,25 @@ class _SearchFieldState extends State<SearchField> {
   }
 
   void _onChanged(String value) {
+    widget.onImmediateChanged?.call(value.trim());
     _timer?.cancel();
     _timer = Timer(widget.debounce, () => widget.onChanged(value.trim()));
     setState(() {}); // shows or hides the clear button
+  }
+
+  void _submit(String value) {
+    _timer?.cancel();
+    final trimmed = value.trim();
+    widget.onImmediateChanged?.call(trimmed);
+    widget.onChanged(trimmed);
+    widget.onSubmitted?.call(trimmed);
   }
 
   void _clear() {
     AppHaptics.tick();
     _controller.clear();
     _timer?.cancel();
+    widget.onImmediateChanged?.call('');
     widget.onChanged('');
     setState(() {});
   }
@@ -66,6 +84,7 @@ class _SearchFieldState extends State<SearchField> {
       controller: _controller,
       autofocus: widget.autofocus,
       onChanged: _onChanged,
+      onSubmitted: _submit,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: widget.hint,

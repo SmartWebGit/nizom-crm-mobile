@@ -52,6 +52,7 @@ class WalletLogRow extends StatelessWidget {
           ?reason,
       ].join('\n'),
       subtitleMaxLines: 4,
+      showChevron: onTap != null,
       onTap: onTap,
       leading: AppIconSquare(
         icon: log.operation.icon,

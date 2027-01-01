@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:nizom_crm_mobile/features/settings/presentation/providers/settin
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_box.dart';
 
@@ -23,7 +25,7 @@ class ReceiptPairingSheet extends ConsumerStatefulWidget {
       context,
       builder: (_) => const ReceiptPairingSheet(),
     );
-    ref.invalidate(receiptAgentsProvider);
+    if (context.mounted) ref.invalidate(receiptAgentsProvider);
   }
 
   @override
@@ -76,6 +78,18 @@ class _ReceiptPairingSheetState extends ConsumerState<ReceiptPairingSheet> {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),
+              const SizedBox(height: AppSpacing.s3),
+              AppButton(
+                label: l10n.settingsPrinterCopyCode,
+                icon: LucideIcons.copy,
+                variant: AppButtonVariant.outline,
+                size: AppButtonSize.small,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: code.code));
+                  ScaffoldMessenger.of(context)
+                      .showSuccess(l10n.settingsPrinterCodeCopied);
+                },
+              ),
               const SizedBox(height: AppSpacing.s3),
               Text(
                 l10n.settingsPrinterCodeHint,

@@ -94,6 +94,8 @@ class SubjectRow extends ConsumerWidget {
     );
     return AppTile(
       title: subject.name,
+      showChevron: false,
+      trailing: mayChange ? const Icon(LucideIcons.ellipsisVertical) : null,
       onTap: mayChange ? () => _open(context, ref) : null,
     );
   }

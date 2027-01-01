@@ -21,10 +21,16 @@ class StaffStudentContactsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final rows = <(String, String?, ProfileFieldKind)>[
-      (l10n.staffStudentPhone, student.phone, ProfileFieldKind.phone),
+    final rows = <(IconData, String, String?, ProfileFieldKind)>[
+      (
+        LucideIcons.user,
+        l10n.staffStudentPhone,
+        student.phone,
+        ProfileFieldKind.phone,
+      ),
       for (final guardian in student.guardians)
         (
+          LucideIcons.users,
           guardianRelationLabel(l10n, guardian.relation),
           guardian.phoneNumber,
           ProfileFieldKind.guardianPhone,
@@ -36,11 +42,11 @@ class StaffStudentContactsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, (label, phone, kind)) in rows.indexed) ...[
+          for (final (index, (icon, label, phone, kind)) in rows.indexed) ...[
             if (index > 0) const Divider(height: AppSpacing.s4h),
             Row(
               children: [
-                const ProfileIconTile(icon: LucideIcons.phone),
+                ProfileIconTile(icon: icon),
                 const SizedBox(width: AppSpacing.s3),
                 Expanded(
                   child: ProfileInfoRow(

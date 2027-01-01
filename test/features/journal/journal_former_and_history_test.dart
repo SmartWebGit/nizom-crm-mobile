@@ -126,7 +126,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text(_l10n.journalFormerTitle(1)), findsOneWidget);
-      expect(find.text('Ушёл · 12 нояб'), findsOneWidget);
+      expect(find.text('Ушёл · 12\u00A0нояб'), findsOneWidget);
 
       double top(Finder finder) => tester.getTopLeft(finder).dy;
       final divider = top(find.text(_l10n.journalFormerTitle(1)));

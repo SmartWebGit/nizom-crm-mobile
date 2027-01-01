@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
@@ -31,7 +33,7 @@ class AppNavBar extends StatefulWidget {
     required this.onSelected,
     this.onReselected,
     this.position,
-    this.playTapSound = true,
+    this.playSound = true,
   });
 
   final List<AppNavItem> items;
@@ -42,12 +44,16 @@ class AppNavBar extends StatefulWidget {
   /// Where the screens stand, in sections (1.5 = halfway between the second and the third).
   final Animation<double>? position;
 
-  /// Whether selecting another section plays [AppSound.tap] immediately. `AppShell` sets this to
-  /// `false` so the sound plays only after a `LeaveGuard` lets the switch happen.
-  final bool playTapSound;
+  /// Plays the tap sound immediately on selection; set `false` when the host confirms navigation
+  /// asynchronously (e.g. `LeaveGuard` in `AppShell`) and plays the sound itself.
+  final bool playSound;
 
   /// Height of the bar without the device's bottom inset, at the normal text size.
   static const double height = 68;
+
+  /// Room reserved above the bar's top border for the lifted active tile and its spring overshoot,
+  /// so the tile never overlaps content near the bottom of a screen (or in landscape).
+  static const double topClearance = AppSpacing.s2;
 
   /// The label grows with the system text size up to this; beyond it the sections would not fit.
   static const double maxLabelScale = 1.3;
@@ -111,7 +117,7 @@ class _AppNavBarState extends State<AppNavBar>
     }
     AppHaptics.tick();
     widget.onSelected(index);
-    if (widget.playTapSound) AppSounds.play(AppSound.tap);
+    if (widget.playSound) AppSounds.play(AppSound.tap);
   }
 
   void _tap(int index) {
@@ -140,7 +146,10 @@ class _AppNavBarState extends State<AppNavBar>
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final leftPad = math.max(mediaPadding.left, AppSpacing.s1);
+    final rightPad = math.max(mediaPadding.right, AppSpacing.s1);
+    final bottomPad = math.max(mediaPadding.bottom, AppSpacing.s3);
 
     return RepaintBoundary(
       child: Semantics(
@@ -149,27 +158,25 @@ class _AppNavBarState extends State<AppNavBar>
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
           onHorizontalDragEnd: _swipe,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card,
-              border: Border(
-                top: BorderSide(color: colors.border, width: AppSizes.border),
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppNavBar.topClearance),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card,
+                border: Border(
+                  top: BorderSide(color: colors.border, width: AppSizes.border),
+                ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.s1,
-                0,
-                AppSpacing.s1,
-                bottomInset > 0 ? bottomInset : AppSpacing.s3,
-              ),
-              child: SizedBox(
-                height: AppNavBar.heightOf(context),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => AnimatedBuilder(
-                    animation: _position,
-                    builder: (context, _) =>
-                        _sections(constraints.maxWidth, _visiblePosition),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(leftPad, 0, rightPad, bottomPad),
+                child: SizedBox(
+                  height: AppNavBar.heightOf(context),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => AnimatedBuilder(
+                      animation: _position,
+                      builder: (context, _) =>
+                          _sections(constraints.maxWidth, _visiblePosition),
+                    ),
                   ),
                 ),
               ),

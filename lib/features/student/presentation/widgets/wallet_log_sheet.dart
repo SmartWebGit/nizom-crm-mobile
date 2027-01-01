@@ -56,6 +56,7 @@ class WalletLogDetails extends ConsumerWidget {
       operation:
           '${_operationTitle(context.l10n, log)} · '
           '${formatTjs(log.amount.abs())}',
+      isCharge: log.operation == WalletOperation.monthlyCharge,
       onSubmit: ({required reason, required idempotencyKey}) => actions.reverse(
         studentId: id,
         operationId: log.id,
@@ -76,7 +77,7 @@ class WalletLogDetails extends ConsumerWidget {
     final id =
         staffStudent != null &&
             !log.isReversed &&
-            log.operation != WalletOperation.reversal &&
+            log.operation.canBeReversed &&
             can(ref.watch(currentRoleProvider), AppAction.transactionsReverse)
         ? staffStudent
         : null;

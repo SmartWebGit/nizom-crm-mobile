@@ -64,14 +64,15 @@ class StudentWalletActions {
     return wallet;
   }
 
-  /// Cancels the wallet operation [operationId] of [studentId] for [reason].
-  Future<void> reverse({
+  /// Cancels the wallet operation [operationId] of [studentId] for [reason]. Returns the amount
+  /// actually returned on the reversal log, when the server includes it.
+  Future<num?> reverse({
     required int studentId,
     required int operationId,
     required String reason,
     required String idempotencyKey,
   }) async {
-    await _ref
+    final returned = await _ref
         .read(studentsRepositoryProvider)
         .reverse(
           operationId: operationId,
@@ -79,6 +80,7 @@ class StudentWalletActions {
           idempotencyKey: idempotencyKey,
         );
     _reloadMoney(studentId);
+    return returned;
   }
 
   void _reloadMoney(int studentId) {

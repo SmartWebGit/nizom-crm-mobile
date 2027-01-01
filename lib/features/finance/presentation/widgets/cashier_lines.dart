@@ -20,7 +20,9 @@ class CashierLines extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.appColors;
     final t = totals;
-    String counted(num amount, int count) => '${formatTjs(amount)} · $count';
+    String counted(num amount, int count) => count > 0
+        ? '${formatTjs(amount)} · ${l10n.cashCountShort(count)}'
+        : formatTjs(amount);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -45,11 +45,16 @@ class SmsLogSheet extends ConsumerStatefulWidget {
     bool studentLink = true,
   }) => showAppSheet<void>(
     context,
+    guarded: true,
     builder: (_) => SmsLogSheet(id: log.id, row: log, studentLink: studentLink),
   );
 
   static Future<void> showById(BuildContext context, int id) =>
-      showAppSheet<void>(context, builder: (_) => SmsLogSheet(id: id));
+      showAppSheet<void>(
+        context,
+        guarded: true,
+        builder: (_) => SmsLogSheet(id: id),
+      );
 
   @override
   ConsumerState<SmsLogSheet> createState() => _SmsLogSheetState();
@@ -77,7 +82,7 @@ class _SmsLogSheetState extends ConsumerState<SmsLogSheet> {
     try {
       await ref.read(smsActionsProvider).resend(log.id);
       messenger.showSuccess(l10n.smsResendDone);
-      navigator.pop();
+      if (mounted) navigator.pop();
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.smsResendError),
@@ -102,52 +107,59 @@ class _SmsLogSheetState extends ConsumerState<SmsLogSheet> {
         ? null
         : smsRelatedLocation(log, ref.watch(currentRoleProvider));
     final canResend = log != null && log.canResend;
-    return AppSheetFrame(
-      title: log?.recipient(l10n) ?? l10n.cashTabSms,
-      subtitle: log?.status.label(l10n),
-      footer: canResend || studentId != null
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (canResend)
-                  AppButton(
-                    label: l10n.smsResend,
-                    icon: LucideIcons.send,
-                    loading: _busy,
-                    locked: ref.watch(isReadOnlyProvider),
-                    onPressed: _busy ? null : () => _resend(log),
-                  ),
-                if (canResend && studentId != null)
-                  const SizedBox(height: AppSpacing.s2),
-                if (studentId != null)
-                  AppButton(
-                    label: l10n.cashOpenStudent,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () => _leaveTo(AppRoutes.studentCard(studentId)),
-                  ),
-              ],
-            )
-          : null,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (log != null)
-            SmsLogDetails(
-              log: log,
-              onOpenOriginal: (id) => setState(() => _id = id),
-              onOpenRelated: related == null ? null : () => _leaveTo(related),
-            )
-          else if (!failed)
-            const SkeletonBox(height: 160),
-          if (failed) ...[
-            if (log != null) const SizedBox(height: AppSpacing.s3),
-            BlockErrorCard(
-              message: l10n.smsLogLoadError,
-              onRetry: () => ref.invalidate(smsLogDetailsProvider(_id)),
-            ),
+    return PopScope(
+      canPop: !_busy,
+      child: AppSheetFrame(
+        title: log?.recipient(l10n) ?? l10n.cashTabSms,
+        subtitle: log?.status.label(l10n),
+        footer: canResend || studentId != null
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (canResend)
+                    AppButton(
+                      label: l10n.smsResend,
+                      icon: LucideIcons.send,
+                      loading: _busy,
+                      locked: ref.watch(isReadOnlyProvider),
+                      onPressed: _busy ? null : () => _resend(log),
+                    ),
+                  if (canResend && studentId != null)
+                    const SizedBox(height: AppSpacing.s2),
+                  if (studentId != null)
+                    AppButton(
+                      label: l10n.cashOpenStudent,
+                      variant: AppButtonVariant.outline,
+                      onPressed: _busy
+                          ? null
+                          : () => _leaveTo(AppRoutes.studentCard(studentId)),
+                    ),
+                ],
+              )
+            : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (log != null)
+              SmsLogDetails(
+                log: log,
+                onOpenOriginal: _busy ? null : (id) => setState(() => _id = id),
+                onOpenRelated: _busy || related == null
+                    ? null
+                    : () => _leaveTo(related),
+              )
+            else if (!failed)
+              const SkeletonBox(height: 160),
+            if (failed) ...[
+              if (log != null) const SizedBox(height: AppSpacing.s3),
+              BlockErrorCard(
+                message: l10n.smsLogLoadError,
+                onRetry: () => ref.invalidate(smsLogDetailsProvider(_id)),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -23,6 +23,7 @@ import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
 /// An employee's card for the branch's staff: who it is, how to reach them, what they do at the
@@ -72,6 +73,16 @@ class EmployeeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (employeeId <= 0) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          leadingWidth: AppBackButton.width,
+          title: Text(l10n.employeeCardTitle),
+        ),
+        body: EmptyState(message: l10n.errorNotFound),
+      );
+    }
     const sectionGap = SizedBox(height: AppSpacing.s4);
     const gap = SizedBox(height: AppSpacing.s2);
     final detail = ref.watch(employeeDetailProvider(employeeId));

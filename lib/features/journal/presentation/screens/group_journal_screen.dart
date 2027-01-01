@@ -38,14 +38,43 @@ import 'package:nizom_crm_mobile/shared/widgets/offline_banner.dart';
 ///
 /// The student sees it too, read-only: what may be changed is decided by the lesson itself
 /// (`canEdit`), the role and the center's subscription (see `isJournalEditable`).
-class GroupJournalScreen extends ConsumerWidget {
-  const GroupJournalScreen({super.key, required this.groupId});
+class GroupJournalScreen extends ConsumerStatefulWidget {
+  const GroupJournalScreen({
+    super.key,
+    required this.groupId,
+    this.initialLessonId,
+    this.initialDate,
+  });
 
   final int groupId;
+  final int? initialLessonId;
+  final DateTime? initialDate;
+
+  @override
+  ConsumerState<GroupJournalScreen> createState() => _GroupJournalScreenState();
+}
+
+class _GroupJournalScreenState extends ConsumerState<GroupJournalScreen> {
+  int get groupId => widget.groupId;
+
+  @override
+  void initState() {
+    super.initState();
+    final lessonId = widget.initialLessonId;
+    final date = widget.initialDate;
+    if (lessonId != null || date != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(journalNavProvider(groupId).notifier)
+            .openTarget(lessonId: lessonId, date: date);
+      });
+    }
+  }
 
   /// Pull to refresh: months and blocks, the lessons of the period and what is on screen (the table, or the
   /// lesson of the day). Unsaved changes are not touched, they live in the draft.
-  Future<void> _refresh(WidgetRef ref) async {
+  Future<void> _refresh() async {
     final view = ref.read(journalNavProvider(groupId)).view;
     final period = ref.read(journalActivePeriodProvider(groupId)).value;
     final lesson = ref.read(journalActiveLessonProvider(groupId)).value;
@@ -71,7 +100,7 @@ class GroupJournalScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final view = ref.watch(
       journalNavProvider(groupId).select((state) => state.view),
     );
@@ -114,14 +143,12 @@ class GroupJournalScreen extends ConsumerWidget {
             centerTitle: true,
             title: JournalTitle(groupId: groupId),
             actions: [
-              if (isDay)
-                JournalMoreButton(groupId: groupId)
-              else
-                JournalUnmarkedButton(groupId: groupId),
+              if (!isDay) JournalUnmarkedButton(groupId: groupId),
+              JournalMoreButton(groupId: groupId),
             ],
           ),
           body: AppRefresh(
-            onRefresh: () => _refresh(ref),
+            onRefresh: _refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
@@ -145,7 +172,9 @@ class GroupJournalScreen extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: AppSpacing.s2),
                       child: OfflineBanner(
                         message: offline
-                            ? context.l10n.journalOffline
+                            ? (isDay
+                                  ? context.l10n.journalOffline
+                                  : context.l10n.journalOfflineMonth)
                             : context.l10n.journalSavedLater,
                         hint: isDay ? context.l10n.journalQueueWaiting : null,
                       ),

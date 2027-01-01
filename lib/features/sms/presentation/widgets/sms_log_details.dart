@@ -28,8 +28,8 @@ class SmsLogDetails extends StatelessWidget {
 
   final SmsLog log;
 
-  /// Opens the SMS this one repeats.
-  final ValueChanged<int> onOpenOriginal;
+  /// Opens the SMS this one repeats; `null` while an action is running.
+  final ValueChanged<int>? onOpenOriginal;
 
   /// Opens the group or the task the SMS is about; `null` when there is nothing to open.
   final VoidCallback? onOpenRelated;
@@ -104,7 +104,9 @@ class SmsLogDetails extends StatelessWidget {
             label: l10n.smsLogOpenOriginal,
             variant: AppButtonVariant.text,
             size: AppButtonSize.medium,
-            onPressed: () => onOpenOriginal(original),
+            onPressed: onOpenOriginal == null
+                ? null
+                : () => onOpenOriginal!(original),
           ),
         ],
         if (log.movements.isNotEmpty) ...[

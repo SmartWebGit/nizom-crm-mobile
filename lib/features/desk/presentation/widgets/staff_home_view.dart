@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
@@ -14,6 +15,7 @@ import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_alert_section.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_attendance_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_attention_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_birthdays_block.dart';
@@ -23,6 +25,7 @@ import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_debts_b
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_expiring_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_lessons_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_quick_actions.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_section.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_unmarked_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_upcoming_block.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
@@ -40,6 +43,7 @@ import 'package:nizom_crm_mobile/shared/models/paginated_response.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_scroll_host.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// The home of the branch's staff, after the web's desks (`home/configs/desk.ts`). On top the
@@ -93,7 +97,6 @@ class StaffHomeView extends ConsumerWidget {
     const gap = SizedBox(height: AppSpacing.s2);
     const sectionGap = SizedBox(height: AppSpacing.s4);
     final unmarked = ref.watch(deskUnmarkedProvider);
-    final hasUnmarked = (unmarked.value?.total ?? 0) > 0;
     // The front desk's new applications, shown only when there are some: nothing to ring is no
     // block, and an error stays quiet (the list behind "All applications" shows it).
     final newCandidates = _frontDesk
@@ -102,112 +105,119 @@ class StaffHomeView extends ConsumerWidget {
 
     return AppRefresh(
       onRefresh: () => _refresh(ref),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: context.screenPadding,
-        children: [
-          TodayHeader(
-            user: user,
-            trailing: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SearchButton(),
-                SizedBox(width: AppSpacing.s2),
-                TodayBell(),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s3),
-          const SubscriptionAlert(),
-          DeskQuickActions(role: user.role),
-          sectionGap,
-          AsyncBlock<CashToday>(
-            value: ref.watch(deskCashProvider),
-            onRetry: () => ref.invalidate(deskCashProvider),
-            loading: const ProfileBlockSkeleton(lines: 3),
-            data: (cash) => DeskCashCard(cash: cash),
-          ),
-          if (_frontDesk) ...[
-            sectionGap,
-            SectionDivider(label: l10n.deskAttendanceSection),
-            gap,
-            AsyncBlock<DayAttendance>(
-              value: ref.watch(deskAttendanceProvider),
-              onRetry: () => ref.invalidate(deskAttendanceProvider),
-              loading: const SkeletonTileList(),
-              data: (attendance) => DeskAttendanceBlock(attendance: attendance),
-            ),
-            if (newCandidates != null && newCandidates.data.isNotEmpty) ...[
-              sectionGap,
-              SectionDivider(label: l10n.deskNewCandidates),
-              gap,
-              DeskCandidatesBlock(page: newCandidates),
-            ],
-          ] else ...[
-            sectionGap,
-            SectionDivider(label: l10n.deskLessonsSection),
-            gap,
-            AsyncBlock<DayLessons>(
-              value: ref.watch(deskLessonsProvider),
-              onRetry: () => ref.invalidate(deskLessonsProvider),
-              loading: const SkeletonTileList(),
-              data: (day) => DeskLessonsBlock(day: day),
-            ),
-          ],
-          // Shown only when there is something to mark; a failed load stays quiet (secondary).
-          if (hasUnmarked) ...[
-            sectionGap,
-            SectionDivider(label: l10n.deskUnmarkedSection),
-            gap,
-            AsyncBlock<UnmarkedLessons>(
-              value: unmarked,
-              loading: const SkeletonTileList(avatar: false),
-              data: (lessons) => DeskUnmarkedBlock(unmarked: lessons),
-            ),
-          ],
-          sectionGap,
-          SectionDivider(label: l10n.deskDebtsSection),
-          gap,
-          AsyncBlock<({DebtSummary summary, PaginatedResponse<DebtRow> page})>(
-            value: ref.watch(deskDebtsProvider),
-            onRetry: () => ref.invalidate(deskDebtsProvider),
-            isEmpty: (debts) => debts.page.data.isEmpty,
-            emptyMessage: l10n.deskNoDebts,
-            emptyIcon: LucideIcons.circleCheck,
-            loading: const SkeletonTileList(),
-            data: (debts) =>
-                DeskDebtsBlock(summary: debts.summary, page: debts.page),
-          ),
-          if (_frontDesk) ...[
-            sectionGap,
-            SectionDivider(label: l10n.deskUpcomingSection),
-            gap,
-            AsyncBlock<
-              ({num totalAmount, PaginatedResponse<UpcomingPayment> page})
-            >(
-              value: ref.watch(deskUpcomingProvider),
-              onRetry: () => ref.invalidate(deskUpcomingProvider),
-              isEmpty: (upcoming) => upcoming.page.data.isEmpty,
-              emptyMessage: l10n.deskNoUpcoming,
-              emptyIcon: LucideIcons.calendarCheck,
-              loading: const SkeletonTileList(),
-              data: (upcoming) => DeskUpcomingBlock(
-                totalAmount: upcoming.totalAmount,
-                page: upcoming.page,
+      child: SectionScrollHost(
+        path: AppRoutes.home,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: context.screenPadding,
+          children: [
+            TodayHeader(
+              user: user,
+              trailing: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SearchButton(),
+                  SizedBox(width: AppSpacing.s2),
+                  TodayBell(),
+                ],
               ),
             ),
+            const SizedBox(height: AppSpacing.s3),
+            const SubscriptionAlert(),
+            DeskQuickActions(role: user.role),
+            sectionGap,
+            AsyncBlock<CashToday>(
+              value: ref.watch(deskCashProvider),
+              onRetry: () => ref.invalidate(deskCashProvider),
+              loading: const ProfileBlockSkeleton(lines: 3),
+              data: (cash) => DeskCashCard(cash: cash),
+            ),
+            if (_frontDesk) ...[
+              sectionGap,
+              SectionDivider(label: l10n.deskAttendanceSection),
+              gap,
+              AsyncBlock<DayAttendance>(
+                value: ref.watch(deskAttendanceProvider),
+                onRetry: () => ref.invalidate(deskAttendanceProvider),
+                loading: const SkeletonTileList(),
+                data: (attendance) =>
+                    DeskAttendanceBlock(attendance: attendance),
+              ),
+              if (newCandidates != null && newCandidates.data.isNotEmpty) ...[
+                sectionGap,
+                SectionDivider(label: l10n.deskNewCandidates),
+                gap,
+                DeskCandidatesBlock(page: newCandidates),
+              ],
+            ] else ...[
+              sectionGap,
+              SectionDivider(label: l10n.deskLessonsSection),
+              gap,
+              AsyncBlock<DayLessons>(
+                value: ref.watch(deskLessonsProvider),
+                onRetry: () => ref.invalidate(deskLessonsProvider),
+                loading: const SkeletonTileList(),
+                data: (day) => DeskLessonsBlock(day: day),
+              ),
+            ],
+            DeskAlertSection<UnmarkedLessons>(
+              title: l10n.deskUnmarkedSection,
+              value: unmarked,
+              onRetry: () => ref.invalidate(deskUnmarkedProvider),
+              data: (lessons) => lessons.total == 0
+                  ? const SizedBox.shrink()
+                  : DeskSection(
+                      title: l10n.deskUnmarkedSection,
+                      child: DeskUnmarkedBlock(unmarked: lessons),
+                    ),
+            ),
+            sectionGap,
+            SectionDivider(label: l10n.deskDebtsSection),
+            gap,
+            AsyncBlock<
+              ({DebtSummary summary, PaginatedResponse<DebtRow> page})
+            >(
+              value: ref.watch(deskDebtsProvider),
+              onRetry: () => ref.invalidate(deskDebtsProvider),
+              isEmpty: (debts) => debts.page.data.isEmpty,
+              emptyMessage: l10n.deskNoDebts,
+              emptyIcon: LucideIcons.circleCheck,
+              loading: const SkeletonTileList(),
+              data: (debts) =>
+                  DeskDebtsBlock(summary: debts.summary, page: debts.page),
+            ),
+            if (_frontDesk) ...[
+              sectionGap,
+              SectionDivider(label: l10n.deskUpcomingSection),
+              gap,
+              AsyncBlock<
+                ({num totalAmount, PaginatedResponse<UpcomingPayment> page})
+              >(
+                value: ref.watch(deskUpcomingProvider),
+                onRetry: () => ref.invalidate(deskUpcomingProvider),
+                isEmpty: (upcoming) => upcoming.page.data.isEmpty,
+                emptyMessage: l10n.deskNoUpcoming,
+                emptyIcon: LucideIcons.calendarCheck,
+                loading: const SkeletonTileList(),
+                data: (upcoming) => DeskUpcomingBlock(
+                  totalAmount: upcoming.totalAmount,
+                  page: upcoming.page,
+                ),
+              ),
+            ],
+            // What needs a look now and then: each is there only when it has something to say.
+            DeskAttentionBlock(
+              shownElsewhere: {
+                AttentionItem.lessonsNotHeld,
+                if (_frontDesk) AttentionItem.newCandidates,
+              },
+            ),
+            if (!_frontDesk) const DeskCashAlerts(),
+            const DeskExpiringBlock(),
+            const DeskBirthdaysBlock(),
           ],
-          // What needs a look now and then: each is there only when it has something to say.
-          DeskAttentionBlock(
-            shownElsewhere: {
-              AttentionItem.lessonsNotHeld,
-              if (_frontDesk) AttentionItem.newCandidates,
-            },
-          ),
-          if (!_frontDesk) const DeskCashAlerts(),
-          const DeskExpiringBlock(),
-          const DeskBirthdaysBlock(),
-        ],
+        ),
       ),
     );
   }

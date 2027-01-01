@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
@@ -11,6 +12,7 @@ import 'package:nizom_crm_mobile/features/audit/presentation/providers/audit_pro
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_journal_scaffold.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/login_log_row.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/login_log_sheet.dart';
+import 'package:nizom_crm_mobile/shared/widgets/filter_chip_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/filter_option_chip.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -54,13 +56,19 @@ class LoginLogScreen extends ConsumerWidget {
             options: [FilterOption(value: ip.value, label: ip.label)],
             onChanged: (_) => ref.read(auditLoginIpProvider.notifier).clear(),
           ),
-        FilterOptionChip<bool>(
-          title: l10n.auditLoginsFailedOnly,
-          value: ref.watch(auditFailedOnlyProvider).value,
-          options: [
-            FilterOption(value: true, label: l10n.auditLoginsFailedOnly),
-          ],
-          onChanged: ref.read(auditFailedOnlyProvider.notifier).setValue,
+        FilterChipKey(
+          label: l10n.auditLoginsFailedOnly,
+          icon: ref.watch(auditFailedOnlyProvider).value == true
+              ? LucideIcons.check
+              : LucideIcons.shieldAlert,
+          active: ref.watch(auditFailedOnlyProvider).value == true,
+          semanticLabel: l10n.auditLoginsFailedOnly,
+          onTap: () {
+            final current = ref.read(auditFailedOnlyProvider).value == true;
+            ref
+                .read(auditFailedOnlyProvider.notifier)
+                .setValue(current ? null : true);
+          },
         ),
         FilterOptionChip<LoginResult>(
           title: l10n.auditLoginsFilterResult,

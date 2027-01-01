@@ -29,9 +29,7 @@ class AuditActionRow extends StatelessWidget {
     final changes = visibleAuditChanges(primary);
     final branch = action.centerName;
     return AppTile(
-      title:
-          '${auditEntityLabel(l10n, primary.entityType)} · '
-          '${auditRecordName(primary)}',
+      title: auditRecordTitle(l10n, primary),
       titleMaxLines: 2,
       subtitle: [
         [

@@ -115,7 +115,7 @@ class _SubgroupEditSheetState extends ConsumerState<SubgroupEditSheet> {
       });
       if (saved != true) return;
       messenger.showSuccess(l10n.clustersSubgroupSaved);
-      navigator.pop(true);
+      if (mounted) navigator.pop(true);
     } on Object catch (error) {
       if (mounted) {
         setState(() => _error = error);

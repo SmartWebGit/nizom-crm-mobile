@@ -23,7 +23,7 @@ class TodayBell extends ConsumerWidget {
       badge: unseen,
       onPressed: () async {
         await context.push(AppRoutes.notifications);
-        ref.invalidate(unreadNotificationsCountProvider);
+        if (context.mounted) ref.invalidate(unreadNotificationsCountProvider);
       },
     );
   }

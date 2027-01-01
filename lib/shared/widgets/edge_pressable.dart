@@ -6,14 +6,9 @@ import 'package:nizom_crm_mobile/core/theme/app_haptics.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
-/// The base of everything tappable in the tactile kit (DESIGN.md, "Стиль"): a [face] with an
-/// optional 1.5 px [border] and a darker [edge] strip under it.
-///
-/// A press pushes the face down onto its edge in [AppMotion.pressDown] using GPU
-/// `Transform.translate` (zero relayout), and release springs back cleanly with
-/// [AppMotion.tactileSpring] (interruptible if pressed again mid-flight). State color changes
-/// (`face` / `edge` / `border`) blend smoothly over [AppMotion.micro] via a lazily allocated
-/// controller, so static buttons pay no extra ticker cost.
+/// Base tactile surface of the kit (DESIGN.md, "Стиль"): [face] with optional 1.5 px [border]
+/// and darker [edge] below. Presses down on GPU `Transform.translate` in [AppMotion.pressDown],
+/// rebounds with [AppMotion.tactileSpring], and lazily blends state colors in [AppMotion.micro].
 class EdgePressable extends StatefulWidget {
   const EdgePressable({
     super.key,
@@ -31,6 +26,8 @@ class EdgePressable extends StatefulWidget {
     this.selected,
     this.semanticLabel,
     this.repeatOnHold = false,
+    this.minTouchWidth,
+    this.minTouchHeight,
   }) : assert(
          !repeatOnHold || onLongPress == null,
          'A key that repeats on hold has no long press of its own',
@@ -51,6 +48,10 @@ class EdgePressable extends StatefulWidget {
   final String? semanticLabel;
   final bool repeatOnHold;
 
+  /// Expands the tappable hit area inside the gesture detector without enlarging the visual face.
+  final double? minTouchWidth;
+  final double? minTouchHeight;
+
   @override
   State<EdgePressable> createState() => _EdgePressableState();
 }
@@ -61,19 +62,23 @@ class _EdgePressableState extends State<EdgePressable>
     vsync: this,
     value: 0,
   );
-
   AnimationController? _color;
   CurvedAnimation? _colorCurved;
   late Listenable _repaint = _press;
   late Color _fromFace = widget.face;
   late Color _fromEdge = widget.edge;
   late Color? _fromBorder = widget.border;
-
   bool _down = false;
   Timer? _repeat;
   int _repeated = 0;
 
   bool get _enabled => widget.onTap != null || widget.onLongPress != null;
+
+  void _resetPress([double value = 0]) {
+    _press
+      ..stop()
+      ..value = value;
+  }
 
   @override
   void didUpdateWidget(EdgePressable oldWidget) {
@@ -81,38 +86,38 @@ class _EdgePressableState extends State<EdgePressable>
     if (widget.onTap == null) _stopRepeat();
     if (!_enabled && _press.value != 0) {
       _down = false;
-      _press
-        ..stop()
-        ..value = 0;
+      _resetPress();
     }
-    final colorsChanged =
-        widget.face != oldWidget.face ||
+    if (widget.face != oldWidget.face ||
         widget.edge != oldWidget.edge ||
-        widget.border != oldWidget.border;
-    if (colorsChanged) {
-      if (AppMotion.reduced(context)) {
-        _fromFace = widget.face;
-        _fromEdge = widget.edge;
-        _fromBorder = widget.border;
-        _color?.value = 1;
-      } else {
-        final t = _colorCurved?.value ?? 1.0;
-        _fromFace = Color.lerp(_fromFace, oldWidget.face, t)!;
-        _fromEdge = Color.lerp(_fromEdge, oldWidget.edge, t)!;
-        _fromBorder = Color.lerp(_fromBorder, oldWidget.border, t);
-        final created = _color == null;
-        final controller = _color ??= AnimationController(
-          vsync: this,
-          duration: AppMotion.micro,
-        );
-        _colorCurved ??= CurvedAnimation(
-          parent: controller,
-          curve: AppMotion.standard,
-        );
-        if (created) _repaint = Listenable.merge([_press, controller]);
-        controller.forward(from: 0);
-      }
+        widget.border != oldWidget.border) {
+      _blendColors(oldWidget);
     }
+  }
+
+  void _blendColors(EdgePressable oldWidget) {
+    if (AppMotion.reduced(context)) {
+      _fromFace = widget.face;
+      _fromEdge = widget.edge;
+      _fromBorder = widget.border;
+      _color?.value = 1;
+      return;
+    }
+    final t = _colorCurved?.value ?? 1.0;
+    _fromFace = Color.lerp(_fromFace, oldWidget.face, t)!;
+    _fromEdge = Color.lerp(_fromEdge, oldWidget.edge, t)!;
+    _fromBorder = Color.lerp(_fromBorder, oldWidget.border, t);
+    final created = _color == null;
+    final controller = _color ??= AnimationController(
+      vsync: this,
+      duration: AppMotion.micro,
+    );
+    _colorCurved ??= CurvedAnimation(
+      parent: controller,
+      curve: AppMotion.standard,
+    );
+    if (created) _repaint = Listenable.merge([_press, controller]);
+    controller.forward(from: 0);
   }
 
   @override
@@ -124,16 +129,9 @@ class _EdgePressableState extends State<EdgePressable>
     super.dispose();
   }
 
-  void _onTapDown(TapDownDetails _) => _pressDown();
-
   void _pressDown() {
     _down = true;
-    if (AppMotion.reduced(context)) {
-      _press
-        ..stop()
-        ..value = 1;
-      return;
-    }
+    if (AppMotion.reduced(context)) return _resetPress(1);
     _press.animateTo(
       1,
       duration: AppMotion.pressDown,
@@ -148,10 +146,7 @@ class _EdgePressableState extends State<EdgePressable>
   }
 
   void _repeatStep() {
-    if (!mounted || widget.onTap == null) {
-      _stopRepeat();
-      return;
-    }
+    if (!mounted || widget.onTap == null) return _stopRepeat();
     _onTap();
     _repeated++;
     _repeat = Timer(
@@ -181,32 +176,18 @@ class _EdgePressableState extends State<EdgePressable>
 
   void _cancel() {
     _down = false;
-    if (!_enabled || AppMotion.reduced(context)) {
-      _press
-        ..stop()
-        ..value = 0;
-      return;
-    }
+    if (!_enabled || AppMotion.reduced(context)) return _resetPress();
     _springUp();
   }
 
   void _release() {
     _down = false;
-    if (!_enabled || AppMotion.reduced(context)) {
-      _press
-        ..stop()
-        ..value = 0;
-      return;
-    }
+    if (!_enabled || AppMotion.reduced(context)) return _resetPress();
     final remaining = (1 - _press.value).clamp(0.0, 1.0);
-    if (remaining <= 0.01) {
-      _springUp();
-      return;
-    }
+    if (remaining <= 0.01) return _springUp();
     final finishDuration = Duration(
       microseconds: (AppMotion.pressDown.inMicroseconds * remaining).round(),
     );
-    // Let a very quick tap reach the bottom before springing back up.
     _press
         .animateTo(1, duration: finishDuration, curve: AppMotion.pressDownCurve)
         .whenCompleteOrCancel(_springUp);
@@ -226,7 +207,6 @@ class _EdgePressableState extends State<EdgePressable>
   @override
   Widget build(BuildContext context) {
     final edgeHeight = widget.edgeHeight;
-
     final body = Padding(
       padding: EdgeInsets.only(bottom: edgeHeight),
       child: AnimatedBuilder(
@@ -266,6 +246,17 @@ class _EdgePressableState extends State<EdgePressable>
       ),
     );
 
+    final hitChild =
+        widget.minTouchWidth != null || widget.minTouchHeight != null
+        ? ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: widget.minTouchWidth ?? 0,
+              minHeight: widget.minTouchHeight ?? 0,
+            ),
+            child: Center(widthFactor: 1, heightFactor: 1, child: body),
+          )
+        : body;
+
     return Semantics(
       button: widget.semanticsButton && _enabled,
       enabled: _enabled,
@@ -274,7 +265,7 @@ class _EdgePressableState extends State<EdgePressable>
       excludeSemantics: widget.semanticLabel != null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTapDown: _enabled ? _onTapDown : null,
+        onTapDown: _enabled ? (_) => _pressDown() : null,
         onTapUp: _enabled ? (_) => _release() : null,
         onTapCancel: _enabled ? _cancel : null,
         onTap: widget.onTap == null ? null : _onTap,
@@ -286,7 +277,7 @@ class _EdgePressableState extends State<EdgePressable>
             ? (_) => _endRepeat()
             : null,
         onLongPressCancel: widget.repeatOnHold && _enabled ? _endRepeat : null,
-        child: body,
+        child: hitChild,
       ),
     );
   }

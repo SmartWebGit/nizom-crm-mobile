@@ -4,8 +4,11 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_token_manager.dart';
 import 'package:nizom_crm_mobile/core/config/env.dart';
 import 'package:nizom_crm_mobile/core/network/auth_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/get_retry_interceptor.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency_interceptor.dart';
 import 'package:nizom_crm_mobile/core/network/language_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/network_gate_interceptor.dart';
+import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
 import 'package:nizom_crm_mobile/core/settings/settings_controller.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 
@@ -14,6 +17,7 @@ Dio _newDio(Ref ref) {
     BaseOptions(
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 15),
+      sendTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 30),
       headers: {'Content-Type': 'application/json'},
     ),
@@ -21,6 +25,14 @@ Dio _newDio(Ref ref) {
   return dio
     ..interceptors.add(
       LanguageInterceptor(() => ref.read(localeProvider).languageCode),
+    )
+    ..interceptors.add(
+      NetworkGateInterceptor(
+        onServerReached: () =>
+            ref.read(networkGateProvider.notifier).reportServerReached(),
+        onTransportFailure: () =>
+            ref.read(networkGateProvider.notifier).reportTransportFailure(),
+      ),
     );
 }
 
@@ -38,6 +50,7 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
   dio.interceptors.add(IdempotencyInterceptor(dio: dio));
+  dio.interceptors.add(GetRetryInterceptor(dio: dio));
   dio.interceptors.add(
     SubscriptionInterceptor(
       onSuspended: (expiresAt, graceUntil) {

@@ -3,6 +3,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/subscription/domain/subscription_status.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/info_item.dart';
@@ -57,6 +58,15 @@ class SubscriptionSheet extends StatelessWidget {
                 ? l10n.subscriptionOfLimit(status.studentsUsed, capacity)
                 : '${status.studentsUsed}',
           ),
+          if (status.studentLimitReached) ...[
+            const SizedBox(height: AppSpacing.s2),
+            AppErrorPlate(
+              message: l10n.subscriptionAlertStudentLimit(
+                status.studentsUsed,
+                capacity,
+              ),
+            ),
+          ],
           gap,
           InfoItem(
             label: l10n.subscriptionSmsBalance,

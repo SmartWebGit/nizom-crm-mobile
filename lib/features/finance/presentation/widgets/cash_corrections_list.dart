@@ -29,7 +29,10 @@ class CashCorrectionsList extends ConsumerWidget {
       framedEmpty: false,
       emptyMessage: context.l10n.cashCorrectionsEmpty,
       placeholder: _skeletonCorrection,
-      onRefresh: () => ref.refresh(cashCorrectionsProvider.future),
+      onRefresh: () {
+        ref.invalidate(cashControlSummaryProvider);
+        return ref.refresh(cashCorrectionsProvider.future);
+      },
       onLoadMore: () => ref.read(cashCorrectionsProvider.notifier).loadMore(),
       itemBuilder: (context, correction) => CashCorrectionRow(
         correction: correction,

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/clusters/presentation/screens/cluster_group_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_detail_screen.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/screens/group_student_screen.dart';
@@ -31,7 +32,13 @@ GoRoute groupRoute({
     GoRoute(
       path: 'journal',
       parentNavigatorKey: root,
-      builder: (_, state) => GroupJournalScreen(groupId: _id(state)),
+      builder: (_, state) => GroupJournalScreen(
+        groupId: _id(state),
+        initialLessonId: int.tryParse(
+          state.uri.queryParameters['lessonId'] ?? '',
+        ),
+        initialDate: parseDay(state.uri.queryParameters['date']),
+      ),
     ),
   ],
 );

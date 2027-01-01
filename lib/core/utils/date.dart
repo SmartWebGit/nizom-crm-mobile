@@ -161,10 +161,10 @@ String formatMonthName(AppLocalizations l10n, int month) {
 
 final _monthInText = RegExp(r'(?<!\d)(\d{1,2})\.(\d{4})(?!\d)');
 
-/// Day and short month, e.g. `25 нояб` or `25 Nov`. For headers and rows where a full date is
-/// too long; the year is left out.
+/// Day and short month, e.g. `25 нояб` or `25 Nov`, joined with a non-breaking space so the
+/// month never wraps onto its own line.
 String formatDayMonthShort(AppLocalizations l10n, DateTime date) =>
-    '${date.day} ${formatMonthShort(l10n, date.month)}';
+    '${date.day}\u00A0${formatMonthShort(l10n, date.month)}';
 
 /// Weekday and short date of a lesson, e.g. `Ср, 25 нояб`; `null` without a date. The weekday is
 /// the one the API sent and is left out when there is none.

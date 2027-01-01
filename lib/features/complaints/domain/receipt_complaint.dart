@@ -10,6 +10,7 @@ class ReceiptComplaint {
     required this.text,
     required this.resolved,
     this.studentId,
+    this.payrollRecordId,
     this.personName,
     this.operationType,
     this.amount,
@@ -31,6 +32,7 @@ class ReceiptComplaint {
       text: trimmedString(json['text']),
       resolved: looseInt(json['status']) == 1,
       studentId: looseInt(json['studentId']),
+      payrollRecordId: looseInt(json['payrollRecordId']),
       personName: nonEmptyString(json['studentName']),
       operationType: type,
       amount: looseNum(json['amount']),
@@ -54,6 +56,9 @@ class ReceiptComplaint {
 
   /// `null` for a payout complaint.
   final int? studentId;
+
+  /// Present on a salary payout complaint.
+  final int? payrollRecordId;
 
   /// The student, or the person who was paid.
   final String? personName;

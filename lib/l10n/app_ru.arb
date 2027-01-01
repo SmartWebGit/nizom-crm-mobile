@@ -182,6 +182,9 @@
   "fieldBirthday": "Дата рождения",
   "fieldCenter": "Центр",
   "errorNoConnection": "Нет соединения с сервером. Проверьте интернет.",
+  "offlineModalTitle": "Нет подключения к интернету",
+  "offlineModalBody": "Проверьте Wi-Fi или мобильные данные. Приложение продолжит работу, как только связь появится.",
+  "offlineModalRetry": "Проверить подключение",
   "errorBadRequest": "Некорректный запрос",
   "errorForbidden": "Доступ запрещён",
   "errorNotFound": "Данные не найдены",
@@ -195,7 +198,7 @@
   "errorPayrollLineNotFound": "Расчёт изменился — карточка обновлена, проверьте строку ещё раз.",
   "errorMentorNoContract": "У ментора нет действующего договора зарплаты на эту дату — сначала заведите договор.",
   "errorMentorLastTeacher": "Это единственный ментор подгруппы с будущими уроками — сначала добавьте в подгруппу другого ментора.",
-  "errorPastEditForbidden": "Прошедшие даты расписания может менять только управляющий или SuperAdmin.",
+  "errorPastEditForbidden": "Прошедшие даты расписания может менять только менеджер или суперадмин.",
   "errorPastEditReasonRequired": "Это изменение прошедшей даты — укажите причину и сохраните ещё раз.",
   "navHome": "Главная",
   "@navHome": {
@@ -213,7 +216,7 @@
   "@themeDark": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
-  "themeSystem": "Системный",
+  "themeSystem": "Системная",
   "@themeSystem": {
     "description": "New string, not on the web. Tajik reviewed (2026-12-03)."
   },
@@ -229,7 +232,7 @@
       }
     }
   },
-  "groupsSearchHint": "Поиск…",
+  "groupsSearchHint": "Поиск по названию",
   "filterAll": "Все",
   "filterStatus": "Статус",
   "filterCourse": "Курс",
@@ -451,7 +454,7 @@
       }
     }
   },
-  "studentWalletAccountNumber": "счёт {code}",
+  "studentWalletAccountNumber": "кошелёк {code}",
   "@studentWalletAccountNumber": {
     "placeholders": {
       "code": {
@@ -1508,7 +1511,7 @@
   "@journalGrades": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."
   },
-  "journalSwipeHint": "листай",
+  "journalSwipeHint": "листайте",
   "@journalSwipeHint": {
     "description": "Journal and groups by the Mentor canvas (2026-11-27). Tajik reviewed (2026-12-03)."
   },
@@ -2486,7 +2489,7 @@
   "@deskCoveredByWallet": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11)."
   },
-  "studentsSearchHint": "Поиск по имени",
+  "studentsSearchHint": "Поиск по имени или телефону",
   "@studentsSearchHint": {
     "description": "Staff home and student card, Admin/Manager (2026-12-11)."
   },
@@ -2564,7 +2567,7 @@
   "@topUpNotesLabel": {
     "description": "Accept a payment on the staff's student card, Admin/Manager (2026-12-11)."
   },
-  "topUpNotesHint": "Например: оплата за декабрь",
+  "topUpNotesHint": "Например: оплата за месяц",
   "@topUpNotesHint": {
     "description": "Accept a payment on the staff's student card, Admin/Manager (2026-12-11)."
   },
@@ -4133,7 +4136,7 @@
   "@txIncomeDescriptionHint": {
     "description": "Money actions of the staff: manual income/expense, refund, cancel, forgive a debt, Admin/Manager (2026-12-12)."
   },
-  "txExpenseDescriptionHint": "Например: аренда за декабрь",
+  "txExpenseDescriptionHint": "Например: аренда помещения",
   "@txExpenseDescriptionHint": {
     "description": "Money actions of the staff: manual income/expense, refund, cancel, forgive a debt, Admin/Manager (2026-12-12)."
   },
@@ -4248,7 +4251,7 @@
   "@reverseTitle": {
     "description": "Money actions of the staff: manual income/expense, refund, cancel, forgive a debt, Admin/Manager (2026-12-12)."
   },
-  "reverseHint": "Деньги вернутся обратной строкой в тот же день. Отменить отмену нельзя, причину увидит управляющий.",
+  "reverseHint": "Деньги вернутся обратной строкой в тот же день. Отменить отмену нельзя, причину увидит менеджер.",
   "@reverseHint": {
     "description": "Money actions of the staff: manual income/expense, refund, cancel, forgive a debt, Admin/Manager (2026-12-12)."
   },
@@ -4923,7 +4926,7 @@
   "@salaryTotalNotCalculated": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12)."
   },
-  "salaryTotalToApprove": "{count, plural, one{{count} рассчитан — к утверждению} few{{count} рассчитаны — к утверждению} many{{count} рассчитаны — к утверждению} other{{count} рассчитаны — к утверждению}}",
+  "salaryTotalToApprove": "{count, plural, one{{count} рассчитан — к утверждению} few{{count} рассчитаны — к утверждению} many{{count} рассчитано — к утверждению} other{{count} рассчитано — к утверждению}}",
   "@salaryTotalToApprove": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
     "placeholders": {
@@ -4932,7 +4935,7 @@
       }
     }
   },
-  "salaryTotalToPay": "{count, plural, one{{count} утверждён — осталось выплатить} few{{count} утверждены — осталось выплатить} many{{count} утверждены — осталось выплатить} other{{count} утверждены — осталось выплатить}}",
+  "salaryTotalToPay": "{count, plural, one{{count} утверждён — осталось выплатить} few{{count} утверждены — осталось выплатить} many{{count} утверждено — осталось выплатить} other{{count} утверждено — осталось выплатить}}",
   "@salaryTotalToPay": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
     "placeholders": {
@@ -4941,7 +4944,7 @@
       }
     }
   },
-  "salaryTotalPaid": "{count, plural, one{{count} выплачен} few{{count} выплачены} many{{count} выплачены} other{{count} выплачены}}",
+  "salaryTotalPaid": "{count, plural, one{{count} выплачен} few{{count} выплачены} many{{count} выплачено} other{{count} выплачено}}",
   "@salaryTotalPaid": {
     "description": "Salary of the month, records, corrections, bulk steps for the Manager (2026-12-12).",
     "placeholders": {
@@ -7950,7 +7953,7 @@
   "@smsTemplateToggleError": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsTemplateCashDeskLocked": "Выключить SMS об оплатах, возвратах и зарплате может только управляющий: по ним клиент проверяет кассу.",
+  "smsTemplateCashDeskLocked": "Выключить SMS об оплатах, возвратах и зарплате может только менеджер: по ним клиент проверяет кассу.",
   "@smsTemplateCashDeskLocked": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
@@ -8391,7 +8394,7 @@
   "@smsComposePickStudents": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)"
   },
-  "smsComposePicked": "{count, plural, one{Выбрана {count}} few{Выбрано {count}} many{Выбрано {count}} other{Выбрано {count}}}",
+  "smsComposePicked": "{count, plural, one{Выбрано: {count}} few{Выбрано: {count}} many{Выбрано: {count}} other{Выбрано: {count}}}",
   "@smsComposePicked": {
     "description": "SMS: templates, log, campaigns (Admin/Manager settings)",
     "placeholders": {
@@ -8939,7 +8942,7 @@
       }
     }
   },
-  "auditEnum": "{key, select, ActiveStatus_Active{Активен} ActiveStatus_Inactive{Неактивен} ActiveStatus_Completed{Завершён} AdjustmentType_Bonus{Премия} AdjustmentType_Fine{Штраф} AdjustmentType_Advance{Аванс} AdvanceStatus_Pending{Ещё не вычтен} AdvanceStatus_Deducted{Вычтен из зарплаты} AdvanceStatus_Cancelled{Отменён} AttendanceStatus_Present{Был} AttendanceStatus_Absent{Не был} AttendanceStatus_Late{Опоздал} AttendanceStatus_Excused{Уважительная причина} BillingCycleStatus_Pending{Не оплачено} BillingCycleStatus_Paid{Оплачено} BillingCycleStatus_Voided{Отменено} CandidateStatus_New{Новый} CandidateStatus_Contacted{Связались} CandidateStatus_Trial{Пробный урок} CandidateStatus_Converted{Стал учеником} CandidateStatus_Rejected{Отказ} CenterSubscriptionStatus_Active{Подписка действует} CenterSubscriptionStatus_Grace{Льготный период} CenterSubscriptionStatus_ReadOnly{Только просмотр} CommentCategory_General{Общий} CommentCategory_Positive{Похвала} CommentCategory_Warning{Предупреждение} CommentCategory_Behavior{Поведение} CommentCategory_Homework{Домашнее задание} CommentCategory_Participation{Активность на уроке} DayOfWeek_Sunday{Воскресенье} DayOfWeek_Monday{Понедельник} DayOfWeek_Tuesday{Вторник} DayOfWeek_Wednesday{Среда} DayOfWeek_Thursday{Четверг} DayOfWeek_Friday{Пятница} DayOfWeek_Saturday{Суббота} ExpenseCategory_Salary{Зарплата} ExpenseCategory_Rent{Аренда} ExpenseCategory_Utilities{Коммунальные} ExpenseCategory_Internet{Интернет} ExpenseCategory_Equipment{Оборудование} ExpenseCategory_Maintenance{Ремонт} ExpenseCategory_Marketing{Реклама} ExpenseCategory_Tax{Налоги} ExpenseCategory_Refund{Возврат денег} ExpenseCategory_Other{Другое} FinanceLedgerEntryType_Income{Доход} FinanceLedgerEntryType_Expense{Расход} FinanceLedgerSourceType_TopUp{Пополнение кошелька} FinanceLedgerSourceType_Withdrawal{Вывод с кошелька} FinanceLedgerSourceType_ManualTransaction{Ручной доход/расход} FinanceLedgerSourceType_Payroll{Зарплата} FinanceLedgerSourceType_Expense{Расход} FinanceLedgerSourceType_Reversal{Отмена операции} FinanceLedgerSourceType_DiscountAdjustment{Корректировка скидки} FinanceLedgerSourceType_Backfill{Перенос старых данных} FinanceReconciliationSeverity_Info{Информация} FinanceReconciliationSeverity_Warning{Предупреждение} FinanceReconciliationSeverity_Critical{Критично} Gender_Male{Мужской} Gender_Female{Женский} GroupLessonPlanStatus_Active{Действует} GroupLessonPlanStatus_Archived{В архиве} GroupLessonPlanStatus_Rejected{Отклонён} GuardianRelation_Father{Отец} GuardianRelation_Mother{Мать} GuardianRelation_Grandfather{Дедушка} GuardianRelation_Grandmother{Бабушка} GuardianRelation_Brother{Брат} GuardianRelation_Sister{Сестра} GuardianRelation_Uncle{Дядя} GuardianRelation_Aunt{Тётя} GuardianRelation_Other{Другое} KnowledgeLevel_Beginner{Начальный} KnowledgeLevel_Intermediate{Средний} KnowledgeLevel_Advanced{Продвинутый} LessonType_Regular{Обычный урок} LessonType_Exam{Экзамен} LessonType_Test{Тест} LessonType_Practice{Практика} OccupationStatus_Student{Учится} OccupationStatus_Mentor{Ментор} OccupationStatus_SMM{SMM} OccupationStatus_Programmer{Программист} OccupationStatus_Administrator{Администратор} OccupationStatus_Methodologist{Методист} OccupationStatus_Curator{Куратор} OccupationStatus_HRManager{HR-менеджер} OccupationStatus_Marketer{Маркетолог} OccupationStatus_Designer{Дизайнер} OccupationStatus_Security{Охрана} OccupationStatus_Support{Поддержка} OccupationStatus_Financier{Финансист} OccupationStatus_Cleaner{Уборка} OccupationStatus_Other{Другое} PaymentMethod_Cash{Наличные} PaymentMethod_CreditCard{Карта} PaymentMethod_BankTransfer{Банковский перевод} PaymentMethod_MobilePayment{Онлайн} PaymentMethod_Other{Другое} PaymentStatus_Failed{Не оплачено} PaymentStatus_Completed{Оплачено} PaymentStatus_Paid{Оплачено} PaymentStatus_Pending{Ожидает оплаты} PayrollStatus_Draft{Черновик} PayrollStatus_Calculated{Рассчитана} PayrollStatus_Approved{Утверждена} PayrollStatus_Paid{Выплачена} PayrollStatus_Cancelled{Отменена} PreferredTime_Morning{Утро} PreferredTime_Afternoon{День} PreferredTime_Evening{Вечер} ReceiptComplaintStatus_New{Новая} ReceiptComplaintStatus_Resolved{Решена} SalaryType_Fixed{Оклад} SalaryType_Hourly{Почасовая} SalaryType_Percentage{Процент от оплат} SalaryType_Mixed{Смешанная} SalaryType_PerGroup{За группу} SmsEventType_MentorWelcome{Приветствие ментора} SmsEventType_StudentWelcome{Приветствие ученика} SmsEventType_EmployeeWelcome{Приветствие сотрудника} SmsEventType_Otp{Код входа} SmsEventType_TaskCriticalReminder{Срочная задача} SmsEventType_WalletTopUp{Пополнение кошелька} SmsEventType_WalletCharge{Списание с кошелька} SmsEventType_WalletInsufficientFunds{Не хватает денег} SmsEventType_WalletCodeBackfill{Код кошелька} SmsEventType_TariffAssigned{Назначен тариф} SmsEventType_SubscriptionGraceStarted{Льготный период} SmsEventType_SubscriptionReadOnly{Подписка истекла} SmsEventType_SmsBalanceLow{Заканчиваются SMS} SmsEventType_SmsBalanceExhausted{SMS закончились} SmsEventType_SubscriptionResumed{Подписка возобновлена} SmsEventType_Custom{Своя рассылка} SmsEventType_WalletWithdraw{Вывод с кошелька} SmsEventType_WalletReversal{Отмена операции} TaskCategory_Finance{Финансы} TaskCategory_Sales{Продажи} TaskCategory_Journal{Журнал} TaskCategory_Teachers{Менторы} TaskCategory_Documentation{Документы} TaskCategory_Marketing{Маркетинг} TaskCategory_Technical{Техника} TaskCategory_Operations{Работа филиала} TaskCategory_Other{Другое} TaskPriority_Low{Низкий} TaskPriority_Medium{Средний} TaskPriority_High{Высокий} TaskPriority_Critical{Срочный} TaskStatus_New{Новая} TaskStatus_InProgress{В работе} TaskStatus_Submitted{На проверке} TaskStatus_Returned{На доработке} TaskStatus_Completed{Выполнена} TaskStatus_Cancelled{Отменена} TransactionCategory_StudentPayment{Оплата ученика} TransactionCategory_Grant{Грант} TransactionCategory_DonorFunding{Спонсорские} TransactionCategory_ServiceIncome{Доход от услуг} TransactionCategory_DiscountAdjustment{Корректировка скидки} TransactionCategory_OtherIncome{Прочий доход} TransactionCategory_MentorSalary{Зарплата ментора} TransactionCategory_EmployeeSalary{Зарплата сотрудника} TransactionCategory_Rent{Аренда} TransactionCategory_Utilities{Коммунальные} TransactionCategory_EducationalMaterials{Учебные материалы} TransactionCategory_Marketing{Реклама} TransactionCategory_Maintenance{Ремонт} TransactionCategory_Transport{Транспорт} TransactionCategory_SalaryAdvance{Аванс} TransactionCategory_OtherExpense{Прочий расход} TransactionType_Income{Доход} TransactionType_Expense{Расход} AccountLogType_TopUp{Пополнение} AccountLogType_MonthlyCharge{Списание за месяц} AccountLogType_ClusterMonthlyCharge{Списание за месяц (когорта)} AccountLogType_Withdraw{Вывод денег} AccountLogType_Discount{Перерасчёт скидки} AccountLogType_ClusterDiscount{Перерасчёт скидки (когорта)} AccountLogType_Refund{Возврат} AccountLogType_Adjustment{Корректировка} other{{key}}}",
+  "auditEnum": "{key, select, ActiveStatus_Active{Активен} ActiveStatus_Inactive{Неактивен} ActiveStatus_Completed{Завершён} AdjustmentType_Bonus{Премия} AdjustmentType_Fine{Штраф} AdjustmentType_Advance{Аванс} AdvanceStatus_Pending{Ещё не вычтен} AdvanceStatus_Deducted{Вычтен из зарплаты} AdvanceStatus_Cancelled{Отменён} AttendanceStatus_Present{Был} AttendanceStatus_Absent{Не был} AttendanceStatus_Late{Опоздал} AttendanceStatus_Excused{Уважительная причина} BillingCycleStatus_Pending{Не оплачено} BillingCycleStatus_Paid{Оплачено} BillingCycleStatus_Voided{Отменено} CandidateStatus_New{Новый} CandidateStatus_Contacted{Связались} CandidateStatus_Trial{Пробный урок} CandidateStatus_Converted{Стал учеником} CandidateStatus_Rejected{Отказ} CenterSubscriptionStatus_Active{Подписка действует} CenterSubscriptionStatus_Grace{Льготный период} CenterSubscriptionStatus_ReadOnly{Только просмотр} CommentCategory_General{Общий} CommentCategory_Positive{Похвала} CommentCategory_Warning{Предупреждение} CommentCategory_Behavior{Поведение} CommentCategory_Homework{Домашнее задание} CommentCategory_Participation{Активность на уроке} DayOfWeek_Sunday{Воскресенье} DayOfWeek_Monday{Понедельник} DayOfWeek_Tuesday{Вторник} DayOfWeek_Wednesday{Среда} DayOfWeek_Thursday{Четверг} DayOfWeek_Friday{Пятница} DayOfWeek_Saturday{Суббота} ExpenseCategory_Salary{Зарплата} ExpenseCategory_Rent{Аренда} ExpenseCategory_Utilities{Коммунальные} ExpenseCategory_Internet{Интернет} ExpenseCategory_Equipment{Оборудование} ExpenseCategory_Maintenance{Ремонт} ExpenseCategory_Marketing{Реклама} ExpenseCategory_Tax{Налоги} ExpenseCategory_Refund{Возврат денег} ExpenseCategory_Other{Другое} FinanceLedgerEntryType_Income{Доход} FinanceLedgerEntryType_Expense{Расход} FinanceLedgerSourceType_TopUp{Пополнение кошелька} FinanceLedgerSourceType_Withdrawal{Вывод с кошелька} FinanceLedgerSourceType_ManualTransaction{Ручной доход/расход} FinanceLedgerSourceType_Payroll{Зарплата} FinanceLedgerSourceType_Expense{Расход} FinanceLedgerSourceType_Reversal{Отмена операции} FinanceLedgerSourceType_DiscountAdjustment{Корректировка скидки} FinanceLedgerSourceType_Backfill{Перенос старых данных} FinanceReconciliationSeverity_Info{Информация} FinanceReconciliationSeverity_Warning{Предупреждение} FinanceReconciliationSeverity_Critical{Критично} Gender_Male{Мужской} Gender_Female{Женский} GroupLessonPlanStatus_Active{Действует} GroupLessonPlanStatus_Archived{В архиве} GroupLessonPlanStatus_Rejected{Отклонён} GuardianRelation_Father{Отец} GuardianRelation_Mother{Мать} GuardianRelation_Grandfather{Дедушка} GuardianRelation_Grandmother{Бабушка} GuardianRelation_Brother{Брат} GuardianRelation_Sister{Сестра} GuardianRelation_Uncle{Дядя} GuardianRelation_Aunt{Тётя} GuardianRelation_Other{Другое} KnowledgeLevel_Beginner{Начальный} KnowledgeLevel_Intermediate{Средний} KnowledgeLevel_Advanced{Продвинутый} LessonType_Regular{Обычный урок} LessonType_Exam{Экзамен} LessonType_Test{Тест} LessonType_Practice{Практика} OccupationStatus_Student{Учится} OccupationStatus_Mentor{Ментор} OccupationStatus_SMM{SMM} OccupationStatus_Programmer{Программист} OccupationStatus_Administrator{Администратор} OccupationStatus_Methodologist{Методист} OccupationStatus_Curator{Куратор} OccupationStatus_HRManager{HR-менеджер} OccupationStatus_Marketer{Маркетолог} OccupationStatus_Designer{Дизайнер} OccupationStatus_Security{Охрана} OccupationStatus_Support{Поддержка} OccupationStatus_Financier{Финансист} OccupationStatus_Cleaner{Уборка} OccupationStatus_Other{Другое} PaymentMethod_Cash{Наличные} PaymentMethod_CreditCard{Карта} PaymentMethod_BankTransfer{Банковский перевод} PaymentMethod_MobilePayment{Онлайн} PaymentMethod_Other{Другое} PaymentStatus_Failed{Не оплачено} PaymentStatus_Completed{Оплачено} PaymentStatus_Paid{Оплачено} PaymentStatus_Pending{Ожидает оплаты} PayrollStatus_Draft{Черновик} PayrollStatus_Calculated{Рассчитана} PayrollStatus_Approved{Утверждена} PayrollStatus_Paid{Выплачена} PayrollStatus_Cancelled{Отменена} PreferredTime_Morning{Утро} PreferredTime_Afternoon{День} PreferredTime_Evening{Вечер} ReceiptComplaintStatus_New{Новая} ReceiptComplaintStatus_Resolved{Решена} SalaryType_Fixed{Оклад} SalaryType_Hourly{Почасовая} SalaryType_Percentage{Процент от оплат} SalaryType_Mixed{Смешанная} SalaryType_PerGroup{За группу} SmsEventType_MentorWelcome{Приветствие ментора} SmsEventType_StudentWelcome{Приветствие ученика} SmsEventType_EmployeeWelcome{Приветствие сотрудника} SmsEventType_Otp{Код входа} SmsEventType_TaskCriticalReminder{Срочная задача} SmsEventType_WalletTopUp{Пополнение кошелька} SmsEventType_WalletCharge{Списание с кошелька} SmsEventType_WalletInsufficientFunds{Не хватает денег} SmsEventType_WalletCodeBackfill{Код кошелька} SmsEventType_TariffAssigned{Назначен тариф} SmsEventType_SubscriptionGraceStarted{Льготный период} SmsEventType_SubscriptionReadOnly{Подписка истекла} SmsEventType_SmsBalanceLow{Заканчиваются SMS} SmsEventType_SmsBalanceExhausted{SMS закончились} SmsEventType_SubscriptionResumed{Подписка возобновлена} SmsEventType_Custom{Своя рассылка} SmsEventType_WalletWithdraw{Вывод с кошелька} SmsEventType_WalletReversal{Отмена операции} SmsEventType_PayrollPaid{Выплата зарплаты} TaskCategory_Finance{Финансы} TaskCategory_Sales{Продажи} TaskCategory_Journal{Журнал} TaskCategory_Teachers{Менторы} TaskCategory_Documentation{Документы} TaskCategory_Marketing{Маркетинг} TaskCategory_Technical{Техника} TaskCategory_Operations{Работа филиала} TaskCategory_Other{Другое} TaskPriority_Low{Низкий} TaskPriority_Medium{Средний} TaskPriority_High{Высокий} TaskPriority_Critical{Срочный} TaskStatus_New{Новая} TaskStatus_InProgress{В работе} TaskStatus_Submitted{На проверке} TaskStatus_Returned{На доработке} TaskStatus_Completed{Выполнена} TaskStatus_Cancelled{Отменена} TransactionCategory_StudentPayment{Оплата ученика} TransactionCategory_Grant{Грант} TransactionCategory_DonorFunding{Спонсорские} TransactionCategory_ServiceIncome{Доход от услуг} TransactionCategory_DiscountAdjustment{Корректировка скидки} TransactionCategory_OtherIncome{Прочий доход} TransactionCategory_MentorSalary{Зарплата ментора} TransactionCategory_EmployeeSalary{Зарплата сотрудника} TransactionCategory_Rent{Аренда} TransactionCategory_Utilities{Коммунальные} TransactionCategory_EducationalMaterials{Учебные материалы} TransactionCategory_Marketing{Реклама} TransactionCategory_Maintenance{Ремонт} TransactionCategory_Transport{Транспорт} TransactionCategory_SalaryAdvance{Аванс} TransactionCategory_OtherExpense{Прочий расход} TransactionType_Income{Доход} TransactionType_Expense{Расход} AccountLogType_TopUp{Пополнение} AccountLogType_MonthlyCharge{Списание за месяц} AccountLogType_ClusterMonthlyCharge{Списание за месяц (когорта)} AccountLogType_Withdraw{Вывод денег} AccountLogType_Discount{Перерасчёт скидки} AccountLogType_ClusterDiscount{Перерасчёт скидки (когорта)} AccountLogType_Refund{Возврат} AccountLogType_Adjustment{Корректировка} other{{key}}}",
   "@auditEnum": {
     "description": "Audit: labels of records, fields, values, exports and logins (from the web's audit locales)",
     "placeholders": {
@@ -10574,5 +10577,147 @@
   "parentRelationSister": "Сестра",
   "parentRelationUncle": "Дядя",
   "parentRelationAunt": "Тётя",
-  "parentRelationOther": "Опекун"
+  "parentRelationOther": "Опекун",
+  "passwordShow": "Показать пароль",
+  "passwordHide": "Скрыть пароль",
+  "errorTimeout": "Сервер не отвечает. Попробуйте ещё раз",
+  "subscriptionAlertStudentLimit": "Достигнут лимит учеников ({used} из {capacity})",
+  "@subscriptionAlertStudentLimit": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "morePinnedToast": "Закреплено вверху",
+  "moreUnpinnedToast": "Откреплено",
+  "deskLessonsTotalLabel": "Всего",
+  "deskLessonsActiveLabel": "Идут",
+  "deskLessonsGapsLabel": "Без темы / Д/З",
+  "deskAttendanceArrivedLabel": "Пришли",
+  "deskAttendanceLateLabel": "Опоздали",
+  "deskAttendanceAbsentLabel": "Не пришли",
+  "deskOpenClassrooms": "Аудитории за день",
+  "staffStudentShortfall": "Нужно доплатить {amount}",
+  "@staffStudentShortfall": {
+    "description": "Hint on student money card showing remaining amount to cover debt after wallet balance",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "topUpFillShortfall": "Доплатить {amount}",
+  "@topUpFillShortfall": {
+    "description": "Quick-fill button in top-up sheet for remaining shortfall after wallet balance",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawFillAll": "Весь баланс · {amount}",
+  "@withdrawFillAll": {
+    "description": "Quick-fill button in withdraw sheet to fill full wallet balance",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashCountShort": "{count} оп.",
+  "@cashCountShort": {
+    "description": "Compact operation count next to a cashier total",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyCashOpenOperations": "Операции за день",
+  "@dailyCashOpenOperations": {
+    "description": "Button on daily cash screen to view all operations of that day"
+  },
+  "journalOfflineMonth": "Нет интернета. В виде «Месяц» правки не сохраняются — перейдите в «День».",
+  "@journalOfflineMonth": {
+    "description": "Banner in journal Month view when offline explaining edits work only in Day view"
+  },
+  "unmarkedLimitWarning": "За один раз можно отметить не более {max} уроков.",
+  "@unmarkedLimitWarning": {
+    "description": "Warning shown when user selects more unmarked lessons than the batch limit",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardRoomFreeNow": "Свободна сейчас",
+  "@dashboardRoomFreeNow": {
+    "description": "Badge on a classroom header in today's schedule when the room is currently free"
+  },
+  "dashboardConflictsOnly": "Только накладки",
+  "@dashboardConflictsOnly": {
+    "description": "Filter chip on classroom schedule screen to show only rooms with overlapping lessons"
+  },
+  "dashboardNoConflicts": "Накладок нет",
+  "@dashboardNoConflicts": {
+    "description": "Empty state on classroom schedule screen when overlaps-only filter finds no conflicts"
+  },
+  "reportsRangeOrderError": "«От» не может быть больше «до»",
+  "@reportsRangeOrderError": {
+    "description": "Validation error in report number range filter when min exceeds max"
+  },
+  "settingsPrinterCopyCode": "Скопировать код",
+  "@settingsPrinterCopyCode": {
+    "description": "Button in printer pairing sheet to copy the pairing code"
+  },
+  "settingsPrinterCodeCopied": "Код скопирован",
+  "@settingsPrinterCodeCopied": {
+    "description": "Toast after copying the printer pairing code"
+  },
+  "settingsReceiptSectionCompany": "Организация",
+  "@settingsReceiptSectionCompany": {
+    "description": "Section divider for organization fields in receipt settings"
+  },
+  "settingsReceiptSectionContacts": "Контакты и адрес",
+  "@settingsReceiptSectionContacts": {
+    "description": "Section divider for contact fields in receipt settings"
+  },
+  "settingsReceiptSectionFooter": "Подписи и низ чека",
+  "@settingsReceiptSectionFooter": {
+    "description": "Section divider for labels and footer fields in receipt settings"
+  },
+  "reverseDoneReturned": "Операция отменена · вернулось {amount}",
+  "@reverseDoneReturned": {
+    "description": "Toast after reversing a charge operation showing the actual refunded amount. Tajik needs review",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reverseHintCharge": "Если после оплаты менялась скидка, вернётся пересчитанная сумма (вплоть до 0 TJS). Отменить отмену нельзя, причину увидит менеджер.",
+  "@reverseHintCharge": {
+    "description": "Hint in reverse operation sheet for student charge reversals after possible discount changes. Tajik needs review"
+  },
+  "candidatesCount": "{count, plural, one{{count} заявка} few{{count} заявки} many{{count} заявок} other{{count} заявок}}",
+  "@candidatesCount": {
+    "description": "Subtitle counter of total applications on candidates screen",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCopyLogin": "Скопировать логин",
+  "@profileCopyLogin": {
+    "description": "Tooltip on button that copies a student's username"
+  },
+  "profileLoginCopied": "Логин скопирован",
+  "@profileLoginCopied": {
+    "description": "Toast after copying a student's username"
+  }
 }

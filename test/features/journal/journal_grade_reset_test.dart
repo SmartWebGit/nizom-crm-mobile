@@ -214,7 +214,7 @@ void main() {
 
       expect(find.text(_l10n.journalSwitchLessonTitle), findsNothing);
       expect(
-        find.text(_l10n.journalKeptUnsaved('FL-01 · Пн, 10 янв')),
+        find.text(_l10n.journalKeptUnsaved('FL-01 · Пн, 10\u00A0янв')),
         findsOneWidget,
       );
       expect(repo.saved, isEmpty);

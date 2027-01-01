@@ -253,9 +253,7 @@ void main() {
   });
 
   group('AppNavBar sound control', () {
-    testWidgets('suppresses tap sound when playTapSound is false', (
-      tester,
-    ) async {
+    testWidgets('suppresses tap sound when playSound is false', (tester) async {
       var selected = 0;
       final played = recordSounds();
       await pumpApp(
@@ -274,7 +272,7 @@ void main() {
             ),
           ],
           selectedIndex: selected,
-          playTapSound: false,
+          playSound: false,
           onSelected: (index) => selected = index,
         ),
       );

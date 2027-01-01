@@ -27,8 +27,6 @@ import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/send_with_mentor_conflict.dart';
 import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
-/// `code` of "this teacher has no payroll contract in force" (`nizom-docs/api/groups.md`).
-
 /// "New group" and "Edit group" for the branch's admin and manager: the name, the course, the
 /// mentor, the lesson days and time, the classroom and a description. A busy mentor or classroom
 /// is asked about and can be saved anyway. The picture and the group's start stay on the web.
@@ -161,7 +159,7 @@ class _GroupFormSheetState extends ConsumerState<GroupFormSheet> {
       messenger.showSuccess(
         group == null ? l10n.groupCreated : l10n.groupSaved,
       );
-      navigator.pop(true);
+      if (mounted) navigator.pop(true);
     } on Object catch (error) {
       if (mounted) {
         setState(() => _error = error);

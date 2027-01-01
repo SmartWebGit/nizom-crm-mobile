@@ -238,9 +238,14 @@ class SalaryPersonRow extends ConsumerWidget {
       if (!busy) unawaited(_openMenu(context, ref));
     }
 
+    final now = dushanbeNow();
+    final isPastMonth =
+        month.year < now.year ||
+        (month.year == now.year && month.month < now.month);
     return SalaryRowTile(
       row: row,
       busy: busy,
+      isPastMonth: isPastMonth,
       onTap: switch (row.recordId) {
         final id? => () => context.push(AppRoutes.salaryRecord(id)),
         null => openMenu,

@@ -13,15 +13,23 @@ enum WalletOperation {
   /// A discount set or taken back on a paid month (`Discount`, `ClusterDiscount`).
   discount,
 
-  /// A correction by hand (`Adjustment`) or the service line that keeps the balance at zero
-  /// (`BalanceClamp`).
+  /// A correction by hand (`Adjustment`).
   adjustment,
+
+  /// Service line that keeps the wallet balance at zero when a revoked discount exceeds it
+  /// (`BalanceClamp`). Cannot be cancelled on its own.
+  balanceClamp,
 
   /// The cash desk cancelled another operation (`AntiGravity…`).
   reversal,
 
   /// A key this app does not know yet: the server's own caption is shown.
   other;
+
+  /// Whether the cash desk may cancel this line (`nizom-docs/api/wallet.md` §3): discount lines,
+  /// balance clamps and cancellations themselves are never offered for cancellation.
+  bool get canBeReversed =>
+      this != discount && this != balanceClamp && this != reversal;
 
   static WalletOperation fromKey(String? key) {
     if (key == null) return other;
@@ -31,7 +39,8 @@ enum WalletOperation {
       'Withdraw' => withdraw,
       'MonthlyCharge' || 'ClusterMonthlyCharge' => monthlyCharge,
       'Discount' || 'ClusterDiscount' => discount,
-      'Adjustment' || 'BalanceClamp' => adjustment,
+      'Adjustment' => adjustment,
+      'BalanceClamp' => balanceClamp,
       _ => other,
     };
   }

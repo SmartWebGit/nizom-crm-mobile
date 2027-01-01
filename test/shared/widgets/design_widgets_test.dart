@@ -28,15 +28,33 @@ void main() {
       'face height of its size plus the edge; small keeps a 44 tap area',
       (tester) async {
         for (final size in AppButtonSize.values) {
+          var taps = 0;
           await tester.pumpWidget(
-            _wrap(AppButton(label: 'Go', onPressed: () {}, size: size)),
+            _wrap(AppButton(label: 'Go', onPressed: () => taps++, size: size)),
           );
           final drawn = size.height + AppSizes.edge;
           final expected = drawn < AppSizes.minTouch
               ? AppSizes.minTouch
               : drawn;
           expect(tester.getSize(find.byType(AppButton)).height, expected);
-          expect(tester.getSize(find.byType(EdgePressable)).height, drawn);
+          expect(tester.getSize(find.byType(EdgePressable)).height, expected);
+          expect(
+            tester
+                .getSize(
+                  find.descendant(
+                    of: find.byType(EdgePressable),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .height,
+            size.height,
+          );
+          if (size == AppButtonSize.small) {
+            final topLeft = tester.getTopLeft(find.byType(AppButton));
+            await tester.tapAt(topLeft + const Offset(12, 2));
+            await tester.pumpAndSettle();
+            expect(taps, 1);
+          }
         }
       },
     );

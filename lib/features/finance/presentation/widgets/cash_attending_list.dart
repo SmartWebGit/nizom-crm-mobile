@@ -4,6 +4,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_control_issues.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_issues_providers.dart';
+import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_attending_row.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_attending_sheet.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/widgets/cash_tab_hint.dart';
@@ -32,9 +33,13 @@ class CashAttendingList extends ConsumerWidget {
             value: ref.watch(cashAttendingProvider),
             padding: const EdgeInsets.all(AppSpacing.s2),
             separatorHeight: AppSpacing.s1h,
+            framedEmpty: false,
             emptyMessage: l10n.cashAttendingEmpty,
             placeholder: _skeletonAttending,
-            onRefresh: () => ref.refresh(cashAttendingProvider.future),
+            onRefresh: () {
+              ref.invalidate(cashControlSummaryProvider);
+              return ref.refresh(cashAttendingProvider.future);
+            },
             onLoadMore: () =>
                 ref.read(cashAttendingProvider.notifier).loadMore(),
             itemBuilder: (context, row) => CashAttendingRow(

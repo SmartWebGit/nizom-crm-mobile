@@ -34,10 +34,10 @@ abstract class PayrollContract with _$PayrollContract {
 
   const factory PayrollContract({
     @JsonKey(defaultValue: 0) required int id,
-    @JsonKey(fromJson: parseDate) DateTime? effectiveFrom,
+    @JsonKey(fromJson: parseDay) DateTime? effectiveFrom,
 
     /// `null`: no end.
-    @JsonKey(fromJson: parseDate) DateTime? effectiveTo,
+    @JsonKey(fromJson: parseDay) DateTime? effectiveTo,
     @JsonKey(defaultValue: false) required bool isCurrent,
 
     /// Paid or approved months lie in its period: it can no longer be changed or deleted.

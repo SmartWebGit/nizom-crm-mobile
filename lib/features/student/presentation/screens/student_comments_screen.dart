@@ -33,22 +33,25 @@ class StudentCommentsScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.studentMentorCommentsTitle),
       ),
-      body: PagedListView<StudentJournalComment>(
-        value: ref.watch(studentAllCommentsProvider),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenH,
-          AppSpacing.s3,
-          AppSpacing.screenH,
-          AppSpacing.s5,
+      body: SafeArea(
+        top: false,
+        child: PagedListView<StudentJournalComment>(
+          value: ref.watch(studentAllCommentsProvider),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenH,
+            AppSpacing.s3,
+            AppSpacing.screenH,
+            AppSpacing.s5,
+          ),
+          separatorHeight: AppSpacing.s2,
+          emptyMessage: l10n.studentEmptyComments,
+          placeholder: _skeletonComment,
+          onRefresh: () => ref.refresh(studentAllCommentsProvider.future),
+          onLoadMore: () =>
+              ref.read(studentAllCommentsProvider.notifier).loadMore(),
+          itemBuilder: (context, comment) =>
+              AppCard(child: StudentCommentRow(comment: comment)),
         ),
-        separatorHeight: AppSpacing.s2,
-        emptyMessage: l10n.studentEmptyComments,
-        placeholder: _skeletonComment,
-        onRefresh: () => ref.refresh(studentAllCommentsProvider.future),
-        onLoadMore: () =>
-            ref.read(studentAllCommentsProvider.notifier).loadMore(),
-        itemBuilder: (context, comment) =>
-            AppCard(child: StudentCommentRow(comment: comment)),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -49,7 +50,9 @@ class _UnmarkedMarkBarState extends ConsumerState<UnmarkedMarkBar> {
     final picked = ref.watch(unmarkedSelectionProvider);
     if (picked == null) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final overLimit = picked.length > UnmarkedActions.maxBatch;
     final ids = picked.take(UnmarkedActions.maxBatch).toList();
 
     return DecoratedBox(
@@ -66,16 +69,31 @@ class _UnmarkedMarkBarState extends ConsumerState<UnmarkedMarkBar> {
             horizontal: AppSpacing.screenH,
             vertical: AppSpacing.s2h,
           ),
-          child: AppButton(
-            label: ids.isEmpty
-                ? l10n.unmarkedPickHint
-                : l10n.unmarkedMarkHeld(ids.length),
-            icon: LucideIcons.circleCheck,
-            variant: AppButtonVariant.success,
-            size: AppButtonSize.medium,
-            loading: _busy,
-            locked: ref.watch(isReadOnlyProvider),
-            onPressed: ids.isEmpty || _busy ? null : () => _mark(ids),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (overLimit) ...[
+                Text(
+                  l10n.unmarkedLimitWarning(UnmarkedActions.maxBatch),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: context.appColors.warningText,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s1h),
+              ],
+              AppButton(
+                label: ids.isEmpty
+                    ? l10n.unmarkedPickHint
+                    : l10n.unmarkedMarkHeld(ids.length),
+                icon: LucideIcons.circleCheck,
+                variant: AppButtonVariant.success,
+                size: AppButtonSize.medium,
+                loading: _busy,
+                locked: ref.watch(isReadOnlyProvider),
+                onPressed: ids.isEmpty || _busy ? null : () => _mark(ids),
+              ),
+            ],
           ),
         ),
       ),

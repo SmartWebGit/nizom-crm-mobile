@@ -30,6 +30,11 @@ class SubscriptionAlert extends ConsumerWidget {
         ? l10n.subscriptionAlertReadOnly
         : status.isGrace
         ? l10n.subscriptionAlertGrace
+        : status.studentLimitReached
+        ? l10n.subscriptionAlertStudentLimit(
+            status.studentsUsed,
+            status.studentCapacity,
+          )
         : l10n.subscriptionAlertSmsLow(status.smsBalance);
     final until = status.isGrace ? status.graceUntil : null;
     return Padding(

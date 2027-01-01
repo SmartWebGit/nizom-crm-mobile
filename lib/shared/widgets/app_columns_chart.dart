@@ -61,8 +61,14 @@ class _AppColumnsChartState extends State<AppColumnsChart> {
   @override
   void didUpdateWidget(AppColumnsChart oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Another period: the picked column is a different day now.
-    if (oldWidget.entries.length != widget.entries.length) _picked = null;
+    // Another period (even of the same length, e.g. two 30-day months): drop the stale pick.
+    final changed =
+        oldWidget.entries.length != widget.entries.length ||
+        (widget.entries.isNotEmpty &&
+            oldWidget.entries.isNotEmpty &&
+            (oldWidget.entries.first.title != widget.entries.first.title ||
+                oldWidget.entries.last.title != widget.entries.last.title));
+    if (changed) _picked = null;
   }
 
   void _pick(int? index) {

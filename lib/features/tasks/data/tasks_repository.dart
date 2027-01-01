@@ -213,6 +213,8 @@ class TasksRepository {
     });
   }
 
-  /// The bytes of a file by the address from [TaskAttachment.url].
-  Future<Uint8List> download(String url) => downloadBytes(_dio, url);
+  /// `GET /api/tasks/{taskId}/attachments/{attachmentId}/file`: the file's bytes via authorized
+  /// route (direct `/uploads/documents/...` links are closed on the server).
+  Future<Uint8List> download(int taskId, int attachmentId) =>
+      downloadBytes(_dio, '/tasks/$taskId/attachments/$attachmentId/file');
 }

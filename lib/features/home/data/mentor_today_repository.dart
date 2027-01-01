@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/core/network/api_envelope.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/dio_client.dart';
+import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
 
 final mentorTodayRepositoryProvider = Provider<MentorTodayRepository>(
@@ -24,7 +25,10 @@ class MentorTodayRepository {
   /// `GET /api/Dashboard/today-lessons`: today by Dushanbe, the whole day on one page.
   Future<List<DayLesson>> todayLessons() {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>('/Dashboard/today-lessons');
+      final response = await _dio.get<JsonObject>(
+        '/Dashboard/today-lessons',
+        queryParameters: {'date': dushanbeToday()},
+      );
       return response.dataObject(
         (day) => [
           for (final item in day['items'] as List? ?? const [])

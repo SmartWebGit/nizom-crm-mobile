@@ -86,66 +86,72 @@ class _CashControlScreenState extends ConsumerState<CashControlScreen> {
             ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: AppSpacing.s2),
-          CashControlFilters(tab: _tab),
-          const SizedBox(height: AppSpacing.s3),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenH,
-              ),
-              child: FolderTabs<CashTab>(
-                expand: true,
-                selected: _tab,
-                onChanged: (tab) => setState(() => _tab = tab),
-                tabs: [
-                  FolderTab(value: CashTab.summary, label: l10n.cashTabSummary),
-                  FolderTab(
-                    value: CashTab.operations,
-                    label: l10n.cashTabOperations,
+      body: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: AppSpacing.s2),
+            CashControlFilters(tab: _tab),
+            const SizedBox(height: AppSpacing.s3),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screenH,
+                ),
+                child: FolderTabs<CashTab>(
+                  expand: true,
+                  selected: _tab,
+                  onChanged: (tab) => setState(() => _tab = tab),
+                  tabs: [
+                    FolderTab(
+                      value: CashTab.summary,
+                      label: l10n.cashTabSummary,
+                    ),
+                    FolderTab(
+                      value: CashTab.operations,
+                      label: l10n.cashTabOperations,
+                    ),
+                    FolderTab(
+                      value: CashTab.corrections,
+                      label: l10n.cashTabCorrections,
+                    ),
+                    FolderTab(
+                      value: CashTab.sms,
+                      label: l10n.cashTabSms,
+                      count: summary?.smsProblems ?? 0,
+                    ),
+                    FolderTab(
+                      value: CashTab.phones,
+                      label: l10n.cashTabPhones,
+                      count: summary?.suspiciousPhones ?? 0,
+                    ),
+                    FolderTab(
+                      value: CashTab.attending,
+                      label: l10n.cashTabAttending,
+                      count: summary?.attendingNotPaying ?? 0,
+                    ),
+                    FolderTab(
+                      value: CashTab.anomalies,
+                      label: l10n.cashTabAnomalies,
+                      count: summary?.chargeAnomalies ?? 0,
+                    ),
+                    FolderTab(
+                      value: CashTab.expenses,
+                      label: l10n.cashTabExpenses,
+                    ),
+                  ],
+                  child: CashControlTabBody(
+                    tab: _tab,
+                    onOpenTab: (tab) => setState(() => _tab = tab),
+                    onOpenWithoutReceipt: _openWithoutReceipt,
                   ),
-                  FolderTab(
-                    value: CashTab.corrections,
-                    label: l10n.cashTabCorrections,
-                  ),
-                  FolderTab(
-                    value: CashTab.sms,
-                    label: l10n.cashTabSms,
-                    count: summary?.smsProblems ?? 0,
-                  ),
-                  FolderTab(
-                    value: CashTab.phones,
-                    label: l10n.cashTabPhones,
-                    count: summary?.suspiciousPhones ?? 0,
-                  ),
-                  FolderTab(
-                    value: CashTab.attending,
-                    label: l10n.cashTabAttending,
-                    count: summary?.attendingNotPaying ?? 0,
-                  ),
-                  FolderTab(
-                    value: CashTab.anomalies,
-                    label: l10n.cashTabAnomalies,
-                    count: summary?.chargeAnomalies ?? 0,
-                  ),
-                  FolderTab(
-                    value: CashTab.expenses,
-                    label: l10n.cashTabExpenses,
-                  ),
-                ],
-                child: CashControlTabBody(
-                  tab: _tab,
-                  onOpenTab: (tab) => setState(() => _tab = tab),
-                  onOpenWithoutReceipt: _openWithoutReceipt,
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.s2),
-        ],
+            const SizedBox(height: AppSpacing.s2),
+          ],
+        ),
       ),
     );
   }

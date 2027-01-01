@@ -170,7 +170,7 @@ void main() {
       await tester.tap(find.byType(Switch).last);
       await tester.pumpAndSettle();
       expect(adapter.requests.where((r) => r.method == 'PATCH'), isEmpty);
-      expect(find.textContaining('только управляющий'), findsOneWidget);
+      expect(find.textContaining('только менеджер'), findsOneWidget);
     });
 
     testWidgets('a Manager switches an SMS off', (tester) async {

@@ -110,13 +110,16 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
     );
     final index = state.indexWhere((item) => item.lessonId == lessonId);
     final next = [...state];
+    final stored = index >= 0
+        ? (replaces ? entry : state[index].mergedWith(entry))
+        : entry;
     if (index >= 0) {
-      next[index] = replaces ? entry : state[index].mergedWith(entry);
+      next[index] = stored;
     } else {
-      next.add(entry);
+      next.add(stored);
     }
     state = next;
-    await _persist();
+    await ref.read(journalOutboxStoreProvider).upsert(stored);
     return true;
   }
 
@@ -125,11 +128,16 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
   Future<void> remove(int lessonId) async {
     await _ready;
     if (waitingFor(lessonId) == null) return;
+    final userId = _userId;
     state = [
       for (final item in state)
         if (item.lessonId != lessonId) item,
     ];
-    await _persist();
+    if (userId != null) {
+      await ref.read(journalOutboxStoreProvider).removeForUser(userId, [
+        lessonId,
+      ]);
+    }
   }
 
   /// Completes when nothing of the queue is on its way to the server.
@@ -178,6 +186,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
           (await _send(repository, item) ? sent : sentWithoutType).add(item);
         } on ApiException catch (error) {
           if (error.kind == ApiErrorKind.noConnection ||
+              error.kind == ApiErrorKind.timeout ||
               error.kind == ApiErrorKind.unauthorized) {
             break;
           }
@@ -230,11 +239,18 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
   /// Takes [done] out: the very entries that went. A lesson saved again meanwhile waits as a new
   /// one.
   Future<void> _drop(Set<QueuedLesson> done) async {
+    final userId = _userId;
     state = [
       for (final item in state)
         if (!done.contains(item)) item,
     ];
-    await _persist();
+    if (userId == null) return;
+    final stillQueued = {for (final item in state) item.lessonId};
+    final toRemove = [
+      for (final item in done)
+        if (!stillQueued.contains(item.lessonId)) item.lessonId,
+    ];
+    await ref.read(journalOutboxStoreProvider).removeForUser(userId, toRemove);
   }
 
   /// The server is down or busy: the entry is fine and goes with the next [flush].
@@ -265,16 +281,5 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
       if (rest.isNotEmpty) await repository.saveLessonBody(item.lessonId, rest);
       return false;
     }
-  }
-
-  Future<void> _persist() async {
-    final store = ref.read(journalOutboxStoreProvider);
-    final userId = _userId;
-    // Keep other accounts' entries as they are.
-    final others = [
-      for (final item in await store.load())
-        if (item.userId != userId) item,
-    ];
-    await store.save([...others, ...state]);
   }
 }

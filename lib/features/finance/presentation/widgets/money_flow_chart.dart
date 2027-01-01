@@ -37,7 +37,7 @@ class MoneyFlowChart extends StatelessWidget {
       total: (values) =>
           withSalary ? formatSignedTjs(values.first - values.last) : null,
       formatValue: formatTjs,
-      formatMark: formatAmount,
+      formatMark: formatCompactAmount,
     );
   }
 }
