@@ -30,13 +30,27 @@ import 'package:nizom_crm_mobile/features/tasks/presentation/providers/tasks_pro
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 
+/// Minimum interval between automatic Home tab-switch invalidations (avoids bursting 20+
+/// providers when a user rapidly flicks between tabs). Pull-to-refresh and return-from-background
+/// pass `force: true` and always refresh immediately.
+const _homeRefreshThrottle = Duration(seconds: 30);
+final _homeRefreshWatch = Stopwatch();
+
 /// A section stays alive while the person is elsewhere, so its numbers would go stale (a journal
 /// filled in "Groups" is still "not filled" on "Today"). The bar calls this when it opens a
 /// section: the old data stays on screen while the new one loads, scroll and filters stay (a long
 /// list reads the pages on screen again, `PagedNotifier`).
-void refreshSection(WidgetRef ref, String path) {
+void refreshSection(WidgetRef ref, String path, {bool force = false}) {
   switch (path) {
     case AppRoutes.home:
+      if (!force &&
+          _homeRefreshWatch.isRunning &&
+          _homeRefreshWatch.elapsed < _homeRefreshThrottle) {
+        return;
+      }
+      _homeRefreshWatch
+        ..reset()
+        ..start();
       ref
         ..invalidate(mentorDashboardProvider)
         ..invalidate(studentUpcomingLessonsProvider)
@@ -90,7 +104,7 @@ void refreshSection(WidgetRef ref, String path) {
 /// The app is back after a while: the section on screen asks again, and so do the open cards, the
 /// day's lessons and the money. Every long list hears of it by itself (`PagedNotifier`).
 void refreshOnReturn(WidgetRef ref, String? path) {
-  if (path != null) refreshSection(ref, path);
+  if (path != null) refreshSection(ref, path, force: true);
   ref.read(appReturnsProvider.notifier).add();
   ref
     ..invalidate(groupDetailProvider)

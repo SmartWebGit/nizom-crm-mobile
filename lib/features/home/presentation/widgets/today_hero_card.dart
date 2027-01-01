@@ -74,6 +74,8 @@ class TodayHeroCard extends StatelessWidget {
             if (details.isNotEmpty)
               Text(
                 details,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: textTheme.bodySmall?.copyWith(color: onFace),
               ),
             const SizedBox(height: AppSpacing.s3),
@@ -84,22 +86,31 @@ class TodayHeroCard extends StatelessWidget {
               edgeHeight: AppSizes.edge,
               child: SizedBox(
                 height: AppSizes.buttonMedium,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      LucideIcons.check,
-                      color: colors.primaryText,
-                      size: 20,
-                    ),
-                    const SizedBox(width: AppSpacing.s2),
-                    Text(
-                      l10n.todayOpenJournal,
-                      style: textTheme.labelLarge?.copyWith(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s3,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        LucideIcons.check,
                         color: colors.primaryText,
+                        size: 20,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.s2),
+                      Flexible(
+                        child: Text(
+                          l10n.todayOpenJournal,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: colors.primaryText,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

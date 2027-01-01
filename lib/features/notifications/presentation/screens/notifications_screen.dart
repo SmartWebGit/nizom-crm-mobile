@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -33,17 +35,32 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   bool _unreadOnly = false;
+  bool _seenSent = false;
+  bool _opening = false;
+  bool _readingAll = false;
 
   @override
   void initState() {
     super.initState();
-    // After the first frame: a provider may not change while the tree is being built.
+    // If page 1 is already cached, mark seen right after the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(notificationsProvider(false).notifier).markSeen();
+      if (mounted &&
+          !_seenSent &&
+          ref.read(notificationsProvider(false)).hasValue) {
+        _markSeenOnce();
+      }
     });
   }
 
+  void _markSeenOnce() {
+    if (_seenSent) return;
+    _seenSent = true;
+    unawaited(ref.read(notificationsProvider(false).notifier).markSeen());
+  }
+
   Future<void> _open(AppNotification notification) async {
+    if (_opening) return;
+    _opening = true;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final location = notificationLocation(
@@ -57,7 +74,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .markRead(notification);
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
+      _opening = false;
       return;
+    } finally {
+      _opening = false;
     }
     // Only while the person is still here: after "back" there is nothing to leave.
     if (location != null && router != null && mounted) {
@@ -66,12 +86,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Future<void> _readAll() async {
+    if (_readingAll) return;
+    setState(() => _readingAll = true);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     try {
       await ref.read(notificationsProvider(_unreadOnly).notifier).readAll();
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
+    } finally {
+      if (mounted) setState(() => _readingAll = false);
     }
   }
 
@@ -93,6 +117,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Mark unseen cleared only after page 1 actually loads so a failed load does not erase the bell.
+    ref.listen(notificationsProvider(false), (_, next) {
+      if (!_seenSent && next.hasValue) _markSeenOnce();
+    });
     final page = ref.watch(notificationsProvider(_unreadOnly));
     // From the server: the list holds only the pages loaded so far.
     final unread =
@@ -123,7 +151,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 variant: AppButtonVariant.outline,
                 size: AppButtonSize.small,
                 expanded: false,
-                onPressed: _readAll,
+                loading: _readingAll,
+                onPressed: _readingAll ? null : _readAll,
               ),
             ),
         ],
@@ -158,7 +187,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ? l10n.notificationsEmptyUnread
                 : l10n.notificationsEmpty,
             onRefresh: () {
-              ref.invalidate(unreadNotificationsCountProvider);
+              ref
+                ..invalidate(unreadNotificationsCountProvider)
+                ..invalidate(notificationsProvider(!_unreadOnly));
               return ref.refresh(notificationsProvider(_unreadOnly).future);
             },
             onLoadMore: () => ref

@@ -14,6 +14,7 @@ import 'package:nizom_crm_mobile/features/desk/domain/day_lessons.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/debt_row.dart';
 import 'package:nizom_crm_mobile/features/desk/domain/upcoming_payment.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_alert_section.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_attendance_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_attention_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_birthdays_block.dart';
@@ -23,6 +24,7 @@ import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_debts_b
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_expiring_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_lessons_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_quick_actions.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_section.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_unmarked_block.dart';
 import 'package:nizom_crm_mobile/features/desk/presentation/widgets/desk_upcoming_block.dart';
 import 'package:nizom_crm_mobile/features/home/domain/mentor_day_lessons.dart';
@@ -93,7 +95,6 @@ class StaffHomeView extends ConsumerWidget {
     const gap = SizedBox(height: AppSpacing.s2);
     const sectionGap = SizedBox(height: AppSpacing.s4);
     final unmarked = ref.watch(deskUnmarkedProvider);
-    final hasUnmarked = (unmarked.value?.total ?? 0) > 0;
     // The front desk's new applications, shown only when there are some: nothing to ring is no
     // block, and an error stays quiet (the list behind "All applications" shows it).
     final newCandidates = _frontDesk
@@ -154,17 +155,17 @@ class StaffHomeView extends ConsumerWidget {
               data: (day) => DeskLessonsBlock(day: day),
             ),
           ],
-          // Shown only when there is something to mark; a failed load stays quiet (secondary).
-          if (hasUnmarked) ...[
-            sectionGap,
-            SectionDivider(label: l10n.deskUnmarkedSection),
-            gap,
-            AsyncBlock<UnmarkedLessons>(
-              value: unmarked,
-              loading: const SkeletonTileList(avatar: false),
-              data: (lessons) => DeskUnmarkedBlock(unmarked: lessons),
-            ),
-          ],
+          DeskAlertSection<UnmarkedLessons>(
+            title: l10n.deskUnmarkedSection,
+            value: unmarked,
+            onRetry: () => ref.invalidate(deskUnmarkedProvider),
+            data: (lessons) => lessons.total == 0
+                ? const SizedBox.shrink()
+                : DeskSection(
+                    title: l10n.deskUnmarkedSection,
+                    child: DeskUnmarkedBlock(unmarked: lessons),
+                  ),
+          ),
           sectionGap,
           SectionDivider(label: l10n.deskDebtsSection),
           gap,

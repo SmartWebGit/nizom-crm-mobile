@@ -71,10 +71,13 @@ class DeskRepository {
     });
   }
 
-  /// `GET /api/Dashboard/today-lessons`: the whole day on one page, unfilled lessons first.
+  /// `GET /api/Dashboard/today-lessons`: the whole day by Dushanbe on one page, unfilled first.
   Future<DayLessons> lessonsToday() {
     return guardApi(() async {
-      final response = await _dio.get<JsonObject>('/Dashboard/today-lessons');
+      final response = await _dio.get<JsonObject>(
+        '/Dashboard/today-lessons',
+        queryParameters: {'date': dushanbeToday()},
+      );
       return response.dataObject(
         (day) {
           final summary = jsonObject(day['summary']);

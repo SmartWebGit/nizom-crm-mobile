@@ -35,44 +35,47 @@ class DeskAttendanceBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TodayCounterPlate(
-                icon: LucideIcons.userCheck,
-                iconFace: colors.successFill,
-                iconEdge: colors.successEdge,
-                iconColor: colors.onSuccess,
-                label: l10n.deskArrivedOf(
-                  summary.totalArrived,
-                  summary.totalStudents,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: TodayCounterPlate(
+                  icon: LucideIcons.userCheck,
+                  iconFace: colors.successFill,
+                  iconEdge: colors.successEdge,
+                  iconColor: colors.onSuccess,
+                  value: '${summary.totalArrived}/${summary.totalStudents}',
+                  label: l10n.deskAttendanceArrivedLabel,
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.s1h),
-            Expanded(
-              child: TodayCounterPlate(
-                icon: LucideIcons.clock,
-                iconFace: colors.warningFill,
-                iconEdge: colors.warningEdge,
-                iconColor: colors.onWarning,
-                label: l10n.deskLateCount(summary.totalLate),
+              const SizedBox(width: AppSpacing.s1h),
+              Expanded(
+                child: TodayCounterPlate(
+                  icon: LucideIcons.clock,
+                  iconFace: colors.warningFill,
+                  iconEdge: colors.warningEdge,
+                  iconColor: colors.onWarning,
+                  value: '${summary.totalLate}',
+                  label: l10n.deskAttendanceLateLabel,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.s1h),
-            Expanded(
-              child: TodayCounterPlate(
-                icon: LucideIcons.userX,
-                iconFace: colors.errorFill,
-                iconEdge: colors.errorEdge,
-                iconColor: colors.onSuccess,
-                label: l10n.deskAbsentCount(summary.totalAbsent),
-                state: summary.totalAbsent > 0
-                    ? TileState.problem
-                    : TileState.normal,
+              const SizedBox(width: AppSpacing.s1h),
+              Expanded(
+                child: TodayCounterPlate(
+                  icon: LucideIcons.userX,
+                  iconFace: colors.errorFill,
+                  iconEdge: colors.errorEdge,
+                  iconColor: colors.onSuccess,
+                  value: '${summary.totalAbsent}',
+                  label: l10n.deskAttendanceAbsentLabel,
+                  state: summary.totalAbsent > 0
+                      ? TileState.problem
+                      : TileState.normal,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         if (absent.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.s1h),

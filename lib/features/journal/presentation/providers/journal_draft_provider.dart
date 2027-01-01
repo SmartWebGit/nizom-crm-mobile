@@ -244,7 +244,10 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
       refused = false;
       return true;
     } on ApiException catch (error) {
-      if (error.kind != ApiErrorKind.noConnection) rethrow;
+      if (error.kind != ApiErrorKind.noConnection &&
+          error.kind != ApiErrorKind.timeout) {
+        rethrow;
+      }
       final kept = await _outbox.enqueue(
         groupId: arg.groupId,
         lessonId: arg.lessonId,

@@ -25,8 +25,18 @@ abstract final class AppRoutes {
   static String groupStudent(int groupId, int studentId) =>
       '$groups/$groupId/students/$studentId';
 
-  /// Journal of one group (opened from the group's screen).
-  static String groupJournal(int groupId) => '$groups/$groupId/journal';
+  /// Journal of one group (opened from the group's screen or directly to a specific lesson/date).
+  static String groupJournal(int groupId, {int? lessonId, DateTime? date}) {
+    final path = '$groups/$groupId/journal';
+    if (lessonId == null && date == null) return path;
+    return Uri(
+      path: path,
+      queryParameters: {
+        if (lessonId != null && lessonId > 0) 'lessonId': '$lessonId',
+        if (date != null) 'date': formatApiDate(date),
+      },
+    ).toString();
+  }
 
   /// The mentor's cluster groups; the path of the web.
   static const clusterGroups = '/cluster-groups';
