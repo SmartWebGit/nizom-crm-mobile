@@ -265,7 +265,7 @@ void main() {
         ],
       };
       await _open(tester, recordJson(status: 2, extra: groups));
-      expect(find.textContaining('IELTS-2: 4, 6 авг'), findsOneWidget);
+      expect(find.textContaining('IELTS-2: 4, 6\u00A0авг'), findsOneWidget);
       expect(find.text(_l10n.salaryUnconfirmedOpen), findsNothing);
 
       await _open(tester, recordJson(extra: groups));
@@ -399,7 +399,7 @@ void main() {
       await tester.tap(find.text('IELTS-2').first);
       await tester.pumpAndSettle();
       expect(find.text('7 из 8'), findsOneWidget);
-      expect(find.text('4, 6 авг'), findsOneWidget);
+      expect(find.text('4, 6\u00A0авг'), findsOneWidget);
       expect(find.byIcon(LucideIcons.check), findsOneWidget);
       expect(find.text('−${formatTjs(500)}'), findsOneWidget);
       expect(find.textContaining(_l10n.membershipLeft), findsOneWidget);

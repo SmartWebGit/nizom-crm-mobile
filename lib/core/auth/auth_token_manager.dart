@@ -173,7 +173,8 @@ class AuthTokenManager {
         return tokens;
       } on ApiException catch (error) {
         if (generation != _generation) throw const SessionChangedException();
-        if (error.kind == ApiErrorKind.noConnection) {
+        if (error.kind == ApiErrorKind.noConnection ||
+            error.kind == ApiErrorKind.timeout) {
           // The window counts to the moment the repeat goes out, pause included.
           if (lostAnswers < lostAnswerRetryDelays.length &&
               _now().difference(startedAt) +

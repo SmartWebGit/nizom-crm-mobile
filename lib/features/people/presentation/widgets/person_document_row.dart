@@ -59,6 +59,7 @@ class _PersonDocumentRowState extends State<PersonDocumentRow> {
     setState(() => _opening = true);
     try {
       final bytes = await widget.load();
+      if (!mounted) return;
       final kind = documentKind(bytes, path: path);
       await SharePlus.instance.share(
         ShareParams(

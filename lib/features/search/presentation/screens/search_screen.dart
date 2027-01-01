@@ -17,27 +17,35 @@ import 'package:nizom_crm_mobile/shared/widgets/app_form_hint.dart';
 import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
 
 /// The staff's search over the whole app, the web's Ctrl+K palette: quick actions and screens by
-/// their name, students, applications, groups, cluster groups and mentors by a name or a phone.
-/// The keyboard is up at once; before anything is typed the quick actions are at hand.
-class SearchScreen extends ConsumerWidget {
+/// their name, students, applications, groups, cluster groups, mentors and employees by a name or
+/// phone. Local matches filter immediately; server lists follow the debounced query (or submit).
+class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends ConsumerState<SearchScreen> {
+  String _localQuery = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final role = ref.watch(currentRoleProvider);
-    final text = ref.watch(searchQueryProvider);
+    final serverQuery = ref.watch(searchQueryProvider);
+    final local = _localQuery;
 
     final actions = [
       if (role != null)
         for (final action in QuickAction.values)
-          if (action.allowed(role) && matchesSearch(action.label(l10n), text))
+          if (action.allowed(role) && matchesSearch(action.label(l10n), local))
             action,
     ];
     final pages = [
       if (role != null)
         for (final page in searchPages(role))
-          if (text.isNotEmpty && matchesSearch(page.label(l10n), text)) page,
+          if (local.isNotEmpty && matchesSearch(page.label(l10n), local)) page,
     ];
 
     return Scaffold(
@@ -50,7 +58,9 @@ class SearchScreen extends ConsumerWidget {
           child: SearchField(
             hint: l10n.searchEverythingHint,
             autofocus: true,
+            onImmediateChanged: (value) => setState(() => _localQuery = value),
             onChanged: ref.read(searchQueryProvider.notifier).set,
+            onSubmitted: (_) => FocusScope.of(context).unfocus(),
           ),
         ),
       ),
@@ -58,6 +68,10 @@ class SearchScreen extends ConsumerWidget {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: context.screenPadding,
         children: [
+          if (serverQuery.length < minSearchLength) ...[
+            AppFormHint(l10n.searchTypeMore),
+            const SizedBox(height: AppSpacing.s2),
+          ],
           if (actions.isNotEmpty)
             SearchSection(
               label: l10n.searchQuickActions,
@@ -76,10 +90,8 @@ class SearchScreen extends ConsumerWidget {
                 ],
               ),
             ),
-          if (text.length >= minSearchLength)
-            SearchResults(foundAbove: actions.isNotEmpty || pages.isNotEmpty)
-          else
-            AppFormHint(l10n.searchTypeMore),
+          if (serverQuery.length >= minSearchLength)
+            SearchResults(foundAbove: actions.isNotEmpty || pages.isNotEmpty),
         ],
       ),
     );

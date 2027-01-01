@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nizom_crm_mobile/features/complaints/data/complaints_repository.dart';
 import 'package:nizom_crm_mobile/features/complaints/presentation/providers/complaints_providers.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_control_providers.dart';
 
 final complaintActionsProvider = Provider<ComplaintActions>(
@@ -18,6 +19,7 @@ class ComplaintActions {
     await _ref.read(complaintsRepositoryProvider).resolve(id, note);
     _ref
       ..invalidate(complaintsProvider)
-      ..invalidate(cashControlSummaryProvider);
+      ..invalidate(cashControlSummaryProvider)
+      ..invalidate(deskCashAlertsProvider);
   }
 }

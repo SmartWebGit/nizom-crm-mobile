@@ -482,7 +482,9 @@ void main() {
     ) async {
       await _open(tester, [closeRowJson()]);
       expect(
-        find.text('2 урока, проведено 1\n4 авг — 18 авг · IELTS-2 (2)'),
+        find.text(
+          '2 урока, проведено 1\n4\u00A0авг — 18\u00A0авг · IELTS-2 (2)',
+        ),
         findsOneWidget,
       );
       await _tap(tester, find.text('Саидов Бехруз'));

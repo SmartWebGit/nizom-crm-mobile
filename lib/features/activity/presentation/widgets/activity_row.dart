@@ -31,7 +31,7 @@ class ActivityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = skeleton ? null : cardPath(item.subjectType, item.subjectId);
     final caption = [
-      item.byUser ? item.actorName : context.l10n.activitySystem,
+      if (item.byUser) ?item.actorName else context.l10n.activitySystem,
       formatDateTime(item.createdAt),
     ].join(' · ');
     return AppTile(

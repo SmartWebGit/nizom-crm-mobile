@@ -245,7 +245,7 @@ void main() {
         return [column.mark, column.title];
       }
 
-      expect(names('01.11.2026'), ['1 нояб', '01.11.2026']);
+      expect(names('01.11.2026'), ['1\u00A0нояб', '01.11.2026']);
       expect(names('11.2026').last, 'Ноябрь 2026');
       expect(names('IV квартал'), ['IV квартал', 'IV квартал']);
     });

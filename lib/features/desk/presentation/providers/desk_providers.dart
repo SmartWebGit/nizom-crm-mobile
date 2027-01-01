@@ -163,19 +163,66 @@ final debtorsProvider =
       DebtorsNotifier.new,
     );
 
+typedef _UpcomingSummaryOf = ({
+  int? centerId,
+  int totalRecords,
+  num totalAmount,
+});
+
+class _UpcomingSummaryStore extends Notifier<_UpcomingSummaryOf?> {
+  @override
+  _UpcomingSummaryOf? build() => null;
+
+  void set(int? centerId, int totalRecords, num totalAmount) => state = (
+    centerId: centerId,
+    totalRecords: totalRecords,
+    totalAmount: totalAmount,
+  );
+}
+
+final _upcomingSummaryStore =
+    NotifierProvider.autoDispose<_UpcomingSummaryStore, _UpcomingSummaryOf?>(
+      _UpcomingSummaryStore.new,
+    );
+
+/// Summary of the first page of "Due this week" for the active branch filter, avoiding a duplicate
+/// request on [UpcomingPaymentsScreen].
+final upcomingSummaryProvider =
+    Provider.autoDispose<({int totalRecords, num totalAmount})?>((ref) {
+      final saved = ref.watch(_upcomingSummaryStore);
+      if (saved == null ||
+          saved.centerId != ref.watch(centerIdFilterProvider)) {
+        return null;
+      }
+      return (totalRecords: saved.totalRecords, totalAmount: saved.totalAmount);
+    });
+
 /// Every payment due in the next days, page by page ("All coming payments").
 class UpcomingPaymentsNotifier extends PagedNotifier<UpcomingPayment> {
   @override
-  Future<PagedState<UpcomingPayment>> build() => loadFirstPage();
+  Future<PagedState<UpcomingPayment>> build() {
+    ref.watch(centerIdFilterProvider);
+    return loadFirstPage();
+  }
 
   @override
   Future<PaginatedResponse<UpcomingPayment>> fetchPage(
     int pageNumber,
     int pageSize,
   ) async {
+    final centerId = ref.read(centerIdFilterProvider);
     final result = await ref
         .read(deskRepositoryProvider)
-        .upcomingPayments(pageNumber: pageNumber, pageSize: pageSize);
+        .upcomingPayments(
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          centerId: centerId,
+        );
+    if (pageNumber == 1 && ref.mounted) {
+      ref
+          .read(_upcomingSummaryStore.notifier)
+          .set(centerId, result.page.totalRecords, result.totalAmount);
+    }
     return result.page;
   }
 }

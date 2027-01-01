@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_empty_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
@@ -71,7 +72,10 @@ class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
       if (_isForbidden(error)) return const SizedBox.shrink();
       return _wrapFade(
         key: const ValueKey('error'),
-        child: BlockErrorCard(onRetry: widget.onRetry),
+        child: BlockErrorCard(
+          message: errorMessage(context.l10n, error),
+          onRetry: widget.onRetry,
+        ),
       );
     }
 

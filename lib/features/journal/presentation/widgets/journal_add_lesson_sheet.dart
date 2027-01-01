@@ -119,7 +119,7 @@ class _JournalAddLessonSheetState extends ConsumerState<JournalAddLessonSheet> {
 
       await _openNewLesson();
       messenger.showSuccess(l10n.journalLessonAdded);
-      navigator.pop();
+      if (mounted) navigator.pop();
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
     } finally {

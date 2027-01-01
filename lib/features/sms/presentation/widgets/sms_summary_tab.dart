@@ -19,6 +19,7 @@ class SmsSummaryTab extends ConsumerWidget {
     return AppRefresh(
       onRefresh: () => ref.refresh(smsSummaryProvider.future),
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.s2,
           AppSpacing.s3,

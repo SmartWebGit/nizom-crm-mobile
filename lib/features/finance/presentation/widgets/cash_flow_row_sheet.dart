@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/enums/payment_method_label.dart';
+import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
@@ -48,6 +49,7 @@ class CashFlowRowSheet extends ConsumerWidget {
       context,
       operation:
           '${cashFlowKindLabel(l10n, row)} · ${formatTjs(row.amount.abs())}',
+      isCharge: row.operation == WalletOperation.monthlyCharge,
       onSubmit: ({required reason, required idempotencyKey}) =>
           actions.reverse(row, reason: reason, idempotencyKey: idempotencyKey),
     );

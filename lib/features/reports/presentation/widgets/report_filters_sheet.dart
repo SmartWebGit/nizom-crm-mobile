@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/report_filter_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
@@ -47,6 +48,18 @@ class _ReportFiltersSheetState extends State<ReportFiltersSheet> {
     _generation++;
   });
 
+  bool get _hasInvalidRange {
+    for (final filter in widget.report.filters) {
+      if (filter.type != ReportFilterType.numberRange) continue;
+      final value = _draft[filter.key];
+      if (value is! Map) continue;
+      final min = looseNum(value['min']);
+      final max = looseNum(value['max']);
+      if (min != null && max != null && min > max) return true;
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -55,7 +68,9 @@ class _ReportFiltersSheetState extends State<ReportFiltersSheet> {
       subtitle: widget.report.title,
       footer: AppButton(
         label: l10n.reportsApply,
-        onPressed: () => Navigator.of(context).pop(_draft),
+        onPressed: _hasInvalidRange
+            ? null
+            : () => Navigator.of(context).pop(_draft),
       ),
       child: Column(
         key: ValueKey(_generation),

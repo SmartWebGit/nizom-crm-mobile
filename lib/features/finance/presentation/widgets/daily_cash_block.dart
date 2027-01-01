@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/cash_flow_type.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
+import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_totals.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/finance_labels.dart';
@@ -19,7 +20,9 @@ class DailyCashBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.appColors;
+    final theme = Theme.of(context);
     final income = type == CashFlowType.income;
+    final notice = totals.notice;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -29,7 +32,9 @@ class DailyCashBlock extends StatelessWidget {
           strong: true,
           color: totals.totalAmount == 0
               ? null
-              : (income ? colors.successText : colors.errorText),
+              : (income && totals.totalAmount > 0
+                    ? colors.successText
+                    : colors.errorText),
         ),
         FinanceLine(label: l10n.cashCount, value: '${totals.count}'),
         FinanceLine(
@@ -56,6 +61,15 @@ class DailyCashBlock extends StatelessWidget {
             label: '${share.categoryName} · ${share.count}',
             value: formatTjs(share.amount),
           ),
+        if (notice != null) ...[
+          const SizedBox(height: AppSpacing.s1h),
+          Text(
+            notice,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ],
     );
   }

@@ -97,6 +97,12 @@ class _WithdrawSheetState extends ConsumerState<WithdrawSheet>
     clearSubmitError();
   }
 
+  void _fillBalance() {
+    if (widget.balance <= 0) return;
+    _amount.text = topUpAmountText(widget.balance);
+    _formChanged();
+  }
+
   Future<void> _submit() async {
     if (!validateForm(_formKey)) return;
     final amount = parseTopUpAmount(_amount.text);
@@ -168,6 +174,15 @@ class _WithdrawSheetState extends ConsumerState<WithdrawSheet>
                 onChanged: (_) => _formChanged(),
                 validator: (value) => _amountError(l10n, value),
               ),
+              if (widget.balance > 0) ...[
+                const SizedBox(height: AppSpacing.s2),
+                AppButton(
+                  label: l10n.withdrawFillAll(formatTjs(widget.balance)),
+                  variant: AppButtonVariant.secondary,
+                  size: AppButtonSize.small,
+                  onPressed: enabled ? _fillBalance : null,
+                ),
+              ],
               const SizedBox(height: AppSpacing.s4),
               AppLabeledField(
                 label: l10n.withdrawMethodLabel,

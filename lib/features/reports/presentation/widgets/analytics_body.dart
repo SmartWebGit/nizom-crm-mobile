@@ -45,7 +45,9 @@ class AnalyticsBody extends ConsumerWidget {
         if (previousFrom != null && previousTo != null)
           Text(
             l10n.reportsComparedWith(
-              '${formatDate(previousFrom)} — ${formatDate(previousTo)}',
+              formatDate(previousFrom) == formatDate(previousTo)
+                  ? formatDate(previousFrom)
+                  : '${formatDate(previousFrom)} — ${formatDate(previousTo)}',
             ),
             style: muted,
           ),

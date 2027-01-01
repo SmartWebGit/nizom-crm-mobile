@@ -27,6 +27,7 @@ import 'package:nizom_crm_mobile/shared/widgets/fade_slide_in.dart';
 import 'package:nizom_crm_mobile/shared/widgets/list_entrance.dart';
 import 'package:nizom_crm_mobile/shared/widgets/scroll_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_scroll_host.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
 /// The mentor's "Today" (DESIGN.md, "Экраны · Сегодня"): header, three counters, the lesson going
@@ -45,8 +46,14 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
   /// The "Needs attention" divider: the "unmarked" counter scrolls to it.
   final _attentionKey = GlobalKey();
 
-  void _openJournal(BuildContext context, int groupId) =>
-      context.push(AppRoutes.groupJournal(groupId));
+  void _openJournal(
+    BuildContext context,
+    int groupId, {
+    int? lessonId,
+    DateTime? date,
+  }) => context.push(
+    AppRoutes.groupJournal(groupId, lessonId: lessonId, date: date),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -80,14 +87,18 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
 
     return AppRefresh(
       onRefresh: refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: context.screenPadding,
-        children: [
-          TodayHeader(user: widget.user, trailing: const TodayBell()),
-          const SizedBox(height: AppSpacing.s3),
-          ...body,
-        ],
+      child: SectionScrollHost(
+        path: AppRoutes.home,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: context.screenPadding,
+          children: [
+            TodayHeader(user: widget.user, trailing: const TodayBell()),
+            const SizedBox(height: AppSpacing.s3),
+            ...body,
+          ],
+        ),
       ),
     );
   }
@@ -113,7 +124,8 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
         ..add(
           TodayHeroCard(
             lesson: focus,
-            onOpenJournal: () => _openJournal(context, focus.groupId),
+            onOpenJournal: () =>
+                _openJournal(context, focus.groupId, lessonId: focus.lessonId),
           ),
         )
         ..add(const SizedBox(height: AppSpacing.s4));
@@ -140,7 +152,11 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
               index: index,
               child: TodayLessonRow(
                 lesson: lesson,
-                onTap: () => _openJournal(context, lesson.groupId),
+                onTap: () => _openJournal(
+                  context,
+                  lesson.groupId,
+                  lessonId: lesson.lessonId,
+                ),
               ),
             ),
           ),
@@ -152,15 +168,22 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
       for (final lesson in data.lessons)
         if (lesson.phase == TodayPhase.unmarked)
           (
-            lesson.groupId,
-            '${lesson.groupName} · ${l10n.dateToday.toLowerCase()}',
-            false,
+            groupId: lesson.groupId,
+            lessonId: lesson.lessonId,
+            date: data.day,
+            title: lesson.groupName,
+            subtitle: '${l10n.dateToday} · ${l10n.todayAttendanceNotMarked}',
+            adminOnly: false,
           ),
       for (final lesson in data.attention)
         (
-          lesson.groupId,
-          '${lesson.groupName} · ${formatDayGroup(l10n, lesson.date).toLowerCase()}',
-          lesson.adminOnly,
+          groupId: lesson.groupId,
+          lessonId: lesson.lessonId,
+          date: lesson.date,
+          title: lesson.groupName,
+          subtitle:
+              '${formatDayGroup(l10n, lesson.date)} · ${lesson.adminOnly ? l10n.todayAttentionAdminOnly : l10n.todayAttendanceNotMarked}',
+          adminOnly: lesson.adminOnly,
         ),
     ];
     final notListed = data.attentionTotal - data.attention.length;
@@ -171,14 +194,20 @@ class _MentorTodayViewState extends ConsumerState<MentorTodayView> {
           SectionDivider(key: _attentionKey, label: l10n.todayAttentionSection),
         )
         ..add(const SizedBox(height: AppSpacing.s2));
-      for (final (groupId, title, adminOnly) in attention) {
+      for (final item in attention) {
         rows.add(
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s1h),
             child: TodayAttentionRow(
-              title: title,
-              adminOnly: adminOnly,
-              onTap: () => _openJournal(context, groupId),
+              title: item.title,
+              subtitle: item.subtitle,
+              adminOnly: item.adminOnly,
+              onTap: () => _openJournal(
+                context,
+                item.groupId,
+                lessonId: item.lessonId,
+                date: item.date,
+              ),
             ),
           ),
         );

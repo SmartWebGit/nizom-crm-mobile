@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_back_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 
 /// A task's card: the title and badges, who does it and by when, what to do and what to get, the
@@ -44,6 +45,16 @@ class TaskScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (taskId <= 0) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          leadingWidth: AppBackButton.width,
+          title: Text(l10n.tasksCardTitle),
+        ),
+        body: EmptyState(message: l10n.errorNotFound),
+      );
+    }
     final theme = Theme.of(context);
     const sectionGap = SizedBox(height: AppSpacing.s4);
     const gap = SizedBox(height: AppSpacing.s2);

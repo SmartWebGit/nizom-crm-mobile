@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -39,42 +41,49 @@ class AppSheetFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final footer = this.footer;
+    final bottomInset = math.max(
+      MediaQuery.viewInsetsOf(context).bottom,
+      MediaQuery.paddingOf(context).bottom,
+    );
     return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-              child:
-                  header ?? AppSheetHeader(title: title!, subtitle: subtitle),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  gap,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: child,
-              ),
-            ),
-            if (footer != null)
+      bottom: false,
+      child: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  0,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: footer,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
+                child:
+                    header ?? AppSheetHeader(title: title!, subtitle: subtitle),
               ),
-          ],
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.s4,
+                    gap,
+                    AppSpacing.s4,
+                    AppSpacing.s4,
+                  ),
+                  child: child,
+                ),
+              ),
+              if (footer != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s4,
+                    0,
+                    AppSpacing.s4,
+                    AppSpacing.s4,
+                  ),
+                  child: footer,
+                ),
+            ],
+          ),
         ),
       ),
     );

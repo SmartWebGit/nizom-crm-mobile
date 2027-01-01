@@ -29,7 +29,10 @@ class CashOperationsList extends ConsumerWidget {
       framedEmpty: false,
       emptyMessage: context.l10n.cashEmpty,
       placeholder: _skeletonOperation,
-      onRefresh: () => ref.refresh(cashOperationsProvider.future),
+      onRefresh: () {
+        ref.invalidate(cashControlSummaryProvider);
+        return ref.refresh(cashOperationsProvider.future);
+      },
       onLoadMore: () => ref.read(cashOperationsProvider.notifier).loadMore(),
       itemBuilder: (context, operation) => CashOperationRow(
         operation: operation,

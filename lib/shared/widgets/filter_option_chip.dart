@@ -25,6 +25,7 @@ class FilterOptionChip<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.clearable = true,
   });
 
   /// Name of the filter, shown when nothing is chosen and as the sheet title.
@@ -32,8 +33,11 @@ class FilterOptionChip<T> extends StatelessWidget {
   final T? value;
   final List<FilterOption<T>> options;
 
-  /// Called with `null` for "All".
+  /// Called with `null` for "All" when [clearable] is true.
   final ValueChanged<T?> onChanged;
+
+  /// When `false`, hides the "All" option and keeps the active pick when tapped again.
+  final bool clearable;
 
   String? get _selectedLabel {
     for (final option in options) {
@@ -45,12 +49,17 @@ class FilterOptionChip<T> extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final result = await showAppSheet<SheetChoice<T>>(
       context,
-      builder: (sheetContext) =>
-          FilterOptionSheet<T>(title: title, value: value, options: options),
+      builder: (sheetContext) => FilterOptionSheet<T>(
+        title: title,
+        value: value,
+        options: options,
+        clearable: clearable,
+      ),
     );
     if (result == null) return;
     final picked = result.value;
-    onChanged(picked != null && picked == value ? null : picked);
+    if (!clearable && picked == null) return;
+    onChanged(clearable && picked != null && picked == value ? null : picked);
   }
 
   @override

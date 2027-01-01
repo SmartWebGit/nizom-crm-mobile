@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,14 +42,18 @@ class TopUpSheet extends ConsumerStatefulWidget {
     required this.studentName,
     required this.accountCode,
     this.totalDue = 0,
+    this.walletBalance = 0,
   });
 
   final int studentId;
   final String studentName;
   final String accountCode;
 
-  /// What is left to pay; above zero, a button types it in.
+  /// What is left to pay; above zero, a quick-fill button types the remaining shortfall in.
   final num totalDue;
+
+  /// Current wallet balance: subtracted from [totalDue] so the cashier does not double-charge.
+  final num walletBalance;
 
   static const int maxNotesLength = 500;
 
@@ -57,6 +63,7 @@ class TopUpSheet extends ConsumerStatefulWidget {
     required String studentName,
     required String accountCode,
     num totalDue = 0,
+    num walletBalance = 0,
   }) async {
     final done = await showAppSheet<bool>(
       context,
@@ -66,6 +73,7 @@ class TopUpSheet extends ConsumerStatefulWidget {
         studentName: studentName,
         accountCode: accountCode,
         totalDue: totalDue,
+        walletBalance: walletBalance,
       ),
     );
     return done ?? false;
@@ -104,8 +112,18 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
     clearSubmitError();
   }
 
+  num get _shortfall {
+    if (widget.totalDue <= 0) return 0;
+    final credit = widget.walletBalance > 0 ? widget.walletBalance : 0;
+    final remaining = widget.totalDue - credit;
+    if (remaining <= 0) return 0;
+    return math.min<num>(remaining, topUpMaxAmount);
+  }
+
   void _fillDue() {
-    _amount.text = topUpAmountText(widget.totalDue);
+    final amount = _shortfall;
+    if (amount <= 0) return;
+    _amount.text = topUpAmountText(amount);
     _formChanged();
   }
 
@@ -177,10 +195,13 @@ class _TopUpSheetState extends ConsumerState<TopUpSheet>
                 onChanged: (_) => _formChanged(),
                 validator: (value) => _amountError(l10n, value),
               ),
-              if (widget.totalDue > 0) ...[
+              if (_shortfall > 0) ...[
                 const SizedBox(height: AppSpacing.s2),
                 AppButton(
-                  label: l10n.topUpFillDue(formatTjs(widget.totalDue)),
+                  label:
+                      widget.walletBalance > 0 && _shortfall < widget.totalDue
+                      ? l10n.topUpFillShortfall(formatTjs(_shortfall))
+                      : l10n.topUpFillDue(formatTjs(_shortfall)),
                   variant: AppButtonVariant.secondary,
                   size: AppButtonSize.small,
                   onPressed: enabled ? _fillDue : null,

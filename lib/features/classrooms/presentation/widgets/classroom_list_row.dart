@@ -12,10 +12,14 @@ class ClassroomListRow extends StatelessWidget {
   const ClassroomListRow({
     super.key,
     required this.classroom,
+    this.showBranch = false,
     this.skeleton = false,
   });
 
   final Classroom classroom;
+
+  /// Only shown when the list mixes several branches (Super Admin with no branch filter).
+  final bool showBranch;
 
   /// The made-up row of the first-load skeleton: opens nothing.
   final bool skeleton;
@@ -27,7 +31,7 @@ class ClassroomListRow extends StatelessWidget {
     final subtitle = [
       if (capacity != null) l10n.classroomsSeats(capacity),
       ?classroom.description,
-      ?classroom.centerName,
+      if (showBranch) ?classroom.centerName,
     ].join(' · ');
     return AppTile(
       title: classroom.name,

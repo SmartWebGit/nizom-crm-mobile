@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_session.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
@@ -117,6 +118,9 @@ Future<_FakeRepo> _pump(WidgetTester tester, {Role? role}) async {
     const NotificationsScreen(),
     overrides: [
       notificationsRepositoryProvider.overrideWithValue(repo),
+      currentUserProvider.overrideWithValue(
+        AuthUser(id: '1', fullName: 'Тест', role: role ?? Role.mentor),
+      ),
       if (role != null) currentRoleProvider.overrideWithValue(role),
     ],
     scaffold: false,

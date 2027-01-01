@@ -28,16 +28,40 @@ void main() {
     expect(GroupCardStatus.of(_group(), now: _mondayAfter).live, isFalse);
   });
 
-  test('the next day is today on a lesson day, else the next lesson day', () {
+  test(
+    'the next day is today until the lesson ends, else the next lesson day',
+    () {
+      expect(
+        GroupCardStatus.of(_group(), now: _mondayDuring).nextDay,
+        Weekday.monday,
+      );
+      expect(
+        GroupCardStatus.of(_group(), now: _mondayAfter).nextDay,
+        Weekday.wednesday,
+      );
+      final tuesday = DateTime(2026, 11, 24, 10);
+      expect(
+        GroupCardStatus.of(_group(), now: tuesday).nextDay,
+        Weekday.wednesday,
+      );
+    },
+  );
+
+  test('an inactive group or one before its startDate is never live', () {
     expect(
-      GroupCardStatus.of(_group(), now: _mondayAfter).nextDay,
-      Weekday.monday,
+      GroupCardStatus.of(_group(status: 1), now: _mondayDuring).live,
+      isFalse,
     );
-    final tuesday = DateTime(2026, 11, 24, 10);
-    expect(
-      GroupCardStatus.of(_group(), now: tuesday).nextDay,
-      Weekday.wednesday,
-    );
+    final future = Group.fromJson({
+      'id': 2,
+      'name': 'Future',
+      'status': 0,
+      'startDate': '2026-12-01',
+      'lessonDays': '1,3',
+      'lessonStartTime': '14:00:00',
+      'lessonEndTime': '15:30:00',
+    });
+    expect(GroupCardStatus.of(future, now: _mondayDuring).live, isFalse);
   });
 
   test('a finished course is never live and never behind with the journal', () {

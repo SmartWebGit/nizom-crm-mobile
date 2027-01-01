@@ -11,7 +11,8 @@ extension WalletOperationLabel on WalletOperation {
     WalletOperation.withdraw => l10n.walletOperationWithdraw,
     WalletOperation.monthlyCharge => l10n.walletOperationMonthlyCharge,
     WalletOperation.discount => l10n.walletOperationDiscount,
-    WalletOperation.adjustment => l10n.walletOperationAdjustment,
+    WalletOperation.adjustment ||
+    WalletOperation.balanceClamp => l10n.walletOperationAdjustment,
     WalletOperation.reversal => l10n.walletOperationReversal,
     WalletOperation.other => null,
   };
@@ -21,7 +22,8 @@ extension WalletOperationLabel on WalletOperation {
     WalletOperation.withdraw => LucideIcons.arrowUpFromLine,
     WalletOperation.monthlyCharge => LucideIcons.graduationCap,
     WalletOperation.discount => LucideIcons.percent,
-    WalletOperation.adjustment => LucideIcons.slidersHorizontal,
+    WalletOperation.adjustment ||
+    WalletOperation.balanceClamp => LucideIcons.slidersHorizontal,
     WalletOperation.reversal => LucideIcons.undo2,
     WalletOperation.other => LucideIcons.wallet,
   };

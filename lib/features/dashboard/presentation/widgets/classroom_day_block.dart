@@ -12,9 +12,16 @@ import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 /// One room of the day: its name and seats, then its lessons by time (an overlap with another
 /// lesson in the same room is marked red), or "Free all day". A lesson opens its group.
 class ClassroomDayBlock extends StatelessWidget {
-  const ClassroomDayBlock({super.key, required this.classroom});
+  const ClassroomDayBlock({
+    super.key,
+    required this.classroom,
+    this.isToday = false,
+  });
 
   final TimelineClassroom classroom;
+
+  /// Only today's timeline reflects real-time availability; other days are anchored to opening hour.
+  final bool isToday;
 
   VoidCallback? _open(BuildContext context, TimelineLesson lesson) {
     final cluster = lesson.clusterGroupId;
@@ -40,7 +47,18 @@ class ClassroomDayBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpacing.s4),
-        SectionDivider(label: title),
+        Row(
+          children: [
+            Expanded(child: SectionDivider(label: title)),
+            if (isToday && classroom.isAvailableNow) ...[
+              const SizedBox(width: AppSpacing.s2),
+              StatusBadge(
+                label: l10n.dashboardRoomFreeNow,
+                tone: AppTone.success,
+              ),
+            ],
+          ],
+        ),
         if (classroom.lessons.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.s2),

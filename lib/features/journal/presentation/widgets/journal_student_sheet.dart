@@ -84,24 +84,10 @@ class _JournalStudentSheetState extends ConsumerState<JournalStudentSheet> {
     setState(() => _index = next);
   }
 
-  /// A status for this student. "Absent" takes the grade and the bonus away, as on the web.
-  void _pickStatus(JournalStudentEntry student, AttendanceStatus status) {
-    final notifier = ref.read(journalDraftProvider(_key).notifier);
-    final draft = ref.read(journalDraftProvider(_key));
-    notifier.setAttendance(student, status);
-    if (status != AttendanceStatus.absent) return;
-    final entryId = student.entryId;
-    if (entryId == null) return;
-    final hadGrade = (draft.gradeOf(student) ?? 0) > 0;
-    final hadBonus = (draft.bonusOf(student) ?? 0) > 0;
-    if (hadGrade || hadBonus) {
-      notifier.setEntryDetails(
-        entryId,
-        grade: hadGrade ? 0 : null,
-        bonusPoints: hadBonus ? 0 : null,
-      );
-    }
-  }
+  /// A status for this student; "Absent" clears any grade/bonus inside [JournalDraftNotifier].
+  void _pickStatus(JournalStudentEntry student, AttendanceStatus status) => ref
+      .read(journalDraftProvider(_key).notifier)
+      .setAttendance(student, status);
 
   String _subtitle() {
     final l10n = context.l10n;

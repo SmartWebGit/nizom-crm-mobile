@@ -288,8 +288,8 @@ as bool,
 /// @nodoc
 mixin _$PayrollContract {
 
-@JsonKey(defaultValue: 0) int get id;@JsonKey(fromJson: parseDate) DateTime? get effectiveFrom;/// `null`: no end.
-@JsonKey(fromJson: parseDate) DateTime? get effectiveTo;@JsonKey(defaultValue: false) bool get isCurrent;/// Paid or approved months lie in its period: it can no longer be changed or deleted.
+@JsonKey(defaultValue: 0) int get id;@JsonKey(fromJson: parseDay) DateTime? get effectiveFrom;/// `null`: no end.
+@JsonKey(fromJson: parseDay) DateTime? get effectiveTo;@JsonKey(defaultValue: false) bool get isCurrent;/// Paid or approved months lie in its period: it can no longer be changed or deleted.
 @JsonKey(defaultValue: false) bool get isLocked;@JsonKey(fromJson: _readComponents) List<PayrollComponent> get components; String? get description;
 /// Create a copy of PayrollContract
 /// with the given fields replaced by the non-null parameter values.
@@ -326,7 +326,7 @@ abstract mixin class $PayrollContractCopyWith<$Res>  {
   factory $PayrollContractCopyWith(PayrollContract value, $Res Function(PayrollContract) _then) = _$PayrollContractCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(fromJson: parseDate) DateTime? effectiveFrom,@JsonKey(fromJson: parseDate) DateTime? effectiveTo,@JsonKey(defaultValue: false) bool isCurrent,@JsonKey(defaultValue: false) bool isLocked,@JsonKey(fromJson: _readComponents) List<PayrollComponent> components, String? description
+@JsonKey(defaultValue: 0) int id,@JsonKey(fromJson: parseDay) DateTime? effectiveFrom,@JsonKey(fromJson: parseDay) DateTime? effectiveTo,@JsonKey(defaultValue: false) bool isCurrent,@JsonKey(defaultValue: false) bool isLocked,@JsonKey(fromJson: _readComponents) List<PayrollComponent> components, String? description
 });
 
 
@@ -437,7 +437,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(fromJson: parseDate)  DateTime? effectiveFrom, @JsonKey(fromJson: parseDate)  DateTime? effectiveTo, @JsonKey(defaultValue: false)  bool isCurrent, @JsonKey(defaultValue: false)  bool isLocked, @JsonKey(fromJson: _readComponents)  List<PayrollComponent> components,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(fromJson: parseDay)  DateTime? effectiveFrom, @JsonKey(fromJson: parseDay)  DateTime? effectiveTo, @JsonKey(defaultValue: false)  bool isCurrent, @JsonKey(defaultValue: false)  bool isLocked, @JsonKey(fromJson: _readComponents)  List<PayrollComponent> components,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PayrollContract() when $default != null:
 return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_that.isLocked,_that.components,_that.description);case _:
@@ -458,7 +458,7 @@ return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(fromJson: parseDate)  DateTime? effectiveFrom, @JsonKey(fromJson: parseDate)  DateTime? effectiveTo, @JsonKey(defaultValue: false)  bool isCurrent, @JsonKey(defaultValue: false)  bool isLocked, @JsonKey(fromJson: _readComponents)  List<PayrollComponent> components,  String? description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(fromJson: parseDay)  DateTime? effectiveFrom, @JsonKey(fromJson: parseDay)  DateTime? effectiveTo, @JsonKey(defaultValue: false)  bool isCurrent, @JsonKey(defaultValue: false)  bool isLocked, @JsonKey(fromJson: _readComponents)  List<PayrollComponent> components,  String? description)  $default,) {final _that = this;
 switch (_that) {
 case _PayrollContract():
 return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_that.isLocked,_that.components,_that.description);case _:
@@ -478,7 +478,7 @@ return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(fromJson: parseDate)  DateTime? effectiveFrom, @JsonKey(fromJson: parseDate)  DateTime? effectiveTo, @JsonKey(defaultValue: false)  bool isCurrent, @JsonKey(defaultValue: false)  bool isLocked, @JsonKey(fromJson: _readComponents)  List<PayrollComponent> components,  String? description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(defaultValue: 0)  int id, @JsonKey(fromJson: parseDay)  DateTime? effectiveFrom, @JsonKey(fromJson: parseDay)  DateTime? effectiveTo, @JsonKey(defaultValue: false)  bool isCurrent, @JsonKey(defaultValue: false)  bool isLocked, @JsonKey(fromJson: _readComponents)  List<PayrollComponent> components,  String? description)?  $default,) {final _that = this;
 switch (_that) {
 case _PayrollContract() when $default != null:
 return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_that.isLocked,_that.components,_that.description);case _:
@@ -493,13 +493,13 @@ return $default(_that.id,_that.effectiveFrom,_that.effectiveTo,_that.isCurrent,_
 @JsonSerializable(createToJson: false)
 
 class _PayrollContract extends PayrollContract {
-  const _PayrollContract({@JsonKey(defaultValue: 0) required this.id, @JsonKey(fromJson: parseDate) this.effectiveFrom, @JsonKey(fromJson: parseDate) this.effectiveTo, @JsonKey(defaultValue: false) required this.isCurrent, @JsonKey(defaultValue: false) required this.isLocked, @JsonKey(fromJson: _readComponents) required  List<PayrollComponent> components, this.description}): _components = components,super._();
+  const _PayrollContract({@JsonKey(defaultValue: 0) required this.id, @JsonKey(fromJson: parseDay) this.effectiveFrom, @JsonKey(fromJson: parseDay) this.effectiveTo, @JsonKey(defaultValue: false) required this.isCurrent, @JsonKey(defaultValue: false) required this.isLocked, @JsonKey(fromJson: _readComponents) required  List<PayrollComponent> components, this.description}): _components = components,super._();
   factory _PayrollContract.fromJson(Map<String, dynamic> json) => _$PayrollContractFromJson(json);
 
 @override@JsonKey(defaultValue: 0) final  int id;
-@override@JsonKey(fromJson: parseDate) final  DateTime? effectiveFrom;
+@override@JsonKey(fromJson: parseDay) final  DateTime? effectiveFrom;
 /// `null`: no end.
-@override@JsonKey(fromJson: parseDate) final  DateTime? effectiveTo;
+@override@JsonKey(fromJson: parseDay) final  DateTime? effectiveTo;
 @override@JsonKey(defaultValue: false) final  bool isCurrent;
 /// Paid or approved months lie in its period: it can no longer be changed or deleted.
 @override@JsonKey(defaultValue: false) final  bool isLocked;
@@ -544,7 +544,7 @@ abstract mixin class _$PayrollContractCopyWith<$Res> implements $PayrollContract
   factory _$PayrollContractCopyWith(_PayrollContract value, $Res Function(_PayrollContract) _then) = __$PayrollContractCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(defaultValue: 0) int id,@JsonKey(fromJson: parseDate) DateTime? effectiveFrom,@JsonKey(fromJson: parseDate) DateTime? effectiveTo,@JsonKey(defaultValue: false) bool isCurrent,@JsonKey(defaultValue: false) bool isLocked,@JsonKey(fromJson: _readComponents) List<PayrollComponent> components, String? description
+@JsonKey(defaultValue: 0) int id,@JsonKey(fromJson: parseDay) DateTime? effectiveFrom,@JsonKey(fromJson: parseDay) DateTime? effectiveTo,@JsonKey(defaultValue: false) bool isCurrent,@JsonKey(defaultValue: false) bool isLocked,@JsonKey(fromJson: _readComponents) List<PayrollComponent> components, String? description
 });
 
 

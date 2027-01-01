@@ -50,6 +50,8 @@ class _DeskLessonsBlockState extends State<DeskLessonsBlock> {
       return EmptyState(
         message: l10n.deskNoLessonsToday,
         icon: LucideIcons.calendar,
+        actionLabel: l10n.deskOpenClassrooms,
+        onAction: () => context.push(AppRoutes.dashboardSchedule),
       );
     }
 
@@ -57,41 +59,47 @@ class _DeskLessonsBlockState extends State<DeskLessonsBlock> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: TodayCounterPlate(
-                icon: LucideIcons.calendarRange,
-                iconFace: colors.primaryFill,
-                iconEdge: colors.primaryEdge,
-                iconColor: colors.onSuccess,
-                label: l10n.todayLessonsCount(summary.totalLessons),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: TodayCounterPlate(
+                  icon: LucideIcons.calendarRange,
+                  iconFace: colors.primaryFill,
+                  iconEdge: colors.primaryEdge,
+                  iconColor: colors.onSuccess,
+                  value: '${summary.totalLessons}',
+                  label: l10n.deskLessonsTotalLabel,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.s1h),
-            Expanded(
-              child: TodayCounterPlate(
-                icon: LucideIcons.play,
-                iconFace: colors.successFill,
-                iconEdge: colors.successEdge,
-                iconColor: colors.onSuccess,
-                label: l10n.deskLessonsGoingOn(summary.inProgressCount),
+              const SizedBox(width: AppSpacing.s1h),
+              Expanded(
+                child: TodayCounterPlate(
+                  icon: LucideIcons.play,
+                  iconFace: colors.successFill,
+                  iconEdge: colors.successEdge,
+                  iconColor: colors.onSuccess,
+                  value: '${summary.inProgressCount}',
+                  label: l10n.deskLessonsActiveLabel,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.s1h),
-            Expanded(
-              child: TodayCounterPlate(
-                icon: LucideIcons.circleAlert,
-                iconFace: colors.warningFill,
-                iconEdge: colors.warningEdge,
-                iconColor: colors.onWarning,
-                label: l10n.deskLessonsWithGaps(summary.gaps),
-                state: summary.gaps > 0
-                    ? TileState.attention
-                    : TileState.normal,
+              const SizedBox(width: AppSpacing.s1h),
+              Expanded(
+                child: TodayCounterPlate(
+                  icon: LucideIcons.circleAlert,
+                  iconFace: colors.warningFill,
+                  iconEdge: colors.warningEdge,
+                  iconColor: colors.onWarning,
+                  value: '${summary.gaps}',
+                  label: l10n.deskLessonsGapsLabel,
+                  state: summary.gaps > 0
+                      ? TileState.attention
+                      : TileState.normal,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         for (final lesson in shown) ...[
           const SizedBox(height: AppSpacing.s1h),
@@ -108,7 +116,13 @@ class _DeskLessonsBlockState extends State<DeskLessonsBlock> {
               null => null,
             },
             onTap: lesson.groupId > 0
-                ? () => context.push(AppRoutes.groupJournal(lesson.groupId))
+                ? () => context.push(
+                    AppRoutes.groupJournal(
+                      lesson.groupId,
+                      lessonId: lesson.lessonId,
+                      date: lesson.lessonDate,
+                    ),
+                  )
                 : null,
           ),
         ],

@@ -74,6 +74,7 @@ class GroupStudentsTable extends ConsumerWidget {
       }
     }
 
+    final isReadOnly = ref.watch(isReadOnlyProvider);
     Widget? topBar(List<GroupStudent> list) {
       // Only the ticked ones still in the list count: the list may have changed under the ticks.
       final ticked = selection == null
@@ -84,38 +85,40 @@ class GroupStudentsTable extends ConsumerWidget {
             };
       final showSelect = moves && (selection != null || list.length > 1);
       if (!adds && !showSelect) return null;
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.s2,
-          AppSpacing.s2,
-          AppSpacing.s2,
-          0,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      final addButton = AppButton(
+        label: l10n.groupAddStudents,
+        icon: LucideIcons.userPlus,
+        variant: AppButtonVariant.outline,
+        size: AppButtonSize.small,
+        locked: isReadOnly,
+        onPressed: () => GroupAddStudentsSheet.show(context, group),
+      );
+      final selectBar = StudentSelectionBar(
+        selected: ticked,
+        locked: isReadOnly,
+        onStart: ticks.start,
+        onCancel: ticks.stop,
+        onSelectAll: () => ticks.setAll([for (final s in list) s.studentId]),
+        onTransfer: () => transferTicked([...?ticked]),
+      );
+      final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+      if (adds && showSelect && selection == null && !largeText) {
+        return Row(
           children: [
-            if (adds && selection == null) ...[
-              AppButton(
-                label: l10n.groupAddStudents,
-                icon: LucideIcons.userPlus,
-                variant: AppButtonVariant.outline,
-                size: AppButtonSize.small,
-                onPressed: () => GroupAddStudentsSheet.show(context, group),
-              ),
-              if (showSelect) const SizedBox(height: AppSpacing.s1h),
-            ],
-            if (showSelect)
-              StudentSelectionBar(
-                selected: ticked,
-                locked: ref.watch(isReadOnlyProvider),
-                onStart: ticks.start,
-                onCancel: ticks.stop,
-                onSelectAll: () =>
-                    ticks.setAll([for (final s in list) s.studentId]),
-                onTransfer: () => transferTicked([...?ticked]),
-              ),
+            Expanded(flex: 3, child: addButton),
+            const SizedBox(width: AppSpacing.s2),
+            Expanded(flex: 2, child: selectBar),
           ],
-        ),
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (adds && selection == null) addButton,
+          if (adds && selection == null && showSelect)
+            const SizedBox(height: AppSpacing.s1h),
+          if (showSelect) selectBar,
+        ],
       );
     }
 
@@ -138,7 +141,16 @@ class GroupStudentsTable extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ?topBar(list),
+              if (topBar(list) case final bar?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s2,
+                    AppSpacing.s2,
+                    AppSpacing.s2,
+                    0,
+                  ),
+                  child: bar,
+                ),
               EmptyState(
                 message: l10n.journalNoStudents,
                 icon: LucideIcons.users,

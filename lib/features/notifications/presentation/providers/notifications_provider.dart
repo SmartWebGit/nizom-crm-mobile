@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/app_notification.dart';
 import 'package:nizom_crm_mobile/features/notifications/domain/unread_notifications.dart';
@@ -7,11 +8,15 @@ import 'package:nizom_crm_mobile/shared/pagination/paged_notifier.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 
 /// Unread and unseen notifications: the badge on the bell of "Today" (unseen) and the
-/// "Непрочитанные" tab (unread).
-final unreadNotificationsCountProvider =
-    FutureProvider.autoDispose<UnreadNotifications>(
-      (ref) => ref.watch(notificationsRepositoryProvider).unreadCount(),
-    );
+/// "Непрочитанные" tab (unread). Kept alive across tab switches so `TickerMode` pauses never drop
+/// the badge to 0, and scoped to the signed-in user so switching accounts starts fresh.
+final unreadNotificationsCountProvider = FutureProvider<UnreadNotifications>((
+  ref,
+) {
+  final userId = ref.watch(currentUserProvider.select((user) => user?.id));
+  if (userId == null) return Future.value(UnreadNotifications.none);
+  return ref.watch(notificationsRepositoryProvider).unreadCount();
+});
 
 /// The person's notifications, newest first: all of them (`false`) or only unread ones (`true`).
 /// The server filters, so the unread tab is not limited to the loaded pages of "all".

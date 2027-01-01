@@ -48,16 +48,20 @@ String auditEntityLabel(AppLocalizations l10n, String type) =>
 String auditFieldLabel(AppLocalizations l10n, String field) =>
     l10n.auditField(field);
 
-/// "Ivanov Ivan"; `#58` when the name was not kept.
-String auditRecordName(AuditRecord record) =>
-    record.entityName ?? '#${record.entityId}';
+/// "Student · Ivanov Ivan", or just "Branch SMS balance" when the record has no name (no `#27`).
+String auditRecordTitle(AppLocalizations l10n, AuditRecord record) {
+  final entity = auditEntityLabel(l10n, record.entityType);
+  final name = record.entityName;
+  return name == null ? entity : '$entity · $name';
+}
 
-/// "student Ivanov Ivan": whose record it is.
+/// "student Ivanov Ivan" (or just "student" when unnamed): whose record it is.
 String? auditOwnerLabel(AppLocalizations l10n, AuditRecord record) {
   final type = record.ownerType;
   if (type == null) return null;
-  final name = record.ownerName ?? '#${record.ownerId ?? ''}';
-  return '${auditEntityLabel(l10n, type).toLowerCase()} $name';
+  final entity = auditEntityLabel(l10n, type).toLowerCase();
+  final name = record.ownerName;
+  return name == null ? entity : '$entity $name';
 }
 
 /// The fields worth showing: no bookkeeping, no link to the owner on create and delete.
@@ -86,18 +90,20 @@ String auditValueText(
   if (linkName != null) return linkName;
   if (value == null) return '—';
   if (value is bool) return value ? l10n.auditValueYes : l10n.auditValueNo;
-  if (value is num) return '$value';
   final text = value.toString();
+  final enumName = auditFieldEnums['$entityType.$field'];
+  if (enumName != null) {
+    final key = '${enumName}_$text';
+    final label = l10n.auditEnum(key);
+    if (label != key) return label;
+  }
+  if (value is num) return text;
   if (text == _hidden) return l10n.auditValueHidden;
   if (_dateOnly.hasMatch(text)) return formatDate(text);
   if (_dateTime.hasMatch(text)) {
     return formatDateTime(_hasZone.hasMatch(text) ? text : '${text}Z');
   }
-  final enumName = auditFieldEnums['$entityType.$field'];
-  if (enumName == null) return text;
-  final key = '${enumName}_$text';
-  final label = l10n.auditEnum(key);
-  return label == key ? text : label;
+  return text;
 }
 
 /// "was → became" of one change; a file reads as "added", "removed" or "updated".

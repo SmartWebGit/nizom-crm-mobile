@@ -55,6 +55,7 @@ class StudentTopUpSheet extends ConsumerWidget {
         studentName: studentName,
         accountCode: wallet.accountCode,
         totalDue: loaded.payment.totalDue,
+        walletBalance: wallet.balance,
       );
     }
 

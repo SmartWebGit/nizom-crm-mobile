@@ -27,6 +27,27 @@ String formatAmount(num value) {
   return '$sign$number';
 }
 
+/// Compact amount for tight chart Y-axis ticks (`150k`, `1,5M`), falling back to [formatAmount]
+/// below 10 000.
+String formatCompactAmount(num value) {
+  final abs = value.abs();
+  final sign = value < 0 ? '-' : '';
+  String trimTenth(double scaled) {
+    final rounded = (scaled * 10).round() / 10;
+    return rounded % 1 == 0
+        ? rounded.toInt().toString()
+        : rounded.toStringAsFixed(1).replaceFirst('.', ',');
+  }
+
+  if (abs >= 999950) {
+    return '$sign${trimTenth(abs / 1000000)}M';
+  }
+  if (abs >= 10000) {
+    return '$sign${trimTenth(abs / 1000)}k';
+  }
+  return formatAmount(value);
+}
+
 /// A grade or a sum of points: `8`, `7.5`. A whole number has no fraction.
 String formatScore(num value) =>
     value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
@@ -106,10 +127,10 @@ String sanitizeBackendText(String? raw) {
   var result = raw.trim();
   if (result.isEmpty) return '';
 
-  // Replace "<amount> сомони|сомонӣ|somoni" with formatted TJS.
+  // Replace "<amount> сомони|сомонӣ|сом|somoni" with formatted TJS.
   result = result.replaceAllMapped(
     RegExp(
-      r'(\d[\d\s,.]*)\s*(?:сомони|сомонӣ|somoni)(?!\p{L})',
+      r'(\d[\d\s,.]*)\s*(?:сомони|сомонӣ|сом|somoni)(?!\p{L})',
       caseSensitive: false,
       unicode: true,
     ),
@@ -126,7 +147,7 @@ String sanitizeBackendText(String? raw) {
   // Standalone currency word without a preceding number.
   result = result.replaceAll(
     RegExp(
-      r'(?<!\p{L})(?:сомони|сомонӣ|somoni)(?!\p{L})',
+      r'(?<!\p{L})(?:сомони|сомонӣ|сом|somoni)(?!\p{L})',
       caseSensitive: false,
       unicode: true,
     ),

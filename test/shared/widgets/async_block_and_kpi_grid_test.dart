@@ -232,7 +232,7 @@ void main() {
         ),
       );
 
-      expect(find.text(_l10n.blockLoadError), findsOneWidget);
+      expect(find.text(_l10n.errorNoConnection), findsOneWidget);
       await tester.tap(find.text(_l10n.retry));
       expect(retried, 1);
 
@@ -250,7 +250,7 @@ void main() {
         ),
       );
 
-      expect(find.text(_l10n.blockLoadError), findsNothing);
+      expect(find.text(_l10n.errorNoConnection), findsNothing);
     });
 
     testWidgets(

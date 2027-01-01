@@ -33,6 +33,7 @@ class SmsCampaignSheet extends ConsumerStatefulWidget {
     SmsCampaign campaign,
   ) => showAppSheet<SmsCampaignSheetAction>(
     context,
+    guarded: true,
     builder: (_) => SmsCampaignSheet(campaign: campaign),
   );
 
@@ -64,7 +65,7 @@ class _SmsCampaignSheetState extends ConsumerState<SmsCampaignSheet> {
         l10n.smsCampaignCancelled,
         event: ToastEvent.removed,
       );
-      navigator.pop();
+      if (mounted) navigator.pop();
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.smsCampaignCancelError),
@@ -89,99 +90,108 @@ class _SmsCampaignSheetState extends ConsumerState<SmsCampaignSheet> {
     final cancelledBy = campaign.cancelledByName;
     const gap = SizedBox(height: AppSpacing.s3);
     const buttonGap = SizedBox(height: AppSpacing.s2);
-    return AppSheetFrame(
-      title: l10n.smsCampaignTitle,
-      subtitle: campaign.status.label(l10n),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppButton(
-            label: l10n.smsCampaignShowSms,
-            variant: AppButtonVariant.outline,
-            icon: LucideIcons.list,
-            onPressed: () =>
-                Navigator.of(context).pop(SmsCampaignSheetAction.showSms),
-          ),
-          buttonGap,
-          AppButton(
-            label: l10n.smsCampaignRepeat,
-            variant: AppButtonVariant.outline,
-            icon: LucideIcons.repeat,
-            locked: isReadOnly,
-            onPressed: () =>
-                Navigator.of(context).pop(SmsCampaignSheetAction.repeat),
-          ),
-          if (campaign.status.canCancel) ...[
+    return PopScope(
+      canPop: !_busy,
+      child: AppSheetFrame(
+        title: l10n.smsCampaignTitle,
+        subtitle: campaign.status.label(l10n),
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppButton(
+              label: l10n.smsCampaignShowSms,
+              variant: AppButtonVariant.outline,
+              icon: LucideIcons.list,
+              onPressed: _busy
+                  ? null
+                  : () =>
+                        Navigator.of(context)
+                            .pop(SmsCampaignSheetAction.showSms),
+            ),
             buttonGap,
             AppButton(
-              label: l10n.smsCampaignCancel,
-              variant: AppButtonVariant.dangerOutline,
-              loading: _busy,
+              label: l10n.smsCampaignRepeat,
+              variant: AppButtonVariant.outline,
+              icon: LucideIcons.repeat,
               locked: isReadOnly,
-              onPressed: _busy ? null : _cancel,
+              onPressed: _busy
+                  ? null
+                  : () =>
+                        Navigator.of(context)
+                            .pop(SmsCampaignSheetAction.repeat),
             ),
+            if (campaign.status.canCancel) ...[
+              buttonGap,
+              AppButton(
+                label: l10n.smsCampaignCancel,
+                variant: AppButtonVariant.dangerOutline,
+                loading: _busy,
+                locked: isReadOnly,
+                onPressed: _busy ? null : _cancel,
+              ),
+            ],
           ],
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InfoItem(label: l10n.smsCampaignAudience, value: audience),
-          if (names.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.s1),
-            Text(
-              names.join(', '),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-          gap,
-          InfoItem(label: l10n.smsLogText, value: campaign.text),
-          gap,
-          Row(
-            children: [
-              Expanded(
-                child: InfoItem(
-                  label: l10n.smsCampaignRecipients,
-                  value: '${campaign.totalRecipients}',
-                ),
-              ),
-              Expanded(
-                child: InfoItem(
-                  label: l10n.smsSummarySent,
-                  value: '${counters.sent}',
-                ),
-              ),
-              Expanded(
-                child: InfoItem(
-                  label: l10n.smsSummaryNotSent,
-                  value: '${counters.notSent}',
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InfoItem(label: l10n.smsCampaignAudience, value: audience),
+            if (names.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.s1),
+              Text(
+                names.join(', '),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
-          ),
-          gap,
-          InfoItem(
-            label: campaign.status == SmsCampaignStatus.scheduled
-                ? l10n.smsComposeLater
-                : l10n.smsLogCreated,
-            value: formatDateTime(
-              campaign.status == SmsCampaignStatus.scheduled
-                  ? campaign.scheduledAt
-                  : campaign.createdAt,
+            gap,
+            InfoItem(label: l10n.smsLogText, value: campaign.text),
+            gap,
+            Row(
+              children: [
+                Expanded(
+                  child: InfoItem(
+                    label: l10n.smsCampaignRecipients,
+                    value: '${campaign.totalRecipients}',
+                  ),
+                ),
+                Expanded(
+                  child: InfoItem(
+                    label: l10n.smsSummarySent,
+                    value: '${counters.sent}',
+                  ),
+                ),
+                Expanded(
+                  child: InfoItem(
+                    label: l10n.smsSummaryNotSent,
+                    value: '${counters.notSent}',
+                  ),
+                ),
+              ],
             ),
-          ),
-          if (by != null) ...[
             gap,
-            InfoItem(label: l10n.smsCampaignBy, value: by),
+            InfoItem(
+              label: campaign.status == SmsCampaignStatus.scheduled
+                  ? l10n.smsComposeLater
+                  : l10n.smsLogCreated,
+              value: formatDateTime(
+                campaign.status == SmsCampaignStatus.scheduled
+                    ? campaign.scheduledAt
+                    : campaign.createdAt,
+              ),
+            ),
+            if (by != null) ...[
+              gap,
+              InfoItem(label: l10n.smsCampaignBy, value: by),
+            ],
+            if (cancelledBy != null) ...[
+              gap,
+              Text(l10n.smsCampaignCancelledBy(cancelledBy)),
+            ],
           ],
-          if (cancelledBy != null) ...[
-            gap,
-            Text(l10n.smsCampaignCancelledBy(cancelledBy)),
-          ],
-        ],
+        ),
       ),
     );
   }

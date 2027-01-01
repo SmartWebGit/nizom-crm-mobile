@@ -166,6 +166,12 @@ bool canAccessPath(Role role, String path) {
     }
   }
 
-  if (bestPattern == null) return true;
+  // A parent is strictly allowlisted to home, profile and routes explicitly listing Role.parent;
+  // unknown paths never fall through to allowed.
+  if (bestPattern == null) {
+    if (role != Role.parent) return true;
+    final clean = path.split('?').first.split('#').first;
+    return clean == '/' || clean == '/profile';
+  }
   return _routeRules[bestPattern]!.contains(role);
 }

@@ -109,7 +109,8 @@ void main() {
     final form = tester.widget<TopUpSheet>(find.byType(TopUpSheet));
     expect(form.accountCode, '674894');
     expect(form.totalDue, 300);
-    expect(find.text('Вся сумма к оплате · ${formatTjs(300)}'), findsOneWidget);
+    expect(form.walletBalance, 150);
+    expect(find.text(_l10n.topUpFillShortfall(formatTjs(150))), findsOneWidget);
   });
 
   testWidgets('a phone pasted with signs is asked for as digits', (

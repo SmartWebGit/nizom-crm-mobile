@@ -25,8 +25,18 @@ abstract final class AppRoutes {
   static String groupStudent(int groupId, int studentId) =>
       '$groups/$groupId/students/$studentId';
 
-  /// Journal of one group (opened from the group's screen).
-  static String groupJournal(int groupId) => '$groups/$groupId/journal';
+  /// Journal of one group (opened from the group's screen or directly to a specific lesson/date).
+  static String groupJournal(int groupId, {int? lessonId, DateTime? date}) {
+    final path = '$groups/$groupId/journal';
+    if (lessonId == null && date == null) return path;
+    return Uri(
+      path: path,
+      queryParameters: {
+        if (lessonId != null && lessonId > 0) 'lessonId': '$lessonId',
+        if (date != null) 'date': formatApiDate(date),
+      },
+    ).toString();
+  }
 
   /// The mentor's cluster groups; the path of the web.
   static const clusterGroups = '/cluster-groups';
@@ -119,6 +129,15 @@ abstract final class AppRoutes {
   /// The branch's income and expenses of a period, with the totals (`/finance/*` of the web).
   static const financeIncome = '/finance/income';
   static const financeExpenses = '/finance/expenses';
+
+  /// Income operations opened for a specific period (e.g. a single day from the daily till).
+  static String financeIncomeOf({
+    required DateTime from,
+    required DateTime to,
+  }) => Uri(
+    path: financeIncome,
+    queryParameters: {'from': formatApiDate(from), 'to': formatApiDate(to)},
+  ).toString();
 
   /// The till of one day: income and expenses side by side (mobile only).
   static const financeDay = '/finance/day';

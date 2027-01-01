@@ -24,13 +24,17 @@ class ClassroomsRepository {
   /// The most `GET /api/Classroom` gives in one page; a branch has far fewer rooms.
   static const maxPageSize = 200;
 
-  /// `GET /api/Classroom` -> the classrooms of the person's branch (SuperAdmin: of every branch),
-  /// inactive ones included, in "human" order (`nizom-docs/api/classrooms-schedule.md`).
-  Future<List<ClassroomOption>> getAll() {
+  /// `GET /api/Classroom` -> the classrooms of the person's branch (SuperAdmin: every branch or
+  /// [centerId]), inactive ones included, in "human" order (`nizom-docs/api/classrooms-schedule.md`).
+  Future<List<ClassroomOption>> getAll({int? centerId}) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
         '/Classroom',
-        queryParameters: {'pageNumber': 1, 'pageSize': maxPageSize},
+        queryParameters: {
+          'pageNumber': 1,
+          'pageSize': maxPageSize,
+          'centerId': ?centerId,
+        },
       );
       return response.page(ClassroomOption.fromJson).data;
     });

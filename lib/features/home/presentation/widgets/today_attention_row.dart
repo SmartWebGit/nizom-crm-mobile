@@ -13,10 +13,12 @@ class TodayAttentionRow extends StatelessWidget {
     super.key,
     required this.title,
     required this.onTap,
+    this.subtitle,
     this.adminOnly = false,
   });
 
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
   final bool adminOnly;
 
@@ -25,9 +27,11 @@ class TodayAttentionRow extends StatelessWidget {
     final colors = context.appColors;
     return AppTile(
       title: title,
-      subtitle: adminOnly
-          ? context.l10n.todayAttentionAdminOnly
-          : context.l10n.todayAttendanceNotMarked,
+      subtitle:
+          subtitle ??
+          (adminOnly
+              ? context.l10n.todayAttentionAdminOnly
+              : context.l10n.todayAttendanceNotMarked),
       state: TileState.attention,
       onTap: onTap,
       leading: AppIconSquare(

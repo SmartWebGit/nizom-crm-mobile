@@ -33,11 +33,11 @@ class AuditActionSheet extends ConsumerWidget {
   /// The card the action is about: the record's own, else its owner's.
   static String? cardPath(AuditRecord record) {
     final id = int.tryParse(record.entityId);
-    final own = id == null ? null : _path(record.entityType, id);
+    final own = id != null && id > 0 ? _path(record.entityType, id) : null;
     if (own != null) return own;
     final ownerId = record.ownerId;
     final ownerType = record.ownerType;
-    return ownerId == null || ownerType == null
+    return ownerId == null || ownerId <= 0 || ownerType == null
         ? null
         : _path(ownerType, ownerId);
   }
@@ -46,7 +46,12 @@ class AuditActionSheet extends ConsumerWidget {
     'Student' => AppRoutes.studentCard(id),
     'Group' => '${AppRoutes.groups}/$id',
     'Mentor' => AppRoutes.mentorCard(id),
+    'Employee' || 'User' => AppRoutes.employeeCard(id),
+    'Course' => AppRoutes.courseCard(id),
+    'Classroom' => AppRoutes.classroomCard(id),
     'ClusterGroup' => AppRoutes.clusterGroup(id),
+    'PayrollRecord' => AppRoutes.salaryRecord(id),
+    'TaskItem' || 'Task' || 'StaffTask' => AppRoutes.task(id),
     _ => null,
   };
 
@@ -90,8 +95,9 @@ class AuditActionSheet extends ConsumerWidget {
                     label: l10n.auditOpenCard,
                     variant: AppButtonVariant.outline,
                     onPressed: () {
+                      final router = GoRouter.of(context);
                       Navigator.of(context).pop();
-                      context.push(path);
+                      router.push(path);
                     },
                   ),
               ],

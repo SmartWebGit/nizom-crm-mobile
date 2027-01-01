@@ -154,7 +154,10 @@ void main() {
       WalletOperation.fromKey('ClusterDiscount'),
       WalletOperation.discount,
     );
-    expect(WalletOperation.fromKey('BalanceClamp'), WalletOperation.adjustment);
+    expect(
+      WalletOperation.fromKey('BalanceClamp'),
+      WalletOperation.balanceClamp,
+    );
     expect(
       WalletOperation.fromKey('AntiGravity Income Reversal'),
       WalletOperation.reversal,

@@ -56,8 +56,8 @@ class EmployeeActions {
     _reload(employee.id);
   }
 
-  /// The document file at [path], to show or share.
-  Future<Uint8List> document(String path) => _repository.document(path);
+  /// The employee's document file (`GET /Employees/document/{id}`), to show or share.
+  Future<Uint8List> document(int id) => _repository.document(id);
 
   Future<void> delete(int id) async {
     await _repository.delete(id);

@@ -49,13 +49,13 @@ class FinanceActions {
   }
 
   /// Cancels the student's wallet operation [row] for [reason]; the wallet's actions reload the
-  /// money.
-  Future<void> reverse(
+  /// money and return the reversal amount when present.
+  Future<num?> reverse(
     CashFlowRow row, {
     required String reason,
     required String idempotencyKey,
-  }) async {
-    await _ref
+  }) {
+    return _ref
         .read(studentWalletActionsProvider)
         .reverse(
           studentId: row.studentId!,

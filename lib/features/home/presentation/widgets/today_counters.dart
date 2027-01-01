@@ -28,45 +28,48 @@ class TodayCounters extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.appColors;
-    return Row(
-      children: [
-        Expanded(
-          child: TodayCounterPlate(
-            icon: LucideIcons.calendarRange,
-            iconFace: colors.primaryFill,
-            iconEdge: colors.primaryEdge,
-            iconColor: colors.onSuccess,
-            label: l10n.todayLessonsCount(today.lessons.length),
-            onTap: onLessonsTap,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: TodayCounterPlate(
+              icon: LucideIcons.calendarRange,
+              iconFace: colors.primaryFill,
+              iconEdge: colors.primaryEdge,
+              iconColor: colors.onSuccess,
+              label: l10n.todayLessonsCount(today.lessons.length),
+              onTap: onLessonsTap,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.s1h),
-        Expanded(
-          child: TodayCounterPlate(
-            icon: LucideIcons.circleAlert,
-            iconFace: colors.warningFill,
-            iconEdge: colors.warningEdge,
-            iconColor: colors.onWarning,
-            label: l10n.todayUnmarkedCount(today.unmarkedCount),
-            state: today.unmarkedCount > 0
-                ? TileState.attention
-                : TileState.normal,
-            // Scrolls to the rows, so only when they are drawn.
-            onTap: today.hasAttentionRows ? onUnmarkedTap : null,
+          const SizedBox(width: AppSpacing.s1h),
+          Expanded(
+            child: TodayCounterPlate(
+              icon: LucideIcons.circleAlert,
+              iconFace: colors.warningFill,
+              iconEdge: colors.warningEdge,
+              iconColor: colors.onWarning,
+              label: l10n.todayUnmarkedCount(today.unmarkedCount),
+              state: today.unmarkedCount > 0
+                  ? TileState.attention
+                  : TileState.normal,
+              // Scrolls to the rows, so only when they are drawn.
+              onTap: today.hasAttentionRows ? onUnmarkedTap : null,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.s1h),
-        Expanded(
-          child: TodayCounterPlate(
-            icon: LucideIcons.users,
-            iconFace: colors.successFill,
-            iconEdge: colors.successEdge,
-            iconColor: colors.onSuccess,
-            label: l10n.todayGroupsCount(today.activeGroups),
-            onTap: onGroupsTap,
+          const SizedBox(width: AppSpacing.s1h),
+          Expanded(
+            child: TodayCounterPlate(
+              icon: LucideIcons.users,
+              iconFace: colors.successFill,
+              iconEdge: colors.successEdge,
+              iconColor: colors.onSuccess,
+              label: l10n.todayGroupsCount(today.activeGroups),
+              onTap: onGroupsTap,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/core/utils/format.dart';
 import 'package:nizom_crm_mobile/shared/forms/validate_form.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -18,8 +19,9 @@ import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
-/// Sends the cancel with the person's [reason] and the form's [idempotencyKey].
-typedef ReverseSubmit = Future<void> Function({
+/// Sends the cancel with the person's [reason] and the form's [idempotencyKey]. Returns the
+/// reversal row's `amount` when the server sends it.
+typedef ReverseSubmit = Future<num?> Function({
   required String reason,
   required String idempotencyKey,
 });
@@ -32,11 +34,15 @@ class ReverseOperationSheet extends ConsumerStatefulWidget {
     super.key,
     required this.operation,
     required this.onSubmit,
+    this.isCharge = false,
   });
 
   /// What is cancelled, in words: the kind and the sum.
   final String operation;
   final ReverseSubmit onSubmit;
+
+  /// True for a monthly tuition charge: a discount change after payment can alter what returns.
+  final bool isCharge;
 
   static const int minReasonLength = 5;
   static const int maxReasonLength = 500;
@@ -46,12 +52,16 @@ class ReverseOperationSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required String operation,
     required ReverseSubmit onSubmit,
+    bool isCharge = false,
   }) async {
     final done = await showAppSheet<bool>(
       context,
       guarded: true,
-      builder: (_) =>
-          ReverseOperationSheet(operation: operation, onSubmit: onSubmit),
+      builder: (_) => ReverseOperationSheet(
+        operation: operation,
+        onSubmit: onSubmit,
+        isCharge: isCharge,
+      ),
     );
     return done ?? false;
   }
@@ -85,8 +95,14 @@ class _ReverseOperationSheetState extends ConsumerState<ReverseOperationSheet>
     final key = _idempotencyKey ??= createIdempotencyKey();
     await submitAndClose(() async {
       try {
-        await widget.onSubmit(reason: _reason.text.trim(), idempotencyKey: key);
-        messenger.showSuccess(l10n.reverseDone, event: ToastEvent.removed);
+        final returned = await widget.onSubmit(
+          reason: _reason.text.trim(),
+          idempotencyKey: key,
+        );
+        final message = widget.isCharge && returned != null
+            ? l10n.reverseDoneReturned(formatTjs(returned.abs()))
+            : l10n.reverseDone;
+        messenger.showSuccess(message, event: ToastEvent.removed);
       } on ApiException catch (error) {
         if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;
         rethrow;
@@ -115,7 +131,7 @@ class _ReverseOperationSheetState extends ConsumerState<ReverseOperationSheet>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.reverseHint,
+                widget.isCharge ? l10n.reverseHintCharge : l10n.reverseHint,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
