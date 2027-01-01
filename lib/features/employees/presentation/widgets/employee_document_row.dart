@@ -5,7 +5,6 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
-import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employee_actions.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/upload_person_document.dart';
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_document_row.dart';
@@ -35,14 +34,18 @@ class EmployeeDocumentRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentRoleProvider);
-    final mayEdit =
-        can(role, AppAction.employeesEdit) &&
-        EmployeeRoles.mayManage(role, employee.role);
+    final access = getEmployeeRowAccess(
+      actorRole: role,
+      employeeRole: employee.role,
+      actorId: ref.watch(currentUserProvider)?.id,
+      employeeId: employee.id,
+    );
+    final mayEdit = can(role, AppAction.employeesEdit) && access.canEdit;
     final path = employee.documentPath;
     return PersonDocumentRow(
       personId: employee.id,
       path: path,
-      load: () => ref.read(employeeActionsProvider).document(path!),
+      load: () => ref.read(employeeActionsProvider).document(employee.id),
       onUpload: mayEdit ? () => upload(context, ref, employee) : null,
       uploadLocked: ref.watch(isReadOnlyProvider),
     );

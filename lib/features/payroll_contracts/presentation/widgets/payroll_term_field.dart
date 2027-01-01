@@ -15,6 +15,7 @@ class PayrollTermField extends StatelessWidget {
     required this.to,
     required this.onChanged,
     this.current,
+    this.errorText,
     this.enabled = true,
   });
 
@@ -22,6 +23,7 @@ class PayrollTermField extends StatelessWidget {
   final DateTime? to;
   final void Function(DateTime from, DateTime? to) onChanged;
   final PayrollContract? current;
+  final String? errorText;
   final bool enabled;
 
   /// The latest day the calendar offers: five years ahead, or the end the contract already has.
@@ -45,6 +47,7 @@ class PayrollTermField extends StatelessWidget {
           to: to,
           openEnd: true,
           maxDate: _latestDay,
+          errorText: errorText,
           enabled: enabled,
           onChanged: onChanged,
         ),

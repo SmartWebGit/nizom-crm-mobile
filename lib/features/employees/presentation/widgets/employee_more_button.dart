@@ -11,7 +11,6 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/audit_history_menu_item.dart';
 import 'package:nizom_crm_mobile/features/audit/presentation/widgets/audit_history_sheet.dart';
 import 'package:nizom_crm_mobile/features/employees/domain/employee.dart';
-import 'package:nizom_crm_mobile/features/employees/domain/employee_roles.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/providers/employee_actions.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_document_row.dart';
 import 'package:nizom_crm_mobile/features/employees/presentation/widgets/employee_form_sheet.dart';
@@ -31,12 +30,19 @@ class EmployeeMoreButton extends ConsumerWidget {
 
   final Employee employee;
 
-  /// Whether the signed-in person gets the button for [employee]: only for a role below their own.
+  /// Whether the signed-in person gets the button for [employee]: editing/deleting only follows
+  /// [getEmployeeRowAccess], while Managers and SuperAdmins still see the button for Audit History.
   static bool visibleFor(WidgetRef ref, Employee employee) {
     final role = ref.watch(currentRoleProvider);
-    return EmployeeRoles.mayManage(role, employee.role) &&
-        (can(role, AppAction.employeesEdit) ||
-            can(role, AppAction.employeesDelete));
+    if (canViewAuditHistory(role)) return true;
+    final access = getEmployeeRowAccess(
+      actorRole: role,
+      employeeRole: employee.role,
+      actorId: ref.watch(currentUserProvider)?.id,
+      employeeId: employee.id,
+    );
+    return (access.canEdit && can(role, AppAction.employeesEdit)) ||
+        (access.canDelete && can(role, AppAction.employeesDelete));
   }
 
   /// Employees being deleted: the menu stays shut until the server answers.
@@ -46,8 +52,18 @@ class EmployeeMoreButton extends ConsumerWidget {
     if (_deleting.contains(employee.id)) return;
     final l10n = context.l10n;
     final role = ref.read(currentRoleProvider);
+    final access = getEmployeeRowAccess(
+      actorRole: role,
+      employeeRole: employee.role,
+      actorId: ref.read(currentUserProvider)?.id,
+      employeeId: employee.id,
+    );
     final readOnly = ref.read(isReadOnlyProvider);
     final history = canViewAuditHistory(role);
+    final mayEdit =
+        !readOnly && access.canEdit && can(role, AppAction.employeesEdit);
+    final mayDelete =
+        !readOnly && access.canDelete && can(role, AppAction.employeesDelete);
     // A paused subscription shuts every change, but the history is only read.
     if (readOnly && !history) {
       ScaffoldMessenger.of(context)
@@ -57,7 +73,7 @@ class EmployeeMoreButton extends ConsumerWidget {
     final action = await showAppMenu<_EmployeeAction>(
       context,
       items: [
-        if (!readOnly && can(role, AppAction.employeesEdit)) ...[
+        if (mayEdit) ...[
           AppMenuItem(
             value: _EmployeeAction.edit,
             label: l10n.employeeEditAction,
@@ -75,7 +91,7 @@ class EmployeeMoreButton extends ConsumerWidget {
           ),
         ],
         if (history) auditHistoryMenuItem(l10n, _EmployeeAction.history),
-        if (!readOnly && can(role, AppAction.employeesDelete))
+        if (mayDelete)
           AppMenuItem(
             value: _EmployeeAction.delete,
             label: l10n.employeeDeleteAction,

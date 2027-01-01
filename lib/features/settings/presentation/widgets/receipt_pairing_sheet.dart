@@ -23,7 +23,7 @@ class ReceiptPairingSheet extends ConsumerStatefulWidget {
       context,
       builder: (_) => const ReceiptPairingSheet(),
     );
-    ref.invalidate(receiptAgentsProvider);
+    if (context.mounted) ref.invalidate(receiptAgentsProvider);
   }
 
   @override
