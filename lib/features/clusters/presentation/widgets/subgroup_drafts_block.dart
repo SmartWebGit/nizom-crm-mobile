@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/cluster.dart';
 import 'package:nizom_crm_mobile/features/clusters/domain/subgroup_draft.dart';
@@ -8,24 +10,27 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup
 import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/subgroup_draft_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
+import 'package:nizom_crm_mobile/shared/widgets/block_error_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
+import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// "Subgroups" of a new cluster group: one row per subject of the cluster, each opened to fill
 /// its mentor, time and dates; a subject taken out can be added back.
 class SubgroupDraftsBlock extends StatelessWidget {
   const SubgroupDraftsBlock({
     super.key,
-    required this.subjects,
+    required this.clusterAsync,
     required this.drafts,
     required this.onChanged,
     this.termStart,
     this.termEnd,
     this.missing = false,
     this.enabled = true,
+    this.onRetry,
   });
 
-  /// The subjects of the picked cluster; `null` while no cluster is picked.
-  final List<ClusterSubject>? subjects;
+  /// Loaded state of the picked cluster; `null` while no cluster is picked.
+  final AsyncValue<Cluster>? clusterAsync;
   final List<SubgroupDraft> drafts;
   final ValueChanged<List<SubgroupDraft>> onChanged;
 
@@ -36,11 +41,14 @@ class SubgroupDraftsBlock extends StatelessWidget {
   /// The form was sent: an empty list is an error.
   final bool missing;
   final bool enabled;
+  final VoidCallback? onRetry;
+
+  List<ClusterSubject>? get _subjects => clusterAsync?.value?.subjects;
 
   List<ClusterSubject> _free() {
     final taken = {for (final draft in drafts) draft.subjectId};
     return [
-      for (final subject in subjects ?? const <ClusterSubject>[])
+      for (final subject in _subjects ?? const <ClusterSubject>[])
         if (!taken.contains(subject.subjectId)) subject,
     ];
   }
@@ -76,6 +84,17 @@ class SubgroupDraftsBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final async = clusterAsync;
+    final subjects = _subjects;
+    if (async != null && async.isLoading && subjects == null) {
+      return const SkeletonTileList(avatar: false, itemCount: 2);
+    }
+    if (async != null && async.hasError && subjects == null) {
+      return BlockErrorCard(
+        message: errorMessage(l10n, async.error!),
+        onRetry: onRetry,
+      );
+    }
     final theme = Theme.of(context);
     final free = _free();
 

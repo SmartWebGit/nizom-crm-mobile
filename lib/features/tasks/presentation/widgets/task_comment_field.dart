@@ -40,7 +40,7 @@ class _TaskCommentFieldState extends ConsumerState<TaskCommentField> {
     setState(() => _sending = true);
     try {
       await actions.addComment(widget.taskId, text);
-      _text.clear();
+      if (mounted) _text.clear();
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.tasksCommentError),
@@ -72,6 +72,7 @@ class _TaskCommentFieldState extends ConsumerState<TaskCommentField> {
         AppIconButton(
           icon: LucideIcons.send,
           tooltip: l10n.tasksCommentSend,
+          loading: _sending,
           onPressed: enabled ? _send : null,
         ),
       ],

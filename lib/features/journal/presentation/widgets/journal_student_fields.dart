@@ -114,11 +114,17 @@ class _JournalStudentFieldsState extends ConsumerState<JournalStudentFields> {
           minLines: 1,
           maxLines: 4,
           keyboardType: TextInputType.multiline,
-          // The API cannot clear a comment, so an emptied field changes nothing.
+          // The API cannot clear a saved comment, so erasing to empty drops the unsaved draft edit
+          // (and its category too when no saved comment existed) rather than sending stale text.
           onChanged: (value) {
             final text = value.trim();
             if (text.isNotEmpty) {
               _notifier.setEntryDetails(_entryId, comment: text);
+            } else {
+              _notifier.clearDraftComment(
+                _entryId,
+                dropCategory: widget.student.comment == null,
+              );
             }
           },
         ),

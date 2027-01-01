@@ -45,18 +45,26 @@ class _GroupRatingTableState extends ConsumerState<GroupRatingTable> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final monthsAsync = ref.watch(journalMonthsProvider(widget.groupId));
+    if (monthsAsync.isLoading && !monthsAsync.hasValue) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpacing.s2),
+        child: GroupTableSkeleton(),
+      );
+    }
     final current = JournalMonth.currentInDushanbe();
-    final month = _picked ?? current;
+    final all = monthsAsync.value ?? const <JournalMonth>[];
+    final months = recentPastMonths(all, current);
+    final picked = _picked;
+    final month = (picked != null && months.contains(picked))
+        ? picked
+        : (months.isNotEmpty ? months.last : current);
     final key = (groupId: widget.groupId, period: month);
     final grid = ref.watch(journalGridProvider(key));
     final role = ref.watch(currentRoleProvider);
     final opens = canOpenStudentCard(role);
     final member = seesGroupAsMember(role);
     final selfId = member ? ref.watch(selfStudentIdProvider) : null;
-    final all =
-        ref.watch(journalMonthsProvider(widget.groupId)).value ??
-        const <JournalMonth>[];
-    final months = recentPastMonths(all, current);
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.s2),

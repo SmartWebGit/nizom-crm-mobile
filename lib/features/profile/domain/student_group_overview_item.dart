@@ -57,13 +57,15 @@ abstract class StudentGroupOverviewItem with _$StudentGroupOverviewItem {
   bool get hasMarks => presentCount + lateCount + absentCount > 0;
 
   /// What to say about the payment; `null` where the money is hidden. An older server sends only
-  /// [paymentStatus], where "pending" is a debt unless a date to pay by is still ahead.
+  /// [paymentStatus], where `paid` means "no overdue", so an upcoming due amount still renders as
+  /// awaiting payment rather than paid.
   PaymentState? get paymentMark {
     if (paymentState != null || paymentStatus == null) return paymentState;
+    if (upcomingDueDate != null && (upcomingAmount ?? 0) > 0) {
+      return PaymentState.awaiting;
+    }
     if (paymentStatus == PaymentStatus.paid) return PaymentState.paid;
-    return upcomingDueDate != null && (upcomingAmount ?? 0) > 0
-        ? PaymentState.awaiting
-        : PaymentState.overdue;
+    return PaymentState.overdue;
   }
 
   /// The subject of a cluster's group. The server calls it "Cluster — Subject", and here the

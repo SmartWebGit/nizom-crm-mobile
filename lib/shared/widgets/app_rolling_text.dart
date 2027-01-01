@@ -13,6 +13,7 @@ class AppRollingText extends StatelessWidget {
     super.key,
     this.style,
     this.alignment = Alignment.centerLeft,
+    this.textAlign,
     this.maxLines,
     this.overflow,
   });
@@ -22,6 +23,7 @@ class AppRollingText extends StatelessWidget {
 
   /// Where a shorter figure sits while the old and the new one overlap.
   final AlignmentGeometry alignment;
+  final TextAlign? textAlign;
   final int? maxLines;
   final TextOverflow? overflow;
 
@@ -33,7 +35,13 @@ class AppRollingText extends StatelessWidget {
       shift: 0.6,
       clip: true,
       alignment: alignment,
-      child: Text(text, style: style, maxLines: maxLines, overflow: overflow),
+      child: Text(
+        text,
+        style: style,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+      ),
     );
   }
 }

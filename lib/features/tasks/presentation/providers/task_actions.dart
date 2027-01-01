@@ -75,8 +75,10 @@ class TaskActions {
       ..invalidate(taskHistoryProvider(id));
   }
 
-  /// The file's bytes, to hand to the phone's share sheet.
-  Future<Uint8List> download(String url) => _repository.download(url);
+  /// The file's bytes (`GET /api/tasks/{taskId}/attachments/{attachmentId}/file`), to hand to the
+  /// phone's share sheet.
+  Future<Uint8List> download(int taskId, int attachmentId) =>
+      _repository.download(taskId, attachmentId);
 
   Future<void> _step(int id, String action) async {
     await _repository.step(id, action);

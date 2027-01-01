@@ -93,6 +93,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     ),
   };
   bool _tried = false;
+  bool _deleting = false;
 
   @override
   void dispose() {
@@ -108,8 +109,13 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
   Future<void> _submit() async {
     setState(() => _tried = true);
     final valid = validateForm(_formKey);
-    if (!valid || _draft.selected.isEmpty) return invalidFormFeedback();
-    if (!PayrollContractRules.validPeriod(_draft.from, _draft.to)) return;
+    final validPeriod = PayrollContractRules.validPeriod(
+      _draft.from,
+      _draft.to,
+    );
+    if (!valid || _draft.selected.isEmpty || !validPeriod) {
+      return invalidFormFeedback();
+    }
     final form = _draft.toForm();
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -140,10 +146,15 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
     );
     if (!confirmed || !mounted) return;
     final actions = ref.read(payrollContractActionsProvider);
-    await submitAndClose(() async {
-      await actions.delete(widget.subject, contract.id);
-      messenger.showSuccess(l10n.payrollDeleted, event: ToastEvent.removed);
-    });
+    setState(() => _deleting = true);
+    try {
+      await submitAndClose(() async {
+        await actions.delete(widget.subject, contract.id);
+        messenger.showSuccess(l10n.payrollDeleted, event: ToastEvent.removed);
+      });
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
   }
 
   @override
@@ -180,6 +191,14 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
                 from: _draft.from,
                 to: _draft.to,
                 current: current,
+                errorText:
+                    _tried &&
+                        !PayrollContractRules.validPeriod(
+                          _draft.from,
+                          _draft.to,
+                        )
+                    ? l10n.clustersCohortTermInvalid
+                    : null,
                 enabled: enabled,
                 onChanged: (from, to) => _edit(() {
                   _draft
@@ -240,7 +259,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
                 label: isFirst
                     ? l10n.payrollCreateSubmit
                     : l10n.studentSaveSubmit,
-                loading: submitting,
+                loading: submitting && !_deleting,
                 locked: isReadOnly,
                 onPressed: submitting ? null : _submit,
               ),
@@ -249,6 +268,7 @@ class _PayrollContractSheetState extends ConsumerState<PayrollContractSheet>
                 AppButton(
                   label: l10n.payrollDelete,
                   variant: AppButtonVariant.dangerOutline,
+                  loading: _deleting,
                   locked: isReadOnly,
                   onPressed: submitting ? null : _delete,
                 ),

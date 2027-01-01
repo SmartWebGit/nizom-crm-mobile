@@ -12,6 +12,7 @@ import 'package:nizom_crm_mobile/features/clusters/presentation/widgets/lesson_d
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_classroom_select.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_mentor_select.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/widgets/group_time_row.dart';
+import 'package:nizom_crm_mobile/features/mentors/presentation/providers/mentor_options_provider.dart';
 import 'package:nizom_crm_mobile/shared/forms/form_feedback.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_error_plate.dart';
@@ -90,9 +91,15 @@ class _SubgroupDraftSheetState extends ConsumerState<SubgroupDraftSheet> {
     _error = null;
   });
 
+  bool get _mentorWithoutContract {
+    final mentors = ref.read(activeMentorOptionsProvider).value;
+    return mentors != null &&
+        mentors.any((m) => m.id == _mentorId && !m.hasActiveContract);
+  }
+
   SubgroupDraft? _read() {
     final subjectId = _subjectId;
-    if (subjectId == null) return null;
+    if (subjectId == null || _mentorWithoutContract) return null;
     final draft = SubgroupDraft(
       subjectId: subjectId,
       subjectName: widget.subjects
@@ -141,7 +148,7 @@ class _SubgroupDraftSheetState extends ConsumerState<SubgroupDraftSheet> {
       });
       if (saved != true) return;
       messenger.showSuccess(l10n.clustersSubgroupAdded);
-      navigator.pop(draft);
+      if (mounted) navigator.pop(draft);
     } on Object catch (error) {
       if (mounted) {
         setState(() => _error = error);

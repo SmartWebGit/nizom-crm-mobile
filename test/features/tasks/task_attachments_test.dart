@@ -145,11 +145,12 @@ void main() {
     expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
   });
 
-  testWidgets('with no right to write there is no "Add a file"', (
+  testWidgets('with no right to write there is no "Add a file" or delete', (
     tester,
   ) async {
     await _open(tester, role: Role.mentor, canWrite: false);
     expect(find.text(_l10n.tasksAttachmentAdd), findsNothing);
+    expect(_trash, findsNothing);
   });
 
   testWidgets('with the subscription paused no file is sent', (tester) async {
@@ -190,26 +191,18 @@ void main() {
     },
   );
 
-  test(
-    'the download asks the address it was given and refuses an empty file',
-    () async {
-      final adapter = FakeHttpAdapter(
-        (request) async => ResponseBody.fromBytes([1, 2, 3], 200),
-      );
-      final repository = TasksRepository(fakeDio(adapter));
-      final bytes = await repository.download(
-        'https://test.local/uploads/tasks/a.pdf',
-      );
-      expect(bytes, [1, 2, 3]);
-      expect(adapter.requests.single.uri.path, '/uploads/tasks/a.pdf');
+  test('the download hits the authorized attachment route and refuses an empty file', () async {
+    final adapter = FakeHttpAdapter(
+      (request) async => ResponseBody.fromBytes([1, 2, 3], 200),
+    );
+    final repository = TasksRepository(fakeDio(adapter));
+    final bytes = await repository.download(57, 88);
+    expect(bytes, [1, 2, 3]);
+    expect(adapter.requests.single.path, '/tasks/57/attachments/88/file');
 
-      final empty = TasksRepository(
-        fakeDio(FakeHttpAdapter((_) async => ResponseBody.fromBytes([], 200))),
-      );
-      await expectLater(
-        empty.download('https://test.local/uploads/tasks/a.pdf'),
-        throwsA(isA<ApiException>()),
-      );
-    },
-  );
+    final empty = TasksRepository(
+      fakeDio(FakeHttpAdapter((_) async => ResponseBody.fromBytes([], 200))),
+    );
+    await expectLater(empty.download(57, 88), throwsA(isA<ApiException>()));
+  });
 }
