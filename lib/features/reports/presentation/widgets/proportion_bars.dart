@@ -67,10 +67,13 @@ class ProportionBars extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s3),
-                      Text(
-                        line.value,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Text(
+                          line.value,
+                          textAlign: TextAlign.end,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],

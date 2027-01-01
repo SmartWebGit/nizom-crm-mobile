@@ -35,6 +35,7 @@ class JournalExportSheet extends ConsumerStatefulWidget {
   }) {
     return showAppSheet<void>(
       context,
+      guarded: true,
       builder: (_) => JournalExportSheet(groupId: groupId, period: period),
     );
   }
@@ -74,7 +75,7 @@ class _JournalExportSheetState extends ConsumerState<JournalExportSheet> {
           fileNameOverrides: [period.fileName],
         ),
       );
-      navigator.pop();
+      if (mounted) navigator.pop();
     } on ApiException catch (error) {
       messenger.showError(
         error.kind == ApiErrorKind.notFound

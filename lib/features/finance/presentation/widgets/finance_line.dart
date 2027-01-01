@@ -53,12 +53,15 @@ class FinanceLine extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s3),
-          AppRollingText(
-            value,
-            alignment: Alignment.centerRight,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-              color: color,
+          Flexible(
+            child: AppRollingText(
+              value,
+              alignment: Alignment.centerRight,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                color: color,
+              ),
             ),
           ),
         ],

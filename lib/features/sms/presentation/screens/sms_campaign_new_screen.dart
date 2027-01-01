@@ -74,7 +74,9 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
   @override
   void initState() {
     super.initState();
-    _askPreview();
+    if (ref.read(effectiveCenterIdProvider) != null) {
+      _askPreview();
+    }
   }
 
   @override
@@ -157,7 +159,7 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
         at == null ? l10n.smsComposeSent : l10n.smsComposeScheduled,
       );
       _done = true;
-      navigator.pop();
+      if (mounted) navigator.pop();
     } on Object catch (error) {
       messenger.showError(
         formReasonMessage(l10n, error, fallback: l10n.smsComposeError),
@@ -168,6 +170,7 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
   }
 
   Future<void> _confirmLeave() async {
+    if (_sending) return;
     final l10n = context.l10n;
     final navigator = Navigator.of(context);
     final leave = await showConfirmDialog(
@@ -186,17 +189,18 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
     final l10n = context.l10n;
     final hasBranch = ref.watch(effectiveCenterIdProvider) != null;
     final isReadOnly = ref.watch(isReadOnlyProvider);
-    final enabled = hasBranch && !_sending;
+    final enabled = hasBranch && !_sending && !isReadOnly;
     final preview = _preview;
     final canSend =
         hasBranch &&
+        !isReadOnly &&
         _previewFresh &&
         preview != null &&
         preview.canSend &&
         !_sending;
     const gap = SizedBox(height: AppSpacing.s4);
     return PopScope(
-      canPop: _done || _isEmpty || _sending,
+      canPop: _done || (_isEmpty && !_sending),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmLeave();
       },

@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/first_period.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/wallet_history_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 
 final cohortActionsProvider = Provider<CohortActions>(CohortActions.new);
@@ -162,7 +163,7 @@ class CohortActions {
       studentIds,
       firstPeriod: firstPeriod,
     );
-    _reloadStudents(cohortId);
+    _reloadStudents(cohortId, studentIds: studentIds);
     return result;
   }
 
@@ -174,7 +175,7 @@ class CohortActions {
   /// reads the discount afresh each time it opens, so nothing is kept here.
   Future<void> setDiscount(int cohortId, int studentId, num amount) async {
     await _discounts.set(studentId, cohortId, amount);
-    _reloadStudents(cohortId);
+    _reloadStudents(cohortId, studentIds: [studentId]);
   }
 
   Future<void> removeDiscount(int cohortId, int discountId) async {
@@ -184,7 +185,7 @@ class CohortActions {
 
   Future<void> leave(int cohortId, int studentId, String reason) async {
     await _students.leave(cohortId, studentId, reason);
-    _reloadStudents(cohortId);
+    _reloadStudents(cohortId, studentIds: [studentId]);
   }
 
   /// Confirms the transfer [preview] showed (see [TransferRepository.confirm]).
@@ -202,15 +203,11 @@ class CohortActions {
           idempotencyKey: idempotencyKey,
           reason: reason,
         );
-    _reloadStudents(request.sourceId);
+    final ids = transferStudentIds(request);
+    _reloadStudents(request.sourceId, studentIds: ids);
     _reloadStudents(request.targetId);
     // The target group charges on arrival: the students' balances and groups are new.
     _ref.invalidate(myStudentsProvider);
-    for (final id in transferStudentIds(request)) {
-      _ref
-        ..invalidate(studentDetailProvider(id))
-        ..invalidate(studentGroupsOverviewProvider(id));
-    }
     return result;
   }
 
@@ -226,11 +223,24 @@ class CohortActions {
     _ref.invalidate(clusterGroupDetailProvider(id));
   }
 
-  void _reloadStudents(int id) {
+  void _reloadStudents(int id, {List<int> studentIds = const []}) {
     _reload(id);
     _ref
       ..invalidate(cohortStudentsProvider(id))
-      ..invalidate(cohortLeftStudentsProvider(id));
+      ..invalidate(cohortLeftStudentsProvider(id))
+      ..invalidate(deskDebtsProvider)
+      ..invalidate(deskUpcomingProvider)
+      ..invalidate(debtorsProvider)
+      ..invalidate(upcomingPaymentsProvider);
+    for (final studentId in studentIds) {
+      _ref
+        ..invalidate(studentDetailProvider(studentId))
+        ..invalidate(studentGroupsOverviewProvider(studentId))
+        ..invalidate(studentWalletAccountProvider(studentId))
+        ..invalidate(studentPaymentSummaryProvider(studentId))
+        ..invalidate(walletRecentLogsProvider(studentId))
+        ..invalidate(walletHistoryProvider(studentId));
+    }
   }
 
   /// The launch and the billing start move the students' payments and every subgroup's journal.

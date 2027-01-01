@@ -29,10 +29,12 @@ class TaskAttachmentRow extends ConsumerStatefulWidget {
     super.key,
     required this.taskId,
     required this.attachment,
+    this.canDelete = true,
   });
 
   final int taskId;
   final TaskAttachment attachment;
+  final bool canDelete;
 
   /// The type for the share sheet: the server's own word, else by the first bytes (an old file
   /// without it). Never by the bytes first: a spreadsheet is a zip like a Word file.
@@ -57,15 +59,16 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
   bool _busy = false;
 
   Future<void> _open() async {
-    final url = widget.attachment.url;
-    if (_busy || url == null) return;
+    final attachmentId = widget.attachment.id;
+    if (_busy || attachmentId <= 0) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(taskActionsProvider);
     final name = widget.attachment.name;
     setState(() => _busy = true);
     try {
-      final bytes = await actions.download(url);
+      final bytes = await actions.download(widget.taskId, attachmentId);
+      if (!mounted) return;
       await SharePlus.instance.share(
         ShareParams(
           files: [
@@ -127,9 +130,10 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
     final attachment = widget.attachment;
     final user = ref.watch(currentUserProvider);
     final mayDelete =
-        isTaskReviewer(user?.role) ||
-        (attachment.uploaderId != null &&
-            attachment.uploaderId == int.tryParse(user?.id ?? ''));
+        widget.canDelete &&
+        (isTaskReviewer(user?.role) ||
+            (attachment.uploaderId != null &&
+                attachment.uploaderId == int.tryParse(user?.id ?? '')));
     final size = attachment.sizeBytes;
     final subtitle = [
       if (size != null && size > 0) TaskAttachmentRow.sizeLabel(l10n, size),
@@ -150,12 +154,13 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
               icon: LucideIcons.trash2,
               tooltip: l10n.tasksAttachmentDelete,
               variant: AppIconButtonVariant.secondary,
+              loading: _busy,
               onPressed: ref.watch(isReadOnlyProvider) || _busy
                   ? null
                   : _delete,
             )
           : null,
-      onTap: attachment.url == null || _busy ? null : _open,
+      onTap: attachment.id <= 0 || _busy ? null : _open,
     );
   }
 }

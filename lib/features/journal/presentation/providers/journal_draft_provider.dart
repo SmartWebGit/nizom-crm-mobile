@@ -12,10 +12,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_lessons_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
 
-/// The unsaved changes of one lesson. Lives while the lesson is on screen. Leaving drops the draft
-/// once the person agrees (`confirmDiscardJournalChanges`). What waits in the phone's queue is
-/// there again when the lesson is opened the next time, and so is what the server refused after the
-/// lesson had been left.
+/// Unsaved changes of one lesson while on screen; queued or refused edits survive leaving.
 final journalDraftProvider = NotifierProvider.autoDispose
     .family<JournalDraftNotifier, JournalDraft, JournalLessonKey>(
       JournalDraftNotifier.new,
@@ -27,15 +24,13 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
   final JournalLessonKey arg;
   bool _disposed = false;
 
-  /// Counts what the person typed: a save tells by it whether anything has changed while it was on
-  /// its way.
+  /// Counts edits so a save knows whether anything changed while in flight.
   int _edits = 0;
 
   /// What a save is sending right now, and how much had been typed by then.
   ({JournalDraft draft, int edits})? _onItsWay;
 
-  /// Open from a save until its changes are safe or thrown away: the lesson may be left while they
-  /// are on their way, and a refusal must not cost the person what was typed.
+  /// Keeps the provider alive while a save is in flight so leaving does not drop it.
   KeepAliveLink? _unsettled;
 
   void _edit(JournalDraft next) {
@@ -100,13 +95,26 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
     _unsettled = null;
   }
 
-  /// A tap on one of the four attendance keys: that status. The API cannot clear a saved mark
-  /// (`null` means "do not change"), so choosing again keeps it.
+  /// Sets attendance; marking absent zeroes grade and bonus (matching web and student sheet).
   void setAttendance(JournalStudentEntry student, AttendanceStatus status) {
     final entryId = student.entryId;
     if (entryId == null) return;
-    _edit(state.withEntry(entryId, JournalEntryEdit(attendance: status)));
+    final absent = status == AttendanceStatus.absent;
+    _edit(
+      state.withEntry(
+        entryId,
+        JournalEntryEdit(
+          attendance: status,
+          grade: absent ? 0 : null,
+          bonusPoints: absent ? 0 : null,
+        ),
+      ),
+    );
   }
+
+  /// Drops an unsaved draft comment when the field is emptied back to blank.
+  void clearDraftComment(int entryId) =>
+      _edit(state.withoutEntryComment(entryId));
 
   /// "All present": marks everyone who has no mark yet. Marks already set are kept.
   void markUnmarkedPresent(List<JournalStudentEntry> students) {
@@ -147,11 +155,7 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
 
   void setHomework(String value) => _edit(state.copyWith(homework: value));
 
-  /// The lesson type, as the exam switch sets it. Moving to a scale of another size (0–10 or
-  /// 0–100) resets the grades, as on the web: every cell with a grade gets 0 in the draft.
-  /// The lesson's own scale again means its own type (a test or a practice is not turned into a
-  /// regular lesson) and brings the grades back. The caller has asked first and named the number of
-  /// grades, so an exam with grades goes to the server as agreed to.
+  /// Changes lesson type; switching scale (0–10 vs 0–100) zeroes grades, returning restores them.
   void setLessonType(
     LessonType next, {
     required LessonType original,
@@ -183,12 +187,7 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
   void setMentor(int mentorId, {required int? original}) =>
       _edit(state.withMentor(mentorId, own: original));
 
-  /// Sends the draft. Returns `false` when there was nothing to send. Throws `ApiException` and
-  /// keeps the draft when the server refuses, so nothing the mentor typed is lost; a clash of the
-  /// new teacher (409 `MENTOR_TIME_CONFLICT`) and grades that would be reset (409
-  /// `LESSON_GRADES_RESET`) come back the same way, and the caller asks the user and calls again
-  /// with [confirmMentorConflict] or [confirmGradeReset]. On success the lesson is reloaded and the
-  /// draft cleared; what was typed meanwhile stays.
+  /// Sends the draft (`false` if clean). Keeps draft on error; 409 conflicts retry with confirms.
   Future<bool> save({
     bool confirmMentorConflict = false,
     bool confirmGradeReset = false,

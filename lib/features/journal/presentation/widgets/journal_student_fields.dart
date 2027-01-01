@@ -114,11 +114,14 @@ class _JournalStudentFieldsState extends ConsumerState<JournalStudentFields> {
           minLines: 1,
           maxLines: 4,
           keyboardType: TextInputType.multiline,
-          // The API cannot clear a comment, so an emptied field changes nothing.
+          // The API cannot clear a saved comment, but an unsaved draft comment must clear when
+          // erased back to empty so it is not sent by mistake.
           onChanged: (value) {
             final text = value.trim();
             if (text.isNotEmpty) {
               _notifier.setEntryDetails(_entryId, comment: text);
+            } else if (widget.student.comment == null) {
+              _notifier.clearDraftComment(_entryId);
             }
           },
         ),
