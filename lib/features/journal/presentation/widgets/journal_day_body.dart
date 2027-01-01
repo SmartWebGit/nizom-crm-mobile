@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_periods_provider.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_skeleton.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/widgets/journal_day_view.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/error_state.dart';
 
@@ -27,24 +28,30 @@ class JournalDayBody extends ConsumerWidget {
     final l10n = context.l10n;
     final lesson = ref.watch(journalActiveLessonProvider(groupId));
 
-    return lesson.when(
-      loading: () => const JournalDaySkeleton(),
+    final (Object stateKey, Widget content) = lesson.when(
+      loading: () => ('loading', const JournalDaySkeleton()),
       error: (error, _) {
-        if (lesson.isLoading) return const JournalDaySkeleton();
-        return ErrorState(
-          message: errorMessage(l10n, error),
-          onRetry: () {
-            ref.invalidate(journalMonthsProvider(groupId));
-            ref.invalidate(journalBlocksProvider(groupId));
-            ref.invalidate(journalLessonsProvider);
-          },
+        if (lesson.isLoading) return ('loading', const JournalDaySkeleton());
+        return (
+          'error',
+          ErrorState(
+            message: errorMessage(l10n, error),
+            onRetry: () {
+              ref.invalidate(journalMonthsProvider(groupId));
+              ref.invalidate(journalBlocksProvider(groupId));
+              ref.invalidate(journalLessonsProvider);
+            },
+          ),
         );
       },
       data: (active) {
         if (active == null) {
-          return EmptyState(
-            message: l10n.journalNoLessons,
-            icon: LucideIcons.calendarX,
+          return (
+            'empty',
+            EmptyState(
+              message: l10n.journalNoLessons,
+              icon: LucideIcons.calendarX,
+            ),
           );
         }
 
@@ -52,17 +59,23 @@ class JournalDayBody extends ConsumerWidget {
         final day = ref.watch(journalDayProvider(key));
         return day.when(
           skipLoadingOnReload: true,
-          loading: () => const JournalDaySkeleton(),
+          loading: () => ('loading', const JournalDaySkeleton()),
           error: (error, _) {
-            if (day.isLoading) return const JournalDaySkeleton();
-            return ErrorState(
-              message: errorMessage(l10n, error),
-              onRetry: () => ref.invalidate(journalDayProvider(key)),
+            if (day.isLoading) return ('loading', const JournalDaySkeleton());
+            return (
+              'error',
+              ErrorState(
+                message: errorMessage(l10n, error),
+                onRetry: () => ref.invalidate(journalDayProvider(key)),
+              ),
             );
           },
-          data: (data) => JournalDayView(groupId: groupId, day: data),
+          data: (data) =>
+              (('day', active.id), JournalDayView(groupId: groupId, day: data)),
         );
       },
     );
+
+    return AppStateFade(state: stateKey, child: content);
   }
 }

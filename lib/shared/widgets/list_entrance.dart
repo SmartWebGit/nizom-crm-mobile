@@ -4,14 +4,13 @@ import 'package:flutter/widgets.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
 /// Marks the moment a list first shows its rows, so the entrance cascade of `FadeSlideIn` plays
-/// once. Without it a row scrolled away and back would be built anew and fly in again, which looks
-/// fussy. Rows built after [AppMotion.listEntrance] has passed appear at once.
-///
-/// `PagedListView` already wraps its rows in it; wrap a hand-made list the same way.
+/// once. Without it a row scrolled away and back would fly in again. Pass [enabled] `false` when
+/// rows are replaced by a filter or search so only the first load cascades.
 class ListEntrance extends StatefulWidget {
-  const ListEntrance({super.key, required this.child});
+  const ListEntrance({super.key, required this.child, this.enabled = true});
 
   final Widget child;
+  final bool enabled;
 
   /// Whether the entrance of the enclosing list is still playing. `true` outside a
   /// [ListEntrance], so a lone `FadeSlideIn` keeps working.
@@ -26,22 +25,34 @@ class ListEntrance extends StatefulWidget {
 
 /// Mutable on purpose: rows read it once when they are built; nothing rebuilds when it flips.
 class _EntranceClock {
-  bool playing = true;
+  _EntranceClock(this.playing);
+  bool playing;
 }
 
 class _ListEntranceState extends State<ListEntrance> {
-  final _EntranceClock _clock = _EntranceClock();
-  late final Timer _timer;
+  late final _EntranceClock _clock = _EntranceClock(widget.enabled);
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(AppMotion.listEntrance, () => _clock.playing = false);
+    if (widget.enabled) {
+      _timer = Timer(AppMotion.listEntrance, () => _clock.playing = false);
+    }
+  }
+
+  @override
+  void didUpdateWidget(ListEntrance oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled) {
+      _timer?.cancel();
+      _clock.playing = false;
+    }
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 

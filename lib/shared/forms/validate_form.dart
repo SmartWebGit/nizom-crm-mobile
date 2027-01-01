@@ -34,8 +34,8 @@ bool validateForm(GlobalKey<FormState> formKey) {
     if (!first.mounted) return;
     Scrollable.ensureVisible(
       first,
-      duration: AppMotion.resolve(first, AppMotion.slow),
-      curve: AppMotion.curve,
+      duration: AppMotion.resolve(first, AppMotion.scroll),
+      curve: AppMotion.standard,
       alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
     );
   });

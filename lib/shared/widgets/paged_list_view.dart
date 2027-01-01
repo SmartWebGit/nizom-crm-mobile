@@ -4,11 +4,11 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
-import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/theme/screen_insets.dart';
 import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_reveal.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_row_presence.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_skeletonizer.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_state_fade.dart';
@@ -20,22 +20,14 @@ import 'package:nizom_crm_mobile/shared/widgets/paged_list_footer.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_row_tracker.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton.dart';
 
-/// One list for every paginated screen: skeleton on first load, pull-to-refresh, endless scroll
-/// with a spinner or retry row at the end, an empty state, and an error state with retry. While a
-/// filter reloads the list, the old rows stay (dimmed) instead of flashing a spinner.
+/// One list for every paginated screen: skeleton on first load, pull-to-refresh, endless scroll,
+/// empty and error states.
 ///
-/// The endless scroll is `infinite_scroll_pagination` (the next page is asked when the row
-/// [_prefetchRows] from the end is built); the pages themselves stay in [PagedNotifier]. With a
-/// [placeholder] the first load shows the real row drawn as a skeleton (`skeletonizer`), so the
-/// skeleton has the shape of the list it stands for.
-///
-/// With [itemKey] (what tells one row from another: its id) a row that disappears from the list
-/// (deleted, moved to another tab) closes smoothly and a row that appears in the middle or at the
-/// top (just created) grows in, instead of the rows under it jumping. A list that changes wholesale
-/// (another filter, another search) swaps at once, as before.
-///
-/// A [header] (a card with the total, a chip) stands above the rows and scrolls away with them: a
-/// tall block fixed over the list would leave no room for it on a small phone with a large font.
+/// The first non-empty load plays a lightweight GPU cascade (`FadeSlideIn`) on the first visible
+/// rows while the skeleton fades out cleanly without double-fading; subsequent filter reloads keep
+/// rows visible under a slim top progress indicator (no full-viewport `Opacity` layer) and swap
+/// cleanly without re-cascading. With [itemKey], individual insertions/removals animate smoothly
+/// with one [AppRowPresence] per row (including its bottom gap).
 class PagedListView<T> extends StatefulWidget {
   const PagedListView({
     super.key,
@@ -61,27 +53,13 @@ class PagedListView<T> extends StatefulWidget {
   final VoidCallback onLoadMore;
   final String? emptyMessage;
   final double separatorHeight;
-
-  /// Around the rows; `null`: the screen padding.
   final EdgeInsets? padding;
-
-  /// Off when the list already lies on a white panel.
   final bool framedEmpty;
-
-  /// A made-up item: on the first load [itemBuilder] draws it [_skeletonRows] times as a skeleton.
-  /// `null`: the generic skeleton rows.
   final T? placeholder;
-
-  /// What tells one row from another (an id): turns on the smooth leaving and appearing of rows.
-  /// `null`: rows swap at once.
   final Object Function(T item)? itemKey;
-
-  /// Above the rows, in one scroll with them; on screen in every state of the list.
   final Widget? header;
 
   static const _skeletonRows = 6;
-
-  /// How many rows before the end the next page is asked for (about a screen of cards).
   static const _prefetchRows = 4;
 
   @override
@@ -91,12 +69,23 @@ class PagedListView<T> extends StatefulWidget {
 class _PagedListViewState<T> extends State<PagedListView<T>> {
   final _tracker = PagedRowTracker<T>();
 
+  /// Cascade runs only on the first non-empty load, never on filter reloads.
+  bool _initialEntranceConsumed = false;
+  bool _cascadeActive = false;
+
   Object Function(T item)? get _key => widget.itemKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncEntrance(widget.value.shown);
+  }
 
   @override
   void didUpdateWidget(PagedListView<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     final data = widget.value.shown;
+    _syncEntrance(data);
     final before = oldWidget.value.shown?.items;
     final key = _key;
     if (data == null || key == null || before == null || before.isEmpty) {
@@ -104,6 +93,17 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
       return;
     }
     if (!identical(data.items, before)) _tracker.track(key, before, data.items);
+  }
+
+  void _syncEntrance(PagedState<T>? data) {
+    if (data != null && data.items.isNotEmpty) {
+      if (!_initialEntranceConsumed) {
+        _initialEntranceConsumed = true;
+        _cascadeActive = true;
+      }
+    } else if (_initialEntranceConsumed) {
+      _cascadeActive = false;
+    }
   }
 
   void _gone(Object id) {
@@ -129,7 +129,6 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     );
   }
 
-  /// [state] (the skeleton, an error) under the header, in one scroll with it.
   Widget _underHeader(BuildContext context, Widget state) {
     final header = widget.header;
     if (header == null) return state;
@@ -161,7 +160,6 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     ],
   );
 
-  /// [rows] as the package's state: one page holding every row loaded so far.
   PagingState<int, T> _pagingState(PagedState<T> data, List<T> rows) =>
       PagingState(
         pages: [rows],
@@ -171,8 +169,7 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
         error: data.loadMoreError,
       );
 
-  /// A row of the list: through [AppRowPresence] when rows can come and go.
-  Widget _row(BuildContext context, T item, int index) {
+  Widget _row(BuildContext context, List<T> rows, T item, int index) {
     final key = _key;
     final row = FadeSlideIn(
       index: index,
@@ -180,38 +177,27 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
     );
     if (key == null) return row;
     final id = key(item);
+    final hasGap = index < rows.length - 1 || _tracker.isLeaving(id);
+    // Keep the row and its bottom separator under one AppRowPresence (halves ticker/widget count).
     return AppRowPresence(
       key: ValueKey(id),
       appearing: _tracker.isArriving(id),
       leaving: _tracker.isLeaving(id),
       onAppeared: () => _tracker.arrived(id),
       onGone: () => _gone(id),
-      child: row,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: hasGap ? widget.separatorHeight : 0),
+        child: row,
+      ),
     );
   }
 
-  /// Where a row went after the list shifted, by the key [_row] gave it, so that its state (an open
-  /// menu, a pressed key) follows it. The gaps have their own keys and are found by the package.
   ChildIndexGetter? _indexOfRow(List<T> rows) {
     final key = _key;
     if (key == null) return null;
     final indexes = {for (var i = 0; i < rows.length; i++) key(rows[i]): i};
     return (rowKey) =>
         rowKey is ValueKey<Object> ? indexes[rowKey.value] : null;
-  }
-
-  Widget _separator(BuildContext context, List<T> rows, int index) {
-    final gap = SizedBox(height: widget.separatorHeight);
-    final key = _key;
-    if (key == null || index >= rows.length) return gap;
-    // The gap under a closing or growing row moves with it.
-    final id = key(rows[index]);
-    return AppRowPresence(
-      key: ValueKey(('gap', id)),
-      appearing: _tracker.isArriving(id),
-      leaving: _tracker.isLeaving(id),
-      child: gap,
-    );
   }
 
   @override
@@ -235,24 +221,37 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
       return AppStateFade(state: state, child: _underHeader(context, child));
     }
 
+    final isEmpty = data.items.isEmpty;
     return AppStateFade(
-      state: data.items.isEmpty ? 'empty' : 'list',
-      child: AppRefresh(
-        onRefresh: widget.onRefresh,
-        child: data.items.isEmpty
-            ? _empty(context)
-            : AnimatedOpacity(
-                opacity: value.isReloading ? 0.5 : 1,
-                duration: AppMotion.resolve(context, AppMotion.base),
-                curve: AppMotion.curve,
-                child: ListEntrance(child: _list(context, data, rows)),
-              ),
-      ),
+      state: isEmpty ? 'empty' : 'list',
+      // On first non-empty arrival the rows cascade in themselves — skip double-fading the list.
+      animateIncoming: isEmpty || !_cascadeActive,
+      child: isEmpty
+          ? AppRefresh(onRefresh: widget.onRefresh, child: _empty(context))
+          : Column(
+              children: [
+                AppReveal(
+                  child: value.isReloading
+                      ? const LinearProgressIndicator(minHeight: 2)
+                      : null,
+                ),
+                Expanded(
+                  child: AppRefresh(
+                    onRefresh: widget.onRefresh,
+                    child: ListEntrance(
+                      enabled: _cascadeActive,
+                      child: _list(context, data, rows),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 
   Widget _list(BuildContext context, PagedState<T> data, List<T> rows) {
     final padding = _padding(context);
+    final keyed = _key != null;
     Widget footer(BuildContext _) =>
         PagedListFooter(data: data, onRetry: widget.onLoadMore);
     return CustomScrollView(
@@ -268,12 +267,14 @@ class _PagedListViewState<T> extends State<PagedListView<T>> {
           sliver: PagedSliverList<int, T>.separated(
             state: _pagingState(data, rows),
             fetchNextPage: widget.onLoadMore,
-            separatorBuilder: (context, index) =>
-                _separator(context, rows, index),
+            separatorBuilder: (_, _) => keyed
+                ? const SizedBox.shrink()
+                : SizedBox(height: widget.separatorHeight),
             builderDelegate: PagedChildBuilderDelegate<T>(
               invisibleItemsThreshold: PagedListView._prefetchRows,
               findChildIndexCallback: _indexOfRow(rows),
-              itemBuilder: _row,
+              itemBuilder: (context, item, index) =>
+                  _row(context, rows, item, index),
               newPageProgressIndicatorBuilder: footer,
               newPageErrorIndicatorBuilder: (context, _) => footer(context),
               noMoreItemsIndicatorBuilder: (_) => const SizedBox.shrink(),

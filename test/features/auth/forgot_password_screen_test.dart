@@ -187,7 +187,7 @@ void main() {
       expect(find.text(_l10n.authErrorSendCodeTooOften), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField), 'maria');
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text(_l10n.authErrorSendCodeTooOften), findsNothing);
       await _finish(tester);
     });

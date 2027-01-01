@@ -15,18 +15,16 @@ class NavBarArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final alpha = opacity.clamp(0.0, 1.0);
     return Positioned.fill(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Align(
           alignment: alignment,
-          child: Opacity(
-            opacity: opacity,
-            child: Icon(
-              icon,
-              size: 16,
-              color: context.appColors.selectedBorder,
-            ),
+          child: Icon(
+            icon,
+            size: 16,
+            color: context.appColors.selectedBorder.withValues(alpha: alpha),
           ),
         ),
       ),

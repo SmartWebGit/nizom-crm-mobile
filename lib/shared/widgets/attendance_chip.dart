@@ -7,6 +7,7 @@ import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
 import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_pressable_scale.dart';
 import 'package:nizom_crm_mobile/shared/widgets/dashed_border.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
@@ -102,27 +103,26 @@ class AttendanceChip extends StatelessWidget {
             tap();
             AppSounds.play(current?.sound ?? AppSound.tap);
           };
+    final surface = Material(
+      color: background,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: current == null
+          ? DashedBorder(
+              color: colors.inputBorder,
+              radius: height / 2,
+              child: pill,
+            )
+          : pill,
+    );
     return Semantics(
       button: mark != null,
       label: text,
       excludeSemantics: true,
       onTap: mark,
-      child: Material(
-        color: background,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          enableFeedback: false,
-          onTap: mark,
-          child: current == null
-              ? DashedBorder(
-                  color: colors.inputBorder,
-                  radius: height / 2,
-                  child: pill,
-                )
-              : pill,
-        ),
-      ),
+      child: mark == null
+          ? surface
+          : AppPressableScale(onTap: mark, child: surface),
     );
   }
 }

@@ -28,7 +28,7 @@ class AppButtonFace extends StatelessWidget {
       AppButtonSize.small => textTheme.labelMedium,
     }?.copyWith(color: foreground);
 
-    final fade = AppMotion.resolve(context, AppMotion.base);
+    final fade = AppMotion.resolve(context, AppMotion.micro);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
       child: Stack(
@@ -38,7 +38,7 @@ class AppButtonFace extends StatelessWidget {
           AnimatedOpacity(
             opacity: button.loading ? 0 : 1,
             duration: fade,
-            curve: AppMotion.curve,
+            curve: AppMotion.standard,
             alwaysIncludeSemantics: true,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -59,8 +59,8 @@ class AppButtonFace extends StatelessWidget {
           ),
           AnimatedSwitcher(
             duration: fade,
-            switchInCurve: AppMotion.curve,
-            switchOutCurve: AppMotion.curve,
+            switchInCurve: AppMotion.enter,
+            switchOutCurve: AppMotion.exitReverse,
             child: button.loading
                 ? SizedBox(
                     key: const ValueKey('loading'),

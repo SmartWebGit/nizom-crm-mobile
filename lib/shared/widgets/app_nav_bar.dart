@@ -22,9 +22,9 @@ export 'package:nizom_crm_mobile/shared/widgets/nav_bar/app_nav_item.dart';
 ///
 /// One plate glides between sections. With [position] it stands exactly where the screens are, so it
 /// moves with the finger that drags them (`SectionPosition`); without it a new [selectedIndex] makes
-/// it slide there by itself. A horizontal swipe on the bar also moves to the next or previous
-/// section. Every change ticks. A tap on the active section calls [onReselected] (back to the start
-/// of the section).
+/// it glide there with [AppMotion.sectionSpring]. A horizontal swipe on the bar also moves to the
+/// next or previous section. Every change ticks. A tap on the active section calls [onReselected]
+/// (back to the start of the section).
 class AppNavBar extends StatefulWidget {
   const AppNavBar({
     super.key,
@@ -83,13 +83,23 @@ class _AppNavBarState extends State<AppNavBar>
   @override
   void didUpdateWidget(AppNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedIndex != widget.selectedIndex) {
-      // From wherever the plate is now.
-      _own.animateTo(
-        widget.selectedIndex.toDouble(),
-        duration: AppMotion.resolve(context, AppMotion.tab),
-        curve: AppMotion.curve,
-      );
+    if (widget.position == null &&
+        oldWidget.selectedIndex != widget.selectedIndex) {
+      final target = widget.selectedIndex.toDouble();
+      if (AppMotion.reduced(context)) {
+        _own
+          ..stop()
+          ..value = target;
+      } else {
+        _own.animateWith(
+          AppMotion.spring(
+            AppMotion.sectionSpring,
+            from: _own.value,
+            to: target,
+            velocity: _own.isAnimating ? _own.velocity : 0,
+          ),
+        );
+      }
     }
   }
 
@@ -141,30 +151,32 @@ class _AppNavBarState extends State<AppNavBar>
     final rightPad = math.max(mediaPadding.right, AppSpacing.s1);
     final bottomPad = math.max(mediaPadding.bottom, AppSpacing.s3);
 
-    return Semantics(
-      container: true,
-      hint: context.l10n.navSwipeHint,
-      child: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onHorizontalDragEnd: _swipe,
-        child: Padding(
-          padding: const EdgeInsets.only(top: AppNavBar.topClearance),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card,
-              border: Border(
-                top: BorderSide(color: colors.border, width: AppSizes.border),
+    return RepaintBoundary(
+      child: Semantics(
+        container: true,
+        hint: context.l10n.navSwipeHint,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragEnd: _swipe,
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppNavBar.topClearance),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card,
+                border: Border(
+                  top: BorderSide(color: colors.border, width: AppSizes.border),
+                ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(leftPad, 0, rightPad, bottomPad),
-              child: SizedBox(
-                height: AppNavBar.heightOf(context),
-                child: AnimatedBuilder(
-                  animation: _position,
-                  builder: (context, _) => LayoutBuilder(
-                    builder: (context, constraints) =>
-                        _sections(constraints.maxWidth, _visiblePosition),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(leftPad, 0, rightPad, bottomPad),
+                child: SizedBox(
+                  height: AppNavBar.heightOf(context),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => AnimatedBuilder(
+                      animation: _position,
+                      builder: (context, _) =>
+                          _sections(constraints.maxWidth, _visiblePosition),
+                    ),
                   ),
                 ),
               ),

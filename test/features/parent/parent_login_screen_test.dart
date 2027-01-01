@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/auth/auth_tokens.dart';
 import 'package:nizom_crm_mobile/core/auth/token_storage.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception.dart';
 import 'package:nizom_crm_mobile/core/permissions/role.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/parent/presentation/screens/parent_login_screen.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -121,17 +122,20 @@ void main() {
       await tester.enterText(find.byType(EditableText), '+992 93 123 45 67');
       await tester.tap(find.text('Получить код'));
       await tester.pump();
+      await tester.pump(AppMotion.base);
       expect(find.text('Код из SMS'), findsOneWidget);
       expect(repo.lastSentPhone, '+992 93 123 45 67');
 
       // "Change number" goes back to step 1.
       await tester.tap(find.text('Изменить номер'));
       await tester.pump();
+      await tester.pump(AppMotion.base);
       expect(find.text('Вход для родителей'), findsOneWidget);
 
       // Request code again; 429 on verify unlocks immediate resend button.
       await tester.tap(find.text('Получить код'));
       await tester.pump();
+      await tester.pump(AppMotion.base);
 
       repo.verifyError = const ApiException(
         kind: ApiErrorKind.tooManyRequests,

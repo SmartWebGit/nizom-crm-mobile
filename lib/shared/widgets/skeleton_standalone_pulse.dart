@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 
-/// The pulse of a [SkeletonBox] that stands outside a [SkeletonGroup]: it breathes on its own.
+/// The breathing pulse of a [SkeletonBox] outside a [SkeletonGroup]. Stops its ticker completely
+/// when system animations are turned off.
 class SkeletonStandalonePulse extends StatefulWidget {
   const SkeletonStandalonePulse({super.key, required this.child});
 
@@ -17,12 +18,22 @@ class _StandalonePulseState extends State<SkeletonStandalonePulse>
     vsync: this,
     duration: AppMotion.skeletonPulse,
   );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: AppMotion.skeletonCurve,
+  );
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.5,
+    end: 1.0,
+  ).animate(_curved);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (AppMotion.reduced(context)) {
-      _controller.stop();
+      _controller
+        ..stop()
+        ..value = 1;
     } else if (!_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
@@ -30,6 +41,7 @@ class _StandalonePulseState extends State<SkeletonStandalonePulse>
 
   @override
   void dispose() {
+    _curved.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -37,9 +49,6 @@ class _StandalonePulseState extends State<SkeletonStandalonePulse>
   @override
   Widget build(BuildContext context) {
     if (AppMotion.reduced(context)) return widget.child;
-    return FadeTransition(
-      opacity: Tween<double>(begin: 0.5, end: 1).animate(_controller),
-      child: widget.child,
-    );
+    return FadeTransition(opacity: _opacity, child: widget.child);
   }
 }

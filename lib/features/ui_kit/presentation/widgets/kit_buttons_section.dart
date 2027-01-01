@@ -6,7 +6,9 @@ import 'package:nizom_crm_mobile/features/ui_kit/presentation/widgets/kit_sectio
 import 'package:nizom_crm_mobile/shared/widgets/app_action_grid.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_action_key.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_icon_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_pressable_scale.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 
 /// Canvas sheet "Кнопки": every variant and size; "Loading" spins for a moment when pressed.
@@ -173,6 +175,12 @@ class _KitButtonsSectionState extends State<KitButtonsSection> {
               onTap: noop,
             ),
           ],
+        ),
+        AppPressableScale(
+          onTap: noop,
+          child: const AppCard(
+            child: Text('AppPressableScale · flat pressable card'),
+          ),
         ),
       ],
     );

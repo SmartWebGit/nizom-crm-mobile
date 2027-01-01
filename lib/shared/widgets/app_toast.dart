@@ -10,19 +10,12 @@ import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast_content.dart';
 import 'package:nizom_crm_mobile/shared/widgets/toast_event.dart';
 
-/// The app's short messages (DESIGN.md, "AppToast"): a dark plate with a status icon that appears
-/// **where the finger just was** (above it), stays about 2 s and fades by itself. A new toast
-/// replaces the one on screen. Success and error vibrate ([AppHaptics]); all but info sound, a success
-/// by its [ToastEvent].
-///
-/// Show one through the messenger (below): `messenger.showSuccess(...)` and friends. What it
-/// reports is an [AppTone]; it sets the icon, the color and the vibration.
+/// Short status messages above the last tap (DESIGN.md, "AppToast"): stay ~2 s, fade out faster
+/// than they entered, and replace smoothly in place without jumping back to zero.
 abstract final class AppToast {
-  /// The host of the running app ([AppToastHost] in `MaterialApp.builder`).
   static _AppToastHostState? _host;
 
-  /// Shows [message]. Without a host (a widget test that pumps one screen) it falls back to a
-  /// plain floating snack bar of [messenger] so the text is still visible.
+  /// Shows [message]; falls back to [messenger]'s SnackBar in isolated widget tests without a host.
   static void show(
     String message, {
     AppTone kind = AppTone.info,
@@ -58,13 +51,7 @@ abstract final class AppToast {
   }
 }
 
-/// The one way to show a toast. Read the messenger **before** an `await`
-/// (`final messenger = ScaffoldMessenger.of(context);`), then `messenger.showSuccess(l10n.saved)`
-/// or `messenger.showError(errorMessage(l10n, e))`: it stays valid when the screen is gone. In a
-/// plain tap handler `ScaffoldMessenger.of(context).showWarning(...)` is enough.
-///
-/// The toast itself does not need the messenger: it is only the fallback when no [AppToastHost]
-/// runs (a widget test that pumps one screen).
+/// The one way to show a toast. Read `ScaffoldMessenger.of(context)` before an `await`.
 extension AppToastMessenger on ScaffoldMessengerState {
   /// [event]: when the news is not "saved" (deleted, a payment), so that it sounds like what it is.
   void showSuccess(String message, {ToastEvent event = ToastEvent.saved}) =>
@@ -84,8 +71,7 @@ extension AppToastMessenger on ScaffoldMessengerState {
   void showInfo(String message) => AppToast.show(message, messenger: this);
 }
 
-/// Wraps the whole app (`MaterialApp.builder`): remembers where the last finger went down and
-/// draws the current toast above that point.
+/// Wraps the whole app (`MaterialApp.builder`): tracks the last tap and draws the active toast.
 class AppToastHost extends StatefulWidget {
   const AppToastHost({super.key, required this.child});
 
@@ -96,13 +82,22 @@ class AppToastHost extends StatefulWidget {
 }
 
 class _AppToastHostState extends State<AppToastHost>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(vsync: this);
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _controller,
+    curve: AppMotion.enter,
+    reverseCurve: AppMotion.exitReverse,
+  );
+  late final AnimationController _pulse = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+  late final Listenable _motion = Listenable.merge([_curved, _pulse]);
+
   Timer? _hold;
   Offset? _lastTap;
   DateTime? _lastTapAt;
-
-  /// What is on screen now; `null` when nothing is.
   _Toast? _toast;
 
   @override
@@ -115,7 +110,9 @@ class _AppToastHostState extends State<AppToastHost>
   void dispose() {
     if (AppToast._host == this) AppToast._host = null;
     _hold?.cancel();
+    _curved.dispose();
     _controller.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -129,6 +126,7 @@ class _AppToastHostState extends State<AppToastHost>
     final fresh =
         _lastTapAt != null &&
         now.difference(_lastTapAt!) < AppMotion.toastTapFresh;
+    final replacing = _toast != null && _controller.value > 0.25;
     _hold?.cancel();
     setState(() {
       _toast = _Toast(
@@ -142,22 +140,38 @@ class _AppToastHostState extends State<AppToastHost>
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _controller
       ..duration = reduced ? Duration.zero : AppMotion.toastIn
-      ..forward(from: 0);
-    _hold = Timer(AppMotion.toastIn + AppMotion.toastHold, () {
+      ..reverseDuration = reduced ? Duration.zero : AppMotion.toastOut;
+    if (reduced) {
+      _controller.value = 1;
+      _pulse.value = 1;
+    } else if (replacing) {
+      // Interruptible replace: stay visible, gently spring-pulse as the new message takes over.
+      if (_controller.value < 1) _controller.forward();
+      _pulse.animateWith(
+        AppMotion.spring(AppMotion.controlSpring, from: 0.95, to: 1.0),
+      );
+    } else {
+      _pulse.value = 1;
+      _controller.forward(from: 0);
+    }
+
+    final wait = replacing
+        ? AppMotion.toastHold
+        : AppMotion.toastIn + AppMotion.toastHold;
+    _hold = Timer(wait, () {
       if (!mounted) return;
-      _controller
-        ..reverseDuration = reduced ? Duration.zero : AppMotion.toastOut
-        ..reverse().whenComplete(() {
-          if (mounted && _controller.isDismissed) {
-            setState(() => _toast = null);
-          }
-        });
+      _controller.reverse().whenComplete(() {
+        if (mounted && _controller.isDismissed) {
+          setState(() => _toast = null);
+        }
+      });
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final toast = _toast;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: _onPointerDown,
@@ -173,20 +187,27 @@ class _AppToastHostState extends State<AppToastHost>
                     padding: MediaQuery.paddingOf(context),
                   ),
                   child: FadeTransition(
-                    opacity: _controller,
-                    child: SlideTransition(
-                      position: _controller.drive(
-                        Tween(
-                          begin: const Offset(0, AppMotion.toastShift / 40),
-                          end: Offset.zero,
-                        ).chain(CurveTween(curve: AppMotion.curve)),
-                      ),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: AppToastContent(
-                          key: ValueKey(toast.serial),
-                          message: toast.message,
-                          kind: toast.kind,
+                    opacity: _curved,
+                    child: AnimatedBuilder(
+                      animation: _motion,
+                      builder: (context, child) {
+                        final dy = reduced
+                            ? 0.0
+                            : AppMotion.toastShift * (1 - _curved.value);
+                        final scale = reduced ? 1.0 : _pulse.value;
+                        return Transform.translate(
+                          offset: Offset(0, dy),
+                          child: Transform.scale(scale: scale, child: child),
+                        );
+                      },
+                      child: RepaintBoundary(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: AppToastContent(
+                            key: ValueKey(toast.serial),
+                            message: toast.message,
+                            kind: toast.kind,
+                          ),
                         ),
                       ),
                     ),
@@ -211,33 +232,25 @@ class _Toast {
 
   final String message;
   final AppTone kind;
-
-  /// Where the finger was; `null`: bottom of the screen, above the navigation.
   final Offset? anchor;
   final int serial;
 }
 
-/// Puts the toast centered over [anchor], a bit above it, inside the screen margins; under the
-/// anchor when there is no room above; at the bottom when there is no anchor.
 class _ToastLayout extends SingleChildLayoutDelegate {
   _ToastLayout({required this.anchor, required this.padding});
 
   final Offset? anchor;
   final EdgeInsets padding;
 
-  /// Distance between the finger and the toast.
   static const double _gap = 56;
-
-  /// Room left at the bottom for the navigation bar when there is no anchor.
   static const double _bottomRoom = 112;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    return BoxConstraints(
-      maxWidth: constraints.maxWidth - AppSpacing.screenH * 2,
-      maxHeight: constraints.maxHeight,
-    );
-  }
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints(
+        maxWidth: constraints.maxWidth - AppSpacing.screenH * 2,
+        maxHeight: constraints.maxHeight,
+      );
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/search_field.dart';
@@ -71,23 +72,49 @@ class AppFilterBar extends StatelessWidget {
   /// down the screen. "Reset" sits first when active so it stays reachable without scrolling past
   /// every chip.
   Widget _chipRow(BuildContext context, EdgeInsets margin) {
-    final items = [
-      if (onReset != null)
-        AppButton(
-          label: context.l10n.filterReset,
-          variant: AppButtonVariant.text,
-          size: AppButtonSize.small,
-          expanded: false,
-          onPressed: onReset,
-        ),
-      ...chips,
-    ];
+    final currentKey = ValueKey(onReset == null ? 'no-reset' : 'reset');
+    final reset = AnimatedSize(
+      duration: AppMotion.resolve(context, AppMotion.micro),
+      curve: AppMotion.standard,
+      alignment: AlignmentDirectional.centerStart,
+      child: AnimatedSwitcher(
+        duration: AppMotion.resolve(context, AppMotion.micro),
+        switchInCurve: AppMotion.enter,
+        switchOutCurve: AppMotion.exitReverse,
+        transitionBuilder: (child, animation) {
+          final isCurrent = child.key == currentKey;
+          return ExcludeSemantics(
+            excluding: !isCurrent,
+            child: IgnorePointer(
+              ignoring: !isCurrent,
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+          );
+        },
+        child: onReset == null
+            ? const SizedBox.shrink(key: ValueKey('no-reset'))
+            : Padding(
+                key: const ValueKey('reset'),
+                padding: EdgeInsetsDirectional.only(
+                  end: chips.isNotEmpty ? AppSpacing.s2 : 0,
+                ),
+                child: AppButton(
+                  label: context.l10n.filterReset,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  expanded: false,
+                  onPressed: onReset,
+                ),
+              ),
+      ),
+    );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: margin,
       child: Row(
         children: [
-          for (final (i, item) in items.indexed) ...[
+          reset,
+          for (final (i, item) in chips.indexed) ...[
             if (i > 0) const SizedBox(width: AppSpacing.s2),
             item,
           ],

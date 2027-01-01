@@ -15,8 +15,13 @@ Widget _host({required int index, bool disableAnimations = false}) {
   );
 }
 
+Finder _rowFade() => find.descendant(
+  of: find.byType(FadeSlideIn),
+  matching: find.byType(FadeTransition),
+);
+
 double _opacity(WidgetTester tester) =>
-    tester.widget<Opacity>(find.byType(Opacity)).opacity;
+    tester.widget<FadeTransition>(_rowFade()).opacity.value;
 
 void main() {
   testWidgets('a first row starts transparent and ends fully visible', (
@@ -32,7 +37,7 @@ void main() {
 
   testWidgets('rows past the cascade are shown at once', (tester) async {
     await tester.pumpWidget(_host(index: AppMotion.staggerCount));
-    expect(find.byType(Opacity), findsNothing);
+    expect(_rowFade(), findsNothing);
     expect(find.text('row'), findsOneWidget);
   });
 
@@ -40,7 +45,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(index: 0, disableAnimations: true));
-    expect(find.byType(Opacity), findsNothing);
+    expect(_rowFade(), findsNothing);
     expect(find.text('row'), findsOneWidget);
   });
 
@@ -71,7 +76,7 @@ void main() {
     setState(() => showRow = true);
     await tester.pump();
 
-    expect(find.byType(Opacity), findsNothing);
+    expect(_rowFade(), findsNothing);
     expect(find.text('row'), findsOneWidget);
   });
 

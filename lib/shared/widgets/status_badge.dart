@@ -46,8 +46,8 @@ class StatusBadge extends StatelessWidget {
 
     // A status that changes in place (paid, lesson started) blends into its new tone.
     return AnimatedContainer(
-      duration: AppMotion.resolve(context, AppMotion.base),
-      curve: AppMotion.curve,
+      duration: AppMotion.resolve(context, AppMotion.micro),
+      curve: AppMotion.standard,
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s2),
       decoration: BoxDecoration(
