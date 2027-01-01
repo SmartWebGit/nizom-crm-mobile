@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 enum ApiErrorKind {
   noConnection,
+  timeout,
   badRequest,
   unauthorized,
   subscriptionSuspended,
@@ -32,7 +33,13 @@ class ApiException implements Exception {
   factory ApiException.fromDio(DioException error) {
     final response = error.response;
     if (response == null) {
-      return const ApiException(kind: ApiErrorKind.noConnection);
+      final isTimeout =
+          error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.sendTimeout ||
+          error.type == DioExceptionType.receiveTimeout;
+      return ApiException(
+        kind: isTimeout ? ApiErrorKind.timeout : ApiErrorKind.noConnection,
+      );
     }
 
     final status = response.statusCode;
@@ -103,7 +110,9 @@ class ApiException implements Exception {
   /// Nobody knows whether the request worked: no answer came at all, or a proxy answered in the
   /// server's place (502 and up). Money without an `Idempotency-Key` is checked before a repeat.
   bool get isAnswerLost =>
-      kind == ApiErrorKind.noConnection || (statusCode ?? 0) >= 502;
+      kind == ApiErrorKind.noConnection ||
+      kind == ApiErrorKind.timeout ||
+      (statusCode ?? 0) >= 502;
 
   @override
   String toString() =>

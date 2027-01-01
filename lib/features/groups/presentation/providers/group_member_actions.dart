@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/features/desk/presentation/providers/desk_providers.dart';
 import 'package:nizom_crm_mobile/features/groups/data/group_extras_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/data/student_group_repository.dart';
 import 'package:nizom_crm_mobile/features/groups/data/transfer_repository.dart';
@@ -7,6 +8,7 @@ import 'package:nizom_crm_mobile/features/groups/domain/mentor_assignment.dart';
 import 'package:nizom_crm_mobile/features/groups/domain/transfer_preview.dart';
 import 'package:nizom_crm_mobile/features/groups/presentation/providers/group_actions.dart';
 import 'package:nizom_crm_mobile/features/profile/presentation/providers/user_profile_provider.dart';
+import 'package:nizom_crm_mobile/features/student/presentation/providers/wallet_history_provider.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/providers/my_students_provider.dart';
 
 final groupMemberActionsProvider = Provider<GroupMemberActions>(
@@ -108,11 +110,20 @@ class GroupMemberActions {
 
   void _reload(int groupId, List<int> studentIds) {
     reloadGroupData(_ref, groupId);
-    _ref.invalidate(myStudentsProvider);
+    _ref
+      ..invalidate(myStudentsProvider)
+      ..invalidate(deskDebtsProvider)
+      ..invalidate(deskUpcomingProvider)
+      ..invalidate(debtorsProvider)
+      ..invalidate(upcomingPaymentsProvider);
     for (final id in studentIds) {
       _ref
         ..invalidate(studentDetailProvider(id))
-        ..invalidate(studentGroupsOverviewProvider(id));
+        ..invalidate(studentGroupsOverviewProvider(id))
+        ..invalidate(studentWalletAccountProvider(id))
+        ..invalidate(studentPaymentSummaryProvider(id))
+        ..invalidate(walletRecentLogsProvider(id))
+        ..invalidate(walletHistoryProvider(id));
     }
   }
 }

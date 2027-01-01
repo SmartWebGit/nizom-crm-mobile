@@ -178,6 +178,7 @@ class JournalOutbox extends Notifier<List<QueuedLesson>> {
           (await _send(repository, item) ? sent : sentWithoutType).add(item);
         } on ApiException catch (error) {
           if (error.kind == ApiErrorKind.noConnection ||
+              error.kind == ApiErrorKind.timeout ||
               error.kind == ApiErrorKind.unauthorized) {
             break;
           }

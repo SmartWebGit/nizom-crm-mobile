@@ -9,8 +9,8 @@ part of 'payroll_contract.dart';
 _PayrollContract _$PayrollContractFromJson(Map<String, dynamic> json) =>
     _PayrollContract(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      effectiveFrom: parseDate(json['effectiveFrom']),
-      effectiveTo: parseDate(json['effectiveTo']),
+      effectiveFrom: parseDay(json['effectiveFrom']),
+      effectiveTo: parseDay(json['effectiveTo']),
       isCurrent: json['isCurrent'] as bool? ?? false,
       isLocked: json['isLocked'] as bool? ?? false,
       components: _readComponents(json['components']),

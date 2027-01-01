@@ -40,7 +40,11 @@ class TaskAttachmentsBlock extends ConsumerWidget {
             children: [
               for (final (i, file) in files.indexed) ...[
                 if (i > 0) const SizedBox(height: AppSpacing.s1h),
-                TaskAttachmentRow(taskId: taskId, attachment: file),
+                TaskAttachmentRow(
+                  taskId: taskId,
+                  attachment: file,
+                  canDelete: canWrite,
+                ),
               ],
             ],
           ),

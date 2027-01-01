@@ -111,7 +111,10 @@ class PayrollContractsSection extends ConsumerWidget {
           label: current == null ? l10n.payrollAdd : l10n.payrollChangeFromDate,
           icon: current == null ? LucideIcons.plus : LucideIcons.calendarClock,
           variant: AppButtonVariant.outline,
-          onPressed: () => _open(context, ref, versions: versions),
+          locked: ref.watch(isReadOnlyProvider),
+          onPressed: contracts.isLoading
+              ? null
+              : () => _open(context, ref, versions: versions),
         ),
       ],
     );

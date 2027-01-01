@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
-import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/auth/domain/password_reset_rules.dart';
 import 'package:nizom_crm_mobile/features/auth/presentation/auth_validators.dart';
@@ -97,7 +96,6 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isReadOnly = ref.watch(isReadOnlyProvider);
     final error = submitError;
     final canSave = _canSave(l10n);
 
@@ -125,7 +123,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
                 hint: l10n.authPasswordPlaceholder,
                 prefixIcon: LucideIcons.lock,
                 obscure: true,
-                enabled: !submitting && !isReadOnly,
+                enabled: !submitting,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.password],
                 onChanged: (_) => clearSubmitError(),
@@ -138,7 +136,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
                 hint: l10n.authPasswordPlaceholder,
                 prefixIcon: LucideIcons.lock,
                 obscure: true,
-                enabled: !submitting && !isReadOnly,
+                enabled: !submitting,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
                 onChanged: (_) => clearSubmitError(),
@@ -152,7 +150,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
                 hint: l10n.authPasswordPlaceholder,
                 prefixIcon: LucideIcons.lock,
                 obscure: true,
-                enabled: !submitting && !isReadOnly,
+                enabled: !submitting,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
                 onChanged: (_) => clearSubmitError(),
@@ -176,7 +174,7 @@ class _ChangePasswordSheetState extends ConsumerState<ChangePasswordSheet>
               AppButton(
                 label: l10n.forgotSave,
                 loading: submitting,
-                onPressed: (isReadOnly || !canSave) ? null : _submit,
+                onPressed: !canSave ? null : _submit,
               ),
             ],
           ),

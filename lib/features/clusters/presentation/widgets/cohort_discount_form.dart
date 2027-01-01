@@ -73,7 +73,11 @@ class _CohortDiscountFormState extends ConsumerState<CohortDiscountForm>
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(cohortActionsProvider);
     await submitAndClose(() async {
-      await actions.removeDiscount(widget.cohortId, discountId);
+      await actions.removeDiscount(
+        widget.cohortId,
+        discountId,
+        studentId: widget.studentId,
+      );
       messenger.showSuccess(
         l10n.groupDiscountRemoved,
         event: ToastEvent.removed,

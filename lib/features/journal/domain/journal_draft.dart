@@ -3,50 +3,10 @@ import 'package:nizom_crm_mobile/core/enums/comment_category.dart';
 import 'package:nizom_crm_mobile/core/enums/lesson_type.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_day.dart';
+import 'package:nizom_crm_mobile/features/journal/domain/journal_entry_edit.dart';
 import 'package:nizom_crm_mobile/features/journal/domain/journal_lesson_update.dart';
 
-/// What the mentor changed in one student's cell and has not saved yet. A `null` field is
-/// "untouched": it keeps the value from the server.
-class JournalEntryEdit {
-  const JournalEntryEdit({
-    this.attendance,
-    this.grade,
-    this.bonusPoints,
-    this.comment,
-    this.category,
-  });
-
-  final AttendanceStatus? attendance;
-  final double? grade;
-  final double? bonusPoints;
-  final String? comment;
-  final CommentCategory? category;
-
-  bool get isEmpty =>
-      attendance == null &&
-      grade == null &&
-      bonusPoints == null &&
-      comment == null &&
-      category == null;
-
-  /// This edit with [grade] in place of its own; `null`: the grade is untouched.
-  JournalEntryEdit withGrade(double? grade) => JournalEntryEdit(
-    attendance: attendance,
-    grade: grade,
-    bonusPoints: bonusPoints,
-    comment: comment,
-    category: category,
-  );
-
-  /// This edit with [other] on top: its fields win where it has them.
-  JournalEntryEdit merge(JournalEntryEdit other) => JournalEntryEdit(
-    attendance: other.attendance ?? attendance,
-    grade: other.grade ?? grade,
-    bonusPoints: other.bonusPoints ?? bonusPoints,
-    comment: other.comment ?? comment,
-    category: other.category ?? category,
-  );
-}
+export 'journal_entry_edit.dart';
 
 /// Unsaved changes of one lesson's day screen. Held apart from the server data, so a failed save
 /// loses nothing and "is there anything to save" is a plain question to this object.
@@ -229,6 +189,20 @@ class JournalDraft {
       conflictAgreed: mentorConflictAgreed || confirmMentorConflict,
     ),
   );
+
+  /// Drops an unsaved comment edit on [entryId] so erasing a comment never leaves a stale edit.
+  JournalDraft withoutEntryComment(int entryId, {bool dropCategory = true}) {
+    final current = entries[entryId];
+    if (current == null || current.comment == null) return this;
+    final next = current.withoutComment(dropCategory: dropCategory);
+    final updated = Map<int, JournalEntryEdit>.of(entries);
+    if (next.isEmpty) {
+      updated.remove(entryId);
+    } else {
+      updated[entryId] = next;
+    }
+    return copyWith(entries: updated);
+  }
 
   /// Adds [change] to what is already changed in the cell [entryId].
   JournalDraft withEntry(int entryId, JournalEntryEdit change) {

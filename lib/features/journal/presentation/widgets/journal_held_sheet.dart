@@ -84,7 +84,7 @@ class _JournalHeldSheetState extends ConsumerState<JournalHeldSheet> {
         l10n.journalHeldBulkDone(ids.length),
         event: ToastEvent.lessonDone,
       );
-      navigator.pop();
+      if (mounted) navigator.pop();
     } on Object catch (error) {
       messenger.showError(errorMessage(l10n, error));
     } finally {

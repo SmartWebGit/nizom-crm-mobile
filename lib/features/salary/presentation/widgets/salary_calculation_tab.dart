@@ -44,7 +44,8 @@ class SalaryCalculationTab extends ConsumerWidget {
             SalaryPayslipButton(
               label: l10n.salaryPayslip,
               recordId: record.id,
-              fileName: 'payslip-${record.fullName}-${record.period}.pdf',
+              fileName:
+                  'payslip-${record.fullName.replaceAll(RegExp(r'[^\p{L}\p{N}_\- ]', unicode: true), '_')}-${record.period}.pdf',
             ),
           ],
           if (record.receiptCode != null) ...[

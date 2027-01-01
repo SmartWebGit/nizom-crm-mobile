@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/platform/app_returns_provider.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/providers/candidates_providers.dart';
@@ -30,13 +31,30 @@ import 'package:nizom_crm_mobile/features/tasks/presentation/providers/tasks_pro
 import 'package:nizom_crm_mobile/features/timesheet/presentation/providers/timesheet_providers.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
 
+/// Short window blocking duplicate Home invalidation bursts when flicking rapidly between tabs,
+/// while still refreshing after real work in another section (e.g. marking a journal).
+const _homeRefreshThrottle = Duration(seconds: 4);
+
+/// Tracks the last Home refresh per signed-in session (resets on account switch and across tests).
+final _homeRefreshWatchProvider = Provider<Stopwatch>((ref) {
+  ref.watch(currentUserProvider.select((user) => user?.id));
+  return Stopwatch();
+});
+
 /// A section stays alive while the person is elsewhere, so its numbers would go stale (a journal
 /// filled in "Groups" is still "not filled" on "Today"). The bar calls this when it opens a
 /// section: the old data stays on screen while the new one loads, scroll and filters stay (a long
 /// list reads the pages on screen again, `PagedNotifier`).
-void refreshSection(WidgetRef ref, String path) {
+void refreshSection(WidgetRef ref, String path, {bool force = false}) {
   switch (path) {
     case AppRoutes.home:
+      final watch = ref.read(_homeRefreshWatchProvider);
+      if (!force && watch.isRunning && watch.elapsed < _homeRefreshThrottle) {
+        return;
+      }
+      watch
+        ..reset()
+        ..start();
       ref
         ..invalidate(mentorDashboardProvider)
         ..invalidate(studentUpcomingLessonsProvider)
@@ -90,7 +108,7 @@ void refreshSection(WidgetRef ref, String path) {
 /// The app is back after a while: the section on screen asks again, and so do the open cards, the
 /// day's lessons and the money. Every long list hears of it by itself (`PagedNotifier`).
 void refreshOnReturn(WidgetRef ref, String? path) {
-  if (path != null) refreshSection(ref, path);
+  if (path != null) refreshSection(ref, path, force: true);
   ref.read(appReturnsProvider.notifier).add();
   ref
     ..invalidate(groupDetailProvider)

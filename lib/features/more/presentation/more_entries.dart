@@ -10,16 +10,9 @@ final List<MoreEntry> moreEntries = [
   MoreEntry(
     section: MoreSection.money,
     path: AppRoutes.financeIncome,
-    icon: LucideIcons.arrowDownToLine,
+    icon: LucideIcons.arrowLeftRight,
     tone: AppTone.success,
-    label: (l10n) => l10n.financeIncomeTitle,
-  ),
-  MoreEntry(
-    section: MoreSection.money,
-    path: AppRoutes.financeExpenses,
-    icon: LucideIcons.arrowUpFromLine,
-    tone: AppTone.error,
-    label: (l10n) => l10n.financeExpensesTitle,
+    label: (l10n) => l10n.quickCashFlow,
   ),
   MoreEntry(
     section: MoreSection.money,
@@ -168,20 +161,6 @@ final List<MoreEntry> moreEntries = [
     icon: LucideIcons.fileChartColumn,
     tone: AppTone.info,
     label: (l10n) => l10n.reportsTitle,
-  ),
-  MoreEntry(
-    section: MoreSection.reports,
-    path: AppRoutes.reportsAnalytics,
-    icon: LucideIcons.chartLine,
-    tone: AppTone.success,
-    label: (l10n) => l10n.reportsAnalyticsTitle,
-  ),
-  MoreEntry(
-    section: MoreSection.reports,
-    path: AppRoutes.reportsAttention,
-    icon: LucideIcons.triangleAlert,
-    tone: AppTone.warning,
-    label: (l10n) => l10n.reportsAttentionTitle,
   ),
   MoreEntry(
     section: MoreSection.reports,

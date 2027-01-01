@@ -21,6 +21,7 @@ enum TodayPhase {
 /// One lesson of today on the mentor's "Today" screen.
 class TodayLesson {
   const TodayLesson({
+    this.lessonId,
     required this.groupId,
     required this.groupName,
     required this.start,
@@ -37,6 +38,7 @@ class TodayLesson {
     this.isHeld = false,
   });
 
+  final int? lessonId;
   final int groupId;
   final String groupName;
   final TimeOfDay start;
@@ -77,6 +79,7 @@ class TodayLesson {
         ? TodayPhase.marked
         : TodayPhase.unmarked;
     return TodayLesson(
+      lessonId: lessonId,
       groupId: groupId,
       groupName: groupName,
       start: start,
@@ -98,12 +101,14 @@ class TodayLesson {
 /// A past lesson of the mentor that nobody marked as held.
 class AttentionLesson {
   const AttentionLesson({
+    this.lessonId,
     required this.groupId,
     required this.groupName,
     required this.date,
     required this.adminOnly,
   });
 
+  final int? lessonId;
   final int groupId;
   final String groupName;
   final DateTime date;
@@ -179,6 +184,7 @@ class MentorToday {
       attention: [
         for (final item in attention)
           AttentionLesson(
+            lessonId: item.lessonId,
             groupId: item.groupId,
             groupName: item.groupName,
             date: item.date,
@@ -227,6 +233,7 @@ class MentorToday {
       final group = groups[item.groupId];
       lessons.add(
         TodayLesson(
+          lessonId: item.lessonId,
           groupId: item.groupId,
           groupName: item.groupName,
           start: start,
@@ -257,6 +264,7 @@ class MentorToday {
       final day = DateTime.utc(date.year, date.month, date.day);
       attention.add(
         AttentionLesson(
+          lessonId: lesson.lessonId,
           groupId: lesson.groupId,
           groupName: lesson.groupName,
           date: day,

@@ -32,6 +32,8 @@ class EdgePressable extends StatefulWidget {
     this.selected,
     this.semanticLabel,
     this.repeatOnHold = false,
+    this.minTouchWidth,
+    this.minTouchHeight,
   }) : assert(
          !repeatOnHold || onLongPress == null,
          'A key that repeats on hold has no long press of its own',
@@ -69,6 +71,10 @@ class EdgePressable extends StatefulWidget {
 
   /// Holding repeats [onTap] (the "−" and "+" of a stepper).
   final bool repeatOnHold;
+
+  /// Expands the tappable hit area inside the gesture detector without enlarging the visual face.
+  final double? minTouchWidth;
+  final double? minTouchHeight;
 
   @override
   State<EdgePressable> createState() => _EdgePressableState();
@@ -214,6 +220,17 @@ class _EdgePressableState extends State<EdgePressable>
       },
     );
 
+    final hitChild =
+        widget.minTouchWidth != null || widget.minTouchHeight != null
+        ? ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: widget.minTouchWidth ?? 0,
+              minHeight: widget.minTouchHeight ?? 0,
+            ),
+            child: Center(widthFactor: 1, heightFactor: 1, child: body),
+          )
+        : body;
+
     return Semantics(
       button: widget.semanticsButton && _enabled,
       enabled: _enabled,
@@ -234,7 +251,7 @@ class _EdgePressableState extends State<EdgePressable>
             ? (_) => _endRepeat()
             : null,
         onLongPressCancel: widget.repeatOnHold && _enabled ? _endRepeat : null,
-        child: body,
+        child: hitChild,
       ),
     );
   }

@@ -10,6 +10,9 @@ extension ApiExceptionMessage on ApiException {
     if (kind == ApiErrorKind.noConnection) {
       return l10n.errorNoConnection;
     }
+    if (kind == ApiErrorKind.timeout) {
+      return l10n.errorTimeout;
+    }
 
     final codeMessage = switch (code) {
       'PAYROLL_LOCKED' => l10n.errorPayrollLocked,
@@ -31,6 +34,7 @@ extension ApiExceptionMessage on ApiException {
 
     return switch (kind) {
       ApiErrorKind.noConnection => l10n.errorNoConnection,
+      ApiErrorKind.timeout => l10n.errorTimeout,
       ApiErrorKind.badRequest => l10n.errorBadRequest,
       ApiErrorKind.unauthorized => l10n.errorForbidden,
       ApiErrorKind.subscriptionSuspended => l10n.errorForbidden,
@@ -63,6 +67,7 @@ String formErrorMessage(
   if (error is! ApiException) return fallback;
   return switch (error.kind) {
     ApiErrorKind.noConnection => l10n.errorNoConnection,
+    ApiErrorKind.timeout => l10n.errorTimeout,
     ApiErrorKind.tooManyRequests => l10n.errorTooManyRequests,
     ApiErrorKind.server => l10n.errorServer,
     ApiErrorKind.badGateway => l10n.errorBadGateway,

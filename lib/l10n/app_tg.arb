@@ -2683,5 +2683,18 @@
   "parentRelationSister": "Хоҳар",
   "parentRelationUncle": "Амак/Тағо",
   "parentRelationAunt": "Амма/Хола",
-  "parentRelationOther": "Сарпараст"
+  "parentRelationOther": "Сарпараст",
+  "passwordShow": "Нишон додани рамз",
+  "passwordHide": "Пинҳон кардани рамз",
+  "errorTimeout": "Сервер ҷавоб намедиҳад. Бори дигар кӯшиш кунед",
+  "subscriptionAlertStudentLimit": "Ҳадди хонандагон расид ({used} аз {capacity})",
+  "morePinnedToast": "Дар боло маҳкам карда шуд",
+  "moreUnpinnedToast": "Аз боло гирифта шуд",
+  "deskLessonsTotalLabel": "Ҳамагӣ",
+  "deskLessonsActiveLabel": "Ҳоло",
+  "deskLessonsGapsLabel": "Бе мавзӯъ / вазифа",
+  "deskAttendanceArrivedLabel": "Омаданд",
+  "deskAttendanceLateLabel": "Дер монданд",
+  "deskAttendanceAbsentLabel": "Наомаданд",
+  "deskOpenClassrooms": "Синфхонаҳои имрӯз"
 }

@@ -9,10 +9,14 @@ import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
 import 'package:nizom_crm_mobile/core/navigation/leave_guards.dart';
+import 'package:nizom_crm_mobile/core/navigation/section_reselect.dart';
 import 'package:nizom_crm_mobile/core/network/connectivity_provider.dart';
 import 'package:nizom_crm_mobile/core/network/network_gate_provider.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sound.dart';
+import 'package:nizom_crm_mobile/core/sound/app_sounds.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/features/journal/presentation/providers/journal_outbox_provider.dart';
+import 'package:nizom_crm_mobile/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:nizom_crm_mobile/features/notifications/presentation/widgets/push_permission_sheet.dart';
 import 'package:nizom_crm_mobile/features/subscription/presentation/providers/subscription_status_provider.dart';
 import 'package:nizom_crm_mobile/features/unmarked/presentation/providers/unmarked_providers.dart';
@@ -83,7 +87,8 @@ class _AppShellState extends ConsumerState<AppShell>
   void _refreshAfterReconnect({required bool staleOnly}) {
     ref
       ..invalidate(subscriptionStatusProvider)
-      ..invalidate(unmarkedCountProvider);
+      ..invalidate(unmarkedCountProvider)
+      ..invalidate(unreadNotificationsCountProvider);
     // The network may be back without the phone having said so.
     unawaited(ref.read(journalOutboxProvider.notifier).flush());
     final online = ref.read(isOnlineProvider).value ?? true;
@@ -154,10 +159,15 @@ class _AppShellState extends ConsumerState<AppShell>
     if (!leave) return _position.glideTo(from, instant: instant);
 
     final branch = _branchOf(modules[index]);
+    if (index != from) AppSounds.play(AppSound.tap);
     // The first time a section loads its data by itself. Later it is refreshed once it stands
     // still: new data must not disturb the movement.
     _toRefresh = _opened.contains(branch) ? modules[index].path : null;
     _position.glideTo(index, velocity: velocity, instant: instant);
+    final onStart = modules.any((module) => module.path == widget.location);
+    if (index == from && onStart) {
+      ref.read(sectionReselectProvider.notifier).trigger(modules[index].path);
+    }
     widget.shell.goBranch(branch, initialLocation: index == from);
   }
 
@@ -186,37 +196,47 @@ class _AppShellState extends ConsumerState<AppShell>
       (module) => module.path == widget.location,
     );
 
-    return Scaffold(
-      body: SectionDrag(
-        position: _position,
-        enabled: onSectionStart,
-        selected: selected,
-        count: modules.length,
-        onOpen: (index, velocity) =>
-            _open(modules, selected, index, velocity: velocity),
-        child: SafeArea(
-          bottom: false,
-          child: SectionScope(
-            position: _position,
-            order: [for (final module in modules) _branchOf(module)],
-            child: widget.shell,
+    return PopScope(
+      // Android Back on a non-Home root tab returns to Home instead of exiting immediately.
+      canPop: !onSectionStart || selected == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && onSectionStart && selected != 0) {
+          _open(modules, selected, 0);
+        }
+      },
+      child: Scaffold(
+        body: SectionDrag(
+          position: _position,
+          enabled: onSectionStart,
+          selected: selected,
+          count: modules.length,
+          onOpen: (index, velocity) =>
+              _open(modules, selected, index, velocity: velocity),
+          child: SafeArea(
+            bottom: false,
+            child: SectionScope(
+              position: _position,
+              order: [for (final module in modules) _branchOf(module)],
+              child: widget.shell,
+            ),
           ),
         ),
-      ),
-      bottomNavigationBar: AppNavBar(
-        selectedIndex: selected,
-        position: _position.animation,
-        onSelected: (index) => _open(modules, selected, index),
-        onReselected: () => _open(modules, selected, selected),
-        items: [
-          for (final module in modules)
-            AppNavItem(
-              icon: module.icon,
-              selectedIcon: module.selectedIcon,
-              label: module.label(l10n),
-              badge: module.path == AppRoutes.more ? unmarked : 0,
-            ),
-        ],
+        bottomNavigationBar: AppNavBar(
+          selectedIndex: selected,
+          position: _position.animation,
+          playSound: false,
+          onSelected: (index) => _open(modules, selected, index),
+          onReselected: () => _open(modules, selected, selected),
+          items: [
+            for (final module in modules)
+              AppNavItem(
+                icon: module.icon,
+                selectedIcon: module.selectedIcon,
+                label: module.label(l10n),
+                badge: module.path == AppRoutes.more ? unmarked : 0,
+              ),
+          ],
+        ),
       ),
     );
   }

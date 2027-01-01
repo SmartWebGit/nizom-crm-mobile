@@ -42,15 +42,18 @@ class SalaryPaySheet extends ConsumerStatefulWidget {
   /// What goes out in all.
   final num amount;
 
-  static Future<void> show(
+  static Future<bool> show(
     BuildContext context, {
     required List<int> recordIds,
     required num amount,
-  }) => showAppSheet<bool>(
-    context,
-    guarded: true,
-    builder: (_) => SalaryPaySheet(recordIds: recordIds, amount: amount),
-  );
+  }) async {
+    final paid = await showAppSheet<bool>(
+      context,
+      guarded: true,
+      builder: (_) => SalaryPaySheet(recordIds: recordIds, amount: amount),
+    );
+    return paid ?? false;
+  }
 
   @override
   ConsumerState<SalaryPaySheet> createState() => _SalaryPaySheetState();
@@ -83,12 +86,17 @@ class _SalaryPaySheetState extends ConsumerState<SalaryPaySheet>
     PayrollBulkResult? partial;
     await submitAndClose(() async {
       if (widget.recordIds.length == 1) {
-        await actions.pay(
-          widget.recordIds.single,
-          method: _method,
-          notes: notes,
-          idempotencyKey: key,
-        );
+        try {
+          await actions.pay(
+            widget.recordIds.single,
+            method: _method,
+            notes: notes,
+            idempotencyKey: key,
+          );
+        } on ApiException catch (error) {
+          if (error.code == idempotencyKeyReusedCode) _idempotencyKey = null;
+          rethrow;
+        }
         messenger.showSuccess(l10n.salaryPaid, event: ToastEvent.moneyOut);
         return;
       }

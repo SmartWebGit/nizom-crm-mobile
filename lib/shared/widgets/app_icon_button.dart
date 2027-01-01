@@ -92,6 +92,8 @@ class AppIconButton extends StatelessWidget {
     };
     final dimension = size ?? side;
 
+    // Expand the gesture hit area to 44x44 inside EdgePressable so edges are genuinely tappable.
+    final expandTouch = dimension + edgeHeight < AppSizes.minTouch;
     final button = Tooltip(
       message: tooltip,
       triggerMode: onLongPress == null ? null : TooltipTriggerMode.manual,
@@ -104,6 +106,8 @@ class AppIconButton extends StatelessWidget {
         borderRadius: radius,
         edgeHeight: edgeHeight,
         semanticLabel: tooltip,
+        minTouchWidth: expandTouch ? AppSizes.minTouch : null,
+        minTouchHeight: expandTouch ? AppSizes.minTouch : null,
         child: SizedBox.square(
           dimension: dimension,
           child: loading
@@ -121,25 +125,18 @@ class AppIconButton extends StatelessWidget {
       ),
     );
 
-    final withBadge = badge <= 0
-        ? button
-        : Stack(
-            clipBehavior: Clip.none,
-            children: [
-              button,
-              Positioned(
-                top: -AppSpacing.s1h,
-                right: -AppSpacing.s2,
-                child: CountBadge(count: badge),
-              ),
-            ],
-          );
-
-    // Keep a 44 tap area around the smaller faces.
-    if (dimension + edgeHeight >= AppSizes.minTouch) return withBadge;
-    return SizedBox.square(
-      dimension: AppSizes.minTouch,
-      child: Center(child: withBadge),
+    if (badge <= 0) return button;
+    final inset = expandTouch ? (AppSizes.minTouch - dimension) / 2 : 0.0;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        Positioned(
+          top: -AppSpacing.s1h + inset,
+          right: -AppSpacing.s2 + inset,
+          child: CountBadge(count: badge),
+        ),
+      ],
     );
   }
 }

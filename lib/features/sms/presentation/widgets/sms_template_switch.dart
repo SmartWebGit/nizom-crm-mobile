@@ -54,7 +54,7 @@ class _SmsTemplateSwitchState extends ConsumerState<SmsTemplateSwitch> {
         confirmLabel: enabled ? l10n.smsTemplateAllOn : l10n.smsTemplateAllOff,
         tone: AppTone.warning,
       );
-      if (!sure) return;
+      if (!sure || !mounted) return;
     }
     setState(() => _busy = true);
     try {

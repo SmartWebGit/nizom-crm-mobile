@@ -12,18 +12,20 @@ class FilterOptionSheet<T> extends StatelessWidget {
     required this.title,
     required this.value,
     required this.options,
+    this.clearable = true,
   });
 
   final String title;
   final T? value;
   final List<FilterOption<T>> options;
+  final bool clearable;
 
   @override
   Widget build(BuildContext context) {
     return AppSelectSheet<T>(
       title: title,
       value: value,
-      clearLabel: context.l10n.filterAll,
+      clearLabel: clearable ? context.l10n.filterAll : null,
       options: [
         for (final option in options)
           AppSelectOption<T>(
