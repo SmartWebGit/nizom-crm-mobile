@@ -126,6 +126,23 @@ class SalaryRecordMoreButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentRoleProvider);
+    final readOnly = ref.watch(isReadOnlyProvider);
+    final history = canViewAuditHistory(role);
+    final calculated = record.status == PayrollStatus.calculated;
+    bool allows(AppAction action) => !readOnly && can(role, action);
+    final hasAny =
+        history ||
+        (calculated &&
+            !record.isStale &&
+            allows(AppAction.financeSalaryCalculate)) ||
+        (calculated &&
+            record.isStale &&
+            record.netAmount >= 0 &&
+            allows(AppAction.financeSalaryApprove)) ||
+        (record.status == PayrollStatus.approved &&
+            allows(AppAction.financeSalaryUnapprove));
+    if (!hasAny) return const SizedBox.shrink();
     final busy = ref.watch(salaryStepBusyProvider(record.personMonth));
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenH),

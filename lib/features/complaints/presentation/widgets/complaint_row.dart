@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation.dart';
 import 'package:nizom_crm_mobile/core/enums/wallet_operation_label.dart';
@@ -12,12 +13,12 @@ import 'package:nizom_crm_mobile/shared/widgets/app_icon_square.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/status_badge.dart';
 
-/// The name of what the complaint is about: a salary payout, a known wallet operation, or the
-/// server's own key as it came.
+/// The name of what the complaint is about: a salary payout, a known wallet operation, or a
+/// neutral fallback (never leaks raw backend keys like `ManualExpense`).
 String complaintOperationLabel(AppLocalizations l10n, ReceiptComplaint item) {
   if (item.isPayout) return l10n.complaintsPayout;
   final kind = WalletOperation.fromKey(item.operationType);
-  return kind.label(l10n) ?? item.operationType ?? l10n.walletOperationOther;
+  return kind.label(l10n) ?? l10n.walletOperationOther;
 }
 
 /// One complaint: who it is about, what and how much, the first words of the client's text and
@@ -48,7 +49,9 @@ class ComplaintRow extends StatelessWidget {
     return AppTile(
       title: name ?? kind,
       leading: AppIconSquare(
-        icon: WalletOperation.fromKey(complaint.operationType).icon,
+        icon: complaint.isPayout
+            ? LucideIcons.banknote
+            : WalletOperation.fromKey(complaint.operationType).icon,
         background: tone.background,
         foreground: tone.foreground,
       ),

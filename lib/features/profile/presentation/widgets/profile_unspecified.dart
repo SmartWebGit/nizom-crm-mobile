@@ -12,6 +12,7 @@ enum ProfileFieldKind {
   address,
   gender,
   guardianPhone,
+  generic,
 }
 
 /// Single place choosing neuter / masculine / feminine "Not specified" by [ProfileFieldKind].
@@ -23,7 +24,8 @@ String profileUnspecifiedLabel(AppLocalizations l10n, ProfileFieldKind kind) {
     ProfileFieldKind.address ||
     ProfileFieldKind.gender => l10n.notSpecifiedMasculine,
     ProfileFieldKind.birthday => l10n.notSpecifiedFeminine,
-    ProfileFieldKind.guardianPhone => l10n.notSpecified,
+    ProfileFieldKind.guardianPhone ||
+    ProfileFieldKind.generic => l10n.notSpecified,
   };
 }
 

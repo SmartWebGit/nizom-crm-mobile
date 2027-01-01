@@ -15,6 +15,7 @@ import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candid
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidate_sheet.dart';
 import 'package:nizom_crm_mobile/features/candidates/presentation/widgets/candidates_filters_bar.dart';
 import 'package:nizom_crm_mobile/features/reports/presentation/widgets/excel_share_button.dart';
+import 'package:nizom_crm_mobile/shared/pagination/paged_state.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_list_screen.dart';
 import 'package:nizom_crm_mobile/shared/widgets/paged_list_view.dart';
 
@@ -39,9 +40,12 @@ class CandidatesScreen extends ConsumerWidget {
     final role = ref.watch(currentRoleProvider);
     final mayCreate = can(role, AppAction.candidatesCreate);
     final formLink = ref.watch(candidateFormLinkProvider);
+    final page = ref.watch(candidatesProvider);
+    final total = page.shownTotal;
 
     return AppListScreen(
       title: l10n.candidatesTitle,
+      subtitle: total == null ? null : l10n.candidatesCount(total),
       actions: [
         if (can(role, AppAction.candidatesExport))
           ExcelShareButton(load: ref.read(exportCandidatesProvider)),
@@ -50,7 +54,7 @@ class CandidatesScreen extends ConsumerWidget {
       addTooltip: l10n.candidateCreate,
       filters: const CandidatesFiltersBar(),
       list: PagedListView<Candidate>(
-        value: ref.watch(candidatesProvider),
+        value: page,
         padding: AppListScreen.listPadding,
         separatorHeight: AppSpacing.s1h,
         emptyMessage: l10n.candidatesEmpty,

@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/finance/domain/cash_flow_row.dart';
+import 'package:nizom_crm_mobile/features/finance/domain/finance_period.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/cash_flow_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/debt_write_offs_providers.dart';
 import 'package:nizom_crm_mobile/features/finance/presentation/providers/finance_actions.dart';
@@ -37,10 +38,13 @@ const _skeletonRow = CashFlowRow(
 /// line opens its details (and the cancel of a student's operation). "+" books a manual one. The
 /// switch on top turns to the other side of the same period, as the web's tabs do.
 class CashFlowScreen extends ConsumerStatefulWidget {
-  const CashFlowScreen({super.key, required this.type});
+  const CashFlowScreen({super.key, required this.type, this.initialPeriod});
 
   /// The side the screen opens on.
   final CashFlowType type;
+
+  /// Optional starting period passed via query parameters (e.g. a day from [DailyCashScreen]).
+  final FinancePeriod? initialPeriod;
 
   @override
   ConsumerState<CashFlowScreen> createState() => _CashFlowScreenState();
@@ -49,6 +53,10 @@ class CashFlowScreen extends ConsumerStatefulWidget {
 class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
   late CashFlowType _type = widget.type;
 
+  /// Off for the first frame when opened with [CashFlowScreen.initialPeriod] so the default month
+  /// is not requested in vain before the provider receives the linked period.
+  late bool _periodSet = widget.initialPeriod == null;
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +64,15 @@ class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
     for (final type in CashFlowType.values) {
       ref.listenManual(cashFlowFilterProvider(type), (_, _) {});
     }
+    final period = widget.initialPeriod;
+    if (period == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (final type in CashFlowType.values) {
+        ref.read(cashFlowFilterProvider(type).notifier).setPeriod(period);
+      }
+      setState(() => _periodSet = true);
+    });
   }
 
   void _turnTo(CashFlowType next) {
@@ -69,6 +86,7 @@ class _CashFlowScreenState extends ConsumerState<CashFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_periodSet) return const Scaffold();
     final l10n = context.l10n;
     final type = _type;
     final income = type == CashFlowType.income;

@@ -46,16 +46,18 @@ void main() {
 
     await pump({..._month});
     expect(
-      find.text('Период оплаты: 1 дек – 31 дек · Следующая оплата: 1 янв'),
+      find.text(
+        'Период оплаты: 1\u00A0дек – 31\u00A0дек · Следующая оплата: 1\u00A0янв',
+      ),
       findsOneWidget,
     );
     await pump({..._month, 'nextPaymentDate': null});
     expect(
-      find.text('Период оплаты: 1 дек – 31 дек · Последний период'),
+      find.text('Период оплаты: 1\u00A0дек – 31\u00A0дек · Последний период'),
       findsOneWidget,
     );
     await pump({'nextPaymentDate': '2027-01-10'});
-    expect(find.text('Оплата с 10 янв'), findsOneWidget);
+    expect(find.text('Оплата с 10\u00A0янв'), findsOneWidget);
   });
 
   testWidgets(
@@ -77,7 +79,7 @@ void main() {
       expect(find.text('Долг: ${formatTjs(467)}'), findsOneWidget);
       expect(find.text('Скидка: ${formatTjs(100)}'), findsOneWidget);
       // The next payment is the group's, so only the shorter period is named.
-      expect(find.text('3 дек – 31 дек'), findsOneWidget);
+      expect(find.text('3\u00A0дек – 31\u00A0дек'), findsOneWidget);
     },
   );
 

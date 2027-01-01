@@ -27,8 +27,8 @@ class SmsPreviewCard extends StatelessWidget {
   final SmsCampaignPreview? preview;
   final bool failed;
 
-  /// "Send at 08:00" when it is quiet hours now.
-  final ValueChanged<DateTime> onSendAt;
+  /// "Send at 08:00" when it is quiet hours now; `null` while sending or read-only.
+  final ValueChanged<DateTime>? onSendAt;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +118,7 @@ class SmsPreviewCard extends StatelessWidget {
               icon: LucideIcons.clock,
               variant: AppButtonVariant.outline,
               size: AppButtonSize.medium,
-              onPressed: () => onSendAt(quietEnds),
+              onPressed: onSendAt == null ? null : () => onSendAt!(quietEnds),
             ),
           ],
           if (preview.sample.isNotEmpty) ...[

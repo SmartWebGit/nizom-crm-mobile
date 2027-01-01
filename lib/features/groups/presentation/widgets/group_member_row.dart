@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
@@ -19,6 +20,8 @@ class GroupMemberRow extends StatelessWidget {
     this.caption,
     this.badge,
     this.leading,
+    this.trailing,
+    this.showChevron = false,
     this.alert = false,
     this.selected = false,
     this.onTap,
@@ -42,6 +45,12 @@ class GroupMemberRow extends StatelessWidget {
 
   /// In front of the avatar: the place in the rating.
   final Widget? leading;
+
+  /// Placed to the right of the name/caption, before the chevron.
+  final Widget? trailing;
+
+  /// Shows a trailing chevron when the row opens a detail card.
+  final bool showChevron;
 
   /// The right-hand cells, each [GroupTableHeader.columnWidth] wide.
   final List<Widget> columns;
@@ -106,6 +115,18 @@ class GroupMemberRow extends StatelessWidget {
                   width: GroupTableHeader.columnWidth,
                   child: Center(child: column),
                 ),
+              if (trailing != null) ...[
+                const SizedBox(width: AppSpacing.s2),
+                trailing!,
+              ],
+              if (showChevron) ...[
+                const SizedBox(width: AppSpacing.s1),
+                Icon(
+                  LucideIcons.chevronRight,
+                  size: 22,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
             ],
           ),
           if (badge != null) ...[const SizedBox(height: AppSpacing.s1), badge!],

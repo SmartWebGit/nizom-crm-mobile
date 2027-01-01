@@ -6,6 +6,7 @@ import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/network/api_exception_l10n.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_catalog.dart';
 import 'package:nizom_crm_mobile/features/reports/domain/report_period_preset.dart';
@@ -119,6 +120,7 @@ class _ReportTemplateFormSheetState
     required String title,
     required String hint,
     required bool value,
+    required bool enabled,
     required ValueChanged<bool> onChanged,
   }) {
     void change(bool next) {
@@ -130,8 +132,8 @@ class _ReportTemplateFormSheetState
       title: title,
       subtitle: hint,
       showChevron: false,
-      trailing: AppSwitch(value: value, onChanged: submitting ? null : change),
-      onTap: submitting ? null : () => change(!value),
+      trailing: AppSwitch(value: value, onChanged: enabled ? change : null),
+      onTap: enabled ? () => change(!value) : null,
     );
   }
 
@@ -139,6 +141,8 @@ class _ReportTemplateFormSheetState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isNew = widget.template == null;
+    final isReadOnly = ref.watch(isReadOnlyProvider);
+    final enabled = !submitting && !isReadOnly;
     final error = submitError;
     const gap = SizedBox(height: AppSpacing.s3);
 
@@ -151,6 +155,7 @@ class _ReportTemplateFormSheetState
         footer: AppButton(
           label: l10n.studentSaveSubmit,
           loading: submitting,
+          locked: isReadOnly,
           onPressed: submitting ? null : _submit,
         ),
         child: Form(
@@ -164,7 +169,7 @@ class _ReportTemplateFormSheetState
                 controller: _name,
                 label: l10n.reportsTemplateName,
                 hint: l10n.reportsTemplateNameHint,
-                enabled: !submitting,
+                enabled: enabled,
                 textInputAction: TextInputAction.done,
                 inputFormatters: [LengthLimitingTextInputFormatter(_nameMax)],
                 onChanged: (_) => clearSubmitError(),
@@ -181,7 +186,7 @@ class _ReportTemplateFormSheetState
                       AppSelectOption(value: preset, label: preset.label(l10n)),
                   ],
                   value: _preset,
-                  enabled: !submitting,
+                  enabled: enabled,
                   onChanged: (preset) {
                     setState(() => _preset = preset);
                     clearSubmitError();
@@ -197,6 +202,7 @@ class _ReportTemplateFormSheetState
                   title: l10n.reportsTemplateShare,
                   hint: l10n.reportsTemplateShareHint,
                   value: _isShared,
+                  enabled: enabled,
                   onChanged: (value) => setState(() => _isShared = value),
                 ),
               ],
@@ -206,6 +212,7 @@ class _ReportTemplateFormSheetState
                   title: l10n.reportsTemplateFromScreen,
                   hint: l10n.reportsTemplateFromScreenHint,
                   value: _fromScreen,
+                  enabled: enabled,
                   onChanged: (value) => setState(() => _fromScreen = value),
                 ),
               ],

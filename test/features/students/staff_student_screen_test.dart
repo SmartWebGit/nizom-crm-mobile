@@ -140,7 +140,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(formatTjs(300)), findsOneWidget);
-    expect(find.text('просрочено с 7 дек'), findsOneWidget);
+    expect(find.text('просрочено с 7\u00A0дек'), findsOneWidget);
     expect(
       find.text(_l10n.studentPreviousDebtIncluded(formatTjs(120))),
       findsOneWidget,
@@ -263,7 +263,7 @@ void main() {
       find.textContaining(_l10n.joinDiscount(formatTjs(100))),
       findsOneWidget,
     );
-    expect(find.textContaining('за 7 дек'), findsOneWidget);
+    expect(find.textContaining('за 7\u00A0дек'), findsOneWidget);
     expect(find.text('Последние операции'), findsOneWidget);
     expect(
       screen.adapter.requests.map((request) => request.path),

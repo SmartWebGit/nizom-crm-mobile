@@ -22,15 +22,20 @@ class CashFlowSummary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final totals = ref.watch(cashFlowTotalsProvider(type));
+    final showTotals =
+        totals != null &&
+        (totals.count > 0 ||
+            totals.totalAmount != 0 ||
+            totals.reversedAmount != 0);
     // Read while the totals load too: a new search must not ask for the same period again.
     final writtenOff = _writtenOff(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppReveal(
-          child: totals == null
-              ? null
-              : CashFlowTotalsCard(type: type, totals: totals),
+          child: showTotals
+              ? CashFlowTotalsCard(type: type, totals: totals)
+              : null,
         ),
         AppReveal(child: totals == null ? null : writtenOff),
       ],

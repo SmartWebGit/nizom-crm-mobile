@@ -33,7 +33,7 @@ class PersonFactsCard extends StatelessWidget {
                 child: ProfileInfoRow(
                   label: fact.label,
                   value: fact.value,
-                  fieldKind: ProfileFieldKind.address,
+                  fieldKind: ProfileFieldKind.generic,
                 ),
               ),
             ],

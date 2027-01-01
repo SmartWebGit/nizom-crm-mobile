@@ -1,3 +1,4 @@
+import 'package:nizom_crm_mobile/core/enums/group_status.dart';
 import 'package:nizom_crm_mobile/core/enums/weekday.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
 
@@ -18,12 +19,28 @@ class GroupSchedule {
     return parsed == null ? null : parsed.hour * 60 + parsed.minute;
   }
 
+  static DateTime _dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
   Weekday _dayAfter(int shift) {
     final number = (clock.weekday - 1 + shift) % 7 + 1;
     return Weekday.values.firstWhere((day) => day.number == number);
   }
 
+  bool get _withinTerm {
+    final today = _dayOnly(clock);
+    final start = group.startDate;
+    if (start != null && today.isBefore(_dayOnly(start))) return false;
+    final end = group.endDate;
+    if (end != null && today.isAfter(_dayOnly(end))) return false;
+    return true;
+  }
+
   bool get isNow {
+    if (group.status == GroupStatus.inactive ||
+        group.status == GroupStatus.completed) {
+      return false;
+    }
+    if (!_withinTerm) return false;
     if (!group.lessonDays.contains(_dayAfter(0))) return false;
     final start = _minutes(group.lessonStartTime);
     final end = _minutes(group.lessonEndTime);
@@ -32,9 +49,12 @@ class GroupSchedule {
     return now >= start && now < end;
   }
 
-  /// Today if it is a lesson day, else the next lesson day.
+  /// Today if it is a lesson day whose lesson has not ended yet, else the next lesson day.
   Weekday? get nextDay {
-    for (var shift = 0; shift < 7; shift++) {
+    final end = _minutes(group.lessonEndTime);
+    final now = clock.hour * 60 + clock.minute;
+    final endedToday = end != null && now >= end;
+    for (var shift = endedToday ? 1 : 0; shift <= 7; shift++) {
       final day = _dayAfter(shift);
       if (group.lessonDays.contains(day)) return day;
     }

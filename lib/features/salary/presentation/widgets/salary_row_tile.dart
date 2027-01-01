@@ -22,12 +22,16 @@ class SalaryRowTile extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.busy = false,
+    this.isPastMonth = true,
   });
 
   final PayrollCloseRow row;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool busy;
+
+  /// False for the current or future month: "not calculated yet" is normal, not alarming red.
+  final bool isPastMonth;
 
   static const double _sumWidth = 72;
 
@@ -50,6 +54,8 @@ class SalaryRowTile extends StatelessWidget {
           ? null
           : Text(formatTjs(row.netAmount), style: theme.textTheme.titleSmall),
       state: switch (row.level) {
+        PayrollCloseLevel.blocked when !isPastMonth && row.isNotCalculated =>
+          TileState.normal,
         PayrollCloseLevel.blocked => TileState.problem,
         PayrollCloseLevel.attention => TileState.attention,
         PayrollCloseLevel.ready => TileState.normal,

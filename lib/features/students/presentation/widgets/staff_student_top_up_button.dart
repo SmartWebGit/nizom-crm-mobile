@@ -62,6 +62,7 @@ class StaffStudentTopUpButton extends ConsumerWidget {
                 studentName: studentName,
                 accountCode: account.accountCode,
                 totalDue: payment.totalDue,
+                walletBalance: account.balance,
               ),
             ),
           ),

@@ -66,6 +66,7 @@ class _SalaryLineWarningState extends ConsumerState<SalaryLineWarning> {
           const SizedBox(height: AppSpacing.s1),
           Wrap(
             spacing: AppSpacing.s2,
+            runSpacing: AppSpacing.s1h,
             children: [
               AppButton(
                 label: l10n.salaryLineKeep,

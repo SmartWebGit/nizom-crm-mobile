@@ -104,7 +104,8 @@ class SmsAudienceFields extends StatelessWidget {
                 onChanged(draft.copyWith(recipients: value), names),
           ),
         ],
-        if (type != SmsAudienceType.phoneNumbers) ...[
+        if (type != SmsAudienceType.phoneNumbers &&
+            type != SmsAudienceType.employees) ...[
           const SizedBox(height: AppSpacing.s2),
           Row(
             children: [

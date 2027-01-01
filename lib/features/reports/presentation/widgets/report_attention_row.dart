@@ -18,13 +18,17 @@ class ReportAttentionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final link = item.link;
+    final formattedValue = item.value == null
+        ? null
+        : formatReportValue(context.l10n, item.valueType, item.value);
+    final subtitle = formattedValue == null || formattedValue == '${item.count}'
+        ? null
+        : formattedValue;
     return AppTile(
       state: item.critical ? TileState.problem : TileState.attention,
       title: item.title,
       titleMaxLines: 2,
-      subtitle: item.value == null
-          ? null
-          : formatReportValue(context.l10n, item.valueType, item.value),
+      subtitle: subtitle,
       trailing: StatusBadge(
         label: '${item.count}',
         tone: item.critical ? AppTone.error : AppTone.warning,

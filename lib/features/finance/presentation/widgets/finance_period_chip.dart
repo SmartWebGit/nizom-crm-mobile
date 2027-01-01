@@ -78,6 +78,7 @@ class FinancePeriodChip extends StatelessWidget {
     return FilterOptionChip<FinancePeriod>(
       title: allTime ? l10n.periodAllTime : l10n.periodTitle,
       value: current,
+      clearable: allTime,
       options: [
         for (final period in FinancePeriod.values)
           FilterOption(value: period, label: period.label(l10n)),

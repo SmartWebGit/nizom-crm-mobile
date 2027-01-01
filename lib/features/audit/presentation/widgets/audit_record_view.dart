@@ -26,8 +26,7 @@ class AuditRecordView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${auditEntityLabel(l10n, record.entityType)} · '
-            '${auditRecordName(record)}',
+            auditRecordTitle(l10n, record),
             style: theme.textTheme.titleSmall,
           ),
           if (owner != null)

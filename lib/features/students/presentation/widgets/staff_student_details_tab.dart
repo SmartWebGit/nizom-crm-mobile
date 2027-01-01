@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,8 @@ import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_con
 import 'package:nizom_crm_mobile/features/people/presentation/widgets/person_facts_card.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_profile_detail.dart';
 import 'package:nizom_crm_mobile/features/students/presentation/widgets/staff_student_document_row.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 
 /// "Данные" of the staff's student card: who the student is, the login, since when they are in the
 /// system, the branch and the document.
@@ -58,6 +61,24 @@ class StaffStudentDetailsTab extends ConsumerWidget {
               ),
           ],
         ),
+        if (student.username != null && student.username!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.s2),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: l10n.profileCopyLogin,
+              icon: LucideIcons.copy,
+              variant: AppButtonVariant.outline,
+              size: AppButtonSize.small,
+              expanded: false,
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: student.username!));
+                ScaffoldMessenger.of(context)
+                    .showSuccess(l10n.profileLoginCopied);
+              },
+            ),
+          ),
+        ],
         // The server refuses the document to a mentor.
         if (ref.watch(currentRoleProvider) != Role.mentor) ...[
           line,
