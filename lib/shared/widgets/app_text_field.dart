@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_motion.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
+import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_labeled_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_shake.dart';
 
@@ -141,7 +141,7 @@ class AppTextFieldState extends State<AppTextField> {
 
     final serverError = widget.hasError;
     final showErrorTone = serverError || _validatorHasError;
-    final l10n = context.l10n;
+    final l10n = widget.obscure ? AppLocalizations.of(context) : null;
     final field = AppShake(
       key: _shakeKey,
       child: TextFormField(
@@ -180,7 +180,9 @@ class AppTextFieldState extends State<AppTextField> {
                 ),
           suffixIcon: widget.obscure
               ? IconButton(
-                  tooltip: _hidden ? l10n.passwordShow : l10n.passwordHide,
+                  tooltip: l10n == null
+                      ? null
+                      : (_hidden ? l10n.passwordShow : l10n.passwordHide),
                   icon: AnimatedSwitcher(
                     duration: AppMotion.resolve(context, AppMotion.base),
                     transitionBuilder: (child, animation) {
