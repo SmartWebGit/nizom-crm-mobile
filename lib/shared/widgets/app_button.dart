@@ -181,7 +181,9 @@ class AppButton extends StatelessWidget {
       leadingIcon: locked ? LucideIcons.lock : icon,
     );
 
-    final pressable = EdgePressable(
+    // A small button keeps its look while making the full 44 dp touch target tappable.
+    final tapHeight = size.height + AppSizes.edge;
+    return EdgePressable(
       onTap: onTap,
       face: face,
       edge: edge,
@@ -189,19 +191,12 @@ class AppButton extends StatelessWidget {
       borderRadius: size.borderRadius,
       edgeHeight: AppSizes.edge,
       hapticOnTap: _filled ? AppHaptics.press : AppHaptics.tick,
+      minTouchHeight: tapHeight < AppSizes.minTouch ? AppSizes.minTouch : null,
       child: SizedBox(
         height: size.height,
         width: expanded ? double.infinity : null,
         child: face0,
       ),
-    );
-
-    // A small button keeps its look but gets a tap area of at least 44.
-    final tapHeight = size.height + AppSizes.edge;
-    if (tapHeight >= AppSizes.minTouch) return pressable;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-      child: Center(widthFactor: 1, heightFactor: 1, child: pressable),
     );
   }
 }

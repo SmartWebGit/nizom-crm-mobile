@@ -2704,5 +2704,18 @@
   "parentRelationSister": "Sister",
   "parentRelationUncle": "Uncle",
   "parentRelationAunt": "Aunt",
-  "parentRelationOther": "Guardian"
+  "parentRelationOther": "Guardian",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "errorTimeout": "Server did not respond. Try again",
+  "subscriptionAlertStudentLimit": "Student limit reached ({used} of {capacity})",
+  "morePinnedToast": "Pinned to top",
+  "moreUnpinnedToast": "Unpinned",
+  "deskLessonsTotalLabel": "Total",
+  "deskLessonsActiveLabel": "In progress",
+  "deskLessonsGapsLabel": "No topic / HW",
+  "deskAttendanceArrivedLabel": "Arrived",
+  "deskAttendanceLateLabel": "Late",
+  "deskAttendanceAbsentLabel": "Absent",
+  "deskOpenClassrooms": "Classrooms today"
 }

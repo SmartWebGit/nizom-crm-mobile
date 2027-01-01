@@ -10577,5 +10577,28 @@
   "parentRelationSister": "Сестра",
   "parentRelationUncle": "Дядя",
   "parentRelationAunt": "Тётя",
-  "parentRelationOther": "Опекун"
+  "parentRelationOther": "Опекун",
+  "passwordShow": "Показать пароль",
+  "passwordHide": "Скрыть пароль",
+  "errorTimeout": "Сервер не отвечает. Попробуйте ещё раз",
+  "subscriptionAlertStudentLimit": "Достигнут лимит учеников ({used} из {capacity})",
+  "@subscriptionAlertStudentLimit": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "morePinnedToast": "Закреплено вверху",
+  "moreUnpinnedToast": "Откреплено",
+  "deskLessonsTotalLabel": "Всего",
+  "deskLessonsActiveLabel": "Идут",
+  "deskLessonsGapsLabel": "Без темы / Д/З",
+  "deskAttendanceArrivedLabel": "Пришли",
+  "deskAttendanceLateLabel": "Опоздали",
+  "deskAttendanceAbsentLabel": "Не пришли",
+  "deskOpenClassrooms": "Аудитории за день"
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
@@ -14,6 +15,7 @@ class MetricCard extends StatelessWidget {
     required this.label,
     required this.value,
     this.icon,
+    this.iconTone,
     this.note,
     this.onTap,
   });
@@ -21,6 +23,9 @@ class MetricCard extends StatelessWidget {
   final String label;
   final String value;
   final IconData? icon;
+
+  /// Soft tone for the icon badge; `null` keeps the primary container look.
+  final AppTone? iconTone;
 
   /// What the number is made of, in a quiet line under it (`Доставлено: 40`).
   final String? note;
@@ -89,13 +94,24 @@ class MetricCard extends StatelessWidget {
               ),
               if (icon != null) ...[
                 const SizedBox(width: AppSpacing.s2),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.s2),
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: AppRadius.mdBorder,
-                  ),
-                  child: Icon(icon, size: 20, color: scheme.onPrimaryContainer),
+                Builder(
+                  builder: (context) {
+                    final tone = iconTone == null
+                        ? null
+                        : context.appColors.soft(iconTone!);
+                    return Container(
+                      padding: const EdgeInsets.all(AppSpacing.s2),
+                      decoration: BoxDecoration(
+                        color: tone?.background ?? scheme.primaryContainer,
+                        borderRadius: AppRadius.mdBorder,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 20,
+                        color: tone?.foreground ?? scheme.onPrimaryContainer,
+                      ),
+                    );
+                  },
                 ),
               ],
             ],

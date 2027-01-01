@@ -68,10 +68,10 @@ class AppFilterBar extends StatelessWidget {
   }
 
   /// The chips scroll edge to edge, so a long Tajik label or a sixth chip never wraps the list
-  /// down the screen.
+  /// down the screen. "Reset" sits first when active so it stays reachable without scrolling past
+  /// every chip.
   Widget _chipRow(BuildContext context, EdgeInsets margin) {
     final items = [
-      ...chips,
       if (onReset != null)
         AppButton(
           label: context.l10n.filterReset,
@@ -80,6 +80,7 @@ class AppFilterBar extends StatelessWidget {
           expanded: false,
           onPressed: onReset,
         ),
+      ...chips,
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

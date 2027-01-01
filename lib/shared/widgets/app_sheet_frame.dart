@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
@@ -39,11 +41,12 @@ class AppSheetFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final footer = this.footer;
+    final media = MediaQuery.of(context);
+    final bottomInset = math.max(media.viewInsets.bottom, media.padding.bottom);
     return SafeArea(
+      bottom: false,
       child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
+        padding: EdgeInsets.only(bottom: bottomInset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
