@@ -34,12 +34,14 @@ class JournalEntryEdit {
     category: category,
   );
 
-  /// This edit with [comment] cleared (and category dropped if no saved comment exists).
-  JournalEntryEdit withoutComment() => JournalEntryEdit(
-    attendance: attendance,
-    grade: grade,
-    bonusPoints: bonusPoints,
-  );
+  /// This edit with [comment] cleared (and [category] dropped when [dropCategory] is true).
+  JournalEntryEdit withoutComment({bool dropCategory = true}) =>
+      JournalEntryEdit(
+        attendance: attendance,
+        grade: grade,
+        bonusPoints: bonusPoints,
+        category: dropCategory ? null : category,
+      );
 
   /// This edit with [other] on top: its fields win where it has them.
   JournalEntryEdit merge(JournalEntryEdit other) => JournalEntryEdit(

@@ -69,6 +69,7 @@ class _JournalExportSheetState extends ConsumerState<JournalExportSheet> {
       final bytes = await ref
           .read(journalActionsProvider)
           .exportJournal(widget.groupId, from: period.from, to: period.to);
+      if (!mounted) return;
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile.fromData(bytes, mimeType: _xlsx)],
@@ -94,22 +95,26 @@ class _JournalExportSheetState extends ConsumerState<JournalExportSheet> {
     final l10n = context.l10n;
     final error = _periodError(l10n);
 
-    return AppSheetFrame(
-      title: l10n.journalExportTitle,
-      subtitle: l10n.journalExportHint,
-      footer: AppButton(
-        label: l10n.journalExportButton,
-        icon: LucideIcons.download,
-        loading: _busy,
-        onPressed: _busy || error != null ? null : _export,
-      ),
-      child: AppDateRangeField(
-        label: l10n.periodTitle,
-        from: _period.from,
-        to: _period.to,
-        errorText: error,
-        onChanged: (from, to) =>
-            setState(() => _period = _period.copyWith(from: from, to: to)),
+    return PopScope(
+      canPop: !_busy,
+      child: AppSheetFrame(
+        title: l10n.journalExportTitle,
+        subtitle: l10n.journalExportHint,
+        footer: AppButton(
+          label: l10n.journalExportButton,
+          icon: LucideIcons.download,
+          loading: _busy,
+          onPressed: _busy || error != null ? null : _export,
+        ),
+        child: AppDateRangeField(
+          label: l10n.periodTitle,
+          from: _period.from,
+          to: _period.to,
+          enabled: !_busy,
+          errorText: error,
+          onChanged: (from, to) =>
+              setState(() => _period = _period.copyWith(from: from, to: to)),
+        ),
       ),
     );
   }

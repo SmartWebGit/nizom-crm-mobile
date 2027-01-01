@@ -33,6 +33,7 @@ class SmsCampaignSheet extends ConsumerStatefulWidget {
     SmsCampaign campaign,
   ) => showAppSheet<SmsCampaignSheetAction>(
     context,
+    guarded: true,
     builder: (_) => SmsCampaignSheet(campaign: campaign),
   );
 
@@ -101,8 +102,11 @@ class _SmsCampaignSheetState extends ConsumerState<SmsCampaignSheet> {
               label: l10n.smsCampaignShowSms,
               variant: AppButtonVariant.outline,
               icon: LucideIcons.list,
-              onPressed: () =>
-                  Navigator.of(context).pop(SmsCampaignSheetAction.showSms),
+              onPressed: _busy
+                  ? null
+                  : () =>
+                        Navigator.of(context)
+                            .pop(SmsCampaignSheetAction.showSms),
             ),
             buttonGap,
             AppButton(
@@ -110,8 +114,11 @@ class _SmsCampaignSheetState extends ConsumerState<SmsCampaignSheet> {
               variant: AppButtonVariant.outline,
               icon: LucideIcons.repeat,
               locked: isReadOnly,
-              onPressed: () =>
-                  Navigator.of(context).pop(SmsCampaignSheetAction.repeat),
+              onPressed: _busy
+                  ? null
+                  : () =>
+                        Navigator.of(context)
+                            .pop(SmsCampaignSheetAction.repeat),
             ),
             if (campaign.status.canCancel) ...[
               buttonGap,

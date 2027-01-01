@@ -253,6 +253,7 @@ class _ClusterGroupCreateScreenState
                   CohortFormRules.descriptionMax,
                 ),
               ],
+              onChanged: (_) => _edit(() {}),
             ),
             const SizedBox(height: AppSpacing.s5),
             SubgroupDraftsBlock(

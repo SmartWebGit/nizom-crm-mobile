@@ -55,8 +55,10 @@ class TaskAttachmentRow extends ConsumerStatefulWidget {
 }
 
 class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
-  /// One request at a time: a second tap while the first is on its way is dropped.
-  bool _busy = false;
+  /// Separate flags so downloading does not turn the delete icon into a spinner.
+  bool _opening = false;
+  bool _deleting = false;
+  bool get _busy => _opening || _deleting;
 
   Future<void> _open() async {
     final attachmentId = widget.attachment.id;
@@ -65,7 +67,7 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
     final messenger = ScaffoldMessenger.of(context);
     final actions = ref.read(taskActionsProvider);
     final name = widget.attachment.name;
-    setState(() => _busy = true);
+    setState(() => _opening = true);
     try {
       final bytes = await actions.download(widget.taskId, attachmentId);
       if (!mounted) return;
@@ -85,7 +87,7 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
         formReasonMessage(l10n, error, fallback: l10n.tasksAttachmentOpenError),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _opening = false);
     }
   }
 
@@ -103,7 +105,7 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
       danger: true,
     );
     if (!confirmed || !mounted) return;
-    setState(() => _busy = true);
+    setState(() => _deleting = true);
     try {
       await actions.deleteAttachment(widget.taskId, attachment.id);
       messenger.showSuccess(
@@ -119,7 +121,7 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _deleting = false);
     }
   }
 
@@ -154,7 +156,7 @@ class _TaskAttachmentRowState extends ConsumerState<TaskAttachmentRow> {
               icon: LucideIcons.trash2,
               tooltip: l10n.tasksAttachmentDelete,
               variant: AppIconButtonVariant.secondary,
-              loading: _busy,
+              loading: _deleting,
               onPressed: ref.watch(isReadOnlyProvider) || _busy
                   ? null
                   : _delete,

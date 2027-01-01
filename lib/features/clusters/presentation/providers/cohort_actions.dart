@@ -178,9 +178,13 @@ class CohortActions {
     _reloadStudents(cohortId, studentIds: [studentId]);
   }
 
-  Future<void> removeDiscount(int cohortId, int discountId) async {
+  Future<void> removeDiscount(
+    int cohortId,
+    int discountId, {
+    required int studentId,
+  }) async {
     await _discounts.remove(discountId);
-    _reloadStudents(cohortId);
+    _reloadStudents(cohortId, studentIds: [studentId]);
   }
 
   Future<void> leave(int cohortId, int studentId, String reason) async {

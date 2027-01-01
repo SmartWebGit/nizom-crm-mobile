@@ -28,43 +28,50 @@ class FinanceLine extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: strong ? null : theme.colorScheme.onSurfaceVariant,
-                    fontWeight: strong ? FontWeight.w700 : null,
-                  ),
-                ),
-                if (hint case final hint?)
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    hint,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: strong ? null : theme.colorScheme.onSurfaceVariant,
+                      fontWeight: strong ? FontWeight.w700 : null,
                     ),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.s3),
-          Flexible(
-            child: AppRollingText(
-              value,
-              alignment: Alignment.centerRight,
-              textAlign: TextAlign.end,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-                color: color,
+                  if (hint case final hint?)
+                    Text(
+                      hint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: AppSpacing.s3),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth.isFinite
+                    ? constraints.maxWidth * 0.5
+                    : double.infinity,
+              ),
+              child: AppRollingText(
+                value,
+                alignment: Alignment.centerRight,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

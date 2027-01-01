@@ -45,11 +45,16 @@ class SmsLogSheet extends ConsumerStatefulWidget {
     bool studentLink = true,
   }) => showAppSheet<void>(
     context,
+    guarded: true,
     builder: (_) => SmsLogSheet(id: log.id, row: log, studentLink: studentLink),
   );
 
   static Future<void> showById(BuildContext context, int id) =>
-      showAppSheet<void>(context, builder: (_) => SmsLogSheet(id: id));
+      showAppSheet<void>(
+        context,
+        guarded: true,
+        builder: (_) => SmsLogSheet(id: id),
+      );
 
   @override
   ConsumerState<SmsLogSheet> createState() => _SmsLogSheetState();
@@ -125,8 +130,9 @@ class _SmsLogSheetState extends ConsumerState<SmsLogSheet> {
                     AppButton(
                       label: l10n.cashOpenStudent,
                       variant: AppButtonVariant.outline,
-                      onPressed: () =>
-                          _leaveTo(AppRoutes.studentCard(studentId)),
+                      onPressed: _busy
+                          ? null
+                          : () => _leaveTo(AppRoutes.studentCard(studentId)),
                     ),
                 ],
               )
@@ -138,8 +144,10 @@ class _SmsLogSheetState extends ConsumerState<SmsLogSheet> {
             if (log != null)
               SmsLogDetails(
                 log: log,
-                onOpenOriginal: (id) => setState(() => _id = id),
-                onOpenRelated: related == null ? null : () => _leaveTo(related),
+                onOpenOriginal: _busy ? null : (id) => setState(() => _id = id),
+                onOpenRelated: _busy || related == null
+                    ? null
+                    : () => _leaveTo(related),
               )
             else if (!failed)
               const SkeletonBox(height: 160),

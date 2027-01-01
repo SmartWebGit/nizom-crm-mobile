@@ -77,14 +77,10 @@ class _BrandSplashState extends State<BrandSplash>
     widget.onFinished();
   }
 
-  /// Plays the loaded animation once; with animations off, jumps to the last frame and finishes
-  /// right away instead of waiting for [stallLimit].
+  /// Plays the loaded animation once; with animations off, jumps to the last frame.
   void _play(LottieComposition composition) {
     if (_reduced) {
       _controller.value = 1;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _finish();
-      });
       return;
     }
     _controller.duration = composition.duration;

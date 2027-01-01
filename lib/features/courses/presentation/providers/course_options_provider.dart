@@ -4,9 +4,11 @@ import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/features/courses/data/courses_repository.dart';
 import 'package:nizom_crm_mobile/features/courses/domain/course_option.dart';
 
-/// Courses for filter pickers. Scoped to the signed-in account and selected center so switching
-/// accounts or branches never leaks stale courses.
-final courseOptionsProvider = FutureProvider<List<CourseOption>>((ref) {
+/// Courses for filter pickers. Auto-disposed and scoped to the signed-in account and selected
+/// center so cold-start errors and cross-account caches never stick.
+final courseOptionsProvider = FutureProvider.autoDispose<List<CourseOption>>((
+  ref,
+) {
   ref.watch(currentUserProvider.select((user) => user?.id));
   return ref
       .watch(coursesRepositoryProvider)

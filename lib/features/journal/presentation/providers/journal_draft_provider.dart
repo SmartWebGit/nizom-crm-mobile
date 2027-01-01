@@ -95,26 +95,28 @@ class JournalDraftNotifier extends Notifier<JournalDraft> {
     _unsettled = null;
   }
 
-  /// Sets attendance; marking absent zeroes grade and bonus (matching web and student sheet).
+  /// Sets attendance; marking absent zeroes any positive grade/bonus (matching web).
   void setAttendance(JournalStudentEntry student, AttendanceStatus status) {
     final entryId = student.entryId;
     if (entryId == null) return;
     final absent = status == AttendanceStatus.absent;
+    final clearGrade = absent && (state.gradeOf(student) ?? 0) > 0;
+    final clearBonus = absent && (state.bonusOf(student) ?? 0) > 0;
     _edit(
       state.withEntry(
         entryId,
         JournalEntryEdit(
           attendance: status,
-          grade: absent ? 0 : null,
-          bonusPoints: absent ? 0 : null,
+          grade: clearGrade ? 0 : null,
+          bonusPoints: clearBonus ? 0 : null,
         ),
       ),
     );
   }
 
   /// Drops an unsaved draft comment when the field is emptied back to blank.
-  void clearDraftComment(int entryId) =>
-      _edit(state.withoutEntryComment(entryId));
+  void clearDraftComment(int entryId, {bool dropCategory = true}) =>
+      _edit(state.withoutEntryComment(entryId, dropCategory: dropCategory));
 
   /// "All present": marks everyone who has no mark yet. Marks already set are kept.
   void markUnmarkedPresent(List<JournalStudentEntry> students) {

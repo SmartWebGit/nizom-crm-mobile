@@ -190,12 +190,11 @@ class JournalDraft {
     ),
   );
 
-  /// Drops an unsaved comment edit on [entryId] (e.g. when the mentor clears a newly typed draft
-  /// comment back to empty so nothing stale gets sent).
-  JournalDraft withoutEntryComment(int entryId) {
+  /// Drops an unsaved comment edit on [entryId] so erasing a comment never leaves a stale edit.
+  JournalDraft withoutEntryComment(int entryId, {bool dropCategory = true}) {
     final current = entries[entryId];
     if (current == null || current.comment == null) return this;
-    final next = current.withoutComment();
+    final next = current.withoutComment(dropCategory: dropCategory);
     final updated = Map<int, JournalEntryEdit>.of(entries);
     if (next.isEmpty) {
       updated.remove(entryId);
