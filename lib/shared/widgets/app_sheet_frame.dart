@@ -41,43 +41,49 @@ class AppSheetFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final footer = this.footer;
-    final media = MediaQuery.of(context);
-    final bottomInset = math.max(media.viewInsets.bottom, media.padding.bottom);
+    final bottomInset = math.max(
+      MediaQuery.viewInsetsOf(context).bottom,
+      MediaQuery.paddingOf(context).bottom,
+    );
     return SafeArea(
       bottom: false,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-              child:
-                  header ?? AppSheetHeader(title: title!, subtitle: subtitle),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  gap,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: child,
-              ),
-            ),
-            if (footer != null)
+      child: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.s4,
-                  0,
-                  AppSpacing.s4,
-                  AppSpacing.s4,
-                ),
-                child: footer,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
+                child:
+                    header ?? AppSheetHeader(title: title!, subtitle: subtitle),
               ),
-          ],
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.s4,
+                    gap,
+                    AppSpacing.s4,
+                    AppSpacing.s4,
+                  ),
+                  child: child,
+                ),
+              ),
+              if (footer != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s4,
+                    0,
+                    AppSpacing.s4,
+                    AppSpacing.s4,
+                  ),
+                  child: footer,
+                ),
+            ],
+          ),
         ),
       ),
     );

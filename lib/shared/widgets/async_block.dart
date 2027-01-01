@@ -70,12 +70,6 @@ class _AsyncBlockState<T> extends State<AsyncBlock<T>> {
     if (value.hasError) {
       final error = value.error!;
       if (_isForbidden(error)) return const SizedBox.shrink();
-      if (widget.skipLoadingOnRefresh && value.hasValue) {
-        return _wrapFade(
-          key: const ValueKey('data'),
-          child: _buildData(context, value.requireValue),
-        );
-      }
       return _wrapFade(
         key: const ValueKey('error'),
         child: BlockErrorCard(

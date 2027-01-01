@@ -126,13 +126,14 @@ class AppIconButton extends StatelessWidget {
     );
 
     if (badge <= 0) return button;
+    final inset = expandTouch ? (AppSizes.minTouch - dimension) / 2 : 0.0;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         button,
         Positioned(
-          top: -AppSpacing.s1h,
-          right: -AppSpacing.s2,
+          top: -AppSpacing.s1h + inset,
+          right: -AppSpacing.s2 + inset,
           child: CountBadge(count: badge),
         ),
       ],
