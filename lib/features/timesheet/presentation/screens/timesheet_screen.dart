@@ -18,6 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_period_stepper.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_refresh.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_value_view.dart';
 import 'package:nizom_crm_mobile/shared/widgets/empty_state.dart';
+import 'package:nizom_crm_mobile/shared/widgets/read_only_banner.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
 /// "Timesheet" of a month for the manager: is it checked, the holidays, and every person with worked
@@ -65,6 +66,7 @@ class TimesheetScreen extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: context.screenPadding,
                 children: [
+                  const ReadOnlyBanner(),
                   AppPeriodStepper.month(
                     value: month,
                     onChanged: controller.pick,

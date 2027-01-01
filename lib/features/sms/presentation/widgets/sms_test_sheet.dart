@@ -44,13 +44,22 @@ class _SmsTestSheetState extends ConsumerState<SmsTestSheet>
     super.dispose();
   }
 
+  String get _normalizedPhone {
+    final raw = _phone.text.trim();
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    return raw.startsWith('+') ? '+$digits' : digits;
+  }
+
+  int get _digitCount => _phone.text.replaceAll(RegExp(r'\D'), '').length;
+
   Future<void> _send() async {
+    if (_digitCount < 9) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     await submitAndClose(() async {
       await ref
           .read(smsTemplateActionsProvider)
-          .test(widget.event, _phone.text.trim());
+          .test(widget.event, _normalizedPhone);
       messenger.showSuccess(l10n.smsTestSent);
     });
   }
@@ -103,9 +112,7 @@ class _SmsTestSheetState extends ConsumerState<SmsTestSheet>
               label: l10n.smsTestSend,
               loading: submitting,
               locked: isReadOnly,
-              onPressed: _phone.text.trim().length < 9 || submitting
-                  ? null
-                  : _send,
+              onPressed: _digitCount < 9 || submitting ? null : _send,
             ),
           ],
         ),

@@ -30,34 +30,40 @@ class LoginLogSheet extends ConsumerWidget {
     final userName = log.userName;
     final ip = log.ipAddress;
     final device = shortUserAgent(log.userAgent);
+    final hasUserFilter = userId != null && userName != null;
+    final hasIpFilter = ip != null;
     const gap = SizedBox(height: AppSpacing.s2);
     return AppSheetFrame(
       title: l10n.auditLoginsTitle,
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.s2,
-        children: [
-          if (userId != null && userName != null)
-            AppButton(
-              label: l10n.auditOnlyThisUser,
-              variant: AppButtonVariant.outline,
-              onPressed: () {
-                ref.read(auditLoginUserProvider.notifier).set(userId, userName);
-                Navigator.of(context).pop();
-              },
+      footer: !hasUserFilter && !hasIpFilter
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s2,
+              children: [
+                if (hasUserFilter)
+                  AppButton(
+                    label: l10n.auditOnlyThisUser,
+                    variant: AppButtonVariant.outline,
+                    onPressed: () {
+                      ref
+                          .read(auditLoginUserProvider.notifier)
+                          .set(userId, userName);
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                if (hasIpFilter)
+                  AppButton(
+                    label: l10n.auditOnlyThisIp,
+                    variant: AppButtonVariant.outline,
+                    onPressed: () {
+                      ref.read(auditLoginIpProvider.notifier).set(ip, ip);
+                      Navigator.of(context).pop();
+                    },
+                  ),
+              ],
             ),
-          if (ip != null)
-            AppButton(
-              label: l10n.auditOnlyThisIp,
-              variant: AppButtonVariant.outline,
-              onPressed: () {
-                ref.read(auditLoginIpProvider.notifier).set(ip, ip);
-                Navigator.of(context).pop();
-              },
-            ),
-        ],
-      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

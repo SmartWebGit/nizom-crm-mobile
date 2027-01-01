@@ -42,28 +42,31 @@ class WalletHistoryScreen extends ConsumerWidget {
         leadingWidth: AppBackButton.width,
         title: Text(l10n.walletHistoryTitle),
       ),
-      body: id == null
-          ? EmptyState(message: l10n.walletHistoryEmpty)
-          : PagedListView<WalletLog>(
-              value: ref.watch(walletHistoryProvider(id)),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenH,
-                AppSpacing.s3,
-                AppSpacing.screenH,
-                AppSpacing.s5,
+      body: SafeArea(
+        top: false,
+        child: id == null
+            ? EmptyState(message: l10n.walletHistoryEmpty)
+            : PagedListView<WalletLog>(
+                value: ref.watch(walletHistoryProvider(id)),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenH,
+                  AppSpacing.s3,
+                  AppSpacing.screenH,
+                  AppSpacing.s5,
+                ),
+                separatorHeight: AppSpacing.s1h,
+                emptyMessage: l10n.walletHistoryEmpty,
+                placeholder: _skeletonLog,
+                onRefresh: () => ref.refresh(walletHistoryProvider(id).future),
+                onLoadMore: () =>
+                    ref.read(walletHistoryProvider(id).notifier).loadMore(),
+                itemBuilder: (context, log) => WalletLogRow(
+                  log: log,
+                  onTap: () =>
+                      showWalletLogSheet(context, log, studentId: studentId),
+                ),
               ),
-              separatorHeight: AppSpacing.s1h,
-              emptyMessage: l10n.walletHistoryEmpty,
-              placeholder: _skeletonLog,
-              onRefresh: () => ref.refresh(walletHistoryProvider(id).future),
-              onLoadMore: () =>
-                  ref.read(walletHistoryProvider(id).notifier).loadMore(),
-              itemBuilder: (context, log) => WalletLogRow(
-                log: log,
-                onTap: () =>
-                    showWalletLogSheet(context, log, studentId: studentId),
-              ),
-            ),
+      ),
     );
   }
 }

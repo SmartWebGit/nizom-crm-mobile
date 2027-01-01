@@ -9,6 +9,7 @@ import 'package:nizom_crm_mobile/core/network/dio_client.dart';
 import 'package:nizom_crm_mobile/core/network/file_download.dart';
 import 'package:nizom_crm_mobile/core/network/idempotency.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
+import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
 import 'package:nizom_crm_mobile/core/utils/search_text.dart';
 import 'package:nizom_crm_mobile/features/profile/domain/student_wallet_account.dart';
 import 'package:nizom_crm_mobile/features/reports/data/excel_download.dart';
@@ -147,17 +148,23 @@ class StudentsRepository {
   }
 
   /// `POST /api/StudentAccounts/antigravity`: cancels the wallet operation [operationId] (a
-  /// mistaken top-up, say) with a line of the opposite sign; once only (`wallet.md` §3).
-  Future<void> reverse({
+  /// mistaken top-up, say) with a line of the opposite sign; once only (`wallet.md` §3). Returns
+  /// the reversal row's `amount` (what actually went back to the wallet; may differ from the
+  /// original charge when a discount changed, including `0`).
+  Future<num?> reverse({
     required int operationId,
     required String reason,
     required String idempotencyKey,
   }) {
     return guardApi(() async {
-      await _dio.post<JsonObject>(
+      final response = await _dio.post<JsonObject>(
         '/StudentAccounts/antigravity',
         data: {'originalTransactionId': operationId, 'managerReason': reason},
         options: withIdempotencyKey(idempotencyKey),
+      );
+      return response.dataObject<num?>(
+        (json) => looseNum(json['amount']),
+        orElse: () => null,
       );
     });
   }

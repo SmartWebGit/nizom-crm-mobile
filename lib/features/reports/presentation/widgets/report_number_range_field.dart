@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/theme/app_colors.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/amount_input.dart';
 import 'package:nizom_crm_mobile/core/utils/json_readers.dart';
@@ -33,10 +34,13 @@ class _ReportNumberRangeFieldState extends State<ReportNumberRangeField> {
     return number == null ? '' : formatAmountInput(number);
   }
 
-  void _changed() => widget.onChanged({
-    'min': parseAmountInput(_min.text),
-    'max': parseAmountInput(_max.text),
-  });
+  void _changed() {
+    setState(() {});
+    widget.onChanged({
+      'min': parseAmountInput(_min.text),
+      'max': parseAmountInput(_max.text),
+    });
+  }
 
   @override
   void dispose() {
@@ -45,9 +49,14 @@ class _ReportNumberRangeFieldState extends State<ReportNumberRangeField> {
     super.dispose();
   }
 
-  Widget _field(TextEditingController controller, String label) => AppTextField(
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    bool hasError = false,
+  }) => AppTextField(
     controller: controller,
     label: label,
+    hasError: hasError,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [const AmountInputFormatter()],
     onChanged: (_) => _changed(),
@@ -56,13 +65,36 @@ class _ReportNumberRangeFieldState extends State<ReportNumberRangeField> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final minVal = parseAmountInput(_min.text);
+    final maxVal = parseAmountInput(_max.text);
+    final invalidOrder = minVal != null && maxVal != null && minVal > maxVal;
     return AppLabeledField(
       label: widget.label,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(child: _field(_min, l10n.reportsMin)),
-          const SizedBox(width: AppSpacing.s2),
-          Expanded(child: _field(_max, l10n.reportsMax)),
+          Row(
+            children: [
+              Expanded(
+                child: _field(_min, l10n.reportsMin, hasError: invalidOrder),
+              ),
+              const SizedBox(width: AppSpacing.s2),
+              Expanded(
+                child: _field(_max, l10n.reportsMax, hasError: invalidOrder),
+              ),
+            ],
+          ),
+          if (invalidOrder) ...[
+            const SizedBox(height: AppSpacing.s1),
+            Text(
+              l10n.reportsRangeOrderError,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: context.appColors.errorText,
+              ),
+            ),
+          ],
         ],
       ),
     );

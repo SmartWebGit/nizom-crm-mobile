@@ -7,8 +7,8 @@ import 'package:nizom_crm_mobile/l10n/app_localizations_ru.dart';
 void main() {
   test('formatDayMonthShort: day and short month, no year', () {
     final date = DateTime(2026, 11, 25);
-    expect(formatDayMonthShort(AppLocalizationsRu(), date), '25 нояб');
-    expect(formatDayMonthShort(AppLocalizationsEn(), date), '25 Nov');
+    expect(formatDayMonthShort(AppLocalizationsRu(), date), '25\u00A0нояб');
+    expect(formatDayMonthShort(AppLocalizationsEn(), date), '25\u00A0Nov');
   });
 
   test('formatMonthShort covers every month', () {
@@ -37,8 +37,11 @@ void main() {
     final l10n = AppLocalizationsRu();
     final date = DateTime(2026, 11, 25);
     final weekday = Weekday.wednesday.shortLabel(l10n);
-    expect(formatLessonDay(l10n, date, Weekday.wednesday), '$weekday, 25 нояб');
-    expect(formatLessonDay(l10n, date, null), '25 нояб');
+    expect(
+      formatLessonDay(l10n, date, Weekday.wednesday),
+      '$weekday, 25\u00A0нояб',
+    );
+    expect(formatLessonDay(l10n, date, null), '25\u00A0нояб');
     expect(formatLessonDay(l10n, null, Weekday.wednesday), isNull);
   });
 

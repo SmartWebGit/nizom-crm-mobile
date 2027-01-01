@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
+import 'package:nizom_crm_mobile/core/navigation/app_modules.dart';
+import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
 import 'package:nizom_crm_mobile/core/subscription/subscription_provider.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/core/utils/date.dart';
@@ -14,6 +18,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_card.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_tile.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
 import 'package:nizom_crm_mobile/shared/widgets/phone_call_button.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
@@ -49,6 +54,16 @@ class ComplaintSheet extends ConsumerWidget {
     final item = complaint;
     final amount = item.amount;
     final phone = item.contactPhone;
+    final role = ref.watch(currentRoleProvider);
+    final linkPath = switch (item) {
+      ReceiptComplaint(:final studentId?) when studentId > 0 =>
+        AppRoutes.studentCard(studentId),
+      ReceiptComplaint(:final payrollRecordId?) when payrollRecordId > 0 =>
+        AppRoutes.salaryRecord(payrollRecordId),
+      _ => null,
+    };
+    final canOpenLink =
+        linkPath != null && role != null && canAccessPath(role, linkPath);
     return AppSheetFrame(
       title: l10n.complaintsTitle,
       footer: item.resolved
@@ -61,12 +76,13 @@ class ComplaintSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppCard(
-            padding: const EdgeInsets.all(AppSpacing.s3),
-            child: Text(item.text, style: theme.textTheme.bodyLarge),
-          ),
+          if (item.text.isNotEmpty)
+            AppCard(
+              padding: const EdgeInsets.all(AppSpacing.s3),
+              child: Text(item.text, style: theme.textTheme.bodyLarge),
+            ),
           if (phone != null) ...[
-            const SizedBox(height: AppSpacing.s2),
+            if (item.text.isNotEmpty) const SizedBox(height: AppSpacing.s2),
             Row(
               children: [
                 Expanded(
@@ -77,6 +93,30 @@ class ComplaintSheet extends ConsumerWidget {
                 ),
                 PhoneCallButton(phone: phone),
               ],
+            ),
+          ],
+          if (canOpenLink) ...[
+            if (item.text.isNotEmpty || phone != null)
+              const SizedBox(height: AppSpacing.s3),
+            AppTile(
+              title:
+                  item.personName ??
+                  (item.isPayout
+                      ? l10n.complaintsPayout
+                      : l10n.cashOpenStudent),
+              subtitle: item.personName == null
+                  ? null
+                  : (item.isPayout
+                        ? l10n.complaintsPayout
+                        : l10n.cashOpenStudent),
+              leading: Icon(
+                item.isPayout ? LucideIcons.banknote : LucideIcons.user,
+              ),
+              onTap: () {
+                final router = GoRouter.of(context);
+                Navigator.of(context).pop();
+                router.push(linkPath);
+              },
             ),
           ],
           const SizedBox(height: AppSpacing.s4),

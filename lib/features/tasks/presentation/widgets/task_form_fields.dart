@@ -90,6 +90,19 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
     final theme = Theme.of(context);
     const gap = SizedBox(height: AppSpacing.s3);
     final assignees = widget.assignees;
+    final task = widget.task;
+    final currentAssigneeId = _draft.assigneeId;
+    final hasCurrent =
+        currentAssigneeId != null &&
+        assignees.any((person) => person.id == currentAssigneeId);
+    final assigneeOptions = [
+      if (currentAssigneeId != null &&
+          !hasCurrent &&
+          task?.assigneeName != null)
+        AppSelectOption(value: currentAssigneeId, label: task!.assigneeName!),
+      for (final person in assignees)
+        AppSelectOption(value: person.id, label: person.fullName),
+    ];
 
     return UnsavedSheetGuard(
       isBusy: submitting,
@@ -138,13 +151,10 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
             AppSelect<int>(
               label: l10n.tasksFieldAssignee,
               labelAbove: true,
-              hint: assignees.isEmpty ? l10n.tasksAssigneeNone : null,
-              options: [
-                for (final person in assignees)
-                  AppSelectOption(value: person.id, label: person.fullName),
-              ],
+              hint: assigneeOptions.isEmpty ? l10n.tasksAssigneeNone : null,
+              options: assigneeOptions,
               value: _draft.assigneeId,
-              enabled: enabled && assignees.isNotEmpty,
+              enabled: enabled && assigneeOptions.isNotEmpty,
               errorText: _tried && _draft.assigneeId == null
                   ? l10n.tasksAssigneeMissing
                   : null,
@@ -166,6 +176,7 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
               onChanged: (category) {
                 if (category != null) {
                   setState(() => _draft.category = category);
+                  clearSubmitError();
                 }
               },
             ),
@@ -178,8 +189,10 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
               ],
               value: _draft.priority,
               enabled: enabled,
-              onChanged: (priority) =>
-                  setState(() => _draft.priority = priority),
+              onChanged: (priority) {
+                setState(() => _draft.priority = priority);
+                clearSubmitError();
+              },
             ),
             gap,
             AppDatePickerField(
@@ -202,7 +215,10 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
               value: _draft.time,
               initialTime: TaskFormDraft.defaultDue,
               enabled: enabled,
-              onChanged: (time) => setState(() => _draft.time = time),
+              onChanged: (time) {
+                setState(() => _draft.time = time);
+                clearSubmitError();
+              },
             ),
             gap,
             Row(
@@ -216,7 +232,10 @@ class _TaskFormFieldsState extends ConsumerState<TaskFormFields>
                 AppSwitch(
                   value: _draft.approval,
                   onChanged: enabled
-                      ? (value) => setState(() => _draft.approval = value)
+                      ? (value) {
+                          setState(() => _draft.approval = value);
+                          clearSubmitError();
+                        }
                       : null,
                 ),
               ],

@@ -94,9 +94,10 @@ abstract class CashFlowRow with _$CashFlowRow {
   /// The kind of a wallet line; [WalletOperation.other] for a manual or salary line.
   WalletOperation get operation => WalletOperation.fromKey(typeKey);
 
-  /// May be cancelled from the phone: a student's operation not cancelled yet and not itself a
-  /// cancellation (as the web's `canReverse`).
-  bool get canBeReversed => isWalletLine && !isReversed && !isReversal;
+  /// May be cancelled from the phone: a student's operation not cancelled yet, not itself a
+  /// cancellation, and not a discount/balance-clamp row (`nizom-docs/api/wallet.md` §3).
+  bool get canBeReversed =>
+      isWalletLine && !isReversed && !isReversal && operation.canBeReversed;
 
   /// Whose card the line leads to: the student whose wallet it moved, else who got the money.
   ({CashRecipientType type, int id})? get recipient {

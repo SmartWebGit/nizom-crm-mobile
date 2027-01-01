@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizom_crm_mobile/core/auth/auth_controller.dart';
+import 'package:nizom_crm_mobile/core/center/selected_center_provider.dart';
 import 'package:nizom_crm_mobile/core/l10n/app_locales.dart';
 import 'package:nizom_crm_mobile/core/permissions/app_action.dart';
 import 'package:nizom_crm_mobile/core/permissions/permissions.dart';
+import 'package:nizom_crm_mobile/core/permissions/role.dart';
 import 'package:nizom_crm_mobile/core/theme/app_spacing.dart';
 import 'package:nizom_crm_mobile/features/classrooms/domain/classroom.dart';
 import 'package:nizom_crm_mobile/features/classrooms/presentation/providers/classrooms_providers.dart';
@@ -30,10 +32,10 @@ class ClassroomsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final page = ref.watch(classroomsProvider);
     final total = page.shownTotal;
-    final mayCreate = can(
-      ref.watch(currentRoleProvider),
-      AppAction.classroomsCreate,
-    );
+    final role = ref.watch(currentRoleProvider);
+    final mayCreate = can(role, AppAction.classroomsCreate);
+    final showBranch =
+        role == Role.superAdmin && ref.watch(centerIdFilterProvider) == null;
 
     return AppListScreen(
       title: l10n.classroomsTitle,
@@ -55,6 +57,7 @@ class ClassroomsScreen extends ConsumerWidget {
         itemKey: (item) => item.id,
         itemBuilder: (context, classroom) => ClassroomListRow(
           classroom: classroom,
+          showBranch: showBranch,
           skeleton: identical(classroom, _skeletonClassroom),
         ),
       ),

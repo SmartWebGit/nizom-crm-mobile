@@ -136,13 +136,18 @@ class _UnmarkedLessonsScreenState extends ConsumerState<UnmarkedLessonsScreen> {
                         ref.read(unmarkedLessonsProvider.notifier).loadMore(),
                     itemBuilder: (context, lesson) => UnmarkedLessonRow(
                       lesson: lesson,
+                      selecting: picked != null,
                       picked: picked?.contains(lesson.lessonId) ?? false,
                       onTap: identical(lesson, _skeletonLesson)
                           ? null
                           : picked != null
                           ? () => selection.toggle(lesson.lessonId)
                           : () => context.push(
-                              AppRoutes.groupJournal(lesson.groupId),
+                              AppRoutes.groupJournal(
+                                lesson.groupId,
+                                lessonId: lesson.lessonId,
+                                date: lesson.lessonDate,
+                              ),
                             ),
                     ),
                   ),

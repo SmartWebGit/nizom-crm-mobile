@@ -10,11 +10,12 @@ import 'package:nizom_crm_mobile/core/utils/date.dart';
 import 'package:nizom_crm_mobile/features/tasks/domain/task_history_item.dart';
 import 'package:nizom_crm_mobile/features/tasks/presentation/providers/tasks_providers.dart';
 import 'package:nizom_crm_mobile/l10n/app_localizations.dart';
+import 'package:nizom_crm_mobile/shared/widgets/app_timeline.dart';
 import 'package:nizom_crm_mobile/shared/widgets/async_block.dart';
 import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/skeleton_tile_list.dart';
 
-/// "History" of a task: who did what and when, newest events last as the server gives them.
+/// "History" of a task: who did what, when and why, newest events last as the server gives them.
 class TaskHistoryBlock extends ConsumerWidget {
   const TaskHistoryBlock({super.key, required this.taskId});
 
@@ -37,7 +38,6 @@ class TaskHistoryBlock extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -49,30 +49,18 @@ class TaskHistoryBlock extends ConsumerWidget {
           isEmpty: (items) => items.isEmpty,
           emptyMessage: l10n.tasksHistoryEmpty,
           loading: const SkeletonTileList(avatar: false, itemCount: 2),
-          data: (items) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+          data: (items) => AppTimeline(
+            steps: [
               for (final item in items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.s2),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        describe(l10n, item),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      Text(
-                        [
-                          ?item.authorName,
-                          formatDateTime(item.createdAt),
-                        ].join(' · '),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
+                (
+                  title: describe(l10n, item),
+                  meta: [
+                    ?item.comment,
+                    [
+                      ?item.authorName,
+                      formatDateTime(item.createdAt),
+                    ].join(' · '),
+                  ].join('\n'),
                 ),
             ],
           ),

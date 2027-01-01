@@ -163,11 +163,19 @@ class DeskRepository {
 
   /// `GET /api/Dashboard/upcoming-payments`: due in the next 7 days (today is already a debt).
   Future<({num totalAmount, PaginatedResponse<UpcomingPayment> page})>
-  upcomingPayments({required int pageNumber, required int pageSize}) {
+  upcomingPayments({
+    required int pageNumber,
+    required int pageSize,
+    int? centerId,
+  }) {
     return guardApi(() async {
       final response = await _dio.get<JsonObject>(
         '/Dashboard/upcoming-payments',
-        queryParameters: {'pageNumber': pageNumber, 'pageSize': pageSize},
+        queryParameters: {
+          'pageNumber': pageNumber,
+          'pageSize': pageSize,
+          'centerId': ?centerId,
+        },
       );
       final total = response.dataObject(
         (data) => data['totalAmount'],

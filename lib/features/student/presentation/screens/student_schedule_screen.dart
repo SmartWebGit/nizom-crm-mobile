@@ -29,7 +29,11 @@ class StudentScheduleScreen extends ConsumerWidget {
         child: AppRefresh(
           onRefresh: () async {
             ref.invalidate(studentUpcomingLessonsProvider);
-            await ref.read(studentUpcomingLessonsProvider.future);
+            try {
+              await ref.read(studentUpcomingLessonsProvider.future);
+            } on Object {
+              // The block shows its own error with "Retry"; the pull gesture just ends.
+            }
           },
           child: ListView(
             padding: context.screenPadding,

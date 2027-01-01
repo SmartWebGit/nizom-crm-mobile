@@ -130,6 +130,15 @@ abstract final class AppRoutes {
   static const financeIncome = '/finance/income';
   static const financeExpenses = '/finance/expenses';
 
+  /// Income operations opened for a specific period (e.g. a single day from the daily till).
+  static String financeIncomeOf({
+    required DateTime from,
+    required DateTime to,
+  }) => Uri(
+    path: financeIncome,
+    queryParameters: {'from': formatApiDate(from), 'to': formatApiDate(to)},
+  ).toString();
+
   /// The till of one day: income and expenses side by side (mobile only).
   static const financeDay = '/finance/day';
 

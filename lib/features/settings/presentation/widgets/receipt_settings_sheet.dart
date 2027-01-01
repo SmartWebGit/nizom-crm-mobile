@@ -19,6 +19,7 @@ import 'package:nizom_crm_mobile/shared/widgets/app_sheet_frame.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_switch.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_text_field.dart';
 import 'package:nizom_crm_mobile/shared/widgets/app_toast.dart';
+import 'package:nizom_crm_mobile/shared/widgets/section_divider.dart';
 import 'package:nizom_crm_mobile/shared/widgets/sheet_submit.dart';
 import 'package:nizom_crm_mobile/shared/widgets/unsaved_sheet_guard.dart';
 
@@ -170,25 +171,56 @@ class _ReceiptSettingsSheetState extends ConsumerState<ReceiptSettingsSheet>
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            for (final field in ReceiptTextField.values) ...[
-              gap,
-              AppTextField(
-                controller: _fields[field]!,
-                label: field.label(l10n),
-                enabled: enabled,
-                keyboardType: field == ReceiptTextField.phoneNumber
-                    ? TextInputType.phone
-                    : TextInputType.text,
-                onChanged: (_) => _edited(),
+            for (final (sectionTitle, fields) in [
+              (
+                l10n.settingsReceiptSectionCompany,
+                const [
+                  ReceiptTextField.headerTitle,
+                  ReceiptTextField.companyName,
+                  ReceiptTextField.taxNumber,
+                  ReceiptTextField.rma,
+                  ReceiptTextField.rsb,
+                ],
               ),
+              (
+                l10n.settingsReceiptSectionContacts,
+                const [
+                  ReceiptTextField.addressLine1,
+                  ReceiptTextField.addressLine2,
+                  ReceiptTextField.phoneNumber,
+                ],
+              ),
+              (
+                l10n.settingsReceiptSectionFooter,
+                const [
+                  ReceiptTextField.additionalInfo,
+                  ReceiptTextField.cashierLabel,
+                  ReceiptTextField.footerText,
+                ],
+              ),
+            ]) ...[
+              const SizedBox(height: AppSpacing.s4),
+              SectionDivider(label: sectionTitle),
+              for (final field in fields) ...[
+                gap,
+                AppTextField(
+                  controller: _fields[field]!,
+                  label: field.label(l10n),
+                  enabled: enabled,
+                  keyboardType: field == ReceiptTextField.phoneNumber
+                      ? TextInputType.phone
+                      : TextInputType.text,
+                  onChanged: (_) => _edited(),
+                ),
+              ],
             ],
-            gap,
+            const SizedBox(height: AppSpacing.s4),
             AppButton(
               label: l10n.settingsReceiptPreview,
               icon: LucideIcons.receipt,
               variant: AppButtonVariant.outline,
               loading: _previewing,
-              onPressed: _previewing ? null : _showPreview,
+              onPressed: _previewing || submitting ? null : _showPreview,
             ),
             if (_previewFailed) ...[
               gap,

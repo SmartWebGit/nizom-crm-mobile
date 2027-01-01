@@ -43,6 +43,29 @@ class JournalOutboxStore {
         await _insert(items);
       });
 
+  /// Inserts or updates one queued lesson row without wiping unrelated rows or other accounts.
+  Future<void> upsert(QueuedLesson item) => _database
+      .into(_database.queuedLessons)
+      .insert(
+        QueuedLessonsCompanion.insert(
+          userId: item.userId,
+          lessonId: item.lessonId,
+          groupId: item.groupId,
+          body: jsonEncode(item.body),
+          queuedAt: item.queuedAt,
+        ),
+        mode: InsertMode.insertOrReplace,
+      );
+
+  /// Removes specific lessons of [userId] without touching any other rows.
+  Future<void> removeForUser(String userId, Iterable<int> lessonIds) async {
+    final ids = lessonIds.toSet();
+    if (ids.isEmpty) return;
+    await (_database.delete(
+      _database.queuedLessons,
+    )..where((row) => row.userId.equals(userId) & row.lessonId.isIn(ids))).go();
+  }
+
   Future<void> _moveLegacyQueue() async {
     final raw = _prefs.getString(legacyKey);
     if (raw == null) return;

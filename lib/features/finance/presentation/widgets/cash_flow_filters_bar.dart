@@ -27,6 +27,7 @@ class CashFlowFiltersBar extends ConsumerWidget {
 
     return AppFilterBar(
       searchHint: l10n.cashSearchHint,
+      searchInitial: filter.search,
       onSearch: controller.setSearch,
       onReset: filter.hasChips ? controller.resetChips : null,
       chips: [

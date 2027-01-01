@@ -118,6 +118,18 @@ class JournalMoreButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDay =
+        ref.watch(journalNavProvider(groupId).select((s) => s.view)) ==
+        JournalView.day;
+    final canExport = can(
+      ref.watch(currentRoleProvider),
+      AppAction.journalEdit,
+    );
+    final period = ref.watch(journalActivePeriodProvider(groupId)).value;
+    final hasItems =
+        isDay ||
+        (canExport && (period != null || !ref.watch(isReadOnlyProvider)));
+    if (!hasItems) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: AppSpacing.screenH),
       child: Builder(

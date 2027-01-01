@@ -250,7 +250,9 @@ class _SmsCampaignNewScreenState extends ConsumerState<SmsCampaignNewScreen> {
             SmsPreviewCard(
               preview: preview,
               failed: _previewFailed,
-              onSendAt: (at) => _change(_draft.copyWith(scheduledAt: () => at)),
+              onSendAt: enabled
+                  ? (at) => _change(_draft.copyWith(scheduledAt: () => at))
+                  : null,
             ),
             gap,
             AppButton(

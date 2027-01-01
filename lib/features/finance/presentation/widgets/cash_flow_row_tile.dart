@@ -25,7 +25,7 @@ class CashFlowRowTile extends StatelessWidget {
         ? formatDateTime(row.createdAt)
         : formatDate(row.createdAt);
     final tone = context.appColors.soft(
-      row.amount >= 0 ? AppTone.success : AppTone.neutral,
+      !row.isReversed && row.amount > 0 ? AppTone.success : AppTone.neutral,
     );
     return AppTile(
       title: row.fullName ?? kind,
